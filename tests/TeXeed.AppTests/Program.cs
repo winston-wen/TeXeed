@@ -42,7 +42,14 @@ internal static partial class Program
             RunOnInputDesktopAsync("annotation focus", "--ai-annotation-focus-native", output).GetAwaiter().GetResult();
             return 0;
         }
-        if (args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native"))
+        if (args.Contains("--markdown-document-only") || args.Contains("--markdown-performance-only"))
+        {
+            var option = args.Contains("--markdown-performance-only") ? "--markdown-performance-native" : "--markdown-document-native";
+            RunOnInputDesktopAsync("Markdown document", option, output).GetAwaiter().GetResult();
+            return 0;
+        }
+        if (args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
+            args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native"))
         {
             var log = new StreamWriter(Path.Combine(output, "input.log")) { AutoFlush = true };
             Console.SetOut(log);
@@ -74,6 +81,17 @@ internal static partial class Program
             try
             {
                 await Task.Delay(200);
+                if (args.Contains("--markdown-document-native"))
+                {
+                    await CheckMarkdownDocumentAsync(window, output);
+                    await CheckMarkdownProjectAsync(window, output);
+                    await CloseAndObserveAsync(window, "Markdown document"); result = 0; return;
+                }
+                if (args.Contains("--markdown-performance-native"))
+                {
+                    await CheckMarkdownPerformanceAsync(window, output);
+                    await CloseAndObserveAsync(window, "Markdown performance"); result = 0; return;
+                }
                 if (args.Contains("--ai-reader-resize-only"))
                 {
                     await CheckReaderViewportResizeAsync(window, output);

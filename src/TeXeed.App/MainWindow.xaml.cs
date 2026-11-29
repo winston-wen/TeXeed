@@ -120,29 +120,34 @@ public partial class MainWindow : Window
     private async Task<bool> ConfirmLeaveAsync()
     {
         if (_changes.Count == 0) return true;
-        var answer = MessageBox.Show(this, "保存当前项目中的修改？", "未保存的修改", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        var answer = MessageBox.Show(this, "保存当前工作区中的修改？", "未保存的修改", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return answer == MessageBoxResult.No || answer == MessageBoxResult.Yes && await SaveAsync(true) && _changes.Count == 0;
     }
     private Task OpenAsync(string path)
     {
+        path = Path.GetFullPath(path);
         if (_project is not null)
         {
-            var relative = Path.GetRelativePath(_project.Root, Path.GetFullPath(path));
-            if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-                && Path.GetExtension(path).Equals(".tex", StringComparison.OrdinalIgnoreCase)) return OpenProjectEntryAsync(path);
+            var relative = Path.GetRelativePath(_project.Root, path);
+            if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            {
+                if (ProjectFile.IsMarkdownPath(path)) return OpenExplorerFileAsync(path);
+                if (!_project.IsMarkdown && Path.GetExtension(path).Equals(".tex", StringComparison.OrdinalIgnoreCase)) return OpenProjectEntryAsync(path);
+            }
         }
         return SwitchProjectAsync(path, false);
     }
     private async Task SwitchProjectAsync(string path, bool createNew)
     {
         if (_transitioning || _closing || _switchingEntryPreview) return;
+        var openedMarkdown = false;
         _transitioning = true; foreach (var sourceEditor in Editors) sourceEditor.IsEnabled = false;
         try
         {
             await PauseWorkAsync();
             if (!await ConfirmLeaveAsync()) return;
             SaveReadingHistory();
-            if (createNew) await File.WriteAllTextAsync(path, NewDocument);
+            if (createNew) await File.WriteAllTextAsync(path, ProjectFile.IsMarkdownPath(path) ? "" : NewDocument);
             var project = await Task.Run(() => _projects.LoadAsync(path));
             var preparedIndex = new ProjectIndexCache();
             var iconOrder = await Task.Run(() =>
@@ -156,9 +161,9 @@ public partial class MainWindow : Window
             await InitializeAiProjectAsync(project.MainPath);
             SetAiMarking(false);
             DisposeAdditionalPreviews();
-            _previewWarning = false; _project = project; _entryPreviews.Clear(); _restoredPreviewEntry = null; _activePreviewEntry = project.MainPath; _changes.Clear(); _tabs.Clear(); _pdfPath = null; _previewProject = null; _previewInputs = null;
+            _previewWarning = false; _project = project; _entryPreviews.Clear(); _restoredPreviewEntry = null; _activePreviewEntry = project.IsMarkdown ? null : project.MainPath; _changes.Clear(); _tabs.Clear(); _pdfPath = null; _previewProject = null; _previewInputs = null;
             // The XAML preview already exists even if the restored workspace has no PDF tab.
-            PreviewContainerForKey(TabWorkspace.PreviewKey);
+            if (!project.IsMarkdown) PreviewContainerForKey(TabWorkspace.PreviewKey);
             ResetDirectoryCatalog();
             RestoreSidebarOrder(iconOrder);
             _sidebarIndex = preparedIndex; _outlineIndex = null;
@@ -166,19 +171,24 @@ public partial class MainWindow : Window
             CloseWelcomeSettings(); Workspace.Visibility = Visibility.Visible; Welcome.Visibility = Visibility.Collapsed;
             Title = project.Name + " — TeXeed";
             LogText.Text = ""; DiagnosticsList.ItemsSource = null; LogExpander.IsExpanded = false;
+            LogExpander.Visibility = LogToggleHint.Visibility = project.IsMarkdown ? Visibility.Collapsed : Visibility.Visible;
             PdfStatus.Text = "等待首次编译";
             var main = project.Files.First(f => string.Equals(f.Path, project.MainPath, StringComparison.OrdinalIgnoreCase));
             ResetPreviewDocks(); _workspaceTabs.Reset(main.Path); _activeEditor = LeftEditor;
+            if (project.IsMarkdown) _workspaceTabs.Close(TabWorkspace.PreviewKey, TabCloseRange.This);
             _pendingPreviewPosition = null;
             if (!await RestoreReadingHistoryAsync(ProjectReadingStore.Load(project.MainPath)))
             { ActivateFile(main.Path); RefreshIndex(); }
             project = _project!;
-            var previewProject = project.IsolateEntryOutputs
+            var previewProject = project.IsMarkdown ? null : project.IsolateEntryOutputs
                 ? await LoadCompileEntryAsync(project, Path.GetRelativePath(project.Root, project.MainPath), CancellationToken.None) : project;
-            var initialInputs = new CompileInputSnapshot(previewProject); _previewInputs = initialInputs;
+            var initialInputs = previewProject is null ? null : new CompileInputSnapshot(previewProject);
+            _previewInputs = initialInputs;
             SetupWatcher();
             _settings = _settings with { RecentProjects = new[] { project.MainPath }.Concat(_settings.RecentProjects.Where(p => !p.Equals(project.MainPath, StringComparison.OrdinalIgnoreCase))).Take(10).ToArray() };
             PersistSettings(); UpdateRecent();
+            if (previewProject is null || initialInputs is null)
+            { openedMarkdown = true; Status($"已打开 {project.Name}"); return; }
             Status(project.Warnings.Count > 0 ? string.Join("；", project.Warnings) : $"已打开 {project.Name} · {project.Files.Count} 个文件");
             var cached = await _compiler.GetCachedPreviewAsync(previewProject, _settings);
             if (cached is not null)
@@ -205,6 +215,8 @@ public partial class MainWindow : Window
         finally
         {
             _transitioning = false; foreach (var sourceEditor in Editors) sourceEditor.IsEnabled = true;
+            if (openedMarkdown && !_closing && _workspaceTabs.FocusedTab is { } source && TabWorkspace.IsSource(source))
+                SourceEditor(_workspaceTabs.FocusedSide).TextArea.Focus();
             if (_restoredPreviewEntry is { } restored)
             {
                 _restoredPreviewEntry = null;
@@ -213,7 +225,7 @@ public partial class MainWindow : Window
                 RefreshTabs();
             }
             QueueExternalRefresh();
-            if (_settings.LivePreview && _project != null && (_changes.Count > 0 || _pdfRevision != _revision)) ScheduleLiveBuild();
+            if (_settings.LivePreview && _project != null && (HasCompileEdits || _pdfRevision != _revision)) ScheduleLiveBuild();
             else if (_pdfRevision == _revision && _pdfPath is not null) QueueFollowSync();
         }
     }
@@ -245,7 +257,8 @@ public partial class MainWindow : Window
     {
         foreach (var sourceEditor in Editors)
         {
-            var format = Path.GetExtension(sourceEditor.CurrentFilePath ?? "").Equals(".bib", StringComparison.OrdinalIgnoreCase) ? "BibTeX" : "LaTeX";
+            var format = ProjectFile.IsMarkdownPath(sourceEditor.CurrentFilePath) ? "Markdown"
+                : Path.GetExtension(sourceEditor.CurrentFilePath ?? "").Equals(".bib", StringComparison.OrdinalIgnoreCase) ? "BibTeX" : "LaTeX";
             var location = sourceEditor.CurrentLocation;
             var status = ReferenceEquals(sourceEditor, LeftEditor) ? CursorStatus : RightCursorStatus;
             status.Text = location is null ? "未打开文件" : $"行 {location.Line}，列 {location.Column}  ·  {format}";
@@ -259,18 +272,34 @@ public partial class MainWindow : Window
     private void OnEdited()
     {
         if (_project == null || Editor.CurrentFilePath == null) return;
-        _syncTimer.Stop(); CancelForwardSync();
         var file = _project.Files.FirstOrDefault(f => f.Path.Equals(Editor.CurrentFilePath, StringComparison.OrdinalIgnoreCase));
         if (file == null) return;
-        if (Editor.Text == file.Content) _changes.Remove(file.Path); else _changes[file.Path] = Editor.Text;
-        _revision++; RefreshTabs();
-        _indexTimer.Stop(); _indexTimer.Start();
-        if (_scheduledBuildExplicit) ScheduleBuildAt(Environment.TickCount64, true);
-        else { _liveTimer.Stop(); if (_settings.LivePreview) ScheduleLiveBuild(); }
+        var wasDirty = _changes.ContainsKey(file.Path);
+        var text = Editor.Text;
+        var isDirty = text != file.Content;
+        if (isDirty) _changes[file.Path] = text; else _changes.Remove(file.Path);
+        var compileEdit = !_project.IsMarkdown && AffectsCompilation(file.Path);
+        if (compileEdit)
+        {
+            _syncTimer.Stop(); CancelForwardSync(); _revision++;
+            if (_scheduledBuildExplicit) ScheduleBuildAt(Environment.TickCount64, true);
+            else { _liveTimer.Stop(); if (_settings.LivePreview) ScheduleLiveBuild(); }
+        }
+        if (compileEdit || wasDirty != isDirty) RefreshTabs();
+        if (file.Kind != ProjectFileKind.Markdown || _sidebar == "search" || _project.IsMarkdown && _sidebar == "outline")
+        { _indexTimer.Stop(); _indexTimer.Start(); }
         if (_changes.Count == 0) QueueExternalRefresh();
-        Status(_changes.Count == 0 ? "已保存" : _settings.LivePreview ? "已修改 · 等待自动保存并编译…" : "已修改 · Ctrl+S 保存并编译");
+        Status(_changes.Count == 0 ? "已保存" : ProjectFile.IsMarkdownPath(file.Path) || _project.IsMarkdown ? "已修改 · Ctrl+S 保存"
+            : _settings.LivePreview ? "已修改 · 等待自动保存并编译…" : "已修改 · Ctrl+S 保存并编译");
     }
-    private async Task<bool> SaveAsync(bool duringTransition = false, bool reportErrors = true)
+
+    private bool AffectsCompilation(string path) => !ProjectFile.IsMarkdownPath(path)
+        || _project?.Files.Any(file => file.Kind == ProjectFileKind.Tex && file.Path.Equals(path, StringComparison.OrdinalIgnoreCase)) == true
+        || _activeCompileInputs?.Contains(path) == true || _previewInputs?.Contains(path) == true
+        || _entryPreviews.Values.Any(entry => entry.Inputs?.Contains(path) == true);
+    private bool HasCompileEdits => _changes.Keys.Any(AffectsCompilation);
+
+    private async Task<bool> SaveAsync(bool duringTransition = false, bool reportErrors = true, Func<string, bool>? includeFile = null)
     {
         if (_project == null || (_transitioning || _closing) && !duringTransition) return false;
         var session = _session;
@@ -279,8 +308,9 @@ public partial class MainWindow : Window
         {
             if (_project == null || session != _session || (_transitioning || _closing) && !duringTransition) return false;
             var original = _project;
-            var snapshot = new Dictionary<string, string>(_changes, StringComparer.OrdinalIgnoreCase);
-            if (snapshot.Count > 0 && _compileTask is { IsCompleted: false } compilation)
+            var snapshot = _changes.Where(change => includeFile is null || includeFile(change.Key))
+                .ToDictionary(change => change.Key, change => change.Value, StringComparer.OrdinalIgnoreCase);
+            if (_compileTask is { IsCompleted: false } compilation && snapshot.Keys.Any(AffectsCompilation))
             {
                 // Do not change files underneath an engine still reading them.
                 _buildEpoch++; _compiler.Cancel(); _buildAgain |= _settings.LivePreview;
@@ -297,7 +327,7 @@ public partial class MainWindow : Window
             // The user may type, or undo back to the old baseline, while the disk write is awaited.
             var liveEdits = CurrentFiles().Where(f => snapshot.ContainsKey(f.Path) || _changes.ContainsKey(f.Path))
                 .ToDictionary(f => f.Path, f => f.Content, StringComparer.OrdinalIgnoreCase);
-            var externalChanges = updated.Files.Any(f => !original.Files.Any(old => old.Path.Equals(f.Path, StringComparison.OrdinalIgnoreCase) &&
+            var externalChanges = updated.Files.Any(f => AffectsCompilation(f.Path) && !original.Files.Any(old => old.Path.Equals(f.Path, StringComparison.OrdinalIgnoreCase) &&
                 (snapshot.TryGetValue(f.Path, out var saved) ? saved : old.Content) == f.Content));
             // A newly edited buffer keeps its original disk baseline, so an external edit
             // discovered during this save still produces a conflict on the next save.
@@ -308,7 +338,7 @@ public partial class MainWindow : Window
                     ? old with { Content = snapshot.TryGetValue(f.Path, out var saved) ? saved : old.Content }
                     : f;
             });
-            var retained = original.Files.Where(f => !updated.Files.Any(next => next.Path.Equals(f.Path, StringComparison.OrdinalIgnoreCase)) &&
+            var retained = _project!.Files.Where(f => !updated.Files.Any(next => next.Path.Equals(f.Path, StringComparison.OrdinalIgnoreCase)) &&
                 (_tabs.Contains(f.Path, StringComparer.OrdinalIgnoreCase) || liveEdits.ContainsKey(f.Path)))
                 .Select(f => snapshot.TryGetValue(f.Path, out var saved) ? f with { Content = saved } : f);
             _project = updated with { Files = baselines.Concat(retained).ToArray(), IsolateEntryOutputs = original.IsolateEntryOutputs };
@@ -335,7 +365,7 @@ public partial class MainWindow : Window
     {
         // An explicit save/build already waiting to run must not become another
         // automatic debounce when the user types or changes settings meanwhile.
-        if (_scheduledBuildExplicit) return;
+        if (_scheduledBuildExplicit || _project is null or { IsMarkdown: true }) return;
         ScheduleBuildAt(Environment.TickCount64 + _settings.DebounceMs, false);
     }
 
@@ -346,6 +376,7 @@ public partial class MainWindow : Window
     {
         if (_aiShellRunning) { Status("AI 命令正在执行，结束后可编译。"); return; }
         if (_project == null || _transitioning || _closing || _switchingEntryPreview) return;
+        if (_project.IsMarkdown) { if (explicitRequest) Status("Markdown 文档在编辑区实时排版。"); return; }
         if (!explicitRequest && !_settings.LivePreview) return;
         if (_building)
         {
@@ -368,9 +399,10 @@ public partial class MainWindow : Window
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!await SaveAsync(reportErrors: reportErrors) || session != _session || epoch != _buildEpoch || _project == null || _transitioning || _closing) return;
+            if (!await SaveAsync(reportErrors: reportErrors, includeFile: AffectsCompilation)
+                || session != _session || epoch != _buildEpoch || _project == null || _transitioning || _closing) return;
             cancellationToken.ThrowIfCancellationRequested();
-            if (_changes.Count > 0) { _buildAgain = true; _buildAgainExplicit |= explicitRequest; return; }
+            if (HasCompileEdits) { _buildAgain = true; _buildAgainExplicit |= explicitRequest; return; }
             var revision = _revision; var project = _project;
             var chosenEntry = entryFile ?? (_activePreviewEntry is not null && !string.Equals(_activePreviewEntry, project.MainPath, StringComparison.OrdinalIgnoreCase)
                 ? Path.GetRelativePath(project.Root, _activePreviewEntry) : null);
@@ -378,7 +410,7 @@ public partial class MainWindow : Window
             project = await LoadCompileEntryAsync(project, chosenEntry, cancellationToken);
             if (_project.IsolateEntryOutputs) project = project with { IsolateEntryOutputs = true };
             if (session != _session || epoch != _buildEpoch || _transitioning || _closing) return;
-            if (revision != _revision || _changes.Count > 0) { _buildAgain = true; _buildAgainExplicit |= explicitRequest; return; }
+            if (revision != _revision || HasCompileEdits) { _buildAgain = true; _buildAgainExplicit |= explicitRequest; return; }
             _lastCompileEntryPath = project.MainPath; _lastCompileRevision = revision; _lastCompileBuildEpoch = epoch;
             _lastCompilePreviewPublished = false; _lastCompileDependenciesCurrent = false;
             var inputs = new CompileInputSnapshot(project); _activeCompileInputs = inputs;
@@ -386,13 +418,13 @@ public partial class MainWindow : Window
             if (!explicitRequest)
             {
                 var cached = await _compiler.GetCachedPreviewAsync(project, _settings);
-                if (revision != _revision || _changes.Count > 0) { _buildAgain = true; return; }
+                if (revision != _revision || HasCompileEdits) { _buildAgain = true; return; }
                 if (cached is { IsCurrent: true } && await inputs.IsCurrentAsync(_projects, cancellationToken))
                 {
                     var dependencyVersion = inputs.ChangeVersion;
                     if (_pdfPath != cached.PdfPath) { _pdfGeneration++; await LoadActivePreviewAsync(cached.PdfPath); RestorePendingPreviewPosition(); }
                     if (session != _session || epoch != _buildEpoch || _transitioning || _closing) return;
-                    var cacheCurrent = dependencyVersion == inputs.ChangeVersion && revision == _revision && _changes.Count == 0;
+                    var cacheCurrent = dependencyVersion == inputs.ChangeVersion && revision == _revision && !HasCompileEdits;
                     _pdfPath = cached.PdfPath; _pdfRevision = cacheCurrent ? revision : -1; _previewProject = project; _previewInputs = inputs;
                     _previewWarning = !cacheCurrent; RefreshTabs();
                     Status(cacheCurrent ? "已复用本地编译缓存" : "预览载入期间依赖已修改 · 请重新编译");
@@ -412,7 +444,7 @@ public partial class MainWindow : Window
             LogText.Text = result.Log; DiagnosticsList.ItemsSource = result.Diagnostics;
             var entryLabel = Path.GetRelativePath(project.Root, project.MainPath);
             LogExpander.Header = result.Success ? $"编译输出 · {entryLabel} · {result.Duration.TotalSeconds:F1}s · {result.Engine}" : $"编译输出 · {entryLabel} · 需要处理的问题";
-            if (result.Success && result.PdfPath != null && revision == _revision && _changes.Count == 0 && _lastCompileDependenciesCurrent)
+            if (result.Success && result.PdfPath != null && revision == _revision && !HasCompileEdits && _lastCompileDependenciesCurrent)
             {
                 var dependencyVersion = inputs.ChangeVersion;
                 _pdfGeneration++; _pdfRevision = -1;
@@ -422,7 +454,7 @@ public partial class MainWindow : Window
                 if (session != _session || epoch != _buildEpoch || _transitioning || _closing) return;
                 _lastCompileDependenciesCurrent &= dependencyVersion == inputs.ChangeVersion;
                 _pdfPath = result.PdfPath; _pdfRevision = _lastCompileDependenciesCurrent ? revision : -1; _previewProject = project; _previewInputs = inputs;
-                _lastCompilePreviewPublished = revision == _revision && _changes.Count == 0 && _lastCompileDependenciesCurrent;
+                _lastCompilePreviewPublished = revision == _revision && !HasCompileEdits && _lastCompileDependenciesCurrent;
                 Status(_lastCompilePreviewPublished ? $"编译成功 · {entryLabel} · {result.Engine} · {result.Duration.TotalSeconds:F1}s" + (!result.SynctexAvailable ? " · 未生成 SyncTeX 定位信息" : "") : "预览载入期间源码已修改 · 结果已过期，请重新编译");
                 if (revision == _revision) QueueFollowSync();
             }
@@ -480,7 +512,8 @@ public partial class MainWindow : Window
         if (_inverseNavigationOwner != 0 || _followAwaitingSourceInteraction || _previewUserOwnsView) return;
         _navigationRequest++;
         CancelForwardSync();
-        if (_settings.FollowMode == PreviewFollowMode.None || _transitioning || _closing) { _syncTimer.Stop(); return; }
+        if (_settings.FollowMode == PreviewFollowMode.None || _transitioning || _closing ||
+            ProjectFile.IsMarkdownPath(Editor.CurrentFilePath)) { _syncTimer.Stop(); return; }
         // Throttle updates without waiting for a long scroll/key gesture to finish.
         if (!_syncTimer.IsEnabled) _syncTimer.Start();
     }
@@ -488,6 +521,8 @@ public partial class MainWindow : Window
     private async Task ForwardAsync(bool explicitRequest)
     {
         if (_transitioning || _closing) return;
+        if (ProjectFile.IsMarkdownPath(Editor.CurrentFilePath))
+        { if (explicitRequest) Status("Markdown 文档在编辑区实时排版。"); return; }
         if (explicitRequest) { _pendingPreviewPosition = null; _followAwaitingSourceInteraction = false; _previewUserOwnsView = false; _userNavigationSequence++; }
         if (_building || _externalChangePending) return;
         if (!explicitRequest && (_settings.FollowMode == PreviewFollowMode.None || _inverseNavigationOwner != 0 || _followAwaitingSourceInteraction || _previewUserOwnsView)) return;
@@ -562,7 +597,7 @@ public partial class MainWindow : Window
     private void RefreshIndex()
     {
         if (_project == null) return;
-        var files = CurrentFiles().ToArray(); var index = _sidebarIndex.Update(files);
+        var files = CurrentFiles().ToArray(); var index = WithMarkdownOutline(_sidebarIndex.Update(files), files);
         foreach (var sourceEditor in Editors) sourceEditor.SetProjectFiles(files);
         SidebarTitle.ToolTip = (_sidebar == "files" ? _project.Root + "\n" : "") + $"{files.Length} 个依赖文件 · {index.Labels.Count} 个标签\n{index.Citations.Count} 条参考文献";
         if (_project.Warnings.Count > 0) SidebarTitle.ToolTip += "\n" + string.Join(Environment.NewLine, _project.Warnings);
@@ -606,7 +641,7 @@ public partial class MainWindow : Window
     private void SetupWatcher()
     {
         _watcher?.Dispose(); if (_project == null) return;
-        var session = _session; var root = _project.Root;
+        var session = _session; var root = _project.Root; var markdownWorkspace = _project.IsMarkdown;
         var watcher = new FileSystemWatcher(root) { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size };
         _watcher = watcher;
         watcher.Created += (_, e) => QueueDirectoryCatalogChange(e.FullPath, session, watcher);
@@ -615,7 +650,7 @@ public partial class MainWindow : Window
         void Changed(string path)
         {
             if (Dispatcher.HasShutdownStarted || !IsWatchedCompileLocation(root, path)) return;
-            var potentialInput = IsPotentialCompileInput(root, path);
+            var potentialInput = !markdownWorkspace && IsPotentialCompileInput(root, path);
             var source = TeXeed.App.AI.AiWorkspaceFiles.IsSource(path);
             Dispatcher.BeginInvoke(() =>
             {
@@ -629,7 +664,9 @@ public partial class MainWindow : Window
                 if (!ReferenceEquals(_activeCompileInputs, _previewInputs)) _previewInputs?.Observe(path);
                 foreach (var entry in _entryPreviews.Values)
                     if (!ReferenceEquals(entry.Inputs, _activeCompileInputs) && !ReferenceEquals(entry.Inputs, _previewInputs)) entry.Inputs?.Observe(path);
-                _externalChangePending = true; _assetChangePending |= !source;
+                var editableMarkdown = ProjectFile.IsMarkdownPath(path) &&
+                    _project?.Files.Any(file => file.IsEditable && file.Path.Equals(path, StringComparison.OrdinalIgnoreCase)) == true;
+                _externalChangePending = true; _assetChangePending |= !source && !editableMarkdown;
                 QueueExternalRefresh();
             });
         }
@@ -704,7 +741,7 @@ public partial class MainWindow : Window
     private async void Open_Click(object sender, RoutedEventArgs e)
     {
         if (_transitioning || _closing) return;
-        var dialog = new OpenFileDialog { Title = "打开主 LaTeX 文件", Filter = "LaTeX 文档 (*.tex)|*.tex", CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = "打开文档", Filter = "支持的文档 (*.tex;*.md;*.markdown)|*.tex;*.md;*.markdown|LaTeX 文档 (*.tex)|*.tex|Markdown 文档 (*.md;*.markdown)|*.md;*.markdown", CheckFileExists = true };
         if (dialog.ShowDialog(this) == true) await OpenAsync(dialog.FileName);
     }
     private Task OpenSeparateProjectAsync(string path) => SwitchProjectAsync(path, false);
@@ -717,11 +754,23 @@ public partial class MainWindow : Window
     private async void New_Click(object sender, RoutedEventArgs e)
     {
         if (_transitioning || _closing) return;
-        var dialog = new SaveFileDialog { Title = "新建 LaTeX 文档", Filter = "LaTeX 文档 (*.tex)|*.tex", FileName = "main.tex", DefaultExt = ".tex" };
+        var dialog = new SaveFileDialog { Title = "新建文档", Filter = "LaTeX 文档 (*.tex)|*.tex|Markdown 文档 (*.md)|*.md", FileName = "main" };
         if (dialog.ShowDialog(this) != true) return;
         await SwitchProjectAsync(dialog.FileName, true);
     }
-    private async void Save_Click(object sender, RoutedEventArgs e) => await BuildAsync();
+    private async void Save_Click(object sender, RoutedEventArgs e) => await SaveCurrentDocumentAsync();
+
+    private async Task SaveCurrentDocumentAsync()
+    {
+        if (_project is null) return;
+        var path = Editors.FirstOrDefault(editor => editor.IsKeyboardFocusWithin)?.CurrentFilePath;
+        if (path is null)
+            path = _workspaceTabs.FocusedTab is { } focused && TabWorkspace.IsSource(focused)
+                ? focused : Editor.IsVisible ? Editor.CurrentFilePath : null;
+        if (path is not null && (_project.IsMarkdown || ProjectFile.IsMarkdownPath(path)))
+            await SaveAsync(includeFile: candidate => candidate.Equals(path, StringComparison.OrdinalIgnoreCase));
+        else if (!_project.IsMarkdown) await BuildAsync();
+    }
     private async void Build_Click(object sender, RoutedEventArgs e) => await BuildAsync();
     private void Cancel_Click(object sender, RoutedEventArgs e) { _buildEpoch++; _buildAgain = false; _buildAgainExplicit = false; _scheduledBuildExplicit = false; _liveTimer.Stop(); _compiler.Cancel(); Status("编译已取消"); }
     private async void Sync_Click(object sender, RoutedEventArgs e) => await ForwardAsync(true);
@@ -788,9 +837,10 @@ public partial class MainWindow : Window
     }
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new SettingsWindow(_settings, _project is null ? null : _project with { Files = CurrentFiles().ToArray() }, CurrentPreviewOptions, ApplyPreviewOptions, Preview) { Owner = this, ShowActivated = ShowActivated };
+        var project = _project is { IsMarkdown: false } latex ? latex with { Files = CurrentFiles().ToArray() } : null;
+        var dialog = new SettingsWindow(_settings, project, CurrentPreviewOptions, ApplyPreviewOptions, Preview) { Owner = this, ShowActivated = ShowActivated };
         if (dialog.ShowDialog() != true) return;
-        if (_project is not null) { _project = _project with { ConfiguredName = dialog.ProjectName }; RefreshTabs(); }
+        if (_project is { IsMarkdown: false }) { _project = _project with { ConfiguredName = dialog.ProjectName }; RefreshTabs(); }
         _settings = dialog.Settings; PersistSettings(); LiveMenuItem.IsChecked = _settings.LivePreview;
         foreach (var sourceEditor in Editors) { sourceEditor.FontSize = _settings.FontSize; sourceEditor.FontFamily = new FontFamily(_settings.EditorFontFamily); sourceEditor.FontWeight = EditorTypography.WeightFor(_settings.EditorFontFamily); }
         foreach (var preview in ExistingPreviews)
@@ -812,7 +862,7 @@ public partial class MainWindow : Window
         else if (_settings.LivePreview && _project != null) ScheduleLiveBuild();
     }
     private void Help_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this,
-        "打开主 .tex 文件会自动加载项目依赖。\n\nAlt　激活菜单（菜单栏常驻）\nF11　进入 / 退出全屏\nCtrl+B　折叠 / 展开工作区\nCtrl+S　会话整理时完成本轮整理，编辑 TeX 时保存全部文件并编译\nCtrl+Enter　编译文档\nCtrl+Space　自动补全\nCtrl+/　切换注释\nTab / Shift+Tab　缩进 / 取消缩进\nCtrl+Shift+F　格式化\nCtrl+F　文件内查找\nCtrl+H　文件内替换\nAlt+左键单击　添加光标\nAlt+左键拖动 / 中键拖动　列框选\nEsc　返回单光标\nCtrl+J　按光标定位 PDF\nPDF 右键菜单“跳转到源码”或 Ctrl+左键　返回源码\nPDF Ctrl+滚轮　以鼠标下的内容为中心缩放\n\n编辑器字体可在设置中选择，固定按英文一格、中文两格排版。\nPDF 预览栏可选择不跟随、跟随光标或跟随视图，选择会自动保存；跟随光标时，对应内容始终垂直居中。\n实时预览开启时，修改会在短暂延迟后自动保存并编译。\n编译需要安装 TeX Live 或 MiKTeX，也支持配置 Tectonic。\n中文文档建议使用 ctex 宏包及 XeLaTeX。\n动态生成的文件路径、外部目录引用需要手动整理到主文件目录内。", "TeXeed 使用说明", MessageBoxButton.OK, MessageBoxImage.Information);
+        "打开主 .tex 文件会自动加载项目依赖。打开 .md 或 .markdown 文件可边看排版边编辑。\n\nAlt　激活菜单（菜单栏常驻）\nF11　进入 / 退出全屏\nCtrl+B　折叠 / 展开工作区\nCtrl+S　完成会话整理、保存 Markdown，或保存 TeX 并编译\nCtrl+Enter　编译 TeX 文档\nCtrl+Space　自动补全\nCtrl+/　切换 Markdown 源码视图或 TeX 注释\nTab / Shift+Tab　缩进 / 取消缩进\nCtrl+Shift+F　格式化\nCtrl+F　文件内查找\nCtrl+H　文件内替换\nAlt+左键单击　添加光标\nAlt+左键拖动 / 中键拖动　列框选\nEsc　返回单光标\nCtrl+J　按光标定位 PDF\nPDF 右键菜单“跳转到源码”或 Ctrl+左键　返回源码\nPDF Ctrl+滚轮　以鼠标下的内容为中心缩放\n\n编辑器字体可在设置中选择，固定按英文一格、中文两格排版。\nPDF 预览栏可选择不跟随、跟随光标或跟随视图，选择会自动保存；跟随光标时，对应内容始终垂直居中。\nTeX 实时预览开启时，修改会在短暂延迟后自动保存并编译。\n编译需要安装 TeX Live 或 MiKTeX，也支持配置 Tectonic。\n中文文档建议使用 ctex 宏包及 XeLaTeX。\n动态生成的文件路径、外部目录引用需要手动整理到主文件目录内。", "TeXeed 使用说明", MessageBoxButton.OK, MessageBoxImage.Information);
     private void About_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this, $"TeXeed {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}\n原生 Windows LaTeX 工作区\n\nC# · .NET 10 · WPF\nAvalonEdit / WpfMath (MIT) · PDFiumCore (Apache-2.0) · PDFium\n\n第三方许可随发行包提供。", "关于 TeXeed", MessageBoxButton.OK, MessageBoxImage.Information);
     private async void Window_KeyDown(object sender, KeyEventArgs e)
     {
@@ -848,7 +898,7 @@ public partial class MainWindow : Window
         {
             case Key.O: Open_Click(this, e); break;
             case Key.N: New_Click(this, e); break;
-            case Key.S: await BuildAsync(); break;
+            case Key.S: await SaveCurrentDocumentAsync(); break;
             case Key.Enter: await BuildAsync(); break;
             case Key.J: await ForwardAsync(true); break;
             case Key.B: ToggleWorkspace(); break;
@@ -857,7 +907,8 @@ public partial class MainWindow : Window
     }
     private async void Window_Drop(object sender, DragEventArgs e)
     {
-        if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.FirstOrDefault(f => f.EndsWith(".tex", StringComparison.OrdinalIgnoreCase)) is { } path) { e.Handled = true; await OpenAsync(path); }
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.FirstOrDefault(f => f.EndsWith(".tex", StringComparison.OrdinalIgnoreCase) || ProjectFile.IsMarkdownPath(f)) is { } path)
+        { e.Handled = true; await OpenAsync(path); }
     }
     private async void Window_Closing(object? sender, CancelEventArgs e)
     {

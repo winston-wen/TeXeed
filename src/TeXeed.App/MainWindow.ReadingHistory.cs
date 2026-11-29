@@ -33,9 +33,9 @@ public partial class MainWindow
             LeftActive = _workspaceTabs.Active(TabSide.Left), RightActive = _workspaceTabs.Active(TabSide.Right), FocusedSide = _workspaceTabs.FocusedSide,
             PreviewDocks = CapturePreviewDocks(),
             ActivePreviewEntry = _activePreviewEntry,
-            Editors = editorPositions, Preview = EntryState(_project.MainPath).Position,
+            Editors = editorPositions, Preview = _project.IsMarkdown ? null : EntryState(_project.MainPath).Position,
             PreviewPositions = _entryPreviews.Where(p => p.Value.Position is not null).ToDictionary(p => p.Key, p => p.Value.Position!, StringComparer.OrdinalIgnoreCase),
-            MainEntries = _entryPreviews.Keys.Append(_project.MainPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+            MainEntries = _project.IsMarkdown ? [] : _entryPreviews.Keys.Append(_project.MainPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
             LeftWidth = leftWidth, RightWidth = rightWidth, SidebarExpanded = _workspaceExpanded,
             SidebarWidth = _workspaceExpanded ? SidebarColumn.ActualWidth : _expandedWorkspaceWidth, Sidebar = _sidebar,
             WindowLeft = bounds.Left, WindowTop = bounds.Top, WindowWidth = bounds.Width, WindowHeight = bounds.Height,
@@ -50,7 +50,9 @@ public partial class MainWindow
     {
         if (state is null || _project is null) return false;
         var root = _project.Root;
-        foreach (var entry in (state.MainEntries ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Take(100))
+        var markdownWorkspace = _project.IsMarkdown;
+        var entries = markdownWorkspace ? [] : state.MainEntries ?? [];
+        foreach (var entry in entries.Where(p => !string.IsNullOrWhiteSpace(p)).Take(100))
         {
             try
             {
@@ -89,6 +91,7 @@ public partial class MainWindow
         }
         bool Valid(string key)
         {
+            if (markdownWorkspace && TabWorkspace.IsPreview(key)) return false;
             if (key == TabWorkspace.PreviewKey || key == TabWorkspace.AiSettingsKey || key == TabWorkspace.AiHistoryKey) return true;
             if (TabWorkspace.IsAiRelations(key))
             {
@@ -107,6 +110,8 @@ public partial class MainWindow
         }
         var left = (state.LeftTabs ?? []).Where(key => key is not null && Valid(key)).Take(200).ToArray();
         var right = (state.RightTabs ?? []).Where(key => key is not null && Valid(key)).Take(200).ToArray();
+        if (markdownWorkspace && !left.Concat(right).Contains(_project.MainPath, StringComparer.OrdinalIgnoreCase))
+            left = [_project.MainPath, .. left];
         if (left.Concat(right).Contains(TabWorkspace.AiHistoryKey)) OpenAiHistory();
         foreach (var (path, position) in state.Editors ?? [])
         {

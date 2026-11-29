@@ -1,16 +1,21 @@
 namespace TeXeed.Core;
 
-public enum ProjectFileKind { Tex, Bibliography, Style, Asset }
+public enum ProjectFileKind { Tex, Bibliography, Style, Asset, Markdown }
 public sealed record ProjectFile(string Path, string RelativePath, ProjectFileKind Kind, string Content)
 {
     public string Name => System.IO.Path.GetFileName(Path);
     public bool IsEditable => Kind != ProjectFileKind.Asset;
+    public static bool IsMarkdownPath(string? path) =>
+        string.Equals(System.IO.Path.GetExtension(path), ".md", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(System.IO.Path.GetExtension(path), ".markdown", StringComparison.OrdinalIgnoreCase);
 }
 public sealed record TexProject(string Root, string MainPath, IReadOnlyList<ProjectFile> Files, IReadOnlyList<string> Warnings)
 {
     public bool IsolateEntryOutputs { get; init; }
     public string? ConfiguredName { get; init; }
-    public string Name => string.IsNullOrWhiteSpace(ConfiguredName) ? new System.IO.DirectoryInfo(Root).Name : ConfiguredName;
+    public bool IsMarkdown => ProjectFile.IsMarkdownPath(MainPath);
+    public string Name => IsMarkdown ? System.IO.Path.GetFileName(MainPath) :
+        string.IsNullOrWhiteSpace(ConfiguredName) ? new System.IO.DirectoryInfo(Root).Name : ConfiguredName;
     public string DocumentTitle => LatexTitle.PlainText(LatexSyntax.Commands(LatexSyntax.Analyze(
         Files.FirstOrDefault(f => string.Equals(f.Path, MainPath, StringComparison.OrdinalIgnoreCase))?.Content ?? "").Code)
         .FirstOrDefault(c => c.Name == "title" && c.Arguments.Count > 0)?.Arguments[0] ?? "");

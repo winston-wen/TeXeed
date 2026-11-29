@@ -23,6 +23,21 @@ public sealed class ProjectService
             ? Path.GetDirectoryName(mainPath) ?? throw new ArgumentException("主文件必须位于文件夹中。", nameof(mainPath))
             : Path.TrimEndingDirectorySeparator(Path.GetFullPath(rootDirectory));
         EnsureSafePath(root, mainPath);
+        if (ProjectFile.IsMarkdownPath(mainPath))
+        {
+            var file = new FileInfo(mainPath);
+            if (!file.Exists) throw new FileNotFoundException("找不到 Markdown 文件。", mainPath);
+            if (file.Length > MaximumTextFileBytes) throw new InvalidDataException("Markdown 文件不能超过 8 MB。");
+            var bytes = await File.ReadAllBytesAsync(mainPath, ct);
+            if (bytes.LongLength > MaximumTextFileBytes) throw new InvalidDataException("Markdown 文件不能超过 8 MB。");
+            try
+            {
+                return new TexProject(root, mainPath,
+                    [new ProjectFile(mainPath, Path.GetRelativePath(root, mainPath), ProjectFileKind.Markdown, Decode(bytes).Text)], []);
+            }
+            catch (DecoderFallbackException ex)
+            { throw new InvalidDataException("Markdown 文件不是有效的 UTF-8 或带 BOM 的 Unicode 文本，请先转换文件编码。", ex); }
+        }
         if (!File.Exists(mainPath)) throw new FileNotFoundException("找不到 LaTeX 主文件。", mainPath);
         var files = new List<ProjectFile>();
         var warnings = new List<string>();

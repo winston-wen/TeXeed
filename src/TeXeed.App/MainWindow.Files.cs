@@ -89,7 +89,9 @@ public partial class MainWindow
         if (item.Tag is string path) { if (!string.Equals(path, Editor.CurrentFilePath, StringComparison.OrdinalIgnoreCase)) OpenExplorerFile(path); }
         else { item.IsExpanded = !item.IsExpanded; e.Handled = true; }
     }
-    private async void OpenExplorerFile(string path)
+    private async void OpenExplorerFile(string path) => await OpenExplorerFileAsync(path);
+
+    private async Task OpenExplorerFileAsync(string path)
     {
         if (_project is null || !_openingExplorerFiles.Add(path)) return;
         var session = _session; var request = ++_fileOpenRequest;

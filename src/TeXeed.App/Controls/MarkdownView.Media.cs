@@ -48,7 +48,7 @@ public sealed partial class MarkdownView
     {
         var view = new MarkdownView { Padding = new Thickness(0), Margin = new Thickness(-AiChatTypography.RichTextInset, 0, -AiChatTypography.RichTextInset, 0), FontFamily = FontFamily, FontSize = FontSize,
             ImageBaseDirectory = ImageBaseDirectory, SourceLink = SourceLink, LocalLink = LocalLink, FormulaAsset = FormulaAsset, _math = _math, _tableOwner = this, _revisionRanges = _revisionRanges,
-            _restoringSpacedEmphasis = this._restoringSpacedEmphasis };
+            LocalImagesOnly = LocalImagesOnly, _restoringSpacedEmphasis = this._restoringSpacedEmphasis };
         view.SetBinding(ContextMenuProperty, new System.Windows.Data.Binding(nameof(ContextMenu)) { Source = this });
         var document = view.NewDocument(); view.AddBlock(document.Blocks, source, depth); view.Document = document;
         var table = (Table)document.Blocks.FirstBlock!; table.Margin = new Thickness(0);
@@ -128,10 +128,17 @@ public sealed partial class MarkdownView
         uri = null!;
         if (string.IsNullOrWhiteSpace(source)) return false;
         if (Uri.TryCreate(source, UriKind.Absolute, out var absolute))
-        { if (absolute.Scheme is not ("file" or "http" or "https")) return false; uri = absolute; return true; }
+        {
+            if (absolute.Scheme is not ("file" or "http" or "https") || LocalImagesOnly && (!absolute.IsFile || absolute.IsUnc)) return false;
+            uri = absolute; return true;
+        }
         _hasRelativeImages = true;
         if (string.IsNullOrWhiteSpace(ImageBaseDirectory)) return false;
-        try { uri = new Uri(Path.GetFullPath(Path.Combine(ImageBaseDirectory, Uri.UnescapeDataString(source)))); return true; }
+        try
+        {
+            uri = new Uri(Path.GetFullPath(Path.Combine(ImageBaseDirectory, Uri.UnescapeDataString(source))));
+            return !LocalImagesOnly || uri.IsFile && !uri.IsUnc;
+        }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { return false; }
     }
     private System.Windows.Documents.Inline ImageInline(Uri uri, string alt)

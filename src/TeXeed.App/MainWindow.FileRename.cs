@@ -4,12 +4,13 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using TeXeed.App.AI;
 using TeXeed.App.Services;
+using TeXeed.Core;
 
 namespace TeXeed.App;
 
 public partial class MainWindow
 {
-    private static string RenamedPath(string root, string previous, string name)
+    private string RenamedPath(string root, string previous, string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name != name.Trim() || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
             || name is "." or ".." || name.EndsWith('.') || name.Split('.')[0].ToUpperInvariant() is "CON" or "PRN" or "AUX" or "NUL"
@@ -20,6 +21,9 @@ public partial class MainWindow
         for (var current = previous; !current.Equals(root, StringComparison.OrdinalIgnoreCase); current = Path.GetDirectoryName(current)!)
             if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("不能重命名符号链接中的文件。");
         var next = Path.Combine(Path.GetDirectoryName(previous)!, name);
+        if (previous.Equals(_project?.MainPath, StringComparison.OrdinalIgnoreCase) &&
+            ProjectFile.IsMarkdownPath(previous) != ProjectFile.IsMarkdownPath(next))
+            throw new ArgumentException("当前主文件须保留文档格式。Markdown 主文件使用 .md 或 .markdown。");
         if (!next.Equals(previous, StringComparison.OrdinalIgnoreCase) && (File.Exists(next) || Directory.Exists(next))) throw new IOException("同名文件或文件夹已存在。");
         return next;
     }
@@ -70,7 +74,11 @@ public partial class MainWindow
             _project = _project with
             {
                 MainPath = isMain ? next : _project.MainPath,
-                Files = _project.Files.Select(file => file.Path.Equals(previous, StringComparison.OrdinalIgnoreCase) ? file with { Path = next, RelativePath = Path.GetRelativePath(root, next) } : file).ToArray()
+                Files = _project.Files.Select(file => file.Path.Equals(previous, StringComparison.OrdinalIgnoreCase) ? file with
+                {
+                    Path = next, RelativePath = Path.GetRelativePath(root, next),
+                    Kind = file.Kind == ProjectFileKind.Markdown || ProjectFile.IsMarkdownPath(next) && !ProjectFile.IsMarkdownPath(previous) ? AiWorkspaceFiles.Kind(next) : file.Kind
+                } : file).ToArray()
             };
             if (_changes.Remove(previous, out var text)) _changes[next] = text;
             _workspaceTabs.RenameSource(previous, next);

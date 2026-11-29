@@ -1,0 +1,24 @@
+using System.Buffers.Binary;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
+
+var data = File.ReadAllBytes(args[0]);
+using var pe = new PEReader(new MemoryStream(data));
+var metadata = pe.GetMetadataReader();
+var table = pe.PEHeaders.MetadataStartOffset + metadata.GetTableMetadataOffset(TableIndex.AssemblyRef);
+foreach (var handle in metadata.AssemblyReferences)
+{
+    var reference = metadata.GetAssemblyReference(handle);
+    if (metadata.GetString(reference.Name) != "TeXeed") continue;
+    if (reference.Version != new Version(0, 6, 15, 0)) throw new InvalidOperationException(reference.Version.ToString());
+
+    // AssemblyRef starts with Major, Minor, Build and Revision as UInt16 values.
+    var row = table + (MetadataTokens.GetRowNumber(handle) - 1) * metadata.GetTableRowSize(TableIndex.AssemblyRef);
+    var build = data.AsSpan(row + 4, sizeof(ushort));
+    if (BinaryPrimitives.ReadUInt16LittleEndian(build) != 15) throw new InvalidOperationException("Unexpected AssemblyRef row");
+    BinaryPrimitives.WriteUInt16LittleEndian(build, 14);
+    File.WriteAllBytes(args[1], data);
+    return;
+}
+throw new InvalidOperationException("No TeXeed assembly reference");

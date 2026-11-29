@@ -12,6 +12,9 @@ public sealed class LatexTitleBlock : TextBlock
     public static readonly DependencyProperty LatexProperty = DependencyProperty.Register(
         nameof(Latex), typeof(string), typeof(LatexTitleBlock), new PropertyMetadata("", Rebuild));
     public string Latex { get => (string)GetValue(LatexProperty); set => SetValue(LatexProperty, value); }
+    public static readonly DependencyProperty IsPlainTextProperty = DependencyProperty.Register(
+        nameof(IsPlainText), typeof(bool), typeof(LatexTitleBlock), new PropertyMetadata(false, Rebuild));
+    public bool IsPlainText { get => (bool)GetValue(IsPlainTextProperty); set => SetValue(IsPlainTextProperty, value); }
 
     static LatexTitleBlock() => FontSizeProperty.OverrideMetadata(typeof(LatexTitleBlock),
         new FrameworkPropertyMetadata(SystemFonts.MessageFontSize, Rebuild));
@@ -20,7 +23,8 @@ public sealed class LatexTitleBlock : TextBlock
     {
         var block = (LatexTitleBlock)target;
         block.Inlines.Clear();
-        Add(block.Inlines, LatexTitle.Parse(block.Latex), block.FontSize);
+        if (block.IsPlainText) block.Inlines.Add(new Run(block.Latex));
+        else Add(block.Inlines, LatexTitle.Parse(block.Latex), block.FontSize);
     }
 
     private static void Add(InlineCollection inlines, IReadOnlyList<TitlePart> parts, double size)

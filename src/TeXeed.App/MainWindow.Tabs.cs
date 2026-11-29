@@ -30,6 +30,7 @@ public partial class MainWindow
             InitializeTabStrip(strip, side);
             GroupPane(side).PreviewMouseDown += (_, _) => { if (!_updatingWorkspace) _workspaceTabs.Focus(side); };
             editor.GotKeyboardFocus += (_, _) => SetActiveSource(editor);
+            editor.MarkdownModeChanged += (_, _) => UpdateMarkdownChrome();
             editor.PreviewMouseDown += (_, _) => ResumeFollowFromSource(editor);
             editor.PreviewKeyDown += (_, _) => ResumeFollowFromSource(editor);
             editor.PreviewMouseWheel += (_, _) => ResumeFollowFromSource(editor);
@@ -69,6 +70,7 @@ public partial class MainWindow
         if (_updatingWorkspace) return;
         _activeEditor = editor;
         _workspaceTabs.Focus(ReferenceEquals(editor, LeftEditor) ? TabSide.Left : TabSide.Right);
+        UpdateMarkdownChrome();
         OutlineTree.MarkCaret(editor.CurrentLocation); BookmarkTree.MarkCaret(editor.CurrentLocation);
         OutlineTree.HighlightViewport(editor.VisibleSourceRange); BookmarkTree.HighlightViewport(editor.VisibleSourceRange);
         MoveLogTo(ReferenceEquals(editor, LeftEditor) ? TabSide.Left : TabSide.Right);
@@ -139,6 +141,7 @@ public partial class MainWindow
     private async Task ShowEntryPreviewAsync(string entry)
     {
         if (_project is null || _closing || _transitioning) return;
+        if (_project.IsMarkdown) { Status("Markdown 文档在编辑区实时排版。"); return; }
         var session = _session;
         var key = PreviewKeyForEntry(entry);
         var owner = _workspaceTabs.Owner(key);
@@ -275,6 +278,7 @@ public partial class MainWindow
             _tabs.Clear(); _tabs.AddRange(_workspaceTabs.Sources);
             if (_workspaceTabs.FocusedTab is { } selected && TabWorkspace.IsSource(selected)) _activeEditor = SourceEditor(_workspaceTabs.FocusedSide);
             UpdateCursorStatus();
+            UpdateMarkdownChrome();
         }
         finally { _updatingWorkspace = false; }
         if (!Editor.IsVisible && Editors.FirstOrDefault(editor => editor.IsVisible) is { } visible) _activeEditor = visible;

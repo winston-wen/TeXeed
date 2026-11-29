@@ -15,7 +15,7 @@ internal static class AiWorkspaceFiles
     private static readonly HashSet<string> SourceExtensions = new(StringComparer.OrdinalIgnoreCase)
         { ".tex", ".bib", ".sty", ".cls", ".bst", ".ltx", ".dtx", ".ins", ".def", ".clo", ".bbx", ".cbx", ".lbx", ".cfg", ".fd" };
     private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
-        { ".md", ".txt", ".rst", ".adoc", ".csv", ".json", ".yaml", ".yml", ".toml", ".xml", ".sh", ".ps1", ".cmd", ".bat", ".py", ".lua" };
+        { ".md", ".markdown", ".txt", ".rst", ".adoc", ".csv", ".json", ".yaml", ".yml", ".toml", ".xml", ".sh", ".ps1", ".cmd", ".bat", ".py", ".lua" };
     private static readonly HashSet<string> IgnoredDirectories = new(StringComparer.OrdinalIgnoreCase)
         { "node_modules", "__pycache__", "bin", "obj", "build", "out", "output", "dist", "target", "texmf-dist", "texmf-var", "texmf-cache" };
     private static readonly HashSet<string> GeneratedExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -33,7 +33,8 @@ internal static class AiWorkspaceFiles
         Path.GetFileName(path).Equals("README", StringComparison.OrdinalIgnoreCase) ||
         Path.GetFileName(path).Equals("LICENSE", StringComparison.OrdinalIgnoreCase);
     internal static ProjectFileKind Kind(string path) => Path.GetExtension(path).ToLowerInvariant() switch
-        { ".tex" or ".ltx" => ProjectFileKind.Tex, ".bib" => ProjectFileKind.Bibliography, _ => ProjectFileKind.Style };
+        { ".tex" or ".ltx" => ProjectFileKind.Tex, ".bib" => ProjectFileKind.Bibliography,
+          ".md" or ".markdown" => ProjectFileKind.Markdown, _ => ProjectFileKind.Style };
     internal static bool IsBuildMetadataFile(string relative)
     {
         var parts = relative.Replace('\\', '/').Split('/');

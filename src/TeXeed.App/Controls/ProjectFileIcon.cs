@@ -22,7 +22,7 @@ public sealed class ProjectFileIcon : FrameworkElement
         : Kind switch
         {
             ".tex" or ".ltx" or ".bib" => ThemeManager.Current.IsDark ? "file_type_tex" : "file_type_light_tex",
-            ".md" or ".rst" => "file_type_markdown", ".pdf" => "file_type_pdf2",
+            ".md" or ".markdown" or ".rst" => "file_type_markdown", ".pdf" => "file_type_pdf2",
             ".png" or ".jpg" or ".jpeg" or ".gif" or ".svg" or ".webp" => "file_type_image",
             ".json" => "file_type_json", ".cs" => "file_type_csharp", ".txt" => "file_type_text",
             ".sty" or ".cls" or ".cfg" or ".toml" or ".yaml" or ".yml" => "file_type_config", _ => "default_file"

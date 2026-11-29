@@ -357,6 +357,7 @@ public sealed class OutlineNode : INotifyPropertyChanged
     public IndexEntry Entry { get; private set; } = new("", "", 1);
     public string Title => Entry.Title;
     public string Latex => Entry.Latex ?? Entry.Title;
+    public bool IsPlainTextTitle => ProjectFile.IsMarkdownPath(Entry.Path);
     public string Tooltip { get; private set; } = "";
     public bool IsRoot { get; private set; }
     public string LevelLabel { get; private set; } = "h1";
@@ -378,11 +379,11 @@ public sealed class OutlineNode : INotifyPropertyChanged
         {
             Entry = entry;
             Tooltip = $"{entry.Title}\n{Path.GetRelativePath(root, entry.Path)}:{entry.Line}";
-            Changed(nameof(Title)); Changed(nameof(Latex)); Changed(nameof(Tooltip));
+            Changed(nameof(Title)); Changed(nameof(Latex)); Changed(nameof(IsPlainTextTitle)); Changed(nameof(Tooltip));
         }
         var isRoot = depth == 1;
         if (IsRoot != isRoot) { IsRoot = isRoot; Changed(nameof(IsRoot)); }
-        var label = $"h{depth}";
+        var label = $"h{(IsPlainTextTitle ? entry.Level : depth)}";
         if (LevelLabel != label) { LevelLabel = label; Changed(nameof(LevelLabel)); }
     }
     private void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));

@@ -246,13 +246,14 @@ public partial class MainWindow
                         CheckSession(token);
                         return !saved ? "保存未完成，请检查文件冲突。" : _changes.Count > 0 ? "保存期间又有新的编辑，仍有未保存内容，请再次保存。" : "已保存项目修改。";
                     }
+                    if (project.IsMarkdown) return "当前工作区的主文件是 Markdown。用 save_project 保存，TeX 文件可另作主文件打开。";
                     var entryFile = args.TryGetProperty("entry_file", out var entryValue) ? entryValue.GetString() ?? "" : "";
                     _lastCompileResult = null;
                     _lastCompileEntryPath = null; _lastCompileRevision = -1; _lastCompileBuildEpoch = -1; _lastCompilePreviewPublished = false;
                     await BuildAsync(true, token, reportErrors: false, entryFile: entryFile);
                     CheckSession(token);
                     if (_lastCompileResult is not { } result) return "编译未执行或保存未完成，请检查文件冲突并重试。";
-                    var current = _lastCompileRevision == _revision && _lastCompileBuildEpoch == _buildEpoch && _changes.Count == 0 && _lastCompileDependenciesCurrent;
+                    var current = _lastCompileRevision == _revision && _lastCompileBuildEpoch == _buildEpoch && !HasCompileEdits && _lastCompileDependenciesCurrent;
                     var target = Path.GetRelativePath(project.Root, _lastCompileEntryPath ?? project.MainPath);
                     var defaultEntry = Path.GetRelativePath(project.Root, project.MainPath);
                     var alternate = !string.Equals(_lastCompileEntryPath, project.MainPath, StringComparison.OrdinalIgnoreCase);

@@ -75,8 +75,9 @@ internal static partial class Program
         Check((int)Field(window, "_directoryScanCount")! == scans && (int)Field(window, "_fileTreeApplyCount")! == applies && ReferenceEquals(retained, Row(nextMain)), "Hidden build/cache activity rescanned or rebuilt the visible file tree");
         Check(gaps.Count > 10 && gaps.Max() < 200, "Bulk file generation blocked UI input frames: " + (gaps.Count == 0 ? 0 : gaps.Max()));
         var cacheFolder = tree.Items.OfType<TreeViewItem>().Single(row => row.Uid == ".texeed"); cacheFolder.IsExpanded = true;
-        for (var i = 0; i < 100 && ((DirectoryEntry[])Field(window, "_directoryEntries")!).Count(entry => entry.Path.Contains("burst-")) < 800; i++) await Task.Delay(30);
-        Check(((DirectoryEntry[])Field(window, "_directoryEntries")!).Count(entry => entry.Path.Contains("burst-")) == 800, "Opening a dirty folder did not discover deferred files");
+        int BurstFileCount() => (Field(window, "_directoryEntries") as DirectoryEntry[])?.Count(entry => entry.Path.Contains("burst-")) ?? 0;
+        for (var i = 0; i < 100 && BurstFileCount() < 800; i++) await Task.Delay(30);
+        Check(BurstFileCount() == 800, "Opening a dirty folder did not discover deferred files");
         Check(ReferenceEquals(retained, Row(nextMain)), "Visible directory refresh replaced unchanged rows"); cacheFolder.IsExpanded = false;
         foreach (var theme in new[] { "ristretto", "github-light-default" }) { ThemeManager.Apply(theme); await Settle(); Capture(window, Path.Combine(output, "priority-" + theme + ".png")); }
         await CheckMiddleClickTabsAsync(window, renamed, output);
@@ -103,7 +104,7 @@ internal static partial class Program
         if (tabs.Owner(source) is not null) throw new Exception("Middle-click did not close the source title");
         Invoke(window, "ActivateFile", source); if (!ReferenceEquals(editor.Document, document) || !editor.Text.Contains("中键关闭前")) throw new Exception("Middle-click discarded a dirty source buffer"); editor.Undo();
         var previewSide = tabs.Owner(TabWorkspace.PreviewKey)!.Value; Middle((EditorTabStrip)window.FindName(previewSide == TabSide.Left ? "FileTabs" : "RightFileTabs"), TabWorkspace.PreviewKey);
-        if (tabs.Owner(TabWorkspace.PreviewKey) is null) throw new Exception("Middle-click closed the protected preview");
+        if (tabs.Owner(TabWorkspace.PreviewKey) is not null) throw new Exception("Middle-click did not close the PDF preview");
         await CallAsync(window, "OpenNewAiConversationAsync"); var ai = (AiPanel)Field(window, "_aiPanel")!; var id = ai.ConversationId;
         ((TextBox)ai.FindName("Composer")).Text = "中键关闭仍保留这份输入";
         var key = TabWorkspace.AiConversationKey(id); side = tabs.Owner(key)!.Value;
@@ -115,6 +116,6 @@ internal static partial class Program
         if (((TextBox)((AiPanel)Field(window, "_aiPanel")!).FindName("Composer")).Text != "中键关闭仍保留这份输入") throw new Exception("Middle-click lost AI conversation input");
         side = tabs.Owner(key)!.Value;
         Middle((EditorTabStrip)window.FindName(side == TabSide.Left ? "FileTabs" : "RightFileTabs"), key);
-        Console.WriteLine("PASS: middle-click on source and AI titles; dirty buffers, AI input and protected preview preserved.");
+        Console.WriteLine("PASS: middle-click closes source, PDF, and AI tabs; dirty sources and AI drafts reopen intact.");
     }
 }

@@ -10,7 +10,7 @@ public sealed class ProjectIndexCache
 
     public ProjectIndex Update(IEnumerable<ProjectFile> files)
     {
-        var editable = files.Where(file => file.IsEditable).ToArray();
+        var editable = files.Where(file => file.IsEditable && file.Kind != ProjectFileKind.Markdown).ToArray();
         var order = editable.Select(file => file.Path).ToArray();
         var changed = _snapshot is null || !_order.SequenceEqual(order, StringComparer.OrdinalIgnoreCase);
         LastParsedFileCount = 0;

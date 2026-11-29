@@ -61,6 +61,7 @@ public sealed partial class MarkdownView : RichTextBox
     internal Action<string>? LocalLink { get; set; }
     internal bool LinkListNumbers { get; set; }
     public bool UseSystemFont { get; set; }
+    internal bool LocalImagesOnly { get; init; }
     internal Func<string, bool, ChatSvg?>? FormulaAsset { get; set; }
     internal IReadOnlyDictionary<string, string>? RevisionEquationLabels { get; init; }
     internal int PrecedingDisplayCount { get; init; }

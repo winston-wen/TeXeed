@@ -19,7 +19,7 @@ public static partial class LatexIndexer
         var labels = new List<IndexEntry>();
         var citations = new List<IndexEntry>();
         var todos = new List<IndexEntry>();
-        var editable = files.Where(f => f.IsEditable).ToArray();
+        var editable = files.Where(f => f.IsEditable && f.Kind != ProjectFileKind.Markdown).ToArray();
         var bookmarkEvents = new List<BookmarkEvent>();
         foreach (var file in editable)
         {

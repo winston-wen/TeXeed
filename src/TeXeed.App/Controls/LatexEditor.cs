@@ -38,6 +38,14 @@ public sealed partial class LatexEditor : TextEditor
     public string? CurrentFilePath { get; private set; }
     public SourceLocation? CurrentLocation => CurrentFilePath is { } path
         ? new SourceLocation(path, TextArea.Caret.Line, TextArea.Caret.Column) : null;
+    internal bool IsMarkdownDocument => ProjectFile.IsMarkdownPath(CurrentFilePath);
+    internal bool IsMarkdownSourceMode => CurrentFilePath is { } path && _sessions.TryGetValue(path, out var session) && session.MarkdownSourceMode;
+    private bool IsLiveMarkdown => IsMarkdownDocument && !IsMarkdownSourceMode;
+    partial void InitializeMarkdownEditing();
+    partial void RefreshMarkdownPresentation();
+    partial void StopMarkdownPresentation();
+    partial void ToggleMarkdownPresentation();
+    internal void ToggleMarkdownSourceMode() => ToggleMarkdownPresentation();
 
     public LatexEditor()
     {
@@ -93,6 +101,7 @@ public sealed partial class LatexEditor : TextEditor
         InitializeSearchUi();
         InitializeViewportTracking();
         InitializeFixedGrid();
+        InitializeMarkdownEditing();
         InitializeMultiCaret();
         InitializeAiMarking();
         ApplyTheme();
@@ -123,7 +132,11 @@ public sealed partial class LatexEditor : TextEditor
     {
         if (_sessions.Remove(previous, out var session)) _sessions[next] = session;
         _files = _files.Select(file => file.Path.Equals(previous, StringComparison.OrdinalIgnoreCase) ? file with { Path = next } : file).ToArray();
-        if (string.Equals(CurrentFilePath, previous, StringComparison.OrdinalIgnoreCase)) CurrentFilePath = next;
+        if (string.Equals(CurrentFilePath, previous, StringComparison.OrdinalIgnoreCase))
+        {
+            CurrentFilePath = next;
+            RefreshMarkdownPresentation();
+        }
     }
     internal void ApplyAiReplacement(ProjectFile file, int offset, int length, string replacement)
     {
@@ -157,6 +170,7 @@ public sealed partial class LatexEditor : TextEditor
         try
         {
             CurrentFilePath = null;
+            StopMarkdownPresentation();
             Document = new TextDocument();
             _sessions.Clear();
             _files = [];
@@ -175,7 +189,7 @@ public sealed partial class LatexEditor : TextEditor
         _changingDocument = true;
         try
         {
-            CurrentFilePath = null; Document = new TextDocument(); SyntaxHighlighting = null;
+            CurrentFilePath = null; StopMarkdownPresentation(); Document = new TextDocument(); SyntaxHighlighting = null;
             _search.Close(); ResetReplacementUi();
         }
         finally { _changingDocument = false; }
@@ -198,6 +212,7 @@ public sealed partial class LatexEditor : TextEditor
         _changingDocument = true;
         try
         {
+            StopMarkdownPresentation();
             if (!_sessions.TryGetValue(file.Path, out var session))
             {
                 session = new FileSession(new TextDocument(content));
@@ -212,11 +227,13 @@ public sealed partial class LatexEditor : TextEditor
             CurrentFilePath = file.Path;
             Document = session.Document;
             IsReadOnly = !file.IsEditable;
-            SyntaxHighlighting = file.Kind == ProjectFileKind.Bibliography ? BibHighlighting.Value : LatexHighlighting.Value;
+            SyntaxHighlighting = IsMarkdownDocument ? null :
+                file.Kind == ProjectFileKind.Bibliography ? BibHighlighting.Value : LatexHighlighting.Value;
             var caret = Math.Clamp(session.CaretOffset, 0, Document.TextLength);
             var selectionStart = Math.Clamp(session.SelectionStart, 0, Document.TextLength);
             Select(selectionStart, Math.Clamp(session.SelectionLength, 0, Document.TextLength - selectionStart));
             CaretOffset = caret;
+            RefreshMarkdownPresentation();
             ScrollToVerticalOffset(session.VerticalOffset);
             ScrollToHorizontalOffset(session.HorizontalOffset);
         }
@@ -263,6 +280,7 @@ public sealed partial class LatexEditor : TextEditor
         }
         if (IsReadOnly || CurrentFilePath is null) return;
         CloseCompletion();
+        if (IsMarkdownDocument && command is "comment" or "format") return;
         switch (command)
         {
             case "comment": ToggleComment(); break;
@@ -308,6 +326,15 @@ public sealed partial class LatexEditor : TextEditor
             { OpenSearch(e.Key == Key.H); e.Handled = true; }
             return;
         }
+        if (IsMarkdownDocument)
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Oem2)
+            {
+                ToggleMarkdownSourceMode();
+                e.Handled = true;
+            }
+            return;
+        }
         if (HandleMultiCaretKeyDown(e)) return;
         if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
         {
@@ -346,6 +373,7 @@ public sealed partial class LatexEditor : TextEditor
 
     private void OnTextEntering(object sender, TextCompositionEventArgs e)
     {
+        if (IsMarkdownDocument) return;
         if (HandleMultiCaretTextEntering(e)) return;
         if (IsReadOnly || e.Text.Length != 1) return;
         var ch = e.Text[0];
@@ -372,7 +400,7 @@ public sealed partial class LatexEditor : TextEditor
 
     private void OnTextEntered(object sender, TextCompositionEventArgs e)
     {
-        if (HasMultipleCarets) return;
+        if (IsMarkdownDocument || HasMultipleCarets) return;
         if (_completion is null && e.Text.Length == 1 && (e.Text[0] is '\\' or '{' or ',' || char.IsLetter(e.Text[0])))
             ShowCompletion(false);
     }
@@ -555,6 +583,7 @@ public sealed partial class LatexEditor : TextEditor
         public int SelectionLength { get; set; }
         public double VerticalOffset { get; set; }
         public double HorizontalOffset { get; set; }
+        public bool MarkdownSourceMode { get; set; }
     }
 
     private sealed class LatexCompletion(string text, string snippet, string description, bool isReference = false) : ICompletionData

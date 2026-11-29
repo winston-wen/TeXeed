@@ -1,5 +1,5 @@
-using System.IO;
 using System.Windows;
+using TeXeed.Core;
 
 namespace TeXeed.App;
 public partial class App : Application
@@ -13,7 +13,7 @@ public partial class App : Application
             MessageBox.Show(args.Exception.Message, "TeXeed", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
-        var window = new MainWindow(e.Args.FirstOrDefault(a => a.EndsWith(".tex", StringComparison.OrdinalIgnoreCase)));
+        var window = new MainWindow(e.Args.FirstOrDefault(a => a.EndsWith(".tex", StringComparison.OrdinalIgnoreCase) || ProjectFile.IsMarkdownPath(a)));
         MainWindow = window;
         window.Show();
     }

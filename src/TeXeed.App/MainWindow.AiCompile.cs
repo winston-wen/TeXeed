@@ -107,7 +107,10 @@ public partial class MainWindow
 
     private async Task<TexProject> LoadCompileEntryAsync(TexProject current, string? entryFile, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(entryFile)) return current;
+        if (string.IsNullOrWhiteSpace(entryFile))
+            return current.Files.Any(file => file.Kind == ProjectFileKind.Markdown)
+                ? current with { Files = current.Files.Where(file => file.Kind != ProjectFileKind.Markdown).ToArray() }
+                : current;
         var path = ValidateAiPath(current.Root, entryFile);
         if (!Path.GetExtension(path).Equals(".tex", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("验证入口必须是当前项目根目录内已有的 .tex 文件。");

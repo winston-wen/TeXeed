@@ -202,7 +202,7 @@ public partial class MainWindow
     private string PreviewKeyForEntry(string path) => string.Equals(path, _project?.MainPath, StringComparison.OrdinalIgnoreCase) ? TabWorkspace.PreviewKey : TabWorkspace.PreviewKeyFor(path);
     private string? PreviewEntryForSource(string path)
     {
-        if (_project is null || !path.EndsWith(".tex", StringComparison.OrdinalIgnoreCase)) return null;
+        if (_project is null or { IsMarkdown: true } || !path.EndsWith(".tex", StringComparison.OrdinalIgnoreCase)) return null;
         if (_entryPreviews.ContainsKey(path) || path.Equals(_project.MainPath, StringComparison.OrdinalIgnoreCase)) return path;
         if (_activePreviewEntry is { } active && _previewInputs?.Contains(path) == true) return active;
         foreach (var (entry, preview) in _entryPreviews)
@@ -310,7 +310,7 @@ public partial class MainWindow
                 if (state.Inputs is not null)
                 {
                     // Dynamic TeX inputs may not appear in the static source graph.
-                    var unchanged = await state.Inputs.IsCurrentAsync(_projects) && _changes.Count == 0;
+                    var unchanged = await state.Inputs.IsCurrentAsync(_projects) && !HasCompileEdits;
                     if (!unchanged) { _pdfRevision = -1; _previewWarning = true; }
                     else if (state.Revision >= 0 && !state.Warning) _pdfRevision = _revision;
                 }
@@ -344,6 +344,7 @@ public partial class MainWindow
     {
         if (_project is null || _building || _switchingEntryPreview || _transitioning || _closing)
         { Status("请等待当前编译或预览切换完成。"); return; }
+        if (_project.IsMarkdown) { await SwitchProjectAsync(path, false); return; }
         try
         {
             var session = _session;

@@ -13,6 +13,9 @@ public sealed class OutlineTitleViewport : FrameworkElement
     public static readonly DependencyProperty LatexProperty = DependencyProperty.Register(nameof(Latex), typeof(string), typeof(OutlineTitleViewport),
         new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.AffectsMeasure, (d, e) => ((OutlineTitleViewport)d)._title.Latex = (string)e.NewValue));
     public string Latex { get => (string)GetValue(LatexProperty); set => SetValue(LatexProperty, value); }
+    public static readonly DependencyProperty IsPlainTextProperty = DependencyProperty.Register(nameof(IsPlainText), typeof(bool), typeof(OutlineTitleViewport),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure, (d, e) => ((OutlineTitleViewport)d)._title.IsPlainText = (bool)e.NewValue));
+    public bool IsPlainText { get => (bool)GetValue(IsPlainTextProperty); set => SetValue(IsPlainTextProperty, value); }
     public static readonly DependencyProperty ChildCountProperty = DependencyProperty.Register(nameof(ChildCount), typeof(int), typeof(OutlineTitleViewport), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
     public int ChildCount { get => (int)GetValue(ChildCountProperty); set => SetValue(ChildCountProperty, value); }
     public static readonly DependencyProperty LeaderBrushProperty = DependencyProperty.Register(nameof(LeaderBrush), typeof(Brush), typeof(OutlineTitleViewport), new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
