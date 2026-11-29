@@ -44,6 +44,13 @@ internal static partial class Program
         ![进度图](sample.png)
         """;
 
+    private const string MarkdownAdditionalTable = """
+        | 标记 | 空值 |
+        | :--- | :---: |
+        | **加粗** |   |
+        | 左\|右 | `尾值`  |
+        """;
+
     private static readonly PropertyInfo? MarkdownLayoutTask = typeof(LatexEditor).GetProperty(
         "MarkdownLayoutTask", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -88,7 +95,7 @@ internal static partial class Program
         var folder = Path.Combine(output, "markdown-fixture");
         Directory.CreateDirectory(folder);
         var file = Path.Combine(folder, "阅读笔记.MARKDOWN");
-        var original = MarkdownDocumentSample.ReplaceLineEndings("\r\n") + "\r\n";
+        var original = (MarkdownDocumentSample + "\n\n" + MarkdownAdditionalTable).ReplaceLineEndings("\r\n") + "\r\n";
         var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
         File.WriteAllText(file, original, encoding);
         WriteMarkdownSampleImage(Path.Combine(folder, "sample.png"));
@@ -128,16 +135,6 @@ internal static partial class Program
             if (!ReadLine(sourceLine).Elements.OfType<InlineObjectElement>().Any())
                 throw new Exception($"No rich Markdown rendering for the block starting with {block}.");
         }
-        var tableOffset = document.Text.IndexOf("| 项目 |", StringComparison.Ordinal);
-        var tableLine = document.GetLineByOffset(tableOffset).LineNumber;
-        var table = ReadLine(tableLine).Elements.OfType<InlineObjectElement>().Single().Element;
-        table.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-            { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
-        await SettleMarkdownAsync(window, editor);
-        if (editor.CaretOffset != tableOffset || editor.IsMarkdownSourceMode ||
-            ReadLine(tableLine).Elements.OfType<InlineObjectElement>().Any())
-            throw new Exception("Clicking a rendered Markdown table did not expose that block for editing.");
-
         var liveWidth = LineWidth(3);
         var bold = document.Text.IndexOf("粗体文字", StringComparison.Ordinal);
         editor.CaretOffset = bold + 2;
@@ -211,7 +208,155 @@ internal static partial class Program
         }
         Invoke(window, "SelectTheme", settings.ThemeId, true);
         await CheckMarkdownOutlineAsync(window, file, editor);
+        await CheckMarkdownTableEditingAsync(window, editor, file, output, encoding);
         Console.WriteLine("PASS: standalone Markdown, input in a rendered span, Ctrl+/, undo/redo, themes and lossless save.");
+    }
+
+    private static async Task CheckMarkdownTableEditingAsync(MainWindow window, LatexEditor editor, string file,
+        string output, UTF8Encoding encoding)
+    {
+        const string firstTable = "| 项目 |";
+        const string secondTable = "| 标记 |";
+        var document = editor.Document;
+        var original = document.Text;
+
+        UIElement ReadTable(string marker)
+        {
+            var line = document.GetLineByOffset(document.Text.IndexOf(marker, StringComparison.Ordinal));
+            var visual = editor.TextArea.TextView.GetOrConstructVisualLine(line);
+            return visual.Elements.OfType<InlineObjectElement>().Single().Element;
+        }
+
+        TextBox ActiveCell(string marker, int row, int column)
+        {
+            var table = ReadTable(marker);
+            var cell = Descendants<Border>(table).Single(border => Equals(border.Tag, (row, column)));
+            var input = Descendants<TextBox>(cell).Single();
+            if (!input.IsKeyboardFocused || Descendants<TextBox>(table).Count() != 1 || editor.IsMarkdownSourceMode)
+                throw new Exception("Only the selected Markdown cell should have an input while its table remains rendered.");
+            return input;
+        }
+
+        async Task<TextBox> ActivateCellAsync(string marker, int row, int column)
+        {
+            var line = document.GetLineByOffset(document.Text.IndexOf(marker, StringComparison.Ordinal)).LineNumber;
+            editor.ScrollToLine(line);
+            await SettleMarkdownAsync(window, editor);
+            var cell = Descendants<Border>(ReadTable(marker)).Single(border => Equals(border.Tag, (row, column)));
+            cell.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+            await SettleMarkdownAsync(window, editor);
+            return ActiveCell(marker, row, column);
+        }
+
+        void PressCellKey(TextBox input, Key key, bool shift = false)
+        {
+            var originalKeys = new byte[256];
+            if (!GetKeyboardState(originalKeys)) throw new Exception("Could not read keyboard state for Markdown table test.");
+            var pressedKeys = new byte[256];
+            if (shift) pressedKeys[0x10] = pressedKeys[0xA0] = 0x80;
+            try
+            {
+                if (!SetKeyboardState(pressedKeys)) throw new Exception("Could not set keyboard state for Markdown table test.");
+                var keypress = CreateKey(window, key, Keyboard.PreviewKeyDownEvent);
+                input.RaiseEvent(keypress);
+                if (!keypress.Handled) throw new Exception($"Markdown cell did not handle {key}.");
+            }
+            finally { SetKeyboardState(originalKeys); }
+        }
+
+        void TypeCellText(TextBox input, string text)
+        {
+            if (!input.IsKeyboardFocused || GetFocus() == 0)
+                throw new Exception("The Markdown cell did not receive native keyboard focus.");
+            input.Select(input.Text.Length, 0);
+            foreach (var character in text) SendUnicodeInput(GetFocus(), 0x0102, character, 1);
+        }
+
+        var input = await ActivateCellAsync(firstTable, 0, 1);
+        if (input.Text != "数量" || input.TextAlignment != TextAlignment.Right)
+            throw new Exception("The clicked Markdown header did not expose its own value and alignment.");
+        TypeCellText(input, "项");
+        await SettleMarkdownAsync(window, editor);
+        var headerEdited = original.Replace("| 项目 | 数量 |", "| 项目 | 数量项 |", StringComparison.Ordinal);
+        input = ActiveCell(firstTable, 0, 1);
+        if (document.Text != headerEdited || input.Text != "数量项")
+            throw new Exception("Editing the table header changed neighboring source or lost its inline focus.");
+
+        PressCellKey(input, Key.Tab);
+        input = ActiveCell(firstTable, 1, 0);
+        PressCellKey(input, Key.Tab, shift: true);
+        input = ActiveCell(firstTable, 0, 1);
+        PressCellKey(input, Key.Tab);
+        input = ActiveCell(firstTable, 1, 0);
+        TypeCellText(input, "|册");
+        await SettleMarkdownAsync(window, editor);
+        var firstEdited = headerEdited.Replace("| 纸笔 | 2 |", "| 纸笔\\|册 | 2 |", StringComparison.Ordinal);
+        if (document.Text != firstEdited || !ReadTable(firstTable).IsVisible)
+            throw new Exception("A literal pipe escaped the Markdown cell or changed surrounding source.");
+        PressCellKey(ActiveCell(firstTable, 1, 0), Key.Return);
+        await SettleMarkdownAsync(window, editor);
+        if (Descendants<TextBox>(ReadTable(firstTable)).Any() || document.Text != firstEdited)
+            throw new Exception("Enter did not return the edited table to its rendered view.");
+
+        input = await ActivateCellAsync(secondTable, 1, 1);
+        if (input.Text != "" || input.TextAlignment != TextAlignment.Center)
+            throw new Exception("The empty Markdown cell did not keep its position and alignment.");
+        TypeCellText(input, "补");
+        await SettleMarkdownAsync(window, editor);
+        var edited = document.Text;
+        var inserted = edited.IndexOf('补');
+        var rowStart = edited.IndexOf("| **加粗** |", StringComparison.Ordinal);
+        var rowEnd = rowStart < 0 ? -1 : edited.IndexOf('\n', rowStart);
+        if (inserted <= rowStart + "| **加粗** |".Length - 1 || inserted >= rowEnd ||
+            edited.Remove(inserted, 1) != firstEdited || ActiveCell(secondTable, 1, 1).Text != "补")
+            throw new Exception("Editing the empty cell changed its delimiters, spacing, formatted neighbors, or other table.");
+
+        input = ActiveCell(secondTable, 1, 1);
+        Capture(window, Path.Combine(output, "markdown-table-cell-editing.png"));
+        ApplicationCommands.Undo.Execute(null, input);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != firstEdited || ActiveCell(secondTable, 1, 1).Text != "")
+            throw new Exception("Undo in an active Markdown cell did not restore its source and displayed value.");
+        ApplicationCommands.Redo.Execute(null, ActiveCell(secondTable, 1, 1));
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != edited || ActiveCell(secondTable, 1, 1).Text != "补")
+            throw new Exception("Redo in an active Markdown cell did not restore its source and displayed value.");
+
+        // Saving runs through the window shortcut while keyboard focus stays in the cell editor.
+        RevisionShortcut(window, ActiveCell(secondTable, 1, 1), Key.S);
+        await WaitUntilAsync(() => File.ReadAllText(file) == edited.ReplaceLineEndings("\r\n"),
+            "Ctrl+S did not write the open Markdown cell to disk.");
+        var saved = File.ReadAllBytes(file);
+        if (!saved.AsSpan().StartsWith(encoding.Preamble) || encoding.GetString(saved.AsSpan(encoding.Preamble.Length)) != edited)
+            throw new Exception("Saving edited Markdown cells changed BOM, CRLF, or unrelated source bytes.");
+        PressCellKey(ActiveCell(secondTable, 1, 1), Key.Escape);
+        await SettleMarkdownAsync(window, editor);
+        if (Descendants<TextBox>(ReadTable(secondTable)).Any() || !editor.TextArea.IsKeyboardFocused || document.Text != edited)
+            throw new Exception("Escape did not close the Markdown cell editor while keeping its text.");
+
+        input = await ActivateCellAsync(secondTable, 2, 0);
+        TypeCellText(input, "`");
+        await SettleMarkdownAsync(window, editor);
+        var literalTick = edited.Replace("| 左\\|右 | `尾值`  |", "| 左\\|右\\` | `尾值`  |", StringComparison.Ordinal);
+        input = ActiveCell(secondTable, 2, 0);
+        if (input.Text != "左|右`" || document.Text != literalTick)
+            throw new Exception("An unfinished backtick absorbed the neighboring code cell or lost the typed character.");
+        ApplicationCommands.Undo.Execute(null, input);
+        await SettleMarkdownAsync(window, editor);
+        if (document.Text != edited) throw new Exception("Undo did not restore the original escaped cell source.");
+        PressCellKey(ActiveCell(secondTable, 2, 0), Key.Escape);
+
+        input = await ActivateCellAsync(firstTable, 1, 0);
+        RevisionShortcut(window, input, Key.Oem2);
+        await SettleMarkdownAsync(window, editor);
+        if (!editor.IsMarkdownSourceMode || !ReferenceEquals(editor.Document, document) || document.Text != edited)
+            throw new Exception("Switching to Markdown source from a focused cell lost the edited text.");
+        RevisionShortcut(window, editor.TextArea, Key.Oem2);
+        await SettleMarkdownAsync(window, editor);
+        if (editor.IsMarkdownSourceMode || !ReadTable(firstTable).IsVisible || !ReadTable(secondTable).IsVisible)
+            throw new Exception("Returning from source mode did not render both edited tables.");
+        Console.WriteLine("PASS: native Markdown cell editing, Tab and Shift+Tab, pipes, empty cells, two tables, save, undo and redo.");
     }
 
     private static async Task CheckMarkdownProjectAsync(MainWindow window, string output)
@@ -347,12 +492,67 @@ internal static partial class Program
         }, () => { editor.ScrollToVerticalOffset(0); return Task.CompletedTask; });
         if (editor.Text != source || editor.VerticalOffset <= 0)
             throw new Exception("Markdown performance fixture modified source or failed to scroll.");
+
+        var tableOffset = source.IndexOf("| 项目 |", StringComparison.Ordinal);
+        var tableLine = editor.Document.GetLineByOffset(tableOffset);
+        var hasCellEditor = false;
+        Task ActivateTableAsync()
+        {
+            var table = editor.TextArea.TextView.GetOrConstructVisualLine(tableLine).Elements.OfType<InlineObjectElement>().Single().Element;
+            var cell = Descendants<Border>(table).FirstOrDefault(border => Equals(border.Tag, (1, 0)));
+            hasCellEditor = cell is not null;
+            (cell ?? table).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+            return Task.CompletedTask;
+        }
+        Task ExitTableAsync()
+        {
+            editor.TextArea.Focus();
+            editor.CaretOffset = 0;
+            editor.ScrollToVerticalOffset(0);
+            return Task.CompletedTask;
+        }
+
+        var tableFocus = await MeasureAsync(ActivateTableAsync, ExitTableAsync);
+        if (hasCellEditor ? Keyboard.FocusedElement is not TextBox { Text: "纸笔" } : editor.CaretOffset != tableOffset)
+            throw new Exception("The table activation benchmark did not enter the table editing surface.");
+
+        var cellTextEnd = source.IndexOf("纸笔", tableOffset, StringComparison.Ordinal) + "纸笔".Length;
+        void UndoTableTyping()
+        {
+            if (editor.Document.TextLength == source.Length) return;
+            if (hasCellEditor && Keyboard.FocusedElement is TextBox input)
+                ApplicationCommands.Undo.Execute(null, input);
+            else editor.Undo();
+        }
+        var tableEdit = await MeasureAsync(() =>
+        {
+            if (GetFocus() == 0) throw new Exception("The table typing benchmark has no focused HWND.");
+            SendUnicodeInput(GetFocus(), 0x0102, '册', 1);
+            return Task.CompletedTask;
+        }, async () =>
+        {
+            UndoTableTyping();
+            await ExitTableAsync();
+            await SettleMarkdownAsync(window, editor);
+            await ActivateTableAsync();
+            await SettleMarkdownAsync(window, editor);
+            if (hasCellEditor && Keyboard.FocusedElement is TextBox input)
+                input.Select(input.Text.Length, 0);
+            else editor.CaretOffset = cellTextEnd;
+        });
+        if (editor.Text != source.Insert(cellTextEnd, "册"))
+            throw new Exception("The table typing benchmark did not edit the requested cell.");
+        UndoTableTyping();
+        await SettleMarkdownAsync(window, editor);
+        if (editor.Text != source) throw new Exception("The table typing benchmark did not restore its fixture.");
+
         var version = typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         var dpi = VisualTreeHelper.GetDpi(editor);
         var result = new { version, repetitions, editorWidth = editor.ActualWidth, editorHeight = editor.ActualHeight,
             dpi = dpi.PixelsPerInchX, operatingSystem = Environment.OSVersion.VersionString, runtime = Environment.Version.ToString(),
             documentLength = source.Length, liveLayout = MarkdownLayoutTask is not null, keyboardFocus = editor.TextArea.IsKeyboardFocused,
-            firstOpen, scenarios = new { open, caret, edit, scroll } };
+            firstOpen, hasCellEditor, scenarios = new { open, caret, edit, scroll, tableFocus, tableEdit } };
         File.WriteAllText(Path.Combine(output, "markdown-performance.json"),
             JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
         Capture(window, Path.Combine(output, "markdown-performance.png"));

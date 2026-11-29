@@ -15,6 +15,28 @@ namespace TeXeed.App.Controls;
 
 public sealed partial class MarkdownView
 {
+    internal void RenderTableCell(string source, TextAlignment alignment)
+    {
+        // Parse in a single-cell context so block syntax inside a table remains text.
+        var markdown = "| " + source + " |\n| --- |";
+        var document = NewDocument();
+        ClearRichState();
+        _math = new ChatMath();
+        var blocks = ChatMarkdown.Parse(_math.Prepare(markdown, Pipeline), Pipeline, out _restoringSpacedEmphasis);
+        var cell = blocks.OfType<MdTable>().FirstOrDefault()?
+            .OfType<Markdig.Extensions.Tables.TableRow>().FirstOrDefault()?
+            .OfType<Markdig.Extensions.Tables.TableCell>().FirstOrDefault();
+        if (cell is not null) AddBlocks(document.Blocks, cell, 0);
+        if (document.Blocks.Count == 0) document.Blocks.Add(new Paragraph(new Run(source)));
+        foreach (var block in document.Blocks)
+        {
+            block.TextAlignment = alignment;
+            block.Margin = new Thickness(0);
+        }
+        _math.ReleaseOriginalSource();
+        Document = document;
+    }
+
     private sealed record TableViewport(BlockUIContainer Block, MarkdownView View, ScrollViewer Scroll, Table Table, double[] Columns, double MinimumWidth, string Text, int SourceStart, int SourceEnd);
     private readonly List<TableViewport> _tableViews = [];
     private readonly List<MarkdownPicture> _pictures = [];

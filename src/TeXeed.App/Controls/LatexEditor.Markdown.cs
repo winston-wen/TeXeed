@@ -27,6 +27,12 @@ public sealed partial class LatexEditor
         TextChanged += (_, _) => _markdown?.Reparse();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.IsKeyboardFocusedChanged += (_, _) => QueueMarkdownCaretUpdate();
+        TextArea.GotKeyboardFocus += (_, e) =>
+        {
+            if (_markdown is null) return;
+            if (e.NewFocus is TextBox { Tag: MarkdownTableEditor }) TextArea.Caret.Hide();
+            else if (ReferenceEquals(e.NewFocus, TextArea)) TextArea.Caret.Show();
+        };
         TextArea.PreviewMouseLeftButtonDown += (_, e) =>
         {
             if (Keyboard.Modifiers == ModifierKeys.Control && _markdown?.OpenLink(e.GetPosition(TextArea.TextView)) == true)
@@ -127,6 +133,8 @@ public sealed partial class LatexEditor
         private int _caret = -1;
         private LineDecoration? _caretLine;
         private bool _attached;
+        private bool _tableChange;
+        private (RichBlock Block, string Source)? _cellUpdate;
         private UIElement[] _parkedPreviews = [];
         internal Task LayoutTask { get; private set; } = Task.CompletedTask;
         private bool Current => _layoutVersion is not null && _layoutVersion == _document.Version;
@@ -166,7 +174,18 @@ public sealed partial class LatexEditor
             if (!_attached || !ReferenceEquals(_editor.Document, _document)) return;
             var request = ++_request;
             var version = _document.Version;
-            if (_document.TextLength <= BackgroundParseThreshold)
+            if (_cellUpdate is { } update)
+            {
+                // Validated cell edits retain physical rows and the table grammar.
+                // Other line decorations are positioned relative to their live document lines.
+                update.Block.Source = update.Source;
+                _layoutVersion = version;
+                _editor.UpdateMarkdownCaret();
+                _view.Redraw(update.Block.First.Offset, update.Block.Last.EndOffset - update.Block.First.Offset);
+                LayoutTask = Task.CompletedTask;
+                return;
+            }
+            if (_document.TextLength <= BackgroundParseThreshold || _tableChange)
             {
                 Apply(MarkdownDocumentLayout.Parse(_document.Text), version);
                 LayoutTask = Task.CompletedTask;
@@ -247,7 +266,7 @@ public sealed partial class LatexEditor
 
             var previous = _lines;
             var previousCaret = _caret;
-            var firstLayout = _layoutVersion is null || _document.TextLength > BackgroundParseThreshold;
+            var firstLayout = _layoutVersion is null || _document.TextLength > BackgroundParseThreshold && !_tableChange;
             foreach (var (line, next) in lines)
                 if (previous.TryGetValue(line, out var old))
                     next.ReusePreviews(old);
@@ -276,7 +295,7 @@ public sealed partial class LatexEditor
             foreach (var line in _lines.Values)
             {
                 var rich = line.Rich;
-                if (rich is null || rich.First != line.Line || rich.First == rich.Last || rich == _caretLine?.Rich) continue;
+                if (rich is null || rich.First != line.Line || rich.First == rich.Last || rich.RevealedAt(_caretLine?.Rich)) continue;
                 var key = (rich.First, rich.Last);
                 if (_collapsed.Remove(key, out var retained) && retained.IsCollapsed &&
                     retained.Start == rich.First.NextLine && retained.End == rich.Last) collapsed.Add(key, retained);
@@ -303,7 +322,8 @@ public sealed partial class LatexEditor
             if (old.Heading != next.Heading || old.Code != next.Code) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
-                    current.Source == rich.Source && (oldCaret >= rich.LayoutStart && oldCaret <= rich.LayoutEnd) == current.Contains(caret);
+                    current.Source == rich.Source && (!rich.RevealOnCaret ||
+                        (oldCaret >= rich.LayoutStart && oldCaret <= rich.LayoutEnd) == current.Contains(caret));
             if (next.Rich is not null || old.Elements.Count != next.Elements.Count || old.Styles.Count != next.Styles.Count) return false;
             var delta = next.LayoutOffset - old.LayoutOffset;
             for (var i = 0; i < old.Elements.Count; i++)
@@ -328,10 +348,11 @@ public sealed partial class LatexEditor
             if (!Current || point.X < 0 || point.X >= _view.ActualWidth ||
                 _view.GetPosition(point + _view.ScrollOffset) is not { } position) return false;
             var line = _document.GetLineByNumber(position.Line);
-            var offset = line.Offset + position.Column - 1;
-            var link = _lines.GetValueOrDefault(line)?.Styles.FirstOrDefault(style =>
+            if (!_lines.TryGetValue(line, out var info)) return false;
+            var offset = info.LayoutOffset + position.Column - 1;
+            var link = info.Styles.FirstOrDefault(style =>
                 style.Kind == MarkdownInlineKind.Link && offset >= style.Start && offset <= style.End);
-            if (!Uri.TryCreate(link?.Value, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return false;
+            if (!Uri.TryCreate(link.Value, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return false;
             try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { _editor.ToolTip = "无法打开链接：" + uri.AbsoluteUri; }
             return true;
@@ -346,10 +367,12 @@ public sealed partial class LatexEditor
             if (oldCaret == caret) return;
             _caret = caret;
             _caretLine = after;
-            if (before?.Rich != after?.Rich)
+            var previousBlock = before?.Rich is { RevealOnCaret: true } ? before.Rich : null;
+            var currentBlock = after?.Rich is { RevealOnCaret: true } ? after.Rich : null;
+            if (previousBlock != currentBlock)
             {
-                SetCollapsed(before?.Rich, true);
-                SetCollapsed(after?.Rich, false);
+                SetCollapsed(previousBlock, true);
+                SetCollapsed(currentBlock, false);
             }
             RedrawCaretChange(before, oldCaret, caret);
             if (after != before && (after?.Rich is null || after.Rich != before?.Rich)) RedrawCaretChange(after, oldCaret, caret);
@@ -360,10 +383,10 @@ public sealed partial class LatexEditor
             if (line is null) return;
             if (line.Rich is { } rich)
             {
-                if (rich.Contains(oldCaret) != rich.Contains(caret))
+                if (rich.RevealOnCaret && rich.Contains(oldCaret) != rich.Contains(caret))
                     _view.Redraw(rich.First.Offset, rich.Last.EndOffset - rich.First.Offset);
             }
-            else if (line.Elements.Any(item => Reveals(line.Line, item, oldCaret) != Reveals(line.Line, item, caret)))
+            else if (line.Elements.Any(item => Reveals(line, item, oldCaret) != Reveals(line, item, caret)))
                 _view.Redraw(line.Line.Offset, line.Line.Length);
         }
 
@@ -384,7 +407,8 @@ public sealed partial class LatexEditor
         private static bool IsReplacement(MarkdownInlineKind kind) => kind is MarkdownInlineKind.Hidden or MarkdownInlineKind.Marker or MarkdownInlineKind.Task or
             MarkdownInlineKind.Math or MarkdownInlineKind.Image;
 
-        private static bool Reveals(DocumentLine line, MarkdownInlineDecoration item, int caret) => Reveals(line.Offset, line.EndOffset, item, caret);
+        private static bool Reveals(LineDecoration line, MarkdownInlineDecoration item, int caret) =>
+            Reveals(line.LayoutOffset, line.LayoutEnd, item, caret < 0 ? -1 : caret - line.OffsetDelta);
 
         private static bool Reveals(int start, int end, MarkdownInlineDecoration item, int caret) =>
             item.RevealStart >= 0 ? caret >= item.RevealStart && caret <= item.RevealStart + item.RevealLength
@@ -401,7 +425,26 @@ public sealed partial class LatexEditor
             if (block.Preview?.TryGetTarget(out var preview) == true)
             {
                 preview.MaxWidth = width;
-                if (preview.Child is MarkdownView or Border && preview.Child is FrameworkElement sized) sized.Width = width;
+                if (preview.Child is MarkdownTableEditor table)
+                {
+                    if (table.Source == block.Source || MarkdownTableLayout.Parse(block.Source) is { } model && UpdateTable(table, model))
+                    {
+                        table.Width = width;
+                        return preview;
+                    }
+                }
+                else
+                {
+                    if (preview.Child is MarkdownView or Border && preview.Child is FrameworkElement sized) sized.Width = width;
+                    return preview;
+                }
+            }
+            if (decoration.Kind == MarkdownBlockKind.Table && MarkdownTableLayout.Parse(block.Source) is { } layout)
+            {
+                var table = new MarkdownTableEditor(layout, ReadingFont, VisualSize, Path.GetDirectoryName(_editor.CurrentFilePath),
+                    (source, edit, next) => ReplaceTableCell(block, source, edit, next), UndoTable, () => ReturnFromTable(block)) { Width = width };
+                preview = new Border { Child = table, MaxWidth = width, Focusable = false };
+                block.Preview = new(preview);
                 return preview;
             }
             FrameworkElement content = decoration.Kind switch
@@ -415,6 +458,49 @@ public sealed partial class LatexEditor
             return preview;
         }
 
+        private static bool UpdateTable(MarkdownTableEditor table, MarkdownTableLayout layout)
+        {
+            if (!table.CanReuse(layout)) return false;
+            table.UpdateLayoutSource(layout);
+            return true;
+        }
+
+        private bool ReplaceTableCell(RichBlock anchor, string source, MarkdownTableEdit edit, string next)
+        {
+            if (!_attached || !Current || _editor.IsReadOnly ||
+                _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block || block.Last != anchor.Last ||
+                block.Source != source) return false;
+            var start = block.First.Offset + block.Decoration.Start - block.LayoutStart;
+            if (next == source) return true;
+            _cellUpdate = (block, next);
+            try { _document.Replace(start + edit.Start, edit.Length, edit.Text); }
+            finally { _cellUpdate = null; }
+            return true;
+        }
+
+        private void UndoTable(bool redo)
+        {
+            if (!_attached || _editor.IsReadOnly) return;
+            var history = _document.UndoStack;
+            if (redo ? history.CanRedo : history.CanUndo)
+                ChangeTable(redo ? history.Redo : history.Undo);
+        }
+
+        private void ChangeTable(Action change)
+        {
+            _tableChange = true;
+            try { change(); }
+            finally { _tableChange = false; }
+        }
+
+        private void ReturnFromTable(RichBlock anchor)
+        {
+            _editor.TextArea.Focus();
+            if (!_attached || anchor.Last.IsDeleted) return;
+            _editor.TextArea.ClearSelection();
+            _editor.CaretOffset = anchor.Last.NextLine?.Offset ?? anchor.Last.EndOffset;
+        }
+
         private FrameworkElement RenderInline(LineDecoration line, MarkdownInlineDecoration item)
         {
             var column = item.Start - line.LayoutOffset;
@@ -425,7 +511,7 @@ public sealed partial class LatexEditor
             }
             var content = item.Kind == MarkdownInlineKind.Math
                 ? (FrameworkElement)Formula(item.Value ?? "", false)
-                : DocumentPreview(_document.GetText(item.Start, item.Length), Math.Min(320, PreviewWidth));
+                : DocumentPreview(_document.GetText(line.Line.Offset + column, item.Length), Math.Min(320, PreviewWidth));
             preview = EditableObject(content, line.Line, column);
             (line.InlinePreviews ??= [])[column] = new(preview);
             return preview;
@@ -484,6 +570,7 @@ public sealed partial class LatexEditor
             internal DocumentLine Line { get; } = line;
             internal int LayoutOffset { get; } = line.Offset;
             internal int LayoutEnd { get; } = line.EndOffset;
+            internal int OffsetDelta => Line.Offset - LayoutOffset;
             internal int Heading { get; set; }
             internal bool Code { get; set; }
             internal RichBlock? Rich { get; set; }
@@ -497,7 +584,7 @@ public sealed partial class LatexEditor
                 // run after an image or formula changes size. Offscreen objects can
                 // be collected with the visual line.
                 if (old.Rich is { } rich && Rich is { } current && rich.First == current.First && rich.Last == current.Last &&
-                    rich.Source == current.Source)
+                    (rich.Source == current.Source || rich.Decoration.Kind == MarkdownBlockKind.Table && current.Decoration.Kind == MarkdownBlockKind.Table))
                     current.Preview = rich.Preview;
                 if (old.InlinePreviews is not { } previews) return;
                 foreach (var item in Elements)
@@ -513,11 +600,17 @@ public sealed partial class LatexEditor
             }
         }
 
-        private sealed record RichBlock(DocumentLine First, DocumentLine Last, MarkdownBlockDecoration Decoration, string Source)
+        private sealed class RichBlock(DocumentLine first, DocumentLine last, MarkdownBlockDecoration decoration, string source)
         {
-            internal int LayoutStart { get; } = First.Offset;
-            internal int LayoutEnd { get; } = Last.EndOffset;
+            internal DocumentLine First { get; } = first;
+            internal DocumentLine Last { get; } = last;
+            internal MarkdownBlockDecoration Decoration { get; } = decoration;
+            internal string Source { get; set; } = source;
+            internal int LayoutStart { get; } = first.Offset;
+            internal int LayoutEnd { get; } = last.EndOffset;
             internal WeakReference<Border>? Preview { get; set; }
+            internal bool RevealOnCaret => Decoration.Kind != MarkdownBlockKind.Table;
+            internal bool RevealedAt(RichBlock? caretBlock) => RevealOnCaret && ReferenceEquals(this, caretBlock);
             internal bool Contains(int offset) => offset >= First.Offset && offset <= Last.EndOffset;
         }
 
@@ -531,7 +624,7 @@ public sealed partial class LatexEditor
             {
                 base.StartGeneration(context);
                 _line = owner.Current ? owner._lines.GetValueOrDefault(context.VisualLine.FirstDocumentLine) : null;
-                _rich = _line?.Rich is { } block && block.First == _line.Line && block != owner._caretLine?.Rich ? block : null;
+                _rich = _line?.Rich is { } block && block.First == _line.Line && !block.RevealedAt(owner._caretLine?.Rich) ? block : null;
             }
 
             public override int GetFirstInterestedOffset(int startOffset)
@@ -540,9 +633,10 @@ public sealed partial class LatexEditor
                 if (_line is null) return -1;
                 foreach (var item in _line.Elements)
                 {
-                    if (item.Start < startOffset || Reveals(_line.Line, item, owner._caret)) continue;
+                    var position = item.Start + _line.OffsetDelta;
+                    if (position < startOffset || Reveals(_line, item, owner._caret)) continue;
                     _item = item;
-                    return item.Start;
+                    return position;
                 }
                 return -1;
             }
@@ -582,7 +676,7 @@ public sealed partial class LatexEditor
             protected override void ColorizeLine(DocumentLine line)
             {
                 var info = owner.Current ? owner._lines.GetValueOrDefault(line) : null;
-                if (info?.Rich is { } rich && rich != owner._caretLine?.Rich) return;
+                if (info?.Rich is { } rich && !rich.RevealedAt(owner._caretLine?.Rich)) return;
                 var size = owner.VisualSize;
                 var heading = info?.Heading ?? 0;
                 var factor = heading switch { 1 => 1.85, 2 => 1.48, 3 => 1.23, 4 => 1.10, _ => 1d };
@@ -595,10 +689,16 @@ public sealed partial class LatexEditor
                 });
                 if (info is null) return;
                 foreach (var style in info.Styles)
-                    ChangeLinePart(style.Start, style.Start + style.Length, element => ApplyStyle(element.TextRunProperties, style.Kind));
+                {
+                    var start = style.Start + info.OffsetDelta;
+                    ChangeLinePart(start, start + style.Length, element => ApplyStyle(element.TextRunProperties, style.Kind));
+                }
                 foreach (var marker in info.Elements)
-                    if (Reveals(line, marker, owner._caret))
-                        ChangeLinePart(marker.Start, marker.Start + marker.Length, element => element.TextRunProperties.SetForegroundBrush(Brush("Muted")));
+                    if (Reveals(info, marker, owner._caret))
+                    {
+                        var start = marker.Start + info.OffsetDelta;
+                        ChangeLinePart(start, start + marker.Length, element => element.TextRunProperties.SetForegroundBrush(Brush("Muted")));
+                    }
             }
 
             private static void ApplyStyle(VisualLineElementTextRunProperties props, MarkdownInlineKind kind)

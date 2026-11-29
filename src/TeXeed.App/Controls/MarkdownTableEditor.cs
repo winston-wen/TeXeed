@@ -1,0 +1,268 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Text;
+using Markdig.Extensions.Tables;
+
+namespace TeXeed.App.Controls;
+
+/// <summary>A rendered pipe table with one native text editor in the active cell.</summary>
+internal sealed class MarkdownTableEditor : Grid
+{
+    private readonly FontFamily _font;
+    private readonly double _fontSize;
+    private readonly string? _imageBaseDirectory;
+    private readonly Func<string, MarkdownTableEdit, string, bool> _replace;
+    private readonly Action<bool> _undoOrRedo;
+    private readonly Action _returnToDocument;
+    private readonly List<Cell> _cells = [];
+    private MarkdownTableLayout _layout;
+    private TextBox? _sourceEditor;
+    private Cell? _activeCell;
+    private bool _updating;
+
+    internal MarkdownTableEditor(MarkdownTableLayout layout, FontFamily font, double fontSize, string? imageBaseDirectory,
+        Func<string, MarkdownTableEdit, string, bool> replace, Action<bool> undoOrRedo, Action returnToDocument)
+    {
+        _layout = layout;
+        _font = font;
+        _fontSize = fontSize;
+        _imageBaseDirectory = imageBaseDirectory;
+        _replace = replace;
+        _undoOrRedo = undoOrRedo;
+        _returnToDocument = returnToDocument;
+        AutomationProperties.SetName(this, "Markdown 表格");
+        BuildCells();
+    }
+
+    internal bool CanReuse(MarkdownTableLayout layout)
+        => _layout.Columns.SequenceEqual(layout.Columns) && _layout.Rows.Count == layout.Rows.Count;
+    internal string Source => _layout.Source;
+
+    internal void UpdateLayoutSource(MarkdownTableLayout layout)
+    {
+        var old = _layout;
+        _layout = layout;
+        foreach (var cell in _cells)
+        {
+            var next = layout.Rows[cell.Row].Cells[cell.Column];
+            var prior = old.Rows[cell.Row].Cells[cell.Column];
+            cell.Container.Cursor = next.CanEdit ? Cursors.IBeam : null;
+            if (ReferenceEquals(cell, _activeCell))
+            {
+                if (!_updating && _sourceEditor is { } editor && prior.Text != next.Text && editor.Text != next.Text)
+                    SetInput(editor, next.Text);
+            }
+            else if (prior.PreviewText != next.PreviewText || prior.Text != next.Text)
+                cell.Container.Child = Preview(cell);
+        }
+    }
+
+    private void BuildCells()
+    {
+        foreach (var _ in _layout.Columns) ColumnDefinitions.Add(new ColumnDefinition());
+        for (var row = 0; row < _layout.Rows.Count; row++)
+        {
+            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 36 });
+            for (var column = 0; column < _layout.Columns.Count; column++)
+            {
+                var container = new Border
+                {
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(0, 0, 0, 1),
+                    Padding = new Thickness(9, 5, 9, 5), Tag = (row, column)
+                };
+                var cell = new Cell(row, column, container, _layout.Rows[row].IsHeader,
+                    _layout.Columns[column] switch { TableColumnAlign.Right => TextAlignment.Right, TableColumnAlign.Center => TextAlignment.Center, _ => TextAlignment.Left });
+                SetCellAppearance(cell, false);
+                container.Child = Preview(cell);
+                container.Cursor = _layout.Rows[row].Cells[column].CanEdit ? Cursors.IBeam : null;
+                container.PreviewMouseLeftButtonDown += (_, e) =>
+                {
+                    if (ReferenceEquals(cell, _activeCell) || !_layout.Rows[cell.Row].Cells[cell.Column].CanEdit) return;
+                    Activate(cell);
+                    var source = _sourceEditor!;
+                    source.UpdateLayout();
+                    var index = source.GetCharacterIndexFromPoint(e.GetPosition(source), true);
+                    if (index >= 0) source.CaretIndex = index;
+                    e.Handled = true;
+                };
+                SetRow(container, row);
+                SetColumn(container, column);
+                Children.Add(container);
+                _cells.Add(cell);
+            }
+        }
+    }
+
+    private FrameworkElement Preview(Cell cell)
+    {
+        var value = _layout.Rows[cell.Row].Cells[cell.Column];
+        var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
+        if (value.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&']) >= 0 || value.Text.Contains('\\'))
+        {
+            var rich = new MarkdownView
+            {
+                FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
+                Padding = new Thickness(0), Margin = new Thickness(-5, 0, -5, 0),
+                LocalImagesOnly = true, IsHitTestVisible = false, Focusable = false,
+                VerticalAlignment = VerticalAlignment.Center, ImageBaseDirectory = _imageBaseDirectory
+            };
+            rich.RenderTableCell(value.Markdown, cell.Alignment);
+            return rich;
+        }
+        var text = new TextBlock
+        {
+            Text = value.PreviewText, FontFamily = _font, FontSize = _fontSize, FontWeight = weight,
+            TextAlignment = cell.Alignment, TextWrapping = TextWrapping.Wrap,
+            VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false
+        };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "EditorForeground");
+        return text;
+    }
+
+    private static void SetCellAppearance(Cell cell, bool active)
+    {
+        cell.Container.SetResourceReference(Border.BorderBrushProperty, active ? "Accent" : "Guide");
+        if (active || cell.Header)
+            cell.Container.SetResourceReference(Border.BackgroundProperty, active ? "CurrentLine" : "PanelBackground");
+        else cell.Container.Background = Brushes.Transparent;
+    }
+
+    private void Activate(Cell cell)
+    {
+        CloseCell();
+        var input = _sourceEditor ??= CreateInput();
+        _activeCell = cell;
+        input.TextAlignment = cell.Alignment;
+        input.FontWeight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
+        AutomationProperties.SetName(input, $"第 {cell.Row + 1} 行，第 {cell.Column + 1} 列");
+        SetInput(input, _layout.Rows[cell.Row].Cells[cell.Column].Text);
+        cell.Container.Child = input;
+        SetCellAppearance(cell, true);
+        input.Focus();
+        input.CaretIndex = input.Text.Length;
+    }
+
+    private TextBox CreateInput()
+    {
+        var input = new TextBox
+        {
+            FontFamily = _font, FontSize = _fontSize,
+            Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0),
+            TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, IsUndoEnabled = false, Tag = this
+        };
+        input.SetResourceReference(TextBox.ForegroundProperty, "EditorForeground");
+        input.SetResourceReference(TextBox.CaretBrushProperty, "EditorForeground");
+        input.SetResourceReference(TextBox.SelectionBrushProperty, "TextSelectionBackground");
+        input.SetResourceReference(TextBox.SelectionTextBrushProperty, "TextSelectionForeground");
+        input.SelectionOpacity = 1;
+        input.TextChanged += (_, _) => ReplaceActiveText(input);
+        input.LostKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (!input.IsKeyboardFocusWithin) CloseCell();
+        }));
+        input.PreviewKeyDown += HandleCellKey;
+        input.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, e) => { e.Handled = true; _undoOrRedo(false); },
+            (_, e) => { e.CanExecute = true; e.Handled = true; }));
+        input.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, e) => { e.Handled = true; _undoOrRedo(true); },
+            (_, e) => { e.CanExecute = true; e.Handled = true; }));
+        return input;
+    }
+
+    private void HandleCellKey(object sender, KeyEventArgs e)
+    {
+        if (_activeCell is not { } current) return;
+        if (e.Key == Key.Tab && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
+        {
+            var step = Keyboard.Modifiers == ModifierKeys.Shift ? -1 : 1;
+            var next = current.Row * _layout.Columns.Count + current.Column + step;
+            if (next >= 0 && next < _cells.Count && _layout.Rows[_cells[next].Row].Cells[_cells[next].Column].CanEdit)
+            {
+                Activate(_cells[next]);
+                _sourceEditor!.SelectAll();
+            }
+            else ReturnToDocument();
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Enter or Key.Escape)
+        {
+            e.Handled = true;
+            ReturnToDocument();
+        }
+    }
+
+    private void ReplaceActiveText(TextBox input)
+    {
+        if (_updating || _activeCell is not { } active) return;
+        var old = _layout.Rows[active.Row].Cells[active.Column];
+        if (MarkdownTableLayout.NormalizeInput(input.Text) == old.Text) return;
+        if (TryReplacement(active, input.Text, out var edit, out var next) ||
+            TryReplacement(active, EscapeCellSyntax(input.Text), out edit, out next))
+        {
+            _updating = true;
+            try
+            {
+                if (_replace(_layout.Source, edit, next!.Source))
+                {
+                    UpdateLayoutSource(next);
+                    return;
+                }
+            }
+            finally { _updating = false; }
+        }
+        SetInput(input, old.Text);
+    }
+
+    private bool TryReplacement(Cell active, string value, out MarkdownTableEdit edit, out MarkdownTableLayout? next)
+    {
+        next = null;
+        if (!_layout.TryGetEdit(active.Row, active.Column, value, out edit)) return false;
+        var source = _layout.Source;
+        next = MarkdownTableLayout.Parse(string.Concat(source.AsSpan(0, edit.Start), edit.Text, source.AsSpan(edit.Start + edit.Length)));
+        if (next is null || !CanReuse(next)) return false;
+        foreach (var cell in _cells)
+            if (!ReferenceEquals(cell, active) &&
+                _layout.Rows[cell.Row].Cells[cell.Column].Markdown != next.Rows[cell.Row].Cells[cell.Column].Markdown)
+                return false;
+        return true;
+    }
+
+    private static string EscapeCellSyntax(string value)
+    {
+        // An unfinished inline token can otherwise use a delimiter from another cell.
+        var escaped = new StringBuilder(value.Length);
+        foreach (var c in value)
+        {
+            if (c is '`' or '[' or ']' or '$' or '\\') escaped.Append('\\');
+            escaped.Append(c);
+        }
+        return escaped.ToString();
+    }
+
+    private void SetInput(TextBox input, string text)
+    {
+        var caret = input.CaretIndex;
+        _updating = true;
+        try { input.Text = text; input.CaretIndex = Math.Min(caret, text.Length); }
+        finally { _updating = false; }
+    }
+
+    private void CloseCell()
+    {
+        if (_activeCell is not { } cell) return;
+        _activeCell = null;
+        cell.Container.Child = Preview(cell);
+        SetCellAppearance(cell, false);
+    }
+
+    private void ReturnToDocument()
+    {
+        _returnToDocument();
+        CloseCell();
+    }
+
+    private sealed record Cell(int Row, int Column, Border Container, bool Header, TextAlignment Alignment);
+}

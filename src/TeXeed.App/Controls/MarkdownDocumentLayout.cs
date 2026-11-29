@@ -29,7 +29,7 @@ internal readonly record struct MarkdownHeading(int Line, int Level, string Titl
 /// <summary>Projects Markdown formatting onto the existing source offsets, without rewriting the document.</summary>
 internal sealed class MarkdownDocumentLayout
 {
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+    internal static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables().UseTaskLists()
         .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseMathematics().UseAutoLinks().DisableHtml().Build();
 
@@ -107,8 +107,8 @@ internal sealed class MarkdownDocumentLayout
             if (!TryBounds(block.Span, out var start, out var end)) return;
             switch (block)
             {
-                case MdTable:
-                    if (topLevel && TryLineRange(start, end, out var tableStart, out var tableEnd))
+                case MdTable table:
+                    if (topLevel && TryLineRange(start, TableEnd(table, start, end), out var tableStart, out var tableEnd))
                         AddBlock(tableStart, tableEnd, MarkdownBlockKind.Table);
                     // Table cells keep their source markers when the table cannot be rendered as a unit.
                     return;
@@ -372,6 +372,22 @@ internal sealed class MarkdownDocumentLayout
             lineStart = LineStart(start);
             lineEnd = LineEnd(end);
             return SkipSpace(lineStart, start) == start && SkipSpace(end, lineEnd) == lineEnd;
+        }
+
+        private int TableEnd(MdTable table, int start, int end)
+        {
+            // A row made entirely of empty cells can have an empty Markdig span.
+            // Include its physical line, and the separator line absent from Rows.
+            var last = end;
+            var offset = start;
+            for (var row = 0; row <= table.Count; row++)
+            {
+                last = LineEnd(offset);
+                if (last == source.Length) break;
+                offset = last + 1;
+                if (source[last] == '\r' && offset < source.Length && source[offset] == '\n') offset++;
+            }
+            return Math.Max(end, last);
         }
 
         private int LineStart(int offset)

@@ -1,0 +1,215 @@
+using System.Text;
+using Markdig.Extensions.Tables;
+
+namespace TeXeed.App.Controls;
+
+internal readonly record struct MarkdownTableEdit(int Start, int Length, string Text);
+
+internal sealed record MarkdownTableCell(int Start, int Length, string Text, string Markdown, bool IsMissing)
+{
+    internal bool CanEdit => true;
+    internal string PreviewText => Text;
+}
+
+internal sealed record MarkdownTableRow(bool IsHeader, IReadOnlyList<MarkdownTableCell> Cells)
+{
+    internal int End { get; init; }
+    internal int? ClosingPipe { get; init; }
+    internal bool HasOpeningPipe { get; init; }
+    internal int SourceCellCount { get; init; }
+}
+
+/// <summary>Maps rendered table cells to editable slices of a pipe table's source.</summary>
+internal sealed class MarkdownTableLayout
+{
+    internal string Source { get; }
+    internal IReadOnlyList<TableColumnAlign?> Columns { get; }
+    internal IReadOnlyList<MarkdownTableRow> Rows { get; }
+
+    private MarkdownTableLayout(string source, TableColumnAlign?[] columns, MarkdownTableRow[] rows)
+    {
+        Source = source;
+        Columns = columns;
+        Rows = rows;
+    }
+
+    internal static MarkdownTableLayout? Parse(string source)
+    {
+        var document = Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline);
+        // TrackTrivia can leave a placeholder paragraph alongside a table, such
+        // as when the final row ends in spaces. Validate the physical range below.
+        var table = document.OfType<Table>().FirstOrDefault();
+        if (table is null ||
+            document.LineStartIndexes is not { Count: >= 2 } starts || table.Count == 0 || starts[0] != 0 ||
+            table.Span.Start >= starts[1] || !source.AsSpan(0, table.Span.Start).Trim().IsEmpty ||
+            starts.Count < table.Count + 1) return null;
+
+        var separator = ReadRow(source, starts[1], LineEnd(source, starts[1]), null);
+        var columns = new TableColumnAlign?[separator.Cells.Count];
+        for (var i = 0; i < columns.Length; i++)
+        {
+            var cell = separator.Cells[i].Markdown.AsSpan();
+            if (cell.IsEmpty) return null;
+            var left = cell[0] == ':';
+            var right = cell[^1] == ':';
+            var start = left ? 1 : 0;
+            var length = cell.Length - start - (right ? 1 : 0);
+            if (length <= 0 || cell.Slice(start, length).ContainsAnyExcept('-')) return null;
+            columns[i] = (left, right) switch
+            {
+                (true, true) => TableColumnAlign.Center,
+                (true, false) => TableColumnAlign.Left,
+                (false, true) => TableColumnAlign.Right,
+                _ => null
+            };
+        }
+
+        var rows = new MarkdownTableRow[table.Count];
+        for (var i = 0; i < rows.Length; i++)
+        {
+            if (table[i] is not TableRow row) return null;
+            var start = starts[i == 0 ? 0 : i + 1];
+            var layout = ReadRow(source, start, LineEnd(source, start), row);
+            if (layout.Cells.Count == columns.Length) rows[i] = layout;
+            else
+            {
+                var cells = new MarkdownTableCell[columns.Length];
+                for (var col = 0; col < cells.Length; col++)
+                    cells[col] = col < layout.Cells.Count ? layout.Cells[col]
+                        : new(layout.ClosingPipe ?? layout.End, 0, "", "", true);
+                rows[i] = layout with { Cells = cells };
+            }
+        }
+        return source.AsSpan(rows[^1].End).Trim().IsEmpty ? new(source, columns, rows) : null;
+    }
+
+    internal bool TryGetEdit(int row, int column, string value, out MarkdownTableEdit edit)
+    {
+        edit = default;
+        if ((uint)row >= (uint)Rows.Count || (uint)column >= (uint)Columns.Count) return false;
+        var tableRow = Rows[row];
+        var cell = tableRow.Cells[column];
+        value = NormalizeInput(value);
+        if (value == cell.Text) return false;
+
+        var escaped = EscapePipes(value);
+        if (cell.IsMissing)
+        {
+            // Insert before the existing closing pipe when present, leaving the
+            // row's original cells, separators and trailing whitespace intact.
+            var suffix = tableRow.ClosingPipe is null ? "" : " ";
+            var prefix = string.Concat(Enumerable.Repeat("| ", column - tableRow.SourceCellCount + 1));
+            edit = new(cell.Start, 0, prefix + escaped + suffix);
+            return true;
+        }
+        var end = cell.Start + cell.Length;
+        if (end < Source.Length && Source[end] == '|' && TrailingBackslashes(escaped) % 2 != 0)
+            escaped += '\\';
+
+        if (escaped.Length == 0)
+        {
+            // Keep a cleared edge cell explicit when the original row omitted
+            // an outer pipe. Otherwise its neighbor can shift into the cleared
+            // slot, or an all-empty last row can lose its source span.
+            if (column == 0 && !tableRow.HasOpeningPipe) escaped = "| ";
+            if (column == tableRow.SourceCellCount - 1 && tableRow.ClosingPipe is null) escaped += " |";
+        }
+        edit = new(cell.Start, cell.Length, escaped);
+        return true;
+    }
+
+    internal static string NormalizeInput(string value) => value.ReplaceLineEndings(" ").Trim(' ', '\t');
+
+    private static MarkdownTableRow ReadRow(string source, int start, int end, TableRow? ast)
+    {
+        var spans = ast?.OfType<TableCell>().Select(cell => cell.Span)
+            .Where(span => span.Start >= start && span.End >= span.Start && span.End < end)
+            .OrderBy(span => span.Start).ToArray() ?? [];
+        var pipes = new List<int>();
+        var spanIndex = 0;
+        for (var offset = start; offset < end; offset++)
+        {
+            if (source[offset] != '|') continue;
+            while (spanIndex < spans.Length && spans[spanIndex].End < offset) spanIndex++;
+            if (spanIndex == spans.Length || spans[spanIndex].Start > offset) pipes.Add(offset);
+        }
+
+        var first = start;
+        while (first < end && IsPadding(source[first])) first++;
+        var last = end;
+        while (last > first && IsPadding(source[last - 1])) last--;
+        var opening = pipes.Count > 0 && pipes[0] == first;
+        var closing = pipes.Count > (opening ? 1 : 0) && pipes[^1] == last - 1;
+        var cells = new List<MarkdownTableCell>();
+
+        var cellStart = opening ? pipes[0] + 1 : start;
+        for (var i = opening ? 1 : 0; i < pipes.Count - (closing ? 1 : 0); i++)
+        {
+            cells.Add(ReadCell(source, cellStart, pipes[i]));
+            cellStart = pipes[i] + 1;
+        }
+        cells.Add(ReadCell(source, cellStart, closing ? pipes[^1] : end));
+        return new(ast?.IsHeader == true, cells)
+        {
+            End = end, ClosingPipe = closing ? pipes[^1] : null, HasOpeningPipe = opening,
+            SourceCellCount = cells.Count
+        };
+    }
+
+    private static MarkdownTableCell ReadCell(string source, int start, int end)
+    {
+        var first = start;
+        while (first < end && IsPadding(source[first])) first++;
+        if (first == end)
+        {
+            // Retain both margins in a blank but explicitly delimited field.
+            return new(start + (end - start) / 2, 0, "", "", false);
+        }
+        while (end > first && IsPadding(source[end - 1])) end--;
+        var markup = source[first..end];
+        return new(first, end - first, UnescapePipes(markup), markup, false);
+    }
+
+    private static int LineEnd(string source, int start)
+    {
+        var length = source.AsSpan(start).IndexOfAny('\r', '\n');
+        return length < 0 ? source.Length : start + length;
+    }
+
+    private static bool IsPadding(char c) => c is ' ' or '\t';
+
+    private static string UnescapePipes(string text)
+    {
+        if (!text.Contains("\\|", StringComparison.Ordinal)) return text;
+        var result = new StringBuilder(text.Length);
+        var slashes = 0;
+        foreach (var character in text)
+        {
+            if (character == '|' && slashes % 2 != 0) result.Length--;
+            result.Append(character);
+            slashes = character == '\\' ? slashes + 1 : 0;
+        }
+        return result.ToString();
+    }
+
+    private static string EscapePipes(string text)
+    {
+        if (!text.Contains('|')) return text;
+        var result = new StringBuilder(text.Length);
+        var slashes = 0;
+        foreach (var character in text)
+        {
+            if (character == '|' && slashes % 2 == 0) result.Append('\\');
+            result.Append(character);
+            slashes = character == '\\' ? slashes + 1 : 0;
+        }
+        return result.ToString();
+    }
+
+    private static int TrailingBackslashes(string text)
+    {
+        var offset = text.Length;
+        while (offset > 0 && text[offset - 1] == '\\') offset--;
+        return text.Length - offset;
+    }
+}
