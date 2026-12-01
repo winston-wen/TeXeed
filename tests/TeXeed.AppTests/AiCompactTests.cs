@@ -74,6 +74,16 @@ internal static partial class Program
         sendBounds = send.TransformToAncestor(border).TransformBounds(new Rect(send.RenderSize));
         Check(Math.Abs(border.ActualWidth - panel.ActualWidth) < .5 && sendBounds.Left >= 0 && sendBounds.Right <= border.ActualWidth && sendBounds.Bottom <= border.ActualHeight, "Narrow layout clipped the composer region or send button");
         host.Width = 620; host.UpdateLayout(); Invoke(panel, "ResizeChoices"); host.UpdateLayout();
+        var effortPicker = (ComboBox)panel.FindName("EffortPicker");
+        var originalFontSize = effortPicker.FontSize;
+        effortPicker.SetCurrentValue(Control.FontSizeProperty, 4d);
+        Invoke(panel, "ResizeChoices");
+        var smallWidth = effortPicker.Width;
+        effortPicker.SetCurrentValue(Control.FontSizeProperty, 36d);
+        Invoke(panel, "ResizeChoices");
+        Check(effortPicker.Width > smallWidth, "Composer picker reused an old width after a font size change");
+        effortPicker.SetCurrentValue(Control.FontSizeProperty, originalFontSize);
+        Invoke(panel, "ResizeChoices"); host.UpdateLayout();
         foreach (var name in new[] { "PermissionPicker", "ModelPicker", "EffortPicker" })
         {
             var picker = (ComboBox)panel.FindName(name); picker.ApplyTemplate();
@@ -168,7 +178,7 @@ internal static partial class Program
         panel.GetType().GetField("_syncingChoices", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(panel, true);
         var modelPicker = (ComboBox)panel.FindName("ModelPicker");
         modelPicker.ItemsSource = new[] { new AiModel("synthetic", "GPT-6.1-Sol") }; modelPicker.SelectedIndex = 0;
-        var effortPicker = (ComboBox)panel.FindName("EffortPicker"); effortPicker.ItemsSource = new[] { new AiEffort("high", "高") }; effortPicker.SelectedIndex = 0;
+        effortPicker.ItemsSource = new[] { new AiEffort("high", "高") }; effortPicker.SelectedIndex = 0;
         ((TextBlock)panel.FindName("ContextUsageText")).Text = "6.6%";
         host.Width = 827; host.Height = 940;
         Invoke(panel, "ResizeChoices"); Invoke(panel, "RefreshTranscript"); host.UpdateLayout();

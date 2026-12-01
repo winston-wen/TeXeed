@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using TeXeed.App.AI;
 
 namespace TeXeed.App.Controls;
@@ -158,18 +160,38 @@ public partial class AiPanel
         ResizeChoices();
     }
 
+    private readonly record struct ChoiceTextFormat(string Label, CultureInfo Culture, FontFamily Family,
+        FontStyle Style, FontWeight Weight, FontStretch Stretch, double Size, double PixelsPerDip);
+
+    private struct ChoiceTextWidth
+    {
+        private ChoiceTextFormat _format;
+        private double _width;
+
+        internal double Measure(ComboBox box, double pixelsPerDip)
+        {
+            var format = new ChoiceTextFormat(box.SelectedItem?.ToString() ?? "选择模型", CultureInfo.CurrentCulture,
+                box.FontFamily, box.FontStyle, box.FontWeight, box.FontStretch, box.FontSize, pixelsPerDip);
+            if (format != _format)
+            {
+                var typeface = new Typeface(format.Family, format.Style, format.Weight, format.Stretch);
+                var text = new FormattedText(format.Label, format.Culture, FlowDirection.LeftToRight,
+                    typeface, format.Size, Brushes.Black, format.PixelsPerDip);
+                _width = Math.Ceiling(text.WidthIncludingTrailingWhitespace) + 16;
+                _format = format;
+            }
+            return _width;
+        }
+    }
+
+    private ChoiceTextWidth _modelWidth, _effortWidth, _permissionWidth;
+
     private void ResizeChoices()
     {
-        double Width(ComboBox box, double minimum, double maximum)
-        {
-            var text = new System.Windows.Media.FormattedText(box.SelectedItem?.ToString() ?? "选择模型", System.Globalization.CultureInfo.CurrentCulture,
-                FlowDirection.LeftToRight, new System.Windows.Media.Typeface(box.FontFamily, box.FontStyle, box.FontWeight, box.FontStretch), box.FontSize,
-                System.Windows.Media.Brushes.Black, System.Windows.Media.VisualTreeHelper.GetDpi(this).PixelsPerDip);
-            return Math.Clamp(Math.Ceiling(text.WidthIncludingTrailingWhitespace) + 16, minimum, maximum);
-        }
-        ModelPicker.Width = Width(ModelPicker, 94, ActualWidth > 0 && ActualWidth < 420 ? 134 : 190);
-        EffortPicker.Width = Width(EffortPicker, 48, 112);
-        PermissionPicker.Width = Width(PermissionPicker, 65, 122);
+        var pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        ModelPicker.Width = Math.Clamp(_modelWidth.Measure(ModelPicker, pixelsPerDip), 94, ActualWidth > 0 && ActualWidth < 420 ? 134 : 190);
+        EffortPicker.Width = Math.Clamp(_effortWidth.Measure(EffortPicker, pixelsPerDip), 48, 112);
+        PermissionPicker.Width = Math.Clamp(_permissionWidth.Measure(PermissionPicker, pixelsPerDip), 65, 122);
         WorkspaceText.MaxWidth = ActualWidth > 0 ? Math.Clamp(ActualWidth - ModelPicker.Width - EffortPicker.Width - 114, 0, 118) : 118;
         WorkspaceText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var compact = ActualWidth > 0 && ActualWidth < PermissionPicker.Width + ModelPicker.Width + EffortPicker.Width + WorkspaceText.DesiredSize.Width + 175;

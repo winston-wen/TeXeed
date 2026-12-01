@@ -1,0 +1,12 @@
+{
+  "scroll_layout_ms": 41.4896,
+  "detail_toggle_ms": 5.4116,
+  "resize_ms": 38.684,
+  "scroll_allocated_bytes": 2378600,
+  "detail_allocated_bytes": 338584,
+  "resize_allocated_bytes": 2283696,
+  "realized_turns": 8,
+  "realized_activities": 120,
+  "realized_controls": 228,
+  "visible_controls": 42
+}

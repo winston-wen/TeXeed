@@ -17,14 +17,25 @@ public sealed class AiTurnView : StackPanel
     public static readonly DependencyProperty TurnProperty = DependencyProperty.Register(nameof(Turn), typeof(AiTurn), typeof(AiTurnView), new PropertyMetadata(null, (d, _) => ((AiTurnView)d).Build()));
     public AiTurn Turn { get => (AiTurn)GetValue(TurnProperty); set => SetValue(TurnProperty, value); }
     private int _turnNumber;
-    public int TurnNumber { get => _turnNumber; set { if (_turnNumber == value) return; _turnNumber = value; _number.Text = value > 0 ? $"[{value}]" : ""; _ordinalAlignment?.Schedule(); foreach (var answer in Answers) answer.TurnNumber = value; } }
+    public int TurnNumber
+    {
+        get => _turnNumber;
+        set
+        {
+            if (_turnNumber == value) return;
+            _turnNumber = value;
+            if (_number is not null) _number.Text = value > 0 ? $"[{value}]" : "";
+            _ordinalAlignment?.Schedule();
+            foreach (var answer in Answers) answer.TurnNumber = value;
+        }
+    }
     private ChatOrdinalAlignment? _ordinalAlignment;
     private string? _imageBaseDirectory;
     public string? ImageBaseDirectory { get => _imageBaseDirectory; set { _imageBaseDirectory = value; foreach (var answer in Answers) answer.ImageBaseDirectory = value; } }
     internal Action? Changed;
     internal Action<FrameworkElement>? FoldRequested;
     internal Action<FrameworkElement>? FoldGroupRequested;
-    internal FrameworkElement FoldTarget => Turn.Collapsed && _foldedRow is not null ? _foldedRow : _sentTime;
+    internal FrameworkElement FoldTarget => Turn.Collapsed && _foldedRow is not null ? _foldedRow : (FrameworkElement?)_sentTime ?? this;
     internal Button? FoldGroupHint { get; private set; }
     internal Action<MarkdownView>? AnswerReady, AnswerGone, QuestionReady, QuestionGone;
     internal Action<MarkdownView>? AnswerFoldingChanged;
@@ -58,9 +69,7 @@ public sealed class AiTurnView : StackPanel
     }
 
     private readonly StackPanel _body = new(), _preview = new();
-    private readonly TextBlock _number = new() { FontFamily = ChatReadingTypography.Family, FontSize = AiChatTypography.FontSize,
-        FontWeight = FontWeights.Normal, Margin = new Thickness(-40, 8, 10, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top };
-    private readonly TextBlock _sentTime = new() { FontSize = AiChatTypography.MetadataFontSize, TextWrapping = TextWrapping.Wrap, LineHeight = AiChatTypography.ExpandedLineHeight, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, Margin = new Thickness(AiChatTypography.TextLeft, 0, 4, 0), Focusable = true, Cursor = Cursors.Hand };
+    private TextBlock? _number, _sentTime;
     private AiReplyStatus? _footer;
     private string? _replyProgress;
     internal void SetReplyProgress(string? status)
@@ -78,10 +87,6 @@ public sealed class AiTurnView : StackPanel
     public AiTurnView()
     {
         KeyDown += (_, e) => { if (e.Key == Key.Escape && _previewId is not null) { ClosePreview(); e.Handled = true; } };
-        _sentTime.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
-        _number.SetResourceReference(TextBlock.ForegroundProperty, "ChatHeading");
-        EnableFold(_sentTime);
-        System.Windows.Automation.AutomationProperties.SetHelpText(_sentTime, "双击收起本轮回答");
     }
     private void EnableFold(FrameworkElement target)
     {
@@ -216,7 +221,7 @@ public sealed class AiTurnView : StackPanel
         _ordinalAlignment?.Dispose(); _ordinalAlignment = null;
         foreach (var old in Answers) AnswerGone?.Invoke(old);
         foreach (var old in Questions) QuestionGone?.Invoke(old);
-        if (_number.Parent is Panel question) question.Children.Remove(_number);
+        if (_number?.Parent is Panel question) question.Children.Remove(_number);
         Answers.Clear(); Questions.Clear(); Children.Clear(); _body.Children.Clear(); _preview.Children.Clear(); _previewId = null;
         _revisionEditor = null; _body.Visibility = Visibility.Visible;
         _footer = null; _replyProgress = null; _foldedRow = null; _foldLabel = default; FoldGroupHint = null;
@@ -224,6 +229,22 @@ public sealed class AiTurnView : StackPanel
     }
     private void BuildExpanded()
     {
+        if (_number is null)
+        {
+            _number = new TextBlock { FontFamily = ChatReadingTypography.Family, FontSize = AiChatTypography.FontSize,
+                FontWeight = FontWeights.Normal, Margin = new Thickness(-40, 8, 10, 0), HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top, Text = TurnNumber > 0 ? $"[{TurnNumber}]" : "" };
+            _number.SetResourceReference(TextBlock.ForegroundProperty, "ChatHeading");
+        }
+        if (_sentTime is null)
+        {
+            _sentTime = new TextBlock { FontSize = AiChatTypography.MetadataFontSize, TextWrapping = TextWrapping.Wrap,
+                LineHeight = AiChatTypography.ExpandedLineHeight, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                Margin = new Thickness(AiChatTypography.TextLeft, 0, 4, 0), Focusable = true, Cursor = Cursors.Hand };
+            _sentTime.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+            EnableFold(_sentTime);
+            System.Windows.Automation.AutomationProperties.SetHelpText(_sentTime, "双击收起本轮回答");
+        }
         var entries = Turn.SentAnnotations;
         var prompt = entries.Count == 0 ? Turn.DisplayQuestion : Turn.Prompt ?? Turn.DisplayQuestion;
         var annotationsOnly = entries.Count > 0 && string.IsNullOrWhiteSpace(prompt);

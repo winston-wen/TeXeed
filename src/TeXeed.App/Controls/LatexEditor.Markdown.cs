@@ -119,6 +119,10 @@ public sealed partial class LatexEditor
         private const int BackgroundParseThreshold = 16000;
         private static readonly FontFamily ReadingFont = new("Segoe UI, Microsoft YaHei UI");
         private static readonly FontFamily CodeFont = new("Cascadia Mono, Consolas, Microsoft YaHei UI");
+        private static readonly Typeface ReadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        private static readonly Typeface HeadingTypeface = new(ReadingFont, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        private static readonly Typeface CodeTypeface = new(CodeFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        private static readonly Typeface CodeHeadingTypeface = new(CodeFont, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         private static readonly Typeface CheckBoxTypeface = new("Segoe UI Symbol");
         private readonly LatexEditor _editor;
         private readonly TextView _view;
@@ -187,7 +191,8 @@ public sealed partial class LatexEditor
             }
             if (_document.TextLength <= BackgroundParseThreshold || _tableChange)
             {
-                Apply(MarkdownDocumentLayout.Parse(_document.Text), version);
+                var source = _document.Text;
+                Apply(MarkdownDocumentLayout.Parse(source), source, version);
                 LayoutTask = Task.CompletedTask;
             }
             else
@@ -203,14 +208,18 @@ public sealed partial class LatexEditor
         {
             await _view.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
             if (!_attached || request != _request) return;
-            var layout = await Task.Run(() => MarkdownDocumentLayout.Parse(snapshot.Text));
+            var (layout, source) = await Task.Run(() =>
+            {
+                var text = snapshot.Text;
+                return (MarkdownDocumentLayout.Parse(text), text);
+            });
             if (_attached && request == _request && ReferenceEquals(_editor.Document, _document) && version == _document.Version)
-                Apply(layout, version);
+                Apply(layout, source, version);
         }
 
-        private void Apply(MarkdownDocumentLayout layout, ITextSourceVersion version)
+        private void Apply(MarkdownDocumentLayout layout, string source, ITextSourceVersion version)
         {
-            var lines = new Dictionary<DocumentLine, LineDecoration>();
+            var lines = new Dictionary<DocumentLine, LineDecoration>(Math.Min(_lines.Count, _document.LineCount));
             LineDecoration At(DocumentLine line)
             {
                 if (!lines.TryGetValue(line, out var decoration)) lines[line] = decoration = new LineDecoration(line);
@@ -225,9 +234,12 @@ public sealed partial class LatexEditor
                 {
                     // A replacement can cover complete logical lines only. Leading
                     // indentation is part of the block, as is any trailing whitespace.
-                    if (_document.GetText(first.Offset, block.Start - first.Offset).Any(c => !char.IsWhiteSpace(c)) ||
-                        _document.GetText(block.Start + block.Length, last.EndOffset - block.Start - block.Length).Any(c => !char.IsWhiteSpace(c))) continue;
-                    var rich = new RichBlock(first, last, block, _document.GetText(block.Start, block.Length));
+                    if (!source.AsSpan(first.Offset, block.Start - first.Offset).Trim().IsEmpty ||
+                        !source.AsSpan(block.End, last.EndOffset - block.End).Trim().IsEmpty) continue;
+                    var content = source.AsSpan(block.Start, block.Length);
+                    var retained = _lines.GetValueOrDefault(first)?.Rich?.Source;
+                    var rich = new RichBlock(first, last, block, retained is not null && content.SequenceEqual(retained)
+                        ? retained : content.ToString());
                     for (var line = first; line is not null; line = line.NextLine)
                     {
                         At(line).Rich = rich;
@@ -245,23 +257,14 @@ public sealed partial class LatexEditor
                 }
             }
 
-            foreach (var inline in layout.Inlines)
+            var inlines = layout.Inlines;
+            for (var index = 0; index < inlines.Length;)
             {
-                var last = _document.GetLineByOffset(inline.Start + inline.Length);
-                for (var line = _document.GetLineByOffset(inline.Start); line is not null; line = line.NextLine)
-                {
-                    var start = Math.Max(inline.Start, line.Offset);
-                    var end = Math.Min(inline.Start + inline.Length, line.EndOffset);
-                    if (start < end)
-                    {
-                        var decoration = At(line);
-                        if (IsReplacement(inline.Kind) && start == inline.Start && end == inline.Start + inline.Length)
-                            decoration.Elements.Add(inline);
-                        else if (!IsReplacement(inline.Kind))
-                            decoration.Styles.Add(inline with { Start = start, Length = end - start });
-                    }
-                    if (line == last) break;
-                }
+                var start = index;
+                var line = _document.GetLineByOffset(inlines[start].Start);
+                var endOffset = line.EndOffset;
+                do { index++; } while (index < inlines.Length && inlines[index].Start < endOffset);
+                At(line).SetInlines(layout, start, index - start);
             }
 
             var previous = _lines;
@@ -291,22 +294,26 @@ public sealed partial class LatexEditor
         {
             _caret = _editor.TextArea.IsKeyboardFocused ? _editor.CaretOffset : -1;
             _caretLine = LineAt(_caret);
-            var collapsed = new Dictionary<(DocumentLine, DocumentLine), CollapsedLineSection>();
+            // A detached or asynchronously reparsed view has already released its
+            // folds. Refill its empty map, keeping the capacity from the last layout.
+            var previous = _collapsed.Count == 0 ? null : _collapsed;
+            if (previous is not null) _collapsed = new(previous.Count);
             foreach (var line in _lines.Values)
             {
                 var rich = line.Rich;
                 if (rich is null || rich.First != line.Line || rich.First == rich.Last || rich.RevealedAt(_caretLine?.Rich)) continue;
                 var key = (rich.First, rich.Last);
-                if (_collapsed.Remove(key, out var retained) && retained.IsCollapsed &&
-                    retained.Start == rich.First.NextLine && retained.End == rich.Last) collapsed.Add(key, retained);
+                CollapsedLineSection? retained = null;
+                if (previous is not null && previous.Remove(key, out retained) && retained.IsCollapsed &&
+                    retained.Start == rich.First.NextLine && retained.End == rich.Last) _collapsed.Add(key, retained);
                 else
                 {
                     retained?.Uncollapse();
-                    collapsed.Add(key, _view.CollapseLines(rich.First.NextLine, rich.Last));
+                    _collapsed.Add(key, _view.CollapseLines(rich.First.NextLine, rich.Last));
                 }
             }
-            ClearCollapsed();
-            _collapsed = collapsed;
+            if (previous is not null)
+                foreach (var section in previous.Values) section.Uncollapse();
         }
 
         private void RedrawLine(LineDecoration line, LineDecoration? replacement = null)
@@ -324,17 +331,17 @@ public sealed partial class LatexEditor
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
                     current.Source == rich.Source && (!rich.RevealOnCaret ||
                         (oldCaret >= rich.LayoutStart && oldCaret <= rich.LayoutEnd) == current.Contains(caret));
-            if (next.Rich is not null || old.Elements.Count != next.Elements.Count || old.Styles.Count != next.Styles.Count) return false;
+            var oldInlines = old.Inlines;
+            var nextInlines = next.Inlines;
+            if (next.Rich is not null || oldInlines.Length != nextInlines.Length) return false;
             var delta = next.LayoutOffset - old.LayoutOffset;
-            for (var i = 0; i < old.Elements.Count; i++)
+            for (var i = 0; i < oldInlines.Length; i++)
             {
-                var a = old.Elements[i];
-                var b = next.Elements[i];
-                if (!Matches(a, b, delta) ||
+                var a = oldInlines[i];
+                var b = nextInlines[i];
+                if (!Matches(a, b, delta) || a.IsReplacement &&
                     Reveals(old.LayoutOffset, old.LayoutEnd, a, oldCaret) != Reveals(next.LayoutOffset, next.LayoutEnd, b, caret)) return false;
             }
-            for (var i = 0; i < old.Styles.Count; i++)
-                if (!Matches(old.Styles[i], next.Styles[i], delta)) return false;
             return true;
 
             static bool Matches(MarkdownInlineDecoration a, MarkdownInlineDecoration b, int delta) =>
@@ -350,12 +357,15 @@ public sealed partial class LatexEditor
             var line = _document.GetLineByNumber(position.Line);
             if (!_lines.TryGetValue(line, out var info)) return false;
             var offset = info.LayoutOffset + position.Column - 1;
-            var link = info.Styles.FirstOrDefault(style =>
-                style.Kind == MarkdownInlineKind.Link && offset >= style.Start && offset <= style.End);
-            if (!Uri.TryCreate(link.Value, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return false;
-            try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
-            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { _editor.ToolTip = "无法打开链接：" + uri.AbsoluteUri; }
-            return true;
+            foreach (var style in info.Inlines)
+            {
+                if (style.Kind != MarkdownInlineKind.Link || offset < style.Start || offset > style.End) continue;
+                if (!Uri.TryCreate(style.Value, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http" or "mailto")) return false;
+                try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { _editor.ToolTip = "无法打开链接：" + uri.AbsoluteUri; }
+                return true;
+            }
+            return false;
         }
 
         internal void MoveCaret(int caret)
@@ -386,8 +396,12 @@ public sealed partial class LatexEditor
                 if (rich.RevealOnCaret && rich.Contains(oldCaret) != rich.Contains(caret))
                     _view.Redraw(rich.First.Offset, rich.Last.EndOffset - rich.First.Offset);
             }
-            else if (line.Elements.Any(item => Reveals(line, item, oldCaret) != Reveals(line, item, caret)))
+            else foreach (var item in line.Inlines)
+            {
+                if (!item.IsReplacement || Reveals(line, item, oldCaret) == Reveals(line, item, caret)) continue;
                 _view.Redraw(line.Line.Offset, line.Line.Length);
+                break;
+            }
         }
 
         private void SetCollapsed(RichBlock? block, bool collapse)
@@ -403,9 +417,6 @@ public sealed partial class LatexEditor
             foreach (var section in _collapsed.Values) section.Uncollapse();
             _collapsed.Clear();
         }
-
-        private static bool IsReplacement(MarkdownInlineKind kind) => kind is MarkdownInlineKind.Hidden or MarkdownInlineKind.Marker or MarkdownInlineKind.Task or
-            MarkdownInlineKind.Math or MarkdownInlineKind.Image;
 
         private static bool Reveals(LineDecoration line, MarkdownInlineDecoration item, int caret) =>
             Reveals(line.LayoutOffset, line.LayoutEnd, item, caret < 0 ? -1 : caret - line.OffsetDelta);
@@ -574,9 +585,18 @@ public sealed partial class LatexEditor
             internal int Heading { get; set; }
             internal bool Code { get; set; }
             internal RichBlock? Rich { get; set; }
-            internal List<MarkdownInlineDecoration> Elements { get; } = [];
-            internal List<MarkdownInlineDecoration> Styles { get; } = [];
+            private MarkdownDocumentLayout? _layout;
+            private int _firstInline, _inlineCount;
+            internal ReadOnlySpan<MarkdownInlineDecoration> Inlines =>
+                _layout is null ? [] : _layout.Inlines.Slice(_firstInline, _inlineCount);
             internal Dictionary<int, WeakReference<Border>>? InlinePreviews { get; set; }
+
+            internal void SetInlines(MarkdownDocumentLayout layout, int start, int count)
+            {
+                _layout = layout;
+                _firstInline = start;
+                _inlineCount = count;
+            }
 
             internal void ReusePreviews(LineDecoration old)
             {
@@ -587,15 +607,18 @@ public sealed partial class LatexEditor
                     (rich.Source == current.Source || rich.Decoration.Kind == MarkdownBlockKind.Table && current.Decoration.Kind == MarkdownBlockKind.Table))
                     current.Preview = rich.Preview;
                 if (old.InlinePreviews is not { } previews) return;
-                foreach (var item in Elements)
+                foreach (var item in Inlines)
                 {
+                    if (item.Kind != MarkdownInlineKind.Math) continue;
                     var column = item.Start - LayoutOffset;
-                    if (item.Kind is not (MarkdownInlineKind.Math or MarkdownInlineKind.Image) ||
-                        !previews.TryGetValue(column, out var retained) ||
-                        !old.Elements.Any(candidate => candidate.Start - old.LayoutOffset == column && candidate.Kind == item.Kind
-                            && candidate.Length == item.Length && candidate.Value == item.Value)) continue;
-                    if (item.Kind == MarkdownInlineKind.Image) continue;
-                    (InlinePreviews ??= [])[column] = retained;
+                    if (!previews.TryGetValue(column, out var retained)) continue;
+                    foreach (var candidate in old.Inlines)
+                    {
+                        if (candidate.Start - old.LayoutOffset != column || candidate.Kind != item.Kind ||
+                            candidate.Length != item.Length || candidate.Value != item.Value) continue;
+                        (InlinePreviews ??= [])[column] = retained;
+                        break;
+                    }
                 }
             }
         }
@@ -631,8 +654,9 @@ public sealed partial class LatexEditor
             {
                 if (_rich is { } rich && rich.First.Offset == startOffset) return startOffset;
                 if (_line is null) return -1;
-                foreach (var item in _line.Elements)
+                foreach (var item in _line.Inlines)
                 {
+                    if (!item.IsReplacement) continue;
                     var position = item.Start + _line.OffsetDelta;
                     if (position < startOffset || Reveals(_line, item, owner._caret)) continue;
                     _item = item;
@@ -681,20 +705,23 @@ public sealed partial class LatexEditor
                 var heading = info?.Heading ?? 0;
                 var factor = heading switch { 1 => 1.85, 2 => 1.48, 3 => 1.23, 4 => 1.10, _ => 1d };
                 var code = info?.Code == true || info?.Rich is not null;
+                var typeface = code
+                    ? (heading > 0 ? CodeHeadingTypeface : CodeTypeface)
+                    : (heading > 0 ? HeadingTypeface : ReadingTypeface);
                 ChangeLinePart(line.Offset, line.EndOffset, element =>
                 {
-                    element.TextRunProperties.SetTypeface(new Typeface(code ? CodeFont : ReadingFont, FontStyles.Normal,
-                        heading > 0 ? FontWeights.SemiBold : FontWeights.Normal, FontStretches.Normal));
+                    element.TextRunProperties.SetTypeface(typeface);
                     element.TextRunProperties.SetFontRenderingEmSize(size * factor);
                 });
                 if (info is null) return;
-                foreach (var style in info.Styles)
+                foreach (var style in info.Inlines)
                 {
+                    if (style.IsReplacement) continue;
                     var start = style.Start + info.OffsetDelta;
                     ChangeLinePart(start, start + style.Length, element => ApplyStyle(element.TextRunProperties, style.Kind));
                 }
-                foreach (var marker in info.Elements)
-                    if (Reveals(info, marker, owner._caret))
+                foreach (var marker in info.Inlines)
+                    if (marker.IsReplacement && Reveals(info, marker, owner._caret))
                     {
                         var start = marker.Start + info.OffsetDelta;
                         ChangeLinePart(start, start + marker.Length, element => element.TextRunProperties.SetForegroundBrush(Brush("Muted")));

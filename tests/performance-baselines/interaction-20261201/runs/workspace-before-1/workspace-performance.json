@@ -1,0 +1,50 @@
+{
+  "fixture": "reopen cached 8-page, 320-row project after switching away; editor and preview positions set before switch",
+  "normalizeRestore": true,
+  "samples": [
+    {
+      "elapsedMs": 205.904,
+      "openMs": 126.0772,
+      "renderMs": 79.82679999999999,
+      "allocatedBytes": 6186408
+    },
+    {
+      "elapsedMs": 188.5954,
+      "openMs": 108.1962,
+      "renderMs": 80.39920000000001,
+      "allocatedBytes": 6248008
+    },
+    {
+      "elapsedMs": 247.0158,
+      "openMs": 96.1726,
+      "renderMs": 150.84320000000002,
+      "allocatedBytes": 6196384
+    },
+    {
+      "elapsedMs": 217.5684,
+      "openMs": 85.9347,
+      "renderMs": 131.63369999999998,
+      "allocatedBytes": 6133832
+    },
+    {
+      "elapsedMs": 238.8848,
+      "openMs": 90.31,
+      "renderMs": 148.5748,
+      "allocatedBytes": 6184008
+    },
+    {
+      "elapsedMs": 313.2581,
+      "openMs": 91.6393,
+      "renderMs": 221.61880000000002,
+      "allocatedBytes": 6144528
+    },
+    {
+      "elapsedMs": 333.7568,
+      "openMs": 86.8387,
+      "renderMs": 246.91809999999998,
+      "allocatedBytes": 6133600
+    }
+  ],
+  "visibleControls": 50,
+  "createdVisibleControls": 54
+}

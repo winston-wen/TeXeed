@@ -1,0 +1,232 @@
+{
+  "version": "0.6.18\u002B6ec68aeccae5eb61a8e44781678ac66eedf616ac",
+  "binarySha256": "FD63BA040E28965A3BFD3991303D43AC7C89A922F3CD8E1722E1F59C9CD98B1E",
+  "runtime": ".NET 10.0.7",
+  "os": "Microsoft Windows 10.0.26300",
+  "viewport": "760 \u00D7 560 DIP",
+  "warmups": 2,
+  "labels": [
+    "\u4E2A\u4EBA\u8D26\u6237 \u00B7 reader@example.invalid",
+    "\u793A\u4F8B\u5DE5\u4F5C\u533A \u00B7 reader@example.invalid"
+  ],
+  "statusText": "ChatGPT \u00B7 \u793A\u4F8B\u5DE5\u4F5C\u533A \u00B7 reader@example.invalid",
+  "open": [
+    {
+      "Milliseconds": 23.2432,
+      "UiThreadAllocatedBytes": 1005640,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 23.3541,
+      "UiThreadAllocatedBytes": 1022424,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 20.8772,
+      "UiThreadAllocatedBytes": 991056,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 20.3787,
+      "UiThreadAllocatedBytes": 1007440,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 30.1267,
+      "UiThreadAllocatedBytes": 1018584,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 24.0023,
+      "UiThreadAllocatedBytes": 1033392,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 23.5186,
+      "UiThreadAllocatedBytes": 1047664,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    }
+  ],
+  "change": [
+    {
+      "Milliseconds": 15.0503,
+      "UiThreadAllocatedBytes": 262864,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 12.8399,
+      "UiThreadAllocatedBytes": 276216,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 12.7518,
+      "UiThreadAllocatedBytes": 251104,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 12.7194,
+      "UiThreadAllocatedBytes": 262096,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 16.1018,
+      "UiThreadAllocatedBytes": 275808,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 13.8278,
+      "UiThreadAllocatedBytes": 289520,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    {
+      "Milliseconds": 15.6922,
+      "UiThreadAllocatedBytes": 303232,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    }
+  ],
+  "composerOpen": [
+    {
+      "Milliseconds": 21.3054,
+      "UiThreadAllocatedBytes": 1563600,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 32.0281,
+      "UiThreadAllocatedBytes": 1631672,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 18.9373,
+      "UiThreadAllocatedBytes": 1549672,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 20.3102,
+      "UiThreadAllocatedBytes": 1559960,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 27.169,
+      "UiThreadAllocatedBytes": 1575296,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 24.6343,
+      "UiThreadAllocatedBytes": 1590704,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 25.1736,
+      "UiThreadAllocatedBytes": 1638008,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    }
+  ],
+  "composerResize": [
+    {
+      "Milliseconds": 5.6579,
+      "UiThreadAllocatedBytes": 162440,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 5.108,
+      "UiThreadAllocatedBytes": 162152,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 5.0188,
+      "UiThreadAllocatedBytes": 162184,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 4.7766,
+      "UiThreadAllocatedBytes": 162440,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 5.6795,
+      "UiThreadAllocatedBytes": 162696,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 4.9901,
+      "UiThreadAllocatedBytes": 162952,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    {
+      "Milliseconds": 6.611,
+      "UiThreadAllocatedBytes": 162344,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    }
+  ],
+  "composerLayout": {
+    "ContextUsageText": [
+      72.75333333333333,
+      529.685,
+      23.24666666666667
+    ],
+    "WorkspaceText": [
+      103,
+      528.355,
+      65
+    ],
+    "ModelPicker": [
+      175,
+      525,
+      94
+    ]
+  },
+  "median": {
+    "open": {
+      "Milliseconds": 23.3541,
+      "UiThreadAllocatedBytes": 1018584,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    "change": {
+      "Milliseconds": 13.8278,
+      "UiThreadAllocatedBytes": 275808,
+      "VisibleControls": 20,
+      "VisibleTextBlocks": 19
+    },
+    "composerOpen": {
+      "Milliseconds": 24.6343,
+      "UiThreadAllocatedBytes": 1575296,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    },
+    "composerResize": {
+      "Milliseconds": 5.108,
+      "UiThreadAllocatedBytes": 162440,
+      "VisibleControls": 21,
+      "VisibleTextBlocks": 10
+    }
+  }
+}

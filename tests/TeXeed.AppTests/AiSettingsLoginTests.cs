@@ -49,7 +49,7 @@ internal static partial class Program
             var accounts = (ComboBox)settings.FindName("Accounts");
             var status = (TextBlock)settings.FindName("StatusText");
             AiSettingsPanel.AccountChoice Choice(string client) => accounts.Items.Cast<AiSettingsPanel.AccountChoice>()
-                .Single(choice => choice.Account.ClientId == client);
+                .Single(choice => choice.ClientId == client);
             Task Run(Func<CancellationToken, Task> work) => (Task)Invoke(settings, "RunOperationAsync", work)!;
             async Task Until(Func<bool> condition)
             {

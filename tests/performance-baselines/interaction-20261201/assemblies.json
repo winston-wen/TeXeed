@@ -1,0 +1,62 @@
+[
+  {
+    "use": "0.3.42",
+    "file": "TeXeed.dll",
+    "sha256": "B6A90FD2104C4E44081F148ADF30858444785C7B424BB33614B8DA98B1C3EEA2"
+  },
+  {
+    "use": "0.3.46",
+    "file": "TeXeed.dll",
+    "sha256": "75227B7D235CDB2EB8993E50C52F004A9D10A6068BA88F095368A8B77FBFBC37"
+  },
+  {
+    "use": "0.3.42,0.3.46 benchmark host",
+    "file": "TeXeed.AppTests.dll",
+    "sha256": "B6F1CD192A8FFF159C8254232C0485BB9E0F630478BD0CF3CB718B7B3AD566C2"
+  },
+  {
+    "use": "0.6.14",
+    "file": "TeXeed.dll",
+    "sha256": "3F2A5E7FCA64C70BB3C3FCF7705EEEFAEB075E2CE643F8B434F830FA7FF33BFF"
+  },
+  {
+    "use": "0.6.15",
+    "file": "TeXeed.dll",
+    "sha256": "A1F463D2D64ED7712412EA7AB2F7D1E4E9ABA9561DF6B82F4883F644EDD7024A"
+  },
+  {
+    "use": "0.6.16",
+    "file": "TeXeed.dll",
+    "sha256": "AE76E71ACEEAB8C7048743A592217610F92C437AC261AEBC0C7345F962618E00"
+  },
+  {
+    "use": "0.6.18",
+    "file": "TeXeed.dll",
+    "sha256": "FD63BA040E28965A3BFD3991303D43AC7C89A922F3CD8E1722E1F59C9CD98B1E"
+  },
+  {
+    "use": "0.6.19",
+    "file": "TeXeed.dll",
+    "sha256": "E603FA97A7F85859E229A3D53BB828560DB85286D2A77F74BA86274E7CEB19AF"
+  },
+  {
+    "use": "0.6.18 benchmark host",
+    "file": "TeXeed.AppTests.dll",
+    "sha256": "75981656BDAD39E1794544EC0ED459A9B95A0F845564C4C02D9A16B1487F5C24"
+  },
+  {
+    "use": "0.6.14 benchmark host",
+    "file": "TeXeed.AppTests.dll",
+    "sha256": "7B0B868EC111EE442E594B816F44040D5B71ADB8F3B234B1A7F46F1B5F6B9913"
+  },
+  {
+    "use": "0.6.15,0.6.16 benchmark host",
+    "file": "TeXeed.AppTests.dll",
+    "sha256": "4DDCC49FE74F66557EBDB4FFBD0D225E417D4558FBFCA4A1731F4C14EBD59CA8"
+  },
+  {
+    "use": "settings benchmark host",
+    "file": "WorkspaceLabelsPerf.dll",
+    "sha256": "A4145CF595BB204BAA40225B9DE54BB383DAAB79C15415E5A47720EAB6DD14F9"
+  }
+]

@@ -1,0 +1,134 @@
+{
+  "individualLoad": [
+    {
+      "ms": 25.8158,
+      "bytes": 1346920,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 21.9722,
+      "bytes": 1346416,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 27.0365,
+      "bytes": 1345952,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 23.1689,
+      "bytes": 1346920,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 22.7843,
+      "bytes": 1346416,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 31.7444,
+      "bytes": 1348024,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 28.7824,
+      "bytes": 1349152,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    }
+  ],
+  "compact": [
+    {
+      "ms": 5.4676,
+      "bytes": 259728,
+      "visibleTurns": 1,
+      "visibleControls": 21
+    },
+    {
+      "ms": 4.5648,
+      "bytes": 259728,
+      "visibleTurns": 1,
+      "visibleControls": 21
+    },
+    {
+      "ms": 5.5679,
+      "bytes": 259728,
+      "visibleTurns": 1,
+      "visibleControls": 21
+    },
+    {
+      "ms": 4.7011,
+      "bytes": 259728,
+      "visibleTurns": 1,
+      "visibleControls": 21
+    },
+    {
+      "ms": 4.521,
+      "bytes": 259728,
+      "visibleTurns": 1,
+      "visibleControls": 21
+    },
+    {
+      "ms": 7.5613,
+      "bytes": 259728,
+      "visibleTurns": 1,
+      "visibleControls": 21
+    },
+    {
+      "ms": 8.2205,
+      "bytes": 260216,
+      "visibleTurns": 1,
+      "visibleControls": 21
+    }
+  ],
+  "split": [
+    {
+      "ms": 25.7131,
+      "bytes": 1324608,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 22.4931,
+      "bytes": 1325536,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 22.0567,
+      "bytes": 1324960,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 25.6639,
+      "bytes": 1324240,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 33.0225,
+      "bytes": 1325536,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 27.6417,
+      "bytes": 1321888,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    },
+    {
+      "ms": 43.4693,
+      "bytes": 1322632,
+      "visibleTurns": 22,
+      "visibleControls": 22
+    }
+  ]
+}

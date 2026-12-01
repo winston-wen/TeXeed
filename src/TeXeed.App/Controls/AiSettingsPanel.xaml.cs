@@ -9,10 +9,7 @@ namespace TeXeed.App.Controls;
 
 public partial class AiSettingsPanel : UserControl, IDisposable
 {
-    internal sealed record AccountChoice(AiAccount Account, string WorkspaceLabel)
-    {
-        public string Label => $"{WorkspaceLabel} · {Account.Email}";
-    }
+    internal sealed record AccountChoice(string ClientId, string Subject, string WorkspaceName, string Label);
 
     private readonly AiConnection _connection;
     private bool _updating, _disposed, _loaded;
@@ -30,7 +27,8 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     internal bool IsBusy => _operation is not null;
     internal AiModel? SelectedModel => Models.SelectedItem as AiModel;
     internal string SelectedEffort => (Reasoning.SelectedItem as AiEffort)?.Value ?? "";
-    internal IReadOnlyList<AiModel> AvailableModels => (Models.ItemsSource as IEnumerable<AiModel>)?.ToArray() ?? [];
+    internal IReadOnlyList<AiModel> AvailableModels => Models.ItemsSource as IReadOnlyList<AiModel>
+        ?? (Models.ItemsSource as IEnumerable<AiModel>)?.ToArray() ?? [];
 
     internal AiSettingsPanel(AiConnection connection)
     {
@@ -40,32 +38,37 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         {
             if (_loaded) return;
             _loaded = true;
-            try { RefreshAccounts(); if (HasConnection()) await RunOperationAsync(LoadModelsAsync); }
+            try { if (RefreshAccounts(AiCredentials.Load())) await RunOperationAsync(LoadModelsAsync); }
             catch (Exception ex) { ShowError(ex); }
         };
     }
-    internal static bool HasConnection()
-    {
-        var saved = AiCredentials.Load();
-        return saved.UseApiKey ? saved.ApiKey.Length > 0 : saved.Active?.AccessToken.Length > 0;
-    }
-    internal void RefreshAccounts()
+    internal static bool HasConnection() => HasConnection(AiCredentials.Load());
+    private static bool HasConnection(AiCredentials saved) =>
+        saved.UseApiKey ? saved.ApiKey.Length > 0 : saved.Active?.AccessToken.Length > 0;
+
+    internal void RefreshAccounts() => RefreshAccounts(AiCredentials.Load());
+
+    private bool RefreshAccounts(AiCredentials saved)
     {
         _updating = true;
         try
         {
-            var saved = AiCredentials.Load();
-            var choices = saved.Accounts.Select(account => new AccountChoice(account, saved.WorkspaceLabel(account))).ToArray();
-            var active = choices.FirstOrDefault(choice => choice.Account.ClientId == saved.ActiveClient);
-            Accounts.ItemsSource = choices;
+            var choices = saved.Accounts.Select(account => new AccountChoice(account.ClientId, account.Subject,
+                account.WorkspaceName, $"{saved.WorkspaceLabel(account)} · {account.Email}")).ToArray();
+            if (Accounts.ItemsSource is AccountChoice[] previous && choices.SequenceEqual(previous))
+                choices = previous;
+            else
+                Accounts.ItemsSource = choices;
+            var active = choices.FirstOrDefault(choice => choice.ClientId == saved.ActiveClient);
             Accounts.SelectedItem = active;
             WorkspaceNameButton.IsEnabled = active is not null;
             DeleteAccountButton.IsEnabled = active is not null;
             UseKey.IsChecked = saved.UseApiKey;
             AccountStatus.Text = saved.UseApiKey ? (saved.ApiKey.Length > 0 ? "使用已保存的 API Key · 单独计费" : "尚未设置 API Key")
-                : active is { Account.AccessToken.Length: > 0 } ? "ChatGPT · " + active.Label
+                : active is not null && saved.Active?.AccessToken.Length > 0 ? "ChatGPT · " + active.Label
                 : active is null && choices.Length > 0 ? "请选择账号或工作区" : "尚未登录 ChatGPT";
             RefreshWorkspaceLabel(saved);
+            return HasConnection(saved);
         }
         finally { _updating = false; }
     }
@@ -88,7 +91,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     private async void WorkspaceName_Click(object sender, RoutedEventArgs e)
     {
         if (Accounts.SelectedItem is not AccountChoice choice) return;
-        var input = new TextBox { Text = choice.Account.WorkspaceName, MinWidth = 300 };
+        var input = new TextBox { Text = choice.WorkspaceName, MinWidth = 300 };
         System.Windows.Automation.AutomationProperties.SetName(input, "工作区名称");
         var prompt = new TextBlock { Text = "输入授权时选中的工作区名称，例如「个人账户」。", TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 10) };
         var cancel = new Button { Content = "取消", IsCancel = true };
@@ -104,7 +107,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         save.Click += (_, _) => dialog.DialogResult = true;
         dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
         if (dialog.ShowDialog() != true) return;
-        try { await SaveWorkspaceNameAsync(choice.Account, input.Text); }
+        try { await SaveWorkspaceNameAsync(choice, input.Text); }
         catch (Exception ex) { ShowError(ex); }
     }
 
@@ -144,10 +147,10 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         dialog.Loaded += (_, _) => cancel.Focus();
         remove.Click += (_, _) => dialog.DialogResult = true;
         if (dialog.ShowDialog() == true)
-            await RunOperationAsync(token => DeleteAccountAsync(choice.Account, token));
+            await RunOperationAsync(token => DeleteAccountAsync(choice, token));
     }
 
-    private async Task DeleteAccountAsync(AiAccount registration, CancellationToken token)
+    private async Task DeleteAccountAsync(AccountChoice registration, CancellationToken token)
     {
         bool removed, connectionChanged;
         using (await AiCredentials.LockAsync(token))
@@ -174,7 +177,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         StatusText.Text = removed ? "已删除本机连接。" : "该连接已删除。";
     }
 
-    private async Task SaveWorkspaceNameAsync(AiAccount registration, string name)
+    private async Task SaveWorkspaceNameAsync(AccountChoice registration, string name)
     {
         using (await AiCredentials.LockAsync(CancellationToken.None))
         {
@@ -188,18 +191,20 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         }
         if (!_disposed) RefreshAccounts();
     }
-    private async Task MutateCredentialsAsync(Action<AiCredentials> action, CancellationToken token = default)
+    private async Task<bool> MutateCredentialsAsync(Action<AiCredentials> action, CancellationToken token = default)
     {
+        AiCredentials credentials;
         using (await AiCredentials.LockAsync(token))
         {
-            var credentials = AiCredentials.Load();
+            credentials = AiCredentials.Load();
             action(credentials);
             credentials.ReasoningEffort = "";
             credentials.Save();
         }
         ClearModelChoices();
-        RefreshAccounts();
+        var connected = RefreshAccounts(credentials);
         ConnectionChanged?.Invoke(this, EventArgs.Empty);
+        return connected;
     }
     private void ClearModelChoices()
     {
@@ -254,8 +259,9 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     {
         var models = await _connection.ModelsAsync(token);
         token.ThrowIfCancellationRequested();
-        if (_disposed || _connection.ConnectionIdentity != identity) return;
+        if (_disposed) return;
         var saved = AiCredentials.Load();
+        if (saved.ConnectionIdentity != identity) return;
         _updating = true;
         try
         {
@@ -264,7 +270,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
             ConfigureEfforts(saved.ReasoningEffort);
         }
         finally { _updating = false; }
-        await SaveSelectionAsync(token);
+        await SaveSelectionAsync(token, identity);
         StatusText.Text = models.Count > 0 ? "模型与推理强度已就绪。" : "该账号尚无可用模型。";
     }
     private void ConfigureEfforts(string preferred)
@@ -287,18 +293,21 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         finally { _updating = false; }
         await SaveSelectionAsync(CancellationToken.None);
     }
-    internal async Task SaveSelectionAsync(CancellationToken token)
+    internal async Task SaveSelectionAsync(CancellationToken token, string? catalogIdentity = null)
     {
         if (SelectedModel is not { } model) { ConnectionChanged?.Invoke(this, EventArgs.Empty); return; }
         var effort = SelectedEffort;
-        var identity = _connection.ConnectionIdentity;
+        var identity = catalogIdentity ?? _connection.ConnectionIdentity;
         using (await AiCredentials.LockAsync(token))
         {
             var saved = AiCredentials.Load();
             if (saved.ConnectionIdentity != identity) return;
-            saved.Model = model.Id;
-            saved.ReasoningEffort = effort;
-            saved.Save();
+            if (saved.Model != model.Id || saved.ReasoningEffort != effort)
+            {
+                saved.Model = model.Id;
+                saved.ReasoningEffort = effort;
+                saved.Save();
+            }
         }
         ConnectionChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -322,7 +331,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     private async void Login_Click(object sender, RoutedEventArgs e) => await RunOperationAsync(async token =>
     {
         StatusText.Text = "请在系统浏览器完成登录；可点取消。";
-        await _connection.LoginAsync((Accounts.SelectedItem as AccountChoice)?.Account.ClientId, token);
+        await _connection.LoginAsync((Accounts.SelectedItem as AccountChoice)?.ClientId, token);
         RefreshAccounts();
         await LoadModelsAsync(token);
     });
@@ -343,16 +352,16 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     private async void Models_Click(object sender, RoutedEventArgs e) => await RunOperationAsync(LoadModelsAsync);
     private async void Account_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (_updating || Accounts.SelectedItem is not AccountChoice { Account: var account }) return;
+        if (_updating || Accounts.SelectedItem is not AccountChoice account) return;
         await RunOperationAsync(async token =>
         {
-            await MutateCredentialsAsync(c =>
+            var connected = await MutateCredentialsAsync(c =>
             {
                 if (!c.Accounts.Any(a => a.ClientId == account.ClientId && a.Subject == account.Subject))
                     throw new InvalidOperationException("该连接已删除。");
                 c.ActiveClient = account.ClientId; c.UseApiKey = false; c.Model = "";
             }, token);
-            if (account.AccessToken.Length > 0) await LoadModelsAsync(token);
+            if (connected) await LoadModelsAsync(token);
         });
     }
     private async void UseKey_Click(object sender, RoutedEventArgs e)

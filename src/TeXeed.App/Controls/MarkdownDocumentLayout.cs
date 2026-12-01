@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
 using Markdig;
 using Markdig.Extensions.Mathematics;
@@ -16,6 +17,8 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
     string? Value = null, int RevealStart = -1, int RevealLength = 0)
 {
     internal int End => Start + Length;
+    internal bool IsReplacement => Kind is MarkdownInlineKind.Hidden or MarkdownInlineKind.Marker or
+        MarkdownInlineKind.Task or MarkdownInlineKind.Math or MarkdownInlineKind.Image;
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
@@ -33,12 +36,13 @@ internal sealed class MarkdownDocumentLayout
         .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables().UseTaskLists()
         .UseEmphasisExtras().UseCjkFriendlyEmphasis().UseMathematics().UseAutoLinks().DisableHtml().Build();
 
-    internal IReadOnlyList<MarkdownInlineDecoration> Inlines { get; }
+    private readonly List<MarkdownInlineDecoration> _inlines;
+    internal ReadOnlySpan<MarkdownInlineDecoration> Inlines => CollectionsMarshal.AsSpan(_inlines);
     internal IReadOnlyList<MarkdownBlockDecoration> Blocks { get; }
 
     private MarkdownDocumentLayout(List<MarkdownInlineDecoration> inlines, List<MarkdownBlockDecoration> blocks)
     {
-        Inlines = inlines;
+        _inlines = inlines;
         Blocks = blocks;
     }
 
@@ -348,8 +352,22 @@ internal sealed class MarkdownDocumentLayout
         private void AddInline(int start, int end, MarkdownInlineKind kind, string? value = null,
             int revealStart = -1, int revealEnd = -1)
         {
-            if (start >= 0 && start < end && end <= source.Length)
-                _inlines.Add(new(start, end - start, kind, value, revealStart, revealEnd - revealStart));
+            if (start < 0 || start >= end || end > source.Length) return;
+            var item = new MarkdownInlineDecoration(start, end - start, kind, value, revealStart, revealEnd - revealStart);
+            // AvalonEdit styles can span physical lines. A replacement needs to
+            // fit on one physical line to become a single visual element.
+            while (start < end)
+            {
+                var length = source.AsSpan(start, end - start).IndexOfAny('\r', '\n');
+                if (length < 0)
+                {
+                    _inlines.Add(item with { Start = start, Length = end - start });
+                    break;
+                }
+                if (item.IsReplacement) break;
+                if (length > 0) _inlines.Add(item with { Start = start, Length = length });
+                start += length + 1;
+            }
         }
 
         private void AddBlock(int start, int end, MarkdownBlockKind kind, int level = 0, string? value = null) =>
