@@ -363,6 +363,9 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #workspace-name-dialog { width:360px }
 #workspace-name-form input { display:block; box-sizing:border-box; width:100%; margin:10px 0 }
 #workspace-name-form .row { justify-content:flex-end }
+#workspace-delete-dialog { box-sizing:border-box; width:360px }
+#workspace-delete-dialog p { overflow-wrap:anywhere }
+#workspace-delete-dialog .row { justify-content:flex-end }
 .closed { padding:24px; color:var(--muted) }
 dialog { background:var(--bg); color:var(--ink); border:1px solid var(--guide); max-width:calc(100vw - 32px); width:720px; max-height:85vh; padding:20px; border-radius:8px }
 dialog::backdrop { background:#0007 }
@@ -441,7 +444,7 @@ dialog textarea { width:100%; height:220px }
  <section class="settings" id="settings" hidden>
   <h2>AI 设置</h2><strong>账号与模型</strong>
   <div class="row"><button data-setting="login">Continue with ChatGPT</button><button data-setting="add">添加账号</button><button data-setting="logout">退出</button></div>
-  <div class="row"><select id="settings-account" aria-label="ChatGPT 账号与工作区"><option value="personal" data-name="个人账户"></option><option value="team" data-name="示例团队"></option><option value="unknown" data-name=""></option></select><button id="settings-name-workspace" aria-haspopup="dialog">工作区名称</button></div>
+  <div class="row"><select id="settings-account" aria-label="ChatGPT 账号与工作区"><option value="personal" data-name="个人账户"></option><option value="team" data-name="示例团队"></option><option value="unknown" data-name=""></option></select><button id="settings-name-workspace" aria-haspopup="dialog">工作区名称</button><button id="settings-delete-workspace" aria-haspopup="dialog">删除</button></div>
   <div class="row"><label><input id="settings-use-key" type="checkbox">使用 API Key（备用，单独计费）</label></div>
   <div class="row"><input id="settings-key" type="password" aria-label="API Key" autocomplete="off" placeholder="原型不保存密钥"><button data-setting="save-key">保存 Key</button><button data-setting="clear-key">清除</button></div>
   <div class="row"><select id="settings-model" aria-label="设置中的默认模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button data-setting="refresh">刷新模型</button></div>
@@ -465,6 +468,14 @@ dialog textarea { width:100%; height:220px }
   <label id="workspace-name-label" for="workspace-name">工作区名称</label>
   <input id="workspace-name" type="text" maxlength="80" autocomplete="off" autofocus placeholder="留空显示「未命名工作区」">
   <div class="row"><button type="button" id="workspace-name-cancel">取消</button><button type="submit">保存</button></div>
+ </form>
+</dialog>
+<dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title" aria-describedby="workspace-delete-target workspace-delete-description">
+ <form id="workspace-delete-form">
+  <h2 id="workspace-delete-title">删除连接</h2>
+  <p id="workspace-delete-target"></p>
+  <p id="workspace-delete-description">此操作会移除本机保存的连接与登录凭据。ChatGPT 网页中的登录关联可在网页管理。</p>
+  <div class="row"><button type="button" id="workspace-delete-cancel" autofocus>取消</button><button type="submit">删除</button></div>
  </form>
 </dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>

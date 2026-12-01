@@ -363,6 +363,9 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #workspace-name-dialog { width:360px }
 #workspace-name-form input { display:block; box-sizing:border-box; width:100%; margin:10px 0 }
 #workspace-name-form .row { justify-content:flex-end }
+#workspace-delete-dialog { box-sizing:border-box; width:360px }
+#workspace-delete-dialog p { overflow-wrap:anywhere }
+#workspace-delete-dialog .row { justify-content:flex-end }
 .closed { padding:24px; color:var(--muted) }
 dialog { background:var(--bg); color:var(--ink); border:1px solid var(--guide); max-width:calc(100vw - 32px); width:720px; max-height:85vh; padding:20px; border-radius:8px }
 dialog::backdrop { background:#0007 }
@@ -441,7 +444,7 @@ dialog textarea { width:100%; height:220px }
  <section class="settings" id="settings" hidden>
   <h2>AI 设置</h2><strong>账号与模型</strong>
   <div class="row"><button data-setting="login">Continue with ChatGPT</button><button data-setting="add">添加账号</button><button data-setting="logout">退出</button></div>
-  <div class="row"><select id="settings-account" aria-label="ChatGPT 账号与工作区"><option value="personal" data-name="个人账户"></option><option value="team" data-name="示例团队"></option><option value="unknown" data-name=""></option></select><button id="settings-name-workspace" aria-haspopup="dialog">工作区名称</button></div>
+  <div class="row"><select id="settings-account" aria-label="ChatGPT 账号与工作区"><option value="personal" data-name="个人账户"></option><option value="team" data-name="示例团队"></option><option value="unknown" data-name=""></option></select><button id="settings-name-workspace" aria-haspopup="dialog">工作区名称</button><button id="settings-delete-workspace" aria-haspopup="dialog">删除</button></div>
   <div class="row"><label><input id="settings-use-key" type="checkbox">使用 API Key（备用，单独计费）</label></div>
   <div class="row"><input id="settings-key" type="password" aria-label="API Key" autocomplete="off" placeholder="原型不保存密钥"><button data-setting="save-key">保存 Key</button><button data-setting="clear-key">清除</button></div>
   <div class="row"><select id="settings-model" aria-label="设置中的默认模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button data-setting="refresh">刷新模型</button></div>
@@ -465,6 +468,14 @@ dialog textarea { width:100%; height:220px }
   <label id="workspace-name-label" for="workspace-name">工作区名称</label>
   <input id="workspace-name" type="text" maxlength="80" autocomplete="off" autofocus placeholder="留空显示「未命名工作区」">
   <div class="row"><button type="button" id="workspace-name-cancel">取消</button><button type="submit">保存</button></div>
+ </form>
+</dialog>
+<dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title" aria-describedby="workspace-delete-target workspace-delete-description">
+ <form id="workspace-delete-form">
+  <h2 id="workspace-delete-title">删除连接</h2>
+  <p id="workspace-delete-target"></p>
+  <p id="workspace-delete-description">此操作会移除本机保存的连接与登录凭据。ChatGPT 网页中的登录关联可在网页管理。</p>
+  <div class="row"><button type="button" id="workspace-delete-cancel" autofocus>取消</button><button type="submit">删除</button></div>
  </form>
 </dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
@@ -1186,20 +1197,36 @@ $('settings-effort').onchange=()=>{const before=state.defaultEffort;state.defaul
 
 let settingsOperation=0,settingsTimer=null;
 const settingsAccount=$('settings-account'),workspaceDialog=$('workspace-name-dialog'),workspaceInput=$('workspace-name');
+const workspaceDeleteDialog=$('workspace-delete-dialog'),settingsUseKey=$('settings-use-key');
 const workspacePrefsKey=KEY+'-workspaces';
 let workspacePrefs={};
 try{workspacePrefs=JSON.parse(localStorage.getItem(workspacePrefsKey))||{};}catch{}
+if(!Array.isArray(workspacePrefs.removed))workspacePrefs.removed=[];
+for(const option of Array.from(settingsAccount.options))if(workspacePrefs.removed.includes(option.value))option.remove();
 settingsAccount.value=workspacePrefs.active??'personal';
-if(settingsAccount.selectedIndex<0)settingsAccount.selectedIndex=0;
-function saveWorkspacePrefs(){
- try{localStorage.setItem(workspacePrefsKey,JSON.stringify(workspacePrefs));return true;}
+if(settingsAccount.selectedIndex<0)clearWorkspaceSelection();
+settingsUseKey.checked=workspacePrefs.useKey===true;
+function clearWorkspaceSelection(){
+ if(!settingsAccount.querySelector('option[value=""]')){
+  const placeholder=new Option('请选择账号或工作区','');
+  placeholder.disabled=true;
+  placeholder.hidden=true;
+  settingsAccount.add(placeholder,0);
+ }
+ settingsAccount.value='';
+}
+function selectedWorkspace(){
+ return settingsAccount.value?settingsAccount.selectedOptions[0]:null;
+}
+function saveWorkspacePrefs(prefs=workspacePrefs){
+ try{localStorage.setItem(workspacePrefsKey,JSON.stringify(prefs));return true;}
  catch{return false;}
 }
 function workspaceName(option){
  return workspacePrefs.names?.[option.value]??option.dataset.name;
 }
 function renderWorkspaceNames(){
- const options=Array.from(settingsAccount.options);
+ const options=Array.from(settingsAccount.options).filter(option=>option.value);
  const names=options.map(option=>workspaceName(option)||'未命名工作区');
  const labels=names.map((name,i)=>names.indexOf(name)===names.lastIndexOf(name)?name:name+' '+(names.slice(0,i).filter(other=>other===name).length+1));
  options.forEach((option,i)=>{
@@ -1208,9 +1235,11 @@ function renderWorkspaceNames(){
  });
 }
 function renderSettingsConnection(){
- const useKey=$('settings-use-key').checked,signedOut=workspacePrefs.signedOut;
- const account=settingsAccount.selectedOptions[0],workspace=$('composer-workspace');
+ const account=selectedWorkspace(),workspace=$('composer-workspace');
+ const useKey=settingsUseKey.checked,signedOut=workspacePrefs.signedOut||!account;
  const name=useKey?'API Key':signedOut?'未登录':account.dataset.label;
+ $('settings-name-workspace').disabled=!account;
+ $('settings-delete-workspace').disabled=!account;
  workspace.textContent=workspace.title=name;
  $('settings-connection').textContent=useKey?'API Key · 单独计费':signedOut?'ChatGPT · 未登录':'ChatGPT · '+account.textContent;
 }
@@ -1231,9 +1260,11 @@ settingsAccount.onchange=()=>{
  workspacePrefs.active=settingsAccount.value;workspacePrefs.signedOut=false;
  saveWorkspacePrefs();renderSettingsConnection();beginSettingsOperation('switch');
 };
-$('settings-use-key').onchange=()=>{renderSettingsConnection();cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');};
+settingsUseKey.onchange=()=>{workspacePrefs.useKey=settingsUseKey.checked;saveWorkspacePrefs();renderSettingsConnection();cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');};
 $('settings-name-workspace').onclick=()=>{
- workspaceInput.value=workspaceName(settingsAccount.selectedOptions[0]);workspaceDialog.showModal();workspaceInput.select();
+ const account=selectedWorkspace();
+ if(!account)return;
+ workspaceInput.value=workspaceName(account);workspaceDialog.showModal();workspaceInput.select();
 };
 $('workspace-name-cancel').onclick=()=>workspaceDialog.close();
 $('workspace-name-form').onsubmit=event=>{
@@ -1242,6 +1273,36 @@ $('workspace-name-form').onsubmit=event=>{
  const saved=saveWorkspacePrefs();
  renderWorkspaceNames();renderSettingsConnection();workspaceDialog.close();
  if(!saved)$('settings-status').textContent='浏览器不允许持久保存；此名称仅在当前页面有效。';
+};
+$('settings-delete-workspace').onclick=()=>{
+ const account=selectedWorkspace();
+ if(!account)return;
+ workspaceDeleteDialog.dataset.account=account.value;
+ $('workspace-delete-target').textContent='从 TeXeed 删除「'+account.textContent+'」？';
+ workspaceDeleteDialog.showModal();
+};
+$('workspace-delete-cancel').onclick=()=>workspaceDeleteDialog.close();
+$('workspace-delete-form').onsubmit=event=>{
+ event.preventDefault();
+ const account=selectedWorkspace();
+ if(!account||account.value!==workspaceDeleteDialog.dataset.account){workspaceDeleteDialog.close();return;}
+ const names={...workspacePrefs.names};
+ delete names[account.value];
+ const removed=[...workspacePrefs.removed,account.value];
+ const next={...workspacePrefs,names,removed,active:'',signedOut:true};
+ if(!saveWorkspacePrefs(next)){
+  workspaceDeleteDialog.close();
+  cancelSettingsOperation('浏览器不允许持久保存，连接未删除。');
+  return;
+ }
+ workspacePrefs=next;
+ account.remove();
+ clearWorkspaceSelection();
+ renderWorkspaceNames();
+ renderSettingsConnection();
+ workspaceDeleteDialog.close();
+ settingsAccount.focus();
+ cancelSettingsOperation('已删除所选连接。');
 };
 renderWorkspaceNames();
 renderSettingsConnection();

@@ -36,12 +36,18 @@ internal sealed class AiConnection : IDisposable
     {
         AiCredentials saved;
         using (await AiCredentials.LockAsync(token)) { saved = AiCredentials.Load(); saved.Save(); }
-        var account = await new ChatGptLogin(Http).LoginAsync(saved.HostId, saved.Accounts.FirstOrDefault(a => a.ClientId == client), token);
+        var previous = saved.Accounts.FirstOrDefault(a => a.ClientId == client);
+        if (client is not null && previous is null) throw new InvalidOperationException("该连接已删除。请用「添加账号」重新授权。");
+        var account = await new ChatGptLogin(Http).LoginAsync(saved.HostId, previous, token);
         using (await AiCredentials.LockAsync(token))
         {
             saved = AiCredentials.Load();
             var index = saved.Accounts.FindIndex(a => a.ClientId == account.ClientId && a.Subject == account.Subject);
-            if (index < 0) saved.Accounts.Add(account);
+            if (index < 0)
+            {
+                if (previous is not null) throw new InvalidOperationException("该连接已删除。请用「添加账号」重新授权。");
+                saved.Accounts.Add(account);
+            }
             else
             {
                 account.WorkspaceName = saved.Accounts[index].WorkspaceName;

@@ -166,8 +166,66 @@ internal static partial class Program
             credentials.Save();
             settings.RefreshAccounts();
             Check(workspaceText.Text == "未登录", "Missing credentials showed an active workspace");
+            credentials.UseApiKey = false;
+            credentials.Save();
+            settings.RefreshAccounts();
+
+            var deleteButton = (Button)settings.FindName("DeleteAccountButton");
+            async Task DeleteFromPicker(string label, bool confirm)
+            {
+                Check(deleteButton.IsEnabled, "A selected registration must be deletable");
+                var click = settings.Dispatcher.InvokeAsync(() =>
+                {
+                    var dialog = Application.Current.Windows.OfType<Window>().Single(window => window.Title == "删除连接");
+                    try
+                    {
+                        var content = (StackPanel)dialog.Content;
+                        Check(content.Children.OfType<TextBlock>().First().Text.Contains(label), "Confirmation did not identify the selected account");
+                        var buttons = content.Children.OfType<StackPanel>().Single().Children.OfType<Button>().ToArray();
+                        Check(buttons.Single(button => button.IsDefault).IsCancel, "Deleting must not be the default action");
+                        if (confirm)
+                            buttons.Single(button => Equals(button.Content, "删除")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        else
+                            dialog.DialogResult = false;
+                    }
+                    finally { if (dialog.IsVisible) dialog.Close(); }
+                }, DispatcherPriority.Background);
+                deleteButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await click.Task;
+                await Until(() => !settings.IsBusy);
+            }
+
+            await DeleteFromPicker("个人账户 · a@example.invalid", confirm: false);
+            Check(AiCredentials.Load().Accounts.Count == 2 && ReferenceEquals(accounts.SelectedItem, Choice("client-a")), "Cancelling deleted or deselected the account");
+            await DeleteFromPicker("个人账户 · a@example.invalid", confirm: true);
+            credentials = AiCredentials.Load();
+            Check(credentials.ActiveClient is null && credentials.Accounts.Single().ClientId == "client-b"
+                && accounts.SelectedIndex == -1 && accounts.Items.Count == 1 && !deleteButton.IsEnabled
+                && accountStatus.Text == "请选择账号或工作区" && workspaceText.Text == "未登录" && settings.SelectedModel is null,
+                "Deleting a ChatGPT registration switched workspace, kept its catalog, or removed an unrelated registration");
+            try
+            {
+                await connection.LoginAsync("client-a", CancellationToken.None);
+                throw new Exception("A stale reauthorization opened after deletion");
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("已删除")) { }
+            accounts.SelectedItem = Choice("client-b");
+            await Until(() => !settings.IsBusy && workspaceText.Text == "示例团队");
+            credentials = AiCredentials.Load();
+            credentials.ApiKey = "new-test-key";
+            credentials.UseApiKey = true;
+            credentials.Save();
+            settings.RefreshAccounts();
+            await settings.LoadModelsAsync(CancellationToken.None);
+            await DeleteFromPicker("示例团队 · a@example.invalid", confirm: true);
+            credentials = AiCredentials.Load();
+            Check(credentials.Accounts.Count == 0 && credentials.ActiveClient is null && accounts.Items.Count == 0 && !deleteButton.IsEnabled
+                && credentials.UseApiKey && credentials.ApiKey == "new-test-key" && credentials.Model == "gpt-new-fixture"
+                && settings.SelectedModel?.Id == "gpt-new-fixture" && workspaceText.Text == "API Key",
+                "Deleting the only ChatGPT registration affected the saved API connection");
             Console.WriteLine("PASS: settings stay usable during login, cancellation, failure, retry, account switch and stale catalog.");
             Console.WriteLine("PASS: settings and the composer show the same saved workspace, including same-email and API Key cases.");
+            Console.WriteLine("PASS: confirmed deletion removes only the selected local registration and does not switch credentials.");
         }
         finally { handler.OldRelease.TrySetResult(); handler.RetryRelease.TrySetResult(); host.Close(); }
     }

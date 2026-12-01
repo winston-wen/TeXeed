@@ -60,9 +60,11 @@ public partial class AiSettingsPanel : UserControl, IDisposable
             Accounts.ItemsSource = choices;
             Accounts.SelectedItem = active;
             WorkspaceNameButton.IsEnabled = active is not null;
+            DeleteAccountButton.IsEnabled = active is not null;
             UseKey.IsChecked = saved.UseApiKey;
             AccountStatus.Text = saved.UseApiKey ? (saved.ApiKey.Length > 0 ? "使用已保存的 API Key · 单独计费" : "尚未设置 API Key")
-                : active is { Account.AccessToken.Length: > 0 } ? "ChatGPT · " + active.Label : "尚未登录 ChatGPT";
+                : active is { Account.AccessToken.Length: > 0 } ? "ChatGPT · " + active.Label
+                : active is null && choices.Length > 0 ? "请选择账号或工作区" : "尚未登录 ChatGPT";
             RefreshWorkspaceLabel(saved);
         }
         finally { _updating = false; }
@@ -98,17 +100,78 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         content.Children.Add(prompt);
         content.Children.Add(input);
         content.Children.Add(actions);
-        var dialog = new Window
-        {
-            Owner = Window.GetWindow(this), Title = "工作区名称", Content = content, ShowInTaskbar = false,
-            SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
-        WindowTheme.Attach(dialog);
+        var dialog = CreateAccountDialog("工作区名称", content);
         save.Click += (_, _) => dialog.DialogResult = true;
         dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
         if (dialog.ShowDialog() != true) return;
         try { await SaveWorkspaceNameAsync(choice.Account, input.Text); }
         catch (Exception ex) { ShowError(ex); }
+    }
+
+    private Window CreateAccountDialog(string title, StackPanel content)
+    {
+        var dialog = new Window
+        {
+            Owner = Window.GetWindow(this), Title = title, Content = content, ShowInTaskbar = false,
+            SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        WindowTheme.Attach(dialog);
+        return dialog;
+    }
+
+    private async void DeleteAccount_Click(object sender, RoutedEventArgs e)
+    {
+        if (Accounts.SelectedItem is not AccountChoice choice) return;
+        var content = new StackPanel { Width = 340, Margin = new(20) };
+        content.Children.Add(new TextBlock
+        {
+            Text = $"从 TeXeed 删除「{choice.Label}」？", TextWrapping = TextWrapping.Wrap
+        });
+        var explanation = new TextBlock
+        {
+            Text = "此操作会移除本机保存的连接与登录凭据。ChatGPT 网页中的登录关联可在网页管理。",
+            TextWrapping = TextWrapping.Wrap, Margin = new(0, 10, 0, 0)
+        };
+        explanation.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        content.Children.Add(explanation);
+        var cancel = new Button { Content = "取消", IsCancel = true, IsDefault = true };
+        var remove = new Button { Content = "删除" };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
+        actions.Children.Add(cancel);
+        actions.Children.Add(remove);
+        content.Children.Add(actions);
+        var dialog = CreateAccountDialog("删除连接", content);
+        dialog.Loaded += (_, _) => cancel.Focus();
+        remove.Click += (_, _) => dialog.DialogResult = true;
+        if (dialog.ShowDialog() == true)
+            await RunOperationAsync(token => DeleteAccountAsync(choice.Account, token));
+    }
+
+    private async Task DeleteAccountAsync(AiAccount registration, CancellationToken token)
+    {
+        bool removed, connectionChanged;
+        using (await AiCredentials.LockAsync(token))
+        {
+            var credentials = AiCredentials.Load();
+            var target = credentials.Accounts.FirstOrDefault(a => a.ClientId == registration.ClientId && a.Subject == registration.Subject);
+            var wasSelected = target is not null && target == credentials.Active;
+            removed = target is not null && credentials.Accounts.Remove(target);
+            connectionChanged = wasSelected && !credentials.UseApiKey;
+            if (removed)
+            {
+                if (wasSelected) credentials.ActiveClient = null;
+                if (connectionChanged) credentials.Model = credentials.ReasoningEffort = "";
+                credentials.Save();
+            }
+        }
+        if (connectionChanged)
+        {
+            _catalogCancellation?.Cancel();
+            ClearModelChoices();
+        }
+        RefreshAccounts();
+        if (connectionChanged) ConnectionChanged?.Invoke(this, EventArgs.Empty);
+        StatusText.Text = removed ? "已删除本机连接。" : "该连接已删除。";
     }
 
     private async Task SaveWorkspaceNameAsync(AiAccount registration, string name)
@@ -134,12 +197,16 @@ public partial class AiSettingsPanel : UserControl, IDisposable
             credentials.ReasoningEffort = "";
             credentials.Save();
         }
+        ClearModelChoices();
+        RefreshAccounts();
+        ConnectionChanged?.Invoke(this, EventArgs.Empty);
+    }
+    private void ClearModelChoices()
+    {
         _updating = true;
         Models.ItemsSource = null;
         Reasoning.ItemsSource = null;
         _updating = false;
-        RefreshAccounts();
-        ConnectionChanged?.Invoke(this, EventArgs.Empty);
     }
     private async Task RunOperationAsync(Func<CancellationToken, Task> work)
     {
@@ -269,7 +336,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     private async void Logout_Click(object sender, RoutedEventArgs e) => await RunOperationAsync(async token =>
     {
         StatusText.Text = await _connection.LogoutAsync(token);
-        _updating = true; Models.ItemsSource = null; Reasoning.ItemsSource = null; _updating = false;
+        ClearModelChoices();
         RefreshAccounts();
         ConnectionChanged?.Invoke(this, EventArgs.Empty);
     });
@@ -279,7 +346,12 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         if (_updating || Accounts.SelectedItem is not AccountChoice { Account: var account }) return;
         await RunOperationAsync(async token =>
         {
-            await MutateCredentialsAsync(c => { c.ActiveClient = account.ClientId; c.UseApiKey = false; c.Model = ""; }, token);
+            await MutateCredentialsAsync(c =>
+            {
+                if (!c.Accounts.Any(a => a.ClientId == account.ClientId && a.Subject == account.Subject))
+                    throw new InvalidOperationException("该连接已删除。");
+                c.ActiveClient = account.ClientId; c.UseApiKey = false; c.Model = "";
+            }, token);
             if (account.AccessToken.Length > 0) await LoadModelsAsync(token);
         });
     }
