@@ -39,8 +39,15 @@ internal sealed class AiConnection : IDisposable
         var account = await new ChatGptLogin(Http).LoginAsync(saved.HostId, saved.Accounts.FirstOrDefault(a => a.ClientId == client), token);
         using (await AiCredentials.LockAsync(token))
         {
-            saved = AiCredentials.Load(); saved.Accounts.RemoveAll(a => a.ClientId == account.ClientId && a.Subject == account.Subject);
-            saved.Accounts.Add(account); saved.ActiveClient = account.ClientId; saved.UseApiKey = false; saved.Model = ""; saved.Save();
+            saved = AiCredentials.Load();
+            var index = saved.Accounts.FindIndex(a => a.ClientId == account.ClientId && a.Subject == account.Subject);
+            if (index < 0) saved.Accounts.Add(account);
+            else
+            {
+                account.WorkspaceName = saved.Accounts[index].WorkspaceName;
+                saved.Accounts[index] = account;
+            }
+            saved.ActiveClient = account.ClientId; saved.UseApiKey = false; saved.Model = ""; saved.Save();
         }
     }
     internal async Task<string> LogoutAsync(CancellationToken token)

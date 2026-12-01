@@ -1,0 +1,271 @@
+using System.Collections;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+internal static class Program
+{
+    private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+    private const BindingFlags Static = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+    private const int Warmups = 2;
+    private const int Samples = 7;
+
+    private record Sample(double Milliseconds, long UiThreadAllocatedBytes, int VisibleControls, int VisibleTextBlocks);
+
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args.Length != 2)
+            throw new ArgumentException("Pass a published TeXeed.dll path and a measurement output directory.");
+
+        var appPath = Path.GetFullPath(args[0]);
+        var appDirectory = Path.GetDirectoryName(appPath)!;
+        var output = Path.GetFullPath(args[1]);
+        Directory.CreateDirectory(output);
+        Environment.SetEnvironmentVariable("TEXEED_HOME", Path.Combine(output, "fixture-profile"));
+        AssemblyLoadContext.Default.Resolving += (context, name) =>
+        {
+            var path = Path.Combine(appDirectory, name.Name + ".dll");
+            return File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
+        };
+        var assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(appPath);
+        Type Type(string name) => assembly.GetType("TeXeed.App." + name, true)!;
+
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/TeXeed;component/Theme.xaml", UriKind.Relative) });
+        Type("Services.ThemeManager").GetMethod("UseDefault", Static)!.Invoke(null, null);
+
+        var panelType = Type("Controls.AiSettingsPanel");
+        var connectionType = Type("AI.AiConnection");
+        var credentialsType = Type("AI.AiCredentials");
+        var accountType = Type("AI.AiAccount");
+        var home = (string)Type("AI.AiStorage").GetProperty("Home", Static)!.GetValue(null)!;
+        if (Path.GetFullPath(home) != Path.Combine(output, "fixture-profile", "ai"))
+            throw new InvalidOperationException("The fixture must use an isolated profile.");
+        var workspaceName = accountType.GetProperty("WorkspaceName", Instance);
+        var credentials = Activator.CreateInstance(credentialsType, true)!;
+        var accounts = (IList)credentialsType.GetProperty("Accounts", Instance)!.GetValue(credentials)!;
+        const string personal = "fixture-account-71fx00";
+        const string workplace = "fixture-account-21hy00";
+        foreach (var (id, name) in new[] { (personal, "个人账户"), (workplace, "示例工作区") })
+        {
+            var account = Activator.CreateInstance(accountType, true)!;
+            Set(account, "ClientId", id);
+            Set(account, "Subject", "fixture-user");
+            Set(account, "Email", "reader@example.invalid");
+            Set(account, "AccessToken", "fixture-token");
+            Set(account, "ExpiresAt", DateTimeOffset.UtcNow.AddDays(1));
+            workspaceName?.SetValue(account, name);
+            accounts.Add(account);
+        }
+
+        var save = credentialsType.GetMethod("Save", Instance)!;
+        var busy = panelType.GetProperty("IsBusy", Instance)!;
+        var statusText = "";
+        var open = new List<Sample>();
+        var change = new List<Sample>();
+        var composerOpen = new List<Sample>();
+        var composerResize = new List<Sample>();
+        var labels = new List<string>();
+        var composerLayout = new Dictionary<string, double[]>();
+        var exitCode = 1;
+        var window = new Window
+        {
+            Width = 760, Height = 560, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = SystemParameters.VirtualScreenLeft - 810,
+            Top = SystemParameters.VirtualScreenTop, ShowActivated = false, ShowInTaskbar = false
+        };
+        window.Loaded += async (_, _) =>
+        {
+            try
+            {
+                await app.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                for (var i = -Warmups; i < Samples; i++)
+                {
+                    Set(credentials, "ActiveClient", personal);
+                    save.Invoke(credentials, null);
+                    await app.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    using var handler = new FixtureModels();
+                    using var connection = (IDisposable)Activator.CreateInstance(connectionType, Instance, null, new object[] { handler }, null)!;
+                    window.Width = 760;
+                    var start = Stopwatch.GetTimestamp();
+                    var allocated = GC.GetAllocatedBytesForCurrentThread();
+                    var panel = (UserControl)Activator.CreateInstance(panelType, Instance, null, new object[] { connection }, null)!;
+                    using var control = (IDisposable)panel;
+                    window.Content = panel;
+                    await SettleAsync(panel, requests: 1);
+                    if (i >= 0) open.Add(Result(panel, start, allocated));
+
+                    var combo = (ComboBox)panel.FindName("Accounts");
+                    if (i == Samples - 1)
+                    {
+                        labels.AddRange(combo.Items.Cast<object>().Select(item =>
+                            item.GetType().GetProperty("Label", Instance)?.GetValue(item) as string ?? item.ToString()!));
+                        Capture(window, Path.Combine(output, "personal.png"));
+                    }
+
+                    start = Stopwatch.GetTimestamp();
+                    allocated = GC.GetAllocatedBytesForCurrentThread();
+                    combo.SelectedIndex = 1;
+                    await SettleAsync(panel, requests: 2);
+                    if (i >= 0) change.Add(Result(panel, start, allocated));
+                    if (i == Samples - 1)
+                    {
+                        statusText = ((TextBlock)panel.FindName("AccountStatus")).Text;
+                        Capture(window, Path.Combine(output, "workspace.png"));
+                        window.Width = 390;
+                        window.UpdateLayout();
+                        await app.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                        Capture(window, Path.Combine(output, "workspace-narrow.png"));
+                        window.Width = 760;
+                    }
+                    window.Content = null;
+
+                    start = Stopwatch.GetTimestamp();
+                    allocated = GC.GetAllocatedBytesForCurrentThread();
+                    var composer = (UserControl)Activator.CreateInstance(Type("Controls.AiPanel"), Instance, null, new object[] { connection, panel }, null)!;
+                    using var composerDisposable = (IDisposable)composer;
+                    window.Content = composer;
+                    await SettleAsync(panel, requests: 2);
+                    if (i >= 0) composerOpen.Add(Result(composer, start, allocated));
+                    if (i == Samples - 1)
+                        Capture(window, Path.Combine(output, "composer.png"));
+
+                    start = Stopwatch.GetTimestamp();
+                    allocated = GC.GetAllocatedBytesForCurrentThread();
+                    window.Width = 390;
+                    await SettleAsync(panel, requests: 2);
+                    if (i >= 0) composerResize.Add(Result(composer, start, allocated));
+                    if (i == Samples - 1)
+                    {
+                        Capture(window, Path.Combine(output, "composer-narrow.png"));
+                        foreach (var element in Descendants(composer).OfType<FrameworkElement>()
+                            .Where(element => element.Name is "ContextUsageText" or "ModelPicker"
+                                || element.Name.Contains("Workspace", StringComparison.Ordinal)))
+                        {
+                            var point = element.TranslatePoint(new Point(), composer);
+                            composerLayout[element.Name] = new[] { point.X, point.Y, element.ActualWidth };
+                        }
+                        Type("Services.ThemeManager").GetMethod("Apply", Static)!.Invoke(null, new object[] { "github-light-default" });
+                        await SettleAsync(panel, requests: 2);
+                        Capture(window, Path.Combine(output, "composer-narrow-light.png"));
+                    }
+                    window.Content = null;
+
+                    async Task SettleAsync(UserControl target, int requests)
+                    {
+                        var started = Stopwatch.GetTimestamp();
+                        window.UpdateLayout();
+                        do
+                        {
+                            await app.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                            if (handler.Calls >= requests && !(bool)busy.GetValue(target)!) return;
+                        } while (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(5));
+                        throw new TimeoutException($"Expected to settle after {requests} mock requests, saw {handler.Calls}.");
+                    }
+                }
+                var result = new
+                {
+                    version = FileVersionInfo.GetVersionInfo(appPath).ProductVersion,
+                    binarySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(appPath))),
+                    runtime = RuntimeInformation.FrameworkDescription,
+                    os = RuntimeInformation.OSDescription,
+                    viewport = "760 × 560 DIP",
+                    warmups = Warmups,
+                    labels,
+                    statusText,
+                    open,
+                    change,
+                    composerOpen,
+                    composerResize,
+                    composerLayout,
+                    median = new { open = Median(open), change = Median(change),
+                        composerOpen = Median(composerOpen), composerResize = Median(composerResize) }
+                };
+                var json = JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(Path.Combine(output, "results.json"), json);
+                Console.WriteLine(json);
+                exitCode = 0;
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error);
+            }
+            finally
+            {
+                window.Close();
+                app.Shutdown(exitCode);
+            }
+        };
+        app.Run(window);
+        return exitCode;
+    }
+
+    private static void Set(object value, string key, object? propertyValue) =>
+        value.GetType().GetProperty(key, Instance)!.SetValue(value, propertyValue);
+
+    private static Sample Result(UserControl panel, long start, long allocated)
+    {
+        var milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        var bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        var visible = Descendants(panel).OfType<FrameworkElement>()
+            .Where(item => item.IsVisible && item.ActualWidth > 0 && item.ActualHeight > 0).ToArray();
+        return new Sample(milliseconds, bytes, visible.OfType<Control>().Count(), visible.OfType<TextBlock>().Count());
+    }
+
+    private static Sample Median(List<Sample> samples) => new(
+        samples.Select(sample => sample.Milliseconds).Order().ElementAt(Samples / 2),
+        samples.Select(sample => sample.UiThreadAllocatedBytes).Order().ElementAt(Samples / 2),
+        samples.Select(sample => sample.VisibleControls).Order().ElementAt(Samples / 2),
+        samples.Select(sample => sample.VisibleTextBlocks).Order().ElementAt(Samples / 2));
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject element)
+    {
+        yield return element;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)
+            foreach (var child in Descendants(VisualTreeHelper.GetChild(element, i)))
+                yield return child;
+    }
+
+    private static void Capture(FrameworkElement element, string path)
+    {
+        var width = (int)Math.Ceiling(element.ActualWidth);
+        var height = (int)Math.Ceiling(element.ActualHeight);
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var output = File.Create(path);
+        encoder.Save(output);
+    }
+
+    private sealed class FixtureModels : HttpMessageHandler
+    {
+        internal int Calls { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.Method != HttpMethod.Get || request.RequestUri?.AbsolutePath != "/v1/models")
+                throw new InvalidOperationException("The fixture only simulates the model catalog.");
+            Calls++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    {"models":[{"visibility":"list","slug":"gpt-6.2-sol","display_name":"GPT-6.2-Sol","context_window":100000,"default_reasoning_level":"medium","supported_reasoning_levels":["low","medium","high"]}]}
+                    """, Encoding.UTF8, "application/json")
+            });
+        }
+    }
+}

@@ -244,9 +244,10 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .permission { max-width:126px }
 #entries-button { white-space:nowrap; color:var(--muted); border-color:transparent; padding-left:8px; padding-right:8px }
 .models { display:flex; align-items:center; gap:5px; margin-left:auto; min-width:0 }
-.models select { max-width:160px }
+.models select { max-width:160px; min-width:0 }
 .models .effort { max-width:100px }
 .usage { font:11px/18px var(--sans); color:var(--quiet); font-variant-numeric:tabular-nums; white-space:nowrap; margin:0 6px }
+.composer-workspace { min-width:0; max-width:104px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:13px/18px var(--sans) }
 .send { background:var(--focus); color:#261c20!important }
 .send:hover { background:#dfa2b1 }
 .send svg { stroke-width:1.9 }
@@ -355,10 +356,13 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .settings h2 { margin:0 0 16px; font-size:22px; font-weight:500 }
 .settings .row { flex-wrap:wrap; margin:10px 0 }
 .settings button { background:var(--panel); border:1px solid var(--guide) }
-.settings select { flex:1; max-width:none }
-.settings > select { width:100%; box-sizing:border-box }
+.settings select { flex:1; min-width:0; max-width:none }
 .settings .row > input[type=password] { flex:1; min-width:0 }
 .settings .note { font-size:12px; color:var(--muted); margin-top:18px }
+#settings-connection { overflow-wrap:anywhere }
+#workspace-name-dialog { width:360px }
+#workspace-name-form input { display:block; box-sizing:border-box; width:100%; margin:10px 0 }
+#workspace-name-form .row { justify-content:flex-end }
 .closed { padding:24px; color:var(--muted) }
 dialog { background:var(--bg); color:var(--ink); border:1px solid var(--guide); max-width:calc(100vw - 32px); width:720px; max-height:85vh; padding:20px; border-radius:8px }
 dialog::backdrop { background:#0007 }
@@ -427,14 +431,26 @@ dialog textarea { width:100%; height:220px }
    <div class="composer-toolbar">
     <button class="icon-button" id="options-button" aria-label="添加圈点与对话操作" title="添加圈点与对话操作"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
     <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select><button id="entries-button" aria-label="编辑本次圈点">圈点 · 0</button><span class="toolbar-space"></span>
-    <div class="models" id="models"><span class="usage">6.6%</span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
+    <div class="models" id="models"><span class="usage">6.6%</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
     <button class="icon-button send" id="send" aria-label="发送问题" title="发送 · Ctrl+Enter"><svg class="icon" viewBox="0 0 16 16"><path d="M8,15 V1 M2,7 L8,1 14,7"/></svg></button><button class="icon-button send stop" id="stop" aria-label="停止回答" title="停止回答" hidden><svg class="icon" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg></button>
    </div>
   </div>
   <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签 · Ctrl+G；按住左键移动" aria-label="书签" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15l-5-3-5 3z"/></svg></button>
   <section id="bookmark-panel" class="bookmark-panel" aria-label="书签" hidden><input id="bookmark-search" autocomplete="off" placeholder="跳转到书签 · Ctrl+G" aria-label="搜索书签"><div class="bookmark-panel-list" id="bookmark-list"></div></section>
  </section>
- <section class="settings" id="settings" hidden><h2>AI 设置</h2><strong>账号与模型</strong><div class="row"><button data-setting="login">Continue with ChatGPT</button><button data-setting="add">添加账号</button><button data-setting="logout">退出</button></div><select id="settings-account" aria-label="账号"><option>示例账号 A</option><option>示例账号 B</option></select><div class="row"><label><input id="settings-use-key" type="checkbox">使用 API Key（备用，单独计费）</label></div><div class="row"><input id="settings-key" type="password" aria-label="API Key" autocomplete="off" placeholder="原型不保存密钥"><button data-setting="save-key">保存 Key</button><button data-setting="clear-key">清除</button></div><div class="row"><select id="settings-model" aria-label="设置中的默认模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button data-setting="refresh">刷新模型</button></div><div class="row"><label>推理强度</label><select id="settings-effort"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div><p id="settings-status" class="note" role="status" aria-live="polite">原型模拟登录与设置，不连接账号、不保存密钥。</p><button id="settings-cancel" disabled>取消登录 / 请求</button><p class="note">ChatGPT 使用所选账号授权的额度。API Key 为独立计费的备用方式，不会自动切换。凭据使用 Windows 当前用户加密存储。</p></section>
+ <section class="settings" id="settings" hidden>
+  <h2>AI 设置</h2><strong>账号与模型</strong>
+  <div class="row"><button data-setting="login">Continue with ChatGPT</button><button data-setting="add">添加账号</button><button data-setting="logout">退出</button></div>
+  <div class="row"><select id="settings-account" aria-label="ChatGPT 账号与工作区"><option value="personal" data-name="个人账户"></option><option value="team" data-name="示例团队"></option><option value="unknown" data-name=""></option></select><button id="settings-name-workspace" aria-haspopup="dialog">工作区名称</button></div>
+  <div class="row"><label><input id="settings-use-key" type="checkbox">使用 API Key（备用，单独计费）</label></div>
+  <div class="row"><input id="settings-key" type="password" aria-label="API Key" autocomplete="off" placeholder="原型不保存密钥"><button data-setting="save-key">保存 Key</button><button data-setting="clear-key">清除</button></div>
+  <div class="row"><select id="settings-model" aria-label="设置中的默认模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button data-setting="refresh">刷新模型</button></div>
+  <div class="row"><label>推理强度</label><select id="settings-effort"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
+  <p id="settings-connection" class="note"></p>
+  <p id="settings-status" class="note" role="status" aria-live="polite">原型模拟登录与设置，不连接账号、不保存密钥。</p>
+  <button id="settings-cancel" disabled>取消登录 / 请求</button>
+  <p class="note">ChatGPT 使用所选账号授权的额度。API Key 为独立计费的备用方式，不会自动切换。凭据使用 Windows 当前用户加密存储。</p>
+ </section>
  <div class="closed" id="closed" hidden>AI 对话标签已关闭。<button id="reopen">重新打开</button></div>
 <section hidden class="history" id="history" aria-label="AI 会话历史管理">
  <div class="history-search-row"><input id="history-search" placeholder="搜索标题、问题或回答" aria-label="搜索 AI 历史对话"><button id="history-search-button" aria-label="搜索历史对话">⌕</button></div>
@@ -444,6 +460,13 @@ dialog textarea { width:100%; height:220px }
  <div class="history-pagination"><button id="history-prev" aria-label="上一页">‹</button><button id="history-next" aria-label="下一页">›</button><span>第</span><input id="history-page" value="1" inputmode="numeric" aria-label="历史页码"><span id="history-count"></span><button id="history-go" aria-label="跳转页码">➜</button></div>
 </section>
 </main>
+<dialog id="workspace-name-dialog" aria-labelledby="workspace-name-label">
+ <form id="workspace-name-form">
+  <label id="workspace-name-label" for="workspace-name">工作区名称</label>
+  <input id="workspace-name" type="text" maxlength="80" autocomplete="off" autofocus placeholder="留空显示「未命名工作区」">
+  <div class="row"><button type="button" id="workspace-name-cancel">取消</button><button type="submit">保存</button></div>
+ </form>
+</dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
 <div class="menu" id="options" hidden><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
 <div class="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button><button id="bookmark-selection">添加标签</button><span id="bookmark-unavailable" class="menu-note" hidden></span><button id="copy-selection">复制所选</button><button id="copy-answer">复制所在段落</button></div>
@@ -1162,16 +1185,66 @@ $('settings-model').onchange=()=>{const before=state.defaultModel;state.defaultM
 $('settings-effort').onchange=()=>{const before=state.defaultEffort;state.defaultEffort=$('settings-effort').value;if(!persist()){state.defaultEffort=before;selectStoredValue($('settings-effort'),defaultEffort());}};
 
 let settingsOperation=0,settingsTimer=null;
+const settingsAccount=$('settings-account'),workspaceDialog=$('workspace-name-dialog'),workspaceInput=$('workspace-name');
+const workspacePrefsKey=KEY+'-workspaces';
+let workspacePrefs={};
+try{workspacePrefs=JSON.parse(localStorage.getItem(workspacePrefsKey))||{};}catch{}
+settingsAccount.value=workspacePrefs.active??'personal';
+if(settingsAccount.selectedIndex<0)settingsAccount.selectedIndex=0;
+function saveWorkspacePrefs(){
+ try{localStorage.setItem(workspacePrefsKey,JSON.stringify(workspacePrefs));return true;}
+ catch{return false;}
+}
+function workspaceName(option){
+ return workspacePrefs.names?.[option.value]??option.dataset.name;
+}
+function renderWorkspaceNames(){
+ const options=Array.from(settingsAccount.options);
+ const names=options.map(option=>workspaceName(option)||'未命名工作区');
+ const labels=names.map((name,i)=>names.indexOf(name)===names.lastIndexOf(name)?name:name+' '+(names.slice(0,i).filter(other=>other===name).length+1));
+ options.forEach((option,i)=>{
+  option.dataset.label=labels[i];
+  option.textContent=labels[i]+' · member@example.com';
+ });
+}
+function renderSettingsConnection(){
+ const useKey=$('settings-use-key').checked,signedOut=workspacePrefs.signedOut;
+ const account=settingsAccount.selectedOptions[0],workspace=$('composer-workspace');
+ const name=useKey?'API Key':signedOut?'未登录':account.dataset.label;
+ workspace.textContent=workspace.title=name;
+ $('settings-connection').textContent=useKey?'API Key · 单独计费':signedOut?'ChatGPT · 未登录':'ChatGPT · '+account.textContent;
+}
 function cancelSettingsOperation(message){settingsOperation++;clearTimeout(settingsTimer);settingsTimer=null;$('settings-cancel').disabled=true;$('settings-status').textContent=message;}
 function beginSettingsOperation(kind){
  const operation=++settingsOperation;clearTimeout(settingsTimer);$('settings-cancel').disabled=false;
  $('settings-status').textContent=kind==='login'||kind==='add'?'正在模拟浏览器授权；其他设置仍可使用。':'正在模拟连接操作；其他设置仍可使用。';
- settingsTimer=setTimeout(()=>{if(operation!==settingsOperation)return;settingsTimer=null;$('settings-cancel').disabled=true;$('settings-status').textContent=kind==='login'||kind==='add'?'模拟登录失败，可直接重试或修改设置。':'模拟操作已完成；未连接账号或网络。';},1600);
+ settingsTimer=setTimeout(()=>{
+  if(operation!==settingsOperation)return;
+  settingsTimer=null;$('settings-cancel').disabled=true;
+  if(kind==='logout'){workspacePrefs.signedOut=true;saveWorkspacePrefs();renderSettingsConnection();}
+  $('settings-status').textContent=kind==='login'||kind==='add'?'模拟登录失败，可直接重试或修改设置。':'模拟操作已完成；未连接账号或网络。';
+ },1600);
 }
 document.querySelectorAll('[data-setting]').forEach(button=>button.onclick=()=>{const kind=button.dataset.setting;if(kind==='clear-key'){$('settings-key').value='';cancelSettingsOperation('已清除示例输入；原型不保存密钥。');return;}beginSettingsOperation(kind);});
 $('settings-cancel').onclick=()=>cancelSettingsOperation('已取消模拟连接，可直接重试。');
-$('settings-account').onchange=()=>beginSettingsOperation('switch');
-$('settings-use-key').onchange=()=>cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');
+settingsAccount.onchange=()=>{
+ workspacePrefs.active=settingsAccount.value;workspacePrefs.signedOut=false;
+ saveWorkspacePrefs();renderSettingsConnection();beginSettingsOperation('switch');
+};
+$('settings-use-key').onchange=()=>{renderSettingsConnection();cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');};
+$('settings-name-workspace').onclick=()=>{
+ workspaceInput.value=workspaceName(settingsAccount.selectedOptions[0]);workspaceDialog.showModal();workspaceInput.select();
+};
+$('workspace-name-cancel').onclick=()=>workspaceDialog.close();
+$('workspace-name-form').onsubmit=event=>{
+ event.preventDefault();
+ workspacePrefs.names={...workspacePrefs.names,[settingsAccount.value]:workspaceInput.value.trim()};
+ const saved=saveWorkspacePrefs();
+ renderWorkspaceNames();renderSettingsConnection();workspaceDialog.close();
+ if(!saved)$('settings-status').textContent='浏览器不允许持久保存；此名称仅在当前页面有效。';
+};
+renderWorkspaceNames();
+renderSettingsConnection();
 $('search-input').oninput=search;$('search-prev').onclick=()=>{matchIndex--;showMatch();};$('search-next').onclick=()=>{matchIndex++;showMatch();};
 const historyDialog=createHistoryManager({getConversations:()=>state.conversations,getActive:()=>state.active,isOpen:id=>openTabs.includes(id),
  rename:(id,title)=>{const c=state.conversations.find(c=>c.id===id);if(c)c.title=title;renderTabs();record('rename-conversation',{id,title});},

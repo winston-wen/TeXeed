@@ -86,9 +86,11 @@ public partial class AiPanel : UserControl, IDisposable
         History.Items.Clear(); _transcriptItems.Add(EmptyConversation); _transcriptItems.Add(LiveContainer);
         History.ItemsSource = _transcriptItems; LiveSegments.ItemsSource = _liveSegments;
         _ownsSettings = sharedSettings is null; Settings = sharedSettings ?? new AiSettingsPanel(connection);
+        WorkspaceText.Text = Settings.WorkspaceLabel;
         PermissionPicker.ItemsSource = AiPermissionChoice.Choices;
         SyncPermission();
         _settingsChanged = (_, _) => SyncModelChoices(); Settings.ConnectionChanged += _settingsChanged;
+        Settings.WorkspaceLabelChanged += WorkspaceLabel_Changed;
         SizeChanged += (_, _) =>
         {
             ContextScroll.MaxHeight = Math.Clamp(ActualHeight * .35, 40, 260);
@@ -105,7 +107,7 @@ public partial class AiPanel : UserControl, IDisposable
             if (!_restoringReading && e.VerticalChange != 0) { _book.Active.ReadingOffset = MessagesScroll.VerticalOffset; Dirty(); }
             ScheduleViewportCapture();
         };
-        Loaded += async (_, _) => { SyncModelChoices(); if (Settings.SelectedModel is null) await RefreshModelChoicesAsync(); };
+        Loaded += async (_, _) => { Settings.RefreshWorkspaceLabel(onlyIfUnloaded: true); SyncModelChoices(); if (Settings.SelectedModel is null) await RefreshModelChoicesAsync(); };
         PreviewKeyDown += (_, e) =>
         {
             if (IsSendGesture(e.Key, Keyboard.Modifiers) && Composer.IsKeyboardFocusWithin)
@@ -607,5 +609,5 @@ public partial class AiPanel : UserControl, IDisposable
         ChangeTurnFold(turn, LiveSentTime);
     }
     public async Task StopAndSaveAsync() { await StopFollowUpsAsync(); _operation?.Cancel(); _lifetime.Cancel(); if (_operationDone is { } pending) await pending.Task; if (_ownsSettings) await Settings.StopAsync(); await SaveAsync(); }
-    public void Dispose() { CancelLayoutAnchor(); _disposed = true; CancelAnswerMarking(); CancelAnswerExitHint(); ClearBookmarkMarkers(); _autoScroll.Dispose(); _liveOrdinalAlignment.Dispose(); _operation?.Cancel(); _lifetime.Cancel(); _saveTimer.Stop(); Settings.ConnectionChanged -= _settingsChanged; if (_ownsSettings) { Settings.Dispose(); _connection.Dispose(); } _lifetime.Dispose(); }
+    public void Dispose() { CancelLayoutAnchor(); _disposed = true; CancelAnswerMarking(); CancelAnswerExitHint(); ClearBookmarkMarkers(); _autoScroll.Dispose(); _liveOrdinalAlignment.Dispose(); _operation?.Cancel(); _lifetime.Cancel(); _saveTimer.Stop(); Settings.ConnectionChanged -= _settingsChanged; Settings.WorkspaceLabelChanged -= WorkspaceLabel_Changed; if (_ownsSettings) { Settings.Dispose(); _connection.Dispose(); } _lifetime.Dispose(); }
 }

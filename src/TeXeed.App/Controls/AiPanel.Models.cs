@@ -151,6 +151,13 @@ public partial class AiPanel
             ContextUsageText.ToolTip = model?.ContextWindow is > 0 ? "尚无本模型请求用量；发送后按服务端返回的实际 token 数更新。" : "模型目录尚未提供上下文窗口大小；有实际用量和窗口大小后显示百分比。";
         }
     }
+    private void WorkspaceLabel_Changed(object? sender, EventArgs e)
+    {
+        if (WorkspaceText.Text == Settings.WorkspaceLabel) return;
+        WorkspaceText.Text = Settings.WorkspaceLabel;
+        ResizeChoices();
+    }
+
     private void ResizeChoices()
     {
         double Width(ComboBox box, double minimum, double maximum)
@@ -163,7 +170,9 @@ public partial class AiPanel
         ModelPicker.Width = Width(ModelPicker, 94, ActualWidth > 0 && ActualWidth < 420 ? 134 : 190);
         EffortPicker.Width = Width(EffortPicker, 48, 112);
         PermissionPicker.Width = Width(PermissionPicker, 65, 122);
-        var compact = ActualWidth > 0 && ActualWidth < PermissionPicker.Width + ModelPicker.Width + EffortPicker.Width + 175;
+        WorkspaceText.MaxWidth = ActualWidth > 0 ? Math.Clamp(ActualWidth - ModelPicker.Width - EffortPicker.Width - 114, 0, 118) : 118;
+        WorkspaceText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var compact = ActualWidth > 0 && ActualWidth < PermissionPicker.Width + ModelPicker.Width + EffortPicker.Width + WorkspaceText.DesiredSize.Width + 175;
         Grid.SetRow(ModelControls, compact ? 1 : 0); Grid.SetColumn(ModelControls, compact ? 0 : 3); Grid.SetColumnSpan(ModelControls, compact ? 4 : 1);
         ModelControls.HorizontalAlignment = HorizontalAlignment.Right;
         ModelControls.Margin = new Thickness(0, compact ? 2 : 0, 0, 0);

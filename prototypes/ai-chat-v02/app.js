@@ -622,16 +622,66 @@ $('settings-model').onchange=()=>{const before=state.defaultModel;state.defaultM
 $('settings-effort').onchange=()=>{const before=state.defaultEffort;state.defaultEffort=$('settings-effort').value;if(!persist()){state.defaultEffort=before;selectStoredValue($('settings-effort'),defaultEffort());}};
 
 let settingsOperation=0,settingsTimer=null;
+const settingsAccount=$('settings-account'),workspaceDialog=$('workspace-name-dialog'),workspaceInput=$('workspace-name');
+const workspacePrefsKey=KEY+'-workspaces';
+let workspacePrefs={};
+try{workspacePrefs=JSON.parse(localStorage.getItem(workspacePrefsKey))||{};}catch{}
+settingsAccount.value=workspacePrefs.active??'personal';
+if(settingsAccount.selectedIndex<0)settingsAccount.selectedIndex=0;
+function saveWorkspacePrefs(){
+ try{localStorage.setItem(workspacePrefsKey,JSON.stringify(workspacePrefs));return true;}
+ catch{return false;}
+}
+function workspaceName(option){
+ return workspacePrefs.names?.[option.value]??option.dataset.name;
+}
+function renderWorkspaceNames(){
+ const options=Array.from(settingsAccount.options);
+ const names=options.map(option=>workspaceName(option)||'未命名工作区');
+ const labels=names.map((name,i)=>names.indexOf(name)===names.lastIndexOf(name)?name:name+' '+(names.slice(0,i).filter(other=>other===name).length+1));
+ options.forEach((option,i)=>{
+  option.dataset.label=labels[i];
+  option.textContent=labels[i]+' · member@example.com';
+ });
+}
+function renderSettingsConnection(){
+ const useKey=$('settings-use-key').checked,signedOut=workspacePrefs.signedOut;
+ const account=settingsAccount.selectedOptions[0],workspace=$('composer-workspace');
+ const name=useKey?'API Key':signedOut?'未登录':account.dataset.label;
+ workspace.textContent=workspace.title=name;
+ $('settings-connection').textContent=useKey?'API Key · 单独计费':signedOut?'ChatGPT · 未登录':'ChatGPT · '+account.textContent;
+}
 function cancelSettingsOperation(message){settingsOperation++;clearTimeout(settingsTimer);settingsTimer=null;$('settings-cancel').disabled=true;$('settings-status').textContent=message;}
 function beginSettingsOperation(kind){
  const operation=++settingsOperation;clearTimeout(settingsTimer);$('settings-cancel').disabled=false;
  $('settings-status').textContent=kind==='login'||kind==='add'?'正在模拟浏览器授权；其他设置仍可使用。':'正在模拟连接操作；其他设置仍可使用。';
- settingsTimer=setTimeout(()=>{if(operation!==settingsOperation)return;settingsTimer=null;$('settings-cancel').disabled=true;$('settings-status').textContent=kind==='login'||kind==='add'?'模拟登录失败，可直接重试或修改设置。':'模拟操作已完成；未连接账号或网络。';},1600);
+ settingsTimer=setTimeout(()=>{
+  if(operation!==settingsOperation)return;
+  settingsTimer=null;$('settings-cancel').disabled=true;
+  if(kind==='logout'){workspacePrefs.signedOut=true;saveWorkspacePrefs();renderSettingsConnection();}
+  $('settings-status').textContent=kind==='login'||kind==='add'?'模拟登录失败，可直接重试或修改设置。':'模拟操作已完成；未连接账号或网络。';
+ },1600);
 }
 document.querySelectorAll('[data-setting]').forEach(button=>button.onclick=()=>{const kind=button.dataset.setting;if(kind==='clear-key'){$('settings-key').value='';cancelSettingsOperation('已清除示例输入；原型不保存密钥。');return;}beginSettingsOperation(kind);});
 $('settings-cancel').onclick=()=>cancelSettingsOperation('已取消模拟连接，可直接重试。');
-$('settings-account').onchange=()=>beginSettingsOperation('switch');
-$('settings-use-key').onchange=()=>cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');
+settingsAccount.onchange=()=>{
+ workspacePrefs.active=settingsAccount.value;workspacePrefs.signedOut=false;
+ saveWorkspacePrefs();renderSettingsConnection();beginSettingsOperation('switch');
+};
+$('settings-use-key').onchange=()=>{renderSettingsConnection();cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');};
+$('settings-name-workspace').onclick=()=>{
+ workspaceInput.value=workspaceName(settingsAccount.selectedOptions[0]);workspaceDialog.showModal();workspaceInput.select();
+};
+$('workspace-name-cancel').onclick=()=>workspaceDialog.close();
+$('workspace-name-form').onsubmit=event=>{
+ event.preventDefault();
+ workspacePrefs.names={...workspacePrefs.names,[settingsAccount.value]:workspaceInput.value.trim()};
+ const saved=saveWorkspacePrefs();
+ renderWorkspaceNames();renderSettingsConnection();workspaceDialog.close();
+ if(!saved)$('settings-status').textContent='浏览器不允许持久保存；此名称仅在当前页面有效。';
+};
+renderWorkspaceNames();
+renderSettingsConnection();
 $('search-input').oninput=search;$('search-prev').onclick=()=>{matchIndex--;showMatch();};$('search-next').onclick=()=>{matchIndex++;showMatch();};
 const historyDialog=createHistoryManager({getConversations:()=>state.conversations,getActive:()=>state.active,isOpen:id=>openTabs.includes(id),
  rename:(id,title)=>{const c=state.conversations.find(c=>c.id===id);if(c)c.title=title;renderTabs();record('rename-conversation',{id,title});},

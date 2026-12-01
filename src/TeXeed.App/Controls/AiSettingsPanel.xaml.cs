@@ -3,11 +3,17 @@ using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using TeXeed.App.AI;
+using TeXeed.App.Services;
 
 namespace TeXeed.App.Controls;
 
 public partial class AiSettingsPanel : UserControl, IDisposable
 {
+    internal sealed record AccountChoice(AiAccount Account, string WorkspaceLabel)
+    {
+        public string Label => $"{WorkspaceLabel} · {Account.Email}";
+    }
+
     private readonly AiConnection _connection;
     private bool _updating, _disposed, _loaded;
     private CancellationTokenSource? _operation;
@@ -16,7 +22,11 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     private Task? _modelLoad;
     private CancellationTokenSource? _catalogCancellation;
     private string? _catalogIdentity;
+    private bool _workspaceLabelLoaded;
+    private string _workspaceLabel = "未登录";
     public event EventHandler? ConnectionChanged;
+    internal event EventHandler? WorkspaceLabelChanged;
+    internal string WorkspaceLabel => _workspaceLabel;
     internal bool IsBusy => _operation is not null;
     internal AiModel? SelectedModel => Models.SelectedItem as AiModel;
     internal string SelectedEffort => (Reasoning.SelectedItem as AiEffort)?.Value ?? "";
@@ -45,13 +55,75 @@ public partial class AiSettingsPanel : UserControl, IDisposable
         try
         {
             var saved = AiCredentials.Load();
-            Accounts.ItemsSource = saved.Accounts;
-            Accounts.SelectedItem = saved.Active;
+            var choices = saved.Accounts.Select(account => new AccountChoice(account, saved.WorkspaceLabel(account))).ToArray();
+            var active = choices.FirstOrDefault(choice => choice.Account.ClientId == saved.ActiveClient);
+            Accounts.ItemsSource = choices;
+            Accounts.SelectedItem = active;
+            WorkspaceNameButton.IsEnabled = active is not null;
             UseKey.IsChecked = saved.UseApiKey;
             AccountStatus.Text = saved.UseApiKey ? (saved.ApiKey.Length > 0 ? "使用已保存的 API Key · 单独计费" : "尚未设置 API Key")
-                : saved.Active is { } a && a.AccessToken.Length > 0 ? "ChatGPT · " + a : "尚未登录 ChatGPT";
+                : active is { Account.AccessToken.Length: > 0 } ? "ChatGPT · " + active.Label : "尚未登录 ChatGPT";
+            RefreshWorkspaceLabel(saved);
         }
         finally { _updating = false; }
+    }
+    internal void RefreshWorkspaceLabel(bool onlyIfUnloaded = false)
+    {
+        if (onlyIfUnloaded && _workspaceLabelLoaded) return;
+        try { RefreshWorkspaceLabel(AiCredentials.Load()); }
+        catch (Exception ex) { ShowError(ex); }
+    }
+
+    private void RefreshWorkspaceLabel(AiCredentials saved)
+    {
+        _workspaceLabelLoaded = true;
+        var label = saved.ConnectionWorkspaceLabel();
+        if (_workspaceLabel == label) return;
+        _workspaceLabel = label;
+        WorkspaceLabelChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async void WorkspaceName_Click(object sender, RoutedEventArgs e)
+    {
+        if (Accounts.SelectedItem is not AccountChoice choice) return;
+        var input = new TextBox { Text = choice.Account.WorkspaceName, MinWidth = 300 };
+        System.Windows.Automation.AutomationProperties.SetName(input, "工作区名称");
+        var prompt = new TextBlock { Text = "输入授权时选中的工作区名称，例如「个人账户」。", TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 10) };
+        var cancel = new Button { Content = "取消", IsCancel = true };
+        var save = new Button { Content = "保存", IsDefault = true };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
+        actions.Children.Add(cancel);
+        actions.Children.Add(save);
+        var content = new StackPanel { Width = 340, Margin = new(20) };
+        content.Children.Add(prompt);
+        content.Children.Add(input);
+        content.Children.Add(actions);
+        var dialog = new Window
+        {
+            Owner = Window.GetWindow(this), Title = "工作区名称", Content = content, ShowInTaskbar = false,
+            SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        WindowTheme.Attach(dialog);
+        save.Click += (_, _) => dialog.DialogResult = true;
+        dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
+        if (dialog.ShowDialog() != true) return;
+        try { await SaveWorkspaceNameAsync(choice.Account, input.Text); }
+        catch (Exception ex) { ShowError(ex); }
+    }
+
+    private async Task SaveWorkspaceNameAsync(AiAccount registration, string name)
+    {
+        using (await AiCredentials.LockAsync(CancellationToken.None))
+        {
+            var credentials = AiCredentials.Load();
+            var account = credentials.Accounts.FirstOrDefault(a => a.ClientId == registration.ClientId && a.Subject == registration.Subject)
+                ?? throw new InvalidOperationException("该工作区的授权已不存在。");
+            name = name.Trim();
+            if (account.WorkspaceName == name) return;
+            account.WorkspaceName = name;
+            credentials.Save();
+        }
+        if (!_disposed) RefreshAccounts();
     }
     private async Task MutateCredentialsAsync(Action<AiCredentials> action, CancellationToken token = default)
     {
@@ -183,7 +255,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     private async void Login_Click(object sender, RoutedEventArgs e) => await RunOperationAsync(async token =>
     {
         StatusText.Text = "请在系统浏览器完成登录；可点取消。";
-        await _connection.LoginAsync((Accounts.SelectedItem as AiAccount)?.ClientId, token);
+        await _connection.LoginAsync((Accounts.SelectedItem as AccountChoice)?.Account.ClientId, token);
         RefreshAccounts();
         await LoadModelsAsync(token);
     });
@@ -204,7 +276,7 @@ public partial class AiSettingsPanel : UserControl, IDisposable
     private async void Models_Click(object sender, RoutedEventArgs e) => await RunOperationAsync(LoadModelsAsync);
     private async void Account_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (_updating || Accounts.SelectedItem is not AiAccount account) return;
+        if (_updating || Accounts.SelectedItem is not AccountChoice { Account: var account }) return;
         await RunOperationAsync(async token =>
         {
             await MutateCredentialsAsync(c => { c.ActiveClient = account.ClientId; c.UseApiKey = false; c.Model = ""; }, token);

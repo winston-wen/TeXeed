@@ -11,12 +11,12 @@ internal sealed class AiAccount
     public string ClientId { get; set; } = "";
     public string Subject { get; set; } = "";
     public string Email { get; set; } = "";
+    public string WorkspaceName { get; set; } = "";
     public string AccessToken { get; set; } = "";
     public string RefreshToken { get; set; } = "";
     public string IdToken { get; set; } = "";
     public string Scope { get; set; } = "";
     public DateTimeOffset ExpiresAt { get; set; }
-    public override string ToString() => $"{Email} · {ClientId[^Math.Min(6, ClientId.Length)..]}";
 }
 internal sealed class AiCredentials
 {
@@ -31,6 +31,11 @@ internal sealed class AiCredentials
     public string ConnectionIdentity => UseApiKey ? "key:" + AiStorage.Hash(ApiKey) : "chatgpt:" + ActiveClient + ":" + Active?.Subject;
     [System.Text.Json.Serialization.JsonIgnore]
     public AiAccount? Active => Accounts.FirstOrDefault(a => a.ClientId == ActiveClient);
+    internal string WorkspaceLabel(AiAccount account) => !string.IsNullOrWhiteSpace(account.WorkspaceName) ? account.WorkspaceName
+        : Accounts.Count == 1 ? "未命名工作区" : $"未命名工作区 {Accounts.IndexOf(account) + 1}";
+
+    internal string ConnectionWorkspaceLabel() => UseApiKey && ApiKey.Length > 0 ? "API Key"
+        : !UseApiKey && Active is { AccessToken.Length: > 0 } account ? WorkspaceLabel(account) : "未登录";
     private static string Location => Path.Combine(AiStorage.Home, "credentials.dpapi");
     internal static AiCredentials Load() => File.Exists(Location)
         ? JsonSerializer.Deserialize<AiCredentials>(Protect(File.ReadAllBytes(Location), false)) ?? new() : new();

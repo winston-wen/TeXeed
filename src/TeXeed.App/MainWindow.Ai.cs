@@ -16,6 +16,7 @@ public partial class MainWindow
     private void InitializeAi()
     {
         _aiSettings = new AiSettingsPanel(_aiConnection); _aiPanel = CreateAiPanel();
+        Activated += (_, _) => _aiSettings.RefreshWorkspaceLabel();
         RegisterPdfAi(InitialPreview);
         foreach (var editor in Editors)
         {

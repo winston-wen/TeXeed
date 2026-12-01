@@ -1,0 +1,620 @@
+{
+  "schema": "texeed-composer-grid-js-allocation-v1",
+  "baseline": "ee1f0455aa83819afd031642e394dc96c3bc0701",
+  "fixtureSha256": "b6c576525c49554fc6fb58e179de6bebb25eaad471fa83651829f3c4f0096e3a",
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 7 5700X 8-Core Processor             ",
+    "node": "v24.22.3",
+    "browser": "158.0.8127.38",
+    "viewport": {
+      "width": 1000,
+      "height": 820
+    }
+  },
+  "method": {
+    "turns": 120,
+    "markers": 60,
+    "rounds": 3,
+    "warmups": 2,
+    "samples": 7,
+    "frames": 2,
+    "heapSamplingInterval": 1024,
+    "limitations": [
+      "V8 allocation sampling is a statistical estimate including collected objects, not exact total allocation; harness and asynchronous frame scheduling allocations are included.",
+      "Frame timings include scheduling and do not equal pure calculation.",
+      "All tests share one browser process; after resources are working-tree bytes identified by hash."
+    ]
+  },
+  "resources": {
+    "before": {
+      "index.html": "fd36649fee513361fe33eba2c469835737bcc953b24d94bf965ef90b39eb721a",
+      "vendor/katex/katex.min.css": "0c8126645bb983a788b167b1b97abe2505a962ad45e049001463c46012012a9b",
+      "turn-revision.css": "b903ecb7103a9c8fb3f2c7c4c0cb5a87a069bc09aaa4dc753f8f5556561c3464",
+      "review.css": "e9d885c732805375d1505a1a72f0caee19fd76394f056ae94d93f271c0d8643e",
+      "review-search.css": "2780ff5bbfa7fc9e8873de97004dee1659e2665805a0f9b52405b29224774e93",
+      "reading-fonts.css": "c6ddcfb4a2d9ee72fe680b9fd5ce0c7706fa104df39f051a7010bf1a6641738a",
+      "vendor/markdown-it/markdown-it.min.js": "38c70a1e7ca91ab40e2d9e6e60129851a717ed1c7d4acbbdd41bf9503791cf68",
+      "vendor/katex/katex.min.js": "76d534cf1167067008fca12c4e903fc44cf8cfda8c5279c318d1f78cd90b086e",
+      "rich-text.js": "af885885658f733b8c864c9c7cc9e7ee69e6e40ee3e1ac141102127f873c8462",
+      "inline-math-wrap.js": "f3c56dc03713d6aa413c299efc2acde65de38506f938575cc7f14cd07f30fb3b",
+      "quote-summary.js": "ad21d55cc55806db67d7902e1c96fc24f03bbdd4c5ecf4065e7ae6eb89e61f01",
+      "scrollbar-activity.js": "39dbce582f944e80321fbaacc36ea25740f3b5b0084a094d43149780771f8f98",
+      "history.js": "d6708a44fa3e5b360e4f9d8a37f3cd3ffaa735cf52517a44c7076dae7875c7b0",
+      "ai-revision-intent.js": "798da6a35b085c356fde97c9950e4943643d8d90be047d8cb31aef52c5f3566b",
+      "bookmarks.js": "95b4cc4496c32d536da05f969baf4154af7a02191e875185e2f1a3bd82b5206a",
+      "review.js": "f66b4c7f5803fbaf3547970f98319c0ea4da42e4f58d1e2069615584ec86463d",
+      "review-search.js": "b2d31b37e0ed01be6409d21d42d73cbfa39d3eab950d753aa203977b971c1b6d",
+      "turn-decision.js": "ffbe9e9b0c6694e1dada98a7f4e437990254eb95a9466ac4cbbb5d4594506cb8",
+      "turn-revision.js": "2bd63632fdf558b90cabf00327d8a32bdc01d1b872baacf6d5c049f6310ca2bf",
+      "reading-font-status.js": "f9e385a695d41a029968035375c300d0c5173c3eb75529aa725ffee6179fd3ec",
+      "fonts/IBMPlexSans-Regular.otf": "6b17a35a31ded2e81b3ed19e5eb532d22b9a0b5a76833b0d757a5c71ab5e0f6c",
+      "vendor/katex/fonts/KaTeX_Main-Regular.woff2": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+      "vendor/katex/fonts/KaTeX_Math-Italic.woff2": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+      "fonts/review/PatrickHand-Regular.ttf": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc",
+      "fonts/local/Hiragino_Sans_GB.ttc": "94800e331a3ddde3bb8c0cc14713fb8f7e6884ad275a850fbb408ac9d129132b"
+    },
+    "after": {
+      "index.html": "3d303442357eb6a545a706e6f8c31c09a766b97600d1c1b64cafb29acd831dee",
+      "vendor/katex/katex.min.css": "0c8126645bb983a788b167b1b97abe2505a962ad45e049001463c46012012a9b",
+      "turn-revision.css": "683483d17f3e9a172f07ffa09f8d079d8e0c2af385ab0a5c01348922059c1745",
+      "review.css": "e9d885c732805375d1505a1a72f0caee19fd76394f056ae94d93f271c0d8643e",
+      "review-search.css": "2780ff5bbfa7fc9e8873de97004dee1659e2665805a0f9b52405b29224774e93",
+      "reading-fonts.css": "10c4e7af20a5fcc3508efcb3e4082d305b0a59bb22cdd3409caf1f83dc87bc26",
+      "vendor/markdown-it/markdown-it.min.js": "38c70a1e7ca91ab40e2d9e6e60129851a717ed1c7d4acbbdd41bf9503791cf68",
+      "vendor/katex/katex.min.js": "76d534cf1167067008fca12c4e903fc44cf8cfda8c5279c318d1f78cd90b086e",
+      "rich-text.js": "9e861d05805c6d723e4478d0351104fdcadaa4fde1f6930a0a3c898ac556509e",
+      "inline-math-wrap.js": "f3c56dc03713d6aa413c299efc2acde65de38506f938575cc7f14cd07f30fb3b",
+      "quote-summary.js": "8a3f372c0e197f0b6123493e7579ce18a9c79859f9c8a6c2d0889a14978313e7",
+      "scrollbar-activity.js": "39dbce582f944e80321fbaacc36ea25740f3b5b0084a094d43149780771f8f98",
+      "history.js": "15c210efb17d2e2fd692f848733b94dbc04def7088be09b1130bcbab792c9566",
+      "turn-decision.js": "ffbe9e9b0c6694e1dada98a7f4e437990254eb95a9466ac4cbbb5d4594506cb8",
+      "turn-revision.js": "2bd63632fdf558b90cabf00327d8a32bdc01d1b872baacf6d5c049f6310ca2bf",
+      "ai-revision-intent.js": "f5a9f67b3fb9e776d5c6f78a9dd20288387c15f01ebc97dd358ea661adb8a0d5",
+      "bookmarks.js": "95b4cc4496c32d536da05f969baf4154af7a02191e875185e2f1a3bd82b5206a",
+      "review.js": "a244232453a0ae4ededd8adfdfabcd7410dd77e8c089a008291a64448abe44a9",
+      "review-search.js": "b2d31b37e0ed01be6409d21d42d73cbfa39d3eab950d753aa203977b971c1b6d",
+      "reading-font-status.js": "8de62618ffe763df61bd15c1e7e5a5743ff7d38f531529ecf048e11d31a21108",
+      "fonts/IBMPlexSans-Regular.otf": "6b17a35a31ded2e81b3ed19e5eb532d22b9a0b5a76833b0d757a5c71ab5e0f6c",
+      "vendor/katex/fonts/KaTeX_Main-Regular.woff2": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+      "vendor/katex/fonts/KaTeX_Math-Italic.woff2": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+      "fonts/local/Hiragino_Sans_GB.ttc": "94800e331a3ddde3bb8c0cc14713fb8f7e6884ad275a850fbb408ac9d129132b",
+      "fonts/review/LXGWWenKaiGB-Regular.ttf": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e",
+      "fonts/review/PatrickHand-Regular.ttf": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc"
+    }
+  },
+  "measurements": [
+    {
+      "round": 0,
+      "mode": "before",
+      "labels": 0,
+      "samples": [
+        {
+          "sync": 27.5,
+          "frame": 31.700000001117587
+        },
+        {
+          "sync": 31.800000000745058,
+          "frame": 35.90000000037253
+        },
+        {
+          "sync": 21.800000000745058,
+          "frame": 25.09999999962747
+        },
+        {
+          "sync": 20.90000000037253,
+          "frame": 25.200000001117587
+        },
+        {
+          "sync": 25.100000001490116,
+          "frame": 32.100000001490116
+        },
+        {
+          "sync": 23.600000001490116,
+          "frame": 32
+        },
+        {
+          "sync": 23.199999999254942,
+          "frame": 32
+        }
+      ],
+      "medianSync": 23.600000001490116,
+      "medianFrame": 32,
+      "sampledAllocatedJsBytes": 6879984,
+      "counts": {
+        "elements": 2464,
+        "markers": 0,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 0,
+      "mode": "before",
+      "labels": 60,
+      "samples": [
+        {
+          "sync": 27.800000000745058,
+          "frame": 37.80000000074506
+        },
+        {
+          "sync": 24.09999999962747,
+          "frame": 31.700000001117587
+        },
+        {
+          "sync": 22.40000000037253,
+          "frame": 30.199999999254942
+        },
+        {
+          "sync": 24.800000000745058,
+          "frame": 33.80000000074506
+        },
+        {
+          "sync": 26,
+          "frame": 36
+        },
+        {
+          "sync": 25.09999999962747,
+          "frame": 36.19999999925494
+        },
+        {
+          "sync": 27.40000000037253,
+          "frame": 40
+        }
+      ],
+      "medianSync": 25.09999999962747,
+      "medianFrame": 36,
+      "sampledAllocatedJsBytes": 7465872,
+      "counts": {
+        "elements": 2644,
+        "markers": 60,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 0,
+      "mode": "after",
+      "labels": 0,
+      "samples": [
+        {
+          "sync": 23.700000001117587,
+          "frame": 30.800000000745058
+        },
+        {
+          "sync": 24.200000001117587,
+          "frame": 32.20000000111759
+        },
+        {
+          "sync": 24,
+          "frame": 32.20000000111759
+        },
+        {
+          "sync": 26.200000001117587,
+          "frame": 31.800000000745058
+        },
+        {
+          "sync": 23.699999999254942,
+          "frame": 32.40000000037253
+        },
+        {
+          "sync": 23.90000000037253,
+          "frame": 32.09999999962747
+        },
+        {
+          "sync": 26.899999998509884,
+          "frame": 33.69999999925494
+        }
+      ],
+      "medianSync": 24,
+      "medianFrame": 32.20000000111759,
+      "sampledAllocatedJsBytes": 6968208,
+      "counts": {
+        "elements": 2476,
+        "markers": 0,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 0,
+      "mode": "after",
+      "labels": 60,
+      "samples": [
+        {
+          "sync": 25.100000001490116,
+          "frame": 36.100000001490116
+        },
+        {
+          "sync": 24.199999999254942,
+          "frame": 33.5
+        },
+        {
+          "sync": 23.600000001490116,
+          "frame": 34.100000001490116
+        },
+        {
+          "sync": 23.199999999254942,
+          "frame": 33.399999998509884
+        },
+        {
+          "sync": 22.59999999962747,
+          "frame": 33.5
+        },
+        {
+          "sync": 25.800000000745058,
+          "frame": 38.40000000037253
+        },
+        {
+          "sync": 24.09999999962747,
+          "frame": 31.59999999962747
+        }
+      ],
+      "medianSync": 24.09999999962747,
+      "medianFrame": 33.5,
+      "sampledAllocatedJsBytes": 7476884,
+      "counts": {
+        "elements": 2656,
+        "markers": 60,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 1,
+      "mode": "after",
+      "labels": 0,
+      "samples": [
+        {
+          "sync": 22.90000000037253,
+          "frame": 31.699999999254942
+        },
+        {
+          "sync": 24.799999998882413,
+          "frame": 32.29999999888241
+        },
+        {
+          "sync": 23.300000000745058,
+          "frame": 32.20000000111759
+        },
+        {
+          "sync": 21.699999999254942,
+          "frame": 32.29999999888241
+        },
+        {
+          "sync": 23.200000001117587,
+          "frame": 32.40000000037253
+        },
+        {
+          "sync": 22.5,
+          "frame": 32.20000000111759
+        },
+        {
+          "sync": 24.5,
+          "frame": 32.5
+        }
+      ],
+      "medianSync": 23.200000001117587,
+      "medianFrame": 32.29999999888241,
+      "sampledAllocatedJsBytes": 6938552,
+      "counts": {
+        "elements": 2476,
+        "markers": 0,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 1,
+      "mode": "after",
+      "labels": 60,
+      "samples": [
+        {
+          "sync": 22.90000000037253,
+          "frame": 31
+        },
+        {
+          "sync": 22.90000000037253,
+          "frame": 31.699999999254942
+        },
+        {
+          "sync": 23.300000000745058,
+          "frame": 32.09999999962747
+        },
+        {
+          "sync": 22.90000000037253,
+          "frame": 33.19999999925494
+        },
+        {
+          "sync": 22.300000000745058,
+          "frame": 32.90000000037253
+        },
+        {
+          "sync": 25.299999998882413,
+          "frame": 37.899999998509884
+        },
+        {
+          "sync": 22.09999999962747,
+          "frame": 29.199999999254942
+        }
+      ],
+      "medianSync": 22.90000000037253,
+      "medianFrame": 32.09999999962747,
+      "sampledAllocatedJsBytes": 7530096,
+      "counts": {
+        "elements": 2656,
+        "markers": 60,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 1,
+      "mode": "before",
+      "labels": 0,
+      "samples": [
+        {
+          "sync": 24.09999999962747,
+          "frame": 32
+        },
+        {
+          "sync": 25,
+          "frame": 33.19999999925494
+        },
+        {
+          "sync": 20.699999999254942,
+          "frame": 31.59999999962747
+        },
+        {
+          "sync": 19.59999999962747,
+          "frame": 32.30000000074506
+        },
+        {
+          "sync": 21,
+          "frame": 32.399999998509884
+        },
+        {
+          "sync": 19.5,
+          "frame": 32.40000000037253
+        },
+        {
+          "sync": 20.199999999254942,
+          "frame": 32.5
+        }
+      ],
+      "medianSync": 20.699999999254942,
+      "medianFrame": 32.399999998509884,
+      "sampledAllocatedJsBytes": 7087780,
+      "counts": {
+        "elements": 2464,
+        "markers": 0,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 1,
+      "mode": "before",
+      "labels": 60,
+      "samples": [
+        {
+          "sync": 26.700000001117587,
+          "frame": 36.90000000037253
+        },
+        {
+          "sync": 22.700000001117587,
+          "frame": 30.300000000745058
+        },
+        {
+          "sync": 21.799999998882413,
+          "frame": 30.199999999254942
+        },
+        {
+          "sync": 22.5,
+          "frame": 31.199999999254942
+        },
+        {
+          "sync": 22.600000001490116,
+          "frame": 33.100000001490116
+        },
+        {
+          "sync": 22.800000000745058,
+          "frame": 32.5
+        },
+        {
+          "sync": 25.5,
+          "frame": 35.899999998509884
+        }
+      ],
+      "medianSync": 22.700000001117587,
+      "medianFrame": 32.5,
+      "sampledAllocatedJsBytes": 7550116,
+      "counts": {
+        "elements": 2644,
+        "markers": 60,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 2,
+      "mode": "before",
+      "labels": 0,
+      "samples": [
+        {
+          "sync": 21.90000000037253,
+          "frame": 31.90000000037253
+        },
+        {
+          "sync": 25.299999998882413,
+          "frame": 33.09999999962747
+        },
+        {
+          "sync": 20.5,
+          "frame": 31.40000000037253
+        },
+        {
+          "sync": 21,
+          "frame": 32.30000000074506
+        },
+        {
+          "sync": 23.09999999962747,
+          "frame": 32.5
+        },
+        {
+          "sync": 20.100000001490116,
+          "frame": 32.40000000037253
+        },
+        {
+          "sync": 20.800000000745058,
+          "frame": 32.40000000037253
+        }
+      ],
+      "medianSync": 21,
+      "medianFrame": 32.40000000037253,
+      "sampledAllocatedJsBytes": 6907380,
+      "counts": {
+        "elements": 2464,
+        "markers": 0,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 2,
+      "mode": "before",
+      "labels": 60,
+      "samples": [
+        {
+          "sync": 32,
+          "frame": 42
+        },
+        {
+          "sync": 21.59999999962747,
+          "frame": 28.800000000745058
+        },
+        {
+          "sync": 20.600000001490116,
+          "frame": 28.5
+        },
+        {
+          "sync": 23.799999998882413,
+          "frame": 32.899999998509884
+        },
+        {
+          "sync": 22.200000001117587,
+          "frame": 31.40000000037253
+        },
+        {
+          "sync": 21.800000000745058,
+          "frame": 32.100000001490116
+        },
+        {
+          "sync": 25.09999999962747,
+          "frame": 36.09999999962747
+        }
+      ],
+      "medianSync": 22.200000001117587,
+      "medianFrame": 32.100000001490116,
+      "sampledAllocatedJsBytes": 7491748,
+      "counts": {
+        "elements": 2644,
+        "markers": 60,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 2,
+      "mode": "after",
+      "labels": 0,
+      "samples": [
+        {
+          "sync": 24.09999999962747,
+          "frame": 31.799999998882413
+        },
+        {
+          "sync": 22.600000001490116,
+          "frame": 32.20000000111759
+        },
+        {
+          "sync": 21.59999999962747,
+          "frame": 32.5
+        },
+        {
+          "sync": 21.5,
+          "frame": 32.40000000037253
+        },
+        {
+          "sync": 22.200000001117587,
+          "frame": 32.5
+        },
+        {
+          "sync": 21.90000000037253,
+          "frame": 31.199999999254942
+        },
+        {
+          "sync": 24.700000001117587,
+          "frame": 32.40000000037253
+        }
+      ],
+      "medianSync": 22.200000001117587,
+      "medianFrame": 32.40000000037253,
+      "sampledAllocatedJsBytes": 6887192,
+      "counts": {
+        "elements": 2476,
+        "markers": 0,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    },
+    {
+      "round": 2,
+      "mode": "after",
+      "labels": 60,
+      "samples": [
+        {
+          "sync": 22.800000000745058,
+          "frame": 31
+        },
+        {
+          "sync": 23.300000000745058,
+          "frame": 32.20000000111759
+        },
+        {
+          "sync": 22.600000001490116,
+          "frame": 32.100000001490116
+        },
+        {
+          "sync": 22.300000000745058,
+          "frame": 32.19999999925494
+        },
+        {
+          "sync": 22.699999999254942,
+          "frame": 33.40000000037253
+        },
+        {
+          "sync": 27.5,
+          "frame": 40.69999999925494
+        },
+        {
+          "sync": 21.90000000037253,
+          "frame": 29.09999999962747
+        }
+      ],
+      "medianSync": 22.699999999254942,
+      "medianFrame": 32.19999999925494,
+      "sampledAllocatedJsBytes": 7403936,
+      "counts": {
+        "elements": 2656,
+        "markers": 60,
+        "visible": 22,
+        "draft": "保留性能草稿"
+      }
+    }
+  ],
+  "fixtureSource": "tests/performance-baselines/composer-grid-20261110/allocation.cjs",
+  "fixtureChanges": "Resolve repository from current directory and serve the same ignored local Hiragino font to both versions."
+}

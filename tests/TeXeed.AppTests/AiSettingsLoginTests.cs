@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.AI;
 using TeXeed.App.Controls;
@@ -34,8 +35,8 @@ internal static partial class Program
         using var connection = new AiConnection(handler);
         using var settings = new AiSettingsPanel(connection);
         var initial = new AiCredentials { ActiveClient = "client-a", Accounts = [
-            new AiAccount { ClientId = "client-a", Subject = "a", Email = "a@example.invalid" },
-            new AiAccount { ClientId = "client-b", Subject = "b", Email = "b@example.invalid" }
+            new AiAccount { ClientId = "client-a", Subject = "a", Email = "a@example.invalid", WorkspaceName = "个人账户" },
+            new AiAccount { ClientId = "client-b", Subject = "a", Email = "a@example.invalid" }
         ] };
         initial.Save();
         var host = new Window { Owner = owner, Width = 760, Height = 680, Content = settings, ShowInTaskbar = false };
@@ -47,6 +48,8 @@ internal static partial class Program
             var cancel = (Button)settings.FindName("CancelButton");
             var accounts = (ComboBox)settings.FindName("Accounts");
             var status = (TextBlock)settings.FindName("StatusText");
+            AiSettingsPanel.AccountChoice Choice(string client) => accounts.Items.Cast<AiSettingsPanel.AccountChoice>()
+                .Single(choice => choice.Account.ClientId == client);
             Task Run(Func<CancellationToken, Task> work) => (Task)Invoke(settings, "RunOperationAsync", work)!;
             async Task Until(Func<bool> condition)
             {
@@ -71,7 +74,9 @@ internal static partial class Program
             started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             waiting = Run(async token => { started.TrySetResult(); await Task.Delay(Timeout.Infinite, token); });
             await started.Task;
-            accounts.SelectedItem = accounts.Items.Cast<AiAccount>().Single(account => account.ClientId == "client-b");
+            Check(Choice("client-a").Label == "个人账户 · a@example.invalid" && Choice("client-b").Label == "未命名工作区 2 · a@example.invalid",
+                "Same-email accounts must be distinguishable without client IDs");
+            accounts.SelectedItem = Choice("client-b");
             await waiting.WaitAsync(TimeSpan.FromSeconds(5));
             await Until(() => !settings.IsBusy && AiCredentials.Load().ActiveClient == "client-b");
             Check(options.IsEnabled, "Switching an existing account left settings disabled");
@@ -117,7 +122,52 @@ internal static partial class Program
             handler.RetryRelease.TrySetResult();
             try { await cancelledLoad; } catch (OperationCanceledException) { }
             Check(settings.SelectedModel?.Id == "gpt-retry-fixture", "Retry reused a cancelled catalog request");
+
+            credentials = AiCredentials.Load();
+            credentials.UseApiKey = false;
+            foreach (var account in credentials.Accounts)
+            {
+                account.AccessToken = "test-token-" + account.ClientId;
+                account.ExpiresAt = DateTimeOffset.UtcNow.AddHours(1);
+            }
+            credentials.Save();
+            settings.RefreshAccounts();
+            using var composer = new AiPanel(connection, settings);
+            var workspaceText = (TextBlock)composer.FindName("WorkspaceText");
+            var accountStatus = (TextBlock)settings.FindName("AccountStatus");
+            var nameButton = (Button)settings.FindName("WorkspaceNameButton");
+            Check(Grid.GetColumn((TextBlock)composer.FindName("ContextUsageText")) < Grid.GetColumn(workspaceText)
+                && Grid.GetColumn(workspaceText) < Grid.GetColumn((ComboBox)composer.FindName("ModelPicker"))
+                && !workspaceText.Focusable, "Workspace should be static text between context usage and model");
+            Check(workspaceText.Text == "未命名工作区 2", "Composer did not identify an existing unnamed registration");
+            var dialogWork = settings.Dispatcher.InvokeAsync(() =>
+            {
+                var dialog = Application.Current.Windows.OfType<Window>().Single(window => window.Title == "工作区名称");
+                var content = (StackPanel)dialog.Content;
+                content.Children.OfType<TextBox>().Single().Text = " 示例团队 ";
+                content.Children.OfType<StackPanel>().Single().Children.OfType<Button>().Single(button => button.IsDefault)
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }, DispatcherPriority.Background);
+            nameButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await dialogWork.Task;
+            await Until(() => workspaceText.Text == "示例团队");
+            credentials = AiCredentials.Load();
+            Check(Choice("client-b").Label == "示例团队 · a@example.invalid" && accountStatus.Text == "ChatGPT · 示例团队 · a@example.invalid"
+                && credentials.Active?.WorkspaceName == "示例团队" && credentials.Accounts[0].WorkspaceName == "个人账户"
+                && credentials.Model == "gpt-retry-fixture", "Naming a work registration affected another workspace or the model");
+            accounts.SelectedItem = Choice("client-a");
+            await Until(() => !settings.IsBusy && workspaceText.Text == "个人账户");
+            credentials = AiCredentials.Load();
+            credentials.UseApiKey = true;
+            credentials.Save();
+            settings.RefreshAccounts();
+            Check(workspaceText.Text == "API Key", "API Key mode showed a ChatGPT workspace");
+            credentials.ApiKey = "";
+            credentials.Save();
+            settings.RefreshAccounts();
+            Check(workspaceText.Text == "未登录", "Missing credentials showed an active workspace");
             Console.WriteLine("PASS: settings stay usable during login, cancellation, failure, retry, account switch and stale catalog.");
+            Console.WriteLine("PASS: settings and the composer show the same saved workspace, including same-email and API Key cases.");
         }
         finally { handler.OldRelease.TrySetResult(); handler.RetryRelease.TrySetResult(); host.Close(); }
     }
