@@ -15,7 +15,7 @@ using TeXeed.Core;
 
 internal static partial class Program
 {
-    private static async Task CheckAiAgentAsync(MainWindow window, string root, string output)
+    private static async Task CheckAiAgentAsync(MainWindow window, string root, string output, bool magpie = false)
     {
         var checks = 0;
         void Check(bool condition, string message) { if (!condition) throw new Exception(message); checks++; }
@@ -27,20 +27,37 @@ internal static partial class Program
         typeof(MainWindow).GetField("_settings", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(window,
             new AppSettings { Engine = TexEngine.Tectonic, EnginePath = Path.Combine(root, ".tools", "tectonic", "tectonic.exe"), LivePreview = false, FollowMode = PreviewFollowMode.None });
         await CallAsync(window, "OpenAsync", main); Invoke(window, "OpenAiTab");
-        new AiCredentials { ApiKey = "test-key-never-send", UseApiKey = true }.Save();
-        var handler = new AiRepairHandler();
-        using var panel = new AiPanel(new AiConnection(handler)) { CreateToolRunner = window.CreateAiToolRunner };
+        var tabs = (TabWorkspace)Field(window, "_workspaceTabs")!;
+        await WaitUntilAsync(() => tabs.FocusedTab is { } key && TabWorkspace.IsAiConversation(key), "The fixture did not open its chat tab");
+        var chatTab = tabs.FocusedTab;
+        var handler = new AiRepairHandler(magpie);
+        using var connection = new AiConnection(handler);
+        if (magpie)
+        {
+            var profile = await connection.SaveMagpieAsync(null, "编译回归网关", AiRepairHandler.Gateway, AiRepairHandler.GatewayKey, CancellationToken.None);
+            await connection.SetActiveProfileAsync(profile, CancellationToken.None);
+        }
+        else new AiCredentials { ApiKey = "test-key-never-send", UseApiKey = true }.Save();
+        using var panel = new AiPanel(connection) { CreateToolRunner = window.CreateAiToolRunner };
         var notebookProject = Path.Combine(output, "agent-chat.tex");
         await panel.SetProjectAsync(notebookProject);
         var modelBox = (ComboBox)panel.Settings.FindName("Models");
-        modelBox.ItemsSource = new[] { new AiModel("test-model", "TeX 工作助手") }; modelBox.SelectedIndex = 0;
+        if (magpie)
+        {
+            await panel.Settings.LoadModelsAsync(CancellationToken.None);
+            Check(panel.Settings.SelectedModel?.Id == AiRepairHandler.MagpieModel, "The gateway catalog did not select its model");
+        }
+        else { modelBox.ItemsSource = new[] { new AiModel("test-model", "TeX 工作助手") }; modelBox.SelectedIndex = 0; }
         var host = new Window { Content = panel, Width = 780, Height = 960, Owner = window, Title = "TeXeed · 修改与编译" };
+        if (window.Left < -1000) { host.Left = window.Left; host.Top = window.Top; }
         host.Show();
         try
         {
             var composer = (TextBox)panel.FindName("Composer"); composer.Text = "帮我修到能编译，保留原文。";
             var pending = panel.SubmitAsync();
-            Check(composer.Text.Length == 0 && !composer.IsReadOnly, "Composer did not clear immediately");
+            await WaitUntilAsync(() => pending.IsCompleted || composer.Text.Length == 0, "The saved question was not cleared from the composer");
+            Check(composer.Text.Length == 0 && !composer.IsReadOnly && AiStorage.Load(notebookProject).Turns.Any(t => t.Question.Contains("帮我修到能编译")),
+                "The composer was cleared without a reliably saved question");
             host.UpdateLayout();
             Check(((Button)panel.FindName("SubmitButton")).Visibility == Visibility.Collapsed && ((Button)panel.FindName("StopButton")).IsVisible, "Send arrow is showing behind stop icon");
             var add = (Button)panel.FindName("AddButton"); var stop = (Button)panel.FindName("StopButton");
@@ -52,7 +69,7 @@ internal static partial class Program
             Check(handler.Requests == 4 && handler.SawEditTools && handler.SawFailure && handler.SawSuccess, "Agent did not complete read/failure/edit/recompile/final loop");
             Check(File.ReadAllText(main) == original.Replace("\\badcommand", "\\textbf{Repaired}"), "Agent failed to save the exact source edit or changed unrelated text/newlines");
             Check(File.Exists(Path.Combine(folder, ".texeed", "preview", "main.pdf")), "Real repaired project has no preview PDF");
-            Check(((TabWorkspace)Field(window, "_workspaceTabs")!).FocusedTab == TabWorkspace.AiKey, "AI save/compile stole the chat tab");
+            Check(tabs.FocusedTab == chatTab, "AI save/compile stole the chat tab");
             Check(composer.Text == "下一步再检查参考文献。", "Final response cleared the next draft");
             var turn = book.Turns.Single();
             Check(turn.Answer == AiRepairHandler.Final && turn.Segments.Last().Kind == "final", "Final answer was concatenated with intermediate commentary");
@@ -121,7 +138,7 @@ internal static partial class Program
         var failedCompile = await runner("compile_project", "{}", CancellationToken.None);
         Check((bool)Field(window, "_previewWarning")! && Equals(Field(window, "_pdfPath"), cachedPdf), "Failed compile did not mark the retained cached preview");
         window.UpdateLayout();
-        Check(Descendants<TextBlock>(window).Any(t => t.Text == "预览 ⚠"), "Preview warning is not visible on the tab");
+        Check(Descendants<TextBlock>(window).Any(t => t.IsVisible && t.Text.StartsWith("预览", StringComparison.Ordinal) && t.Text.EndsWith(" ⚠", StringComparison.Ordinal)), "Preview warning is not visible on the tab");
         Capture(window, Path.Combine(output, "cached-preview-warning.png"));
         read = await runner("read_source", "{\"file\":\"main.tex\",\"start_line\":1,\"line_count\":100}", CancellationToken.None);
         hash = Regex.Match(read, "SHA256=([A-F0-9]+)").Groups[1].Value;
@@ -147,19 +164,29 @@ internal static partial class Program
         rejected = false;
         try { await runner("create_source", "{\"file\":\"late.tex\",\"content\":\"late\"}", CancellationToken.None); } catch (OperationCanceledException) { rejected = true; }
         Check(rejected && !File.Exists(Path.Combine(folder, "late.tex")), "Old agent session survived project switch");
-        Console.WriteLine($"AI agent: {checks} checks passed, including real failing TeX -> exact edit -> successful compile, backup/undo, draft preservation, chronological persistence, conflicts, path confinement and cancellation.");
+        Console.WriteLine($"AI agent ({(magpie ? "Magpie fixture" : "API key fixture")}): {checks} checks passed, including real failing TeX -> exact edit -> successful compile, backup/undo, draft preservation, chronological persistence, conflicts, path confinement and cancellation.");
     }
 
-    private sealed class AiRepairHandler : HttpMessageHandler
+    private sealed class AiRepairHandler(bool magpie) : HttpMessageHandler
     {
+        internal const string Gateway = "http://127.0.0.1:39821/v1";
+        internal const string GatewayKey = "fixture-magpie-never-send";
+        internal const string MagpieModel = "codex/tex-repair-fixture";
         internal const string Final = "已修复 `main.tex` 的未定义命令，保留了原文。\n\n**编译成功**，PDF 预览已更新。";
         internal int Requests;
         internal bool SawEditTools, SawFailure, SawSuccess;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
-            if (request.RequestUri!.AbsolutePath != "/v1/responses") throw new Exception("Unexpected network endpoint");
+            var baseUrl = magpie ? Gateway : ChatGptLogin.Resource;
+            if (request.Headers.Authorization?.Parameter != (magpie ? GatewayKey : "test-key-never-send"))
+                throw new Exception("The agent loop used credentials from the wrong connection");
+            var uri = request.RequestUri!.AbsoluteUri;
+            if (magpie && request.Method == HttpMethod.Get && uri == baseUrl + "/models")
+                return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(new { data = new[] { new { id = MagpieModel, display_name = "TeX 工作助手" } } })) };
+            if (request.Method != HttpMethod.Post || uri != baseUrl + "/responses") throw new Exception("Unexpected network endpoint");
             Requests++;
             var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(token))!;
+            if (magpie && body["model"]?.ToString() != MagpieModel) throw new Exception("The agent loop lost the gateway model ID");
             SawEditTools = body["tools"]!.ToJsonString().Contains("replace_source") && body["instructions"]!.ToString().Contains("直接使用工具修改");
             var results = body["input"]!.AsArray().Where(n => n?["type"]?.ToString() == "function_call_output").Select(n => n!["output"]!.ToString()).ToArray();
             SawFailure |= results.Any(r => r.StartsWith("编译失败")); SawSuccess |= results.Any(r => r.StartsWith("编译成功"));

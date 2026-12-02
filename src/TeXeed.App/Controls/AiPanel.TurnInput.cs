@@ -51,11 +51,12 @@ public partial class AiPanel
         var success = false;
         await RunOperationAsync(async token =>
         {
+            var connection = ConnectionForTurn(turn);
             var reply = submission is null ? turn.InputReplies[^1] : new AiInputReply(turn.PendingInputSegmentIds!, submission.Values, submission.Attachments, DateTimeOffset.Now)
                 { Files = files.Select((e, i) => SnapshotSelectedParts(e, false, true, i + 1)).ToList() };
             var data = turn.AdditionalData is null ? null : new Dictionary<string, System.Text.Json.JsonElement>(turn.AdditionalData);
             data?.Remove(AiForms.DraftKey);
-            var running = turn with { InputAttemptId = Guid.NewGuid().ToString("N"), EndReason = "input-resuming", Incomplete = true, EndedAt = null, AnsweredAt = null, PendingInputSegmentIds = null,
+            var running = turn with { ConnectionProfileId = connection.ProfileId, InputAttemptId = Guid.NewGuid().ToString("N"), EndReason = "input-resuming", Incomplete = true, EndedAt = null, AnsweredAt = null, PendingInputSegmentIds = null,
                 InputReplies = confirm ? [.. turn.InputReplies, reply] : turn.InputReplies, AdditionalData = data,
                 RevisionRequest = turn.RevisionRequest is { } task ? task with { AwaitingReply = false } : null };
             await SaveCompletedFormTurnAsync(book, running, new HashSet<string>(), turn, files);
@@ -107,7 +108,7 @@ public partial class AiPanel
                                     _turnViews.TryGetValue(running.Id, out var view))
                                     RefreshInputReplyStatus(view);
                             });
-                    }, permission: approved, contextWindow: model.ContextWindow, memory: book.Active.ContextMemory, steering: _steering,
+                    }, connectionIdentity: connection.Identity, permission: approved, contextWindow: model.ContextWindow, memory: book.Active.ContextMemory, steering: _steering,
                     usage: measured => Dispatcher.BeginInvoke(() =>
                     {
                         if (_generation == generation && !_disposed) { book.Active.ContextUsage = measured; UpdateContextUsage(); }

@@ -352,20 +352,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .history-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font:13px var(--sans) }
 #history-page { width:46px; padding:5px }
 #history-go { margin-left:auto }
-.settings { padding:24px; overflow:auto; max-width:720px; line-height:1.6 }
-.settings h2 { margin:0 0 16px; font-size:22px; font-weight:500 }
-.settings .row { flex-wrap:wrap; margin:10px 0 }
-.settings button { background:var(--panel); border:1px solid var(--guide) }
-.settings select { flex:1; min-width:0; max-width:none }
-.settings .row > input[type=password] { flex:1; min-width:0 }
-.settings .note { font-size:12px; color:var(--muted); margin-top:18px }
-#settings-connection { overflow-wrap:anywhere }
-#workspace-name-dialog { width:360px }
-#workspace-name-form input { display:block; box-sizing:border-box; width:100%; margin:10px 0 }
-#workspace-name-form .row { justify-content:flex-end }
-#workspace-delete-dialog { box-sizing:border-box; width:360px }
-#workspace-delete-dialog p { overflow-wrap:anywhere }
-#workspace-delete-dialog .row { justify-content:flex-end }
 .closed { padding:24px; color:var(--muted) }
 dialog { background:var(--bg); color:var(--ink); border:1px solid var(--guide); max-width:calc(100vw - 32px); width:720px; max-height:85vh; padding:20px; border-radius:8px }
 dialog::backdrop { background:#0007 }
@@ -420,6 +406,7 @@ dialog textarea { width:100%; height:220px }
 }
 </style>
 <link rel="stylesheet" href="reading-fonts.css">
+<link rel="stylesheet" href="connection-settings.css">
 <script defer src="reading-font-status.js"></script>
 </head>
 <body>
@@ -441,18 +428,37 @@ dialog textarea { width:100%; height:220px }
   <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签 · Ctrl+G；按住左键移动" aria-label="书签" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15l-5-3-5 3z"/></svg></button>
   <section id="bookmark-panel" class="bookmark-panel" aria-label="书签" hidden><input id="bookmark-search" autocomplete="off" placeholder="跳转到书签 · Ctrl+G" aria-label="搜索书签"><div class="bookmark-panel-list" id="bookmark-list"></div></section>
  </section>
- <section class="settings" id="settings" hidden>
-  <h2>AI 设置</h2><strong>账号与模型</strong>
-  <div class="row"><button data-setting="login">Continue with ChatGPT</button><button data-setting="add">添加账号</button><button data-setting="logout">退出</button></div>
-  <div class="row"><select id="settings-account" aria-label="ChatGPT 账号与工作区"><option value="personal" data-name="个人账户"></option><option value="team" data-name="示例团队"></option><option value="unknown" data-name=""></option></select><button id="settings-name-workspace" aria-haspopup="dialog">工作区名称</button><button id="settings-delete-workspace" aria-haspopup="dialog">删除</button></div>
-  <div class="row"><label><input id="settings-use-key" type="checkbox">使用 API Key（备用，单独计费）</label></div>
-  <div class="row"><input id="settings-key" type="password" aria-label="API Key" autocomplete="off" placeholder="原型不保存密钥"><button data-setting="save-key">保存 Key</button><button data-setting="clear-key">清除</button></div>
-  <div class="row"><select id="settings-model" aria-label="设置中的默认模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button data-setting="refresh">刷新模型</button></div>
-  <div class="row"><label>推理强度</label><select id="settings-effort"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
-  <p id="settings-connection" class="note"></p>
-  <p id="settings-status" class="note" role="status" aria-live="polite">原型模拟登录与设置，不连接账号、不保存密钥。</p>
-  <button id="settings-cancel" disabled>取消登录 / 请求</button>
-  <p class="note">ChatGPT 使用所选账号授权的额度。API Key 为独立计费的备用方式，不会自动切换。凭据使用 Windows 当前用户加密存储。</p>
+ <section class="settings" id="settings" hidden aria-label="AI 设置">
+  <div id="connection-overview">
+   <h2>AI 设置</h2>
+   <div class="connection-heading"><button id="connection-new">新建连接向导</button></div>
+   <div id="connection-list" role="list" aria-label="已保存的连接"></div>
+   <p id="connection-empty" class="note" hidden>还没有保存的连接。</p>
+
+  </div>
+  <div id="connection-type-page" hidden>
+   <button class="connection-back" type="button">‹ 返回连接列表</button>
+   <h3 tabindex="-1">新建连接向导</h3>
+   <div class="connection-choices" role="group" aria-label="选择连接类型">
+    <button type="button" data-type="oauth">ChatGPT OAuth</button>
+    <button type="button" data-type="magpie">Magpie</button>
+   </div>
+  </div>
+  <form id="connection-editor" hidden autocomplete="off">
+   <button id="connection-edit-back" class="connection-back" type="button"></button>
+   <h3 id="connection-edit-title" tabindex="-1"></h3>
+   <label for="connection-name">连接名称</label><input id="connection-name" type="text" required maxlength="80">
+   <div id="oauth-fields"><label>ChatGPT 账号</label><div class="field-action"><span id="oauth-identity"></span><button type="button" id="oauth-login">浏览器登录</button><button type="button" id="oauth-cancel" hidden>取消授权</button><button type="button" id="oauth-logout" hidden>退出登录</button></div></div>
+   <div id="magpie-fields"><label for="connection-url">网关地址</label><input id="connection-url" type="url" spellcheck="false"></div>
+   <div id="key-field"><label id="key-label" for="connection-key"></label><input id="connection-key" type="password" autocomplete="new-password" placeholder="仅用于演示"><label id="clear-key-label" hidden><input id="connection-clear-key" type="checkbox">清除已保存的网关密钥</label></div>
+   <div class="model-defaults" id="connection-models" hidden><h3>新会话默认设置</h3>
+    <label for="settings-model">模型</label><div class="field-action"><select id="settings-model"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button type="button" data-setting="refresh">刷新模型</button></div>
+    <label for="settings-effort">推理强度</label><select id="settings-effort"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select>
+   </div>
+   <div class="editor-actions"><button type="button" class="connection-back">取消</button><button class="connection-primary" type="submit">保存连接</button></div>
+  </form>
+  <p id="settings-status" class="note" role="status" aria-live="polite"></p>
+  <p class="prototype-note" id="prototype-note" hidden>原型使用本地演示数据，不连接账号或保存密钥。</p>
  </section>
  <div class="closed" id="closed" hidden>AI 对话标签已关闭。<button id="reopen">重新打开</button></div>
 <section hidden class="history" id="history" aria-label="AI 会话历史管理">
@@ -463,18 +469,9 @@ dialog textarea { width:100%; height:220px }
  <div class="history-pagination"><button id="history-prev" aria-label="上一页">‹</button><button id="history-next" aria-label="下一页">›</button><span>第</span><input id="history-page" value="1" inputmode="numeric" aria-label="历史页码"><span id="history-count"></span><button id="history-go" aria-label="跳转页码">➜</button></div>
 </section>
 </main>
-<dialog id="workspace-name-dialog" aria-labelledby="workspace-name-label">
- <form id="workspace-name-form">
-  <label id="workspace-name-label" for="workspace-name">工作区名称</label>
-  <input id="workspace-name" type="text" maxlength="80" autocomplete="off" autofocus placeholder="留空显示「未命名工作区」">
-  <div class="row"><button type="button" id="workspace-name-cancel">取消</button><button type="submit">保存</button></div>
- </form>
-</dialog>
-<dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title" aria-describedby="workspace-delete-target workspace-delete-description">
- <form id="workspace-delete-form">
-  <h2 id="workspace-delete-title">删除连接</h2>
+<dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title" aria-describedby="workspace-delete-target">
+ <form id="workspace-delete-form"><h2 id="workspace-delete-title">删除连接</h2>
   <p id="workspace-delete-target"></p>
-  <p id="workspace-delete-description">此操作会移除本机保存的连接与登录凭据。ChatGPT 网页中的登录关联可在网页管理。</p>
   <div class="row"><button type="button" id="workspace-delete-cancel" autofocus>取消</button><button type="submit">删除</button></div>
  </form>
 </dialog>
@@ -501,6 +498,7 @@ dialog textarea { width:100%; height:220px }
 <script src="turn-decision.js"></script>
 <script src="turn-revision.js"></script>
 <script src="ai-revision-intent.js"></script>
+<script src="connection-settings.js"></script>
 <script>'use strict';
 
 // The reading viewport keeps the activation point fixed while the pointer
@@ -1067,8 +1065,21 @@ function closePopups(closeEditor=false){for(const id of ['options','answer-menu'
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function setBusy(value){$('send').hidden=value;$('stop').hidden=!value;for(const id of ['permission','model','effort'])$(id).disabled=value;renderEntries();}
 const playbackResponseMs=1700;
+function profileForPlayback(turn) {
+ const profile = connections.active();
+ if (!profile) {status('请先在 AI 设置中激活一个连接。');return null;}
+ if (turn?.request?.connectionProfileId && turn.request.connectionProfileId !== profile.id) {
+  status('请先激活本轮原先的连接再继续。');return null;
+ }
+ return profile;
+}
 function send(retryTurn=null){
- if(running)return;const c=current(),prompt=retryTurn?(retryTurn.prompt??retryTurn.question):$('composer').value.trim(),selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):c.entries.filter(e=>e.selected);
+ if(running)return;
+ const profile=profileForPlayback(retryTurn);
+ if(!profile)return;
+ const c=current(), model=retryTurn?.request?.model||conversationModel(c);
+ if (!prototypeModels(profile.type).some(([id])=>id===model)) {status('当前连接未提供此模型，请在输入栏选择可用模型。');return;}
+ const prompt=retryTurn?(retryTurn.prompt??retryTurn.question):$('composer').value.trim(),selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):c.entries.filter(e=>e.selected);
  if(editing)commitAnnotation();
  if(!selected.length&&!prompt){status('请输入问题，或填写并勾选条目。');return;}
  if(!prompt&&!selected.some(e=>e.question.trim())){status('请在编辑栏描述要问的问题。');$('composer').focus();return;}
@@ -1082,7 +1093,7 @@ function send(retryTurn=null){
  const outgoing=clone(selected).map((e,i)=>({...e,number:i+1}));
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+e.question)].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
- const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),model:retryTurn?.request?.model||conversationModel(c),effort:retryTurn?.request?.effort||conversationEffort(c),displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
+ const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),connectionProfileId:profile.id,model,effort:retryTurn?.request?.effort||conversationEffort(c),displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
  if(revision){
   Object.assign(t,{id:crypto.randomUUID(),incomplete:false,answeredAt:t.sentAt});
   c.turns.push(t);c.draft='';c.entries=c.entries.filter(e=>!selected.includes(e));c.lastSentAt=t.sentAt;
@@ -1125,9 +1136,9 @@ function renderTabs(){
   if(root.children[index]!==tab)root.insertBefore(tab,root.children[index]||null);
  });
 }
-function showView(id){stopReaderAutoScroll();if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();activeView=id;if(!openTabs.includes(id))openTabs.push(id);$('chat').hidden=['settings','history'].includes(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';$('closed').hidden=!!openTabs.length;if(id==='history')historyDialog.open();else if(id==='settings'){selectStoredValue($('settings-model'),defaultModel());selectStoredValue($('settings-effort'),defaultEffort());}renderTabs();persist();}
+function showView(id){stopReaderAutoScroll();if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();activeView=id;if(!openTabs.includes(id))openTabs.push(id);$('chat').hidden=['settings','history'].includes(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';$('closed').hidden=!!openTabs.length;if(id==='history')historyDialog.open();renderTabs();persist();}
 function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
-function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(['settings','history'].includes(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
+function closeTab(id){if(id==='settings')connections.reset();if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(['settings','history'].includes(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
 function showSettings(){closePopups(true);showView('settings');}
 function showChat(){openConversation(state.active);}
 function showHistory(){closePopups(true);showView('history');}
@@ -1192,120 +1203,24 @@ $('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePop
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
 $('model').onchange=()=>{const c=current(),before=c.model;c.model=$('model').value;if(!persist()){c.model=before;selectStoredValue($('model'),conversationModel(c));return;}record('model',{value:c.model});};
 $('effort').onchange=()=>{const c=current(),before=c.effort;c.effort=$('effort').value;if(!persist()){c.effort=before;selectStoredValue($('effort'),conversationEffort(c));return;}record('effort',{value:c.effort});};
-$('settings-model').onchange=()=>{const before=state.defaultModel;state.defaultModel=$('settings-model').value;if(!persist()){state.defaultModel=before;selectStoredValue($('settings-model'),defaultModel());}};
-$('settings-effort').onchange=()=>{const before=state.defaultEffort;state.defaultEffort=$('settings-effort').value;if(!persist()){state.defaultEffort=before;selectStoredValue($('settings-effort'),defaultEffort());}};
 
-let settingsOperation=0,settingsTimer=null;
-const settingsAccount=$('settings-account'),workspaceDialog=$('workspace-name-dialog'),workspaceInput=$('workspace-name');
-const workspaceDeleteDialog=$('workspace-delete-dialog'),settingsUseKey=$('settings-use-key');
-const workspacePrefsKey=KEY+'-workspaces';
-let workspacePrefs={};
-try{workspacePrefs=JSON.parse(localStorage.getItem(workspacePrefsKey))||{};}catch{}
-if(!Array.isArray(workspacePrefs.removed))workspacePrefs.removed=[];
-for(const option of Array.from(settingsAccount.options))if(workspacePrefs.removed.includes(option.value))option.remove();
-settingsAccount.value=workspacePrefs.active??'personal';
-if(settingsAccount.selectedIndex<0)clearWorkspaceSelection();
-settingsUseKey.checked=workspacePrefs.useKey===true;
-function clearWorkspaceSelection(){
- if(!settingsAccount.querySelector('option[value=""]')){
-  const placeholder=new Option('请选择账号或工作区','');
-  placeholder.disabled=true;
-  placeholder.hidden=true;
-  settingsAccount.add(placeholder,0);
+function prototypeModels(provider) {
+ return provider === 'magpie' ? [['codex/gpt-6.1-sol','codex/gpt-6.1-sol']] :
+   provider ? [['gpt-6.1-sol','GPT-6.1-Sol'],['example-model-b','示例模型 B']] : [];
+}
+let catalogProvider;
+function syncPrototypeModelCatalog(profile) {
+ const provider = profile?.type || '';
+ const models = provider !== catalogProvider ? prototypeModels(provider) : null;
+ catalogProvider = provider;
+ if(profile) {state.defaultModel=profile.model;state.defaultEffort=profile.effort;}
+ for (const [id, selected] of [['model', conversationModel()], ['settings-model', defaultModel()]]) {
+  const select = $(id);
+  if(models) select.replaceChildren(...models.map(([value,label]) => new Option(label,value)));
+  selectStoredValue(select,selected);
  }
- settingsAccount.value='';
 }
-function selectedWorkspace(){
- return settingsAccount.value?settingsAccount.selectedOptions[0]:null;
-}
-function saveWorkspacePrefs(prefs=workspacePrefs){
- try{localStorage.setItem(workspacePrefsKey,JSON.stringify(prefs));return true;}
- catch{return false;}
-}
-function workspaceName(option){
- return workspacePrefs.names?.[option.value]??option.dataset.name;
-}
-function renderWorkspaceNames(){
- const options=Array.from(settingsAccount.options).filter(option=>option.value);
- const names=options.map(option=>workspaceName(option)||'未命名工作区');
- const labels=names.map((name,i)=>names.indexOf(name)===names.lastIndexOf(name)?name:name+' '+(names.slice(0,i).filter(other=>other===name).length+1));
- options.forEach((option,i)=>{
-  option.dataset.label=labels[i];
-  option.textContent=labels[i]+' · member@example.com';
- });
-}
-function renderSettingsConnection(){
- const account=selectedWorkspace(),workspace=$('composer-workspace');
- const useKey=settingsUseKey.checked,signedOut=workspacePrefs.signedOut||!account;
- const name=useKey?'API Key':signedOut?'未登录':account.dataset.label;
- $('settings-name-workspace').disabled=!account;
- $('settings-delete-workspace').disabled=!account;
- workspace.textContent=workspace.title=name;
- $('settings-connection').textContent=useKey?'API Key · 单独计费':signedOut?'ChatGPT · 未登录':'ChatGPT · '+account.textContent;
-}
-function cancelSettingsOperation(message){settingsOperation++;clearTimeout(settingsTimer);settingsTimer=null;$('settings-cancel').disabled=true;$('settings-status').textContent=message;}
-function beginSettingsOperation(kind){
- const operation=++settingsOperation;clearTimeout(settingsTimer);$('settings-cancel').disabled=false;
- $('settings-status').textContent=kind==='login'||kind==='add'?'正在模拟浏览器授权；其他设置仍可使用。':'正在模拟连接操作；其他设置仍可使用。';
- settingsTimer=setTimeout(()=>{
-  if(operation!==settingsOperation)return;
-  settingsTimer=null;$('settings-cancel').disabled=true;
-  if(kind==='logout'){workspacePrefs.signedOut=true;saveWorkspacePrefs();renderSettingsConnection();}
-  $('settings-status').textContent=kind==='login'||kind==='add'?'模拟登录失败，可直接重试或修改设置。':'模拟操作已完成；未连接账号或网络。';
- },1600);
-}
-document.querySelectorAll('[data-setting]').forEach(button=>button.onclick=()=>{const kind=button.dataset.setting;if(kind==='clear-key'){$('settings-key').value='';cancelSettingsOperation('已清除示例输入；原型不保存密钥。');return;}beginSettingsOperation(kind);});
-$('settings-cancel').onclick=()=>cancelSettingsOperation('已取消模拟连接，可直接重试。');
-settingsAccount.onchange=()=>{
- workspacePrefs.active=settingsAccount.value;workspacePrefs.signedOut=false;
- saveWorkspacePrefs();renderSettingsConnection();beginSettingsOperation('switch');
-};
-settingsUseKey.onchange=()=>{workspacePrefs.useKey=settingsUseKey.checked;saveWorkspacePrefs();renderSettingsConnection();cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');};
-$('settings-name-workspace').onclick=()=>{
- const account=selectedWorkspace();
- if(!account)return;
- workspaceInput.value=workspaceName(account);workspaceDialog.showModal();workspaceInput.select();
-};
-$('workspace-name-cancel').onclick=()=>workspaceDialog.close();
-$('workspace-name-form').onsubmit=event=>{
- event.preventDefault();
- workspacePrefs.names={...workspacePrefs.names,[settingsAccount.value]:workspaceInput.value.trim()};
- const saved=saveWorkspacePrefs();
- renderWorkspaceNames();renderSettingsConnection();workspaceDialog.close();
- if(!saved)$('settings-status').textContent='浏览器不允许持久保存；此名称仅在当前页面有效。';
-};
-$('settings-delete-workspace').onclick=()=>{
- const account=selectedWorkspace();
- if(!account)return;
- workspaceDeleteDialog.dataset.account=account.value;
- $('workspace-delete-target').textContent='从 TeXeed 删除「'+account.textContent+'」？';
- workspaceDeleteDialog.showModal();
-};
-$('workspace-delete-cancel').onclick=()=>workspaceDeleteDialog.close();
-$('workspace-delete-form').onsubmit=event=>{
- event.preventDefault();
- const account=selectedWorkspace();
- if(!account||account.value!==workspaceDeleteDialog.dataset.account){workspaceDeleteDialog.close();return;}
- const names={...workspacePrefs.names};
- delete names[account.value];
- const removed=[...workspacePrefs.removed,account.value];
- const next={...workspacePrefs,names,removed,active:'',signedOut:true};
- if(!saveWorkspacePrefs(next)){
-  workspaceDeleteDialog.close();
-  cancelSettingsOperation('浏览器不允许持久保存，连接未删除。');
-  return;
- }
- workspacePrefs=next;
- account.remove();
- clearWorkspaceSelection();
- renderWorkspaceNames();
- renderSettingsConnection();
- workspaceDeleteDialog.close();
- settingsAccount.focus();
- cancelSettingsOperation('已删除所选连接。');
-};
-renderWorkspaceNames();
-renderSettingsConnection();
+const connections = setupConnectionSettings(KEY, $('composer-workspace'), syncPrototypeModelCatalog, {model:defaultModel(),effort:defaultEffort()});
 $('search-input').oninput=search;$('search-prev').onclick=()=>{matchIndex--;showMatch();};$('search-next').onclick=()=>{matchIndex++;showMatch();};
 const historyDialog=createHistoryManager({getConversations:()=>state.conversations,getActive:()=>state.active,isOpen:id=>openTabs.includes(id),
  rename:(id,title)=>{const c=state.conversations.find(c=>c.id===id);if(c)c.title=title;renderTabs();record('rename-conversation',{id,title});},

@@ -202,6 +202,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             activity?.Invoke(new("context-size-warning", "activity", "本次问题和附件估算可能超出模型窗口，服务端可能拒绝；可减少附件或分批处理。"));
         if (toolRunner is not null)
         {
+            connection.CheckIdentity(identity);
             activity?.Invoke(new("workspace", "activity", "正在查看项目目录"));
             var inventory = await toolRunner("list_files", "{}", token);
             // This is a host-generated observation with untrusted file names, not an instruction.
@@ -309,9 +310,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 try
                 {
                     activity?.Invoke(new(requestStateId, "status", attempt == 0 ? "等待 AI 响应" : $"正在重试 · 第 {attempt} 次"));
-                    using var request = new HttpRequestMessage(HttpMethod.Post, ChatGptLogin.Resource + "/responses") { Content = new StringContent(requestBody, Encoding.UTF8, "application/json") };
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await connection.BearerAsync(requestToken, identity));
-                    using var response = await connection.Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, requestToken);
+                    using var response = await connection.PostResponsesAsync(requestBody, identity, requestToken);
                     if ((int)response.StatusCode is 408 or 425 or 500 or 502 or 503 or 504)
                         throw new HttpRequestException($"服务器暂时无法响应 · HTTP {(int)response.StatusCode}", null, response.StatusCode);
                     if (!response.IsSuccessStatusCode) throw await AiFailure.FromResponseAsync(response, requestToken);
@@ -476,6 +475,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             foreach (var call in calls)
             {
                 token.ThrowIfCancellationRequested();
+                connection.CheckIdentity(identity);
                 var name = call!["name"]!.GetValue<string>();
                 var arguments = call["arguments"]!.GetValue<string>();
                 var eventId = $"tool-{round}-" + call["call_id"]!.GetValue<string>();

@@ -146,7 +146,8 @@ internal static partial class Program
                 }
                 if (args.Contains("--ai-settings-login-only"))
                 {
-                    await CheckAiSettingsLoginAsync(window);
+                    await CheckAiConnectionProfilesAsync();
+                    await CheckAiSettingsLoginAsync(window, output);
                     await CloseAndObserveAsync(window, "AI settings login"); result = 0; return;
                 }
                 if (args.Contains("--ai-forms-manual"))
@@ -541,9 +542,9 @@ internal static partial class Program
                     await CheckRevisionAgentAsync(window, output, args.Contains("--real-tex"));
                     await CloseAndObserveAsync(window, "AI answer revision regression"); result = 0; return;
                 }
-                if (args.Contains("--ai-agent-only"))
+                if (args.Contains("--ai-agent-only") || args.Contains("--ai-magpie-agent-only"))
                 {
-                    await CheckAiAgentAsync(window, root, output);
+                    await CheckAiAgentAsync(window, root, output, magpie: args.Contains("--ai-magpie-agent-only"));
                     await CloseAndObserveAsync(window, "AI editing/compilation regression"); result = 0; return;
                 }
                 if (args.Contains("--ai-selection-only"))

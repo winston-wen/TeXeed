@@ -45,6 +45,7 @@ dotnet run --project tests/TeXeed.AppTests -c Release --no-build
 | `--workspace-perf-only`、`--external-graphic-perf-only`、`--editor-scroll-perf-only`、`--auto-scroll-perf-only` | 浏览位置、外部图形跟随、滚轮及中键自动滚动的性能复测 |
 | `--completion-only`、`--code-style-only` | 补全和 Markdown 代码样式 |
 | `--ai-only`、`--ai-permissions-only` | 模拟 AI 服务、工具和权限 |
+| `--ai-settings-login-only`、`--ai-magpie-agent-only` | 连接列表、向导、迁移、目录与请求身份；通过模拟 Magpie 接口修复并实际编译 TeX 项目 |
 | `--ai-history-only`、`--ai-reliability-only` | 会话保存、恢复和长对话 |
 | `--ai-reliability-data-only` | 长对话和恢复检查，单独跳过真实系统指针压力项；不能替代完整可靠性测试 |
 | `--ai-follow-up-queue-only`、`--ai-follow-up-panel-only`、`--ai-steering-only` | 排队持久化、面板模拟及引导请求交接 |

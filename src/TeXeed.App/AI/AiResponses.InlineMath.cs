@@ -35,7 +35,7 @@ internal sealed partial class AiResponses
         """)!.AsObject();
 
     internal async Task<IReadOnlyDictionary<string, string>> RepairInlineMathAsync(
-        string model, string effort, IReadOnlyList<AiRevisionFormulaIssue> issues, CancellationToken token)
+        string model, string effort, IReadOnlyList<AiRevisionFormulaIssue> issues, CancellationToken token, string? connectionIdentity = null)
     {
         var input = new JsonArray(new JsonObject
         {
@@ -45,7 +45,8 @@ internal sealed partial class AiResponses
         });
         var answer = new AiStreamBuffer();
         await RunAsync(model, [], [], [], _ => { }, _ => { }, token, effort, activity: answer.Add,
-            instructionsOverride: InlineMathRepairInstructions, preparedInput: input, preparedResponseFormat: InlineMathRepairFormat);
+            instructionsOverride: InlineMathRepairInstructions, preparedInput: input, preparedResponseFormat: InlineMathRepairFormat,
+            connectionIdentity: connectionIdentity);
         var response = answer.Snapshot().LastOrDefault(segment => segment.Kind == "final")?.Text ?? "";
         return ReadInlineMathRepairs(response, issues);
     }

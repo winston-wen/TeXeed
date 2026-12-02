@@ -178,6 +178,7 @@ public sealed record AiTurn(string Question, string Answer)
     public bool? Incomplete { get; init; }
     public string? EndReason { get; init; }
     public string? Prompt { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? ConnectionProfileId { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string[]? PendingInputSegmentIds { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? InputAttemptId { get; init; }

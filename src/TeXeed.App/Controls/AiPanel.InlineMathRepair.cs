@@ -10,14 +10,14 @@ public partial class AiPanel
         token.ThrowIfCancellationRequested();
         if (issues.Count == 0) return new Dictionary<string, string>();
         if (Settings.IsBusy) throw new InvalidOperationException("AI 设置正在连接，请在连接完成后重新保存。");
-        if (!AiSettingsPanel.HasConnection()) throw new InvalidOperationException("请先在 AI 设置中登录 ChatGPT 或保存 API Key，再修正行内公式。");
+        var connection = ConnectionForTurn(null);
         if (ConversationModelProblem() is { } modelProblem) throw new InvalidOperationException(modelProblem);
         var model = ConversationModelId ?? throw new InvalidOperationException("请选择用于修正行内公式的 AI 模型。");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, _lifetime.Token);
         deadline.CancelAfter(TimeSpan.FromMinutes(2));
         try
         {
-            return await new AiResponses(_connection).RepairInlineMathAsync(model, ConversationEffort, issues, deadline.Token);
+            return await new AiResponses(_connection).RepairInlineMathAsync(model, ConversationEffort, issues, deadline.Token, connection.Identity);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested && !_lifetime.IsCancellationRequested)
         {

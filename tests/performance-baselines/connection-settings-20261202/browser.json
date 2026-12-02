@@ -1,0 +1,759 @@
+{
+  "before": "a8e20525e2071983fccc2902c368a33bed181e82",
+  "browser": "158.0.4370.45",
+  "viewport": "849x932",
+  "results": [
+    {
+      "operation": "open",
+      "version": "before",
+      "controls": 17,
+      "syncMs": 0.7999999970197678,
+      "elapsedMs": 4.499999985098839,
+      "allocatedBytes": 65712,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 263.70000000298023,
+            "bytes": 10900
+          },
+          "tested": {
+            "sync": 0.7999999970197678,
+            "elapsed": 264.59999999403954,
+            "bytes": 76612
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 253,
+            "bytes": 10672
+          },
+          "tested": {
+            "sync": 1.2000000029802322,
+            "elapsed": 261.90000000596046,
+            "bytes": 86688
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 265.20000000298023,
+            "bytes": 8664
+          },
+          "tested": {
+            "sync": 0.699999988079071,
+            "elapsed": 267.19999998807907,
+            "bytes": 80188
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 255.6000000089407,
+            "bytes": 9640
+          },
+          "tested": {
+            "sync": 0.7000000029802322,
+            "elapsed": 261.80000001192093,
+            "bytes": 74432
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 267.29999999701977,
+            "bytes": 9824
+          },
+          "tested": {
+            "sync": 0.7999999970197678,
+            "elapsed": 255.69999998807907,
+            "bytes": 73920
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 262.90000000596046,
+            "bytes": 16244
+          },
+          "tested": {
+            "sync": 0.7999999970197678,
+            "elapsed": 267.3999999910593,
+            "bytes": 74420
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 255.80000001192093,
+            "bytes": 6668
+          },
+          "tested": {
+            "sync": 0.7999999970197678,
+            "elapsed": 263.3999999910593,
+            "bytes": 76900
+          }
+        }
+      ]
+    },
+    {
+      "operation": "open",
+      "version": "after",
+      "controls": 13,
+      "syncMs": 0.7000000029802322,
+      "elapsedMs": -2.2000000029802322,
+      "allocatedBytes": 70864,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 252.70000000298023,
+            "bytes": 8752
+          },
+          "tested": {
+            "sync": 0.800000011920929,
+            "elapsed": 263.80000001192093,
+            "bytes": 87816
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 259.5,
+            "bytes": 9800
+          },
+          "tested": {
+            "sync": 0.7000000029802322,
+            "elapsed": 257.29999999701977,
+            "bytes": 78548
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 265.79999999701977,
+            "bytes": 12936
+          },
+          "tested": {
+            "sync": 0.7000000029802322,
+            "elapsed": 263.90000000596046,
+            "bytes": 77848
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 258.09999999403954,
+            "bytes": 10176
+          },
+          "tested": {
+            "sync": 0.5999999940395355,
+            "elapsed": 255.5,
+            "bytes": 91776
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 253.1000000089407,
+            "bytes": 11476
+          },
+          "tested": {
+            "sync": 0.7000000029802322,
+            "elapsed": 267.6000000089407,
+            "bytes": 84636
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 257.70000000298023,
+            "bytes": 8700
+          },
+          "tested": {
+            "sync": 0.7000000029802322,
+            "elapsed": 252.40000000596046,
+            "bytes": 74596
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 263.29999999701977,
+            "bytes": 4372
+          },
+          "tested": {
+            "sync": 0.7999999970197678,
+            "elapsed": 258.79999999701977,
+            "bytes": 75236
+          }
+        }
+      ]
+    },
+    {
+      "operation": "effort",
+      "version": "before",
+      "controls": 17,
+      "syncMs": 0.19999998807907104,
+      "elapsedMs": 6.4000000059604645,
+      "allocatedBytes": 31200,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 257.40000000596046,
+            "bytes": 5296
+          },
+          "tested": {
+            "sync": 0.10000000894069672,
+            "elapsed": 262.29999999701977,
+            "bytes": 38624
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 255.20000000298023,
+            "bytes": 5584
+          },
+          "tested": {
+            "sync": 0.20000000298023224,
+            "elapsed": 261.6000000089407,
+            "bytes": 36980
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 267.20000000298023,
+            "bytes": 7828
+          },
+          "tested": {
+            "sync": 0.10000000894069672,
+            "elapsed": 253.70000000298023,
+            "bytes": 37380
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 259.90000000596046,
+            "bytes": 12292
+          },
+          "tested": {
+            "sync": 0.19999998807907104,
+            "elapsed": 265.59999999403954,
+            "bytes": 44748
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 253.79999999701977,
+            "bytes": 12984
+          },
+          "tested": {
+            "sync": 0.20000000298023224,
+            "elapsed": 261.1000000089407,
+            "bytes": 38532
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 255.6000000089407,
+            "bytes": 12104
+          },
+          "tested": {
+            "sync": 0.29999999701976776,
+            "elapsed": 265.1000000089407,
+            "bytes": 37468
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 255.1000000089407,
+            "bytes": 8356
+          },
+          "tested": {
+            "sync": 0.10000000894069672,
+            "elapsed": 263.40000000596046,
+            "bytes": 39556
+          }
+        }
+      ]
+    },
+    {
+      "operation": "effort",
+      "version": "after",
+      "controls": 13,
+      "syncMs": 1.0999999940395355,
+      "elapsedMs": -3.1000000089406967,
+      "allocatedBytes": 6128,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 264.29999999701977,
+            "bytes": 7432
+          },
+          "tested": {
+            "sync": 0.8999999910593033,
+            "elapsed": 265.59999999403954,
+            "bytes": 11344
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 257.3999999910593,
+            "bytes": 9612
+          },
+          "tested": {
+            "sync": 1.199999988079071,
+            "elapsed": 252.79999999701977,
+            "bytes": 12440
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 266.3999999910593,
+            "bytes": 10832
+          },
+          "tested": {
+            "sync": 0.8999999910593033,
+            "elapsed": 264.79999999701977,
+            "bytes": 16960
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 262.1000000089407,
+            "bytes": 5824
+          },
+          "tested": {
+            "sync": 1,
+            "elapsed": 259,
+            "bytes": 15072
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 256.5,
+            "bytes": 8756
+          },
+          "tested": {
+            "sync": 1.2000000029802322,
+            "elapsed": 253,
+            "bytes": 17944
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 265.8999999910593,
+            "bytes": 9676
+          },
+          "tested": {
+            "sync": 1.0999999940395355,
+            "elapsed": 260.59999999403954,
+            "bytes": 15316
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 255.20000000298023,
+            "bytes": 10720
+          },
+          "tested": {
+            "sync": 1.4000000059604645,
+            "elapsed": 266,
+            "bytes": 21708
+          }
+        }
+      ]
+    },
+    {
+      "operation": "activate",
+      "version": "before",
+      "controls": 17,
+      "syncMs": 0.20000000298023224,
+      "elapsedMs": -2.3999999910593033,
+      "allocatedBytes": 2132,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1844.2999999970198,
+            "bytes": 13072
+          },
+          "tested": {
+            "sync": 0.4000000059604645,
+            "elapsed": 1835.1000000089407,
+            "bytes": 11088
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1846.0999999940395,
+            "bytes": 8524
+          },
+          "tested": {
+            "sync": 0.20000000298023224,
+            "elapsed": 1837.7999999970198,
+            "bytes": 14868
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1842.5999999940395,
+            "bytes": 7872
+          },
+          "tested": {
+            "sync": 0.20000000298023224,
+            "elapsed": 1836.9000000059605,
+            "bytes": 7664
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1841.5999999940395,
+            "bytes": 5216
+          },
+          "tested": {
+            "sync": 0.20000000298023224,
+            "elapsed": 1847.5999999940395,
+            "bytes": 11820
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1838.5999999940395,
+            "bytes": 5424
+          },
+          "tested": {
+            "sync": 0.10000000894069672,
+            "elapsed": 1836.2000000029802,
+            "bytes": 13712
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1840.5,
+            "bytes": 7304
+          },
+          "tested": {
+            "sync": 0.10000000894069672,
+            "elapsed": 1838.2000000029802,
+            "bytes": 6600
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1839.5999999940395,
+            "bytes": 14064
+          },
+          "tested": {
+            "sync": 0.10000000894069672,
+            "elapsed": 1837.300000011921,
+            "bytes": 16196
+          }
+        }
+      ]
+    },
+    {
+      "operation": "activate",
+      "version": "after",
+      "controls": 13,
+      "syncMs": 0.20000000298023224,
+      "elapsedMs": 0.7000000029802322,
+      "allocatedBytes": 3816,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1833.5,
+            "bytes": 9920
+          },
+          "tested": {
+            "sync": 0.29999999701976776,
+            "elapsed": 1833.7000000029802,
+            "bytes": 17140
+          }
+        },
+        {
+          "empty": {
+            "sync": 0.10000000894069672,
+            "elapsed": 1847.6000000089407,
+            "bytes": 9408
+          },
+          "tested": {
+            "sync": 0.29999999701976776,
+            "elapsed": 1842.199999988079,
+            "bytes": 10796
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1842,
+            "bytes": 8832
+          },
+          "tested": {
+            "sync": 0.4000000059604645,
+            "elapsed": 1848.1000000089407,
+            "bytes": 12212
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1832.6000000089407,
+            "bytes": 11976
+          },
+          "tested": {
+            "sync": 0.19999998807907104,
+            "elapsed": 1848,
+            "bytes": 18116
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1846.2999999970198,
+            "bytes": 6784
+          },
+          "tested": {
+            "sync": 0.20000000298023224,
+            "elapsed": 1846.7999999970198,
+            "bytes": 14172
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1838.7000000029802,
+            "bytes": 8728
+          },
+          "tested": {
+            "sync": 0.19999998807907104,
+            "elapsed": 1841.5,
+            "bytes": 8128
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 1846,
+            "bytes": 14856
+          },
+          "tested": {
+            "sync": 0.20000000298023224,
+            "elapsed": 1846.7000000029802,
+            "bytes": 18672
+          }
+        }
+      ]
+    },
+    {
+      "operation": "delete-dialog",
+      "version": "before",
+      "controls": 19,
+      "syncMs": 1.300000011920929,
+      "elapsedMs": 0.3999999910593033,
+      "allocatedBytes": 740,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 266.29999999701977,
+            "bytes": 7668
+          },
+          "tested": {
+            "sync": 1.300000011920929,
+            "elapsed": 254.30000001192093,
+            "bytes": 11812
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 260.70000000298023,
+            "bytes": 12824
+          },
+          "tested": {
+            "sync": 1.2999999970197678,
+            "elapsed": 264.69999998807907,
+            "bytes": 8824
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 266.80000001192093,
+            "bytes": 15252
+          },
+          "tested": {
+            "sync": 1.2999999970197678,
+            "elapsed": 253.29999999701977,
+            "bytes": 13048
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 261.09999999403954,
+            "bytes": 13200
+          },
+          "tested": {
+            "sync": 1.2999999970197678,
+            "elapsed": 260.59999999403954,
+            "bytes": 13940
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 254.40000000596046,
+            "bytes": 19308
+          },
+          "tested": {
+            "sync": 1.3999999910593033,
+            "elapsed": 254.79999999701977,
+            "bytes": 8704
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 260.09999999403954,
+            "bytes": 11788
+          },
+          "tested": {
+            "sync": 2.1000000089406967,
+            "elapsed": 263.90000000596046,
+            "bytes": 13152
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 261.30000001192093,
+            "bytes": 12760
+          },
+          "tested": {
+            "sync": 1.7999999970197678,
+            "elapsed": 264,
+            "bytes": 23012
+          }
+        }
+      ]
+    },
+    {
+      "operation": "delete-dialog",
+      "version": "after",
+      "controls": 15,
+      "syncMs": 1.5999999940395355,
+      "elapsedMs": 2.7000000029802322,
+      "allocatedBytes": 1616,
+      "pairs": [
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 254.29999999701977,
+            "bytes": 9712
+          },
+          "tested": {
+            "sync": 1.2999999970197678,
+            "elapsed": 257,
+            "bytes": 9868
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 267.69999998807907,
+            "bytes": 9996
+          },
+          "tested": {
+            "sync": 1.9000000059604645,
+            "elapsed": 251,
+            "bytes": 12048
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 264.70000000298023,
+            "bytes": 10176
+          },
+          "tested": {
+            "sync": 1.5,
+            "elapsed": 266.5,
+            "bytes": 13836
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 265.8999999910593,
+            "bytes": 10872
+          },
+          "tested": {
+            "sync": 1.7000000029802322,
+            "elapsed": 256.3999999910593,
+            "bytes": 7716
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 250.19999998807907,
+            "bytes": 9424
+          },
+          "tested": {
+            "sync": 1.300000011920929,
+            "elapsed": 264.20000000298023,
+            "bytes": 11652
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 259,
+            "bytes": 6736
+          },
+          "tested": {
+            "sync": 1.7000000029802322,
+            "elapsed": 265.59999999403954,
+            "bytes": 8352
+          }
+        },
+        {
+          "empty": {
+            "sync": 0,
+            "elapsed": 257.20000000298023,
+            "bytes": 8776
+          },
+          "tested": {
+            "sync": 1.5999999940395355,
+            "elapsed": 263.29999999701977,
+            "bytes": 6636
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -82,7 +82,10 @@ window.turnDecision=(()=>{
   }
   function restore(conversation){
     const turn=conversation.turns.find(t=>t.decision?.confirmed);
-    if(turn)return resume(conversation,turn);
+    if(turn){
+      if(profileForPlayback(turn))return resume(conversation,turn);
+      delete turn.decision.confirmed;persist();
+    }
   }
   document.addEventListener('input',event=>{
     if(!event.target.matches('[data-decision-input]'))return;
@@ -100,6 +103,7 @@ window.turnDecision=(()=>{
     if(!cancelled){
       if(!question.draft?.trim()||(question.options&&!question.options.includes(question.draft)))return;
       if(running){status('请等待当前请求结束再确认。');return;}
+      if(!profileForPlayback(turn))return;
       question.confirmed=true;
       if(!persist()){delete question.confirmed;return;}
       running=resume(current(),turn);setBusy(true);showWait(turn);

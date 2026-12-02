@@ -1,0 +1,65 @@
+.settings {
+ width:min(100%,760px); padding:clamp(18px,4vw,36px); overflow:auto;
+ line-height:1.5; font-size:14px;
+}
+.settings h2 { margin:0 0 28px; font-size:24px; line-height:1.3; font-weight:550 }
+.settings h3 { margin:0; font-size:17px; line-height:1.45; font-weight:550 }
+.connection-heading,.field-action,.editor-actions { display:flex; align-items:center; gap:10px }
+.connection-heading { justify-content:space-between; margin-bottom:12px }
+.settings button,#workspace-delete-dialog button {
+ border:1px solid var(--guide); border-radius:4px; background:var(--panel);
+ padding:5px 11px; font:inherit; line-height:1.45;
+}
+.settings button:hover,#workspace-delete-dialog button:hover { background:var(--hover) }
+.settings .connection-primary { border-color:var(--focus); background:var(--focus-soft) }
+.settings .connection-back { color:var(--muted); background:transparent; border:0; padding:2px 0 }
+.settings .connection-back:hover { color:var(--ink); text-decoration:underline }
+#connection-list { border-top:1px solid var(--guide) }
+.connection-entry { display:grid; align-items:center; grid-template-columns:38px minmax(0,1fr) auto auto; gap:12px; min-height:60px; padding:7px 0; border-bottom:1px solid var(--line) }
+.connection-title { display:block; text-align:left; overflow-wrap:anywhere; line-height:1.35 }
+.connection-entry small { color:var(--muted); font-size:12px; display:block; margin-top:3px }
+.settings .connection-toggle { justify-self:start; position:relative; padding:0; width:32px; height:18px; border-radius:12px; border-color:var(--muted); background:var(--sidebar) }
+.connection-toggle::after { content:""; position:absolute; left:3px; top:3px; border-radius:100%; width:10px; height:10px; background:var(--muted) }
+.settings .connection-toggle[aria-checked=true] { background:var(--accent); border-color:var(--accent) }
+.connection-toggle[aria-checked=true]::after { left:auto; right:3px; background:var(--sidebar) }
+.settings .row-action { padding:4px 8px; color:var(--muted); background:transparent; border-color:transparent }
+.settings .row-action:hover,.settings .row-action:focus-visible { color:var(--ink); background:var(--hover) }
+.model-defaults { display:grid; grid-template-columns:minmax(75px,auto) minmax(0,1fr); gap:12px 18px; align-items:center; margin-top:29px }
+.model-defaults h3 { grid-column:1/-1; margin-bottom:2px }
+.settings select { width:100%; max-width:270px; min-width:0 }
+.field-action button { white-space:nowrap }
+#connection-type-page h3,#connection-editor h3 { margin:12px 0 22px; outline:none }
+.connection-choices { display:grid; width:max-content; gap:8px; margin:0 0 24px }
+.settings form label { display:block; margin-bottom:5px; font-size:13px; color:var(--muted) }
+#connection-editor { max-width:480px }
+#connection-editor input { width:100%; min-width:0; padding:7px 10px }
+#connection-editor input[type=text] { font-family:var(--sans) }
+#connection-editor > div { margin-top:18px }
+#connection-editor .editor-actions { margin-top:24px; justify-content:flex-end }
+#connection-editor .editor-actions .connection-back { margin-right:8px }
+.settings .note,.settings .prototype-note { color:var(--muted); font-size:12px; line-height:1.6 }
+#settings-status { min-height:0; margin:12px 0 }
+#settings-status:empty { display:none }
+.settings .prototype-note { border-top:1px solid var(--line); padding-top:12px; margin-top:24px }
+#workspace-delete-dialog { box-sizing:border-box; width:360px }
+#workspace-delete-dialog .row { justify-content:flex-end; margin-top:20px }
+#workspace-delete-dialog p { overflow-wrap:anywhere }
+@media(max-width:430px) {
+ .connection-entry { gap:6px; grid-template-columns:32px minmax(0,1fr) auto auto }
+ .connection-entry .row-action { padding:5px }
+ .model-defaults { grid-template-columns:60px minmax(0,1fr); gap:10px }
+}
+@media(prefers-color-scheme:light) {
+ body:has(#settings:not([hidden])),#workspace-delete-dialog {
+  color-scheme:light; --bg:#fff; --sidebar:#f6f8fa; --panel:#f6f8fa; --hover:#ddf4ff;
+  --ink:#1f2328; --muted:#59636e; --quiet:#656d76; --line:#d0d7de; --guide:#afb8c1;
+  --accent:#0969da; --focus:#0969da; --focus-soft:#ddf4ff;
+ }
+}
+#connection-editor #clear-key-label { display:flex; align-items:center; gap:6px; margin-top:8px }
+#connection-editor #connection-clear-key { width:auto; margin:0 }
+.connection-choices button { text-align:left; min-width:150px }
+#connection-editor .model-defaults { border-top:1px solid var(--line); padding-top:18px; margin-top:22px }
+#connection-editor .model-defaults > label { margin:0 }
+#connection-type-page h3,#connection-editor h3 { font-size:20px }
+#connection-editor .model-defaults h3 { font-size:15px; margin:0 0 3px }

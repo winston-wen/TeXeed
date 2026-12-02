@@ -493,8 +493,21 @@ function closePopups(closeEditor=false){for(const id of ['options','answer-menu'
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function setBusy(value){$('send').hidden=value;$('stop').hidden=!value;for(const id of ['permission','model','effort'])$(id).disabled=value;renderEntries();}
 const playbackResponseMs=1700;
+function profileForPlayback(turn) {
+ const profile = connections.active();
+ if (!profile) {status('请先在 AI 设置中激活一个连接。');return null;}
+ if (turn?.request?.connectionProfileId && turn.request.connectionProfileId !== profile.id) {
+  status('请先激活本轮原先的连接再继续。');return null;
+ }
+ return profile;
+}
 function send(retryTurn=null){
- if(running)return;const c=current(),prompt=retryTurn?(retryTurn.prompt??retryTurn.question):$('composer').value.trim(),selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):c.entries.filter(e=>e.selected);
+ if(running)return;
+ const profile=profileForPlayback(retryTurn);
+ if(!profile)return;
+ const c=current(), model=retryTurn?.request?.model||conversationModel(c);
+ if (!prototypeModels(profile.type).some(([id])=>id===model)) {status('当前连接未提供此模型，请在输入栏选择可用模型。');return;}
+ const prompt=retryTurn?(retryTurn.prompt??retryTurn.question):$('composer').value.trim(),selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):c.entries.filter(e=>e.selected);
  if(editing)commitAnnotation();
  if(!selected.length&&!prompt){status('请输入问题，或填写并勾选条目。');return;}
  if(!prompt&&!selected.some(e=>e.question.trim())){status('请在编辑栏描述要问的问题。');$('composer').focus();return;}
@@ -508,7 +521,7 @@ function send(retryTurn=null){
  const outgoing=clone(selected).map((e,i)=>({...e,number:i+1}));
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+e.question)].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
- const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),model:retryTurn?.request?.model||conversationModel(c),effort:retryTurn?.request?.effort||conversationEffort(c),displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
+ const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),connectionProfileId:profile.id,model,effort:retryTurn?.request?.effort||conversationEffort(c),displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
  if(revision){
   Object.assign(t,{id:crypto.randomUUID(),incomplete:false,answeredAt:t.sentAt});
   c.turns.push(t);c.draft='';c.entries=c.entries.filter(e=>!selected.includes(e));c.lastSentAt=t.sentAt;
@@ -551,9 +564,9 @@ function renderTabs(){
   if(root.children[index]!==tab)root.insertBefore(tab,root.children[index]||null);
  });
 }
-function showView(id){stopReaderAutoScroll();if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();activeView=id;if(!openTabs.includes(id))openTabs.push(id);$('chat').hidden=['settings','history'].includes(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';$('closed').hidden=!!openTabs.length;if(id==='history')historyDialog.open();else if(id==='settings'){selectStoredValue($('settings-model'),defaultModel());selectStoredValue($('settings-effort'),defaultEffort());}renderTabs();persist();}
+function showView(id){stopReaderAutoScroll();if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();activeView=id;if(!openTabs.includes(id))openTabs.push(id);$('chat').hidden=['settings','history'].includes(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';$('closed').hidden=!!openTabs.length;if(id==='history')historyDialog.open();renderTabs();persist();}
 function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
-function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(['settings','history'].includes(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
+function closeTab(id){if(id==='settings')connections.reset();if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(['settings','history'].includes(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
 function showSettings(){closePopups(true);showView('settings');}
 function showChat(){openConversation(state.active);}
 function showHistory(){closePopups(true);showView('history');}
@@ -618,120 +631,24 @@ $('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePop
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
 $('model').onchange=()=>{const c=current(),before=c.model;c.model=$('model').value;if(!persist()){c.model=before;selectStoredValue($('model'),conversationModel(c));return;}record('model',{value:c.model});};
 $('effort').onchange=()=>{const c=current(),before=c.effort;c.effort=$('effort').value;if(!persist()){c.effort=before;selectStoredValue($('effort'),conversationEffort(c));return;}record('effort',{value:c.effort});};
-$('settings-model').onchange=()=>{const before=state.defaultModel;state.defaultModel=$('settings-model').value;if(!persist()){state.defaultModel=before;selectStoredValue($('settings-model'),defaultModel());}};
-$('settings-effort').onchange=()=>{const before=state.defaultEffort;state.defaultEffort=$('settings-effort').value;if(!persist()){state.defaultEffort=before;selectStoredValue($('settings-effort'),defaultEffort());}};
 
-let settingsOperation=0,settingsTimer=null;
-const settingsAccount=$('settings-account'),workspaceDialog=$('workspace-name-dialog'),workspaceInput=$('workspace-name');
-const workspaceDeleteDialog=$('workspace-delete-dialog'),settingsUseKey=$('settings-use-key');
-const workspacePrefsKey=KEY+'-workspaces';
-let workspacePrefs={};
-try{workspacePrefs=JSON.parse(localStorage.getItem(workspacePrefsKey))||{};}catch{}
-if(!Array.isArray(workspacePrefs.removed))workspacePrefs.removed=[];
-for(const option of Array.from(settingsAccount.options))if(workspacePrefs.removed.includes(option.value))option.remove();
-settingsAccount.value=workspacePrefs.active??'personal';
-if(settingsAccount.selectedIndex<0)clearWorkspaceSelection();
-settingsUseKey.checked=workspacePrefs.useKey===true;
-function clearWorkspaceSelection(){
- if(!settingsAccount.querySelector('option[value=""]')){
-  const placeholder=new Option('请选择账号或工作区','');
-  placeholder.disabled=true;
-  placeholder.hidden=true;
-  settingsAccount.add(placeholder,0);
+function prototypeModels(provider) {
+ return provider === 'magpie' ? [['codex/gpt-6.1-sol','codex/gpt-6.1-sol']] :
+   provider ? [['gpt-6.1-sol','GPT-6.1-Sol'],['example-model-b','示例模型 B']] : [];
+}
+let catalogProvider;
+function syncPrototypeModelCatalog(profile) {
+ const provider = profile?.type || '';
+ const models = provider !== catalogProvider ? prototypeModels(provider) : null;
+ catalogProvider = provider;
+ if(profile) {state.defaultModel=profile.model;state.defaultEffort=profile.effort;}
+ for (const [id, selected] of [['model', conversationModel()], ['settings-model', defaultModel()]]) {
+  const select = $(id);
+  if(models) select.replaceChildren(...models.map(([value,label]) => new Option(label,value)));
+  selectStoredValue(select,selected);
  }
- settingsAccount.value='';
 }
-function selectedWorkspace(){
- return settingsAccount.value?settingsAccount.selectedOptions[0]:null;
-}
-function saveWorkspacePrefs(prefs=workspacePrefs){
- try{localStorage.setItem(workspacePrefsKey,JSON.stringify(prefs));return true;}
- catch{return false;}
-}
-function workspaceName(option){
- return workspacePrefs.names?.[option.value]??option.dataset.name;
-}
-function renderWorkspaceNames(){
- const options=Array.from(settingsAccount.options).filter(option=>option.value);
- const names=options.map(option=>workspaceName(option)||'未命名工作区');
- const labels=names.map((name,i)=>names.indexOf(name)===names.lastIndexOf(name)?name:name+' '+(names.slice(0,i).filter(other=>other===name).length+1));
- options.forEach((option,i)=>{
-  option.dataset.label=labels[i];
-  option.textContent=labels[i]+' · member@example.com';
- });
-}
-function renderSettingsConnection(){
- const account=selectedWorkspace(),workspace=$('composer-workspace');
- const useKey=settingsUseKey.checked,signedOut=workspacePrefs.signedOut||!account;
- const name=useKey?'API Key':signedOut?'未登录':account.dataset.label;
- $('settings-name-workspace').disabled=!account;
- $('settings-delete-workspace').disabled=!account;
- workspace.textContent=workspace.title=name;
- $('settings-connection').textContent=useKey?'API Key · 单独计费':signedOut?'ChatGPT · 未登录':'ChatGPT · '+account.textContent;
-}
-function cancelSettingsOperation(message){settingsOperation++;clearTimeout(settingsTimer);settingsTimer=null;$('settings-cancel').disabled=true;$('settings-status').textContent=message;}
-function beginSettingsOperation(kind){
- const operation=++settingsOperation;clearTimeout(settingsTimer);$('settings-cancel').disabled=false;
- $('settings-status').textContent=kind==='login'||kind==='add'?'正在模拟浏览器授权；其他设置仍可使用。':'正在模拟连接操作；其他设置仍可使用。';
- settingsTimer=setTimeout(()=>{
-  if(operation!==settingsOperation)return;
-  settingsTimer=null;$('settings-cancel').disabled=true;
-  if(kind==='logout'){workspacePrefs.signedOut=true;saveWorkspacePrefs();renderSettingsConnection();}
-  $('settings-status').textContent=kind==='login'||kind==='add'?'模拟登录失败，可直接重试或修改设置。':'模拟操作已完成；未连接账号或网络。';
- },1600);
-}
-document.querySelectorAll('[data-setting]').forEach(button=>button.onclick=()=>{const kind=button.dataset.setting;if(kind==='clear-key'){$('settings-key').value='';cancelSettingsOperation('已清除示例输入；原型不保存密钥。');return;}beginSettingsOperation(kind);});
-$('settings-cancel').onclick=()=>cancelSettingsOperation('已取消模拟连接，可直接重试。');
-settingsAccount.onchange=()=>{
- workspacePrefs.active=settingsAccount.value;workspacePrefs.signedOut=false;
- saveWorkspacePrefs();renderSettingsConnection();beginSettingsOperation('switch');
-};
-settingsUseKey.onchange=()=>{workspacePrefs.useKey=settingsUseKey.checked;saveWorkspacePrefs();renderSettingsConnection();cancelSettingsOperation('已切换示例连接方式；原型不连接账号或网络。');};
-$('settings-name-workspace').onclick=()=>{
- const account=selectedWorkspace();
- if(!account)return;
- workspaceInput.value=workspaceName(account);workspaceDialog.showModal();workspaceInput.select();
-};
-$('workspace-name-cancel').onclick=()=>workspaceDialog.close();
-$('workspace-name-form').onsubmit=event=>{
- event.preventDefault();
- workspacePrefs.names={...workspacePrefs.names,[settingsAccount.value]:workspaceInput.value.trim()};
- const saved=saveWorkspacePrefs();
- renderWorkspaceNames();renderSettingsConnection();workspaceDialog.close();
- if(!saved)$('settings-status').textContent='浏览器不允许持久保存；此名称仅在当前页面有效。';
-};
-$('settings-delete-workspace').onclick=()=>{
- const account=selectedWorkspace();
- if(!account)return;
- workspaceDeleteDialog.dataset.account=account.value;
- $('workspace-delete-target').textContent='从 TeXeed 删除「'+account.textContent+'」？';
- workspaceDeleteDialog.showModal();
-};
-$('workspace-delete-cancel').onclick=()=>workspaceDeleteDialog.close();
-$('workspace-delete-form').onsubmit=event=>{
- event.preventDefault();
- const account=selectedWorkspace();
- if(!account||account.value!==workspaceDeleteDialog.dataset.account){workspaceDeleteDialog.close();return;}
- const names={...workspacePrefs.names};
- delete names[account.value];
- const removed=[...workspacePrefs.removed,account.value];
- const next={...workspacePrefs,names,removed,active:'',signedOut:true};
- if(!saveWorkspacePrefs(next)){
-  workspaceDeleteDialog.close();
-  cancelSettingsOperation('浏览器不允许持久保存，连接未删除。');
-  return;
- }
- workspacePrefs=next;
- account.remove();
- clearWorkspaceSelection();
- renderWorkspaceNames();
- renderSettingsConnection();
- workspaceDeleteDialog.close();
- settingsAccount.focus();
- cancelSettingsOperation('已删除所选连接。');
-};
-renderWorkspaceNames();
-renderSettingsConnection();
+const connections = setupConnectionSettings(KEY, $('composer-workspace'), syncPrototypeModelCatalog, {model:defaultModel(),effort:defaultEffort()});
 $('search-input').oninput=search;$('search-prev').onclick=()=>{matchIndex--;showMatch();};$('search-next').onclick=()=>{matchIndex++;showMatch();};
 const historyDialog=createHistoryManager({getConversations:()=>state.conversations,getActive:()=>state.active,isOpen:id=>openTabs.includes(id),
  rename:(id,title)=>{const c=state.conversations.find(c=>c.id===id);if(c)c.title=title;renderTabs();record('rename-conversation',{id,title});},

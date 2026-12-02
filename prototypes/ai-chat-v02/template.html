@@ -352,20 +352,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .history-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font:13px var(--sans) }
 #history-page { width:46px; padding:5px }
 #history-go { margin-left:auto }
-.settings { padding:24px; overflow:auto; max-width:720px; line-height:1.6 }
-.settings h2 { margin:0 0 16px; font-size:22px; font-weight:500 }
-.settings .row { flex-wrap:wrap; margin:10px 0 }
-.settings button { background:var(--panel); border:1px solid var(--guide) }
-.settings select { flex:1; min-width:0; max-width:none }
-.settings .row > input[type=password] { flex:1; min-width:0 }
-.settings .note { font-size:12px; color:var(--muted); margin-top:18px }
-#settings-connection { overflow-wrap:anywhere }
-#workspace-name-dialog { width:360px }
-#workspace-name-form input { display:block; box-sizing:border-box; width:100%; margin:10px 0 }
-#workspace-name-form .row { justify-content:flex-end }
-#workspace-delete-dialog { box-sizing:border-box; width:360px }
-#workspace-delete-dialog p { overflow-wrap:anywhere }
-#workspace-delete-dialog .row { justify-content:flex-end }
 .closed { padding:24px; color:var(--muted) }
 dialog { background:var(--bg); color:var(--ink); border:1px solid var(--guide); max-width:calc(100vw - 32px); width:720px; max-height:85vh; padding:20px; border-radius:8px }
 dialog::backdrop { background:#0007 }
@@ -420,6 +406,7 @@ dialog textarea { width:100%; height:220px }
 }
 </style>
 <link rel="stylesheet" href="reading-fonts.css">
+<link rel="stylesheet" href="connection-settings.css">
 <script defer src="reading-font-status.js"></script>
 </head>
 <body>
@@ -441,18 +428,37 @@ dialog textarea { width:100%; height:220px }
   <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签 · Ctrl+G；按住左键移动" aria-label="书签" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15l-5-3-5 3z"/></svg></button>
   <section id="bookmark-panel" class="bookmark-panel" aria-label="书签" hidden><input id="bookmark-search" autocomplete="off" placeholder="跳转到书签 · Ctrl+G" aria-label="搜索书签"><div class="bookmark-panel-list" id="bookmark-list"></div></section>
  </section>
- <section class="settings" id="settings" hidden>
-  <h2>AI 设置</h2><strong>账号与模型</strong>
-  <div class="row"><button data-setting="login">Continue with ChatGPT</button><button data-setting="add">添加账号</button><button data-setting="logout">退出</button></div>
-  <div class="row"><select id="settings-account" aria-label="ChatGPT 账号与工作区"><option value="personal" data-name="个人账户"></option><option value="team" data-name="示例团队"></option><option value="unknown" data-name=""></option></select><button id="settings-name-workspace" aria-haspopup="dialog">工作区名称</button><button id="settings-delete-workspace" aria-haspopup="dialog">删除</button></div>
-  <div class="row"><label><input id="settings-use-key" type="checkbox">使用 API Key（备用，单独计费）</label></div>
-  <div class="row"><input id="settings-key" type="password" aria-label="API Key" autocomplete="off" placeholder="原型不保存密钥"><button data-setting="save-key">保存 Key</button><button data-setting="clear-key">清除</button></div>
-  <div class="row"><select id="settings-model" aria-label="设置中的默认模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button data-setting="refresh">刷新模型</button></div>
-  <div class="row"><label>推理强度</label><select id="settings-effort"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
-  <p id="settings-connection" class="note"></p>
-  <p id="settings-status" class="note" role="status" aria-live="polite">原型模拟登录与设置，不连接账号、不保存密钥。</p>
-  <button id="settings-cancel" disabled>取消登录 / 请求</button>
-  <p class="note">ChatGPT 使用所选账号授权的额度。API Key 为独立计费的备用方式，不会自动切换。凭据使用 Windows 当前用户加密存储。</p>
+ <section class="settings" id="settings" hidden aria-label="AI 设置">
+  <div id="connection-overview">
+   <h2>AI 设置</h2>
+   <div class="connection-heading"><button id="connection-new">新建连接向导</button></div>
+   <div id="connection-list" role="list" aria-label="已保存的连接"></div>
+   <p id="connection-empty" class="note" hidden>还没有保存的连接。</p>
+
+  </div>
+  <div id="connection-type-page" hidden>
+   <button class="connection-back" type="button">‹ 返回连接列表</button>
+   <h3 tabindex="-1">新建连接向导</h3>
+   <div class="connection-choices" role="group" aria-label="选择连接类型">
+    <button type="button" data-type="oauth">ChatGPT OAuth</button>
+    <button type="button" data-type="magpie">Magpie</button>
+   </div>
+  </div>
+  <form id="connection-editor" hidden autocomplete="off">
+   <button id="connection-edit-back" class="connection-back" type="button"></button>
+   <h3 id="connection-edit-title" tabindex="-1"></h3>
+   <label for="connection-name">连接名称</label><input id="connection-name" type="text" required maxlength="80">
+   <div id="oauth-fields"><label>ChatGPT 账号</label><div class="field-action"><span id="oauth-identity"></span><button type="button" id="oauth-login">浏览器登录</button><button type="button" id="oauth-cancel" hidden>取消授权</button><button type="button" id="oauth-logout" hidden>退出登录</button></div></div>
+   <div id="magpie-fields"><label for="connection-url">网关地址</label><input id="connection-url" type="url" spellcheck="false"></div>
+   <div id="key-field"><label id="key-label" for="connection-key"></label><input id="connection-key" type="password" autocomplete="new-password" placeholder="仅用于演示"><label id="clear-key-label" hidden><input id="connection-clear-key" type="checkbox">清除已保存的网关密钥</label></div>
+   <div class="model-defaults" id="connection-models" hidden><h3>新会话默认设置</h3>
+    <label for="settings-model">模型</label><div class="field-action"><select id="settings-model"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button type="button" data-setting="refresh">刷新模型</button></div>
+    <label for="settings-effort">推理强度</label><select id="settings-effort"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select>
+   </div>
+   <div class="editor-actions"><button type="button" class="connection-back">取消</button><button class="connection-primary" type="submit">保存连接</button></div>
+  </form>
+  <p id="settings-status" class="note" role="status" aria-live="polite"></p>
+  <p class="prototype-note" id="prototype-note" hidden>原型使用本地演示数据，不连接账号或保存密钥。</p>
  </section>
  <div class="closed" id="closed" hidden>AI 对话标签已关闭。<button id="reopen">重新打开</button></div>
 <section hidden class="history" id="history" aria-label="AI 会话历史管理">
@@ -463,18 +469,9 @@ dialog textarea { width:100%; height:220px }
  <div class="history-pagination"><button id="history-prev" aria-label="上一页">‹</button><button id="history-next" aria-label="下一页">›</button><span>第</span><input id="history-page" value="1" inputmode="numeric" aria-label="历史页码"><span id="history-count"></span><button id="history-go" aria-label="跳转页码">➜</button></div>
 </section>
 </main>
-<dialog id="workspace-name-dialog" aria-labelledby="workspace-name-label">
- <form id="workspace-name-form">
-  <label id="workspace-name-label" for="workspace-name">工作区名称</label>
-  <input id="workspace-name" type="text" maxlength="80" autocomplete="off" autofocus placeholder="留空显示「未命名工作区」">
-  <div class="row"><button type="button" id="workspace-name-cancel">取消</button><button type="submit">保存</button></div>
- </form>
-</dialog>
-<dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title" aria-describedby="workspace-delete-target workspace-delete-description">
- <form id="workspace-delete-form">
-  <h2 id="workspace-delete-title">删除连接</h2>
+<dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title" aria-describedby="workspace-delete-target">
+ <form id="workspace-delete-form"><h2 id="workspace-delete-title">删除连接</h2>
   <p id="workspace-delete-target"></p>
-  <p id="workspace-delete-description">此操作会移除本机保存的连接与登录凭据。ChatGPT 网页中的登录关联可在网页管理。</p>
   <div class="row"><button type="button" id="workspace-delete-cancel" autofocus>取消</button><button type="submit">删除</button></div>
  </form>
 </dialog>
@@ -501,6 +498,7 @@ dialog textarea { width:100%; height:220px }
 <script src="turn-decision.js"></script>
 <script src="turn-revision.js"></script>
 <script src="ai-revision-intent.js"></script>
+<script src="connection-settings.js"></script>
 <script>/*__APP__*/</script>
 <script src="bookmarks.js"></script>
 <script src="review.js"></script>

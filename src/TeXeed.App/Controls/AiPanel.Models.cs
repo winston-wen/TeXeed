@@ -67,12 +67,22 @@ public partial class AiPanel
         UpdateContextUsage();
         ResizeChoices();
     }
+    private static (string? ProfileId, string Identity) ConnectionForTurn(AiTurn? turn)
+    {
+        var credentials = AiCredentials.Load();
+        if (!credentials.HasConnection)
+            throw new InvalidOperationException("请在 AI 设置中激活已配置的连接。");
+        if (turn?.ConnectionProfileId is { } original && original != credentials.ActiveProfileId)
+            throw new InvalidOperationException("请在 AI 设置中重新激活本轮原先的连接后继续。");
+        return (credentials.ActiveProfileId, credentials.ConnectionIdentity);
+    }
+
     private async Task RefreshModelChoicesAsync()
     {
         if (_operation is not null) return;
         try
         {
-            if (!AiSettingsPanel.HasConnection()) { SyncModelChoices(); StatusText.Text = "请先在 AI 设置中登录 ChatGPT 或保存 API Key。"; return; }
+            if (!AiSettingsPanel.HasConnection()) { SyncModelChoices(); StatusText.Text = "请在 AI 设置中激活已配置的连接。"; return; }
             ModelControls.IsEnabled = false;
             await Settings.LoadModelsAsync(_lifetime.Token);
             SyncModelChoices();

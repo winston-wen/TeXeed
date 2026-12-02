@@ -422,6 +422,7 @@ public partial class AiPanel : UserControl, IDisposable
         var followUpBook = _book;
         await RunOperationAsync(async token =>
         {
+            var connection = ConnectionForTurn(retry);
             if (revisionRunner is not null) await SaveUserDraftAsync(revision!.TargetTurnId, token);
             var batch = sentAnnotations.Select((x, i) => new AiEntry { Number = i + 1, AnswerAnchor = x.AnswerAnchor, Id = x.Id, Title = x.Title, Question = string.IsNullOrWhiteSpace(x.Question) ? "请结合统一问题分析此处。" : x.Question, Sources = [.. x.Sources], PdfBlocks = [.. x.PdfBlocks], Images = new(x.Images), Files = [.. x.Files], PdfRevision = x.PdfRevision, IsPoint = x.IsPoint, AdditionalData = x.AdditionalData is null ? null : new(x.AdditionalData) }).ToList();
             if (prompt.Length > 0) batch.Insert(0, new AiEntry { Title = "统一问题", Question = prompt });
@@ -437,7 +438,7 @@ public partial class AiPanel : UserControl, IDisposable
             if (book.Turns.Count == 0 && book.Active.Title == "新对话") book.Active.Title = AiConversation.MakeTitle(question);
             book.Active.UpdatedAt = DateTimeOffset.UtcNow;
             var buffer = new AiStreamBuffer();
-            var pendingTurn = AiForms.WithSubmissions(new AiTurn(question, "[本轮未完成]") { Id = queued?.DispatchTurnId ?? Guid.NewGuid().ToString("N"), CreatedAt = sentAt, SentAt = sentAt, Incomplete = true, Prompt = prompt, RevisionRequest = revision, SentAnnotations = sentAnnotations }, submittedForms);
+            var pendingTurn = AiForms.WithSubmissions(new AiTurn(question, "[本轮未完成]") { Id = queued?.DispatchTurnId ?? Guid.NewGuid().ToString("N"), CreatedAt = sentAt, SentAt = sentAt, Incomplete = true, Prompt = prompt, ConnectionProfileId = connection.ProfileId, RevisionRequest = revision, SentAnnotations = sentAnnotations }, submittedForms);
             foreach (var submission in submittedForms) batch.Add(new AiEntry { Title = "用户填写的控件", Question = "本次提交消息标识：" + pendingTurn.Id + "\n" + AiForms.Describe(submission) });
             _followUpBuffer = buffer;
             _steering = CreateSteeringController(book, pendingTurn.Id);
@@ -556,7 +557,7 @@ public partial class AiPanel : UserControl, IDisposable
                     _ => { }, _ => { }, token, effort, toolRunner, evt =>
                     {
                         buffer.Add(evt);
-                    }, permission: permission, usage: measured => Dispatcher.BeginInvoke(() =>
+                    }, connectionIdentity: connection.Identity, permission: permission, usage: measured => Dispatcher.BeginInvoke(() =>
                     {
                         if (_generation == generation && !_disposed) { book.Active.ContextUsage = measured; UpdateContextUsage(); }
                     }), contextWindow: model.ContextWindow, memory: book.Active.ContextMemory, compacted: state => Dispatcher.Invoke(() => { if (_generation == generation && !_disposed) book.Active.ContextMemory = state; }), proofread: AiMathProofreading.CheckAsync, resuming: retry is not null, isBranch: book.Active.ParentConversationId is not null, steering: _steering, formSourceIds: book.Turns.Select(turn => turn.Id).ToHashSet(StringComparer.Ordinal), formCurrentSubmissions: submittedForms, formCurrentSubmissionId: pendingTurn.Id, formGradingAvailable: ids => allowedGradingSources = ids.ToHashSet(StringComparer.Ordinal), revisionRunner: revisionRunner, revisionNotice: revisionNotice, waitForInput: () => waitingForRevisionReply = true), token);

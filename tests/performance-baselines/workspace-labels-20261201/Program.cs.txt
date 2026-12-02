@@ -71,6 +71,7 @@ internal static class Program
             accounts.Add(account);
         }
 
+        credentialsType.GetProperty("Accounts", Instance)!.SetValue(credentials, accounts);
         var save = credentialsType.GetMethod("Save", Instance)!;
         var busy = panelType.GetProperty("IsBusy", Instance)!;
         var statusText = "";
@@ -108,22 +109,27 @@ internal static class Program
                     await SettleAsync(panel, requests: 1);
                     if (i >= 0) open.Add(Result(panel, start, allocated));
 
-                    var combo = (ComboBox)panel.FindName("Accounts");
+                    var combo = panel.FindName("Accounts") as ComboBox;
+                    var rows = panel.FindName("ConnectionRows") as ItemsControl;
+                    var toggle = rows is null ? null : Descendants(rows).OfType<System.Windows.Controls.Primitives.ToggleButton>()
+                        .Where(b => b.Name == "ActivateConnection").ElementAt(1);
                     if (i == Samples - 1)
                     {
-                        labels.AddRange(combo.Items.Cast<object>().Select(item =>
-                            item.GetType().GetProperty("Label", Instance)?.GetValue(item) as string ?? item.ToString()!));
+                        labels.AddRange((rows ?? (ItemsControl)combo!).Items.Cast<object>().Select(item =>
+                            item.GetType().GetProperty(rows is null ? "Label" : "Name", Instance)?.GetValue(item) as string ?? item.ToString()!));
                         Capture(window, Path.Combine(output, "personal.png"));
                     }
 
                     start = Stopwatch.GetTimestamp();
                     allocated = GC.GetAllocatedBytesForCurrentThread();
-                    combo.SelectedIndex = 1;
+                    if (combo is not null) combo.SelectedIndex = 1;
+                    else toggle!.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                     await SettleAsync(panel, requests: 2);
                     if (i >= 0) change.Add(Result(panel, start, allocated));
                     if (i == Samples - 1)
                     {
-                        statusText = ((TextBlock)panel.FindName("AccountStatus")).Text;
+                        statusText = (panel.FindName("AccountStatus") as TextBlock)?.Text
+                            ?? (string)panelType.GetProperty("WorkspaceLabel", Instance)!.GetValue(panel)!;
                         Capture(window, Path.Combine(output, "workspace.png"));
                         window.Width = 390;
                         window.UpdateLayout();
