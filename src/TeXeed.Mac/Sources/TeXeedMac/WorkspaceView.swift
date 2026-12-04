@@ -287,9 +287,9 @@ enum SidebarMode: Int, CaseIterable {
         for mode in sidebarOrder { rail.addArrangedSubview(railButtons[mode.rawValue]) }
     }
 
-    func showEditor(path: String?, text: String, language: String, wrap: Bool) {
+    func showEditor(path: String?, text: String, language: String, wrap: Bool, editable: Bool = true) {
         editor.wordWrap = wrap
-        editor.isEditable = path != nil
+        editor.isEditable = path != nil && editable
         editor.isHidden = path == nil
         noTab.isHidden = path != nil
         let isMarkdown = language == "Markdown"

@@ -12,6 +12,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onChange: ((String) -> Void)?
     var onSelectionChange: (() -> Void)?
     var onViewportChange: (() -> Void)?
+    var onUserInteraction: (() -> Void)?
     var onSync: (() -> Void)?
     var completionLabels: [String] = []
     var completionCitations: [String] = []
@@ -218,6 +219,10 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         document.textView.sync = { [weak self] in self?.onSync?() }
         document.textView.tab = { [weak self] outdent in self?.handleTab(outdent: outdent) ?? false }
         document.textView.usesTeXCompletion = document.usesTeXCommands
+        document.textView.userInteraction = { [weak self, weak document] in
+            guard let self, document === activeDocument else { return }
+            onUserInteraction?()
+        }
         document.viewportChanged = { [weak self, weak document] in
             guard let self, document === activeDocument else { return }
             queueViewportNotification()
@@ -334,7 +339,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 @MainActor
 private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDelegate {
     let textView: EditorTextView
-    let scrollView: NSScrollView
+    let scrollView: EditorScrollView
     let ruler: SourceLineRuler
     var viewportChanged: (() -> Void)?
     private(set) var lineStarts = [0]
@@ -353,7 +358,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         language = SourceLanguage(path: path)
         let initialFrame = NSRect(x: 0, y: 0, width: 700, height: 400)
         textView = EditorTextView(frame: initialFrame, textContainer: container)
-        scrollView = NSScrollView(frame: initialFrame)
+        scrollView = EditorScrollView(frame: initialFrame)
         ruler = SourceLineRuler(scrollView: scrollView, orientation: .verticalRuler)
         super.init()
 
@@ -380,6 +385,9 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.setAccessibilityLabel("源码编辑器")
 
         scrollView.documentView = textView
+        scrollView.userInteraction = { [weak textView] in textView?.userInteraction?() }
+        NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.willStartLiveScrollNotification, object: scrollView)
+        NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.didLiveScrollNotification, object: scrollView)
         let clip = scrollView.contentView
         clip.postsBoundsChangedNotifications = true
         clip.postsFrameChangedNotifications = true
@@ -506,6 +514,10 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         viewportChanged?()
     }
 
+    @objc private func userDidScroll(_ notification: Notification) {
+        textView.userInteraction?()
+    }
+
     func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
                      range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
@@ -551,9 +563,20 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 }
 
 @MainActor
+private final class EditorScrollView: NSScrollView {
+    var userInteraction: (() -> Void)?
+
+    override func scrollWheel(with event: NSEvent) {
+        userInteraction?()
+        super.scrollWheel(with: event)
+    }
+}
+
+@MainActor
 private final class EditorTextView: NSTextView {
     var sync: (() -> Void)?
     var tab: ((Bool) -> Bool)?
+    var userInteraction: (() -> Void)?
     var usesTeXCompletion = false
     let sourceFont = NSFont(name: "SarasaMonoSC-Regular", size: 14) ?? .monospacedSystemFont(ofSize: 14, weight: .regular)
     private let documentUndo = UndoManager()
@@ -605,6 +628,7 @@ private final class EditorTextView: NSTextView {
     }
 
     override func keyDown(with event: NSEvent) {
+        userInteraction?()
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if hasAdditionalCarets, modifiers.isDisjoint(with: [.command, .control, .option, .shift]),
            moveAdditionalCarets(for: event.keyCode) { return }
@@ -635,6 +659,7 @@ private final class EditorTextView: NSTextView {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "j", let sync {
+            userInteraction?()
             sync()
             return true
         }
@@ -642,6 +667,7 @@ private final class EditorTextView: NSTextView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        userInteraction?()
         let modifiers = event.modifierFlags
         if usesTeXCompletion, modifiers.contains(.option), modifiers.isDisjoint(with: [.shift, .control, .command]) {
             beginCaretGesture(event, additive: true)
@@ -660,8 +686,14 @@ private final class EditorTextView: NSTextView {
     }
 
     override func otherMouseDown(with event: NSEvent) {
+        userInteraction?()
         if usesTeXCompletion, event.buttonNumber == 2 { beginCaretGesture(event, additive: false) }
         else { super.otherMouseDown(with: event) }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        userInteraction?()
+        super.rightMouseDown(with: event)
     }
 
     override func otherMouseDragged(with event: NSEvent) {

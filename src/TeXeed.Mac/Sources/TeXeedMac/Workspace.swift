@@ -23,6 +23,7 @@ import AppKit
     var settings = BridgeSettings() {
         didSet {
             if settings != oldValue {
+                syncRevision += 1
                 for key in entryOrder { entries[key]?.current = false }
             }
         }
@@ -42,7 +43,9 @@ import AppKit
     private var indexTask: Task<Void, Never>?
     private var openingTask: Task<Void, Never>?
     private var entryRestoreTask: Task<Void, Never>?
+    private var syncRevision = 0
     private var queuedBuild = false
+    private var queuedMarkdownSaves: Set<String> = []
 
     var entry: Entry? { mainPath.flatMap { entries[$0] } }
     var activeFile: ProjectFile? { activePath.flatMap { files[$0] } }
@@ -53,7 +56,7 @@ import AppKit
         onState?()
     }
 
-    func open(_ path: String, asSeparate separate: Bool = false) {
+    func open(_ path: String, asSeparate separate: Bool = false, restoredPaths: [String] = [], rootHint: String? = nil) {
         guard !building, !opening else { return }
         let path = cleaned(path)
         if !separate, entries[path] != nil {
@@ -61,6 +64,11 @@ import AppKit
             return
         }
         let previous = entry?.project
+        if !separate, let previous, !previous.isMarkdown, isMarkdown(path),
+           path.hasPrefix(previous.root.hasSuffix("/") ? previous.root : previous.root + "/") {
+            selectSource(path)
+            return
+        }
         let scopedRoot = previous.flatMap { project -> String? in
             guard !separate, !project.isMarkdown, !isMarkdown(path),
                   path.hasPrefix(project.root.hasSuffix("/") ? project.root : project.root + "/")
@@ -71,7 +79,9 @@ import AppKit
             switch confirmLeave() {
             case .cancel: return
             case .save:
-                saveAllAndContinue { [weak self] in self?.open(path, asSeparate: separate) }
+                saveAllAndContinue { [weak self] in
+                    self?.open(path, asSeparate: separate, restoredPaths: restoredPaths, rootHint: rootHint)
+                }
                 return
             case .discard: break
             }
@@ -84,7 +94,8 @@ import AppKit
             do {
                 var request = BridgeRequest("open")
                 request.mainPath = path
-                request.root = scopedRoot
+                request.root = scopedRoot ?? rootHint
+                request.retainedPaths = Array(restoredPaths.prefix(128))
                 request.isolateEntryOutputs = true
                 let project: Project = try await Bridge.required(request)
                 if scopedRoot == nil {
@@ -128,6 +139,7 @@ import AppKit
             case .discard: break
             }
         }
+        syncRevision += 1
         opening = true
         updateStatus("正在重新加载项目…")
         openingTask = Task { [weak self] in
@@ -234,8 +246,9 @@ import AppKit
     }
 
     func edit(_ content: String) {
-        guard let path = activePath, let file = files[path], file.isEditable else { return }
+        guard !opening, let path = activePath, let file = files[path], file.isEditable else { return }
         dirty[path] = content.utf16.elementsEqual(file.content.utf16) ? nil : content
+        syncRevision += 1
         for key in entryOrder { entries[key]?.current = false }
         onState?()
         scheduleIndex()
@@ -257,8 +270,12 @@ import AppKit
     }
 
     func save() {
-        guard activeFile?.kind == "markdown" else { build(); return }
-        runBuild(compile: false)
+        guard let path = activePath else { return }
+        if activeFile?.kind == "markdown" {
+            runBuild(compile: false, markdown: [path])
+        } else {
+            build()
+        }
     }
 
     func build() {
@@ -322,7 +339,9 @@ import AppKit
         request.pdfPath = pdfPath
         request.source = source
         request.viewport = viewport
-        return try await Bridge.optional(request)
+        let revision = syncRevision
+        let point: PDFPoint? = try await Bridge.optional(request)
+        return syncRevision == revision && mainPath == target.project.mainPath ? point : nil
     }
 
     func inverse(_ point: PDFPoint) async throws -> SourcePoint? {
@@ -331,24 +350,30 @@ import AppKit
         request.settings = settings
         request.pdfPath = pdfPath
         request.point = point
-        return try await Bridge.optional(request)
+        let revision = syncRevision
+        let source: SourcePoint? = try await Bridge.optional(request)
+        return syncRevision == revision && mainPath == target.project.mainPath ? source : nil
     }
 
-    private func runBuild(compile: Bool) {
+    private func runBuild(compile: Bool, markdown: Set<String> = []) {
         guard !opening, let project = entry?.project else { return }
         if building {
-            queuedBuild = true
+            if compile { queuedBuild = true }
+            else { queuedMarkdownSaves.formUnion(markdown) }
             return
         }
         let path = project.mainPath
         let root = project.root.hasSuffix("/") ? project.root : project.root + "/"
         let snapshot = dirty.filter { filePath, _ in
             if compile { return !isMarkdown(filePath) && filePath.hasPrefix(root) }
-            return filePath == activePath
+            return markdown.contains(filePath)
         }
         if !compile, snapshot.isEmpty { updateStatus("已保存"); return }
         building = true
-        if compile { entries[path]?.current = false }
+        if compile {
+            syncRevision += 1
+            entries[path]?.current = false
+        }
         updateStatus(compile ? "正在编译…" : "正在保存…")
         buildTask = Task { [weak self] in
             guard let self else { return }
@@ -356,22 +381,28 @@ import AppKit
                 self.building = false
                 self.buildTask = nil
                 self.onState?()
-                if self.queuedBuild {
+                if !self.queuedMarkdownSaves.isEmpty {
+                    let paths = self.queuedMarkdownSaves
+                    self.queuedMarkdownSaves.removeAll()
+                    self.runBuild(compile: false, markdown: paths)
+                }
+                if !self.building && self.queuedBuild {
                     self.queuedBuild = false
-                    self.runBuild(compile: compile)
+                    self.runBuild(compile: true)
                 }
             }
             do {
                 let current = try await write(snapshot, project: project)
                 guard compile else { updateStatus("已保存"); return }
                 var request = BridgeRequest("compile", project: current)
-                request.settings = settings
+                let compiledWith = settings
+                request.settings = compiledWith
                 let result: Compilation = try await Bridge.required(request)
                 entries[path]?.compilation = result
                 if result.success {
                     entries[path]?.pdfPath = result.pdfPath
                     entries[path]?.syncAvailable = result.synctexAvailable
-                    entries[path]?.current = result.inputsCurrent != false && dirty.keys.allSatisfy(isMarkdown)
+                    entries[path]?.current = result.inputsCurrent != false && settings == compiledWith && dirty.keys.allSatisfy(isMarkdown)
                     onPreview?(result.pdfPath)
                 }
                 updateStatus(compilationStatus(result))
@@ -467,10 +498,12 @@ import AppKit
     }
 
     private func reset() {
+        syncRevision += 1
         liveTask?.cancel()
         indexTask?.cancel()
         entryRestoreTask?.cancel()
         queuedBuild = false
+        queuedMarkdownSaves.removeAll()
         entries.removeAll()
         entryOrder.removeAll()
         mainPath = nil

@@ -35,6 +35,7 @@ import UniformTypeIdentifiers
     private var searchTask: Task<Void, Never>?
     private var syncTask: Task<Void, Never>?
     private var isPDFReadingManually = false
+    private var waitForSourceGesture = false
     private var markdownTask: Task<Void, Never>?
     private var markdownPath: String?
     private var markdownVisible = false
@@ -63,16 +64,16 @@ import UniformTypeIdentifiers
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         if let url = pendingURLs.first {
-            state.open(url.path)
+            open(url.path)
             pendingURLs.removeAll()
         } else if let path = CommandLine.arguments.dropFirst().first, !path.hasPrefix("-") {
-            state.open(path)
+            open(path)
         }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
         guard window.contentView != nil else { pendingURLs += urls; return }
-        if let url = urls.first { state.open(url.path) }
+        if let url = urls.first { open(url.path) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -143,16 +144,17 @@ import UniformTypeIdentifiers
             self?.state.edit(text)
             if self?.markdownVisible == true { self?.renderMarkdown() }
         }
+        workspace.editor.onUserInteraction = { [weak self] in self?.waitForSourceGesture = false }
         workspace.editor.onSelectionChange = { [weak self] in
             guard let self else { return }
             workspace.updateCursor(language: language)
-            if !restoringDocument {
+            if !restoringDocument && !waitForSourceGesture {
                 isPDFReadingManually = false
                 if state.followMode == 1 { scheduleSync(manual: false) }
             }
         }
         workspace.editor.onViewportChange = { [weak self] in
-            guard let self, state.followMode == 2, !restoringDocument else { return }
+            guard let self, state.followMode == 2, !restoringDocument, !waitForSourceGesture else { return }
             isPDFReadingManually = false
             scheduleSync(manual: false)
         }
@@ -193,7 +195,7 @@ import UniformTypeIdentifiers
         }
         workspace.onRow = { [weak self] row in self?.choose(row) }
         workspace.onOpenAsEntry = { [weak self] in self?.open($0) }
-        workspace.onOpenIndependent = { [weak self] in self?.open($0, separate: true) }
+        workspace.onOpenIndependent = { [weak self] in self?.open($0, separate: true, restore: false) }
         workspace.onSearch = { [weak self] in self?.changeSearch($0) }
         workspace.onShowMarkdown = { [weak self] in self?.toggleMarkdown() }
         workspace.onBuild = { [weak self] in self?.build() }
@@ -241,6 +243,7 @@ import UniformTypeIdentifiers
             workspace.additionalDocks.restoreLayout(nil)
             dockFiles.removeAll()
             previewReadings.removeAll()
+            waitForSourceGesture = false
             showingAI = false
             aiTabOpen = false
             ai.close()
@@ -254,6 +257,7 @@ import UniformTypeIdentifiers
             workspace.additionalDocks.restoreLayout(nil)
             dockFiles.removeAll()
             previewReadings.removeAll()
+            waitForSourceGesture = false
             if let preferences = explorerPreferences {
                 favorites = preferences.loadPriority()
                 workspace.setPriority(favorites)
@@ -292,10 +296,10 @@ import UniformTypeIdentifiers
                 workspace.displayMarkdown(html: nil, source: URL(fileURLWithPath: path))
             }
             markdownTask?.cancel()
-            markdownVisible = project.isMarkdown
+            markdownVisible = state.activeFile?.kind == "markdown"
             markdownPath = state.activePath
         }
-        workspace.showEditor(path: state.activePath, text: state.activeText, language: language, wrap: wordWrap)
+        workspace.showEditor(path: state.activePath, text: state.activeText, language: language, wrap: wordWrap, editable: !state.opening)
         if isNewDocument && markdownVisible { renderMarkdown() }
         updateTabs(project)
         updateRows()
@@ -734,9 +738,17 @@ import UniformTypeIdentifiers
         update()
     }
 
-    private func open(_ path: String, separate: Bool = false) {
+    private func open(_ path: String, separate: Bool = false, restore: Bool = true) {
         persistView()
-        state.open(path, asSeparate: separate)
+        let cleaned = URL(fileURLWithPath: path).standardizedFileURL.path
+        let previous = restore ? savedView(cleaned) : nil
+        let paths = previous?["tabs"] as? [String] ?? []
+        var root: String?
+        if let savedRoot = previous?["projectRoot"] as? String {
+            let preferences = ExplorerPreferences(root: URL(fileURLWithPath: savedRoot, isDirectory: true))
+            if preferences.readableFile(URL(fileURLWithPath: cleaned)) != nil { root = savedRoot }
+        }
+        state.open(cleaned, asSeparate: separate, restoredPaths: paths, rootHint: root)
     }
 
     @objc private func openPanel() { showOpenPanel(separate: false) }
@@ -750,7 +762,7 @@ import UniformTypeIdentifiers
         if let path = state.mainPath { panel.directoryURL = URL(fileURLWithPath: path).deletingLastPathComponent() }
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let path = panel.url?.path else { return }
-            self?.open(path, separate: separate)
+            self?.open(path, separate: separate, restore: !separate)
         }
     }
 
@@ -858,7 +870,7 @@ import UniformTypeIdentifiers
     }
 
     private func persistView() {
-        guard state.entry != nil, !state.opening, lastRestoredProject != nil else { return }
+        guard let project = state.entry?.project, !state.opening, lastRestoredProject != nil else { return }
         let pos = workspace.editor.location
         var storage = defaults.dictionary(forKey: "projectViews") ?? [:]
         var snapshot: [String: Any] = [
@@ -866,6 +878,7 @@ import UniformTypeIdentifiers
             "line": pos.line,
             "column": pos.column,
             "tabs": state.tabs,
+            "projectRoot": project.root,
             "mainEntries": state.entryOrder,
             "hiddenPreviews": Array(hiddenPreviews),
             "sidebarVisible": workspace.sidebarVisible,
@@ -902,7 +915,10 @@ import UniformTypeIdentifiers
                   let saved = try? JSONDecoder().decode(PDFReadingState.self, from: data) {
             previewReadings[project.mainPath] = saved
         }
-        if let found = previewReadings[project.mainPath] { workspace.preview.restoreReadingState(found) }
+        if let found = previewReadings[project.mainPath] {
+            waitForSourceGesture = true
+            workspace.preview.restoreReadingState(found)
+        }
         if let data = view["dockLayout"] as? Data,
            let layout = try? JSONDecoder().decode(AdditionalPDFDocks.Layout.self, from: data), let preferences = explorerPreferences {
             let valid = layout.paths.prefix(16).filter { preferences.readableFile(URL(fileURLWithPath: $0)) != nil }
