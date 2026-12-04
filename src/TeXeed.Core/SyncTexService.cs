@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Collections.Concurrent;
 
 namespace TeXeed.Core;
@@ -416,7 +417,14 @@ public sealed partial class SyncTexService
         try
         {
             var path = Path.GetFullPath(input.Trim('"'), CompileService.EntryDirectory(project));
-            if (!CompileService.IsWithin(project.Root, path)) return null;
+            if (!CompileService.IsWithin(project.Root, path))
+            {
+                // A child process on macOS may report the physical path even
+                // when the workspace was opened through /tmp or /var.
+                if (!OperatingSystem.IsMacOS() || ResolveMacPath(project.Root) is not { } root
+                    || ResolveMacPath(path) is not { } resolved || !CompileService.IsWithin(root, resolved)) return null;
+                path = Path.GetFullPath(Path.GetRelativePath(root, resolved), project.Root);
+            }
             var file = project.Files.FirstOrDefault(f => f.IsEditable && PathsEqual(f.Path, path));
             if (file is null) return null;
             // An included path may be a symlink to something outside the project.
@@ -432,7 +440,27 @@ public sealed partial class SyncTexService
         catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static bool PathsEqual(string left, string right) => string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+    private static bool PathsEqual(string left, string right)
+    {
+        left = Path.GetFullPath(left);
+        right = Path.GetFullPath(right);
+        if (string.Equals(left, right, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) return true;
+        return OperatingSystem.IsMacOS() && ResolveMacPath(left) is { } resolved && string.Equals(resolved, ResolveMacPath(right), StringComparison.Ordinal);
+    }
+
+    private static string? ResolveMacPath(string path)
+    {
+        var buffer = MacRealPath(path, IntPtr.Zero);
+        if (buffer == IntPtr.Zero) return null;
+        try { return Marshal.PtrToStringUTF8(buffer); }
+        finally { MacFree(buffer); }
+    }
+
+    [DllImport("libSystem.B.dylib", EntryPoint = "realpath")]
+    private static extern IntPtr MacRealPath([MarshalAs(UnmanagedType.LPUTF8Str)] string path, IntPtr buffer);
+
+    [DllImport("libSystem.B.dylib", EntryPoint = "free")]
+    private static extern void MacFree(IntPtr buffer);
 
     private sealed record SyncNode(string Input, int Line, int Column, PdfLocation Box, bool IsBox, bool IsContent, int Order);
     private sealed record FileIndex(int[] Lines, SyncNode[][] Rows);

@@ -1,0 +1,1416 @@
+import AppKit
+
+@MainActor
+final class SourceEditor: NSView, NSTextViewDelegate {
+    struct NavigationState: Codable, Equatable {
+        let selectionLocation: Int
+        let selectionLength: Int
+        let horizontalOffset: Double
+        let verticalOffset: Double
+    }
+
+    var onChange: ((String) -> Void)?
+    var onSelectionChange: (() -> Void)?
+    var onViewportChange: (() -> Void)?
+    var onSync: (() -> Void)?
+    var completionLabels: [String] = []
+    var completionCitations: [String] = []
+
+    var wordWrap = true {
+        didSet { activeDocument.setWrap(wordWrap) }
+    }
+
+    var isEditable = true {
+        didSet { activeDocument.textView.isEditable = isEditable }
+    }
+
+    var darkTheme: Bool? {
+        didSet { applyTheme() }
+    }
+
+    var text: String {
+        get { activeDocument.textView.committedText }
+        set {
+            activeDocument.load(newValue)
+            queueViewportNotification()
+        }
+    }
+
+    var location: (line: Int, column: Int) {
+        activeDocument.sourceLocation(at: activeDocument.textView.committedSelection.location)
+    }
+
+    var viewportLocation: (line: Int, column: Int) { activeDocument.viewportLocation }
+
+    private var documents: [String: EditorDocument] = [:]
+    private var restoredNavigation: [String: NavigationState] = [:]
+    private let emptyDocument = EditorDocument(path: "")
+    private var activePath: String?
+    private var activeDocument: EditorDocument { activePath.flatMap { documents[$0] } ?? emptyDocument }
+    private var viewportNotificationPending = false
+    private var reportedViewport: (line: Int, column: Int)?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        showActiveDocument()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func openDocument(path: String, text: String) {
+        if activePath == path {
+            activeDocument.load(text)
+            queueViewportNotification()
+            return
+        }
+        let shouldFocus = window?.firstResponder === activeDocument.textView
+        activeDocument.textView.clearAdditionalCarets()
+        activeDocument.scrollView.removeFromSuperview()
+        let document = documents[path] ?? EditorDocument(path: path)
+        documents[path] = document
+        activePath = path
+        document.load(text)
+        showActiveDocument()
+        if shouldFocus { focus() }
+    }
+
+    func clearDocument() {
+        activeDocument.textView.clearAdditionalCarets()
+        activeDocument.scrollView.removeFromSuperview()
+        activePath = nil
+        emptyDocument.load("")
+        showActiveDocument()
+    }
+
+    func navigationSnapshot() -> [String: NavigationState] {
+        documents.mapValues(\.navigationState).merging(restoredNavigation) { _, pending in pending }
+    }
+
+    func restoreNavigation(_ saved: [String: NavigationState]) {
+        restoredNavigation.merge(saved) { _, current in current }
+        restoreActiveNavigation()
+    }
+
+    override func layout() {
+        super.layout()
+        restoreActiveNavigation()
+    }
+
+    func focus() {
+        window?.makeFirstResponder(activeDocument.textView)
+    }
+
+    func go(toLine line: Int, column: Int = 1) {
+        let document = activeDocument
+        document.textView.clearAdditionalCarets()
+        let source = document.textView.string as NSString
+        let index = min(max(line, 1), document.lineStarts.count) - 1
+        let start = document.lineStarts[index]
+        var end = source.length
+        if start < source.length {
+            source.getLineStart(nil, end: nil, contentsEnd: &end, for: NSRange(location: start, length: 0))
+        }
+        var offset = start + min(max(column, 1) - 1, end - start)
+        if offset < end, (0xDC00...0xDFFF).contains(source.character(at: offset)) { offset -= 1 }
+        let target = NSRange(location: offset, length: 0)
+        document.textView.setSelectedRange(target)
+        document.textView.scrollRangeToVisible(target)
+        focus()
+    }
+
+    func find(replacing: Bool = false) {
+        activeDocument.textView.clearAdditionalCarets()
+        focus()
+        let action = NSMenuItem()
+        action.tag = replacing ? NSTextFinder.Action.showReplaceInterface.rawValue : NSTextFinder.Action.showFindInterface.rawValue
+        activeDocument.textView.performTextFinderAction(action)
+    }
+
+    func complete() {
+        guard isEditable, activeDocument.usesTeXCommands, !activeDocument.textView.hasAdditionalCarets else { return }
+        focus()
+        activeDocument.textView.complete(nil)
+    }
+
+    func replaceText(_ source: String) {
+        let editor = activeDocument.textView
+        guard source != editor.string, isEditable else { return }
+        let savedLocation = location
+        let range = NSRange(location: 0, length: (editor.string as NSString).length)
+        guard editor.shouldChangeText(in: range, replacementString: source) else { return }
+        editor.textStorage?.replaceCharacters(in: range, with: source)
+        editor.didChangeText()
+        go(toLine: savedLocation.line, column: savedLocation.column)
+    }
+
+    func toggleComments() {
+        guard isEditable, activeDocument.usesTeXCommands else { return }
+        let lines = selectedLines()
+        let nonempty = lines.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+        let uncomment = !nonempty.isEmpty && nonempty.allSatisfy { $0.text.dropFirst($0.indent).hasPrefix("%") }
+        let edits = lines.compactMap { line -> PrefixEdit? in
+            let offset = line.start + line.indent
+            if uncomment {
+                let tail = line.text.dropFirst(line.indent)
+                guard tail.hasPrefix("%") else { return nil }
+                return PrefixEdit(offset: offset, removed: tail.hasPrefix("% ") ? 2 : 1, inserted: "")
+            }
+            return PrefixEdit(offset: offset, removed: 0, inserted: "% ")
+        }
+        applyPrefixEdits(edits)
+    }
+
+    func indent(outdent: Bool = false) {
+        guard isEditable else { return }
+        let edits = selectedLines().compactMap { line -> PrefixEdit? in
+            if outdent {
+                let leading = line.text.prefix(2)
+                let length = leading.hasPrefix("\t") ? 1 : leading.prefix(while: { $0 == " " }).count
+                guard length > 0 else { return nil }
+                return PrefixEdit(offset: line.start, removed: length, inserted: "")
+            }
+            return PrefixEdit(offset: line.start, removed: 0, inserted: "  ")
+        }
+        applyPrefixEdits(edits)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyTheme()
+    }
+
+    func textDidChange(_ notification: Notification) {
+        guard !activeDocument.isLoading, notification.object as? NSTextView === activeDocument.textView else { return }
+        activeDocument.recolorEditedText()
+        guard !activeDocument.textView.isProvisionalComposition else { return }
+        queueViewportNotification()
+        onChange?(text)
+    }
+
+    func textViewDidChangeSelection(_ notification: Notification) {
+        guard !activeDocument.isLoading, notification.object as? NSTextView === activeDocument.textView else { return }
+        activeDocument.ruler.needsDisplay = true
+        guard !activeDocument.textView.isProvisionalComposition else { return }
+        onSelectionChange?()
+    }
+
+    func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange,
+                  indexOfSelectedItem index: UnsafeMutablePointer<Int>?) -> [String] {
+        guard activeDocument.usesTeXCommands,
+              let query = (textView as? EditorTextView)?.completionQuery, query.range == charRange else { return words }
+        let available: [String]
+        switch query.kind {
+        case .command: available = TeXCompletion.commands
+        case .label: available = completionLabels
+        case .citation: available = completionCitations
+        }
+        var seen = query.existingKeys
+        return available.compactMap { candidate in
+            guard candidate.range(of: query.prefix, options: [.anchored, .caseInsensitive]) != nil || query.prefix.isEmpty,
+                  seen.insert(candidate).inserted else { return nil }
+            return query.seed + candidate
+        }
+    }
+
+    private func showActiveDocument() {
+        let document = activeDocument
+        document.textView.delegate = self
+        document.textView.sync = { [weak self] in self?.onSync?() }
+        document.textView.tab = { [weak self] outdent in self?.handleTab(outdent: outdent) ?? false }
+        document.textView.usesTeXCompletion = document.usesTeXCommands
+        document.viewportChanged = { [weak self, weak document] in
+            guard let self, document === activeDocument else { return }
+            queueViewportNotification()
+        }
+        document.textView.isEditable = isEditable
+        document.scrollView.frame = bounds
+        document.scrollView.autoresizingMask = [.width, .height]
+        addSubview(document.scrollView)
+        document.setWrap(wordWrap)
+        applyTheme()
+        restoreActiveNavigation()
+        reportedViewport = nil
+        queueViewportNotification()
+    }
+
+    private func applyTheme() {
+        let isDark = darkTheme ?? (effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
+        activeDocument.setPalette(EditorPalette(dark: isDark))
+    }
+
+    private func queueViewportNotification() {
+        guard !viewportNotificationPending else { return }
+        viewportNotificationPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            viewportNotificationPending = false
+            guard activePath != nil, !activeDocument.textView.isProvisionalComposition else { return }
+            let point = viewportLocation
+            if let old = reportedViewport, point == old { return }
+            reportedViewport = point
+            onViewportChange?()
+        }
+    }
+
+    private func restoreActiveNavigation() {
+        guard bounds.width > 0, bounds.height > 0, let activePath,
+              let pending = restoredNavigation.removeValue(forKey: activePath) else { return }
+        activeDocument.restoreNavigation(pending)
+        queueViewportNotification()
+    }
+
+    private func handleTab(outdent: Bool) -> Bool {
+        guard isEditable, activeDocument.usesTeXCommands else { return false }
+        let editor = activeDocument.textView
+        let selection = editor.selectedRange()
+        if !outdent, selection.length == 0 {
+            let count = 2 - (location.column - 1) % 2
+            editor.insertText(String(repeating: " ", count: count), replacementRange: selection)
+        } else {
+            indent(outdent: outdent)
+        }
+        return true
+    }
+
+    private struct SelectedLine {
+        let start: Int
+        let text: String
+        var indent: Int { text.prefix(while: { $0 == " " || $0 == "\t" }).count }
+    }
+
+    private struct PrefixEdit {
+        let offset: Int
+        let removed: Int
+        let inserted: String
+    }
+
+    private func selectedLines() -> [SelectedLine] {
+        let document = activeDocument
+        let source = text as NSString
+        let selection = document.textView.selectedRange()
+        let first = document.lineIndex(at: selection.location)
+        let last = document.lineIndex(at: selection.length > 0 ? NSMaxRange(selection) - 1 : selection.location)
+        return document.lineStarts[first...last].map { start in
+            var end = source.length
+            if start < source.length {
+                source.getLineStart(nil, end: nil, contentsEnd: &end, for: NSRange(location: start, length: 0))
+            }
+            return SelectedLine(start: start, text: source.substring(with: NSRange(location: start, length: end - start)))
+        }
+    }
+
+    private func applyPrefixEdits(_ edits: [PrefixEdit]) {
+        guard let first = edits.first, let last = edits.last else { return }
+        let editor = activeDocument.textView
+        let selection = editor.selectedRange()
+        let range = NSRange(location: first.offset, length: last.offset + last.removed - first.offset)
+        let replacement = NSMutableString(string: (editor.string as NSString).substring(with: range))
+        for edit in edits.reversed() {
+            replacement.replaceCharacters(in: NSRange(location: edit.offset - first.offset, length: edit.removed), with: edit.inserted)
+        }
+        editor.breakUndoCoalescing()
+        guard editor.shouldChangeText(in: range, replacementString: replacement as String) else { return }
+        editor.textStorage?.replaceCharacters(in: range, with: replacement as String)
+        editor.didChangeText()
+        editor.breakUndoCoalescing()
+
+        func adjustedOffset(_ offset: Int, afterInsertion: Bool) -> Int {
+            var adjustment = 0
+            for edit in edits {
+                if offset < edit.offset || (offset == edit.offset && !afterInsertion) { break }
+                let inserted = (edit.inserted as NSString).length
+                if offset < edit.offset + edit.removed { return edit.offset + adjustment + inserted }
+                adjustment += inserted - edit.removed
+            }
+            return offset + adjustment
+        }
+
+        let start = adjustedOffset(selection.location, afterInsertion: true)
+        let end = adjustedOffset(NSMaxRange(selection), afterInsertion: selection.length == 0)
+        editor.setSelectedRange(NSRange(location: start, length: max(0, end - start)))
+    }
+}
+
+@MainActor
+private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDelegate {
+    let textView: EditorTextView
+    let scrollView: NSScrollView
+    let ruler: SourceLineRuler
+    var viewportChanged: (() -> Void)?
+    private(set) var lineStarts = [0]
+    private(set) var isLoading = false
+    private let language: SourceLanguage
+    var usesTeXCommands: Bool { language != .markdown }
+    private let storage = NSTextStorage()
+    private let layoutManager = NSLayoutManager()
+    private let container = NSTextContainer()
+    private var palette = EditorPalette(dark: false)
+    private var didApplyPalette = false
+    private var uncoloredRange: NSRange?
+    private var wrapsLines: Bool?
+
+    init(path: String) {
+        language = SourceLanguage(path: path)
+        let initialFrame = NSRect(x: 0, y: 0, width: 700, height: 400)
+        textView = EditorTextView(frame: initialFrame, textContainer: container)
+        scrollView = NSScrollView(frame: initialFrame)
+        ruler = SourceLineRuler(scrollView: scrollView, orientation: .verticalRuler)
+        super.init()
+
+        layoutManager.addTextContainer(container)
+        storage.addLayoutManager(layoutManager)
+        storage.delegate = self
+
+        textView.minSize = .zero
+        textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        textView.isVerticallyResizable = true
+        textView.textContainerInset = NSSize(width: 9, height: 12)
+        textView.isRichText = false
+        textView.importsGraphics = false
+        textView.allowsUndo = true
+        textView.usesFindBar = true
+        textView.isIncrementalSearchingEnabled = true
+        textView.isAutomaticQuoteSubstitutionEnabled = false
+        textView.isAutomaticDashSubstitutionEnabled = false
+        textView.isAutomaticTextReplacementEnabled = false
+        textView.isAutomaticSpellingCorrectionEnabled = false
+        textView.isAutomaticLinkDetectionEnabled = false
+        textView.isContinuousSpellCheckingEnabled = false
+        textView.font = textView.sourceFont
+        textView.setAccessibilityLabel("源码编辑器")
+
+        scrollView.documentView = textView
+        let clip = scrollView.contentView
+        clip.postsBoundsChangedNotifications = true
+        clip.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(viewportDidChange), name: NSView.boundsDidChangeNotification, object: clip)
+        NotificationCenter.default.addObserver(self, selector: #selector(viewportDidChange), name: NSView.frameDidChangeNotification, object: clip)
+        scrollView.hasVerticalScroller = true
+        scrollView.autohidesScrollers = true
+        scrollView.hasVerticalRuler = true
+        scrollView.verticalRulerView = ruler
+        scrollView.rulersVisible = true
+        ruler.clientView = textView
+        ruler.clipsToBounds = true
+        ruler.document = self
+        ruler.ruleThickness = 42
+        setWrap(true)
+    }
+
+    func load(_ source: String) {
+        guard textView.committedText != source else { return }
+        isLoading = true
+        textView.clearAdditionalCarets()
+        let oldOffset = textView.selectedRange().location
+        textView.breakUndoCoalescing()
+        textView.string = source
+        textView.font = textView.sourceFont
+        updateTypingStyle()
+        recolorEditedText()
+        textView.undoManager?.removeAllActions()
+        textView.setSelectedRange(NSRange(location: min(oldOffset, storage.length), length: 0))
+        isLoading = false
+    }
+
+    func setWrap(_ enabled: Bool) {
+        guard wrapsLines != enabled else { return }
+        wrapsLines = enabled
+        textView.isHorizontallyResizable = !enabled
+        textView.autoresizingMask = enabled ? [.width] : []
+        container.widthTracksTextView = enabled
+        container.containerSize = NSSize(width: enabled ? max(scrollView.contentSize.width, 1) : CGFloat.greatestFiniteMagnitude,
+                                         height: CGFloat.greatestFiniteMagnitude)
+        if enabled { textView.setFrameSize(NSSize(width: scrollView.contentSize.width, height: textView.frame.height)) }
+        scrollView.hasHorizontalScroller = !enabled
+        ruler.needsDisplay = true
+        viewportChanged?()
+    }
+
+    func setPalette(_ colors: EditorPalette) {
+        guard !didApplyPalette || palette.dark != colors.dark else { return }
+        didApplyPalette = true
+        palette = colors
+        textView.backgroundColor = colors.background
+        textView.textColor = colors.foreground
+        textView.insertionPointColor = colors.foreground
+        textView.selectedTextAttributes = [.backgroundColor: colors.selection, .foregroundColor: colors.selectionInk]
+        updateTypingStyle()
+        scrollView.backgroundColor = colors.background
+        ruler.palette = colors
+        recolor(NSRange(location: 0, length: storage.length))
+        ruler.needsDisplay = true
+    }
+
+    private func updateTypingStyle() {
+        textView.typingAttributes = [.font: textView.sourceFont, .foregroundColor: palette.foreground]
+    }
+
+    func lineIndex(at offset: Int) -> Int {
+        var lower = 0
+        var upper = lineStarts.count
+        while upper - lower > 1 {
+            let middle = (lower + upper) / 2
+            if lineStarts[middle] <= offset { lower = middle } else { upper = middle }
+        }
+        return lower
+    }
+
+    func sourceLocation(at offset: Int) -> (line: Int, column: Int) {
+        let index = lineIndex(at: offset)
+        return (index + 1, offset - lineStarts[index] + 1)
+    }
+
+    var viewportLocation: (line: Int, column: Int) {
+        let visible = scrollView.contentView.documentVisibleRect
+        let inset = textView.textContainerOrigin.y
+        guard storage.length > 0, visible.minY > inset + 0.01, visible.width > 0, visible.height > 0 else { return (1, 1) }
+        let center = NSPoint(x: 0, y: max(0, visible.midY - inset))
+        let glyph = layoutManager.glyphIndex(for: center, in: container)
+        if layoutManager.extraLineFragmentTextContainer === container,
+           let last = lineStarts.last, last == storage.length, center.y >= layoutManager.extraLineFragmentRect.minY {
+            return sourceLocation(at: last)
+        }
+        guard layoutManager.isValidGlyphIndex(glyph) else { return sourceLocation(at: storage.length) }
+        var row = NSRange()
+        layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &row)
+        return sourceLocation(at: layoutManager.characterIndexForGlyph(at: row.location))
+    }
+
+    var navigationState: SourceEditor.NavigationState {
+        let selection = textView.committedSelection
+        let offset = scrollView.contentView.bounds.origin
+        return SourceEditor.NavigationState(selectionLocation: selection.location, selectionLength: selection.length,
+                                            horizontalOffset: offset.x, verticalOffset: offset.y)
+    }
+
+    func restoreNavigation(_ state: SourceEditor.NavigationState) {
+        let source = storage.string as NSString
+        let start = min(max(state.selectionLocation, 0), source.length)
+        let length = min(max(state.selectionLength, 0), source.length - start)
+        let selection = source.rangeOfComposedCharacterSequences(for: NSRange(location: start, length: length))
+        textView.setSelectedRange(length == 0 ? NSRange(location: selection.location, length: 0) : selection)
+
+        let clip = scrollView.contentView
+        let horizontal = state.horizontalOffset.isFinite ? state.horizontalOffset : 0
+        let vertical = state.verticalOffset.isFinite ? state.verticalOffset : 0
+        let proposed = NSRect(origin: NSPoint(x: horizontal, y: vertical), size: clip.bounds.size)
+        let textRect = proposed.offsetBy(dx: -textView.textContainerOrigin.x, dy: -textView.textContainerOrigin.y)
+        layoutManager.ensureLayout(forBoundingRect: textRect, in: container)
+        scrollView.layoutSubtreeIfNeeded()
+        let visible = clip.constrainBoundsRect(NSRect(origin: proposed.origin, size: clip.bounds.size))
+        clip.scroll(to: visible.origin)
+        scrollView.reflectScrolledClipView(clip)
+    }
+
+    @objc private func viewportDidChange(_ notification: Notification) {
+        viewportChanged?()
+    }
+
+    func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
+                     range editedRange: NSRange, changeInLength delta: Int) {
+        guard editedMask.contains(.editedCharacters) else { return }
+        let source = storage.string as NSString
+        var starts = [0]
+        var offset = 0
+        while offset < source.length {
+            var end = 0
+            var contentsEnd = 0
+            source.getLineStart(nil, end: &end, contentsEnd: &contentsEnd, for: NSRange(location: offset, length: 0))
+            if end > contentsEnd { starts.append(end) }
+            offset = end
+        }
+        lineStarts = starts
+
+        let lower = min(editedRange.location, source.length)
+        let upper = min(NSMaxRange(editedRange), source.length)
+        uncoloredRange = uncoloredRange == nil
+            ? source.lineRange(for: NSRange(location: lower, length: upper - lower))
+            : NSRange(location: 0, length: source.length)
+    }
+
+    func recolorEditedText() {
+        guard let range = uncoloredRange else { return }
+        uncoloredRange = nil
+        // Layout-manager glyph ranges are current after NSTextStorage finishes the edit.
+        recolor(range)
+        ruler.ruleThickness = max(42, CGFloat(String(lineStarts.count).count) * 7 + 17)
+        ruler.needsDisplay = true
+    }
+
+    private func recolor(_ range: NSRange) {
+        guard range.length > 0 else { return }
+        let source = storage.string
+        layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: range)
+        for rule in language.rules {
+            let color = palette.color(for: rule.kind)
+            for match in rule.expression.matches(in: source, options: [.withTransparentBounds, .withoutAnchoringBounds], range: range) {
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: color, forCharacterRange: match.range(at: rule.capture))
+            }
+        }
+    }
+}
+
+@MainActor
+private final class EditorTextView: NSTextView {
+    var sync: (() -> Void)?
+    var tab: ((Bool) -> Bool)?
+    var usesTeXCompletion = false
+    let sourceFont = NSFont(name: "SarasaMonoSC-Regular", size: 14) ?? .monospacedSystemFont(ofSize: 14, weight: .regular)
+    private let documentUndo = UndoManager()
+    private var carets: [EditorCaret] = []
+    private var caretGesture: CaretGesture?
+    private var applyingCaretEdit = false
+    private var composition: CaretComposition?
+    private var restoringNativeComposition = false
+    var hasAdditionalCarets: Bool { !carets.isEmpty }
+    var isProvisionalComposition: Bool { composition != nil || restoringNativeComposition }
+    var committedSelection: NSRange { composition?.carets.last?.range ?? selectedRange() }
+    var committedText: String {
+        let marked = markedRange()
+        guard let composition, marked.location != NSNotFound else { return string }
+        return (string as NSString).replacingCharacters(in: marked, with: composition.primaryText)
+    }
+    override var undoManager: UndoManager? { documentUndo }
+    var completionQuery: TeXCompletion? {
+        guard usesTeXCompletion, !hasAdditionalCarets, selectedRange().length == 0 else { return nil }
+        return TeXCompletion(source: string, caret: selectedRange().location)
+    }
+
+    override var rangeForUserCompletion: NSRange {
+        completionQuery?.range ?? super.rangeForUserCompletion
+    }
+
+    override func insertCompletion(_ word: String, forPartialWordRange charRange: NSRange, movement: Int, isFinal flag: Bool) {
+        let source = string as NSString
+        guard flag, movement != NSTextMovement.cancel.rawValue, charRange.location <= source.length,
+              charRange.length <= source.length - charRange.location,
+              let template = TeXCompletion.snippets[word],
+              NSMaxRange(charRange) == source.length || ![UInt16(0x7B), UInt16(0x5B)].contains(source.character(at: NSMaxRange(charRange))) else {
+            super.insertCompletion(word, forPartialWordRange: charRange, movement: movement, isFinal: flag)
+            return
+        }
+
+        let line = source.lineRange(for: NSRange(location: charRange.location, length: 0))
+        let linePrefix = source.substring(with: NSRange(location: line.location, length: charRange.location - line.location))
+        let indent = String(linePrefix.prefix(while: { $0 == " " || $0 == "\t" }))
+        let newline = source.range(of: "\r\n").location == NSNotFound ? "\n" : "\r\n"
+        let rendered = template.replacingOccurrences(of: "\n", with: newline + indent)
+        let placeholder = (rendered as NSString).range(of: "¦").location
+        let replacement = rendered.replacingOccurrences(of: "¦", with: "")
+        super.insertCompletion(replacement, forPartialWordRange: charRange, movement: movement, isFinal: true)
+        guard placeholder != NSNotFound else { return }
+        let caret = min(charRange.location + placeholder, (string as NSString).length)
+        setSelectedRange(NSRange(location: caret, length: 0))
+        scrollRangeToVisible(NSRange(location: caret, length: 0))
+    }
+
+    override func keyDown(with event: NSEvent) {
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if hasAdditionalCarets, modifiers.isDisjoint(with: [.command, .control, .option, .shift]),
+           moveAdditionalCarets(for: event.keyCode) { return }
+        if hasAdditionalCarets, event.keyCode == 53 {
+            clearAdditionalCarets()
+            return
+        }
+        if hasAdditionalCarets, modifiers.contains(.shift), [123, 124, 125, 126].contains(event.keyCode) {
+            clearAdditionalCarets()
+        }
+        if usesTeXCompletion, isEditable, modifiers == .control, event.keyCode == 49, !hasMarkedText() {
+            if !hasAdditionalCarets { complete(nil) }
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func insertTab(_ sender: Any?) {
+        if hasAdditionalCarets { editAdditionalCarets(.tab); return }
+        if tab?(false) != true { super.insertTab(sender) }
+    }
+
+    override func insertBacktab(_ sender: Any?) {
+        if hasAdditionalCarets { editAdditionalCarets(.outdent); return }
+        if tab?(true) != true { super.insertBacktab(sender) }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "j", let sync {
+            sync()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        let modifiers = event.modifierFlags
+        if usesTeXCompletion, modifiers.contains(.option), modifiers.isDisjoint(with: [.shift, .control, .command]) {
+            beginCaretGesture(event, additive: true)
+        } else {
+            clearAdditionalCarets()
+            super.mouseDown(with: event)
+        }
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if caretGesture != nil { moveCaretGesture(event) } else { super.mouseDragged(with: event) }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if caretGesture != nil { endCaretGesture(event) } else { super.mouseUp(with: event) }
+    }
+
+    override func otherMouseDown(with event: NSEvent) {
+        if usesTeXCompletion, event.buttonNumber == 2 { beginCaretGesture(event, additive: false) }
+        else { super.otherMouseDown(with: event) }
+    }
+
+    override func otherMouseDragged(with event: NSEvent) {
+        if caretGesture != nil { moveCaretGesture(event) } else { super.otherMouseDragged(with: event) }
+    }
+
+    override func otherMouseUp(with event: NSEvent) {
+        if caretGesture != nil { endCaretGesture(event) } else { super.otherMouseUp(with: event) }
+    }
+
+    override func insertText(_ value: Any, replacementRange: NSRange) {
+        let text = (value as? NSAttributedString)?.string ?? (value as? String)
+        if let composition, let text,
+           replacementRange.location == NSNotFound || replacementRange == markedRange() || replacementRange == selectedRange() {
+            restorePrecomposition(composition)
+            if !text.isEmpty { editAdditionalCarets(.insert(text, pair: false)) }
+        } else if hasAdditionalCarets, replacementRange.location == NSNotFound || replacementRange == selectedRange(), let text {
+            editAdditionalCarets(.insert(text, pair: true))
+        } else {
+            clearAdditionalCarets()
+            super.insertText(value, replacementRange: replacementRange)
+        }
+    }
+
+    override func setMarkedText(_ value: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        if composition == nil, let primary = carets.last,
+           replacementRange.location == NSNotFound || replacementRange == primary.range {
+            composition = CaretComposition(carets: carets, primaryText: (string as NSString).substring(with: primary.range))
+            carets.removeAll()
+            needsDisplay = true
+        }
+        guard let composition else {
+            clearAdditionalCarets()
+            super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange)
+            return
+        }
+        let text = (value as? NSAttributedString)?.string ?? (value as? String)
+        if text?.isEmpty == true {
+            restorePrecomposition(composition)
+            return
+        }
+        documentUndo.disableUndoRegistration()
+        defer { documentUndo.enableUndoRegistration() }
+        super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange)
+    }
+
+    override func unmarkText() {
+        guard let composition, !restoringNativeComposition else { super.unmarkText(); return }
+        let marked = markedRange()
+        guard marked.location != NSNotFound else { restorePrecomposition(composition); return }
+        let text = (string as NSString).substring(with: marked)
+        restorePrecomposition(composition)
+        if !text.isEmpty { editAdditionalCarets(.insert(text, pair: false)) }
+    }
+
+    override func deleteBackward(_ sender: Any?) {
+        if hasAdditionalCarets { editAdditionalCarets(.backward) } else { super.deleteBackward(sender) }
+    }
+
+    override func deleteForward(_ sender: Any?) {
+        if hasAdditionalCarets { editAdditionalCarets(.forward) } else { super.deleteForward(sender) }
+    }
+
+    override func insertNewline(_ sender: Any?) {
+        if hasAdditionalCarets { editAdditionalCarets(.newline) } else { super.insertNewline(sender) }
+    }
+
+    override func copy(_ sender: Any?) {
+        if hasAdditionalCarets { _ = copyCaretRanges() } else { super.copy(sender) }
+    }
+
+    override func cut(_ sender: Any?) {
+        guard hasAdditionalCarets else { super.cut(sender); return }
+        guard isEditable, let ranges = copyCaretRanges() else { return }
+        setCarets(ranges)
+        editAdditionalCarets(.insert("", pair: false))
+    }
+
+    override func paste(_ sender: Any?) {
+        guard hasAdditionalCarets else { super.paste(sender); return }
+        if let value = NSPasteboard.general.string(forType: .string) { editAdditionalCarets(.insert(value, pair: false)) }
+    }
+
+    override func didChangeText() {
+        if !applyingCaretEdit, !isProvisionalComposition { clearAdditionalCarets() }
+        super.didChangeText()
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard hasAdditionalCarets, let layoutManager, let textContainer else { return }
+        let origin = textContainerOrigin
+        let tint = (selectedTextAttributes[.backgroundColor] as? NSColor ?? .selectedTextBackgroundColor).withAlphaComponent(0.32)
+        let containerRect = dirtyRect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let visibleGlyphs = layoutManager.glyphRange(forBoundingRect: containerRect, in: textContainer)
+        let visibleCharacters = layoutManager.characterRange(forGlyphRange: visibleGlyphs, actualGlyphRange: nil)
+        for (index, caret) in carets.enumerated() {
+            guard visibleGlyphs.length == 0 || (caret.range.location <= NSMaxRange(visibleCharacters)
+                && NSMaxRange(caret.range) >= visibleCharacters.location) else { continue }
+            if caret.range.length > 0, index != carets.count - 1 {
+                let glyphs = layoutManager.glyphRange(forCharacterRange: caret.range, actualCharacterRange: nil)
+                tint.setFill()
+                layoutManager.enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: glyphs, in: textContainer) { rect, _ in
+                    rect.offsetBy(dx: origin.x, dy: origin.y).intersection(dirtyRect).fill()
+                }
+            }
+            guard caret.range.length == 0 || caret.endPadding > 0 else { continue }
+            let insertion = insertionPosition(at: NSMaxRange(caret.range))
+            let x = insertion.x + CGFloat(caret.padding) * spaceWidth
+            let width = CGFloat(caret.endPadding - caret.padding) * spaceWidth
+            if width > 0 {
+                tint.setFill()
+                NSRect(x: x, y: insertion.y, width: width, height: insertion.height).intersection(dirtyRect).fill()
+            } else if index != carets.count - 1 || caret.padding > 0 {
+                insertionPointColor.setFill()
+                NSRect(x: x, y: insertion.y, width: 1.5, height: insertion.height).intersection(dirtyRect).fill()
+            }
+        }
+    }
+
+    func clearAdditionalCarets() {
+        if let composition, !restoringNativeComposition { restorePrecomposition(composition) }
+        guard hasAdditionalCarets || caretGesture != nil else { return }
+        carets.removeAll()
+        caretGesture = nil
+        needsDisplay = true
+    }
+
+    private func restorePrecomposition(_ pending: CaretComposition) {
+        restoringNativeComposition = true
+        documentUndo.disableUndoRegistration()
+        let marked = markedRange()
+        if marked.location != NSNotFound {
+            super.insertText(pending.primaryText, replacementRange: marked)
+        } else {
+            super.unmarkText()
+        }
+        documentUndo.enableUndoRegistration()
+        restoringNativeComposition = false
+        composition = nil
+        setCarets(pending.carets)
+    }
+
+    private func setCarets(_ values: [EditorCaret]) {
+        let source = string as NSString
+        var normalized: [EditorCaret] = []
+        for candidate in values {
+            let snapped = snappedRange(candidate.range, in: source)
+            var caret = EditorCaret(range: snapped, padding: candidate.padding, endPadding: candidate.endPadding)
+            normalized.removeAll { $0 == caret }
+            for i in normalized.indices.reversed() {
+                let old = normalized[i]
+                let crosses = caret.range.location < NSMaxRange(old.range) && old.range.location < NSMaxRange(caret.range)
+                let sharedStart = caret.range.location == old.range.location && caret.padding == old.padding
+                if crosses || sharedStart {
+                    caret = EditorCaret(range: NSUnionRange(old.range, caret.range))
+                    normalized.remove(at: i)
+                }
+            }
+            normalized.append(caret)
+        }
+        guard let primary = normalized.last else { clearAdditionalCarets(); return }
+        carets = normalized
+        setSelectedRange(primary.range)
+        needsDisplay = true
+    }
+
+    private func revealPrimaryCaret() {
+        guard let primary = carets.last else { return }
+        if primary.endPadding == 0 {
+            scrollRangeToVisible(primary.range)
+        } else {
+            let point = insertionPosition(at: NSMaxRange(primary.range))
+            scrollToVisible(NSRect(x: point.x + CGFloat(primary.endPadding) * spaceWidth,
+                                   y: point.y, width: 2, height: point.height))
+        }
+    }
+
+    private func beginCaretGesture(_ event: NSEvent, additive: Bool) {
+        window?.makeFirstResponder(self)
+        let point = convert(event.locationInWindow, from: nil)
+        caretGesture = CaretGesture(start: point, additive: additive)
+    }
+
+    private func moveCaretGesture(_ event: NSEvent) {
+        guard var gesture = caretGesture else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        if !gesture.dragging, abs(point.x - gesture.start.x) < 3, abs(point.y - gesture.start.y) < 3 { return }
+        gesture.dragging = true
+        caretGesture = gesture
+        autoscroll(with: event)
+        setCarets(rectangle(from: gesture.start, to: convert(event.locationInWindow, from: nil)))
+    }
+
+    private func endCaretGesture(_ event: NSEvent) {
+        guard let gesture = caretGesture else { return }
+        moveCaretGesture(event)
+        if caretGesture?.dragging != true {
+            let target = caret(at: gesture.start)
+            let existing = carets.isEmpty ? [EditorCaret(range: selectedRange())] : carets
+            setCarets(gesture.additive ? existing + [target] : [target])
+        }
+        caretGesture = nil
+    }
+
+    private var spaceWidth: CGFloat {
+        (" " as NSString).size(withAttributes: [.font: sourceFont]).width
+    }
+
+    private func row(at vertical: CGFloat) -> EditorRow {
+        guard let layoutManager, let textContainer else { return EditorRow(glyphs: .init(), frame: .zero) }
+        let y = max(vertical - textContainerOrigin.y, 0)
+        let glyph = layoutManager.glyphIndex(for: NSPoint(x: 0, y: y), in: textContainer)
+        let extra = layoutManager.extraLineFragmentRect
+        if layoutManager.extraLineFragmentTextContainer === textContainer, y >= extra.minY {
+            return EditorRow(glyphs: .init(), frame: extra)
+        }
+        guard layoutManager.isValidGlyphIndex(glyph) else {
+            return EditorRow(glyphs: .init(), frame: NSRect(x: 0, y: 0, width: textContainer.containerSize.width, height: 17))
+        }
+        var range = NSRange()
+        let frame = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &range)
+        return EditorRow(glyphs: range, frame: frame)
+    }
+
+    private func points(in row: EditorRow) -> [EditorInsertionPoint] {
+        guard let layoutManager, row.glyphs.length > 0 else {
+            return [EditorInsertionPoint(offset: (string as NSString).length, x: textContainer?.lineFragmentPadding ?? 0)]
+        }
+        let character = layoutManager.characterIndexForGlyph(at: row.glyphs.location)
+        let count = layoutManager.getLineFragmentInsertionPoints(forCharacterAt: character, alternatePositions: false,
+                                                                  inDisplayOrder: true, positions: nil, characterIndexes: nil)
+        var indices = [Int](repeating: 0, count: count)
+        var positions = [CGFloat](repeating: 0, count: count)
+        _ = layoutManager.getLineFragmentInsertionPoints(forCharacterAt: character, alternatePositions: false,
+                                                         inDisplayOrder: true, positions: &positions, characterIndexes: &indices)
+        return zip(indices, positions).map { EditorInsertionPoint(offset: $0, x: row.frame.minX + $1) }
+    }
+
+    private func caret(at point: NSPoint) -> EditorCaret {
+        caret(atX: point.x, in: row(at: point.y))
+    }
+
+    private func caret(atX x: CGFloat, in row: EditorRow) -> EditorCaret {
+        let points = points(in: row)
+        let location = x - textContainerOrigin.x
+        guard let closest = points.min(by: { abs($0.x - location) < abs($1.x - location) }) else {
+            return EditorCaret(range: .init(location: 0, length: 0))
+        }
+        let source = string as NSString
+        let atLineEnd = closest.offset == source.length || [10, 13, 0x2028, 0x2029].contains(source.character(at: closest.offset))
+        let extra = atLineEnd ? Int(min(20_000, max(0, ((location - closest.x) / max(1, spaceWidth)).rounded()))) : 0
+        return EditorCaret(range: NSRange(location: closest.offset, length: 0), padding: extra, endPadding: extra)
+    }
+
+    private func rectangle(from a: NSPoint, to b: NSPoint) -> [EditorCaret] {
+        guard let layoutManager else { return [] }
+        let first = row(at: min(a.y, b.y))
+        let last = row(at: max(a.y, b.y))
+        let left = min(a.x, b.x)
+        let right = max(a.x, b.x)
+        var result: [EditorCaret] = []
+        func appendRow(_ row: EditorRow) {
+            let start = caret(atX: left, in: row)
+            let end = caret(atX: right, in: row)
+            result.append(EditorCaret(range: NSUnionRange(start.range, end.range), padding: start.padding,
+                                      endPadding: max(start.padding, end.padding)))
+        }
+        if first.glyphs.length > 0 {
+            let end = last.glyphs.length > 0 ? NSMaxRange(last.glyphs) : layoutManager.numberOfGlyphs
+            let glyphs = NSRange(location: first.glyphs.location, length: end - first.glyphs.location)
+            layoutManager.enumerateLineFragments(forGlyphRange: glyphs) { rect, _, _, range, _ in appendRow(EditorRow(glyphs: range, frame: rect)) }
+        }
+        if last.glyphs.length == 0 { appendRow(last) }
+        if b.y < a.y { result.reverse() }
+        return result
+    }
+
+    private func insertionPosition(at offset: Int) -> (x: CGFloat, y: CGFloat, height: CGFloat) {
+        guard let layoutManager, let textContainer else { return (0, 0, 17) }
+        let origin = textContainerOrigin
+        let source = string as NSString
+        guard source.length > 0 else { return (origin.x + textContainer.lineFragmentPadding, origin.y, 17) }
+        let glyph = layoutManager.glyphIndexForCharacter(at: min(offset, max(0, source.length - 1)))
+        let row: EditorRow
+        if offset == source.length, layoutManager.extraLineFragmentTextContainer === textContainer {
+            row = EditorRow(glyphs: .init(), frame: layoutManager.extraLineFragmentRect)
+        } else if layoutManager.isValidGlyphIndex(glyph) {
+            var glyphs = NSRange()
+            let frame = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &glyphs)
+            row = EditorRow(glyphs: glyphs, frame: frame)
+        } else {
+            row = EditorRow(glyphs: .init(), frame: NSRect(x: 0, y: 0, width: 0, height: 17))
+        }
+        let points = points(in: row)
+        let insertion = points.min(by: { abs($0.offset - offset) < abs($1.offset - offset) })
+        return (origin.x + (insertion?.x ?? 0), origin.y + row.frame.minY, max(1, row.frame.height))
+    }
+}
+
+private struct EditorCaret: Equatable {
+    var range: NSRange
+    var padding = 0
+    var endPadding = 0
+    var isEmpty: Bool { range.length == 0 && padding == endPadding }
+}
+
+private struct CaretGesture {
+    let start: NSPoint
+    let additive: Bool
+    var dragging = false
+}
+
+private struct CaretComposition {
+    let carets: [EditorCaret]
+    let primaryText: String
+}
+
+private struct EditorRow {
+    let glyphs: NSRange
+    let frame: NSRect
+}
+
+private struct EditorInsertionPoint {
+    let offset: Int
+    let x: CGFloat
+}
+
+private enum CaretCommand {
+    case insert(String, pair: Bool), backward, forward, newline, tab, outdent
+}
+
+private struct CaretEdit {
+    let index: Int
+    let range: NSRange
+    let text: String
+    let pad: Int
+    let newSelection: NSRange
+    let newPadding: Int
+}
+
+private extension EditorTextView {
+    func snappedRange(_ range: NSRange, in source: NSString) -> NSRange {
+        let start = min(range.location, source.length)
+        if range.length > 0 {
+            let end = min(NSMaxRange(range), source.length)
+            if end > start {
+                return NSUnionRange(source.editorCharacter(at: start), source.editorCharacter(at: end - 1))
+            }
+        }
+        if start == source.length { return NSRange(location: start, length: 0) }
+        let grapheme = source.editorCharacter(at: start)
+        return NSRange(location: grapheme.location, length: 0)
+    }
+
+    func copyCaretRanges() -> [EditorCaret]? {
+        let source = string as NSString
+        let wholeLines = carets.allSatisfy(\.isEmpty)
+        var ranges = carets.sorted { $0.range.location < $1.range.location }
+        if wholeLines {
+            var seen = Set<NSRange>()
+            ranges = ranges.compactMap { caret in
+                let line = source.lineRange(for: caret.range)
+                return seen.insert(line).inserted ? EditorCaret(range: line) : nil
+            }
+        }
+        let copied = ranges.map { source.substring(with: $0.range) }.joined(separator: wholeLines ? "" : "\n")
+        guard !copied.isEmpty else { return nil }
+        NSPasteboard.general.clearContents()
+        return NSPasteboard.general.setString(copied, forType: .string) ? ranges : nil
+    }
+
+    func moveAdditionalCarets(for keyCode: UInt16) -> Bool {
+        guard [115, 119, 123, 124, 125, 126].contains(keyCode) else { return false }
+        let source = string as NSString
+        let moved = carets.map { caret -> EditorCaret in
+            let start = caret.range.location
+            let end = NSMaxRange(caret.range)
+            let padding = caret.endPadding
+            var offset = end
+            var virtual = 0
+            switch keyCode {
+            case 123:
+                if !caret.isEmpty { offset = start; virtual = caret.padding }
+                else if padding > 0 { virtual = padding - 1 }
+                else if start > 0 { offset = source.editorCharacter(at: start - 1).location }
+            case 124:
+                if !caret.isEmpty { virtual = padding }
+                else if padding > 0 { virtual = padding + 1 }
+                else if end < source.length { offset = NSMaxRange(source.editorCharacter(at: end)) }
+            case 115, 119:
+                var first = 0
+                var last = 0
+                source.getLineStart(&first, end: nil, contentsEnd: &last, for: NSRange(location: end, length: 0))
+                offset = keyCode == 115 ? first : last
+            default:
+                let point = insertionPosition(at: end)
+                let height = point.height
+                let delta = keyCode == 126 ? -0.5 * height : 1.5 * height
+                return self.caret(at: NSPoint(x: point.x + CGFloat(padding) * spaceWidth, y: point.y + delta))
+            }
+            return EditorCaret(range: NSRange(location: offset, length: 0), padding: virtual, endPadding: virtual)
+        }
+        setCarets(moved)
+        revealPrimaryCaret()
+        return true
+    }
+
+    func editAdditionalCarets(_ command: CaretCommand) {
+        guard isEditable, hasAdditionalCarets else { return }
+        let source = string as NSString
+        let edits = carets.enumerated().map { planEdit(command, caret: $0.element, index: $0.offset, source: source) }
+            .sorted { left, right in
+                if left.range.location != right.range.location { return left.range.location < right.range.location }
+                if left.range.length != right.range.length { return left.range.length > right.range.length }
+                return left.pad < right.pad
+            }
+        guard let first = edits.first, let end = edits.map({ NSMaxRange($0.range) }).max() else { return }
+        let base = first.range.location
+        let affected = NSRange(location: base, length: end - base)
+        let replacement = NSMutableString(capacity: affected.length)
+        var cursor = base
+        var lastPosition: Int?
+        var existingPadding = 0
+        var results = [EditorCaret](repeating: EditorCaret(range: .init()), count: edits.count)
+        for edit in edits {
+            let position = edit.range.location
+            if position > cursor {
+                replacement.append(source.substring(with: NSRange(location: cursor, length: position - cursor)))
+                cursor = position
+            }
+            if position != lastPosition { existingPadding = 0; lastPosition = position }
+            // Two paired or adjacent deletions may cover the same source character.
+            // Each UTF-16 span is consumed once while the edit is assembled.
+            if position < cursor, !edit.text.isEmpty { return }
+            if !edit.text.isEmpty, edit.pad > existingPadding {
+                replacement.append(String(repeating: " ", count: edit.pad - existingPadding))
+                existingPadding = edit.pad
+            }
+            let selection = NSRange(location: base + replacement.length + edit.newSelection.location, length: edit.newSelection.length)
+            results[edit.index] = EditorCaret(range: selection, padding: edit.newPadding, endPadding: edit.newPadding)
+            replacement.append(edit.text)
+            cursor = max(cursor, NSMaxRange(edit.range))
+        }
+        let updated = replacement as String
+        let changed = source.substring(with: affected) != updated
+        applyingCaretEdit = true
+        defer { applyingCaretEdit = false }
+        if changed {
+            breakUndoCoalescing()
+            guard shouldChangeText(in: affected, replacementString: updated) else { return }
+            textStorage?.replaceCharacters(in: affected, with: updated)
+        }
+        setCarets(results)
+        revealPrimaryCaret()
+        if changed {
+            didChangeText()
+            breakUndoCoalescing()
+        }
+    }
+
+    func planEdit(_ command: CaretCommand, caret: EditorCaret, index: Int, source: NSString) -> CaretEdit {
+        let start = caret.range.location
+        let end = NSMaxRange(caret.range)
+        let padding = caret.padding
+        let blank = NSRange(location: start, length: 0)
+        func plan(_ range: NSRange, _ text: String = "", location: Int = 0, selection: Int = 0, virtual: Int = 0) -> CaretEdit {
+            CaretEdit(index: index, range: range, text: text, pad: text.isEmpty ? 0 : padding,
+                      newSelection: NSRange(location: location, length: selection), newPadding: virtual)
+        }
+        var first = 0
+        var last = 0
+        var contentsEnd = 0
+        source.getLineStart(&first, end: &last, contentsEnd: &contentsEnd, for: blank)
+        let linePrefix = source.substring(with: NSRange(location: first, length: start - first))
+        let indent = String(linePrefix.prefix(while: { $0 == " " || $0 == "\t" }))
+        switch command {
+        case .backward, .forward, .outdent:
+            if !caret.isEmpty { return plan(caret.range, virtual: padding) }
+            if padding > 0 {
+                if case .forward = command { return plan(blank, virtual: padding) }
+                return plan(blank, virtual: padding - 1)
+            }
+            switch command {
+            case .backward:
+                guard start > 0 else { return plan(blank) }
+                if start < source.length {
+                    let pair = (source.character(at: start - 1), source.character(at: start))
+                    if pair == (123, 125) || pair == (91, 93) { return plan(NSRange(location: start - 1, length: 2)) }
+                }
+                return plan(source.editorCharacter(at: start - 1))
+            case .forward:
+                return start < source.length ? plan(source.editorCharacter(at: start)) : plan(blank)
+            default:
+                let previous = linePrefix.suffix(2)
+                let count = previous.last == "\t" ? 1 : previous.reversed().prefix(while: { $0 == " " }).count
+                return plan(NSRange(location: start - count, length: count))
+            }
+        case .newline:
+            let newline = contentsEnd < last ? source.substring(with: NSRange(location: contentsEnd, length: last - contentsEnd))
+                : source.range(of: "\r\n").location == NSNotFound ? "\n" : "\r\n"
+            let text = newline + indent
+            return plan(caret.range, text, location: (text as NSString).length)
+        case .tab:
+            let point = insertionPosition(at: start)
+            let left = textContainerOrigin.x + (textContainer?.lineFragmentPadding ?? 0)
+            let column = max(0, Int(((point.x - left) / max(1, spaceWidth)).rounded())) + padding
+            let count = 2 - column % 2
+            return plan(caret.range, String(repeating: " ", count: count), location: count)
+        case let .insert(value, pair):
+            if pair, value == "{" || value == "[" || value == "}" || value == "]",
+               !TeXCompletion.isComment(linePrefix), linePrefix.reversed().prefix(while: { $0 == "\\" }).count % 2 == 0 {
+                if caret.isEmpty, padding == 0, end < source.length,
+                   (value == "}" || value == "]"), source.substring(with: NSRange(location: end, length: 1)) == value {
+                    return plan(blank, location: 1)
+                }
+                if value == "{" || value == "[" {
+                    let selected = source.substring(with: caret.range)
+                    return plan(caret.range, value + selected + (value == "{" ? "}" : "]"), location: 1, selection: caret.range.length)
+                }
+            }
+            return plan(caret.range, value, location: (value as NSString).length, virtual: value.isEmpty ? padding : 0)
+        }
+    }
+}
+
+private extension NSString {
+    func editorCharacter(at offset: Int) -> NSRange {
+        let character = character(at: offset)
+        if character == 10, offset > 0, self.character(at: offset - 1) == 13 {
+            return NSRange(location: offset - 1, length: 2)
+        }
+        if character == 13, offset + 1 < length, self.character(at: offset + 1) == 10 {
+            return NSRange(location: offset, length: 2)
+        }
+        return rangeOfComposedCharacterSequence(at: offset)
+    }
+}
+
+private struct TeXCompletion {
+    enum Kind { case command, label, citation }
+
+    let kind: Kind
+    let range: NSRange
+    let prefix: String
+    let seed: String
+    let existingKeys: Set<String>
+
+    init?(source: String, caret: Int) {
+        let source = source as NSString
+        let line = source.lineRange(for: NSRange(location: caret, length: 0))
+        let leading = source.substring(with: NSRange(location: line.location, length: caret - line.location)) as NSString
+        let all = NSRange(location: 0, length: leading.length)
+        guard Self.comment.firstMatch(in: leading as String, range: all) == nil else { return nil }
+
+        if let match = Self.reference.firstMatch(in: leading as String, range: all) {
+            kind = leading.substring(with: match.range(at: 1)).lowercased().contains("cite") ? .citation : .label
+            let typed = match.range(at: 3)
+            prefix = leading.substring(with: typed)
+            existingKeys = Set(leading.substring(with: match.range(at: 2)).split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+            let shift = typed.length == 0 ? 1 : 0
+            seed = shift == 0 ? "" : leading.substring(with: NSRange(location: typed.location - 1, length: 1))
+            range = NSRange(location: line.location + typed.location - shift, length: typed.length + shift)
+        } else if let match = Self.command.firstMatch(in: leading as String, range: all) {
+            kind = .command
+            let typed = match.range(at: 1)
+            prefix = leading.substring(with: typed)
+            range = NSRange(location: line.location + typed.location, length: typed.length)
+            seed = ""
+            existingKeys = []
+        } else {
+            return nil
+        }
+    }
+
+    private static let comment = try! NSRegularExpression(pattern: #"(?<!\\)(?:\\\\)*%"#)
+    static func isComment(_ line: String) -> Bool {
+        comment.firstMatch(in: line, range: NSRange(location: 0, length: (line as NSString).length)) != nil
+    }
+    private static let command = try! NSRegularExpression(pattern: #"(?<!\\)(?:\\\\)*(\\[A-Za-z@]*)$"#)
+    private static let reference = try! NSRegularExpression(pattern: #"(?<!\\)(?:\\\\)*\\([A-Za-z]*ref|[A-Za-z]*cite[A-Za-z]*)\*?(?:\[[^\]]*\]){0,2}\{((?:[^,{}]*,)*)[ \t]*([^,{}\s]*)$"#)
+
+    static let commands = [
+        "section", "subsection", "subsubsection", "chapter", "paragraph", "textbf", "textit", "emph", "texttt", "underline",
+        "label", "ref", "eqref", "autoref", "pageref", "cref", "cite", "citep", "citet", "parencite", "textcite", "autocite",
+        "nocite", "begin", "end", "itemize", "enumerate", "item", "equation", "align", "figure", "table",
+        "frac", "sqrt", "sum", "int", "left", "right", "mathrm", "mathbf", "mathbb", "text",
+        "alpha", "beta", "gamma", "delta", "epsilon", "theta", "lambda", "mu", "pi", "sigma", "phi", "omega", "infty", "times",
+        "cdot", "leq", "geq", "neq", "rightarrow", "includegraphics", "caption", "centering", "input", "include", "usepackage",
+        "documentclass", "newcommand", "bibliography", "bibliographystyle", "addbibresource", "printbibliography", "footnote",
+        "url", "href", "title", "author", "date", "maketitle", "tableofcontents", "newpage",
+    ].map { "\\" + $0 }
+
+    static let snippets: [String: String] = {
+        let singleArgument = [
+            "section", "subsection", "subsubsection", "chapter", "paragraph", "textbf", "textit", "emph", "texttt", "underline",
+            "label", "ref", "eqref", "autoref", "pageref", "cref", "cite", "citep", "citet", "parencite", "textcite", "autocite",
+            "nocite", "end", "sqrt", "mathrm", "mathbf", "mathbb", "text", "caption", "input", "include", "usepackage", "documentclass",
+            "bibliography", "bibliographystyle", "addbibresource", "footnote", "url", "title", "author", "date",
+        ]
+        var snippets = Dictionary(uniqueKeysWithValues: singleArgument.map { ("\\" + $0, "\\" + $0 + "{¦}") })
+        snippets.merge([
+            "\\begin": "\\begin{¦}\n  \n\\end{}",
+            "\\itemize": "\\begin{itemize}\n  \\item ¦\n\\end{itemize}",
+            "\\enumerate": "\\begin{enumerate}\n  \\item ¦\n\\end{enumerate}",
+            "\\item": "\\item ¦",
+            "\\equation": "\\begin{equation}\n  ¦\n\\end{equation}",
+            "\\align": "\\begin{align}\n  ¦ &= \n\\end{align}",
+            "\\figure": "\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{¦}\n  \\caption{}\n  \\label{fig:}\n\\end{figure}",
+            "\\table": "\\begin{table}[htbp]\n  \\centering\n  \\caption{¦}\n  \\begin{tabular}{ll}\n    \\hline\n     & \\\\\n    \\hline\n  \\end{tabular}\n  \\label{tab:}\n\\end{table}",
+            "\\frac": "\\frac{¦}{}",
+            "\\sum": "\\sum_{¦}^{}",
+            "\\int": "\\int_{¦}^{}",
+            "\\left": "\\left(¦\\right)",
+            "\\includegraphics": "\\includegraphics[width=\\linewidth]{¦}",
+            "\\newcommand": "\\newcommand{\\¦}{}",
+            "\\href": "\\href{¦}{}",
+        ], uniquingKeysWith: { _, snippet in snippet })
+        return snippets
+    }()
+}
+
+@MainActor
+private final class SourceLineRuler: NSRulerView {
+    weak var document: EditorDocument?
+    var palette = EditorPalette(dark: false)
+
+    override func drawHashMarksAndLabels(in rect: NSRect) {
+        guard let document, let scrollView,
+              let layout = document.textView.layoutManager,
+              let container = document.textView.textContainer else { return }
+        let view = document.textView
+        let origin = view.textContainerOrigin
+        let visible = scrollView.contentView.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular),
+            .foregroundColor: palette.lineNumber,
+        ]
+        let activeLine = document.lineIndex(at: view.selectedRange().location)
+        palette.background.setFill()
+        rect.intersection(bounds).fill()
+
+        func draw(line: Int, at fragment: NSRect) {
+            let point = convert(NSPoint(x: 0, y: fragment.minY + origin.y), from: view)
+            let label = "\(line + 1)" as NSString
+            let size = label.size(withAttributes: attributes)
+            var style = attributes
+            if line == activeLine { style[.foregroundColor] = palette.foreground }
+            let y = isFlipped ? point.y + (fragment.height - size.height) / 2 : point.y - (fragment.height + size.height) / 2
+            label.draw(at: NSPoint(x: ruleThickness - size.width - 8, y: y), withAttributes: style)
+        }
+
+        let visibleGlyphs = layout.glyphRange(forBoundingRect: visible, in: container)
+        layout.enumerateLineFragments(forGlyphRange: visibleGlyphs) { fragment, _, _, glyphs, _ in
+            let character = layout.characterIndexForGlyph(at: glyphs.location)
+            let line = document.lineIndex(at: character)
+            if document.lineStarts[line] == character { draw(line: line, at: fragment) }
+        }
+
+        let lastLine = document.lineStarts.count - 1
+        if document.lineStarts[lastLine] == (view.string as NSString).length {
+            let fragment = layout.extraLineFragmentRect
+            if fragment.height > 0, visible.intersects(fragment) {
+                draw(line: lastLine, at: fragment)
+            } else if view.string.isEmpty {
+                draw(line: 0, at: NSRect(x: 0, y: 0, width: 1, height: 18))
+            }
+        }
+    }
+}
+
+private enum SourceLanguage {
+    case tex, bibliography, markdown
+
+    enum Kind { case command, comment, math, brace, number, field }
+
+    struct Rule {
+        let kind: Kind
+        let expression: NSRegularExpression
+        let capture: Int
+
+        init(_ kind: Kind, _ pattern: String, capture: Int = 0) {
+            self.kind = kind
+            self.capture = capture
+            expression = try! NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])
+        }
+    }
+
+    init(path: String) {
+        switch URL(fileURLWithPath: path).pathExtension.lowercased() {
+        case "bib": self = .bibliography
+        case "md", "markdown": self = .markdown
+        default: self = .tex
+        }
+    }
+
+    var rules: [Rule] {
+        switch self {
+        case .tex: return Self.texRules
+        case .bibliography: return Self.bibRules
+        case .markdown: return Self.markdownRules
+        }
+    }
+
+    private static let texRules: [Rule] = [
+        Rule(.brace, #"[{}\[\]]"#),
+        Rule(.number, #"\b\d+(?:\.\d+)?\b"#),
+        Rule(.math, #"(?<!\\)\$\$?[^$\r\n]*\$\$?|\\\([^\r\n]*?\\\)|(?<!\\)\$\$?|\\[\[\]]"#),
+        Rule(.command, #"\\(?:[A-Za-z@]+\*?|[^\s\[\]()])"#),
+        Rule(.comment, #"(?<!\\)(?:\\\\)*(%[^\r\n]*)"#, capture: 1),
+    ]
+    private static let bibRules: [Rule] = [
+        Rule(.brace, #"[{}(),=]"#),
+        Rule(.number, #"\b\d+(?:\.\d+)?\b"#),
+        Rule(.field, #"\b[A-Za-z][A-Za-z0-9_.:-]*(?=\s*=)"#),
+        Rule(.command, #"@[A-Za-z]+"#),
+        Rule(.comment, #"(?<!\\)%[^\r\n]*"#),
+    ]
+    private static let markdownRules: [Rule] = [
+        Rule(.command, #"^\s{0,3}#{1,6}\s[^\r\n]*|^\s*(?:[-+*]|\d+[.)])(?=\s)"#),
+        Rule(.field, #"\[[^\r\n\]]*\]\([^\r\n)]*\)"#),
+        Rule(.math, #"(?<!\\)\$\$?[^$\r\n]*\$\$?"#),
+        Rule(.number, #"`+[^`\r\n]*`+"#),
+    ]
+}
+
+private struct EditorPalette {
+    let dark: Bool
+    var background: NSColor { color(dark ? 0x2C2525 : 0xFFFFFF) }
+    var foreground: NSColor { color(dark ? 0xD8CCC8 : 0x1F2328) }
+    var lineNumber: NSColor { color(dark ? 0x938889 : 0x656D76) }
+    var selection: NSColor { color(dark ? 0xA8C7FA : 0x0969DA) }
+    var selectionInk: NSColor { color(dark ? 0x17243A : 0xFFFFFF) }
+
+    func color(for kind: SourceLanguage.Kind) -> NSColor {
+        switch kind {
+        case .command: color(dark ? 0xFD6883 : 0xCF222E)
+        case .comment: color(dark ? 0x938889 : 0x6E7781)
+        case .math: color(dark ? 0xF9CC6C : 0x0A3069)
+        case .brace: color(dark ? 0xC3B7B8 : 0x1F2328)
+        case .number: color(dark ? 0xA8A9EB : 0x0550AE)
+        case .field: color(dark ? 0x85DACC : 0x953800)
+        }
+    }
+
+    private func color(_ hex: Int) -> NSColor {
+        NSColor(srgbRed: CGFloat((hex >> 16) & 255) / 255,
+                green: CGFloat((hex >> 8) & 255) / 255,
+                blue: CGFloat(hex & 255) / 255, alpha: 1)
+    }
+}

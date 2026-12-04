@@ -16,6 +16,41 @@ public sealed class ProjectService
         "documentclass", "LoadClass", "bibliographystyle", "includegraphics", "graphicspath"
     };
 
+    private static readonly HashSet<string> DetachedTextExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".sty", ".cls", ".bst", ".dtx", ".ins", ".def", ".clo", ".bbx", ".cbx", ".lbx", ".cfg", ".fd",
+        ".txt", ".rst", ".adoc", ".csv", ".json", ".yaml", ".yml", ".toml", ".xml", ".sh", ".ps1", ".cmd", ".bat", ".py", ".lua"
+    };
+
+    /// <summary>Reads an explicitly opened text file even when the current entry does not reference it.</summary>
+    public async Task<ProjectFile> ReadEditableFileAsync(string root, string path, CancellationToken ct = default)
+    {
+        root = Path.GetFullPath(root);
+        path = Path.GetFullPath(path, root);
+        EnsureSafePath(root, path);
+        var relative = Path.GetRelativePath(root, path);
+        if (relative.Split(Path.DirectorySeparatorChar).Any(component => component.StartsWith('.')))
+            throw new UnauthorizedAccessException($"无法打开项目中的隐藏文件：{relative}");
+        var extension = Path.GetExtension(path);
+        var kind = extension.ToLowerInvariant() switch
+        {
+            ".tex" or ".ltx" => ProjectFileKind.Tex,
+            ".bib" => ProjectFileKind.Bibliography,
+            ".md" or ".markdown" => ProjectFileKind.Markdown,
+            _ when DetachedTextExtensions.Contains(extension) || Path.GetFileName(path).ToUpperInvariant() is "MAKEFILE" or "README" or "LICENSE" => ProjectFileKind.Style,
+            _ => throw new InvalidOperationException($"不支持编辑此文件类型：{relative}")
+        };
+        await using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        var length = stream.Length;
+        if (length > MaximumTextFileBytes) throw new InvalidDataException($"文本文件不能超过 8 MB：{relative}");
+        var bytes = new byte[length];
+        await stream.ReadExactlyAsync(bytes, ct);
+        if (stream.ReadByte() >= 0) throw new IOException($"读取时文件被其他程序修改：{relative}");
+        EnsureSafePath(root, path);
+        try { return new ProjectFile(path, relative, kind, Decode(bytes).Text); }
+        catch (DecoderFallbackException ex) { throw new InvalidDataException($"文本不是有效的 UTF-8 或带 BOM 的 Unicode：{relative}", ex); }
+    }
+
     public async Task<TexProject> LoadAsync(string mainPath, CancellationToken ct = default, string? rootDirectory = null)
     {
         mainPath = Path.GetFullPath(mainPath);

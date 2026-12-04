@@ -1,0 +1,1176 @@
+import AppKit
+import Darwin
+import UniformTypeIdentifiers
+
+@main struct TeXeedMain {
+    @MainActor static func main() {
+        signal(SIGPIPE, SIG_IGN)
+        let application = NSApplication.shared
+        let delegate = AppDelegate()
+        application.setActivationPolicy(.regular)
+        application.delegate = delegate
+        withExtendedLifetime(delegate) { application.run() }
+    }
+}
+
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
+    private let state = Workspace()
+    private lazy var home = WelcomeView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
+    private lazy var workspace = WorkspaceView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
+    private let window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 1260, height: 795),
+        styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+        backing: .buffered,
+        defer: false
+    )
+    private lazy var ai = AIWorkspaceController(view: workspace.aiPane, window: window)
+    private let recentsMenu = NSMenu(title: "最近打开")
+    private let defaults = UserDefaults.standard
+    private var recents: [String] = []
+    private var dark = true
+    private var wordWrap = true
+    private var invert = true
+    private var crop = true
+    private var searchResults: [IndexEntry] = []
+    private var searchTask: Task<Void, Never>?
+    private var syncTask: Task<Void, Never>?
+    private var isPDFReadingManually = false
+    private var markdownTask: Task<Void, Never>?
+    private var markdownPath: String?
+    private var markdownVisible = false
+    private var aiTabOpen = false
+    private var showingAI = false
+    private var hiddenPreviews: Set<String> = []
+    private var primaryPreviewEntry: String?
+    private var dockEdge = AdditionalPDFDocks.Edge.right
+    private var dockFiles: [String: String] = [:]
+    private var previewReadings: [String: PDFReadingState] = [:]
+    private var persistenceTask: Task<Void, Never>?
+    private var collapsed: Set<String> = []
+    private var favorites: [String] = []
+    private var restoredRoot: String?
+    private var lastRestoredProject: String?
+    private var sidebarCache: (root: String, date: Date, paths: [String])?
+    private var pendingURLs: [URL] = []
+    private var restoringDocument = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        restoreSettings()
+        configureMenu()
+        configureWindow()
+        connect()
+        update()
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        if let url = pendingURLs.first {
+            state.open(url.path)
+            pendingURLs.removeAll()
+        } else if let path = CommandLine.arguments.dropFirst().first, !path.hasPrefix("-") {
+            state.open(path)
+        }
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard window.contentView != nil else { pendingURLs += urls; return }
+        if let url = urls.first { state.open(url.path) }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { window.makeKeyAndOrderFront(nil) }
+        return true
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        persistView()
+        guard state.closeProject(afterSaving: { sender.terminate(nil) }) else { return .terminateCancel }
+        if ai.hasCleanup {
+            Task {
+                await ai.finishCleanup()
+                sender.reply(toApplicationShouldTerminate: true)
+            }
+            return .terminateLater
+        }
+        return .terminateNow
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        persistView()
+        return state.closeProject(afterSaving: { [weak sender] in sender?.performClose(nil) })
+    }
+
+    func windowDidResize(_ notification: Notification) { queueViewPersistence() }
+
+    private func configureWindow() {
+        window.title = "TeXeed"
+        window.titlebarAppearsTransparent = true
+        window.styleMask.remove(.fullSizeContentView)
+        window.minSize = NSSize(width: 750, height: 430)
+        window.delegate = self
+        window.isReleasedWhenClosed = false
+        window.center()
+        window.setFrameAutosaveName("TeXeed Main")
+        let container = DropSurface(frame: window.contentLayoutRect)
+        container.onFile = { [weak self] in self?.open($0.path) }
+        window.contentView = container
+        addPinned(home, to: container)
+        addPinned(workspace, to: container)
+        applyTheme()
+    }
+
+    private func connect() {
+        home.onOpen = { [weak self] in self?.openPanel() }
+        home.onNew = { [weak self] in self?.newDocument() }
+        home.onOpenRecent = { [weak self] in self?.open($0, separate: true) }
+        home.onRemoveRecents = { [weak self] paths in
+            guard let self else { return }
+            self.recents.removeAll { paths.contains($0) }
+            self.saveRecents()
+        }
+        home.onOpenExample = { [weak self] in self?.openExample() }
+        home.onAISettings = { [weak self] in self?.aiSettings() }
+        state.onState = { [weak self] in self?.update() }
+        state.onError = { [weak self] in self?.present($0) }
+        state.onPreview = { [weak self] path in
+            guard let self, let entry = state.mainPath else { return }
+            if workspace.additionalDocks.paths.contains(entry) {
+                showDockPDF(entry, pdf: path, force: true)
+            } else {
+                loadPrimaryPDF(entry: entry, pdf: path, force: true)
+            }
+            updatePreviewStatus()
+        }
+        workspace.editor.onChange = { [weak self] text in
+            self?.state.edit(text)
+            if self?.markdownVisible == true { self?.renderMarkdown() }
+        }
+        workspace.editor.onSelectionChange = { [weak self] in
+            guard let self else { return }
+            workspace.updateCursor(language: language)
+            if !restoringDocument {
+                isPDFReadingManually = false
+                if state.followMode == 1 { scheduleSync(manual: false) }
+            }
+        }
+        workspace.editor.onViewportChange = { [weak self] in
+            guard let self, state.followMode == 2, !restoringDocument else { return }
+            isPDFReadingManually = false
+            scheduleSync(manual: false)
+        }
+        workspace.editor.onSync = { [weak self] in self?.sync() }
+        workspace.preview.onUserScroll = { [weak self] in
+            guard let self else { return }
+            if primaryPreviewEntry == state.mainPath {
+                isPDFReadingManually = true
+                syncTask?.cancel()
+            }
+            queueViewPersistence()
+        }
+        workspace.preview.onInverse = { [weak self] page, x, y in
+            self?.inverse(PDFPoint(page: page, x: x, y: y), entry: self?.primaryPreviewEntry)
+        }
+        workspace.onPreviewDock = { [weak self] path, edge in self?.dockPreview(path, on: edge) ?? false }
+        workspace.additionalDocks.onSelect = { [weak self] path in self?.selectPreview(path) }
+        workspace.additionalDocks.onClose = { [weak self] path in self?.closePreview(path) }
+        workspace.additionalDocks.onDock = { [weak self] path in self?.selectPreview(path) }
+        workspace.additionalDocks.onInverse = { [weak self] path, page, x, y in
+            self?.inverse(PDFPoint(page: page, x: x, y: y), entry: path)
+        }
+        workspace.additionalDocks.onUserScroll = { [weak self] path in
+            if self?.state.mainPath == path {
+                self?.isPDFReadingManually = true
+                self?.syncTask?.cancel()
+            }
+            self?.queueViewPersistence()
+        }
+        workspace.additionalDocks.onLayoutChange = { [weak self] in
+            guard let self, state.mainPath != nil else { return }
+            queueViewPersistence()
+        }
+        workspace.onMode = { [weak self] mode in
+            self?.persistView()
+            if mode == .search { self?.changeSearch(self?.workspace.filterText ?? "") }
+            else { self?.updateRows() }
+        }
+        workspace.onRow = { [weak self] row in self?.choose(row) }
+        workspace.onOpenAsEntry = { [weak self] in self?.open($0) }
+        workspace.onOpenIndependent = { [weak self] in self?.open($0, separate: true) }
+        workspace.onSearch = { [weak self] in self?.changeSearch($0) }
+        workspace.onShowMarkdown = { [weak self] in self?.toggleMarkdown() }
+        workspace.onBuild = { [weak self] in self?.build() }
+        workspace.onStop = { [weak self] in self?.stop() }
+        workspace.onDiagnostic = { [weak self] in self?.navigate(path: $0.path, line: $0.line, column: 1) }
+        workspace.onPriority = { [weak self] path, add in self?.setPriority(path, add: add) }
+        workspace.onSidebarOrder = { [weak self] order in
+            guard let self, let preferences = explorerPreferences else { return }
+            do { try preferences.writeOrder(order) }
+            catch {
+                workspace.setSidebarOrder(preferences.loadOrder())
+                present(error)
+            }
+        }
+        workspace.onExpandGroups = { [weak self] expanded in
+            guard let self else { return }
+            if expanded { collapsed.removeAll() }
+            else if workspace.mode == .outline {
+                collapsed.formUnion(state.index.outline.enumerated().map { "outline-\($0.offset)" })
+            } else {
+                collapsed.formUnion(currentFilePaths().flatMap { path in
+                    (1..<max(1, path.split(separator: "/").count)).map { depth in
+                        "file-" + path.split(separator: "/").prefix(depth).joined(separator: "/")
+                    }
+                })
+            }
+            updateRows()
+        }
+    }
+
+    private func update() {
+        let project = state.entry?.project
+        home.isHidden = project != nil
+        workspace.isHidden = project == nil
+        guard let project else {
+            window.title = "TeXeed"
+            window.representedURL = nil
+            window.isDocumentEdited = false
+            restoredRoot = nil
+            lastRestoredProject = nil
+            shownSource = nil
+            primaryPreviewEntry = nil
+            shownPreviewPath = nil
+            workspace.preview.display(nil)
+            workspace.additionalDocks.restoreLayout(nil)
+            dockFiles.removeAll()
+            previewReadings.removeAll()
+            showingAI = false
+            aiTabOpen = false
+            ai.close()
+            return
+        }
+
+        if restoredRoot != project.root {
+            restoredRoot = project.root
+            primaryPreviewEntry = nil
+            shownPreviewPath = nil
+            workspace.additionalDocks.restoreLayout(nil)
+            dockFiles.removeAll()
+            previewReadings.removeAll()
+            if let preferences = explorerPreferences {
+                favorites = preferences.loadPriority()
+                workspace.setPriority(favorites)
+                workspace.setSidebarOrder(preferences.loadOrder())
+            }
+            if aiTabOpen { ai.show(root: project.root) }
+            collapsed.removeAll()
+            hiddenPreviews.removeAll()
+            sidebarCache = nil
+            lastRestoredProject = nil
+            if let mode = savedView(project.mainPath)?["sidebar"] as? Int, let sidebarMode = SidebarMode(rawValue: mode) {
+                workspace.changeMode(sidebarMode, notify: false)
+            } else {
+                workspace.changeMode(.outline, notify: false)
+            }
+        }
+        if !recents.contains(project.mainPath) || recents.first != project.mainPath {
+            recents.removeAll { $0 == project.mainPath }
+            recents.insert(project.mainPath, at: 0)
+            recents = Array(recents.prefix(30))
+            saveRecents()
+        }
+        workspace.setFileHeading(project.name)
+        window.title = project.name + " — TeXeed"
+        window.representedURL = URL(fileURLWithPath: project.mainPath)
+        window.isDocumentEdited = !state.dirty.isEmpty
+        workspace.setStatus(state.status, building: state.building, available: !project.isMarkdown)
+        workspace.setLogs(state.entry?.compilation)
+        updatePreviewStatus()
+        workspace.editor.completionLabels = state.index.labels.map(\.title)
+        workspace.editor.completionCitations = state.index.citations.map(\.title)
+        let isNewDocument = shownSource != state.activePath
+        shownSource = state.activePath
+        if isNewDocument && markdownPath != state.activePath {
+            if let path = markdownPath {
+                workspace.displayMarkdown(html: nil, source: URL(fileURLWithPath: path))
+            }
+            markdownTask?.cancel()
+            markdownVisible = project.isMarkdown
+            markdownPath = state.activePath
+        }
+        workspace.showEditor(path: state.activePath, text: state.activeText, language: language, wrap: wordWrap)
+        if isNewDocument && markdownVisible { renderMarkdown() }
+        updateTabs(project)
+        updateRows()
+
+        if lastRestoredProject == nil, !state.opening {
+            lastRestoredProject = project.mainPath
+            restoreView(project)
+        }
+    }
+
+    private var shownSource: String?
+    private var shownPreviewPath: String?
+
+    private var language: String {
+        switch state.activeFile?.kind {
+        case "markdown": return "Markdown"
+        case "bibliography": return "BibTeX"
+        default: return "LaTeX"
+        }
+    }
+
+    private func updateTabs(_ project: Project) {
+        let tabs = state.tabs.compactMap { path -> WorkspaceView.TabDefinition? in
+            guard let file = state.files[path] else { return nil }
+            let preview = correspondingEntry(path).map { !hiddenPreviews.contains($0) }
+            return .init(path: path, title: file.name, selected: path == state.activePath,
+                         changed: state.dirty[path] != nil, tooltip: file.relativePath, showsPreview: preview)
+        }
+        workspace.setTabs(tabs, selection: { [weak self] path in self?.selectSource(path) },
+                          close: { [weak self] path in self?.state.closeSource(path) },
+                          show: { [weak self] path in self?.showSourcePreview(from: path) })
+        var previews = state.entryOrder.compactMap { path -> WorkspaceView.TabDefinition? in
+            guard state.entries[path]?.project.isMarkdown == false, !hiddenPreviews.contains(path),
+                  !workspace.additionalDocks.paths.contains(path) else { return nil }
+            return .init(path: path, title: "预览 · " + URL(fileURLWithPath: path).lastPathComponent, selected: path == (primaryPreviewEntry ?? state.mainPath) && !showingAI)
+        }
+        let primaryPaths = previews.map(\.path)
+        if primaryPreviewEntry.map({ primaryPaths.contains($0) }) != true {
+            let primary = state.mainPath.flatMap { primaryPaths.contains($0) ? $0 : nil } ?? primaryPaths.first
+            loadPrimaryPDF(entry: primary, pdf: primary.flatMap { state.entries[$0]?.pdfPath })
+        }
+        for path in workspace.additionalDocks.paths {
+            showDockPDF(path, pdf: state.entries[path]?.pdfPath)
+        }
+        for index in previews.indices {
+            previews[index].selected = !showingAI && previews[index].path == primaryPreviewEntry
+        }
+        if aiTabOpen {
+            previews.append(.init(path: Self.aiTab, title: "AI 对话", selected: showingAI))
+        }
+        workspace.setPreviewTabs(previews, selection: { [weak self] path in
+            self?.selectPreview(path)
+        }, close: { [weak self] path in self?.closePreview(path) })
+        workspace.showAI(showingAI)
+        let hasDocks = !workspace.additionalDocks.paths.isEmpty
+        workspace.setDockGroup(placement: dockEdge, show: hasDocks)
+        workspace.setPrimaryPreviewVisible(!previews.isEmpty || markdownVisible || !hasDocks)
+        workspace.setPreviewVisible(markdownVisible || !previews.isEmpty || hasDocks)
+    }
+
+    private func loadPrimaryPDF(entry: String?, pdf: String?, force: Bool = false) {
+        let previous = primaryPreviewEntry
+        if previous != entry, let previous, let reading = workspace.preview.readingState() {
+            previewReadings[previous] = reading
+        }
+        if force || previous != entry || shownPreviewPath != pdf {
+            workspace.preview.display(pdf.map { URL(fileURLWithPath: $0) })
+            if let entry, pdf != nil, (previous != entry || shownPreviewPath == nil), let saved = previewReadings[entry] {
+                workspace.preview.restoreReadingState(saved)
+            }
+        }
+        primaryPreviewEntry = entry
+        shownPreviewPath = pdf
+    }
+
+    private func showDockPDF(_ entry: String, pdf: String?, force: Bool = false) {
+        guard let preview = workspace.additionalDocks.preview(for: entry),
+              force || dockFiles[entry] != pdf else { return }
+        preview.display(pdf.map { URL(fileURLWithPath: $0) })
+        if dockFiles[entry] == nil, pdf != nil, let reading = previewReadings[entry] {
+            preview.restoreReadingState(reading)
+        }
+        dockFiles[entry] = pdf
+    }
+
+    private func previewForEntry(_ path: String?) -> PDFPreview? {
+        guard let path else { return nil }
+        if let dock = workspace.additionalDocks.preview(for: path) { return dock }
+        return primaryPreviewEntry == path ? workspace.preview : nil
+    }
+
+    private func dockPreview(_ path: String, on edge: AdditionalPDFDocks.Edge?) -> Bool {
+        guard state.entries[path]?.project.isMarkdown == false else { return false }
+        persistView()
+        if let edge {
+            if workspace.additionalDocks.paths.isEmpty { dockEdge = edge }
+            workspace.additionalDocks.add(path, at: edge)
+            hiddenPreviews.remove(path)
+        } else {
+            guard workspace.additionalDocks.paths.contains(path) else { return false }
+            if let reading = workspace.additionalDocks.preview(for: path)?.readingState() { previewReadings[path] = reading }
+            workspace.additionalDocks.remove(path)
+            dockFiles[path] = nil
+        }
+        selectPreview(path)
+        return true
+    }
+
+    private func updatePreviewStatus() {
+        if showingAI { return }
+        if markdownVisible { workspace.setPreviewStatus("Markdown"); return }
+        let count = workspace.preview.pageCount
+        if count > 0 { workspace.setPreviewStatus("\(count) 页 · PDFKit") }
+        else if state.entry?.compilation?.success == false { workspace.setPreviewStatus("编译失败") }
+        else { workspace.setPreviewStatus("等待首次编译") }
+    }
+
+    private var explorerPreferences: ExplorerPreferences? {
+        state.entry.map { ExplorerPreferences(root: URL(fileURLWithPath: $0.project.root, isDirectory: true)) }
+    }
+
+    private func setPriority(_ path: String, add: Bool) {
+        guard let preferences = explorerPreferences else { return }
+        let saved = preferences.loadPriority()
+        var next = saved.filter { $0 != path }
+        if add, let file = preferences.readableFile(URL(fileURLWithPath: path)) {
+            next.append(file.path)
+        }
+        do {
+            try preferences.writePriority(next)
+            favorites = next
+            workspace.setPriority(next)
+        } catch { present(error) }
+    }
+
+    private func updateRows() {
+        guard let project = state.entry?.project else { return }
+        let query = workspace.filterText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rows: [SidebarRow]
+        switch workspace.mode {
+        case .files:
+            let all = currentFilePaths()
+            let paths = query.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(query) }
+            rows = fileRows(paths, root: project.root, mainPath: project.mainPath)
+        case .outline:
+            let entries = state.index.outline
+            var visible: [SidebarRow] = []
+            let firstLevel = entries.map(\.level).min() ?? 0
+            var hiddenBelow: Int?
+            for (position, item) in entries.enumerated() {
+                if let level = hiddenBelow, item.level > level { continue }
+                hiddenBelow = nil
+                let id = "outline-\(position)"
+                let hasChildren = position + 1 < entries.count && entries[position + 1].level > item.level
+                let open = !collapsed.contains(id)
+                visible.append(.init(title: item.title, path: item.path, line: item.line,
+                                     indent: max(0, item.level - firstLevel), group: hasChildren ? id : nil,
+                                     expanded: open))
+                if hasChildren, !open { hiddenBelow = item.level }
+            }
+            rows = visible
+        case .labels: rows = itemRows(state.index.labels + state.index.citations, filter: query)
+        case .bookmarks: rows = itemRows(state.index.bookmarks, filter: query)
+        case .todos: rows = itemRows(state.index.todos, filter: "")
+        case .search: rows = itemRows(searchResults, filter: "")
+        }
+        workspace.setRows(rows, empty: workspace.mode == .search && query.isEmpty ? "输入文字或标签以搜索项目" : "暂无条目")
+    }
+
+    private func changeSearch(_ query: String) {
+        searchTask?.cancel()
+        guard workspace.mode == .search else { updateRows(); return }
+        searchResults = []
+        updateRows()
+        searchTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .milliseconds(240))
+                guard let self else { return }
+                let result = try await state.search(query.trimmingCharacters(in: .whitespacesAndNewlines))
+                try Task.checkCancellation()
+                searchResults = result
+                updateRows()
+            } catch is CancellationError {
+                return
+            } catch {
+                self?.state.updateStatus("搜索失败")
+            }
+        }
+    }
+
+    private func itemRows(_ entries: [IndexEntry], filter: String) -> [SidebarRow] {
+        entries.filter { filter.isEmpty || $0.title.localizedCaseInsensitiveContains(filter) || $0.detail.localizedCaseInsensitiveContains(filter) }
+            .map { .init(title: $0.title, subtitle: $0.location, path: $0.path, line: $0.line) }
+    }
+
+    private func currentFilePaths() -> [String] {
+        guard let project = state.entry?.project else { return [] }
+        if project.isMarkdown { return project.files.map(\.relativePath) }
+        if let cache = sidebarCache, cache.root == project.root, Date().timeIntervalSince(cache.date) < 4 { return cache.paths }
+        let base = URL(fileURLWithPath: project.root, isDirectory: true)
+        let prefix = base.path.hasSuffix("/") ? base.path : base.path + "/"
+        var items = Set(project.files.map(\.relativePath))
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey]
+        if let walker = FileManager.default.enumerator(at: base, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles, .skipsPackageDescendants]) {
+            while let file = walker.nextObject() as? URL, items.count < 1800 {
+                if let info = try? file.resourceValues(forKeys: keys), info.isSymbolicLink != true,
+                   info.isDirectory != true && file.path.hasPrefix(prefix) {
+                    items.insert(String(file.path.dropFirst(prefix.count)))
+                }
+            }
+        }
+        let paths = items.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        sidebarCache = (project.root, Date(), paths)
+        return paths
+    }
+
+    private func fileRows(_ paths: [String], root: String, mainPath: String) -> [SidebarRow] {
+        func collect(_ names: [Substring], prefix: String, depth: Int) -> [SidebarRow] {
+            var folders: [Substring: [Substring]] = [:]
+            var files: [Substring] = []
+            for name in names {
+                let parts = name.split(separator: "/", maxSplits: 1)
+                if parts.count == 2 { folders[parts[0], default: []].append(parts[1]) }
+                else if let name = parts.first { files.append(name) }
+            }
+            let sorted = folders.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            var result: [SidebarRow] = []
+            for name in sorted {
+                let relative = prefix + name
+                let id = "file-" + relative
+                let open = !collapsed.contains(id)
+                result.append(.init(title: String(name), indent: depth, group: id, expanded: open, symbol: "folder"))
+                if open { result += collect(folders[name, default: []], prefix: relative + "/", depth: depth + 1) }
+            }
+            for name in files {
+                let path = URL(fileURLWithPath: root, isDirectory: true).appendingPathComponent(prefix + String(name)).path
+                let main = path == mainPath
+                let icon = path.hasSuffix(".bib") ? "books.vertical" : path.hasSuffix(".sty") ? "gearshape" : "doc.text"
+                result.append(.init(title: String(name) + (main ? " · 主文件" : ""), path: path, indent: depth, symbol: icon))
+            }
+            return result
+        }
+        return collect(paths.map { $0[...] }, prefix: "", depth: 0)
+    }
+
+    private func choose(_ row: SidebarRow) {
+        if let group = row.group {
+            if collapsed.contains(group) { collapsed.remove(group) } else { collapsed.insert(group) }
+            updateRows()
+            return
+        }
+        guard let path = row.path else { return }
+        if let line = row.line {
+            if workspace.mode == .outline || workspace.mode == .bookmarks {
+                navigateOutline(path: path, line: line)
+            } else {
+                navigate(path: path, line: line, column: 1)
+            }
+        } else { selectSource(path) }
+    }
+
+    private func navigateOutline(path: String, line: Int) {
+        guard let entry = state.mainPath, let target = previewForEntry(entry),
+              state.entry?.current == true, !hiddenPreviews.contains(entry), !showingAI, !markdownVisible else {
+            navigate(path: path, line: line, column: 1)
+            return
+        }
+        syncTask?.cancel()
+        syncTask = Task { [weak self, weak target] in
+            guard let self else { return }
+            do {
+                let source = SourcePoint(path: path, line: line, column: 1)
+                let point = try await state.forward(source, viewport: false)
+                try Task.checkCancellation()
+                guard state.mainPath == entry else { return }
+                if let point, let target {
+                    target.show(page: point.page, x: point.x, y: point.y, width: point.width ?? 0, height: point.height ?? 0)
+                } else { navigate(path: path, line: line, column: 1) }
+            } catch is CancellationError { return }
+            catch { navigate(path: path, line: line, column: 1) }
+        }
+    }
+
+    private func navigate(path: String, line: Int, column: Int) {
+        state.selectSource(path)
+        let full = URL(fileURLWithPath: path).standardizedFileURL.path
+        guard state.activePath == full else { return }
+        restoringDocument = true
+        workspace.editor.go(toLine: line, column: max(1, column))
+        workspace.editor.focus()
+        restoringDocument = false
+        workspace.updateCursor(language: language)
+    }
+
+    private func selectSource(_ path: String) {
+        state.selectSource(path)
+        workspace.editor.focus()
+    }
+
+    private func correspondingEntry(_ path: String) -> String? {
+        guard state.files[path]?.kind != "markdown", state.entry?.project.isMarkdown == false else { return nil }
+        if state.entries[path] != nil { return path }
+        if let current = state.entry?.project, current.files.contains(where: { $0.path == path }) { return current.mainPath }
+        return state.entryOrder.first(where: { key in
+            state.entries[key]?.project.files.contains(where: { $0.path == path }) == true
+        }) ?? state.mainPath
+    }
+
+    private func showSourcePreview(from path: String) {
+        guard let target = correspondingEntry(path), !state.building || state.mainPath == target else { return }
+        hiddenPreviews.remove(target)
+        if state.mainPath != target || (previewForEntry(target) == nil && !state.building) {
+            selectPreview(target)
+        }
+        showPreview()
+    }
+
+    @objc private func showPreview() {
+        guard let main = state.mainPath else { return }
+        hiddenPreviews.remove(main)
+        if workspace.additionalDocks.preview(for: main) == nil {
+            loadPrimaryPDF(entry: main, pdf: state.entry?.pdfPath)
+        }
+        showingAI = false
+        if markdownVisible { toggleMarkdown() }
+        update()
+    }
+
+    private static let aiTab = "texeed://ai"
+
+    private func selectPreview(_ path: String) {
+        if path == Self.aiTab { aiConversation(); return }
+        persistView()
+        showingAI = false
+        workspace.additionalDocks.select(path)
+        state.selectEntry(path, source: false)
+        update()
+    }
+
+    private func closePreview(_ path: String) {
+        if path == Self.aiTab {
+            aiTabOpen = false
+            showingAI = false
+            update()
+            return
+        }
+        if let reading = previewForEntry(path)?.readingState() { previewReadings[path] = reading }
+        hiddenPreviews.insert(path)
+        workspace.additionalDocks.remove(path)
+        dockFiles[path] = nil
+        if state.mainPath == path,
+           let next = state.entryOrder.first(where: { !hiddenPreviews.contains($0) && state.entries[$0]?.project.isMarkdown == false }) {
+            state.selectEntry(next, source: false)
+        }
+        update()
+    }
+
+    private func scheduleSync(manual: Bool) {
+        guard manual || !isPDFReadingManually else { return }
+        syncTask?.cancel()
+        guard let path = state.activePath, let main = state.mainPath, !markdownVisible, !showingAI,
+              !hiddenPreviews.contains(main) else { return }
+        let loc = !manual && state.followMode == 2 ? workspace.editor.viewportLocation : workspace.editor.location
+        syncTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                if !manual { try await Task.sleep(for: .milliseconds(240)) }
+                let source = SourcePoint(path: path, line: loc.line, column: loc.column)
+                let point = try await state.forward(source, viewport: !manual && state.followMode == 2)
+                try Task.checkCancellation()
+                guard state.mainPath == main, state.activePath == path else { return }
+                if let point {
+                    previewForEntry(main)?.show(page: point.page, x: point.x, y: point.y, width: point.width ?? 0, height: point.height ?? 0)
+                } else if manual {
+                    state.updateStatus("当前源码没有可用的 SyncTeX 位置")
+                }
+            } catch is CancellationError {
+                return
+            } catch {
+                if manual { present(error) }
+            }
+        }
+    }
+
+    private func inverse(_ point: PDFPoint, entry requested: String? = nil) {
+        if let requested, requested != state.mainPath { selectPreview(requested) }
+        guard let entry = state.mainPath, requested == nil || requested == entry else { return }
+        syncTask?.cancel()
+        syncTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let source = try await state.inverse(point)
+                try Task.checkCancellation()
+                guard state.mainPath == entry else { return }
+                if let source {
+                    navigate(path: source.path, line: source.line, column: source.column)
+                } else {
+                    state.updateStatus("这个 PDF 位置没有对应的源码")
+                }
+            } catch is CancellationError {
+                return
+            } catch { present(error) }
+        }
+    }
+
+    private func renderMarkdown() {
+        markdownTask?.cancel()
+        guard markdownVisible, let path = state.activePath, state.activeFile?.kind == "markdown" else { return }
+        let text = state.activeText
+        markdownTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(220))
+                var request = BridgeRequest("markdown")
+                request.text = text
+                let content: RenderedMarkdown = try await Bridge.required(request)
+                try Task.checkCancellation()
+                guard state.activePath == path, markdownVisible else { return }
+                workspace.displayMarkdown(html: content.html, formulas: content.formulas, source: URL(fileURLWithPath: path))
+                updatePreviewStatus()
+            } catch is CancellationError {
+                return
+            } catch { state.updateStatus("Markdown 排版失败") }
+        }
+    }
+
+    private func toggleMarkdown() {
+        guard state.activeFile?.kind == "markdown", let path = state.activePath else { return }
+        markdownPath = path
+        markdownVisible.toggle()
+        if markdownVisible { renderMarkdown() }
+        else {
+            markdownTask?.cancel()
+            workspace.displayMarkdown(html: nil, source: URL(fileURLWithPath: path))
+        }
+        update()
+    }
+
+    private func open(_ path: String, separate: Bool = false) {
+        persistView()
+        state.open(path, asSeparate: separate)
+    }
+
+    @objc private func openPanel() { showOpenPanel(separate: false) }
+    @objc private func openSeparate() { showOpenPanel(separate: true) }
+
+    private func showOpenPanel(separate: Bool) {
+        let panel = NSOpenPanel()
+        panel.title = separate ? "作为独立项目打开" : "打开文档"
+        panel.allowedContentTypes = documentTypes
+        panel.allowsMultipleSelection = false
+        if let path = state.mainPath { panel.directoryURL = URL(fileURLWithPath: path).deletingLastPathComponent() }
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK, let path = panel.url?.path else { return }
+            self?.open(path, separate: separate)
+        }
+    }
+
+    @objc private func newDocument() {
+        let dialog = NSSavePanel()
+        dialog.title = "新建文档"
+        dialog.nameFieldStringValue = "未命名.tex"
+        dialog.allowedContentTypes = documentTypes
+        let kind = DocumentTypePicker()
+        kind.addItems(withTitles: ["LaTeX 文档", "Markdown 文档"])
+        kind.target = self
+        kind.action = #selector(newDocumentTypeChanged(_:))
+        kind.panel = dialog
+        dialog.accessoryView = kind
+        dialog.beginSheetModal(for: window) { [weak self] result in
+            guard result == .OK, let url = dialog.url else { return }
+            let markdown = ["md", "markdown"].contains(url.pathExtension.lowercased())
+            let text = markdown ? "# 未命名\n\n" : "\\documentclass{article}\n\n\\begin{document}\n\n\\end{document}\n"
+            do {
+                guard !FileManager.default.fileExists(atPath: url.path) else {
+                    throw BridgeError(message: "目标文件已经存在，请使用其他名称。")
+                }
+                try Data(text.utf8).write(to: url, options: .withoutOverwriting)
+                self?.open(url.path, separate: true)
+            } catch { self?.present(error) }
+        }
+    }
+
+    @objc private func newDocumentTypeChanged(_ sender: DocumentTypePicker) {
+        guard let panel = sender.panel else { return }
+        let type = sender.indexOfSelectedItem == 0 ? "tex" : "md"
+        panel.nameFieldStringValue = (panel.nameFieldStringValue as NSString).deletingPathExtension + "." + type
+    }
+
+    private var documentTypes: [UTType] { ["tex", "md", "markdown"].compactMap { UTType(filenameExtension: $0) } }
+
+    private func openExample() {
+        do {
+            guard let bundled = Bundle.main.resourceURL?.appendingPathComponent("ResearchNote", isDirectory: true),
+                  FileManager.default.fileExists(atPath: bundled.appendingPathComponent("main.tex").path)
+            else { throw BridgeError(message: "找不到内置示例。") }
+            let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+                .appendingPathComponent("TeXeed/示例", isDirectory: true)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let target = directory.appendingPathComponent("ResearchNote", isDirectory: true)
+            if !FileManager.default.fileExists(atPath: target.path) { try FileManager.default.copyItem(at: bundled, to: target) }
+            open(target.appendingPathComponent("main.tex").path, separate: true)
+        } catch { present(error) }
+    }
+
+    private func saveRecents() {
+        defaults.set(recents, forKey: "recentProjects")
+        home.update(recents: recents, dark: dark)
+        recentsMenu.removeAllItems()
+        for path in recents {
+            let item = NSMenuItem(title: URL(fileURLWithPath: path).lastPathComponent + " — " + URL(fileURLWithPath: path).deletingLastPathComponent().lastPathComponent,
+                                  action: #selector(openRecent(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = path
+            item.toolTip = path
+            recentsMenu.addItem(item)
+        }
+    }
+
+    @objc private func openRecent(_ sender: NSMenuItem) {
+        if let path = sender.representedObject as? String { open(path, separate: true) }
+    }
+
+    private func restoreSettings() {
+        defaults.register(defaults: ["dark": true, "wrap": true, "invert": true, "crop": true, "live": true, "follow": 2, "debounce": 1000])
+        dark = defaults.bool(forKey: "dark")
+        wordWrap = defaults.bool(forKey: "wrap")
+        invert = defaults.bool(forKey: "invert")
+        crop = defaults.bool(forKey: "crop")
+        state.livePreview = defaults.bool(forKey: "live")
+        state.followMode = defaults.integer(forKey: "follow")
+        state.debounceMs = defaults.integer(forKey: "debounce")
+        recents = defaults.stringArray(forKey: "recentProjects") ?? []
+        if let settings = defaults.data(forKey: "bridgeSettings"),
+           let decoded = try? JSONDecoder().decode(BridgeSettings.self, from: settings) {
+            state.settings = decoded
+        }
+        saveRecents()
+    }
+
+    private func applyTheme() {
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.backgroundColor = Palette(dark: dark).sidebar
+        workspace.applyTheme(dark: dark)
+        workspace.preview.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
+        workspace.additionalDocks.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
+        home.update(recents: recents, dark: dark)
+        update()
+        if markdownVisible { renderMarkdown() }
+    }
+
+    private func queueViewPersistence() {
+        persistenceTask?.cancel()
+        persistenceTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .milliseconds(350))
+                self?.persistView()
+            } catch { return }
+        }
+    }
+
+    private func persistView() {
+        guard state.entry != nil, !state.opening, lastRestoredProject != nil else { return }
+        let pos = workspace.editor.location
+        var storage = defaults.dictionary(forKey: "projectViews") ?? [:]
+        var snapshot: [String: Any] = [
+            "sidebar": workspace.mode.rawValue,
+            "line": pos.line,
+            "column": pos.column,
+            "tabs": state.tabs,
+            "mainEntries": state.entryOrder,
+            "hiddenPreviews": Array(hiddenPreviews),
+            "sidebarVisible": workspace.sidebarVisible,
+            "dockEdge": String(describing: dockEdge)
+        ]
+        if let path = state.activePath { snapshot["active"] = path }
+        snapshot["sourceNavigation"] = try? JSONEncoder().encode(workspace.editor.navigationSnapshot().filter { state.files[$0.key]?.isEditable == true })
+        snapshot["sidebarWidth"] = workspace.sidebarWidth()
+        snapshot["dockFraction"] = workspace.dockFraction()
+        snapshot["dockLayout"] = try? JSONEncoder().encode(workspace.additionalDocks.layoutState)
+        if let primaryPreviewEntry, let reading = workspace.preview.readingState() { previewReadings[primaryPreviewEntry] = reading }
+        for path in workspace.additionalDocks.paths {
+            if let reading = workspace.additionalDocks.preview(for: path)?.readingState() { previewReadings[path] = reading }
+        }
+        snapshot["pdfReadings"] = try? JSONEncoder().encode(previewReadings)
+        for path in state.entryOrder { storage[path] = snapshot }
+        defaults.set(storage, forKey: "projectViews")
+    }
+
+    private func savedView(_ path: String) -> [String: Any]? {
+        defaults.dictionary(forKey: "projectViews")?[path] as? [String: Any]
+    }
+
+    private func restoreView(_ project: Project) {
+        guard let view = savedView(project.mainPath) else { return }
+        restoringDocument = true
+        defer { restoringDocument = false }
+        workspace.restoreSidebar(visible: view["sidebarVisible"] as? Bool ?? true, width: view["sidebarWidth"] as? Double)
+        hiddenPreviews = Set(view["hiddenPreviews"] as? [String] ?? [])
+        if let data = view["pdfReadings"] as? Data,
+           let saved = try? JSONDecoder().decode([String: PDFReadingState].self, from: data) {
+            previewReadings = saved
+        } else if let data = view["pdfNavigation"] as? Data,
+                  let saved = try? JSONDecoder().decode(PDFReadingState.self, from: data) {
+            previewReadings[project.mainPath] = saved
+        }
+        if let found = previewReadings[project.mainPath] { workspace.preview.restoreReadingState(found) }
+        if let data = view["dockLayout"] as? Data,
+           let layout = try? JSONDecoder().decode(AdditionalPDFDocks.Layout.self, from: data), let preferences = explorerPreferences {
+            let valid = layout.paths.prefix(16).filter { preferences.readableFile(URL(fileURLWithPath: $0)) != nil }
+            var filtered: AdditionalPDFDocks.Layout? = layout
+            for path in layout.paths where !valid.contains(path) { filtered = filtered?.removing(path) }
+            switch view["dockEdge"] as? String {
+            case "left": dockEdge = .left
+            case "top": dockEdge = .top
+            case "bottom": dockEdge = .bottom
+            default: dockEdge = .right
+            }
+            workspace.additionalDocks.restoreLayout(filtered)
+            updateTabs(project)
+            if let fraction = view["dockFraction"] as? Double { workspace.restoreDockFraction(fraction) }
+        }
+        state.restoreOtherEntries(view["mainEntries"] as? [String] ?? [])
+        let navigation = (view["sourceNavigation"] as? Data).flatMap {
+            try? JSONDecoder().decode([String: SourceEditor.NavigationState].self, from: $0)
+        }
+        if let navigation { workspace.editor.restoreNavigation(navigation) }
+        let tabs = (view["tabs"] as? [String] ?? []).filter { state.files[$0]?.isEditable == true }
+        for path in tabs { state.selectSource(path) }
+        if let path = view["active"] as? String, state.files[path]?.isEditable == true {
+            if navigation?[path] != nil { selectSource(path) }
+            else { navigate(path: path, line: view["line"] as? Int ?? 1, column: view["column"] as? Int ?? 1) }
+        }
+    }
+
+    private func present(_ error: Error) {
+        let alert = NSAlert(error: error)
+        alert.beginSheetModal(for: window)
+    }
+
+    @objc private func aiConversation() {
+        guard let root = state.entry?.project.root else { return }
+        showingAI = true
+        aiTabOpen = true
+        ai.show(root: root)
+        update()
+    }
+
+    @objc private func aiSettings() { ai.settings() }
+
+    @objc private func save() { state.save() }
+    @objc private func build() { state.build() }
+    @objc private func stop() { state.cancelBuild() }
+    @objc private func reload() { state.refresh() }
+    @objc private func sync() { showPreview(); scheduleSync(manual: true) }
+    @objc private func closeTab() { if let path = state.activePath { state.closeSource(path) } }
+    @objc private func closeWorkspace() { persistView(); _ = state.closeProject() }
+    @objc private func find() { workspace.editor.find() }
+    @objc private func replace() { workspace.editor.find(replacing: true) }
+    @objc private func complete() { workspace.editor.complete() }
+    @objc private func sourceMode() { if language == "Markdown" { toggleMarkdown() } else { workspace.editor.toggleComments() } }
+    @objc private func indent() { workspace.editor.indent() }
+    @objc private func outdent() { workspace.editor.indent(outdent: true) }
+    @objc private func toggleSidebar() { workspace.toggleSidebar() }
+    @objc private func toggleLogs() { workspace.toggleOutput() }
+    @objc private func toggleLive() { state.livePreview.toggle(); defaults.set(state.livePreview, forKey: "live") }
+    @objc private func toggleWrap() { wordWrap.toggle(); defaults.set(wordWrap, forKey: "wrap"); update() }
+    @objc private func toggleFullscreen() { window.toggleFullScreen(nil) }
+    @objc private func themeDark() { dark = true; defaults.set(dark, forKey: "dark"); applyTheme() }
+    @objc private func themeLight() { dark = false; defaults.set(dark, forKey: "dark"); applyTheme() }
+
+    @objc private func format() {
+        guard let path = state.activePath else { return }
+        let original = state.activeText
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let text = try await state.format(original)
+                if state.activePath == path, state.activeText == original { workspace.editor.replaceText(text) }
+            } catch { present(error) }
+        }
+    }
+
+    @objc private func export() {
+        guard let path = state.entry?.pdfPath else { return }
+        let panel = NSSavePanel()
+        panel.title = "导出 PDF"
+        panel.nameFieldStringValue = URL(fileURLWithPath: state.mainPath ?? path).deletingPathExtension().lastPathComponent + ".pdf"
+        panel.allowedContentTypes = [.pdf]
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK, let destination = panel.url else { return }
+            do {
+                let data = try Data(contentsOf: URL(fileURLWithPath: path))
+                try data.write(to: destination, options: .atomic)
+                self?.state.updateStatus("已导出 PDF")
+            } catch { self?.present(error) }
+        }
+    }
+
+    @objc private func printPDF() { previewForEntry(state.mainPath)?.printDocument() }
+
+    @objc private func help() {
+        let alert = NSAlert()
+        alert.messageText = "TeXeed 快捷键"
+        alert.informativeText = "⌘O 打开文档\n⌘S 保存并编译\n⌘↩ 编译\n⌘J 定位到 PDF\n⌘＋左键 从 PDF 返回源码\n⌘F 查找\n⌘⇧F 格式化\n⌥Z 自动换行"
+        alert.beginSheetModal(for: window)
+    }
+
+    @objc private func about() {
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .applicationName: "TeXeed",
+            .applicationVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+            .version: "macOS"
+        ])
+    }
+
+    @objc private func preferences() {
+        let dialog = SettingsPanel(
+            settings: state.settings, follow: state.followMode, live: state.livePreview,
+            invert: invert, crop: crop, debounce: state.debounceMs
+        )
+        dialog.begin(for: window) { [weak self] choice in
+            guard let self else { return }
+            state.settings = choice.settings
+            state.followMode = choice.follow
+            state.livePreview = choice.live
+            state.debounceMs = choice.debounce
+            invert = choice.invert
+            crop = choice.crop
+            defaults.set(try? JSONEncoder().encode(choice.settings), forKey: "bridgeSettings")
+            defaults.set(choice.follow, forKey: "follow")
+            defaults.set(choice.live, forKey: "live")
+            defaults.set(choice.debounce, forKey: "debounce")
+            defaults.set(choice.invert, forKey: "invert")
+            defaults.set(choice.crop, forKey: "crop")
+            applyTheme()
+        }
+    }
+
+    private func configureMenu() {
+        let bar = NSMenu()
+        NSApp.mainMenu = bar
+        func menu(_ title: String) -> NSMenu {
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            let list = NSMenu(title: title)
+            item.submenu = list
+            bar.addItem(item)
+            return list
+        }
+        func add(_ list: NSMenu, _ title: String, _ action: Selector, _ key: String = "", _ flags: NSEvent.ModifierFlags = .command, target: AnyObject? = nil) {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            item.target = target ?? self
+            item.keyEquivalentModifierMask = flags
+            list.addItem(item)
+        }
+        func responderItem(_ list: NSMenu, _ title: String, _ action: String, _ key: String, _ flags: NSEvent.ModifierFlags = .command) {
+            let item = NSMenuItem(title: title, action: Selector(action), keyEquivalent: key)
+            item.keyEquivalentModifierMask = flags
+            list.addItem(item)
+        }
+        let appMenu = menu("TeXeed")
+        add(appMenu, "关于 TeXeed", #selector(about))
+        add(appMenu, "设置…", #selector(preferences), ",")
+        appMenu.addItem(.separator())
+        add(appMenu, "退出 TeXeed", #selector(NSApplication.terminate(_:)), "q", target: NSApp)
+        let files = menu("文件")
+        add(files, "新建文档…", #selector(newDocument), "n")
+        add(files, "打开文档…", #selector(openPanel), "o")
+        add(files, "作为独立项目打开…", #selector(openSeparate), "o", [.command, .shift])
+        let recent = NSMenuItem(title: "最近打开", action: nil, keyEquivalent: "")
+        recent.submenu = recentsMenu
+        files.addItem(recent)
+        files.addItem(.separator())
+        add(files, "保存并编译", #selector(save), "s")
+        add(files, "重新加载项目", #selector(reload))
+        add(files, "导出 PDF…", #selector(export))
+        add(files, "打印与预览…", #selector(printPDF), "p")
+        files.addItem(.separator())
+        add(files, "关闭当前标签", #selector(closeTab), "w")
+        add(files, "关闭项目", #selector(closeWorkspace), "w", [.command, .shift])
+        let edit = menu("编辑")
+        responderItem(edit, "撤销", "undo:", "z")
+        responderItem(edit, "重做", "redo:", "z", [.command, .shift])
+        edit.addItem(.separator())
+        responderItem(edit, "剪切", "cut:", "x")
+        responderItem(edit, "复制", "copy:", "c")
+        responderItem(edit, "粘贴", "paste:", "v")
+        responderItem(edit, "全选", "selectAll:", "a")
+        edit.addItem(.separator())
+        add(edit, "查找", #selector(find), "f")
+        add(edit, "替换", #selector(replace), "h", [.command, .option])
+        add(edit, "补全", #selector(complete), " ", .control)
+        add(edit, "切换注释", #selector(sourceMode), "/")
+        add(edit, "增加缩进", #selector(indent), "]")
+        add(edit, "减少缩进", #selector(outdent), "[")
+        add(edit, "格式化文档", #selector(format), "f", [.command, .shift])
+        let view = menu("视图")
+        let themes = NSMenu(title: "主题")
+        let themeItem = NSMenuItem(title: "主题", action: nil, keyEquivalent: "")
+        themeItem.submenu = themes
+        view.addItem(themeItem)
+        add(themes, "One Dark Pro Ristretto", #selector(themeDark))
+        add(themes, "GitHub Light Default", #selector(themeLight))
+        add(view, "自动换行", #selector(toggleWrap), "z", .option)
+        add(view, "工作区", #selector(toggleSidebar), "b")
+        add(view, "编译输出", #selector(toggleLogs))
+        add(view, "全屏", #selector(toggleFullscreen), "f", [.command, .control])
+        let buildMenu = menu("排版")
+        add(buildMenu, "编译文档", #selector(build), "\r")
+        add(buildMenu, "停止编译", #selector(stop), ".", [.command])
+        add(buildMenu, "显示项目主文件预览", #selector(showPreview))
+        add(buildMenu, "定位到 PDF", #selector(sync), "j")
+        buildMenu.addItem(.separator())
+        add(buildMenu, "实时预览", #selector(toggleLive))
+        add(buildMenu, "设置…", #selector(preferences))
+        let helpMenu = menu("帮助")
+        add(helpMenu, "快捷键与使用说明", #selector(help))
+        add(helpMenu, "关于 TeXeed", #selector(about))
+        let aiMenu = menu("AI")
+        add(aiMenu, "AI 对话", #selector(aiConversation))
+        add(aiMenu, "AI 设置", #selector(aiSettings))
+    }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        let project = state.entry?.project
+        switch item.action {
+        case #selector(toggleWrap): item.state = wordWrap ? .on : .off
+        case #selector(toggleLive): item.state = state.livePreview ? .on : .off
+        case #selector(themeDark): item.state = dark ? .on : .off
+        case #selector(themeLight): item.state = dark ? .off : .on
+        case #selector(save):
+            item.title = language == "Markdown" ? "保存" : "保存并编译"
+            return state.activePath != nil && !state.opening
+        case #selector(sourceMode):
+            item.title = language == "Markdown" ? "切换源码与排版" : "切换注释"
+            return state.activePath != nil
+        case #selector(stop): return state.building
+        case #selector(build), #selector(sync), #selector(showPreview): return project?.isMarkdown == false && !state.opening
+        case #selector(printPDF), #selector(export): return state.entry?.pdfPath != nil
+        case #selector(find), #selector(replace), #selector(complete), #selector(indent), #selector(outdent), #selector(closeTab):
+            return state.activePath != nil
+        case #selector(format): return state.activePath != nil && language == "LaTeX"
+        case #selector(reload), #selector(closeWorkspace), #selector(toggleLogs), #selector(toggleSidebar), #selector(aiConversation): return project != nil
+        default: break
+        }
+        return true
+    }
+}
+
+@MainActor private final class DocumentTypePicker: NSPopUpButton {
+    weak var panel: NSSavePanel?
+}
+
+@MainActor private final class DropSurface: NSView {
+    var onFile: ((URL) -> Void)?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        registerForDraggedTypes([.fileURL])
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        firstFile(sender) == nil ? [] : .copy
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard let url = firstFile(sender) else { return false }
+        onFile?(url)
+        return true
+    }
+
+    private func firstFile(_ sender: NSDraggingInfo) -> URL? {
+        let files = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+        return files?.first { ["tex", "md", "markdown"].contains($0.pathExtension.lowercased()) }
+    }
+}

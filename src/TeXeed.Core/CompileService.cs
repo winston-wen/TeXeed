@@ -77,6 +77,11 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
             // cause a failed or stale build to be published. Aux files stay for speed.
             foreach (var extension in new[] { ".pdf", ".log", ".synctex", ".synctex.gz", ".fls", TexPageLayout.Extension })
                 File.Delete(Path.Combine(buildDirectory, job + extension));
+            // In XeLaTeX mode latexmk can recreate the PDF from an old XDV
+            // without running XeLaTeX. The final SyncTeX and layout outputs are
+            // produced by that XeLaTeX pass and were just removed.
+            if (engine.Name == "latexmk" && toolchain.Engines.Any(tool => tool.Name == "xelatex"))
+                File.Delete(Path.Combine(buildDirectory, job + ".xdv"));
 
             // \include writes auxiliary files in matching subdirectories of the outdir.
             foreach (var file in project.Files.Where(f => f.Kind == ProjectFileKind.Tex))
@@ -263,12 +268,18 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
             if (!File.Exists(path)) throw new IOException($"编译器路径不存在：{path}");
             if (OperatingSystem.IsWindows() && !Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase))
                 throw new IOException("请选择引擎的 .exe 文件；不支持命令行脚本。");
+            if (OperatingSystem.IsMacOS() && !IsMacExecutable(path)) throw new IOException($"编译器不可执行：{path}");
             var name = requestedName ?? EngineNames.FirstOrDefault(n => Path.GetFileNameWithoutExtension(path).Equals(n, StringComparison.OrdinalIgnoreCase));
             if (name is null) throw new IOException("自定义编译器路径需要同时选择对应的编译引擎。");
             return new(name, Path.GetFullPath(path));
         }
         var engine = requestedName is null ? tools.Engines.FirstOrDefault() : tools.Engines.FirstOrDefault(e => e.Name == requestedName);
-        return engine ?? throw new IOException(requestedName is null
+        if (engine is not null) return engine;
+        if (OperatingSystem.IsMacOS())
+            throw new IOException(requestedName is null
+                ? "未找到 LaTeX 编译器。请安装 MacTeX / TeX Live / Tectonic，然后在设置中选择引擎或填写可执行文件路径。"
+                : $"未找到 {requestedName}。请在设置中填写该引擎的可执行文件路径。");
+        throw new IOException(requestedName is null
             ? "未找到 LaTeX 编译器。请安装 MiKTeX / TeX Live / Tectonic，然后在设置中选择引擎或填写 .exe 路径。"
             : $"未找到 {requestedName}。请在设置中填写该引擎的 .exe 路径。");
     }
@@ -400,8 +411,39 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
             }
         }
+        if (OperatingSystem.IsMacOS()) directories.AddRange(MacToolDirectories());
         return directories.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal).ToList();
     }
+
+    private static IEnumerable<string> MacToolDirectories()
+    {
+        // Finder does not start applications through a login shell.
+        yield return "/Library/TeX/texbin";
+        yield return "/opt/homebrew/bin";
+        yield return "/usr/local/bin";
+        foreach (var baseDirectory in new[] { "/opt/homebrew/share/texlive", "/usr/local/share/texlive", "/usr/local/texlive" })
+        {
+            foreach (var installation in ExistingSubdirectories(baseDirectory).OrderByDescending(path => path, StringComparer.Ordinal))
+                foreach (var directory in ExistingSubdirectories(Path.Combine(installation, "bin")))
+                    yield return directory;
+        }
+        foreach (var directory in ExistingSubdirectories(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".TinyTeX", "bin")))
+            yield return directory;
+        yield return "/usr/bin";
+        yield return "/bin";
+        yield return "/usr/sbin";
+        yield return "/sbin";
+    }
+
+    private static string[] ExistingSubdirectories(string directory)
+    {
+        try { return Directory.Exists(directory) ? Directory.GetDirectories(directory) : []; }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    private static bool IsMacExecutable(string path) =>
+        (File.GetUnixFileMode(path) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0;
 
     internal static string? FindTool(string name, IEnumerable<string> directories)
     {
@@ -411,7 +453,7 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
             try
             {
                 var path = Path.GetFullPath(Path.Combine(directory, fileName));
-                if (File.Exists(path)) return path;
+                if (File.Exists(path) && (!OperatingSystem.IsMacOS() || IsMacExecutable(path))) return path;
             }
             catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException) { }
         }

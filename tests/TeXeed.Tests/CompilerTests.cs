@@ -149,6 +149,8 @@ public static class CompilerTests
                 Environment.SetEnvironmentVariable("SYNCTEX_EDITOR", priorEditor);
                 Environment.SetEnvironmentVariable("TEXEED_TEST_ASCII_CONSOLE", priorConsole);
             }
+
+            await VerifyLatexmkRepeatAsync(project, executable);
         }
         finally
         {
@@ -163,6 +165,28 @@ public static class CompilerTests
             }
             Directory.Delete(root, true);
         }
+    }
+
+    private static async Task VerifyLatexmkRepeatAsync(TexProject project, string executable)
+    {
+        var tools = Path.Combine(project.Root, "fake-xetex");
+        Directory.CreateDirectory(tools);
+        var fakeXeLaTex = Path.Combine(tools, OperatingSystem.IsWindows() ? "xelatex.exe" : "xelatex");
+        File.Copy(executable, fakeXeLaTex);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(fakeXeLaTex, File.GetUnixFileMode(executable));
+        var originalPath = Environment.GetEnvironmentVariable("PATH");
+        try
+        {
+            Environment.SetEnvironmentVariable("PATH", tools + Path.PathSeparator + originalPath);
+            Environment.SetEnvironmentVariable("TEXEED_TEST_FAKE_ENGINE", "latexmk-xdv");
+            var settings = new AppSettings { Engine = TexEngine.Latexmk, EnginePath = executable };
+            var compiler = new CompileService();
+            var first = await compiler.CompileAsync(project, settings);
+            Check.True(first.Success && first.SynctexAvailable, first.Log);
+            var second = await compiler.CompileAsync(project, settings);
+            Check.True(second.Success && second.SynctexAvailable, "Repeated latexmk compilation must publish fresh SyncTeX: " + second.Log);
+        }
+        finally { Environment.SetEnvironmentVariable("PATH", originalPath); }
     }
 
     private static void DiagnosticParsing(TexProject project)
@@ -483,9 +507,10 @@ public static class CompilerTests
             }
             return 0;
         }
-        var outputArgument = args.FirstOrDefault(a => a.StartsWith("-output-directory=", StringComparison.Ordinal))
+        var outputPrefix = mode == "latexmk-xdv" ? "-outdir=" : "-output-directory=";
+        var outputArgument = args.FirstOrDefault(a => a.StartsWith(outputPrefix, StringComparison.Ordinal))
             ?? throw new Exception("Compiler did not provide its output directory");
-        var outputDirectory = outputArgument["-output-directory=".Length..];
+        var outputDirectory = outputArgument[outputPrefix.Length..];
         Directory.CreateDirectory(outputDirectory);
         if (args.Contains("--fake-child"))
         {
@@ -520,6 +545,14 @@ public static class CompilerTests
             return 1;
         }
         await File.WriteAllTextAsync(Path.Combine(outputDirectory, job + ".pdf"), "%PDF-1.4\nsuccessful test PDF");
+        if (mode == "latexmk-xdv")
+        {
+            Check.True(args.Contains("-xelatex"), "The XDV regression fixture must use XeLaTeX.");
+            var xdv = Path.Combine(outputDirectory, job + ".xdv");
+            // latexmk may convert an existing XDV even after the SyncTeX file is removed.
+            if (File.Exists(xdv)) return 0;
+            await File.WriteAllTextAsync(xdv, "Intermediate XeLaTeX output");
+        }
         var log = mode == "rerun" ? "LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right."
             : mode == "undefined" ? "LaTeX Warning: There were undefined references." : "Output written successfully.";
         await File.WriteAllTextAsync(Path.Combine(outputDirectory, job + ".log"), log);

@@ -1,0 +1,519 @@
+import AppKit
+
+@MainActor final class Workspace {
+    struct Entry {
+        var project: Project
+        var pdfPath: String?
+        var syncAvailable = false
+        var current = false
+        var compilation: Compilation?
+    }
+
+    private(set) var entries: [String: Entry] = [:]
+    private(set) var entryOrder: [String] = []
+    private(set) var mainPath: String?
+    private(set) var tabs: [String] = []
+    private(set) var activePath: String?
+    private(set) var index = ProjectIndex.empty
+    private(set) var dirty: [String: String] = [:]
+    private(set) var files: [String: ProjectFile] = [:]
+    private(set) var building = false
+    private(set) var opening = false
+    private(set) var status = "就绪"
+    var settings = BridgeSettings() {
+        didSet {
+            if settings != oldValue {
+                for key in entryOrder { entries[key]?.current = false }
+            }
+        }
+    }
+    var livePreview = true {
+        didSet {
+            if !livePreview { liveTask?.cancel(); liveTask = nil }
+        }
+    }
+    var followMode = 2
+    var debounceMs = 1000
+    var onState: (() -> Void)?
+    var onPreview: ((String?) -> Void)?
+    var onError: ((Error) -> Void)?
+    private var buildTask: Task<Void, Never>?
+    private var liveTask: Task<Void, Never>?
+    private var indexTask: Task<Void, Never>?
+    private var openingTask: Task<Void, Never>?
+    private var entryRestoreTask: Task<Void, Never>?
+    private var queuedBuild = false
+
+    var entry: Entry? { mainPath.flatMap { entries[$0] } }
+    var activeFile: ProjectFile? { activePath.flatMap { files[$0] } }
+    var activeText: String { activePath.flatMap { dirty[$0] ?? files[$0]?.content } ?? "" }
+
+    func updateStatus(_ text: String) {
+        status = text
+        onState?()
+    }
+
+    func open(_ path: String, asSeparate separate: Bool = false) {
+        guard !building, !opening else { return }
+        let path = cleaned(path)
+        if !separate, entries[path] != nil {
+            selectEntry(path)
+            return
+        }
+        let previous = entry?.project
+        let scopedRoot = previous.flatMap { project -> String? in
+            guard !separate, !project.isMarkdown, !isMarkdown(path),
+                  path.hasPrefix(project.root.hasSuffix("/") ? project.root : project.root + "/")
+            else { return nil }
+            return project.root
+        }
+        if scopedRoot == nil, !dirty.isEmpty {
+            switch confirmLeave() {
+            case .cancel: return
+            case .save:
+                saveAllAndContinue { [weak self] in self?.open(path, asSeparate: separate) }
+                return
+            case .discard: break
+            }
+        }
+        opening = true
+        updateStatus("正在打开文档…")
+        openingTask = Task { [weak self] in
+            guard let self else { return }
+            defer { self.opening = false; self.openingTask = nil; self.onState?() }
+            do {
+                var request = BridgeRequest("open")
+                request.mainPath = path
+                request.root = scopedRoot
+                request.isolateEntryOutputs = true
+                let project: Project = try await Bridge.required(request)
+                if scopedRoot == nil {
+                    reset()
+                }
+                installProject(project)
+                mainPath = project.mainPath
+                if !entryOrder.contains(project.mainPath) { entryOrder.append(project.mainPath) }
+                index = project.index
+                selectSource(project.mainPath)
+                status = project.warnings.first ?? "就绪"
+                onPreview?(nil)
+                onState?()
+                guard !project.isMarkdown else { return }
+                var cached = BridgeRequest("cachedPreview", project: project)
+                cached.settings = settings
+                if let preview: CachedPreview = try await Bridge.optional(cached) {
+                    entries[project.mainPath]?.pdfPath = preview.pdfPath
+                    entries[project.mainPath]?.syncAvailable = preview.synctexAvailable
+                    entries[project.mainPath]?.current = preview.isCurrent != false && dirty.isEmpty
+                    onPreview?(preview.pdfPath)
+                } else if livePreview {
+                    // Schedule the initial build once opening has released the workspace.
+                    Task { @MainActor [weak self] in self?.build() }
+                }
+            } catch {
+                status = "打开失败"
+                onError?(error)
+            }
+        }
+    }
+
+    func refresh() {
+        guard let project = entry?.project, !building, !opening else { return }
+        if !dirty.isEmpty {
+            switch confirmLeave() {
+            case .cancel: return
+            case .save:
+                saveAllAndContinue { [weak self] in self?.refresh() }
+                return
+            case .discard: break
+            }
+        }
+        opening = true
+        updateStatus("正在重新加载项目…")
+        openingTask = Task { [weak self] in
+            guard let self else { return }
+            defer { self.opening = false; self.openingTask = nil; self.onState?() }
+            do {
+                var request = BridgeRequest("open", project: project)
+                request.retainedPaths = knownFiles(in: project)
+                let opened: Project = try await Bridge.required(request)
+                dirty.removeAll()
+                installProject(opened)
+                index = opened.index
+                entries[opened.mainPath]?.current = false
+                updateStatus("已重新加载")
+            } catch {
+                updateStatus("重新加载失败")
+                onError?(error)
+            }
+        }
+    }
+
+    func restoreOtherEntries(_ paths: [String]) {
+        entryRestoreTask?.cancel()
+        guard let main = entry?.project, !main.isMarkdown else { return }
+        let prefix = main.root.hasSuffix("/") ? main.root : main.root + "/"
+        let wanted = paths.prefix(16).map(cleaned)
+            .filter { $0.hasPrefix(prefix) && $0 != main.mainPath && URL(fileURLWithPath: $0).pathExtension.lowercased() == "tex" }
+        entryRestoreTask = Task { [weak self] in
+            guard let self else { return }
+            for path in wanted {
+                if Task.isCancelled || entry?.project.root != main.root { return }
+                if entries[path] != nil { continue }
+                do {
+                    var open = BridgeRequest("open")
+                    open.mainPath = path
+                    open.root = main.root
+                    open.isolateEntryOutputs = true
+                    let project: Project = try await Bridge.required(open)
+                    guard entry?.project.root == main.root else { return }
+                    installProject(project)
+                    if !entryOrder.contains(project.mainPath) { entryOrder.append(project.mainPath) }
+                    var cached = BridgeRequest("cachedPreview", project: project)
+                    cached.settings = settings
+                    if let preview: CachedPreview = try await Bridge.optional(cached) {
+                        entries[path]?.pdfPath = preview.pdfPath
+                        entries[path]?.syncAvailable = preview.synctexAvailable
+                        entries[path]?.current = preview.isCurrent != false && dirty.isEmpty
+                    }
+                    onState?()
+                } catch is CancellationError { return }
+                catch { continue }
+            }
+        }
+    }
+
+    func selectEntry(_ path: String, source: Bool = true) {
+        guard let target = entries[path], !opening, !building else { return }
+        mainPath = path
+        index = target.project.index
+        if source {
+            selectSource(path)
+        }
+        onPreview?(target.pdfPath)
+        updateStatus(target.compilation.map(compilationStatus) ?? "就绪")
+        scheduleIndex()
+    }
+
+    func selectSource(_ rawPath: String) {
+        let path = cleaned(rawPath)
+        if let file = files[path] {
+            if !file.isEditable {
+                NSWorkspace.shared.open(URL(fileURLWithPath: path))
+                return
+            }
+            if !tabs.contains(path) { tabs.append(path) }
+            activePath = path
+            onState?()
+            return
+        }
+        guard let root = entry?.project.root else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                var request = BridgeRequest("read")
+                request.root = root
+                request.path = path
+                let file: ProjectFile = try await Bridge.required(request)
+                guard entry?.project.root == root else { return }
+                files[cleaned(file.path)] = file
+                selectSource(file.path)
+            } catch {
+                onError?(error)
+            }
+        }
+    }
+
+    func closeSource(_ path: String) {
+        guard let oldIndex = tabs.firstIndex(of: path) else { return }
+        tabs.remove(at: oldIndex)
+        if activePath == path {
+            activePath = tabs.isEmpty ? nil : tabs[min(oldIndex, tabs.count - 1)]
+        }
+        onState?()
+    }
+
+    func edit(_ content: String) {
+        guard let path = activePath, let file = files[path], file.isEditable else { return }
+        dirty[path] = content.utf16.elementsEqual(file.content.utf16) ? nil : content
+        for key in entryOrder { entries[key]?.current = false }
+        onState?()
+        scheduleIndex()
+        if livePreview, !isMarkdown(path), entry?.project.isMarkdown == false {
+            liveTask?.cancel()
+            liveTask = Task { [weak self] in
+                guard let self else { return }
+                do {
+                    try await Task.sleep(for: .milliseconds(debounceMs))
+                    liveTask = nil
+                    runBuild(compile: true)
+                } catch is CancellationError {
+                    return
+                } catch {
+                    onError?(error)
+                }
+            }
+        }
+    }
+
+    func save() {
+        guard activeFile?.kind == "markdown" else { build(); return }
+        runBuild(compile: false)
+    }
+
+    func build() {
+        guard entry?.project.isMarkdown == false else { return }
+        liveTask?.cancel()
+        liveTask = nil
+        runBuild(compile: true)
+    }
+
+    func cancelBuild() {
+        queuedBuild = false
+        liveTask?.cancel()
+        liveTask = nil
+        buildTask?.cancel()
+    }
+
+    func closeProject(afterSaving: (() -> Void)? = nil) -> Bool {
+        guard !opening, !building else { return false }
+        if !dirty.isEmpty {
+            switch confirmLeave() {
+            case .cancel: return false
+            case .save:
+                saveAllAndContinue { [weak self] in
+                    self?.returnHome()
+                    afterSaving?()
+                }
+                return false
+            case .discard: break
+            }
+        }
+        returnHome()
+        return true
+    }
+
+    private func returnHome() {
+        reset()
+        onPreview?(nil)
+        onState?()
+    }
+
+    func search(_ query: String) async throws -> [IndexEntry] {
+        guard let project = entry?.project, !query.isEmpty else { return [] }
+        var request = BridgeRequest("search", project: project)
+        request.query = query
+        request.contents = dirty
+        request.retainedPaths = knownFiles(in: project)
+        return try await Bridge.required(request)
+    }
+
+    func format(_ text: String) async throws -> String {
+        var request = BridgeRequest("format")
+        request.text = text
+        let result: Formatted = try await Bridge.required(request)
+        return result.text
+    }
+
+    func forward(_ source: SourcePoint, viewport: Bool) async throws -> PDFPoint? {
+        guard let target = entry, target.current, target.syncAvailable, let pdfPath = target.pdfPath else { return nil }
+        var request = BridgeRequest("forward", project: target.project)
+        request.settings = settings
+        request.pdfPath = pdfPath
+        request.source = source
+        request.viewport = viewport
+        return try await Bridge.optional(request)
+    }
+
+    func inverse(_ point: PDFPoint) async throws -> SourcePoint? {
+        guard let target = entry, target.current, target.syncAvailable, let pdfPath = target.pdfPath else { return nil }
+        var request = BridgeRequest("inverse", project: target.project)
+        request.settings = settings
+        request.pdfPath = pdfPath
+        request.point = point
+        return try await Bridge.optional(request)
+    }
+
+    private func runBuild(compile: Bool) {
+        guard !opening, let project = entry?.project else { return }
+        if building {
+            queuedBuild = true
+            return
+        }
+        let path = project.mainPath
+        let root = project.root.hasSuffix("/") ? project.root : project.root + "/"
+        let snapshot = dirty.filter { filePath, _ in
+            if compile { return !isMarkdown(filePath) && filePath.hasPrefix(root) }
+            return filePath == activePath
+        }
+        if !compile, snapshot.isEmpty { updateStatus("已保存"); return }
+        building = true
+        if compile { entries[path]?.current = false }
+        updateStatus(compile ? "正在编译…" : "正在保存…")
+        buildTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.building = false
+                self.buildTask = nil
+                self.onState?()
+                if self.queuedBuild {
+                    self.queuedBuild = false
+                    self.runBuild(compile: compile)
+                }
+            }
+            do {
+                let current = try await write(snapshot, project: project)
+                guard compile else { updateStatus("已保存"); return }
+                var request = BridgeRequest("compile", project: current)
+                request.settings = settings
+                let result: Compilation = try await Bridge.required(request)
+                entries[path]?.compilation = result
+                if result.success {
+                    entries[path]?.pdfPath = result.pdfPath
+                    entries[path]?.syncAvailable = result.synctexAvailable
+                    entries[path]?.current = result.inputsCurrent != false && dirty.keys.allSatisfy(isMarkdown)
+                    onPreview?(result.pdfPath)
+                }
+                updateStatus(compilationStatus(result))
+            } catch is CancellationError {
+                updateStatus("编译已取消")
+            } catch {
+                updateStatus(compile ? "编译失败" : "保存失败")
+                onError?(error)
+            }
+        }
+    }
+
+    private func saveAllAndContinue(_ continuation: @escaping () -> Void) {
+        guard let project = entry?.project else { return }
+        liveTask?.cancel()
+        liveTask = nil
+        opening = true
+        updateStatus("正在保存修改…")
+        let snapshot = dirty
+        openingTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await write(snapshot, project: project)
+                opening = false
+                openingTask = nil
+                if dirty.isEmpty {
+                    updateStatus("已保存")
+                    continuation()
+                } else {
+                    updateStatus("已保存先前的修改，仍有新编辑")
+                }
+            } catch {
+                opening = false
+                openingTask = nil
+                updateStatus("保存失败")
+                onError?(error)
+            }
+        }
+    }
+
+    private func write(_ snapshot: [String: String], project: Project) async throws -> Project {
+        guard !snapshot.isEmpty else { return project }
+        var pending: [String: SourceChange] = [:]
+        for (filePath, content) in snapshot {
+            guard let original = files[filePath]?.content else {
+                throw BridgeError(message: "找不到等待保存的文件：\(filePath)")
+            }
+            pending[filePath] = SourceChange(original: original, content: content)
+        }
+        var request = BridgeRequest("save", project: project)
+        request.changes = pending
+        request.retainedPaths = knownFiles(in: project)
+        let saved: Project = try await Bridge.required(request)
+        let latest = pending.mapValues { $0.original }.merging(dirty) { _, current in current }
+        installProject(saved, accepting: Set(pending.keys))
+        index = saved.index
+        for filePath in pending.keys {
+            guard let current = latest[filePath], let saved = files[filePath]?.content else { continue }
+            dirty[filePath] = current.utf16.elementsEqual(saved.utf16) ? nil : current
+        }
+        onState?()
+        return saved
+    }
+
+    private func scheduleIndex() {
+        indexTask?.cancel()
+        guard let project = entry?.project else { return }
+        indexTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(400))
+                var request = BridgeRequest("index", project: project)
+                request.contents = dirty
+                request.retainedPaths = knownFiles(in: project)
+                let updated: ProjectIndex = try await Bridge.required(request)
+                guard mainPath == project.mainPath else { return }
+                index = updated
+                onState?()
+            } catch {
+                // The project can be temporarily unavailable during external writes.
+            }
+        }
+    }
+
+    private func installProject(_ project: Project, accepting: Set<String> = []) {
+        let key = project.mainPath
+        if entries[key] == nil { entries[key] = Entry(project: project) }
+        else { entries[key]?.project = project }
+        for file in project.files {
+            let path = cleaned(file.path)
+            if dirty[path] == nil || accepting.contains(path) { files[path] = file }
+        }
+    }
+
+    private func reset() {
+        liveTask?.cancel()
+        indexTask?.cancel()
+        entryRestoreTask?.cancel()
+        queuedBuild = false
+        entries.removeAll()
+        entryOrder.removeAll()
+        mainPath = nil
+        tabs.removeAll()
+        activePath = nil
+        dirty.removeAll()
+        files.removeAll()
+        index = .empty
+        status = "就绪"
+    }
+
+    private func knownFiles(in project: Project) -> [String] {
+        let root = project.root.hasSuffix("/") ? project.root : project.root + "/"
+        return tabs.filter { $0.hasPrefix(root) && (files[$0]?.isEditable ?? false) }
+    }
+
+    private func compilationStatus(_ result: Compilation) -> String {
+        if !result.success { return "编译失败 · \(result.diagnostics.count) 个问题" }
+        return "编译成功 · \(result.engine) · \(String(format: "%.1f", result.durationMilliseconds / 1000)) 秒"
+    }
+
+    private func cleaned(_ path: String) -> String {
+        URL(fileURLWithPath: path).standardizedFileURL.path
+    }
+
+    private func isMarkdown(_ path: String) -> Bool {
+        let suffix = URL(fileURLWithPath: path).pathExtension.lowercased()
+        return suffix == "md" || suffix == "markdown"
+    }
+
+    private enum LeaveDecision { case save, discard, cancel }
+
+    private func confirmLeave() -> LeaveDecision {
+        let alert = NSAlert()
+        alert.messageText = "保存当前工作区中的修改？"
+        alert.informativeText = "有 \(dirty.count) 个文件尚未保存。"
+        alert.addButton(withTitle: "保存")
+        alert.addButton(withTitle: "取消")
+        alert.addButton(withTitle: "放弃更改")
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: return .save
+        case .alertThirdButtonReturn: return .discard
+        default: return .cancel
+        }
+    }
+}

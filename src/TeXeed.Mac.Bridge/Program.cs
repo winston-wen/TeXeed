@@ -1,0 +1,196 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using TeXeed.Core;
+
+namespace TeXeed.Mac.Bridge;
+
+internal static partial class Program
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) }
+    };
+    public static async Task Main()
+    {
+        using var cancellation = new CancellationTokenSource();
+        // A cancelled Swift request terminates the bridge. Give the Core time to
+        // kill its TeX subprocess tree and discard an interrupted compilation.
+        using var terminate = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux()
+            ? PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
+            {
+                context.Cancel = true;
+                cancellation.Cancel();
+            }) : null;
+        BridgeResponse response;
+        BridgeOutput? output = null;
+        try
+        {
+            var request = await JsonSerializer.DeserializeAsync<BridgeRequest>(Console.OpenStandardInput(), Json, cancellation.Token)
+                ?? throw new ArgumentException("缺少 TeXeed 请求。");
+            if (request.Stream) output = new BridgeOutput(Json);
+            response = new(true, await ExecuteAsync(request, output, cancellation.Token), null);
+        }
+        catch (OperationCanceledException)
+        {
+            response = new(false, null, "操作已取消。");
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or JsonException or InvalidOperationException or NotSupportedException)
+        {
+            response = new(false, null, error.Message);
+        }
+        if (output is null) await JsonSerializer.SerializeAsync(Console.OpenStandardOutput(), response, Json);
+        else await output.CompleteAsync(new { Event = "result", response.Ok, response.Result, response.Error });
+    }
+
+    private static async Task<object?> ExecuteAsync(BridgeRequest request, BridgeOutput? output, CancellationToken ct)
+    {
+        if (request.Command == BridgeCommand.Detect) return CompileService.DetectTools();
+        if (request.Command == BridgeCommand.Format) return new { text = LatexFormatter.Format(Required(request.Text, "text")) };
+        if (request.Command == BridgeCommand.Markdown) return MarkdownPreview.Render(Required(request.Text, "text"));
+        if (request.Command == BridgeCommand.PageLayouts) return TexPageLayout.Read(Required(request.PdfPath, "pdfPath"));
+        if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate
+            or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiDraft or BridgeCommand.AiNew
+            or BridgeCommand.AiPreference or BridgeCommand.AiSend)
+            return await ExecuteAiAsync(request, output, ct);
+
+        var projectService = new ProjectService();
+        if (request.Command == BridgeCommand.Read)
+            return await projectService.ReadEditableFileAsync(Required(request.Root, "root"), Required(request.Path, "path"), ct);
+        var project = (await projectService.LoadAsync(Required(request.MainPath, "mainPath"), ct, request.Root)) with
+        {
+            IsolateEntryOutputs = request.IsolateEntryOutputs
+        };
+        var settings = request.Settings ?? new AppSettings();
+        var changeContents = request.Contents;
+        var retained = request.RetainedPaths ?? [];
+        return request.Command switch
+        {
+            BridgeCommand.Open => Snapshot(await KeepFilesAsync(projectService, project, retained, ct)),
+            BridgeCommand.Save => Snapshot(await SaveAsync(projectService, project, Required(request.Changes, "changes"), retained, ct)),
+            BridgeCommand.Index => LatexIndexer.Build(WithDrafts(await KeepFilesAsync(projectService, project, retained, ct), changeContents).Files),
+            BridgeCommand.Search => LatexIndexer.Search(WithDrafts(await KeepFilesAsync(projectService, project, retained, ct), changeContents).Files, Required(request.Query, "query")),
+            BridgeCommand.Compile => await CompileAsync(project, settings, ct),
+            BridgeCommand.CachedPreview => await new CompileService().GetCachedPreviewAsync(project, settings, ct),
+            BridgeCommand.Forward => await ForwardAsync(WithDrafts(project, changeContents), request, settings, ct),
+            BridgeCommand.Inverse => await new SyncTexService().InverseAsync(project, Required(request.PdfPath, "pdfPath"), Required(request.Point, "point"), settings, ct),
+            _ => throw new ArgumentException("未知的 TeXeed 请求。")
+        };
+    }
+
+    private static T Required<T>(T? value, string field) where T : class => value ?? throw new ArgumentException($"缺少字段 {field}。");
+
+    private static object Snapshot(TexProject project) => new
+    {
+        project.Root, project.MainPath, project.Name, project.DocumentTitle, project.IsMarkdown,
+        project.IsolateEntryOutputs, project.Warnings, project.Files, Index = LatexIndexer.Build(project.Files)
+    };
+
+    private static TexProject WithDrafts(TexProject project, Dictionary<string, string>? drafts) => drafts is null ? project : project with
+    {
+        Files = project.Files.Select(file => file.IsEditable && drafts.TryGetValue(file.Path, out var text) && text is not null
+            ? file with { Content = text } : file).ToArray()
+    };
+
+    private static async Task<TexProject> KeepFilesAsync(ProjectService service, TexProject project, IEnumerable<string> paths, CancellationToken ct)
+    {
+        var files = project.Files.ToList();
+        var known = files.Select(file => file.Path).ToHashSet(StringComparer.Ordinal);
+        foreach (var path in paths)
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                var fullPath = Path.GetFullPath(path, project.Root);
+                if (known.Add(fullPath)) files.Add(await service.ReadEditableFileAsync(project.Root, fullPath, ct));
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+            {
+                // A retained tab may have been deleted or changed into a resource.
+                // Any change sent with a save is checked separately below.
+            }
+        }
+        return project with { Files = files };
+    }
+
+    private static async Task<TexProject> SaveAsync(ProjectService service, TexProject project, Dictionary<string, DraftChange> drafts,
+        IEnumerable<string> retainedPaths, CancellationToken ct)
+    {
+        var knownFiles = project.Files.ToDictionary(file => file.Path, StringComparer.Ordinal);
+        var detached = new List<ProjectFile>();
+        var changes = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (path, change) in drafts)
+        {
+            var fullPath = Path.GetFullPath(path, project.Root);
+            if (!knownFiles.TryGetValue(fullPath, out var file))
+            {
+                file = await service.ReadEditableFileAsync(project.Root, fullPath, ct);
+                detached.Add(file);
+            }
+            if (!file.IsEditable)
+                throw new UnauthorizedAccessException($"不允许写入尚未载入的文件或资源：{path}");
+            if (change is null || change.Original != file.Content)
+                throw new IOException($"文件已被其他程序修改。请先重新载入，避免覆盖更改：{file.RelativePath}");
+            changes.Add(fullPath, Required(change.Content, "content"));
+        }
+        var saved = await service.SaveAsync(project with { Files = project.Files.Concat(detached).ToArray() }, changes, ct);
+        return await KeepFilesAsync(service, saved, retainedPaths.Concat(changes.Keys), ct);
+    }
+
+    private static async Task<object> CompileAsync(TexProject project, AppSettings settings, CancellationToken ct)
+    {
+        if (project.IsMarkdown) throw new ArgumentException("请选择 LaTeX 文件进行排版。");
+        var result = await new CompileService().CompileAsync(project, settings, ct);
+        ct.ThrowIfCancellationRequested();
+        return new
+        {
+            result.Success, result.PdfPath, result.Log, result.Diagnostics,
+            DurationMilliseconds = result.Duration.TotalMilliseconds, result.Engine, result.SynctexAvailable, result.InputsCurrent
+        };
+    }
+
+    private static Task<PdfLocation?> ForwardAsync(TexProject project, BridgeRequest request, AppSettings settings, CancellationToken ct)
+    {
+        var sync = new SyncTexService();
+        var pdfPath = Required(request.PdfPath, "pdfPath");
+        var source = Required(request.Source, "source");
+        return request.Viewport
+            ? sync.ForwardViewportAsync(project, pdfPath, source, settings, ct)
+            : sync.ForwardAsync(project, pdfPath, source, settings, ct);
+    }
+
+    private enum BridgeCommand
+    {
+        Open, Read, Save, Index, Search, Format, Markdown, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse,
+        AiProfiles, AiConfigure, AiActivate, AiModels, AiNotebook, AiDraft, AiNew, AiPreference, AiSend
+    }
+    private sealed record DraftChange(string Original, string Content);
+    private sealed record BridgeResponse(bool Ok, object? Result, string? Error);
+
+    private sealed record BridgeRequest
+    {
+        public required BridgeCommand Command { get; init; }
+        public string? MainPath { get; init; }
+        public string? Root { get; init; }
+        public string? Path { get; init; }
+        public string[]? RetainedPaths { get; init; }
+        public bool IsolateEntryOutputs { get; init; }
+        public AppSettings? Settings { get; init; }
+        public Dictionary<string, DraftChange>? Changes { get; init; }
+        public Dictionary<string, string>? Contents { get; init; }
+        public string? Query { get; init; }
+        public string? Text { get; init; }
+        public string? PdfPath { get; init; }
+        public SourceLocation? Source { get; init; }
+        public PdfLocation? Point { get; init; }
+        public bool Viewport { get; init; }
+        public MacAiProfile? AiProfile { get; init; }
+        public string? ProfileId { get; init; }
+        public string? Bearer { get; init; }
+        public string? ConversationId { get; init; }
+        public string? Model { get; init; }
+        public string? ReasoningEffort { get; init; }
+        public bool? ActivateProfile { get; init; }
+        public bool Stream { get; init; }
+    }
+}

@@ -624,7 +624,14 @@ $('reader').onscroll=()=>{
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,160);}
 };
 window.addEventListener('pagehide',saveReading);
-$('composer').oninput=()=>{current().draft=$('composer').value;persist();};$('composer').onkeydown=e=>{if(e.key==='Enter'&&e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(!e.repeat&&!e.isComposing)send();}};
+const composerOnMac=/Mac|iPhone|iPad/.test(navigator.userAgentData?.platform||navigator.platform);
+$('composer').oninput=()=>{current().draft=$('composer').value;persist();};
+$('composer').onkeydown=e=>{
+ const sendModifier=e.ctrlKey||(composerOnMac&&e.metaKey);
+ if(e.key==='Enter'&&sendModifier&&!e.shiftKey&&!e.altKey&&!e.isComposing){
+  e.preventDefault();e.stopPropagation();if(!e.repeat)send();
+ }
+};
 $('send').onclick=()=>send();$('stop').onclick=()=>stopConversation();
 $('options-button').onclick=()=>{const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);};
 $('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');$('entries-dialog').showModal();refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
