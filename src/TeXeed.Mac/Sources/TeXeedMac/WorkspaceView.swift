@@ -160,6 +160,7 @@ enum SidebarMode: Int, CaseIterable {
         config.websiteDataStore = .nonPersistent()
         return WKWebView(frame: .zero, configuration: config)
     }()
+    private lazy var markdownTable = MarkdownTableEditor(web: markdown, overlay: previewBody, source: editor)
     private var markdownLoad: WKNavigation?
     private var bars: [NSView] = []
     private var railButtons: [ActionButton] = []
@@ -179,6 +180,8 @@ enum SidebarMode: Int, CaseIterable {
     var onOpenIndependent: ((String) -> Void)?
     var onSearch: ((String) -> Void)?
     var onShowMarkdown: (() -> Void)?
+    var onMarkdownTableRefresh: (() -> Void)?
+    var onMarkdownTableError: ((String) -> Void)?
     var onBuild: (() -> Void)?
     var onStop: (() -> Void)?
     var onDiagnostic: ((Diagnostic) -> Void)?
@@ -316,11 +319,18 @@ enum SidebarMode: Int, CaseIterable {
         cursor.stringValue = editorPath == nil ? "" : "行 \(location.line)，列 \(location.column)  ·  \(language)"
     }
 
-    func displayMarkdown(html: String?, formulas: [MarkdownFormula] = [], source: URL) {
+    var isEditingMarkdownTable: Bool { markdownTable.isEditing }
+    var hasPendingMarkdownEdit: Bool { markdownTable.hasPendingEdit }
+    func flushMarkdownTable() async { await markdownTable.flush() }
+
+    func displayMarkdown(html: String?, formulas: [MarkdownFormula] = [], tables: [MarkdownTable] = [], source: URL) {
         showingMarkdown = html != nil
         markdown.isHidden = html == nil || isShowingAI
         markdownButton.title = showingMarkdown ? "返回 PDF" : "查看排版"
         preview.isHidden = showingMarkdown || isShowingAI
+        markdownTable.onRefresh = { [weak self] in self?.onMarkdownTableRefresh?() }
+        markdownTable.onError = { [weak self] in self?.onMarkdownTableError?($0) }
+        markdownTable.load(tables)
         guard let html else { return }
         let css = palette.dark ? "color:#fff1f3;background:#2c2525" : "color:#24292f;background:#fff"
         let mathStyle = formulas.isEmpty ? "" : MathRenderer.css
@@ -333,6 +343,9 @@ enum SidebarMode: Int, CaseIterable {
         body{\(css);font:16px/1.7 -apple-system,sans-serif;margin:32px;overflow-wrap:anywhere}
         pre{overflow:auto;padding:12px}code,pre{background:rgba(128,128,128,.16);font-family:ui-monospace,monospace}
         table{border-collapse:collapse;display:block;overflow:auto}th,td{border:1px solid #8886;padding:4px 9px}
+        [data-texeed-table]{cursor:text}
+        .texeed-edit-display{display:block}
+        th[data-texeed-table]>p,td[data-texeed-table]>p{margin:0}
         img{max-width:100%}a{color:#489be5}
         \(mathStyle)
         </style></head><body>\(body)</body></html>
@@ -353,6 +366,7 @@ enum SidebarMode: Int, CaseIterable {
 
     func showAI(_ showing: Bool) {
         isShowingAI = showing
+        if showing { markdownTable.dismiss() }
         aiPane.isHidden = !showing
         preview.isHidden = showing || showingMarkdown
         markdown.isHidden = showing || !showingMarkdown
@@ -918,7 +932,8 @@ enum SidebarMode: Int, CaseIterable {
         index == 0 ? min(value, 400) : value - 205
     }
 
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
         if navigationAction.navigationType == .other,
            navigationAction.request.url?.isFileURL == true || navigationAction.request.url?.absoluteString == "about:blank" {
             decisionHandler(.allow)

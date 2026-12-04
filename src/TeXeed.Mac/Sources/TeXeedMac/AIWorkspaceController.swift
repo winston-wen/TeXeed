@@ -7,10 +7,33 @@ import AppKit
     private var notebook: AINotebook?
     private var selectedID: String?
     private var draftTask: Task<Void, Never>?
+    private var composerWrite: Task<AINotebook, Error>?
     private var sendTask: Task<Void, Never>?
     private var loadTask: Task<Void, Never>?
     private var draftEdit: DraftEdit?
     private var cleanupTasks: [Task<Void, Never>] = []
+    private let itemsPopover = NSPopover()
+    private let entriesController = AIEntriesController()
+    private var entriesKind: String?
+    private let annotationPopover = NSPopover()
+    private var annotationEditor: AIAnnotationEditor?
+    private var annotationTask: Task<Void, Never>?
+    private var annotationWrite: Task<AINotebook, Error>?
+    private var pendingAnnotation: AnnotationDraft?
+    private var revisionTask: Task<Void, Never>?
+    private var revisionPanel: AIRevisionPanel?
+    private var revisionDraftDelay: Task<Void, Never>?
+    private var revisionWrites: Task<Void, Never>?
+    private var pendingRevisionEdits: [String: AIRevisionChange] = [:]
+    var onExternalReference: ((AIReference) -> Void)?
+
+    private struct AnnotationDraft: Equatable {
+        let root: String
+        let conversation: String
+        let id: String
+        let text: String
+        let images: [AIPastedQuoteImage]
+    }
 
     var hasCleanup: Bool { !cleanupTasks.isEmpty }
 
@@ -27,18 +50,41 @@ import AppKit
         view.onNew = { [weak self] in self?.newConversation() }
         view.onDraft = { [weak self] in self?.draftChanged($0) }
         view.onSend = { [weak self] in self?.send($0) }
+        view.onRetry = { [weak self] id in
+            guard let self, let last = conversation?.turns.last, last.id == id, last.canRetry == true else { return }
+            send(last.prompt ?? last.question, retryID: id)
+        }
         view.onStop = { [weak self] in self?.sendTask?.cancel() }
         view.onSettings = { [weak self] in self?.settings() }
         view.onModel = { [weak self] in self?.chooseModel() }
+        view.onPermissions = { [weak self] in self?.changePermissions() }
+        view.onRelationships = { [weak self] in self?.showRelationships() }
+        view.onAddAttachment = { [weak self] in self?.chooseAttachments($0) }
+        view.onPasteAttachments = { [weak self] in self?.addAttachments($0) }
+        view.onMention = { [weak self] input, before, after in self?.attachMention(input, before: before, after: after) }
+        view.onAttachments = { [weak self] in self?.showEntries("attachment", anchor: $0) }
+        view.onReferences = { [weak self] in self?.showEntries("reference", anchor: $0) }
+        view.onAnswerAnnotation = { [weak self] selection, position in
+            guard let self, let root else { return }
+            createAnnotation(.init(kind: "answer", answer: selection), root: root, anchor: view, position: position)
+        }
+        view.onFollowUp = { [weak self] in self?.branch($0) }
+        view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
+        view.onOpenReference = { [weak self] in self?.openReference($0) }
+        view.onEditAnswer = { [weak self] in self?.editRevision($0, paragraph: $1) }
+        view.onAIRevise = { [weak self] in self?.askRevisionInstruction($0) }
+        view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
+        itemsPopover.behavior = .transient
+        itemsPopover.contentViewController = entriesController
+        itemsPopover.contentSize = NSSize(width: 410, height: 285)
+        annotationPopover.behavior = .applicationDefined
     }
 
     func show(root newRoot: String) {
-        if root == newRoot {
-            view.show(notebook, selectedID: selectedID, replaceDraft: false)
-            return
-        }
+        if root == newRoot { return }
         retireActiveWork()
         root = newRoot
+        view.setMentionRoot(newRoot)
         selectedID = nil
         notebook = nil
         view.show(nil)
@@ -64,6 +110,7 @@ import AppKit
         guard root != nil else { return }
         retireActiveWork()
         root = nil
+        view.setMentionRoot(nil)
         selectedID = nil
         notebook = nil
         view.show(nil)
@@ -78,17 +125,47 @@ import AppKit
     private func retireActiveWork() {
         loadTask?.cancel()
         draftTask?.cancel()
+        annotationTask?.cancel()
+        revisionTask?.cancel()
+        if let panel = revisionPanel, let root, let id = selectedID {
+            revisionDraftDelay?.cancel()
+            let pending = drainRevisionEdits(adding: panel.activeChange)
+            let previous = revisionWrites
+            let save = Task { [weak self] in
+                await previous?.value
+                do { _ = try await self?.revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: pending) }
+                catch { self?.view.showNotice(error.localizedDescription) }
+            }
+            if !pending.isEmpty { cleanupTasks.append(save) }
+        }
+        revisionPanel = nil
+        view.setRevisionPanel(nil)
+        annotationPopover.close()
+        itemsPopover.close()
+        if let draft = pendingAnnotation {
+            let earlier = annotationWrite
+            let task = Task { [weak self] in
+                _ = await earlier?.result
+                do { _ = try await Self.persistAnnotation(draft, selected: nil) }
+                catch { self?.view.showNotice(error.localizedDescription) }
+            }
+            cleanupTasks.append(task)
+        }
+        pendingAnnotation = nil
         if let sending = sendTask {
             sending.cancel()
             cleanupTasks.append(sending)
             sendTask = nil
         }
         if let draft = draftEdit {
+            let write = writeComposer(Self.draftRequest(draft))
             let task = Task { [weak self] in
-                do { _ = try await Self.persist(draft) }
+                do { _ = try await write.value }
                 catch { self?.alert(error) }
             }
             cleanupTasks.append(task)
+        } else if let write = composerWrite {
+            cleanupTasks.append(Task { _ = await write.result })
         }
         draftEdit = nil
     }
@@ -99,7 +176,7 @@ import AppKit
             request.root = root
             let value: AINotebook = try await Bridge.required(request)
             guard self.root == root, !Task.isCancelled else { return }
-            apply(value, selection: selectedID)
+            apply(value, selection: selectedID, replaceDraft: draftEdit == nil)
             view.setActivity("", sending: false)
         } catch is CancellationError {
             return
@@ -112,6 +189,7 @@ import AppKit
         notebook = value
         selectedID = selection ?? value.activeConversationId
         view.show(value, selectedID: selectedID, replaceDraft: replaceDraft)
+        refreshEntries()
     }
 
     private func draftChanged(_ text: String) {
@@ -123,10 +201,9 @@ import AppKit
             guard let self else { return }
             do {
                 try await Task.sleep(for: .milliseconds(300))
-                let latest = try await Self.persist(draft)
-                guard draftEdit == draft, self.root == draft.root, self.selectedID == draft.conversation else { return }
-                draftEdit = nil
-                notebook = latest
+                let latest = try await writeComposer(Self.draftRequest(draft)).value
+                guard draftEdit == draft, self.root == draft.root, selectedID == draft.conversation else { return }
+                acceptDraftSave(latest, for: draft)
             } catch is CancellationError {
                 return
             } catch {
@@ -135,28 +212,55 @@ import AppKit
         }
     }
 
-    private static func persist(_ draft: DraftEdit) async throws -> AINotebook {
+    private static func draftRequest(_ draft: DraftEdit) -> BridgeRequest {
         var request = BridgeRequest("aiDraft")
         request.root = draft.root
         request.conversationId = draft.conversation
         request.text = draft.text
-        return try await Bridge.required(request)
+        return request
+    }
+
+    private func writeComposer(_ request: BridgeRequest) -> Task<AINotebook, Error> {
+        let previous = composerWrite
+        let writing = Task<AINotebook, Error> {
+            _ = await previous?.result
+            return try await Bridge.required(request)
+        }
+        composerWrite = writing
+        return writing
+    }
+
+    private func acceptDraftSave(_ latest: AINotebook, for draft: DraftEdit) {
+        let previousAttachments = conversation?.attachments
+        draftEdit = nil
+        if latest.conversations.first(where: { $0.id == draft.conversation })?.attachments != previousAttachments {
+            apply(latest, selection: draft.conversation, replaceDraft: false)
+        } else { notebook = latest }
     }
 
     private func flushDraft() async throws {
         draftTask?.cancel()
         if let pending = draftEdit {
-            let latest = try await Self.persist(pending)
-            if draftEdit == pending { draftEdit = nil; notebook = latest }
-        }
+            let latest = try await writeComposer(Self.draftRequest(pending)).value
+            if draftEdit == pending { acceptDraftSave(latest, for: pending) }
+        } else { _ = await composerWrite?.result }
     }
 
-    private func select(_ id: String) {
-        guard sendTask == nil, id != selectedID else { return }
+    private var conversation: AIConversation? { notebook?.conversations.first { $0.id == selectedID } }
+
+    private func select(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil) {
+        guard sendTask == nil else { return }
+        if id == selectedID {
+            if let anchor { view.reveal(anchor, owner: owner) }
+            return
+        }
         Task { [weak self] in
             guard let self else { return }
             do {
                 try await flushDraft()
+                try await flushAnnotation()
+                try await closeRevisionPanel()
+                annotationPopover.close()
                 guard let root else { return }
                 var request = BridgeRequest("aiNotebook")
                 request.root = root
@@ -164,6 +268,7 @@ import AppKit
                 let value: AINotebook = try await Bridge.required(request)
                 guard self.root == root else { return }
                 apply(value, selection: id)
+                if let anchor { view.reveal(anchor, owner: owner) }
             } catch { alert(error) }
         }
     }
@@ -174,6 +279,7 @@ import AppKit
             guard let self else { return }
             do {
                 try await flushDraft()
+                try await closeRevisionPanel()
                 var request = BridgeRequest("aiNew")
                 request.root = root
                 let value: AINotebook = try await Bridge.required(request)
@@ -182,33 +288,55 @@ import AppKit
         }
     }
 
-    private func send(_ text: String) {
+    private func send(_ text: String, retryID: String? = nil) {
         guard sendTask == nil, let root, let conversation = selectedID else { return }
-        view.setActivity("正在连接…", sending: true, pending: text)
+        view.setActivity("正在连接…", sending: true, pending: text, retrying: retryID)
         sendTask = Task { [weak self] in
             guard let self else { return }
             defer { if self.root == root { sendTask = nil } }
             do {
                 try await flushDraft()
+                try await flushAnnotation()
                 let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                 guard let profile = profiles.active else {
                     view.setActivity("请先在 AI 设置中启用一个连接", sending: false)
                     settings()
                     return
                 }
+                let clarification = retryID == nil ? self.conversation?.pendingRevision : nil
+                if let clarification {
+                    try await performAIRevision(root: root, conversation: conversation, turn: clarification.turnId,
+                                                instruction: text, profile: profile, taskId: clarification.taskId, submittedDraft: text)
+                    return
+                }
+                let revisionTarget = retryID == nil ? try await detectRevision(root: root, conversation: conversation, text: text) : nil
+                if let target = revisionTarget?.turnId, self.conversation?.permission != .readOnly {
+                    let referenceText = self.conversation?.references.filter { $0.selected && $0.answerAnchor?.turnId == target }
+                        .map(\.text).filter { !$0.isEmpty }.joined(separator: "\n") ?? ""
+                    let instructions = [text, referenceText].filter { !$0.isEmpty }.joined(separator: "\n")
+                    try await performAIRevision(root: root, conversation: conversation, turn: target, instruction: instructions, profile: profile, submittedDraft: text)
+                    return
+                }
+                if let notice = revisionTarget?.notice { view.showNotice(notice) }
                 var request = BridgeRequest("aiSend")
                 request.root = root
                 request.conversationId = conversation
-                request.text = text
+                request.text = retryID == nil ? text : nil
+                request.turnId = retryID
                 request.profileId = profile.id
                 request.bearer = try AIKeychain.read(profile: profile)
-                view.setActivity("正在等待答复…", sending: true, pending: text)
+                view.setActivity("正在等待答复…", sending: true, pending: text, retrying: retryID)
                 let value: AINotebook = try await Bridge.streaming(request) { [weak self] event in
                     guard let self, self.root == root else { return }
-                    view.receive(event)
+                    if event.event == "accepted" {
+                        if retryID == nil, view.clearDraft(ifMatching: text) {
+                            draftTask?.cancel()
+                            draftEdit = nil
+                        }
+                    } else { view.receive(event) }
                 }
                 guard self.root == root else { return }
-                apply(value, selection: conversation)
+                apply(value, selection: conversation, replaceDraft: false)
                 let last = value.conversations.first(where: { $0.id == conversation })?.turns.last
                 view.setActivity(last?.error ?? "", sending: false)
             } catch is CancellationError {
@@ -219,6 +347,600 @@ import AppKit
             } catch {
                 if self.root == root { view.setActivity(error.localizedDescription, sending: false) }
             }
+        }
+    }
+
+
+    private func branch(_ selection: AIAnswerSelection) {
+        guard let root, let id = selectedID, sendTask == nil else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await flushDraft()
+                try await flushAnnotation()
+                var request = BridgeRequest("aiBranch")
+                request.root = root
+                request.conversationId = id
+                request.answerSelection = selection
+                let result: AINotebook = try await Bridge.required(request)
+                guard self.root == root, selectedID == id else { return }
+                annotationPopover.close()
+                apply(result)
+                view.focusComposer()
+            } catch { alert(error) }
+        }
+    }
+
+    private func openBranchOrigin() {
+        guard let conversation, let parent = conversation.parentConversationId,
+              let anchor = conversation.branchAnchor else { return }
+        select(parent, revealing: anchor, owner: conversation.id)
+    }
+
+    private func openReference(_ reference: AIReference) {
+        guard let anchor = reference.answerAnchor, let source = reference.sourceConversationId else {
+            onExternalReference?(reference)
+            return
+        }
+        select(source, revealing: anchor, owner: reference.protected ? selectedID : reference.ownerId)
+    }
+
+    private func chooseAttachments(_ kind: String) {
+        guard let root, let window else { return }
+        let panel = NSOpenPanel()
+        panel.title = kind == "upload" ? "上传文件" : kind == "directory" ? "引用文件夹" : "引用文件"
+        panel.allowsMultipleSelection = true
+        panel.canChooseFiles = kind != "directory"
+        panel.canChooseDirectories = kind == "directory"
+        panel.directoryURL = URL(fileURLWithPath: root, isDirectory: true)
+        panel.beginSheetModal(for: window) { [weak self] answer in
+            guard answer == .OK else { return }
+            self?.addAttachments(panel.urls.map { .init(kind: kind == "upload" ? "upload" : "reference", path: $0.path) })
+        }
+    }
+
+    func addAttachments(_ inputs: [AIAttachmentInput]) {
+        guard !inputs.isEmpty else { return }
+        changeEntries("aiAttachmentAdd") { $0.attachments = inputs }
+    }
+
+    private func attachMention(_ input: AIAttachmentInput, before: String, after: String) {
+        guard let root, let id = selectedID else { return }
+        draftTask?.cancel()
+        draftEdit = nil
+        var request = BridgeRequest("aiAttachmentAdd")
+        request.root = root
+        request.conversationId = id
+        request.text = after
+        request.attachments = [input]
+        let write = writeComposer(request)
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let value = try await write.value
+                guard self.root == root, selectedID == id else { return }
+                if view.draft == after { apply(value, selection: id, replaceDraft: false) }
+            } catch {
+                guard self.root == root, selectedID == id else { return }
+                view.restoreDraft(before, ifMatching: after)
+                draftChanged(view.draft)
+                alert(error)
+            }
+        }
+    }
+
+    private func showEntries(_ kind: String, anchor: NSView) {
+        entriesKind = kind
+        refreshEntries()
+        if itemsPopover.isShown { itemsPopover.close() }
+        itemsPopover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+    }
+
+    private func refreshEntries() {
+        guard let entriesKind, let conversation else { return }
+        if entriesKind == "attachment" {
+            entriesController.display(title: "附件", entries: conversation.attachments.map { item in
+                AIEntriesController.Entry(name: item.name, detail: item.isFolder ? "" : item.typeLabel, selected: item.selected,
+                                          toggle: { [weak self] checked in
+                    self?.changeEntries("aiAttachmentSelect") { $0.attachmentId = item.id; $0.attachmentSelected = checked }
+                }, actions: [.init(name: "移除") { [weak self] in
+                    self?.changeEntries("aiAttachmentRemove") { $0.attachmentId = item.id }
+                }])
+            }, empty: "从加号上传文件、引用项目路径，也可以粘贴文件或图片。")
+        } else {
+            entriesController.display(title: "引用", entries: conversation.references.map { reference in
+                let toggle: ((Bool) -> Void)? = reference.selectionLocked ? nil : { [weak self] checked in
+                    self?.changeEntries("aiAnnotationUpdate") { $0.referenceId = reference.id; $0.referenceSelected = checked }
+                }
+                var actions: [AIEntriesController.Action] = [.init(name: "回到出处") { [weak self] in
+                    self?.itemsPopover.close()
+                    self?.openReference(reference)
+                }]
+                if !reference.protected {
+                    actions.append(.init(name: "编辑批注") { [weak self] in
+                        guard let self else { return }
+                        itemsPopover.close()
+                        editAnnotation(reference, anchor: view, position: NSRect(x: 16, y: 80, width: 180, height: 32))
+                    })
+                }
+                let details = [reference.summary, reference.text].filter { !$0.isEmpty }.joined(separator: "\n")
+                return .init(name: reference.title, detail: details, selected: reference.selected, toggle: toggle, actions: actions)
+            }, empty: "从源码、PDF 或 AI 回答中选择需要引用的区域。")
+        }
+    }
+
+    private func changeEntries(_ command: String, configure: @escaping (inout BridgeRequest) -> Void) {
+        guard let root, let id = selectedID else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                var request = BridgeRequest(command)
+                request.root = root
+                request.conversationId = id
+                configure(&request)
+                let result: AINotebook = try await Bridge.required(request)
+                guard self.root == root, selectedID == id else { return }
+                apply(result, selection: id, replaceDraft: false)
+            } catch { alert(error) }
+        }
+    }
+
+    func createAnnotation(_ input: AIAnnotationInput, root projectRoot: String, anchor: NSView, position: NSRect) {
+        show(root: projectRoot)
+        Task { [weak self, weak anchor] in
+            guard let self, let anchor else { return }
+            do {
+                await loadTask?.value
+                guard root == projectRoot, let id = selectedID else { return }
+                try await flushAnnotation()
+                var request = BridgeRequest("aiAnnotationAdd")
+                request.root = projectRoot
+                request.conversationId = id
+                request.annotation = input
+                let prior = Set(conversation?.references.map { $0.id } ?? [])
+                let result: AINotebook = try await Bridge.required(request)
+                guard root == projectRoot, selectedID == id else { return }
+                apply(result, selection: id, replaceDraft: false)
+                if let added = conversation?.references.last(where: { !prior.contains($0.id) }) {
+                    editAnnotation(added, anchor: anchor, position: position)
+                }
+            } catch { alert(error) }
+        }
+    }
+
+    private func editAnnotation(_ reference: AIReference, anchor: NSView, position: NSRect) {
+        guard let root, let id = selectedID else { return }
+        Task { [weak self, weak anchor] in
+            guard let self, let anchor else { return }
+            do {
+                try await flushAnnotation()
+                var request = BridgeRequest("aiAnnotationDetail")
+                request.root = root
+                request.conversationId = id
+                request.referenceId = reference.id
+                let detail: AIAnnotationDetail = try await Bridge.required(request)
+                guard self.root == root, selectedID == id, anchor.window != nil else { return }
+                let editor = AIAnnotationEditor(detail: detail)
+                editor.onDraft = { [weak self] text, images in
+                    self?.stageAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images))
+                }
+                editor.onDone = { [weak self] text, images in
+                    self?.finishAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images))
+                }
+                editor.onRemove = { [weak self] in
+                    self?.annotationTask?.cancel()
+                    self?.pendingAnnotation = nil
+                    self?.annotationPopover.close()
+                    self?.removeAnnotation(reference.id)
+                }
+                annotationPopover.close()
+                annotationEditor = editor
+                annotationPopover.contentViewController = editor
+                annotationPopover.contentSize = editor.view.frame.size
+                annotationPopover.show(relativeTo: position, of: anchor, preferredEdge: .maxY)
+            } catch { alert(error) }
+        }
+    }
+
+    private func stageAnnotation(_ draft: AnnotationDraft) {
+        pendingAnnotation = draft
+        annotationTask?.cancel()
+        annotationTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(330))
+                let value = try await writeAnnotation(draft, selected: nil)
+                guard pendingAnnotation == draft, root == draft.root, selectedID == draft.conversation else { return }
+                pendingAnnotation = nil
+                apply(value, selection: draft.conversation, replaceDraft: false)
+            } catch is CancellationError { return }
+            catch { view.showNotice(error.localizedDescription) }
+        }
+    }
+
+    private func finishAnnotation(_ draft: AnnotationDraft) {
+        annotationTask?.cancel()
+        pendingAnnotation = draft
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let value = try await writeAnnotation(draft, selected: true)
+                guard pendingAnnotation == draft, root == draft.root, selectedID == draft.conversation else { return }
+                pendingAnnotation = nil
+                apply(value, selection: draft.conversation, replaceDraft: false)
+                annotationPopover.close()
+                annotationEditor = nil
+            } catch { alert(error) }
+        }
+    }
+
+    private func flushAnnotation() async throws {
+        annotationTask?.cancel()
+        guard let draft = pendingAnnotation else { return }
+        let result = try await writeAnnotation(draft, selected: nil)
+        if pendingAnnotation == draft {
+            pendingAnnotation = nil
+            if root == draft.root, selectedID == draft.conversation { notebook = result }
+        }
+    }
+
+    private func writeAnnotation(_ draft: AnnotationDraft, selected: Bool?) async throws -> AINotebook {
+        let earlier = annotationWrite
+        let write = Task {
+            _ = await earlier?.result
+            return try await Self.persistAnnotation(draft, selected: selected)
+        }
+        annotationWrite = write
+        return try await write.value
+    }
+
+    private func removeAnnotation(_ referenceId: String) {
+        let earlier = annotationWrite
+        Task { [weak self] in
+            _ = await earlier?.result
+            self?.changeEntries("aiAnnotationRemove") { $0.referenceId = referenceId }
+        }
+    }
+
+    private static func persistAnnotation(_ draft: AnnotationDraft, selected: Bool?) async throws -> AINotebook {
+        var request = BridgeRequest("aiAnnotationUpdate")
+        request.root = draft.root
+        request.conversationId = draft.conversation
+        request.referenceId = draft.id
+        request.text = draft.text
+        request.referenceSelected = selected
+        request.annotation = .init(kind: "update", images: draft.images)
+        return try await Bridge.required(request)
+    }
+
+    private func changePermissions() {
+        guard let conversation, let window else { return }
+        let selection = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 255, height: 28))
+        selection.addItems(withTitles: AIConversationPermission.allCases.map { $0.label })
+        selection.selectItem(at: AIConversationPermission.allCases.firstIndex(of: conversation.permission) ?? 2)
+        let alert = NSAlert()
+        alert.messageText = "会话权限"
+        alert.informativeText = "这项设置决定 AI 何时可以写回本会话的回答。"
+        alert.addButton(withTitle: "保存")
+        alert.addButton(withTitle: "取消")
+        alert.accessoryView = selection
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self, selectedID == conversation.id else { return }
+            let value = AIConversationPermission.allCases[selection.indexOfSelectedItem]
+            changeEntries("aiPermission") { $0.permission = value }
+        }
+    }
+
+    private func showRelationships() {
+        guard let notebook, let current = conversation, let window else { return }
+        let graph = AIConversationGraph(notebook: notebook, current: current.id)
+        graph.begin(for: window) { [weak self] in self?.select($0) }
+    }
+
+
+    var isEditingAnswer: Bool { revisionPanel != nil }
+
+    func commitAnswerIfEditing() {
+        guard revisionPanel != nil else { return }
+        commitRevision()
+    }
+
+    private func detectRevision(root: String, conversation: String, text: String) async throws -> AIRevisionTarget {
+        var request = BridgeRequest("aiRevisionTarget")
+        request.root = root
+        request.conversationId = conversation
+        request.text = text
+        return try await Bridge.required(request)
+    }
+
+    private func getRevision(root: String, id: String, turn: String) async throws -> AIRevision {
+        var request = BridgeRequest("aiRevision")
+        request.root = root
+        request.conversationId = id
+        request.turnId = turn
+        return try await Bridge.required(request)
+    }
+
+    private func editRevision(_ turn: String, paragraph: String?) {
+        guard let root, let id = selectedID, sendTask == nil else { return }
+        revisionTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await closeRevisionPanel()
+                let revision = try await getRevision(root: root, id: id, turn: turn)
+                guard self.root == root, selectedID == id else { return }
+                let panel = AIRevisionPanel(revision, paragraph: paragraph)
+                panel.onDraft = { [weak self] in self?.queueRevisionEdit($0) }
+                panel.onChangeStructure = { [weak self] changes, target in self?.writeRevisionStructure(changes, focus: target) }
+                panel.onMerge = { [weak self] row in self?.joinRevisionParagraph(row) }
+                panel.onCommit = { [weak self] in self?.commitRevision() }
+                panel.onReturn = { [weak self] in
+                    Task {
+                        do { try await self?.closeRevisionPanel() }
+                        catch { self?.alert(error) }
+                    }
+                }
+                panel.onHistory = { [weak self] in self?.showRevisionHistory(turn) }
+                revisionPanel = panel
+                view.setRevisionPanel(panel)
+            } catch { alert(error) }
+        }
+    }
+
+    private func queueRevisionEdit(_ edit: AIRevisionChange) {
+        pendingRevisionEdits[edit.row] = edit
+        revisionDraftDelay?.cancel()
+        revisionDraftDelay = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(330)) }
+            catch { return }
+            self?.scheduleRevisionDraft()
+        }
+    }
+
+    private func drainRevisionEdits(adding edit: AIRevisionChange? = nil) -> [AIRevisionChange] {
+        if let edit { pendingRevisionEdits[edit.row] = edit }
+        let changes = Array(pendingRevisionEdits.values)
+        pendingRevisionEdits.removeAll()
+        return changes
+    }
+
+    private func scheduleRevisionDraft() {
+        guard let panel = revisionPanel, let root, let id = selectedID else { return }
+        let changes = drainRevisionEdits()
+        guard !changes.isEmpty else { return }
+        let last = revisionWrites
+        let revision = panel.revision
+        revisionWrites = Task { [weak self, weak panel] in
+            await last?.value
+            guard let self, let panel else { return }
+            do {
+                let value = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: revision, changes: changes)
+                if revisionPanel === panel { panel.display(value, keepEditing: true) }
+            } catch {
+                if revisionPanel === panel {
+                    for edit in changes where pendingRevisionEdits[edit.row] == nil { pendingRevisionEdits[edit.row] = edit }
+                    panel.setBusy(false, note: error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func writeRevisionStructure(_ changes: [AIRevisionChange], focus: String?) {
+        guard let panel = revisionPanel, let root, let id = selectedID else { return }
+        revisionDraftDelay?.cancel()
+        let touched = Set(changes.map { $0.row })
+        let staged = drainRevisionEdits().filter { !touched.contains($0.row) }
+        panel.setBusy(true, note: "正在保存段落…")
+        let last = revisionWrites
+        revisionWrites = Task { [weak self, weak panel] in
+            await last?.value
+            guard let self, let panel, revisionPanel === panel else { return }
+            do {
+                let value = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: staged + changes)
+                guard revisionPanel === panel else { return }
+                panel.display(value, selecting: focus, focus: true)
+                panel.setBusy(false)
+            } catch { panel.setBusy(false, note: error.localizedDescription) }
+        }
+    }
+
+    private func joinRevisionParagraph(_ row: String) {
+        guard let panel = revisionPanel, let root, let id = selectedID else { return }
+        revisionDraftDelay?.cancel()
+        if let edit = panel.activeChange { pendingRevisionEdits[edit.row] = edit }
+        scheduleRevisionDraft()
+        let last = revisionWrites
+        panel.setBusy(true)
+        revisionWrites = Task { [weak self, weak panel] in
+            await last?.value
+            guard let self, let panel, revisionPanel === panel else { return }
+            do {
+                var request = BridgeRequest("aiRevisionJoin")
+                request.root = root
+                request.conversationId = id
+                request.turnId = panel.revision.turnId
+                request.revisionVersion = panel.revision.version
+                request.revisionJoinRowId = row
+                let value: AIRevision = try await Bridge.required(request)
+                panel.display(value, selecting: row, focus: true)
+                panel.setBusy(false)
+            } catch { panel.setBusy(false, note: error.localizedDescription) }
+        }
+    }
+
+    private func revisionRequest(_ command: String, root: String, id: String, revision: AIRevision,
+                                 changes: [AIRevisionChange]? = nil, profile: AIProfile? = nil) async throws -> AIRevision {
+        var request = BridgeRequest(command)
+        request.root = root
+        request.conversationId = id
+        request.turnId = revision.turnId
+        request.revisionVersion = revision.version
+        request.revisionChanges = changes?.isEmpty == false ? changes : nil
+        if let profile {
+            request.profileId = profile.id
+            request.bearer = try AIKeychain.read(profile: profile)
+        }
+        return try await Bridge.required(request)
+    }
+
+    private func closeRevisionPanel() async throws {
+        guard let panel = revisionPanel, let root, let id = selectedID else { return }
+        revisionDraftDelay?.cancel()
+        await revisionWrites?.value
+        let changes = drainRevisionEdits(adding: panel.activeChange)
+        if !changes.isEmpty {
+            _ = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: changes)
+        }
+        revisionPanel = nil
+        view.setRevisionPanel(nil)
+    }
+
+    private func commitRevision() {
+        guard let root, let id = selectedID, let panel = revisionPanel else { return }
+        revisionDraftDelay?.cancel()
+        panel.setBusy(true, note: "正在校验与保存…")
+        revisionTask = Task { [weak self, weak panel] in
+            guard let self, let panel else { return }
+            await revisionWrites?.value
+            let staged = drainRevisionEdits(adding: panel.activeChange)
+            do {
+                let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+                _ = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: panel.revision, changes: staged, profile: profiles.active)
+                guard self.root == root, selectedID == id, revisionPanel === panel else { return }
+                revisionPanel = nil
+                view.setRevisionPanel(nil)
+                await load(root: root)
+                view.showNotice("已保存用户修订。")
+            } catch { panel.setBusy(false, note: error.localizedDescription) }
+        }
+    }
+
+    private func showRevisionHistory(_ turn: String) {
+        guard let root, let id = selectedID, let window else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let revision = try await getRevision(root: root, id: id, turn: turn)
+                AIRevisionHistoryDialog(revision.history ?? []).begin(for: window)
+            } catch { alert(error) }
+        }
+    }
+
+    private func askRevisionInstruction(_ turn: String) {
+        guard let root, let id = selectedID, let window, sendTask == nil else { return }
+        let ask = NSAlert()
+        ask.messageText = "请 AI 改这一轮"
+        ask.informativeText = "写下要改的位置和要保留的内容。"
+        ask.addButton(withTitle: "开始改稿")
+        ask.addButton(withTitle: "取消")
+        let instruction = NSTextField(frame: NSRect(x: 0, y: 0, width: 420, height: 28))
+        ask.accessoryView = instruction
+        ask.window.initialFirstResponder = instruction
+        ask.beginSheetModal(for: window) { [weak self] answer in
+            guard answer == .alertFirstButtonReturn, let self else { return }
+            let message = instruction.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !message.isEmpty else { view.showNotice("请输入改稿指令。"); return }
+            view.setActivity("正在准备改稿…", sending: true, pending: message)
+            sendTask = Task { [weak self] in
+                guard let self else { return }
+                defer { sendTask = nil }
+                do {
+                    try await flushAnnotation()
+                    try await closeRevisionPanel()
+                    let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+                    guard let profile = profiles.active else { throw BridgeError(message: "请先启用 AI 连接。") }
+                    try await performAIRevision(root: root, conversation: id, turn: turn, instruction: message, profile: profile)
+                } catch is CancellationError { view.setActivity("已停止。", sending: false) }
+                catch { view.setActivity(error.localizedDescription, sending: false) }
+            }
+        }
+    }
+
+    private func performAIRevision(root: String, conversation id: String, turn: String, instruction: String,
+                                   profile: AIProfile, taskId: String? = nil, submittedDraft: String? = nil) async throws {
+        try await closeRevisionPanel()
+        var target = try await getRevision(root: root, id: id, turn: turn)
+        guard target.canModelRevise else { throw BridgeError(message: "当前会话为只读，切换权限后才能让 AI 写回回答。") }
+        if target.userDraft != nil {
+            target = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: target, profile: profile)
+        }
+        var preview = BridgeRequest("aiRevisionPropose")
+        preview.root = root
+        preview.conversationId = id
+        preview.turnId = turn
+        preview.text = instruction
+        preview.profileId = profile.id
+        preview.bearer = try AIKeychain.read(profile: profile)
+        preview.revisionVersion = target.version
+        preview.revisionTaskId = taskId
+        view.setActivity("AI 正在整理指定轮次…", sending: true, pending: instruction)
+        let proposal: AIRevisionProposal = try await Bridge.required(preview)
+        if proposal.awaitingReply == true {
+            if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
+            await load(root: root)
+            view.setActivity(proposal.question ?? "等待你确认。", sending: false)
+            return
+        }
+        if proposal.changes.isEmpty {
+            if proposal.revisionTaskId != nil {
+                if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
+                await load(root: root)
+            }
+            view.setActivity(proposal.notice ?? "AI 未提交需要写回的修改。", sending: false)
+            return
+        }
+        if proposal.requiresApproval {
+            guard await approveRevision(proposal.preview) else {
+                view.setActivity("改稿预览已关闭，保留原回答。", sending: false)
+                return
+            }
+        }
+        var save = BridgeRequest("aiRevisionApply")
+        save.root = root
+        save.conversationId = id
+        save.turnId = turn
+        save.revisionVersion = proposal.version
+        save.revisionChanges = proposal.changes
+        save.revisionOperationId = proposal.operationId
+        save.revisionApproved = proposal.requiresApproval
+        let _: AIRevision = try await Bridge.required(save)
+        if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
+        await load(root: root)
+        view.setActivity("AI 修订已写回原轮。", sending: false)
+    }
+
+    private func clearSubmittedRevisionDraft(_ root: String, id: String, instruction: String) async throws {
+        guard self.root == root, selectedID == id,
+              view.draft.trimmingCharacters(in: .whitespacesAndNewlines) == instruction.trimmingCharacters(in: .whitespacesAndNewlines)
+              else { return }
+        _ = try await writeComposer(Self.draftRequest(.init(root: root, conversation: id, text: ""))).value
+        if view.clearDraft(ifMatching: instruction) {
+            draftTask?.cancel()
+            draftEdit = nil
+        } else {
+            try await flushDraft()
+        }
+    }
+
+    private func approveRevision(_ preview: String) async -> Bool {
+        guard let window else { return false }
+        let review = NSAlert()
+        review.messageText = "确认写回改稿"
+        review.addButton(withTitle: "允许写回")
+        review.addButton(withTitle: "取消")
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 535, height: 315))
+        let text = NSTextView(frame: scroll.bounds)
+        text.isEditable = false
+        text.font = .systemFont(ofSize: 15)
+        text.autoresizingMask = [.width]
+        text.isVerticallyResizable = true
+        text.textContainer?.widthTracksTextView = true
+        text.string = preview
+        scroll.hasVerticalScroller = true
+        scroll.documentView = text
+        review.accessoryView = scroll
+        return await withCheckedContinuation { continuation in
+            review.beginSheetModal(for: window) { answer in continuation.resume(returning: answer == .alertFirstButtonReturn) }
         }
     }
 

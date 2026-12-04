@@ -1,5 +1,7 @@
 import AppKit
 import CoreImage
+import CryptoKit
+import ImageIO
 import PDFKit
 
 struct PDFReadingState: Codable, Equatable {
@@ -15,6 +17,10 @@ struct PDFReadingState: Codable, Equatable {
 final class PDFPreview: NSView {
     var onInverse: ((Int, Double, Double) -> Void)?
     var onUserScroll: (() -> Void)?
+    var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
+    var onAnnotationModeChanged: ((Bool) -> Void)?
+    var onAnnotationError: ((String) -> Void)?
+    private(set) var annotationAnchor: NSRect?
     var pageCount: Int { viewer.document?.pageCount ?? 0 }
     var currentPageNumber: Int? {
         guard let document = viewer.document, let page = viewer.currentPage else { return nil }
@@ -23,6 +29,7 @@ final class PDFPreview: NSView {
     }
 
     private let viewer = SourcePDFView()
+    private let annotationOverlay = PDFAnnotationOverlay()
     private let pageField = NSTextField(string: "")
     private let pageCountLabel = NSTextField(labelWithString: "")
     private let zoomLabel = NSTextField(labelWithString: "")
@@ -44,6 +51,7 @@ final class PDFPreview: NSView {
     private var pageLayouts: [PDFPageLayout] = []
     private var positions: [URL: PDFReadingState] = [:]
     private var pendingReadingState: PDFReadingState?
+    private var annotationCapture: Task<Void, Never>?
     private var highlight: (page: PDFPage, annotation: PDFAnnotation)?
     private var highlightTimer: Task<Void, Never>?
 
@@ -60,6 +68,7 @@ final class PDFPreview: NSView {
     deinit {
         cropAnalysis?.cancel()
         highlightTimer?.cancel()
+        annotationCapture?.cancel()
     }
 
     func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool) {
@@ -85,15 +94,39 @@ final class PDFPreview: NSView {
     }
 
     func printDocument() {
-        guard let data = originalData, let document = PDFDocument(data: data),
-              let operation = document.printOperation(for: NSPrintInfo.shared,
-                                                      scalingMode: .pageScaleDownToFit, autoRotate: true) else { return }
-        if let url = displayedURL { operation.jobTitle = url.deletingPathExtension().lastPathComponent }
-        if let window {
-            operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
-        } else {
-            operation.run()
+        guard let data = originalData else { return }
+        let index = (currentPageNumber ?? 1) - 1
+        var region: CGRect?
+        if let page = viewer.document?.page(at: index), let clip = viewer.documentView?.enclosingScrollView?.contentView {
+            let viewport = viewer.convert(clip.bounds, from: clip)
+            let clipped = viewer.convert(viewport, to: page).intersection(page.bounds(for: viewer.displayBox))
+            if !clipped.isNull, !clipped.isEmpty { region = clipped }
         }
+        do {
+            let snapshot = try PDFPrintSource(data: data, title: displayedURL?.deletingPathExtension().lastPathComponent ?? "TeXeed",
+                                              readingPage: index, visiblePageRect: region, originalURL: displayedURL)
+            AdvancedPrintWindow.open(source: snapshot, owner: window)
+        } catch {
+            let alert = NSAlert(error: error)
+            if let window { alert.beginSheetModal(for: window) } else { alert.runModal() }
+        }
+    }
+
+    func beginAnnotation() {
+        guard originalData != nil, pageCount > 0, onAnnotateSelection != nil, annotationOverlay.isHidden else { return }
+        annotationOverlay.isHidden = false
+        window?.makeFirstResponder(annotationOverlay)
+        onAnnotationModeChanged?(true)
+    }
+
+    func cancelAnnotation() {
+        annotationCapture?.cancel()
+        annotationCapture = nil
+        guard !annotationOverlay.isHidden else { return }
+        annotationOverlay.clearSelection()
+        annotationOverlay.isHidden = true
+        if window?.firstResponder === annotationOverlay { window?.makeFirstResponder(viewer) }
+        onAnnotationModeChanged?(false)
     }
 
     func readingState() -> PDFReadingState? {
@@ -135,6 +168,7 @@ final class PDFPreview: NSView {
             return
         }
 
+        cancelAnnotation()
         clearHighlight()
         resetCropAnalysis()
         displayedURL = key
@@ -154,6 +188,13 @@ final class PDFPreview: NSView {
     }
 
     /// SyncTeX uses 1-based page numbers and a top-left origin in physical page space.
+    func showAnnotationRegion(_ region: AIPDFPosition) {
+        guard let page = viewer.document?.page(at: region.page - 1) else { return }
+        let media = page.bounds(for: .mediaBox)
+        show(page: region.page, x: region.x - media.minX, y: media.maxY - region.y - region.height,
+             width: region.width, height: region.height)
+    }
+
     func show(page pageNumber: Int, x: Double, y: Double, width: Double, height: Double) {
         guard let document = viewer.document, pageNumber > 0, pageNumber <= document.pageCount,
               let page = document.page(at: pageNumber - 1),
@@ -194,6 +235,19 @@ final class PDFPreview: NSView {
         viewer.maxScaleFactor = 3
         viewer.autoScales = true
         viewer.onSourceClick = { [weak self] page, x, y in self?.onInverse?(page, x, y) }
+        viewer.canAnnotate = { [weak self] in self?.onAnnotateSelection != nil }
+        viewer.onAnnotate = { [weak self] in
+            guard let self else { return }
+            if let selected = viewer.currentSelection, selected.string?.isEmpty == false, !selected.pages.isEmpty {
+                captureTextSelection(selected)
+            } else {
+                beginAnnotation()
+            }
+        }
+        annotationOverlay.viewer = viewer
+        annotationOverlay.isHidden = true
+        annotationOverlay.onCancel = { [weak self] in self?.cancelAnnotation() }
+        annotationOverlay.onSelect = { [weak self] rect in self?.captureAnnotation(rect) }
 
         emptyLabel.textColor = .secondaryLabelColor
         emptyLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -219,7 +273,7 @@ final class PDFPreview: NSView {
 
         let separator = NSBox()
         separator.boxType = .separator
-        for view in [viewer, emptyLabel, separator, controls] {
+        for view in [viewer, emptyLabel, separator, controls, annotationOverlay] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -228,6 +282,10 @@ final class PDFPreview: NSView {
             viewer.leadingAnchor.constraint(equalTo: leadingAnchor),
             viewer.trailingAnchor.constraint(equalTo: trailingAnchor),
             viewer.bottomAnchor.constraint(equalTo: separator.topAnchor),
+            annotationOverlay.topAnchor.constraint(equalTo: viewer.topAnchor),
+            annotationOverlay.leadingAnchor.constraint(equalTo: viewer.leadingAnchor),
+            annotationOverlay.trailingAnchor.constraint(equalTo: viewer.trailingAnchor),
+            annotationOverlay.bottomAnchor.constraint(equalTo: viewer.bottomAnchor),
             emptyLabel.centerXAnchor.constraint(equalTo: viewer.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: viewer.centerYAnchor),
             separator.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -263,6 +321,7 @@ final class PDFPreview: NSView {
     }
 
     private func clear(message: String) {
+        cancelAnnotation()
         clearHighlight()
         resetCropAnalysis()
         pendingReadingState = nil
@@ -459,6 +518,77 @@ final class PDFPreview: NSView {
         pendingReadingState = nil
         onUserScroll?()
     }
+
+    private func captureTextSelection(_ selection: PDFSelection) {
+        guard annotationCapture == nil, let data = originalData, let document = viewer.document else { return }
+        guard selection.pages.count <= 3 else {
+            onAnnotationError?("每个 PDF 区域批注最多跨 3 页。请缩小选区。")
+            return
+        }
+        var anchor = CGRect.null
+        let regions: [PDFAnnotationRegion] = selection.pages.compactMap { page in
+            let index = document.index(for: page)
+            guard (0..<document.pageCount).contains(index) else { return nil }
+            let rect = selection.bounds(for: page).intersection(page.bounds(for: viewer.displayBox))
+            guard !rect.isEmpty, rect.width >= 2, rect.height >= 2 else { return nil }
+            anchor = anchor.union(viewer.convert(rect, from: page))
+            return PDFAnnotationRegion(page: index + 1, rect: rect)
+        }
+        guard !regions.isEmpty else { return }
+        annotationAnchor = convert(anchor, from: viewer)
+        captureAnnotation(data, regions: regions)
+    }
+
+    private func captureAnnotation(_ selection: CGRect) {
+        guard annotationCapture == nil, let data = originalData,
+              let document = viewer.document, let documentView = viewer.documentView else { return }
+        let viewRect = viewer.convert(selection, from: documentView)
+        annotationAnchor = convert(viewRect, from: viewer)
+        let start = CGPoint(x: viewRect.midX, y: viewRect.minY)
+        let end = CGPoint(x: viewRect.midX, y: viewRect.maxY)
+        guard let startPage = viewer.page(for: start, nearest: true),
+              let endPage = viewer.page(for: end, nearest: true) else { return }
+        let a = document.index(for: startPage)
+        let b = document.index(for: endPage)
+        guard (0..<document.pageCount).contains(a), (0..<document.pageCount).contains(b) else { return }
+        guard abs(a - b) < 3 else {
+            onAnnotationError?("每个 PDF 区域批注最多跨 3 页。请缩小选区。")
+            return
+        }
+        let regions: [PDFAnnotationRegion] = (min(a, b)...max(a, b)).compactMap { index in
+            guard let page = document.page(at: index) else { return nil }
+            let pageBounds = page.bounds(for: viewer.displayBox)
+            let visibleRect = viewRect.intersection(viewer.convert(pageBounds, from: page))
+            guard !visibleRect.isEmpty, visibleRect.width >= 2, visibleRect.height >= 2 else { return nil }
+            let originalRect = viewer.convert(visibleRect, to: page).intersection(pageBounds)
+            guard !originalRect.isEmpty else { return nil }
+            return PDFAnnotationRegion(page: index + 1, rect: originalRect)
+        }
+        guard !regions.isEmpty else { return }
+        captureAnnotation(data, regions: regions)
+    }
+
+    private func captureAnnotation(_ data: Data, regions: [PDFAnnotationRegion]) {
+        annotationCapture = Task.detached(priority: .userInitiated) { [weak self] in
+            let result = Result { try PDFAnnotationRender.capture(data: data, regions: regions) }
+            if !Task.isCancelled { await self?.finishAnnotation(result) }
+        }
+    }
+
+    private func finishAnnotation(_ result: Result<PDFAnnotationRender.Batch, Error>) {
+        guard !Task.isCancelled else { return }
+        annotationCapture = nil
+        switch result {
+        case let .success(batch):
+            let quotes = batch.regions.map { image in
+                AIPDFQuote(page: image.page, x: image.rect.minX, y: image.rect.minY,
+                           width: image.rect.width, height: image.rect.height, imageBase64: image.data.base64EncodedString())
+            }
+            onAnnotateSelection?(quotes, batch.revision)
+        case let .failure(error):
+            onAnnotationError?(error.localizedDescription)
+        }
+    }
 }
 
 private struct PDFPageLayout: Decodable, Sendable {
@@ -531,16 +661,250 @@ private enum PDFEdgeCrop {
     }
 }
 
+private struct PDFAnnotationRegion: Sendable {
+    let page: Int
+    let rect: CGRect
+}
+
+private enum PDFAnnotationRender {
+    struct Image: Sendable {
+        let page: Int
+        let rect: CGRect
+        let data: Data
+    }
+
+    struct Batch: Sendable {
+        let regions: [Image]
+        let revision: String
+    }
+
+    private enum Failure: LocalizedError {
+        case invalidImage, tooLarge
+
+        var errorDescription: String? {
+            switch self {
+            case .invalidImage: return "无法生成选区截图。"
+            case .tooLarge: return "选区截图超过 8 MB。请缩小选区。"
+            }
+        }
+    }
+
+    static func capture(data: Data, regions: [PDFAnnotationRegion]) throws -> Batch {
+        guard let provider = CGDataProvider(data: data as CFData), let document = CGPDFDocument(provider) else {
+            throw Failure.invalidImage
+        }
+        var bytes = 0
+        let images = try regions.map { region -> Image in
+            try Task.checkCancellation()
+            guard let page = document.page(at: region.page), let png = render(page, rect: region.rect) else {
+                throw Failure.invalidImage
+            }
+            bytes += png.count
+            guard bytes <= 8_000_000 else { throw Failure.tooLarge }
+            let media = page.getBoxRect(.mediaBox)
+            let box = CGRect(x: region.rect.minX - media.minX, y: media.maxY - region.rect.maxY,
+                             width: region.rect.width, height: region.rect.height)
+            return Image(page: region.page, rect: box, data: png)
+        }
+        let hash = SHA256.hash(data: data).map { String(format: "%02X", $0) }.joined()
+        return Batch(regions: images, revision: hash)
+    }
+
+    private static func render(_ page: CGPDFPage, rect: CGRect) -> Data? {
+        let paper = page.getBoxRect(.mediaBox)
+        let quarterTurn = page.rotationAngle % 180 != 0
+        let orientedPaper = CGRect(x: 0, y: 0, width: quarterTurn ? paper.height : paper.width,
+                                   height: quarterTurn ? paper.width : paper.height)
+        let transform = page.getDrawingTransform(.mediaBox, rect: orientedPaper, rotate: 0, preserveAspectRatio: true)
+        let region = rect.applying(transform).intersection(orientedPaper)
+        guard !region.isEmpty, region.width.isFinite, region.height.isFinite else { return nil }
+        let scale = min(2, 2400 / max(region.width, region.height), sqrt(4_000_000 / (region.width * region.height)))
+        let width = max(1, Int(floor(region.width * scale)))
+        let height = max(1, Int(floor(region.height * scale)))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.scaleBy(x: CGFloat(width) / region.width, y: CGFloat(height) / region.height)
+        context.translateBy(x: -region.minX, y: -region.minY)
+        context.concatenate(transform)
+        context.drawPDFPage(page)
+        guard let image = context.makeImage() else { return nil }
+        let data = NSMutableData()
+        guard let output = CGImageDestinationCreateWithData(data as CFMutableData, "public.png" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(output, image, nil)
+        return CGImageDestinationFinalize(output) ? data as Data : nil
+    }
+}
+
+@MainActor
+private final class PDFAnnotationOverlay: NSView {
+    weak var viewer: PDFView?
+    var onSelect: ((CGRect) -> Void)?
+    var onCancel: (() -> Void)?
+
+    private var start: CGPoint?
+    private var end: CGPoint?
+    private var lastDragLocation: CGPoint?
+    private var autoScroll: Timer?
+
+    override var acceptsFirstResponder: Bool { true }
+
+    private var selection: CGRect? {
+        guard let start, let end else { return nil }
+        return CGRect(x: min(start.x, end.x), y: min(start.y, end.y),
+                      width: abs(start.x - end.x), height: abs(start.y - end.y))
+    }
+
+    func clearSelection() {
+        start = nil
+        end = nil
+        lastDragLocation = nil
+        stopAutoScroll()
+        needsDisplay = true
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil { clearSelection() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(bounds, cursor: .crosshair)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == 53 { onCancel?() }
+        else { super.keyDown(with: event) }
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let menu = NSMenu()
+        let item = NSMenuItem(title: "结束区域批注", action: #selector(endAnnotation), keyEquivalent: "")
+        item.target = self
+        menu.addItem(item)
+        return menu
+    }
+
+    @objc private func endAnnotation() { onCancel?() }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let documentView = viewer?.documentView else { return }
+        window?.makeFirstResponder(self)
+        let point = documentView.convert(event.locationInWindow, from: nil)
+        start = point
+        end = point
+        needsDisplay = true
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        lastDragLocation = event.locationInWindow
+        updateSelection(at: event.locationInWindow)
+        if scrollDirection(at: event.locationInWindow) != 0 {
+            if autoScroll == nil {
+                let timer = Timer(timeInterval: 0.04, target: self, selector: #selector(scrollAtEdge), userInfo: nil, repeats: true)
+                autoScroll = timer
+                RunLoop.main.add(timer, forMode: .common)
+            }
+        } else {
+            stopAutoScroll()
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        updateSelection(at: event.locationInWindow)
+        let selected = selection
+        clearSelection()
+        if let selected, selected.width >= 2, selected.height >= 2 { onSelect?(selected) }
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        viewer?.documentView?.enclosingScrollView?.scrollWheel(with: event)
+        if let lastDragLocation { updateSelection(at: lastDragLocation) }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard let selection, let viewer, let documentView = viewer.documentView else { return }
+        let target = convert(selection, from: documentView)
+        for page in viewer.visiblePages {
+            let pageRect = convert(viewer.convert(page.bounds(for: viewer.displayBox), from: page), from: viewer)
+            let section = target.intersection(pageRect).intersection(bounds)
+            guard !section.isEmpty else { continue }
+            NSColor.systemOrange.withAlphaComponent(0.20).setFill()
+            NSColor.systemOrange.setStroke()
+            let path = NSBezierPath(rect: section)
+            path.lineWidth = 1.5
+            path.fill()
+            path.stroke()
+        }
+    }
+
+    private func updateSelection(at point: CGPoint) {
+        guard let start, let documentView = viewer?.documentView else { return }
+        let next = documentView.convert(point, from: nil)
+        end = CGPoint(x: min(max(next.x, start.x - 1600), start.x + 1600),
+                      y: min(max(next.y, start.y - 2400), start.y + 2400))
+        needsDisplay = true
+    }
+
+    private func scrollDirection(at location: CGPoint) -> CGFloat {
+        let point = convert(location, from: nil)
+        if point.y < bounds.minY + 25 { return 1 }
+        if point.y > bounds.maxY - 25 { return -1 }
+        return 0
+    }
+
+    @objc private func scrollAtEdge() {
+        guard let point = lastDragLocation, let scroll = viewer?.documentView?.enclosingScrollView else {
+            stopAutoScroll()
+            return
+        }
+        let clip = scroll.contentView
+        let amount = scrollDirection(at: point) * (clip.isFlipped ? 20 : -20)
+        let target = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: amount))
+        clip.scroll(to: target.origin)
+        scroll.reflectScrolledClipView(clip)
+        updateSelection(at: point)
+    }
+
+    private func stopAutoScroll() {
+        autoScroll?.invalidate()
+        autoScroll = nil
+    }
+}
+
 @MainActor
 private final class SourcePDFView: PDFView {
     var onSourceClick: ((Int, Double, Double) -> Void)?
+    var canAnnotate: (() -> Bool)?
+    var onAnnotate: (() -> Void)?
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard let hit = super.hitTest(point) else { return nil }
-        // PDFKit has a document view below this view. Route only the source-navigation gesture here.
-        if let event = NSApp.currentEvent, sourceLocation(for: event) != nil { return self }
+        // PDFKit has a document view below this view. Route our annotation menu and source-navigation gesture here.
+        if let event = NSApp.currentEvent {
+            if sourceLocation(for: event) != nil { return self }
+            if event.window === window, canAnnotate?() == true,
+               event.type == .rightMouseDown || (event.type == .leftMouseDown && event.modifierFlags.contains(.control)) { return self }
+        }
         return hit
     }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let native = super.menu(for: event)
+        guard canAnnotate?() == true, (document?.pageCount ?? 0) > 0 else { return native }
+        let menu = native?.copy() as? NSMenu ?? NSMenu()
+        let item = NSMenuItem(title: "区域批注", action: #selector(annotateSelection), keyEquivalent: "")
+        item.target = self
+        if !menu.items.isEmpty { menu.insertItem(.separator(), at: 0) }
+        menu.insertItem(item, at: 0)
+        return menu
+    }
+
+    @objc private func annotateSelection() { onAnnotate?() }
 
     override func mouseDown(with event: NSEvent) {
         if let (page, x, y) = sourceLocation(for: event), let onSourceClick {

@@ -1,0 +1,47 @@
+{
+  "dateLocal": "2026-12-05",
+  "platform": {
+    "macOS": "27.2.1",
+    "osBuild": "26B7131",
+    "architecture": "arm64",
+    "chip": "Apple M6",
+    "memoryBytes": 34359738368,
+    "swift": "6.4.2"
+  },
+  "fixture": {
+    "name": "print-source.pdf",
+    "sha256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+    "pageSizesPoints": [[612, 792], [792, 612], [288, 432]],
+    "contents": "Three differently colored pages, with a green printable square annotation on page 1. Fixture used for the Hyper-V WPF layout comparison."
+  },
+  "conditions": {
+    "harness": "Standalone native AppKit executable using production source at Swift default compiler settings and real application windows without foreground activation. Each sample is one harness run. Elapsed whole milliseconds from ContinuousClock, polling asynchronous readiness at about 10 ms. Runs were not isolated from other build work.",
+    "initialSettings": "All pages, one PDF page per face, automatic A4 orientation, fit within printable region. No local printer destination. Simulated printable margins 18 pt per side.",
+    "controlCount": "Local AppKit NSControl instances with a nonempty visible rectangle and no hidden ancestor, including labels. Excludes controls rendered in a separate system print panel service.",
+    "allocations": "Comparable allocation traces were unavailable.",
+    "physicalJobsSubmitted": 0
+  },
+  "previousMacRoute": {
+    "implementation": "PDFKit print operation using shared NSPrintInfo, pageScaleDownToFit and autoRotate, run as native modal sheet.",
+    "operationConstructionMilliseconds": [3],
+    "systemPrintPanelProxyVisibleMilliseconds": [452],
+    "localVisibleNSControls": [33],
+    "rasterReadyMilliseconds": null,
+    "nextFaceRasterReadyMilliseconds": null,
+    "exportCallbackMilliseconds": null,
+    "comparisonNote": "Visibility of the system panel proxy is an AppKit milestone. The service-rendered document preview readiness and face navigation were unavailable to the harness."
+  },
+  "advancedMacRoute": {
+    "initialRasterReadyFromControllerConstructionMilliseconds": [177, 263, 175],
+    "nextFaceRasterReadyMilliseconds": [16, 15, 13],
+    "localVisibleNSControls": [52, 52, 52],
+    "initialRasterReadyFromPDFPreviewPrintActionMilliseconds": [120],
+    "exportCallbackMilliseconds": [30],
+    "exportCondition": "The application showed and dismissed the real NSSavePanel. On a separate invocation the harness called the same production export callback with the selected page-2 area (100, 100, 200, 120 pt), actual size, one 150 dpi A4 face. The result opened in PDFKit; picker interaction took place outside the measured callback.",
+    "liveViewReplay": {
+      "readingPage": 2,
+      "visibleRegionPointsFromTopLeft": [144.125, 92.5, 111.75, 135.0],
+      "description": "A separate print action from an actual PDFPreview at 2x zoom captured the displayed source crop and produced the corresponding preview."
+    }
+  }
+}

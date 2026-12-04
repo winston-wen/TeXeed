@@ -48,10 +48,22 @@ internal static partial class Program
         if (request.Command == BridgeCommand.Detect) return CompileService.DetectTools();
         if (request.Command == BridgeCommand.Format) return new { text = LatexFormatter.Format(Required(request.Text, "text")) };
         if (request.Command == BridgeCommand.Markdown) return MarkdownPreview.Render(Required(request.Text, "text"));
+        if (request.Command == BridgeCommand.MarkdownTableCell)
+        {
+            var source = Required(request.Text, "text");
+            var value = Required(request.TableValue, "tableValue");
+            return request.TableKind is null or "table"
+                ? MarkdownPreview.EditCell(source, request.TableRow, request.TableColumn, value)
+                : MarkdownPreview.EditText(source, request.TableKind, value);
+        }
         if (request.Command == BridgeCommand.PageLayouts) return TexPageLayout.Read(Required(request.PdfPath, "pdfPath"));
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiDraft or BridgeCommand.AiNew
-            or BridgeCommand.AiPreference or BridgeCommand.AiSend)
+            or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiBranch or BridgeCommand.AiPermission
+            or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
+            or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove
+            or BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
+            or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin)
             return await ExecuteAiAsync(request, output, ct);
 
         var projectService = new ProjectService();
@@ -161,8 +173,11 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, Save, Index, Search, Format, Markdown, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse,
-        AiProfiles, AiConfigure, AiActivate, AiModels, AiNotebook, AiDraft, AiNew, AiPreference, AiSend
+        Open, Read, Save, Index, Search, Format, Markdown, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse,
+        AiProfiles, AiConfigure, AiActivate, AiModels, AiNotebook, AiDraft, AiNew, AiPreference, AiSend,
+        AiBranch, AiPermission, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
+        AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove,
+        AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin
     }
     private sealed record DraftChange(string Original, string Content);
     private sealed record BridgeResponse(bool Ok, object? Result, string? Error);
@@ -180,6 +195,10 @@ internal static partial class Program
         public Dictionary<string, string>? Contents { get; init; }
         public string? Query { get; init; }
         public string? Text { get; init; }
+        public int? TableRow { get; init; }
+        public int? TableColumn { get; init; }
+        public string? TableValue { get; init; }
+        public string? TableKind { get; init; }
         public string? PdfPath { get; init; }
         public SourceLocation? Source { get; init; }
         public PdfLocation? Point { get; init; }
@@ -192,5 +211,20 @@ internal static partial class Program
         public string? ReasoningEffort { get; init; }
         public bool? ActivateProfile { get; init; }
         public bool Stream { get; init; }
+        public TeXeed.App.AI.AiPermission? Permission { get; init; }
+        public MacAnswerSelection? AnswerSelection { get; init; }
+        public MacAnnotation? Annotation { get; init; }
+        public string? ReferenceId { get; init; }
+        public bool? ReferenceSelected { get; init; }
+        public MacAiAttachmentRequest[]? Attachments { get; init; }
+        public string? AttachmentId { get; init; }
+        public bool? AttachmentSelected { get; init; }
+        public string? TurnId { get; init; }
+        public string? RevisionVersion { get; init; }
+        public JsonElement? RevisionChanges { get; init; }
+        public bool RevisionApproved { get; init; }
+        public string? RevisionOperationId { get; init; }
+        public string? RevisionTaskId { get; init; }
+        public string? RevisionJoinRowId { get; init; }
     }
 }

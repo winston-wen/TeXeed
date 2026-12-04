@@ -7,7 +7,7 @@ const elements={
  'entries-dialog':{open:false,close(){this.open=false;}}
 };
 let sent=0;
-const ctx=vm.createContext({current:()=>c,editing:'one',$:id=>elements[id],record:()=>{},renderEntries:()=>{},updateEditor:()=>{},send:()=>sent++,ICON_SEND:'↑',document:{createElement:()=>({dataset:{},classList:{},children:[],setAttribute(){},append(...children){this.children.push(...children);},firstElementChild:{style:{}}})}});
+const ctx=vm.createContext({composerOnMac:false,current:()=>c,editing:'one',$:id=>elements[id],record:()=>{},renderEntries:()=>{},updateEditor:()=>{},send:()=>sent++,ICON_SEND:'↑',document:{createElement:()=>({dataset:{},classList:{},children:[],setAttribute(){},append(...children){this.children.push(...children);},firstElementChild:{style:{}}})}});
 vm.runInContext(app.slice(app.indexOf('let annotationPosition='),app.indexOf('function updateAnnotationDeleteHint()')),ctx);
 vm.runInContext(app.slice(app.indexOf('function commitAnnotation(){'),app.indexOf('function positionEditor(){')),ctx);
 vm.runInContext(app.slice(app.indexOf('function mountEditors(root){'),app.indexOf('function updateEditor(field){')),ctx);
@@ -23,6 +23,9 @@ assert.equal(c.entries[0].question,'新批注');assert.equal(c.entries[0].select
 ctx.editing='one';elements['annotation-input'].value='继续改同一条';elements['annotation-editor'].hidden=false;
 vm.runInContext(app.match(/\$\('send-annotation'\)\.onclick=([^;]+);/)[1],ctx)();
 assert.equal(c.entries[0].question,'继续改同一条');assert.equal(sent,0);
+ctx.composerOnMac=true;ctx.editing='one';elements['annotation-input'].value='在 Mac 修改同一条';
+const mac=key(pin,{ctrlKey:false,metaKey:true});
+assert.ok(mac.prevented&&mac.stopped);assert.equal(c.entries[0].question,'在 Mac 修改同一条');assert.equal(sent,0);
 const list=input('',{question:'two'});key(list);assert.equal(c.entries[1].selected,true);assert.equal(sent,0);
 c.entries[1].selected=false;list.box.children[2]?.onclick?.();
 assert.equal(c.entries[1].selected,true);assert.equal(sent,0);

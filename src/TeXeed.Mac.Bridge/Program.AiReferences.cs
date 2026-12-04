@@ -1,0 +1,351 @@
+using TeXeed.App.AI;
+using TeXeed.Core;
+
+namespace TeXeed.Mac.Bridge;
+
+internal static partial class Program
+{
+    private const int MaximumQuoteLength = 40_000;
+    private const int MaximumReferenceImageBytes = 8_000_000;
+
+    private sealed record MacAnswerSelection(string TurnId, string SegmentId, int Offset, int Length, string Quote, string Revision);
+    private sealed record MacSourceQuote(string File, int StartLine, int EndLine, int Offset, string Text, string Revision);
+    private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
+        string? PdfRevision, AiPastedImage[]? Images, string? PdfPath);
+    private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null);
+
+    private static async Task<object> ExecuteAiReferenceAsync(string root, BridgeRequest request, CancellationToken ct)
+    {
+        using var access = await OpenNotebookLockAsync(root, ct);
+        var book = AiStorage.Load(root);
+        var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
+        switch (request.Command)
+        {
+            case BridgeCommand.AiAnnotationDetail:
+            {
+                var entry = FindReferenceEntry(conversation, request.ReferenceId);
+                return new { Reference = ReferenceSnapshot(book, conversation, entry),
+                    Images = entry.HasAttachmentImages ? [] : entry.Images.ToArray(),
+                    PdfPreviewImage = entry.PdfBlocks.FirstOrDefault()?.ImageBase64 };
+            }
+            case BridgeCommand.AiBranch:
+                conversation = CreateAiBranch(book, conversation, Required(request.AnswerSelection, "answerSelection"));
+                break;
+            case BridgeCommand.AiAnnotationAdd:
+            {
+                if (conversation.Entries.Count >= 100) throw new ArgumentException("请先提交或整理待发送条目。");
+                var annotation = Required(request.Annotation, "annotation");
+                var entry = await CreateAnnotationAsync(root, conversation, annotation, ct);
+                entry.Question = ValidateDraft(request.Text ?? "");
+                conversation.Entries.Add(entry);
+                break;
+            }
+            case BridgeCommand.AiAnnotationUpdate:
+            {
+                var entry = FindReferenceEntry(conversation, request.ReferenceId);
+                if (AiSessionExcerptReferences.IsBranchOrigin(conversation, entry) &&
+                    conversation.Turns.Count == 0 && request.ReferenceSelected == false)
+                    throw new InvalidOperationException("来源随追问首轮保留。");
+                if (request.Text is { } text) entry.Question = ValidateDraft(text);
+                if (request.ReferenceSelected is { } selected) entry.ReferenceSelected = selected;
+                if (request.Annotation?.Images is { } images)
+                {
+                    if (entry.HasAttachmentImages) throw new ArgumentException("请在附件列表中管理独立图片。");
+                    entry.Images = new(ValidateReferenceImages(images));
+                }
+                break;
+            }
+            case BridgeCommand.AiAnnotationRemove:
+            {
+                var entry = FindReferenceEntry(conversation, request.ReferenceId);
+                if (AiSessionExcerptReferences.IsBranchOrigin(conversation, entry)) throw new InvalidOperationException("无法删除追问出处。");
+                RemoveReferencePart(conversation, entry);
+                break;
+            }
+            case BridgeCommand.AiPermission:
+                conversation.Permission = request.Permission ?? throw new ArgumentException("请选择会话权限。");
+                break;
+        }
+        book.ActiveConversationId = conversation.Id;
+        conversation.UpdatedAt = DateTimeOffset.UtcNow;
+        AiStorage.Save(root, book);
+        return NotebookSnapshot(book);
+    }
+
+    private static AiEntry FindReferenceEntry(AiConversation conversation, string? id) =>
+        conversation.Entries.FirstOrDefault(entry => entry.Id == id && entry.HasReference)
+        ?? throw new InvalidOperationException("找不到该批注。");
+
+    private static AiConversation CreateAiBranch(AiNotebook book, AiConversation parent, MacAnswerSelection selection)
+    {
+        var (turn, anchor, before, after) = ResolveAnswerSelection(parent, selection);
+        var position = parent.Turns.IndexOf(turn);
+        var branch = new AiConversation
+        {
+            ParentConversationId = parent.Id,
+            Title = string.Concat(anchor.Quote.EnumerateRunes().Take(16)),
+            BranchAnchor = anchor,
+            BranchContextBefore = before,
+            BranchContextAfter = after,
+            SelectedModelId = parent.SelectedModelId,
+            SelectedReasoningEffort = parent.SelectedReasoningEffort,
+            ModelPreferenceExplicit = parent.ModelPreferenceExplicit,
+            Permission = parent.Permission,
+            InheritedTurns = parent.InheritedTurns.Concat(parent.Turns.Take(position + 1))
+                .Select(item => item.Snapshot() with { UserRevisionDraft = null, RevisionRequest = null }).ToList(),
+            Entries = [AiSessionExcerptReferences.Create(parent.Id, anchor, before, after, protectOrigin: true)]
+        };
+        book.Conversations.Add(branch);
+        return branch;
+    }
+
+    private static async Task<AiEntry> CreateAnnotationAsync(string root, AiConversation conversation, MacAnnotation input, CancellationToken ct)
+    {
+        AiEntry entry;
+        switch (input.Kind)
+        {
+            case "answer":
+            {
+                var (_, anchor, before, after) = ResolveAnswerSelection(conversation, Required(input.Answer, "annotation.answer"));
+                entry = AiSessionExcerptReferences.Create(conversation.Id, anchor, before, after);
+                entry.Title = "AI 回答批注";
+                break;
+            }
+            case "source":
+            {
+                var sources = input.Sources ?? [];
+                if (sources.Length == 0 || sources.Length > 32 || sources.Sum(source => (long)source.Text.Length) > MaximumQuoteLength)
+                    throw new ArgumentException("请选择不超过 4 万字符的源码。");
+                var service = new ProjectService();
+                entry = new AiEntry();
+                foreach (var source in sources)
+                {
+                    if (string.IsNullOrWhiteSpace(source.Text) || source.Offset < 0 || source.StartLine < 1 || source.EndLine < source.StartLine ||
+                        !IsHash(source.Revision)) throw new ArgumentException("源码选区无效。");
+                    var file = await service.ReadEditableFileAsync(root, source.File, ct);
+                    entry.Sources.Add(new(file.RelativePath, source.StartLine, source.EndLine, source.Offset, source.Text, source.Revision));
+                }
+                entry.Title = $"{Path.GetFileName(entry.Sources[0].File)} · 源码批注";
+                break;
+            }
+            case "pdf":
+            {
+                var blocks = input.PdfBlocks ?? [];
+                if (blocks.Length == 0 || blocks.Length > 16 || blocks.Select(block => block.Page).Distinct().Count() > 3 ||
+                    !IsHash(input.PdfRevision))
+                    throw new ArgumentException("请选择不超过 3 页、16 个区块的 PDF 区域。");
+                var total = 0;
+                foreach (var block in blocks)
+                {
+                    if (block.Page <= 0 || !double.IsFinite(block.X) || !double.IsFinite(block.Y) ||
+                        !double.IsFinite(block.Width) || !double.IsFinite(block.Height) || block.Width <= 0 || block.Height <= 0)
+                        throw new ArgumentException("PDF 区域无效。");
+                    total += PngLength(block.ImageBase64, MaximumReferenceImageBytes - total);
+                }
+                entry = new AiEntry { Title = $"PDF 第 {blocks.Min(block => block.Page)}–{blocks.Max(block => block.Page)} 页 · 区域",
+                    PdfRevision = input.PdfRevision!, PdfBlocks = [.. blocks] };
+                if (input.PdfPath is { Length: > 0 } path)
+                {
+                    var relative = Path.GetRelativePath(root, Path.GetFullPath(path, root));
+                    if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                        entry.AdditionalData = new() { ["__texeed_mac_pdf_source_v1"] = System.Text.Json.JsonSerializer.SerializeToElement(relative) };
+                }
+                break;
+            }
+            default: throw new ArgumentException("未知的批注来源。");
+        }
+        entry.ReferenceSelected = true;
+        if (input.Images is { } images) entry.Images = new(ValidateReferenceImages(images));
+        return entry;
+    }
+
+    private static AiPastedImage[] ValidateReferenceImages(AiPastedImage[] images)
+    {
+        if (images.Length > 12) throw new ArgumentException("一条批注最多可附 12 张图片。");
+        long total = 0;
+        foreach (var image in images)
+        {
+            total += PngLength(image.ImageBase64, MaximumReferenceImageBytes);
+            if (total > 12_000_000) throw new ArgumentException("一条批注的图片总大小不能超过 12 MB。");
+        }
+        return images;
+    }
+
+    private static int PngLength(string base64, int maximum)
+    {
+        if (maximum < 8 || base64.Length > ((long)maximum + 2) / 3 * 4)
+            throw new ArgumentException("批注的截图过大，请缩小选区。");
+        var bytes = Convert.FromBase64String(base64);
+        if (bytes.Length > maximum || !bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
+            throw new ArgumentException("批注图片必须为有效的 PNG，且在规定大小内。");
+        return bytes.Length;
+    }
+
+    private static bool IsHash(string? hash) => hash?.Length == 64 && hash.All(Uri.IsHexDigit);
+
+    private static (AiTurn Turn, AiAnswerAnchor Anchor, string Before, string After) ResolveAnswerSelection(AiConversation conversation,
+        MacAnswerSelection selection)
+    {
+        var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId && item.CanReviseAnswer)
+            ?? throw new InvalidOperationException("请在已完成的回答中选择文字。");
+        var part = AnswerSegments(turn).FirstOrDefault(segment => segment.Id == selection.SegmentId)
+            ?? throw new InvalidOperationException("回答的来源段落已改变，请重新选择。");
+        if (part.Revision != selection.Revision || selection.Offset < 0 || selection.Length is < 1 or > MaximumQuoteLength ||
+            selection.Offset > part.Text.Length - selection.Length ||
+            !part.Text.AsSpan(selection.Offset, selection.Length).SequenceEqual(selection.Quote.AsSpan()) ||
+            string.IsNullOrWhiteSpace(selection.Quote))
+            throw new ArgumentException("回答选区已改变，请重新选择。");
+
+        var (semanticText, starts, ends) = AiRevisionText.SelectionText(part.Text);
+        var rawStart = selection.Offset;
+        var rawEnd = selection.Offset + selection.Length;
+        var formulas = part.Text.IndexOfAny(['$', '\\']) < 0 ? [] :
+            TeXeed.App.Controls.MarkdownView.RevisionMath(part.Text, 0).Tokens.Values.Where(token => token.Reference is null &&
+                token.OriginalOffset < rawEnd && token.OriginalOffset + token.OriginalLength > rawStart).ToArray();
+        foreach (var formula in formulas)
+        {
+            rawStart = Math.Min(rawStart, formula.OriginalOffset);
+            rawEnd = Math.Max(rawEnd, formula.OriginalOffset + formula.OriginalLength);
+        }
+        if (rawEnd - rawStart > MaximumQuoteLength) throw new ArgumentException("含完整公式的引文超过长度限制，请缩小选区。");
+        var semanticOffset = ends.FindIndex(end => end > rawStart);
+        var semanticEnd = starts.FindIndex(start => start >= rawEnd);
+        var quote = semanticOffset < 0 ? part.Text[rawStart..rawEnd] :
+            semanticText[semanticOffset..(semanticEnd < 0 ? semanticText.Length : Math.Max(semanticOffset, semanticEnd))];
+        if (string.IsNullOrWhiteSpace(quote)) quote = part.Text[rawStart..rawEnd];
+        var before = part.Text[Math.Max(0, rawStart - 48)..rawStart];
+        var after = part.Text[rawEnd..Math.Min(part.Text.Length, rawEnd + 48)];
+        var soleFormula = formulas.Length == 1 && formulas[0].OriginalLength == rawEnd - rawStart ? formulas[0] : null;
+        var anchor = new AiAnswerAnchor(turn.Id, part.Id, rawStart, rawEnd - rawStart, quote.Trim(), part.Revision)
+        {
+            TextOffset = semanticOffset, CapturedRevisionId = turn.RevisionHistory?.LastOrDefault()?.Id ?? "original",
+            PreviewBefore = before, PreviewAfter = after,
+            PreviewKind = soleFormula is null ? null : "formula", PreviewSource = soleFormula?.Source, PreviewNumber = soleFormula?.Number
+        };
+        return (turn, anchor, before, after);
+    }
+
+    private static MacAnswerSegment[] AnswerSegments(AiTurn turn)
+    {
+        var segments = AiRevisionText.Segments(turn).ToArray();
+        var version = AiRevisionText.SourceVersion(turn, segments);
+        var revised = turn.RevisionHistory?.LastOrDefault()?.Rows;
+        if (revised is not null)
+            return revised.GroupBy(row => row.SegmentId).Select(group =>
+            {
+                var rows = group.ToArray();
+                var source = AiRevisionText.Source(rows);
+                var links = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var (row, start, end) in AiRevisionText.DisplayRanges(source, rows))
+                {
+                    var index = AiRevisionText.Markup(row).IndexOf(row.Text, StringComparison.Ordinal);
+                    foreach (var link in row.Links)
+                        links.TryAdd(link.Id, Math.Clamp(start + Math.Max(0, index) + link.Offset, start, end));
+                }
+                return new MacAnswerSegment(group.Key, source, version, links);
+            }).ToArray();
+        return segments.Where(segment => segment.Kind is "text" or "final").Select(segment => new MacAnswerSegment(segment.Id, segment.Text, version)).ToArray();
+    }
+
+    private static string CurrentAnswer(AiTurn turn) => turn.RevisionHistory is { Count: > 0 }
+        ? string.Join("\n\n", AnswerSegments(turn).Select(segment => segment.Text)) : turn.Answer;
+
+    private static object ReferenceSnapshot(AiNotebook book, AiConversation conversation, AiEntry entry, string? ownerId = null)
+    {
+        AiSessionExcerptReferences.TryResolve(book, entry, out var source, out _, out _);
+        var origin = AiSessionExcerptReferences.IsBranchOrigin(conversation, entry);
+        string? pdfPath = entry.AdditionalData?.TryGetValue("__texeed_mac_pdf_source_v1", out var stored) == true &&
+            stored.ValueKind == System.Text.Json.JsonValueKind.String ? stored.GetString() : null;
+        return new
+        {
+            entry.Id, entry.Title, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin, OwnerId = ownerId,
+            SelectionLocked = origin && conversation.Turns.Count == 0, SourceConversationId = source?.Id,
+            entry.AnswerAnchor, entry.Sources, PdfPath = pdfPath,
+            PdfBlocks = entry.PdfBlocks.Select(block => new { block.Page, block.X, block.Y, block.Width, block.Height }),
+            ImageCount = entry.HasAttachmentImages ? 0 : entry.Images.Count
+        };
+    }
+
+    private static object[] BranchLinks(AiNotebook book, AiConversation conversation)
+    {
+        var links = book.Conversations.Where(item => item.ParentConversationId == conversation.Id && item.BranchAnchor != null)
+            .Select(item => (object)new { item.Id, item.Title, Anchor = item.BranchAnchor! }).ToList();
+        for (var number = 0; number < conversation.Turns.Count; number++)
+        {
+            var turn = conversation.Turns[number];
+            for (var index = 0; index < turn.SentAnnotations.Count; index++)
+            {
+                var item = turn.SentAnnotations[index];
+                if (item.AnswerAnchor is not { } anchor ||
+                    !AiSessionExcerptReferences.TryResolve(book, item, out var source, out _, out _) || source?.Id != conversation.Id ||
+                    !conversation.Turns.Take(number).Any(candidate => candidate.Id == anchor.TurnId)) continue;
+                links.Add(new { Id = $"turn:{turn.Id}:{index}", Title = $"[{number + 1}]", Anchor = anchor, TargetTurnId = turn.Id });
+            }
+        }
+        return links.ToArray();
+    }
+
+    private static AiEntry MakeSubmissionSnapshot(AiEntry entry, bool reference, bool attachment, int number)
+    {
+        var snapshot = entry.Snapshot(number);
+        snapshot.SentReferencePart = reference;
+        snapshot.SentAttachmentPart = attachment;
+        if (!attachment)
+        {
+            snapshot.Files.Clear();
+            if (entry.HasAttachmentImages) snapshot.Images.Clear();
+            snapshot.AdditionalData?.Remove(AiAttachmentMetadataCompatibility.Key);
+            snapshot.AdditionalData?.Remove(AiEntry.MentionTokenKey);
+        }
+        if (!reference)
+        {
+            snapshot.AnswerAnchor = null;
+            snapshot.Sources.Clear();
+            snapshot.PdfBlocks.Clear();
+            snapshot.PdfRevision = "";
+            if (!entry.HasAttachmentImages) snapshot.Images.Clear();
+            snapshot.EntryKind = "attachment";
+            snapshot.Question = attachment ? AiFormAttachmentOrigins.Description(snapshot) : "";
+        }
+        return snapshot;
+    }
+
+    private static void RemoveReferencePart(AiConversation conversation, AiEntry entry)
+    {
+        if (!entry.HasAttachments) { conversation.Entries.Remove(entry); return; }
+        if (!entry.HasAttachmentImages) entry.Images.Clear();
+        entry.AnswerAnchor = null;
+        entry.Sources.Clear();
+        entry.PdfBlocks.Clear();
+        entry.PdfRevision = "";
+        entry.Question = "";
+        entry.EntryKind = "attachment";
+        entry.ReferenceSelected = false;
+    }
+
+    private static void ConsumeSubmission(AiConversation conversation, IReadOnlyList<AiEntry> submitted)
+    {
+        foreach (var snapshot in submitted)
+        {
+            var entry = conversation.Entries.FirstOrDefault(item => item.Id == snapshot.Id);
+            if (entry is null) continue;
+            var reference = snapshot.SentReferencePart == true;
+            var attachment = snapshot.SentAttachmentPart == true;
+            if (reference && AiSessionExcerptReferences.IsBranchOrigin(conversation, entry))
+            {
+                entry.ReferenceSelected = false;
+                reference = false;
+            }
+            var keepReference = entry.HasReference && !reference;
+            var keepAttachment = entry.HasAttachments && !attachment;
+            if (!keepReference && !keepAttachment) { conversation.Entries.Remove(entry); continue; }
+            if (reference) RemoveReferencePart(conversation, entry);
+            if (attachment)
+            {
+                if (entry.HasAttachmentImages) entry.Images.Clear();
+                entry.Files.Clear();
+                entry.AttachmentSelected = false;
+            }
+        }
+    }
+}

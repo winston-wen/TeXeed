@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 
 @MainActor
 final class SourceEditor: NSView, NSTextViewDelegate {
@@ -14,6 +15,10 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onViewportChange: (() -> Void)?
     var onUserInteraction: (() -> Void)?
     var onSync: (() -> Void)?
+    var onAnnotateSelection: (([AISourceQuote]) -> Void)?
+    var onAnnotationModeChanged: ((Bool) -> Void)?
+    var onAnnotationError: ((String) -> Void)?
+    private(set) var annotationAnchor: NSRect?
     var completionLabels: [String] = []
     var completionCitations: [String] = []
 
@@ -65,6 +70,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             return
         }
         let shouldFocus = window?.firstResponder === activeDocument.textView
+        cancelAnnotation()
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
         let document = documents[path] ?? EditorDocument(path: path)
@@ -76,6 +82,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     }
 
     func clearDocument() {
+        cancelAnnotation()
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
         activePath = nil
@@ -99,6 +106,53 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     func focus() {
         window?.makeFirstResponder(activeDocument.textView)
+    }
+
+    func beginAnnotation() {
+        guard activePath != nil, onAnnotateSelection != nil else { return }
+        handleAnnotation(activeDocument.textView.annotationRanges)
+    }
+
+    func cancelAnnotation() {
+        guard activeDocument.textView.isAnnotationMarking else { return }
+        activeDocument.textView.isAnnotationMarking = false
+        onAnnotationModeChanged?(false)
+    }
+
+    private func handleAnnotation(_ candidate: [NSRange]) {
+        let document = activeDocument
+        guard let path = activePath, let onAnnotateSelection, !document.textView.hasMarkedText(),
+              !document.textView.isProvisionalComposition else { return }
+        let text = document.textView.committedText
+        let source = text as NSString
+        let ranges = candidate.filter { range in
+            range.location != NSNotFound && range.location <= source.length && range.length > 0
+                && range.length <= source.length - range.location
+        }.sorted { $0.location < $1.location }
+        guard !ranges.isEmpty else {
+            if !document.textView.isAnnotationMarking {
+                document.textView.isAnnotationMarking = true
+                document.textView.clearAdditionalCarets()
+                focus()
+                onAnnotationModeChanged?(true)
+            }
+            return
+        }
+        guard ranges.reduce(0, { $0 + $1.length }) <= 40_000 else {
+            onAnnotationError?("每次最多批注 4 万个字符。请缩小源码选区。")
+            return
+        }
+        if let window, let first = ranges.first {
+            let screen = document.textView.firstRect(forCharacterRange: first, actualRange: nil)
+            annotationAnchor = screen.isEmpty ? nil : convert(window.convertFromScreen(screen), from: nil)
+        }
+        let revision = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02X", $0) }.joined()
+        onAnnotateSelection(ranges.map { range in
+            AISourceQuote(file: path,
+                          startLine: document.sourceLocation(at: range.location).line,
+                          endLine: document.sourceLocation(at: NSMaxRange(range) - 1).line,
+                          offset: range.location, text: source.substring(with: range), revision: revision)
+        })
     }
 
     func go(toLine line: Int, column: Int = 1) {
@@ -142,6 +196,38 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         editor.textStorage?.replaceCharacters(in: range, with: source)
         editor.didChangeText()
         go(toLine: savedLocation.line, column: savedLocation.column)
+    }
+
+    func replaceMarkdownRange(tableRange: NSRange, expectedTable: String, range: NSRange, replacement: String) -> Bool {
+        let editor = activeDocument.textView
+        let source = editor.string as NSString
+        guard isEditable, tableRange.location >= 0, tableRange.length >= 0, NSMaxRange(tableRange) <= source.length,
+              range.location >= tableRange.location, range.length >= 0, NSMaxRange(range) <= NSMaxRange(tableRange),
+              source.substring(with: tableRange) == expectedTable,
+              editor.shouldChangeText(in: range, replacementString: replacement) else { return false }
+        editor.breakUndoCoalescing()
+        editor.textStorage?.replaceCharacters(in: range, with: replacement)
+        editor.didChangeText()
+        editor.breakUndoCoalescing()
+        return true
+    }
+
+    func returnFromMarkdownTable(after offset: Int) {
+        let editor = activeDocument.textView
+        let source = editor.string as NSString
+        var end = min(max(0, offset), source.length)
+        if end < source.length {
+            let current = end
+            source.getLineStart(nil, end: &end, contentsEnd: nil, for: NSRange(location: current, length: 0))
+        }
+        editor.setSelectedRange(NSRange(location: end, length: 0))
+        editor.scrollRangeToVisible(NSRange(location: end, length: 0))
+        focus()
+    }
+
+    func undoMarkdownTableEdit(redo: Bool) {
+        let undo = activeDocument.textView.undoManager
+        if redo { undo?.redo() } else { undo?.undo() }
     }
 
     func toggleComments() {
@@ -223,6 +309,15 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             guard let self, document === activeDocument else { return }
             onUserInteraction?()
         }
+        document.textView.annotationAvailable = { [weak self, weak document] in
+            guard let self, document === activeDocument else { return false }
+            return activePath != nil && onAnnotateSelection != nil
+        }
+        document.textView.annotate = { [weak self, weak document] ranges in
+            guard let self, document === activeDocument else { return }
+            handleAnnotation(ranges)
+        }
+        document.textView.cancelAnnotation = { [weak self] in self?.cancelAnnotation() }
         document.viewportChanged = { [weak self, weak document] in
             guard let self, document === activeDocument else { return }
             queueViewportNotification()
@@ -577,6 +672,12 @@ private final class EditorTextView: NSTextView {
     var sync: (() -> Void)?
     var tab: ((Bool) -> Bool)?
     var userInteraction: (() -> Void)?
+    var annotationAvailable: (() -> Bool)?
+    var annotate: (([NSRange]) -> Void)?
+    var cancelAnnotation: (() -> Void)?
+    var isAnnotationMarking = false {
+        didSet { window?.invalidateCursorRects(for: self) }
+    }
     var usesTeXCompletion = false
     let sourceFont = NSFont(name: "SarasaMonoSC-Regular", size: 14) ?? .monospacedSystemFont(ofSize: 14, weight: .regular)
     private let documentUndo = UndoManager()
@@ -588,6 +689,11 @@ private final class EditorTextView: NSTextView {
     var hasAdditionalCarets: Bool { !carets.isEmpty }
     var isProvisionalComposition: Bool { composition != nil || restoringNativeComposition }
     var committedSelection: NSRange { composition?.carets.last?.range ?? selectedRange() }
+    var annotationRanges: [NSRange] {
+        guard !hasMarkedText(), !isProvisionalComposition else { return [] }
+        let ranges = hasAdditionalCarets ? carets.map(\.range) : selectedRanges.map(\.rangeValue)
+        return ranges.filter { $0.length > 0 }
+    }
     var committedText: String {
         let marked = markedRange()
         guard let composition, marked.location != NSNotFound else { return string }
@@ -629,6 +735,10 @@ private final class EditorTextView: NSTextView {
 
     override func keyDown(with event: NSEvent) {
         userInteraction?()
+        if isAnnotationMarking, event.keyCode == 53 {
+            cancelAnnotation?()
+            return
+        }
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if hasAdditionalCarets, modifiers.isDisjoint(with: [.command, .control, .option, .shift]),
            moveAdditionalCarets(for: event.keyCode) { return }
@@ -674,6 +784,7 @@ private final class EditorTextView: NSTextView {
         } else {
             clearAdditionalCarets()
             super.mouseDown(with: event)
+            annotateMarkedSelection()
         }
     }
 
@@ -682,7 +793,12 @@ private final class EditorTextView: NSTextView {
     }
 
     override func mouseUp(with event: NSEvent) {
-        if caretGesture != nil { endCaretGesture(event) } else { super.mouseUp(with: event) }
+        if caretGesture != nil {
+            endCaretGesture(event)
+            annotateMarkedSelection()
+        } else {
+            super.mouseUp(with: event)
+        }
     }
 
     override func otherMouseDown(with event: NSEvent) {
@@ -694,6 +810,33 @@ private final class EditorTextView: NSTextView {
     override func rightMouseDown(with event: NSEvent) {
         userInteraction?()
         super.rightMouseDown(with: event)
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let ranges = annotationRanges
+        let native = super.menu(for: event)
+        guard annotationAvailable?() == true else { return native }
+        let menu = native?.copy() as? NSMenu ?? NSMenu()
+        let item = NSMenuItem(title: "批注到当前会话", action: #selector(annotateFromMenu(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = ranges.map(NSValue.init(range:))
+        if !menu.items.isEmpty { menu.insertItem(.separator(), at: 0) }
+        menu.insertItem(item, at: 0)
+        return menu
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        if isAnnotationMarking { addCursorRect(visibleRect, cursor: .crosshair) }
+    }
+
+    @objc private func annotateFromMenu(_ item: NSMenuItem) {
+        annotate?((item.representedObject as? [NSValue])?.map(\.rangeValue) ?? [])
+    }
+
+    private func annotateMarkedSelection() {
+        guard isAnnotationMarking, !annotationRanges.isEmpty else { return }
+        annotate?(annotationRanges)
     }
 
     override func otherMouseDragged(with event: NSEvent) {

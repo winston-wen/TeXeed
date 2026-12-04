@@ -24,28 +24,6 @@ struct AIModelChoice: Decodable {
     let defaultReasoningEffort: String?
 }
 
-struct AITurn: Decodable {
-    let id: String
-    let question: String
-    let answer: String
-    let incomplete: Bool
-    let error: String?
-}
-
-struct AIConversation: Decodable {
-    let id: String
-    let title: String
-    let draft: String
-    let turns: [AITurn]
-    let selectedModelId: String?
-    let selectedReasoningEffort: String?
-}
-
-struct AINotebook: Decodable {
-    let activeConversationId: String
-    let conversations: [AIConversation]
-}
-
 enum AIKeychain {
     private static let service = "TeXeed.Desktop.AI"
 
@@ -95,23 +73,66 @@ enum AIKeychain {
     var onNew: (() -> Void)?
     var onDraft: ((String) -> Void)?
     var onSend: ((String) -> Void)?
+    var onRetry: ((String) -> Void)?
     var onStop: (() -> Void)?
     var onSettings: (() -> Void)?
     var onModel: (() -> Void)?
+    var onPermissions: (() -> Void)?
+    var onRelationships: (() -> Void)?
+    var onAddAttachment: ((String) -> Void)?
+    var onPasteAttachments: (([AIAttachmentInput]) -> Void)?
+    var onMention: ((AIAttachmentInput, String, String) -> Void)?
+    var onAttachments: ((NSView) -> Void)?
+    var onReferences: ((NSView) -> Void)?
+    var onAnswerAnnotation: ((AIAnswerSelection, NSRect) -> Void)?
+    var onAnnotationModeChanged: (() -> Void)?
+    var onFollowUp: ((AIAnswerSelection) -> Void)?
+    var onBranchOrigin: (() -> Void)?
+    var onOpenReference: ((AIReference) -> Void)?
+    var onEditAnswer: ((String, String?) -> Void)?
+    var onAIRevise: ((String) -> Void)?
+    var onRevisionHistory: ((String) -> Void)?
     private let conversationMenu = NSPopUpButton()
-    private let transcript = NSTextView()
+    private let transcript = AIReadingTextView()
     private let reading = NSScrollView()
+    private let readerSurface = NSView()
+    private weak var revisionSurface: AIRevisionPanel?
     private let composer = AIComposer()
+    private let mentions = AIMentionPicker()
+    private var mentionRoot: String?
+    private var mentionContents: [AIMentionCandidate]?
+    private var mentionScan: Task<[AIMentionCandidate], Never>?
+    private var mentionLookup: Task<Void, Never>?
     private let status = NSTextField(labelWithString: "")
     private let newButton = ActionButton("新对话", symbol: "plus", fire: {})
     private let settingsButton = ActionButton("AI 设置", symbol: "gearshape", fire: {})
     private let modelButton = ActionButton("默认模型", fire: {})
     private let sendButton = ActionButton("发送", symbol: "arrow.up.circle.fill", fire: {})
     private let stopButton = ActionButton("停止", symbol: "stop.circle.fill", fire: {})
+    private let addAttachment = ActionButton("添加附件", symbol: "plus.circle", fire: {})
+    private let attachmentsButton = ActionButton("附件", fire: {})
+    private let referencesButton = ActionButton("引用", fire: {})
+    private let relationButton = ActionButton("会话关系", symbol: "point.3.connected.trianglepath.dotted", fire: {})
+    private let sourceButton = ActionButton("返回追问出处", symbol: "arrow.up.left", fire: {})
+    private let permissionButton = ActionButton("会话权限", symbol: "lock", fire: {})
+    private var visibleReferences: [String: AIReference] = [:]
+    private var bodySpans: [BodySpan] = []
+    private var answerSpans: [(id: String, range: NSRange)] = []
+    private var viewportByConversation: [String: NSPoint] = [:]
+    private var turnMenuAnchor = 0
+
+    private struct BodySpan {
+        let turn: String
+        let segment: AIAnswerSegment
+        let range: NSRange
+        let sourceOffset: Int
+    }
     private var current: AIConversation?
     private var displayedIDs: [String] = []
     private var loadingDraft = false
     private var pendingQuestion: String?
+    private var retryingTurn: String?
+    private var isSending = false
     private var pendingOrder: [String] = []
     private var pendingSegments: [String: String] = [:]
     private var pendingRedraw: Task<Void, Never>?
@@ -133,7 +154,7 @@ enum AIKeychain {
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
         status.textColor = palette.muted
-        for button in [newButton, settingsButton, modelButton, sendButton, stopButton] {
+        for button in [newButton, settingsButton, modelButton, sendButton, stopButton, addAttachment, attachmentsButton, referencesButton, relationButton, sourceButton, permissionButton] {
             button.contentTintColor = button === sendButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
@@ -150,6 +171,13 @@ enum AIKeychain {
         let chosen = conversationMenu.indexOfSelectedItem
         let next = chosen >= 0 ? notebook?.conversations[chosen] : nil
         let replacingConversation = next?.id != current?.id
+        let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
+            next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
+        if replacingConversation { mentions.dismiss() }
+        if replacingConversation, let previous = current?.id {
+            viewportByConversation[previous] = reading.contentView.bounds.origin
+            cancelAnnotation()
+        }
         current = next
         let model = next?.selectedModelId.flatMap { $0.isEmpty ? nil : $0 } ?? "默认模型"
         let effort = next?.selectedReasoningEffort.flatMap { $0.isEmpty ? nil : $0 }
@@ -162,22 +190,36 @@ enum AIKeychain {
             if composer.string != draft { composer.string = draft }
             loadingDraft = false
         }
-        composer.isEditable = next != nil && stopButton.isHidden
-        renderTranscript(scrollToEnd: true)
+        composer.isEditable = next != nil
+        referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
+        attachmentsButton.title = "附件" + (next?.attachments.isEmpty == false ? " · \(next!.attachments.count)" : "")
+        permissionButton.toolTip = next?.permission.label ?? "会话权限"
+        sourceButton.isHidden = next?.branchAnchor == nil
+        for control in [referencesButton, attachmentsButton, addAttachment, relationButton, permissionButton] { control.isEnabled = next != nil }
+        if transcriptChanged { renderTranscript(scrollToEnd: false) }
+        if replacingConversation {
+            reading.contentView.scroll(to: next.flatMap { viewportByConversation[$0.id] } ?? .zero)
+            reading.reflectScrolledClipView(reading.contentView)
+        }
         refreshSend()
     }
 
-    func setActivity(_ text: String, sending: Bool, pending: String? = nil) {
+    func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil) {
         status.stringValue = text
-        if pendingQuestion != pending {
+        let previousSending = isSending
+        isSending = sending
+        if pendingQuestion != pending || retryingTurn != retrying {
             pendingQuestion = pending
+            retryingTurn = retrying
             pendingSegments.removeAll()
             pendingOrder.removeAll()
             pendingRedraw?.cancel()
             pendingRedraw = nil
             renderTranscript(scrollToEnd: true)
+        } else if previousSending != sending, current?.turns.last?.canRetry == true {
+            renderTranscript(scrollToEnd: false)
         }
-        composer.isEditable = !sending && current != nil
+        composer.isEditable = current != nil
         stopButton.isHidden = !sending
         sendButton.isHidden = sending
         newButton.isEnabled = !sending
@@ -217,13 +259,23 @@ enum AIKeychain {
 
     var draft: String { composer.string }
 
+    @discardableResult func clearDraft(ifMatching submitted: String) -> Bool {
+        guard composer.string.trimmingCharacters(in: .whitespacesAndNewlines) == submitted.trimmingCharacters(in: .whitespacesAndNewlines)
+            else { return false }
+        loadingDraft = true
+        composer.string = ""
+        loadingDraft = false
+        refreshSend()
+        return true
+    }
+
     private func build() {
         let root = NSStackView()
         root.orientation = .vertical
         root.alignment = .leading
         root.spacing = 0
         addPinned(root, to: self)
-        let bar = NSStackView(views: [conversationMenu, NSView(), newButton, settingsButton])
+        let bar = NSStackView(views: [conversationMenu, NSView(), sourceButton, relationButton, newButton, settingsButton])
         bar.edgeInsets = NSEdgeInsets(top: 4, left: 12, bottom: 4, right: 10)
         bar.orientation = .horizontal
         bar.heightAnchor.constraint(equalToConstant: 38).isActive = true
@@ -232,6 +284,11 @@ enum AIKeychain {
 
         transcript.isEditable = false
         transcript.isRichText = true
+        transcript.delegate = self
+        transcript.contextMenu = { [weak self] event in self?.answerMenu(event) }
+        transcript.annotationSelected = { [weak self] in self?.annotateAnswer() }
+        transcript.annotationCancelled = { [weak self] in self?.cancelAnnotation() }
+        transcript.setAccessibilityLabel("AI 回答阅读区")
         transcript.textContainerInset = NSSize(width: 14, height: 14)
         transcript.textContainer?.widthTracksTextView = true
         transcript.isVerticallyResizable = true
@@ -240,7 +297,16 @@ enum AIKeychain {
         reading.drawsBackground = false
         reading.documentView = transcript
         reading.setContentHuggingPriority(.defaultLow, for: .vertical)
-        attach(reading, to: root)
+        readerSurface.setContentHuggingPriority(.defaultLow, for: .vertical)
+        attach(readerSurface, to: root)
+        addPinned(reading, to: readerSurface)
+
+        let references = NSStackView(views: [referencesButton, attachmentsButton, NSView()])
+        references.orientation = .horizontal
+        references.spacing = 12
+        references.edgeInsets = NSEdgeInsets(top: 3, left: 10, bottom: 2, right: 8)
+        references.alignment = .centerY
+        attach(references, to: root)
 
         let input = NSScrollView()
         input.hasVerticalScroller = true
@@ -256,9 +322,13 @@ enum AIKeychain {
         composer.setAccessibilityLabel("AI 对话输入")
         input.documentView = composer
         attach(input, to: root)
+        mentions.attach(to: self, above: input)
+        mentions.onChoose = { [weak self] in self?.insertMention($0) }
+        composer.mentionKey = { [weak self] in self?.mentions.handle($0) ?? false }
+        composer.endMentions = { [weak self] in self?.mentions.dismiss() }
         input.heightAnchor.constraint(equalToConstant: 77).isActive = true
 
-        let footer = NSStackView(views: [status, NSView(), modelButton, stopButton, sendButton])
+        let footer = NSStackView(views: [addAttachment, permissionButton, status, NSView(), modelButton, stopButton, sendButton])
         footer.orientation = .horizontal
         footer.alignment = .centerY
         footer.edgeInsets = NSEdgeInsets(top: 3, left: 12, bottom: 3, right: 9)
@@ -275,7 +345,25 @@ enum AIKeychain {
         stopButton.fire = { [weak self] in self?.onStop?() }
         sendButton.fire = { [weak self] in self?.send() }
         composer.submit = { [weak self] in self?.send() }
+        composer.addAttachments = { [weak self] in self?.onPasteAttachments?($0) }
+        addAttachment.fire = { [weak self] in self?.showAttachmentMenu() }
+        attachmentsButton.fire = { [weak self] in if let self { onAttachments?(attachmentsButton) } }
+        referencesButton.fire = { [weak self] in if let self { onReferences?(referencesButton) } }
+        relationButton.fire = { [weak self] in self?.onRelationships?() }
+        permissionButton.fire = { [weak self] in self?.onPermissions?() }
+        sourceButton.fire = { [weak self] in self?.onBranchOrigin?() }
         stopButton.isHidden = true
+    }
+
+    func setRevisionPanel(_ panel: AIRevisionPanel?) {
+        revisionSurface?.removeFromSuperview()
+        revisionSurface = panel
+        if panel != nil { cancelAnnotation() }
+        reading.isHidden = panel != nil
+        if let panel {
+            addPinned(panel, to: readerSurface)
+            panel.focusEditor()
+        }
     }
 
     private func attach(_ view: NSView, to stack: NSStackView) {
@@ -284,36 +372,298 @@ enum AIKeychain {
     }
 
     private func renderTranscript(scrollToEnd: Bool) {
+        let savedOrigin = reading.contentView.bounds.origin
+        let savedSelection = transcript.selectedRange()
         let result = NSMutableAttributedString()
-        for (number, turn) in (current?.turns ?? []).enumerated() {
-            let label = NSAttributedString(string: "[\(number + 1)]  " + turn.question + "\n\n", attributes: [
-                .font: NSFont.systemFont(ofSize: 16, weight: .medium), .foregroundColor: palette.accent
-            ])
-            result.append(label)
-            let style = NSMutableParagraphStyle()
-            style.lineSpacing = 4
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 16), .foregroundColor: palette.ink, .paragraphStyle: style
-            ]
-            result.append(NSAttributedString(string: turn.answer + "\n\n", attributes: attributes))
-            if turn.incomplete {
-                result.append(NSAttributedString(string: (turn.error ?? "此轮尚未完成") + "\n\n", attributes: [
-                    .font: NSFont.systemFont(ofSize: 12), .foregroundColor: palette.muted
-                ]))
-            }
+        visibleReferences.removeAll(keepingCapacity: true)
+        bodySpans.removeAll(keepingCapacity: true)
+        answerSpans.removeAll(keepingCapacity: true)
+        let bodyFont = NSFont(name: "IBMPlexSans", size: 18) ?? .systemFont(ofSize: 18)
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = 28.125
+        let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.ink, .paragraphStyle: style]
+        let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 12.8), .foregroundColor: palette.muted]
+        let question: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.accent, .paragraphStyle: style]
+        func append(_ content: String, _ attributes: [NSAttributedString.Key: Any]) {
+            result.append(NSAttributedString(string: content, attributes: attributes))
         }
-        if let pendingQuestion {
-            result.append(NSAttributedString(string: pendingQuestion + "\n\n", attributes: [
-                .font: NSFont.systemFont(ofSize: 16, weight: .medium), .foregroundColor: palette.accent
-            ]))
-            let answer = pendingOrder.compactMap { pendingSegments[$0] }.joined()
-            result.append(NSAttributedString(string: answer + "\n", attributes: [
-                .font: NSFont.systemFont(ofSize: 16), .foregroundColor: palette.ink
-            ]))
+        if let anchor = current?.branchAnchor {
+            var link = metadata
+            link[.link] = "texeed-origin"
+            append("追问出处  →\n", link)
+            append(anchor.quote + "\n\n", body)
+        }
+        for (number, turn) in (current?.turns ?? []).enumerated() {
+            append("[\(number + 1)]  ", question)
+            append(turn.sentTime + "\n", metadata)
+            let userText = turn.prompt ?? turn.question
+            if !userText.isEmpty { append(userText + "\n", body) }
+            for (idx, reference) in turn.references.enumerated() {
+                let key = "\(turn.id):\(idx)"
+                visibleReferences[key] = reference
+                var link = metadata
+                link[.link] = "texeed-reference:" + key
+                let snippet = reference.summary.replacingOccurrences(of: "\n", with: " ")
+                append("↗ " + reference.title + (snippet.isEmpty ? "" : " · " + String(snippet.prefix(88))) + "\n", link)
+            }
+            if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", metadata) }
+            append("\n", body)
+            let turnStart = result.length
+            if turn.id == retryingTurn {
+                append(pendingOrder.compactMap { pendingSegments[$0] }.joined(), body)
+                append("\n", body)
+                continue
+            }
+            for (index, segment) in turn.segments.enumerated() {
+                if index > 0 { append("\n\n", body) }
+                let branches = (current?.children ?? []).filter { $0.anchor.turnId == turn.id && ($0.anchor.segmentId == segment.id || segment.linkOffsets?[$0.id] != nil) }
+                let links = branches.compactMap { branch -> (Int, AIBranchLink)? in
+                    let offset = segment.linkOffsets?[branch.id] ?? self.anchorRange(branch.anchor, in: segment)?.upperBound
+                    return offset.map { ($0, branch) }
+                }.sorted { $0.0 < $1.0 }
+                let prose = segment.text as NSString
+                var previous = 0
+                for (at, branch) in links {
+                    let position = min(prose.length, max(previous, at))
+                    let range = NSRange(location: previous, length: position - previous)
+                    if range.length > 0 {
+                        bodySpans.append(.init(turn: turn.id, segment: segment, range: NSRange(location: result.length, length: range.length), sourceOffset: previous))
+                        append(prose.substring(with: range), body)
+                    }
+                    var link = body
+                    if let target = branch.targetTurnId {
+                        link[.link] = "texeed-turn:" + target
+                        link[.texeedBranchMarker] = true
+                        append(" 🗨️ " + branch.title, link)
+                    } else {
+                        link[.link] = "texeed-branch:" + branch.id
+                        link[.texeedBranchMarker] = true
+                        append(" 🗨️", link)
+                    }
+                    previous = position
+                }
+                if previous < prose.length {
+                    let remaining = prose.length - previous
+                    bodySpans.append(.init(turn: turn.id, segment: segment, range: NSRange(location: result.length, length: remaining), sourceOffset: previous))
+                    append(prose.substring(from: previous), body)
+                }
+            }
+            if turn.segments.isEmpty, !turn.answer.isEmpty { append(turn.answer, body) }
+            answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
+            append("\n", body)
+            append((turn.error ?? turn.answerTime) + "\n", metadata)
+            if !isSending, turn.id == current?.turns.last?.id, turn.canRetry == true {
+                var retry = metadata
+                retry[.link] = "texeed-retry:" + turn.id
+                append("重试本轮\n", retry)
+            }
+            append("\n", metadata)
+        }
+        if let pendingQuestion, retryingTurn == nil {
+            append(pendingQuestion + "\n\n", question)
+            append(pendingOrder.compactMap { pendingSegments[$0] }.joined() + "\n", body)
         }
         transcript.textStorage?.setAttributedString(result)
-        if scrollToEnd { transcript.scrollRangeToVisible(NSRange(location: result.length, length: 0)) }
+        if scrollToEnd {
+            transcript.scrollRangeToVisible(NSRange(location: result.length, length: 0))
+        } else {
+            if savedSelection.location <= result.length, NSMaxRange(savedSelection) <= result.length {
+                transcript.setSelectedRange(savedSelection)
+            }
+            reading.contentView.scroll(to: savedOrigin)
+            reading.reflectScrolledClipView(reading.contentView)
+        }
     }
+
+    private func anchorRange(_ anchor: AIAnswerAnchor, in segment: AIAnswerSegment) -> NSRange? {
+        let source = segment.text as NSString
+        let known = NSRange(location: max(0, anchor.offset), length: max(0, anchor.length))
+        if anchor.revision == segment.revision, known.length > 0, NSMaxRange(known) <= source.length { return known }
+        guard !anchor.quote.isEmpty else { return nil }
+        var candidates: [(NSRange, Int, Int)] = []
+        var offset = 0
+        let before = anchor.previewBefore ?? ""
+        let after = anchor.previewAfter ?? ""
+        while offset < source.length {
+            let range = source.range(of: anchor.quote, options: .literal, range: NSRange(location: offset, length: source.length - offset))
+            guard range.location != NSNotFound else { break }
+            let contextBefore = source.substring(to: range.location)
+            let contextAfter = source.substring(from: NSMaxRange(range))
+            let score = (!before.isEmpty && contextBefore.hasSuffix(before) ? 1 : 0) +
+                (!after.isEmpty && contextAfter.hasPrefix(after) ? 1 : 0)
+            candidates.append((range, score, abs(range.location - anchor.offset)))
+            offset = NSMaxRange(range)
+        }
+        let ranked = candidates.sorted { ($0.1, -$0.2) > ($1.1, -$1.2) }
+        if ranked.count > 1 && ranked[0].1 == ranked[1].1 && ranked[0].2 == ranked[1].2 { return nil }
+        return ranked.first?.0
+    }
+
+    func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil) {
+        let spans = bodySpans.filter { $0.turn == anchor.turnId }
+        for span in spans {
+            let point = owner.flatMap { span.segment.linkOffsets?[$0] }
+            guard span.segment.id == anchor.segmentId || point != nil else { continue }
+            if let point, point >= span.sourceOffset, point <= span.sourceOffset + span.range.length {
+                revealReadingRange(NSRange(location: span.range.location + point - span.sourceOffset, length: 0))
+                return
+            }
+            guard let resolved = anchorRange(anchor, in: span.segment) else { continue }
+            let piece = NSIntersectionRange(resolved, NSRange(location: span.sourceOffset, length: span.range.length))
+            if piece.length > 0 {
+                revealReadingRange(NSRange(location: span.range.location + piece.location - span.sourceOffset, length: piece.length))
+                return
+            }
+        }
+        showNotice("无法定位引用出处，原回答可能已改变。")
+    }
+
+    private func revealReadingRange(_ range: NSRange) {
+        transcript.setSelectedRange(range)
+        transcript.scrollRangeToVisible(range)
+        let rectangle = transcript.firstRect(forCharacterRange: range, actualRange: nil)
+        if let window, !rectangle.isEmpty {
+            let local = transcript.convert(window.convertFromScreen(rectangle), from: nil)
+            let y = max(0, min(local.midY - reading.contentSize.height / 2, transcript.bounds.height - reading.contentSize.height))
+            reading.contentView.scroll(to: NSPoint(x: 0, y: y))
+            reading.reflectScrolledClipView(reading.contentView)
+        }
+        window?.makeFirstResponder(transcript)
+    }
+
+    private func readSelection() -> AIAnswerSelection? {
+        let selection = transcript.selectedRange()
+        guard selection.length > 0 else { return nil }
+        let touched = bodySpans.filter { NSIntersectionRange($0.range, selection).length > 0 }
+        guard let first = touched.first, touched.allSatisfy({ $0.turn == first.turn && $0.segment.id == first.segment.id }) else { return nil }
+        let offsets = touched.map { span -> NSRange in
+            let visible = NSIntersectionRange(span.range, selection)
+            return NSRange(location: span.sourceOffset + visible.location - span.range.location, length: visible.length)
+        }
+        guard let low = offsets.map(\.location).min(), let high = offsets.map(NSMaxRange).max(), high > low else { return nil }
+        let raw = (first.segment.text as NSString).substring(with: NSRange(location: low, length: high - low))
+        return AIAnswerSelection(turnId: first.turn, segmentId: first.segment.id, offset: low, length: high - low, quote: raw, revision: first.segment.revision)
+    }
+
+    private func answerMenu(_ event: NSEvent) -> NSMenu? {
+        let localPoint = transcript.convert(event.locationInWindow, from: nil)
+        let offset = transcript.characterIndexForInsertion(at: localPoint)
+        let selection = readSelection()
+        let turnId = selection?.turnId ?? answerSpans.first { NSLocationInRange(offset, $0.range) }?.id
+        guard let turnId, current?.turns.first(where: { $0.id == turnId })?.incomplete == false else { return nil }
+        turnMenuAnchor = offset
+        let menu = NSMenu()
+        if transcript.annotationMarking {
+            addMenuItem(menu, "结束回答批注", #selector(stopAnswerAnnotation), target: self)
+            menu.addItem(.separator())
+        } else if selection == nil {
+            addMenuItem(menu, "进入回答批注模式", #selector(startAnswerAnnotation), target: self)
+            menu.addItem(.separator())
+        }
+        if selection != nil {
+            addMenuItem(menu, "复制", #selector(NSText.copy(_:)), target: transcript)
+            addMenuItem(menu, "批注到当前会话", #selector(annotateAnswer), target: self)
+            addMenuItem(menu, "从所选内容追问", #selector(followUpAnswer), target: self)
+            menu.addItem(.separator())
+        }
+        addMenuItem(menu, "整理这一段", #selector(editAnswer(_:)), target: self, value: turnId)
+        addMenuItem(menu, "请 AI 改这一轮", #selector(reviseAnswer(_:)), target: self, value: turnId)
+        if current?.turns.first(where: { $0.id == turnId })?.hasRevisions == true {
+            addMenuItem(menu, "编辑历史", #selector(revisionHistory(_:)), target: self, value: turnId)
+        }
+        return menu
+    }
+
+    private func addMenuItem(_ menu: NSMenu, _ title: String, _ action: Selector,
+                             target: AnyObject, value: String? = nil) {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        item.target = target
+        item.representedObject = value
+        menu.addItem(item)
+    }
+
+    func beginAnnotation() {
+        guard current != nil, revisionSurface == nil,
+              current?.turns.contains(where: { !$0.incomplete && !$0.segments.isEmpty }) == true else { return }
+        transcript.annotationMarking = true
+        onAnnotationModeChanged?()
+        window?.makeFirstResponder(transcript)
+        showNotice("拖动选择回答中的文字，按 Esc 退出批注模式。")
+    }
+
+    func cancelAnnotation() {
+        guard transcript.annotationMarking else { return }
+        transcript.annotationMarking = false
+        if status.stringValue == "拖动选择回答中的文字，按 Esc 退出批注模式。" {
+            showNotice("")
+        }
+    }
+
+    @objc private func startAnswerAnnotation() { beginAnnotation() }
+    @objc private func stopAnswerAnnotation() { cancelAnnotation() }
+
+    @objc private func annotateAnswer() {
+        guard let selection = readSelection() else { return }
+        let screen = transcript.firstRect(forCharacterRange: transcript.selectedRange(), actualRange: nil)
+        let position = window.map { convert($0.convertFromScreen(screen), from: nil) } ?? bounds
+        onAnswerAnnotation?(selection, position)
+    }
+
+    @objc private func followUpAnswer() { if let selected = readSelection() { onFollowUp?(selected) } }
+
+    @objc private func editAnswer(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        let hint = bodySpans.first { $0.turn == id && NSLocationInRange(turnMenuAnchor, $0.range) }.map { span in
+            let local = min((span.segment.text as NSString).length, max(0, turnMenuAnchor - span.range.location + span.sourceOffset))
+            let source = span.segment.text as NSString
+            let line = source.lineRange(for: NSRange(location: local, length: 0))
+            return source.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        onEditAnswer?(id, hint)
+    }
+
+    @objc private func reviseAnswer(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? String { onAIRevise?(id) }
+    }
+
+    @objc private func revisionHistory(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? String { onRevisionHistory?(id) }
+    }
+
+    private func showAttachmentMenu() {
+        let menu = NSMenu()
+        addMenuItem(menu, "上传文件…", #selector(chooseAttachment(_:)), target: self, value: "upload")
+        addMenuItem(menu, "引用文件…", #selector(chooseAttachment(_:)), target: self, value: "reference")
+        addMenuItem(menu, "引用文件夹…", #selector(chooseAttachment(_:)), target: self, value: "directory")
+        menu.popUp(positioning: nil, at: .zero, in: addAttachment)
+    }
+
+    @objc private func chooseAttachment(_ sender: NSMenuItem) {
+        if let action = sender.representedObject as? String { onAddAttachment?(action) }
+    }
+
+    func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
+        guard textView === transcript, let key = link as? String else { return false }
+        if key == "texeed-origin" { onBranchOrigin?(); return true }
+        if key.hasPrefix("texeed-retry:") { onRetry?(String(key.dropFirst("texeed-retry:".count))); return true }
+        if key.hasPrefix("texeed-turn:") {
+            let id = String(key.dropFirst("texeed-turn:".count))
+            if let turn = answerSpans.first(where: { $0.id == id }) {
+                revealReadingRange(NSRange(location: turn.range.location, length: 0))
+            }
+            return true
+        }
+        if key.hasPrefix("texeed-branch:") { onSelect?(String(key.dropFirst("texeed-branch:".count))); return true }
+        if key.hasPrefix("texeed-reference:"),
+           let reference = visibleReferences[String(key.dropFirst("texeed-reference:".count))] {
+            onOpenReference?(reference)
+            return true
+        }
+        return false
+    }
+
+    func showNotice(_ message: String) { status.stringValue = message }
+    func focusComposer() { window?.makeFirstResponder(composer) }
 
     @objc private func selectConversation() {
         let index = conversationMenu.indexOfSelectedItem
@@ -321,13 +671,92 @@ enum AIKeychain {
     }
 
     func textDidChange(_ notification: Notification) {
-        guard !loadingDraft else { return }
+        guard notification.object as? NSTextView === composer, !loadingDraft else { return }
         refreshSend()
         onDraft?(composer.string)
+        refreshMentions()
+    }
+
+    func setMentionRoot(_ root: String?) {
+        guard root != mentionRoot else { return }
+        mentionScan?.cancel()
+        mentionScan = nil
+        mentionLookup?.cancel()
+        mentionContents = nil
+        mentionRoot = root
+        mentions.dismiss()
+    }
+
+    private var mentionQuery: (NSRange, String)? {
+        let selection = composer.selectedRange()
+        let text = composer.string as NSString
+        guard selection.length == 0, selection.location > 0, selection.location <= text.length else { return nil }
+        let at = text.range(of: "@", options: .backwards, range: NSRange(location: 0, length: selection.location))
+        guard at.location != NSNotFound else { return nil }
+        if at.location > 0 {
+            let before = text.substring(with: NSRange(location: at.location - 1, length: 1))
+            guard before == "(" || before == "[" || before.rangeOfCharacter(from: .whitespacesAndNewlines) != nil else { return nil }
+        }
+        var query = text.substring(with: NSRange(location: NSMaxRange(at), length: selection.location - NSMaxRange(at)))
+        if query.hasPrefix("\"") {
+            query.removeFirst()
+            guard !query.contains("\""), !query.contains(where: { $0.isNewline }) else { return nil }
+        } else if query.contains(where: { $0.isWhitespace || $0 == "\"" }) { return nil }
+        return (NSRange(location: at.location, length: selection.location - at.location), query.replacingOccurrences(of: "\\", with: "/"))
+    }
+
+    private func refreshMentions() {
+        mentionLookup?.cancel()
+        guard !loadingDraft, current != nil, window?.firstResponder === composer, stopButton.isHidden,
+              let root = mentionRoot, let (_, query) = mentionQuery else { mentions.dismiss(); return }
+        if let catalog = mentionContents {
+            showMentions(catalog, matching: query)
+            return
+        }
+        if mentionScan == nil { mentionScan = Task.detached(priority: .utility) { AIMentionCandidate.list(root: root) } }
+        let scan = mentionScan
+        mentionLookup = Task { [weak self] in
+            guard let catalog = await scan?.value, let self, !Task.isCancelled, mentionRoot == root else { return }
+            mentionContents = catalog
+            if window?.firstResponder === composer, mentionQuery?.1 == query { showMentions(catalog, matching: query) }
+        }
+    }
+
+    private func showMentions(_ all: [AIMentionCandidate], matching query: String) {
+        let matched = all.lazy.filter { query.isEmpty || $0.label.localizedCaseInsensitiveContains(query) }.prefix(9)
+        mentions.display(Array(matched))
+    }
+
+    private func insertMention(_ candidate: AIMentionCandidate) {
+        guard let (range, _) = mentionQuery else { return }
+        let previous = composer.string
+        loadingDraft = true
+        composer.insertText(candidate.token + " ", replacementRange: range)
+        loadingDraft = false
+        refreshSend()
+        onMention?(.init(kind: "reference", path: candidate.path, mentionToken: candidate.token),
+                   previous, composer.string)
+        focusComposer()
+    }
+
+    func restoreDraft(_ prior: String, ifMatching expected: String) {
+        guard composer.string == expected else { return }
+        loadingDraft = true
+        composer.string = prior
+        composer.setSelectedRange(NSRange(location: (prior as NSString).length, length: 0))
+        loadingDraft = false
+        refreshSend()
+    }
+
+    func textViewDidChangeSelection(_ notification: Notification) {
+        guard notification.object as? NSTextView === composer, !loadingDraft else { return }
+        refreshMentions()
     }
 
     private func refreshSend() {
-        sendButton.isEnabled = current != nil && !composer.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        sendButton.isEnabled = current != nil &&
+            (!composer.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+             current?.references.contains { $0.selected && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } == true)
     }
 
     private func send() {
@@ -336,8 +765,95 @@ enum AIKeychain {
     }
 }
 
+private extension NSAttributedString.Key {
+    static let texeedBranchMarker = Self("TeXeed.AIBranchMarker")
+}
+
+@MainActor private final class AIReadingTextView: NSTextView {
+    var contextMenu: ((NSEvent) -> NSMenu?)?
+    var annotationSelected: (() -> Void)?
+    var annotationCancelled: (() -> Void)?
+    var annotationMarking = false {
+        didSet { window?.invalidateCursorRects(for: self) }
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) ?? super.menu(for: event) }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        if annotationMarking { addCursorRect(visibleRect, cursor: .crosshair) }
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
+        super.keyDown(with: event)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        super.mouseDown(with: event)
+        if annotationMarking, selectedRange().length > 0 { annotationSelected?() }
+    }
+
+    override func copy(_ sender: Any?) {
+        guard let storage = textStorage, selectedRange().length > 0 else { super.copy(sender); return }
+        let source = storage.attributedSubstring(from: selectedRange())
+        let text = NSMutableAttributedString(attributedString: source)
+        var markers: [NSRange] = []
+        source.enumerateAttribute(.texeedBranchMarker, in: NSRange(location: 0, length: source.length)) { value, range, _ in
+            if value != nil { markers.append(range) }
+        }
+        guard !markers.isEmpty else { super.copy(sender); return }
+        for range in markers.reversed() { text.deleteCharacters(in: range) }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text.string, forType: .string)
+    }
+}
+
 @MainActor private final class AIComposer: NSTextView {
     var submit: (() -> Void)?
+    var addAttachments: (([AIAttachmentInput]) -> Void)?
+    var mentionKey: ((NSEvent) -> Bool)?
+    var endMentions: (() -> Void)?
+
+    override func keyDown(with event: NSEvent) {
+        if !hasMarkedText(), mentionKey?(event) == true { return }
+        super.keyDown(with: event)
+    }
+
+    override func resignFirstResponder() -> Bool {
+        endMentions?()
+        return super.resignFirstResponder()
+    }
+
+    override func paste(_ sender: Any?) {
+        let inputs = Self.inputs(from: NSPasteboard.general)
+        if inputs.isEmpty { super.paste(sender) }
+        else { addAttachments?(inputs) }
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        let board = sender.draggingPasteboard
+        return board.availableType(from: [.fileURL, .png, .tiff]) != nil ? .copy : super.draggingEntered(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let items = Self.inputs(from: sender.draggingPasteboard)
+        guard !items.isEmpty else { return super.performDragOperation(sender) }
+        addAttachments?(items)
+        return true
+    }
+
+    private static func inputs(from board: NSPasteboard) -> [AIAttachmentInput] {
+        if let paths = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
+           !paths.isEmpty {
+            return paths.map { url in
+                let folder = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+                return .init(kind: folder ? "reference" : "upload", path: url.path)
+            }
+        }
+        if let png = aiPNG(from: board) { return [.init(kind: "image", mimeType: "image/png", base64: png.base64EncodedString())] }
+        return []
+    }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
@@ -348,4 +864,12 @@ enum AIKeychain {
         }
         return super.performKeyEquivalent(with: event)
     }
+}
+
+
+@MainActor func aiPNG(from board: NSPasteboard) -> Data? {
+    if let data = board.data(forType: .png) { return data }
+    if let data = board.data(forType: .tiff),
+       let bitmap = NSBitmapImageRep(data: data) { return bitmap.representation(using: .png, properties: [:]) }
+    return nil
 }

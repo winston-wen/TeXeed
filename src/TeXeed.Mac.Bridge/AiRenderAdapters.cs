@@ -11,11 +11,7 @@ internal static class MarkdownView
     }
 }
 
-internal static class ChatTexRenderer
+internal static partial class ChatTexRenderer
 {
     internal sealed class TexSyntaxException(string message) : Exception(message);
-
-    // The read-only Mac chat does not call formula validation or answer editing.
-    internal static Task RenderAsync(string source, bool display) =>
-        Task.FromException(new NotSupportedException("macOS AI 会话暂未接入公式排版校验。"));
 }

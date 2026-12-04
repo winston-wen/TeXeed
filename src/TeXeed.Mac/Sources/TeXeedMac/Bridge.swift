@@ -91,6 +91,7 @@ struct Formatted: Decodable { let text: String }
 struct RenderedMarkdown: Decodable {
     let html: String
     let formulas: [MarkdownFormula]
+    let tables: [MarkdownTable]
 }
 struct SourceChange: Encodable {
     let original: String
@@ -115,6 +116,10 @@ struct BridgeRequest: Encodable {
     var changes: [String: SourceChange]?
     var contents: [String: String]?
     var text: String?
+    var tableRow: Int?
+    var tableColumn: Int?
+    var tableValue: String?
+    var tableKind: String?
     var query: String?
     var pdfPath: String?
     var source: SourcePoint?
@@ -128,6 +133,21 @@ struct BridgeRequest: Encodable {
     var reasoningEffort: String?
     var bearer: String?
     var stream: Bool?
+    var permission: AIConversationPermission?
+    var answerSelection: AIAnswerSelection?
+    var annotation: AIAnnotationInput?
+    var referenceId: String?
+    var referenceSelected: Bool?
+    var attachments: [AIAttachmentInput]?
+    var attachmentId: String?
+    var attachmentSelected: Bool?
+    var turnId: String?
+    var revisionVersion: String?
+    var revisionChanges: [AIRevisionChange]?
+    var revisionApproved: Bool?
+    var revisionOperationId: String?
+    var revisionTaskId: String?
+    var revisionJoinRowId: String?
 
     init(_ command: String, project: Project? = nil) {
         self.command = command

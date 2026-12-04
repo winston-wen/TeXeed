@@ -1227,3 +1227,20 @@ Chromium 回归覆盖连续滚动、停手、反向、跨轮公式跳转和后�
 新版调整推理强度需要将编辑草稿显式保存并返回总表，夹具把这次保存计入操作。同步多 0.9 ms，采样分配少 25,072 B。打开总表多 5,152 B，两版七个配对样本的分配区间有重叠；新表生成逐项开关和操作按钮，夹具未做分配调用栈归因。激活与删除弹窗的单次净分配在两版都出现过负值。各项净完成时间同样受浏览器帧调度影响，几毫秒差异不足以判断哪版更快。旧夹具曾在 0.6.18 测得打开设置 0.6 ms、68,772 B，原型打开同步时间也未刷新历史最低。[此前原型对照](../tests/performance-baselines/account-delete-20261201/README.md)
 
 原生复测入口为 [WPF 夹具脚本](../tests/performance-baselines/workspace-labels-20261201/run.ps1)；分别将 0.6.19 或 0.6.16 设为 `-BaselineDll`，0.6.20 设为 `-CandidateDll`。原型在仓库根目录运行 `node prototypes/ai-chat-v02/connection-settings-perf.cjs a8e20525`，脚本通过 `TEXEED_PLAYWRIGHT_PATH` 或已安装的 Playwright 加载 Edge。
+
+### macOS Markdown 原位编辑（2026-12-05）
+
+Apple M6、macOS 27.2.1 同机比较历史提交 `1cf4980` 和候选版。使用 Windows 专项相同的带 UTF-8 BOM 和 CRLF 的 Markdown、两张表、行间公式及本地图像。AppKit 使用 1150 × 760 点的非激活窗口，Swift 优化构建，真实 WebKit 排版和 .NET 10.0.404 自包含桥接。每种模式两次预热后交错取七次。打开计到表格可见和公式字体就绪，保存计到桥接返回并核对编码。 [逐次原生样本](../tests/performance-baselines/macos-markdown-20261205/native.json)
+
+| 操作 | 历史版源码模式 | 候选版源码模式 | 候选版排版模式 |
+| --- | ---: | ---: | ---: |
+| 打开至排版和公式字体就绪 | 278.61 ms | 294.37 ms | 293.79 ms |
+| 单击到原位输入框 | — | — | 3.61 ms |
+| 键入至更新源码 | 0.67 ms | 0.67 ms | 71.72 ms |
+| 保存和编码检查 | 59.70 ms | 63.51 ms | 61.56 ms |
+| 可见的排版编辑目标 | 0 | 14 | 14 |
+| 编辑前／聚焦后的原位输入框 | 0／0 | 0／0 | 0／1 |
+
+排版键入包含 Esc、桥接写入源码及输入框退出，历史版没有同一操作。另在同一 .NET 进程中测完整 Markdown 渲染，每个样本渲染 100 次。旧版、关闭编辑定位的候选版、正常候选版的中位托管分配分别为 100,730、100,852、176,784 B，耗时分别为 0.194、0.225、0.347 ms。定位数据及其解析路径增加约 76 kB 的托管分配，暂未拆分其中各项开销。此探针不覆盖 AppKit、WebKit、桥接进程启动、GPU 或真实鼠标输入，也无法归因原生打开耗时增加的 15.76 ms。 [托管渲染样本](../tests/performance-baselines/macos-markdown-20261205/bridge.json)
+
+从仓库根目录执行 `python3 tests/performance-baselines/macos-markdown-20261205/run.py artifacts/macos-markdown-perf.json`。允许用 `--dotnet` 指定本地 SDK。夹具同时检查原位表头编辑后的其他内容逐字一致。 [复测脚本](../tests/performance-baselines/macos-markdown-20261205/run.py)

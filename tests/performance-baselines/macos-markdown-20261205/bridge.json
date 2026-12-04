@@ -1,0 +1,191 @@
+[
+  {
+    "version": "baseline",
+    "warmup": true,
+    "round": 1,
+    "renderMs": 0.7228,
+    "allocatedBytes": 103386
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": true,
+    "round": 1,
+    "renderMs": 0.499685,
+    "allocatedBytes": 103007
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": true,
+    "round": 1,
+    "renderMs": 0.986693,
+    "allocatedBytes": 178837
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": true,
+    "round": 2,
+    "renderMs": 0.299164,
+    "allocatedBytes": 176784
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": true,
+    "round": 2,
+    "renderMs": 0.18838999999999997,
+    "allocatedBytes": 101836
+  },
+  {
+    "version": "baseline",
+    "warmup": true,
+    "round": 2,
+    "renderMs": 0.18927,
+    "allocatedBytes": 100732
+  },
+  {
+    "version": "baseline",
+    "warmup": false,
+    "round": 3,
+    "renderMs": 0.183694,
+    "allocatedBytes": 100730
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": false,
+    "round": 3,
+    "renderMs": 0.23811800000000002,
+    "allocatedBytes": 100852
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": false,
+    "round": 3,
+    "renderMs": 0.390957,
+    "allocatedBytes": 176784
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": false,
+    "round": 4,
+    "renderMs": 0.375092,
+    "allocatedBytes": 176784
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": false,
+    "round": 4,
+    "renderMs": 0.224603,
+    "allocatedBytes": 100852
+  },
+  {
+    "version": "baseline",
+    "warmup": false,
+    "round": 4,
+    "renderMs": 0.23685099999999998,
+    "allocatedBytes": 100732
+  },
+  {
+    "version": "baseline",
+    "warmup": false,
+    "round": 5,
+    "renderMs": 0.221031,
+    "allocatedBytes": 100730
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": false,
+    "round": 5,
+    "renderMs": 0.21614999999999998,
+    "allocatedBytes": 100852
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": false,
+    "round": 5,
+    "renderMs": 0.373579,
+    "allocatedBytes": 176804
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": false,
+    "round": 6,
+    "renderMs": 0.312196,
+    "allocatedBytes": 176764
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": false,
+    "round": 6,
+    "renderMs": 0.231751,
+    "allocatedBytes": 100852
+  },
+  {
+    "version": "baseline",
+    "warmup": false,
+    "round": 6,
+    "renderMs": 0.19436900000000001,
+    "allocatedBytes": 100732
+  },
+  {
+    "version": "baseline",
+    "warmup": false,
+    "round": 7,
+    "renderMs": 0.196618,
+    "allocatedBytes": 100730
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": false,
+    "round": 7,
+    "renderMs": 0.239915,
+    "allocatedBytes": 100852
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": false,
+    "round": 7,
+    "renderMs": 0.347277,
+    "allocatedBytes": 176804
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": false,
+    "round": 8,
+    "renderMs": 0.28553999999999996,
+    "allocatedBytes": 176784
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": false,
+    "round": 8,
+    "renderMs": 0.209161,
+    "allocatedBytes": 100852
+  },
+  {
+    "version": "baseline",
+    "warmup": false,
+    "round": 8,
+    "renderMs": 0.181638,
+    "allocatedBytes": 100732
+  },
+  {
+    "version": "baseline",
+    "warmup": false,
+    "round": 9,
+    "renderMs": 0.176291,
+    "allocatedBytes": 100730
+  },
+  {
+    "version": "candidate-preview-only",
+    "warmup": false,
+    "round": 9,
+    "renderMs": 0.20340699999999998,
+    "allocatedBytes": 100850
+  },
+  {
+    "version": "candidate-editable",
+    "warmup": false,
+    "round": 9,
+    "renderMs": 0.288142,
+    "allocatedBytes": 176804
+  }
+]

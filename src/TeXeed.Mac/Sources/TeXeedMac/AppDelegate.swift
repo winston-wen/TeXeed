@@ -82,6 +82,7 @@ import UniformTypeIdentifiers
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if waitForMarkdownEdit({ _ in sender.terminate(nil) }) { return .terminateCancel }
         persistView()
         guard state.closeProject(afterSaving: { sender.terminate(nil) }) else { return .terminateCancel }
         if ai.hasCleanup {
@@ -95,6 +96,7 @@ import UniformTypeIdentifiers
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if waitForMarkdownEdit({ [weak sender] _ in sender?.performClose(nil) }) { return false }
         persistView()
         return state.closeProject(afterSaving: { [weak sender] in sender?.performClose(nil) })
     }
@@ -144,6 +146,8 @@ import UniformTypeIdentifiers
             self?.state.edit(text)
             if self?.markdownVisible == true { self?.renderMarkdown() }
         }
+        workspace.onMarkdownTableRefresh = { [weak self] in self?.renderMarkdown() }
+        workspace.onMarkdownTableError = { [weak self] message in self?.state.updateStatus(message) }
         workspace.editor.onUserInteraction = { [weak self] in self?.waitForSourceGesture = false }
         workspace.editor.onSelectionChange = { [weak self] in
             guard let self else { return }
@@ -159,6 +163,25 @@ import UniformTypeIdentifiers
             scheduleSync(manual: false)
         }
         workspace.editor.onSync = { [weak self] in self?.sync() }
+        workspace.editor.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
+        workspace.editor.onAnnotationModeChanged = { [weak self] enabled in
+            guard enabled, let self else { return }
+            workspace.aiPane.cancelAnnotation()
+            cancelPDFMarking()
+        }
+        workspace.editor.onAnnotateSelection = { [weak self] selection in
+            guard let self, let root = state.entry?.project.root else { return }
+            let anchor = workspace.editor
+            ai.createAnnotation(.init(kind: "source", sources: selection), root: root, anchor: anchor,
+                                position: anchor.annotationAnchor ?? NSRect(x: 12, y: anchor.bounds.midY, width: 100, height: 17))
+        }
+        workspace.aiPane.onAnnotationModeChanged = { [weak self] in
+            guard let self else { return }
+            workspace.editor.cancelAnnotation()
+            cancelPDFMarking()
+        }
+        wirePDFAnnotations(workspace.preview, for: nil)
+        ai.onExternalReference = { [weak self] reference in self?.openWorkspaceReference(reference) }
         workspace.preview.onUserScroll = { [weak self] in
             guard let self else { return }
             if primaryPreviewEntry == state.mainPath {
@@ -329,7 +352,7 @@ import UniformTypeIdentifiers
                          changed: state.dirty[path] != nil, tooltip: file.relativePath, showsPreview: preview)
         }
         workspace.setTabs(tabs, selection: { [weak self] path in self?.selectSource(path) },
-                          close: { [weak self] path in self?.state.closeSource(path) },
+                          close: { [weak self] path in self?.closeSource(path) },
                           show: { [weak self] path in self?.showSourcePreview(from: path) })
         var previews = state.entryOrder.compactMap { path -> WorkspaceView.TabDefinition? in
             guard state.entries[path]?.project.isMarkdown == false, !hiddenPreviews.contains(path),
@@ -376,13 +399,52 @@ import UniformTypeIdentifiers
     }
 
     private func showDockPDF(_ entry: String, pdf: String?, force: Bool = false) {
-        guard let preview = workspace.additionalDocks.preview(for: entry),
-              force || dockFiles[entry] != pdf else { return }
+        guard let preview = workspace.additionalDocks.preview(for: entry) else { return }
+        wirePDFAnnotations(preview, for: entry)
+        guard force || dockFiles[entry] != pdf else { return }
         preview.display(pdf.map { URL(fileURLWithPath: $0) })
         if dockFiles[entry] == nil, pdf != nil, let reading = previewReadings[entry] {
             preview.restoreReadingState(reading)
         }
         dockFiles[entry] = pdf
+    }
+
+    private func wirePDFAnnotations(_ preview: PDFPreview, for mainPath: String?) {
+        preview.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
+        preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
+            guard enabled, let self else { return }
+            workspace.editor.cancelAnnotation()
+            workspace.aiPane.cancelAnnotation()
+            cancelPDFMarking(except: preview)
+        }
+        preview.onAnnotateSelection = { [weak self, weak preview] blocks, revision in
+            guard let self, let preview, let root = state.entry?.project.root else { return }
+            let pdfPath = mainPath.flatMap { self.state.entries[$0]?.pdfPath } ?? shownPreviewPath
+            let input = AIAnnotationInput(kind: "pdf", pdfBlocks: blocks, pdfRevision: revision, pdfPath: pdfPath)
+            ai.createAnnotation(input, root: root, anchor: preview,
+                                position: preview.annotationAnchor ?? NSRect(x: preview.bounds.midX, y: preview.bounds.midY, width: 60, height: 20))
+        }
+    }
+
+    private func cancelPDFMarking(except survivor: PDFPreview? = nil) {
+        let docked = workspace.additionalDocks.paths.compactMap { workspace.additionalDocks.preview(for: $0) }
+        for preview in [workspace.preview] + docked where preview !== survivor { preview.cancelAnnotation() }
+    }
+
+    private func openWorkspaceReference(_ reference: AIReference) {
+        guard let project = state.entry?.project else { return }
+        if let source = reference.sources.first {
+            let file = source.file.replacingOccurrences(of: "\\", with: "/")
+            let path = URL(fileURLWithPath: file, relativeTo: URL(fileURLWithPath: project.root + "/")).standardizedFileURL.path
+            navigate(path: path, line: source.startLine, column: 1)
+            return
+        }
+        guard let region = reference.pdfBlocks.first else { return }
+        let saved = reference.pdfPath.map { URL(fileURLWithPath: $0, relativeTo: URL(fileURLWithPath: project.root + "/")).standardizedFileURL.path }
+        let target = saved.flatMap { path in state.entryOrder.first { state.entries[$0]?.pdfPath == path } } ?? state.mainPath
+        if let target { selectPreview(target) }
+        showPreview()
+        previewForEntry(target)?.showAnnotationRegion(region)
     }
 
     private func previewForEntry(_ path: String?) -> PDFPreview? {
@@ -584,6 +646,7 @@ import UniformTypeIdentifiers
     }
 
     private func navigate(path: String, line: Int, column: Int) {
+        if waitForMarkdownEdit({ $0.navigate(path: path, line: line, column: column) }) { return }
         state.selectSource(path)
         let full = URL(fileURLWithPath: path).standardizedFileURL.path
         guard state.activePath == full else { return }
@@ -595,6 +658,7 @@ import UniformTypeIdentifiers
     }
 
     private func selectSource(_ path: String) {
+        if waitForMarkdownEdit({ $0.selectSource(path) }) { return }
         state.selectSource(path)
         workspace.editor.focus()
     }
@@ -631,6 +695,7 @@ import UniformTypeIdentifiers
     private static let aiTab = "texeed://ai"
 
     private func selectPreview(_ path: String) {
+        if waitForMarkdownEdit({ $0.selectPreview(path) }) { return }
         if path == Self.aiTab { aiConversation(); return }
         persistView()
         showingAI = false
@@ -640,6 +705,7 @@ import UniformTypeIdentifiers
     }
 
     private func closePreview(_ path: String) {
+        if waitForMarkdownEdit({ $0.closePreview(path) }) { return }
         if path == Self.aiTab {
             aiTabOpen = false
             showingAI = false
@@ -707,7 +773,7 @@ import UniformTypeIdentifiers
 
     private func renderMarkdown() {
         markdownTask?.cancel()
-        guard markdownVisible, let path = state.activePath, state.activeFile?.kind == "markdown" else { return }
+        guard markdownVisible, !workspace.isEditingMarkdownTable, let path = state.activePath, state.activeFile?.kind == "markdown" else { return }
         let text = state.activeText
         markdownTask = Task { [weak self] in
             guard let self else { return }
@@ -718,7 +784,8 @@ import UniformTypeIdentifiers
                 let content: RenderedMarkdown = try await Bridge.required(request)
                 try Task.checkCancellation()
                 guard state.activePath == path, markdownVisible else { return }
-                workspace.displayMarkdown(html: content.html, formulas: content.formulas, source: URL(fileURLWithPath: path))
+                guard !workspace.isEditingMarkdownTable else { return }
+                workspace.displayMarkdown(html: content.html, formulas: content.formulas, tables: content.tables, source: URL(fileURLWithPath: path))
                 updatePreviewStatus()
             } catch is CancellationError {
                 return
@@ -727,6 +794,7 @@ import UniformTypeIdentifiers
     }
 
     private func toggleMarkdown() {
+        if waitForMarkdownEdit({ $0.toggleMarkdown() }) { return }
         guard state.activeFile?.kind == "markdown", let path = state.activePath else { return }
         markdownPath = path
         markdownVisible.toggle()
@@ -739,6 +807,7 @@ import UniformTypeIdentifiers
     }
 
     private func open(_ path: String, separate: Bool = false, restore: Bool = true) {
+        if waitForMarkdownEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         persistView()
         let cleaned = URL(fileURLWithPath: path).standardizedFileURL.path
         let previous = restore ? savedView(cleaned) : nil
@@ -962,13 +1031,51 @@ import UniformTypeIdentifiers
 
     @objc private func aiSettings() { ai.settings() }
 
-    @objc private func save() { state.save() }
+    @objc private func sourceAnnotation() { workspace.editor.beginAnnotation() }
+
+    @objc private func pdfAnnotation() {
+        showPreview()
+        previewForEntry(state.mainPath)?.beginAnnotation()
+    }
+
+    @objc private func save() {
+        if showingAI && ai.isEditingAnswer { ai.commitAnswerIfEditing() }
+        else if workspace.isEditingMarkdownTable {
+            let path = state.activePath
+            Task { [weak self] in
+                guard let self else { return }
+                await workspace.flushMarkdownTable()
+                if state.activePath == path { state.save() }
+            }
+        }
+        else { state.save() }
+    }
+
+    private func waitForMarkdownEdit(_ action: @escaping (AppDelegate) -> Void) -> Bool {
+        guard workspace.hasPendingMarkdownEdit else { return false }
+        Task { [weak self] in
+            guard let self else { return }
+            await workspace.flushMarkdownTable()
+            action(self)
+        }
+        return true
+    }
+
+    private func closeSource(_ path: String) {
+        if waitForMarkdownEdit({ $0.closeSource(path) }) { return }
+        state.closeSource(path)
+    }
+
     @objc private func build() { state.build() }
     @objc private func stop() { state.cancelBuild() }
     @objc private func reload() { state.refresh() }
     @objc private func sync() { showPreview(); scheduleSync(manual: true) }
-    @objc private func closeTab() { if let path = state.activePath { state.closeSource(path) } }
-    @objc private func closeWorkspace() { persistView(); _ = state.closeProject() }
+    @objc private func closeTab() { if let path = state.activePath { closeSource(path) } }
+    @objc private func closeWorkspace() {
+        if waitForMarkdownEdit({ $0.closeWorkspace() }) { return }
+        persistView()
+        _ = state.closeProject()
+    }
     @objc private func find() { workspace.editor.find() }
     @objc private func replace() { workspace.editor.find(replacing: true) }
     @objc private func complete() { workspace.editor.complete() }
@@ -1011,7 +1118,14 @@ import UniformTypeIdentifiers
         }
     }
 
-    @objc private func printPDF() { previewForEntry(state.mainPath)?.printDocument() }
+    @objc private func printPDF() {
+        if let preview = previewForEntry(state.mainPath), preview.pageCount > 0 {
+            preview.printDocument()
+        } else if let path = state.entry?.pdfPath {
+            do { try AdvancedPrintWindow.open(url: URL(fileURLWithPath: path), owner: window) }
+            catch { present(error) }
+        }
+    }
 
     @objc private func help() {
         let alert = NSAlert()
@@ -1024,7 +1138,7 @@ import UniformTypeIdentifiers
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "TeXeed",
             .applicationVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
-            .version: "macOS"
+            .version: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         ])
     }
 
@@ -1089,6 +1203,8 @@ import UniformTypeIdentifiers
         add(files, "重新加载项目", #selector(reload))
         add(files, "导出 PDF…", #selector(export))
         add(files, "打印与预览…", #selector(printPDF), "p")
+        add(files, "打印与预览…", #selector(printPDF), "p", [.command, .shift])
+        files.items.last?.isAlternate = true
         files.addItem(.separator())
         add(files, "关闭当前标签", #selector(closeTab), "w")
         add(files, "关闭项目", #selector(closeWorkspace), "w", [.command, .shift])
@@ -1133,6 +1249,8 @@ import UniformTypeIdentifiers
         let aiMenu = menu("AI")
         add(aiMenu, "AI 对话", #selector(aiConversation))
         add(aiMenu, "AI 设置", #selector(aiSettings))
+        add(aiMenu, "源码区域批注", #selector(sourceAnnotation))
+        add(aiMenu, "PDF 区域批注", #selector(pdfAnnotation))
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
@@ -1143,6 +1261,7 @@ import UniformTypeIdentifiers
         case #selector(themeDark): item.state = dark ? .on : .off
         case #selector(themeLight): item.state = dark ? .off : .on
         case #selector(save):
+            if showingAI && ai.isEditingAnswer { item.title = "完成整理"; return true }
             item.title = language == "Markdown" ? "保存" : "保存并编译"
             return state.activePath != nil && !state.opening
         case #selector(sourceMode):

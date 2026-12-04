@@ -1,11 +1,12 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using TeXeed.Mac.Bridge;
 
 namespace TeXeed.App.AI;
 
-internal sealed class AiConnection(MacAiProfile profile, string bearer) : IDisposable
+internal sealed class AiConnection(MacAiProfile profile, string bearer, bool attachmentToolsOnly = false) : IDisposable
 {
     private readonly HttpClient client = new(new HttpClientHandler
     {
@@ -23,6 +24,12 @@ internal sealed class AiConnection(MacAiProfile profile, string bearer) : IDispo
     internal async Task<HttpResponseMessage> PostResponsesAsync(string body, string identity, CancellationToken token)
     {
         CheckIdentity(identity);
+        if (attachmentToolsOnly && JsonNode.Parse(body) is JsonObject payload && payload["tools"] is JsonArray tools)
+        {
+            for (var i = tools.Count - 1; i >= 0; i--)
+                if (tools[i]?["name"]?.GetValue<string>() != "attachments") tools.RemoveAt(i);
+            body = payload.ToJsonString();
+        }
         using var request = Request(HttpMethod.Post, "/responses");
         request.Content = new StringContent(body, Encoding.UTF8, "application/json");
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);

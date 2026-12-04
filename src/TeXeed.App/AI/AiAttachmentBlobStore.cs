@@ -111,7 +111,8 @@ internal static class AiAttachmentBlobStore
     private static long AvailableMemory()
     {
         var status = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
-        var physical = GlobalMemoryStatusEx(ref status) ? (long)Math.Min(status.AvailablePhysical, (ulong)long.MaxValue) : long.MaxValue;
+        var physical = OperatingSystem.IsWindows() && GlobalMemoryStatusEx(ref status)
+            ? (long)Math.Min(status.AvailablePhysical, (ulong)long.MaxValue) : long.MaxValue;
         var gcLimit = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
         if (gcLimit <= 0) return physical;
         using var process = Process.GetCurrentProcess();
