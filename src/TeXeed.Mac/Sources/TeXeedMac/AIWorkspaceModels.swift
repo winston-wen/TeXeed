@@ -88,6 +88,7 @@ struct AIAnswerHiddenRange: Decodable, Equatable {
 struct AIAnswerPresentation: Decodable, Equatable {
     let formulas: [AIAnswerFormula]
     let tables: [AIAnswerTable]
+    let headings: [AIAnswerHeading]?
 }
 
 struct AIAnswerFormula: Decodable, Equatable {
@@ -244,6 +245,7 @@ struct AITurn: Decodable, Equatable {
     let id: String
     var collapsed: Bool?
     var foldGroup: String?
+    var collapsedSections: [String: Bool]?
     let question: String
     let prompt: String?
     let answer: String

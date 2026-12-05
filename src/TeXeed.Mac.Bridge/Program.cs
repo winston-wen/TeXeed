@@ -71,7 +71,7 @@ internal static partial class Program
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiQueue or BridgeCommand.AiDispatchQueued
-            or BridgeCommand.AiTurnFold or BridgeCommand.AiBranch or BridgeCommand.AiPermission
+            or BridgeCommand.AiTurnFold or BridgeCommand.AiHeadingFold or BridgeCommand.AiBranch or BridgeCommand.AiPermission
             or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove
@@ -190,7 +190,7 @@ internal static partial class Program
     {
         Open, Read, Save, Index, Search, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh,
-        AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold,
+        AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold,
         AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove,
@@ -230,6 +230,7 @@ internal static partial class Program
         public MacChatGptCredential? OAuthAccount { get; init; }
         public string? ConversationId { get; init; }
         public TurnFoldEdit[]? TurnFolds { get; init; }
+        public HeadingFoldEdit[]? HeadingFolds { get; init; }
         public bool HistoryRecentOnly { get; init; }
         public string[]? HistoryIds { get; init; }
         public string[]? HistoryOpenIds { get; init; }

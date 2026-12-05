@@ -89,6 +89,7 @@ enum AIKeychain {
     var onFollowUpAction: ((AIFollowUpAction) -> Void)?
     var onRetry: ((String) -> Void)?
     var onTurnFold: (([AITurnFoldEdit]) -> Void)?
+    var onHeadingFold: (([AIHeadingFoldEdit]) -> Void)?
     var onPracticeEdit: ((String, AIPracticeEdit) -> Void)?
     var onPracticeAttachment: ((String, AIPracticeEdit, String) -> Void)?
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
@@ -176,6 +177,12 @@ enum AIKeychain {
     }
     private var foldControls: [FoldControl] = []
     private var foldedRows: [FoldControl] = []
+    private struct HeadingControl {
+        let turnID: String
+        let key: String
+        var range: NSRange
+    }
+    private var headingControls: [HeadingControl] = []
     private static let foldHintInset = "\u{2003}\u{2003}\u{2003}\u{2003}\u{2002}\u{2002}"
 
     private struct TableIdentity: Hashable {
@@ -458,6 +465,8 @@ enum AIKeychain {
         transcript.contextMenu = { [weak self] event in self?.answerMenu(event) }
         transcript.foldClick = { [weak self] event in self?.clickTurnFold(event) == true }
         transcript.foldKey = { [weak self] in self?.useFocusedTurnFold() == true }
+        transcript.headingClick = { [weak self] point in self?.clickHeading(point) }
+        transcript.headingKey = { [weak self] in self?.useFocusedHeading() == true }
         transcript.annotationSelected = { [weak self] in
             guard let self else { return }
             menuReader = transcript
@@ -659,6 +668,7 @@ enum AIKeychain {
         questionSpans.removeAll(keepingCapacity: true)
         foldControls.removeAll(keepingCapacity: true)
         foldedRows.removeAll(keepingCapacity: true)
+        headingControls.removeAll(keepingCapacity: true)
         let bodyFont = AIReadingTypography.body
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
@@ -747,6 +757,7 @@ enum AIKeychain {
                 continue
             }
             let practice = turn.form.map { practicePanel(turn: turn.id, state: $0) }
+            var headingNumbers = [Int](repeating: 0, count: 6)
             for (index, segment) in turn.segments.enumerated() {
                 if index > 0 { append("\n\n", body) }
                 let branches = (current?.children ?? []).filter { $0.anchor.turnId == turn.id && ($0.anchor.segmentId == segment.id || segment.linkOffsets?[$0.id] != nil) }
@@ -755,8 +766,8 @@ enum AIKeychain {
                     return offset.map { ($0, branch) }
                 }.sorted { $0.0 < $1.0 }
                 let fields = turn.form?.blocks.first(where: { $0.segmentId == segment.id })?.fields ?? []
-                appendAnswer(turn: turn.id, segment: segment, links: links, fields: fields, practice: practice,
-                             to: result, attributes: body)
+                appendAnswer(turn: turn, turnNumber: number + 1, headingNumbers: &headingNumbers, segment: segment,
+                             links: links, fields: fields, practice: practice, to: result, attributes: body)
 
             }
             if turn.segments.isEmpty, !turn.answer.isEmpty { append(turn.answer, body) }
@@ -917,6 +928,54 @@ enum AIKeychain {
         return true
     }
 
+    private func clickHeading(_ point: NSPoint) {
+        let offset = transcript.characterIndexForInsertion(at: point)
+        if let heading = headingControls.first(where: {
+            NSLocationInRange(offset, $0.range) && foldTextRect($0.range)?.contains(point) == true
+        }) { toggleHeading(heading) }
+    }
+
+    private func useFocusedHeading() -> Bool {
+        let selection = transcript.selectedRange()
+        guard selection.length == 0, let heading = headingControls.first(where: { NSLocationInRange(selection.location, $0.range) })
+        else { return false }
+        toggleHeading(heading)
+        return true
+    }
+
+    private func toggleHeading(_ heading: HeadingControl) {
+        let closed = current?.turns.first { $0.id == heading.turnID }?.collapsedSections?[heading.key] == true
+        let offset = foldTextRect(heading.range, line: true).map { $0.minY - reading.documentVisibleRect.minY }
+        guard setHeadingFolds([heading.key], in: heading.turnID, collapsed: !closed) else { return }
+        renderTranscript(scrollToEnd: false)
+        guard let offset, let current = headingControls.first(where: { $0.turnID == heading.turnID && $0.key == heading.key }),
+              let row = foldTextRect(current.range, line: true) else { return }
+        let clip = reading.contentView
+        let anchor = NSPoint(x: clip.bounds.minX, y: row.minY - offset)
+        clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: anchor, size: clip.bounds.size)).origin)
+        reading.reflectScrolledClipView(clip)
+        transcript.setSelectedRange(NSRange(location: current.range.location, length: 0))
+    }
+
+    @discardableResult
+    private func setHeadingFolds(_ keys: [String], in turnID: String, collapsed: Bool) -> Bool {
+        guard !keys.isEmpty, var conversation = current,
+              let index = conversation.turns.firstIndex(where: { $0.id == turnID }),
+              let revision = conversation.turns[index].segments.first?.revision else { return false }
+        var folds = conversation.turns[index].collapsedSections ?? [:]
+        let edits = keys.compactMap { key -> AIHeadingFoldEdit? in
+            let before = folds[key] == true
+            guard before != collapsed else { return nil }
+            folds[key] = collapsed
+            return .init(turnId: turnID, key: key, revision: revision, before: before, after: collapsed)
+        }
+        guard !edits.isEmpty else { return false }
+        conversation.turns[index].collapsedSections = folds
+        current = conversation
+        onHeadingFold?(edits)
+        return true
+    }
+
     private func changeTurnFold(_ action: AITurnFoldLayout.Action, id: String, preserving control: FoldControl? = nil,
                                 hintFocus: Bool = false) {
         guard var conversation = current, let index = conversation.turns.firstIndex(where: { $0.id == id }) else { return }
@@ -1035,6 +1094,7 @@ enum AIKeychain {
         if reader === transcript {
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
             for index in answerSpans.indices { answerSpans[index].range = transform(answerSpans[index].range) }
+            for index in headingControls.indices { headingControls[index].range = transform(headingControls[index].range) }
             for index in tablePlacements.indices {
                 tablePlacements[index].offset = transform(NSRange(location: tablePlacements[index].offset, length: 1)).location
             }
@@ -1117,9 +1177,11 @@ enum AIKeychain {
         return box.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
     }
 
-    private func appendAnswer(turn: String, segment: AIAnswerSegment, links: [(Int, AIBranchLink)],
+    private func appendAnswer(turn record: AITurn, turnNumber: Int, headingNumbers: inout [Int],
+                              segment: AIAnswerSegment, links: [(Int, AIBranchLink)],
                               fields: [AIPracticeField], practice: AIPracticePanel?,
                               to result: NSMutableAttributedString, attributes: [NSAttributedString.Key: Any]) {
+        let turn = record.id
         let source = segment.text as NSString
         var output = result
         var nested: AIReadingTextView?
@@ -1155,6 +1217,7 @@ enum AIKeychain {
 
         func appendInline(_ raw: NSRange, _ style: [NSAttributedString.Key: Any], inTable: Bool = false) {
             var cursor = raw.location
+            while marker < links.count, links[marker].0 < cursor { marker += 1 }
             while cursor <= NSMaxRange(raw) {
                 while formulaIndex < formulas.count, formulas[formulaIndex].start < cursor { formulaIndex += 1 }
                 while fieldIndex < embedded.count, embedded[fieldIndex].range.location < cursor { fieldIndex += 1 }
@@ -1253,69 +1316,103 @@ enum AIKeychain {
             return end
         }
 
-        var cursor = 0
-        for table in tables where table.start >= cursor && NSMaxRange(table.range) <= source.length && !table.rows.isEmpty {
-            guard table.rows.contains(where: { !$0.isEmpty }) else { continue }
-            var previousLine = table.start
-            if previousLine > cursor, source.character(at: previousLine - 1) == 10 { previousLine -= 1 }
-            if previousLine > cursor, source.character(at: previousLine - 1) == 13 { previousLine -= 1 }
-            while previousLine > cursor, [9, 32].contains(source.character(at: previousLine - 1)) { previousLine -= 1 }
-            let prefixEnd = previousLine > cursor && [10, 13].contains(source.character(at: previousLine - 1))
-                ? previousLine : table.start
-            appendInline(NSRange(location: cursor, length: prefixEnd - cursor), attributes)
+        var tableIndex = 0
+        func appendBody(from first: Int, to last: Int) {
+            var cursor = first
+            while tableIndex < tables.count, tables[tableIndex].start < last {
+                let table = tables[tableIndex]
+                tableIndex += 1
+                guard table.start >= cursor, NSMaxRange(table.range) <= last, !table.rows.isEmpty else { continue }
+                guard table.rows.contains(where: { !$0.isEmpty }) else { continue }
+                var previousLine = table.start
+                if previousLine > cursor, source.character(at: previousLine - 1) == 10 { previousLine -= 1 }
+                if previousLine > cursor, source.character(at: previousLine - 1) == 13 { previousLine -= 1 }
+                while previousLine > cursor, [9, 32].contains(source.character(at: previousLine - 1)) { previousLine -= 1 }
+                let prefixEnd = previousLine > cursor && [10, 13].contains(source.character(at: previousLine - 1))
+                    ? previousLine : table.start
+                appendInline(NSRange(location: cursor, length: prefixEnd - cursor), attributes)
 
-            let key = TableIdentity(conversation: current?.id ?? "", turn: turn, segment: segment.id, sourceOffset: table.start)
-            let view = readingTable(key: key)
-            let buffer = NSMutableAttributedString()
-            output = buffer
-            nested = view.textView as? AIReadingTextView
-            var cellRanges: [[AIReadingTable.Cell]] = []
-            for (row, cells) in table.rows.enumerated() {
-                var rowRanges: [AIReadingTable.Cell] = []
-                for (column, cell) in cells.enumerated() {
-                    let start = buffer.length
-                    var cellAttributes = attributes
-                    if row == 0 { cellAttributes[.font] = NSFont.systemFont(ofSize: 18, weight: .semibold) }
-                    if cell.start >= table.start, NSMaxRange(cell.range) <= NSMaxRange(table.range) {
-                        appendInline(cell.range, cellAttributes, inTable: true)
+                let key = TableIdentity(conversation: current?.id ?? "", turn: turn, segment: segment.id, sourceOffset: table.start)
+                let view = readingTable(key: key)
+                let buffer = NSMutableAttributedString()
+                output = buffer
+                nested = view.textView as? AIReadingTextView
+                var cellRanges: [[AIReadingTable.Cell]] = []
+                for (row, cells) in table.rows.enumerated() {
+                    var rowRanges: [AIReadingTable.Cell] = []
+                    for (column, cell) in cells.enumerated() {
+                        let start = buffer.length
+                        var cellAttributes = attributes
+                        if row == 0 { cellAttributes[.font] = NSFont.systemFont(ofSize: 18, weight: .semibold) }
+                        if cell.start >= table.start, NSMaxRange(cell.range) <= NSMaxRange(table.range) {
+                            appendInline(cell.range, cellAttributes, inTable: true)
+                        }
+                        cellAttributes[.texeedTableBoundary] = column + 1 == cells.count ? "\n" : "\t"
+                        buffer.append(NSAttributedString(string: "\n", attributes: cellAttributes))
+                        rowRanges.append(.init(range: NSRange(location: start, length: buffer.length - start), alignment: cell.alignment))
                     }
-                    cellAttributes[.texeedTableBoundary] = column + 1 == cells.count ? "\n" : "\t"
-                    buffer.append(NSAttributedString(string: "\n", attributes: cellAttributes))
-                    rowRanges.append(.init(range: NSRange(location: start, length: buffer.length - start), alignment: cell.alignment))
+                    cellRanges.append(rowRanges)
                 }
-                cellRanges.append(rowRanges)
-            }
-            output = result
-            nested = nil
-            let original = source.substring(with: table.range)
-            view.install(content: buffer, rows: cellRanges, originalSource: original, viewportWidth: tableViewportWidth, palette: palette)
+                output = result
+                nested = nil
+                let original = source.substring(with: table.range)
+                view.install(content: buffer, rows: cellRanges, originalSource: original, viewportWidth: tableViewportWidth, palette: palette)
 
-            if result.length > 0, ![10, 13].contains((result.string as NSString).character(at: result.length - 1)) {
-                result.append(NSAttributedString(string: "\n", attributes: attributes))
-            }
-            let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(
-                NSSize(width: tableViewportWidth, height: view.preferredHeight))))
-            var tableAttributes = attributes
-            let paragraph = (attributes[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
-                ?? NSMutableParagraphStyle()
-            paragraph.paragraphSpacingBefore = 6
-            paragraph.paragraphSpacing = 16
-            tableAttributes[.paragraphStyle] = paragraph
-            placeholder.addAttributes(tableAttributes, range: NSRange(location: 0, length: placeholder.length))
-            placeholder.addAttribute(.texeedTableSource, value: original, range: NSRange(location: 0, length: placeholder.length))
-            placeholder.append(NSAttributedString(string: "\n", attributes: tableAttributes))
-            tablePlacements.append(.init(offset: result.length, key: key, view: view))
-            bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: result.length, length: 1),
-                                   source: table.range, atom: true))
-            result.append(placeholder)
+                if result.length > 0, ![10, 13].contains((result.string as NSString).character(at: result.length - 1)) {
+                    result.append(NSAttributedString(string: "\n", attributes: attributes))
+                }
+                let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(
+                    NSSize(width: tableViewportWidth, height: view.preferredHeight))))
+                var tableAttributes = attributes
+                let paragraph = (attributes[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
+                    ?? NSMutableParagraphStyle()
+                paragraph.paragraphSpacingBefore = 6
+                paragraph.paragraphSpacing = 16
+                tableAttributes[.paragraphStyle] = paragraph
+                placeholder.addAttributes(tableAttributes, range: NSRange(location: 0, length: placeholder.length))
+                placeholder.addAttribute(.texeedTableSource, value: original, range: NSRange(location: 0, length: placeholder.length))
+                placeholder.append(NSAttributedString(string: "\n", attributes: tableAttributes))
+                tablePlacements.append(.init(offset: result.length, key: key, view: view))
+                bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: result.length, length: 1),
+                                       source: table.range, atom: true))
+                result.append(placeholder)
 
-            cursor = lineBreakEnd(at: NSMaxRange(table.range))
-            var nextLine = cursor
-            while nextLine < source.length, [9, 32].contains(source.character(at: nextLine)) { nextLine += 1 }
-            let separatorEnd = lineBreakEnd(at: nextLine)
-            if separatorEnd > nextLine { cursor = separatorEnd }
+                cursor = lineBreakEnd(at: NSMaxRange(table.range))
+                var nextLine = cursor
+                while nextLine < source.length, [9, 32].contains(source.character(at: nextLine)) { nextLine += 1 }
+                let separatorEnd = lineBreakEnd(at: nextLine)
+                if separatorEnd > nextLine { cursor = separatorEnd }
+            }
+            if cursor < last { appendInline(NSRange(location: cursor, length: last - cursor), attributes) }
         }
-        appendInline(NSRange(location: cursor, length: source.length - cursor), attributes)
+
+        var cursor = 0
+        for section in AIHeadingFolding(segment).sections {
+            let heading = section.heading
+            headingNumbers[heading.level - 1] += 1
+            for index in heading.level..<headingNumbers.count { headingNumbers[index] = 0 }
+            guard heading.start >= cursor else { continue }
+            appendBody(from: cursor, to: heading.start)
+            let start = result.length
+            let number = headingNumbers.prefix(heading.level).map(String.init).joined(separator: ".")
+            var markerStyle = attributes
+            markerStyle[.foregroundColor] = palette.accent
+            markerStyle[.texeedBranchMarker] = true
+            result.append(NSAttributedString(string: "[\(turnNumber):\(number)] ", attributes: markerStyle))
+            if heading.titleLength > 0 { appendInline(heading.titleRange, attributes) }
+            let closed = record.collapsedSections?[heading.key] == true
+            if closed {
+                var hint = markerStyle
+                hint[.foregroundColor] = palette.muted
+                hint[.font] = AIReadingTypography.foldHint
+                result.append(NSAttributedString(string: "（已折叠）", attributes: hint))
+            }
+            headingControls.append(.init(turnID: turn, key: heading.key,
+                                         range: NSRange(location: start, length: result.length - start)))
+            result.append(NSAttributedString(string: "\n", attributes: attributes))
+            cursor = closed ? section.end : heading.end
+        }
+        appendBody(from: cursor, to: source.length)
     }
 
     private func appendFormula(_ spec: AIMathSpec, copy: String, to result: NSMutableAttributedString,
@@ -1428,7 +1525,8 @@ enum AIKeychain {
     private func anchorRange(_ anchor: AIAnswerAnchor, in segment: AIAnswerSegment) -> NSRange? {
         let source = segment.text as NSString
         let known = NSRange(location: max(0, anchor.offset), length: max(0, anchor.length))
-        if anchor.revision == segment.revision, known.length > 0, NSMaxRange(known) <= source.length { return known }
+        if anchor.segmentId == segment.id, anchor.revision == segment.revision,
+           known.length > 0, NSMaxRange(known) <= source.length { return known }
         guard !anchor.quote.isEmpty else { return nil }
         var candidates: [(NSRange, Int, Int)] = []
         var offset = 0
@@ -1450,11 +1548,10 @@ enum AIKeychain {
     }
 
     func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil) {
-        changeTurnFold(.reveal, id: anchor.turnId)
-        let spans = bodySpans.filter { $0.turn == anchor.turnId }
-        var visited: Set<String> = []
-        for segment in spans.lazy.map(\.segment) where segment.id == anchor.segmentId || owner.flatMap({ segment.linkOffsets?[$0] }) != nil {
-            guard visited.insert(segment.id).inserted else { continue }
+        let segments = current?.turns.first(where: { $0.id == anchor.turnId })?.segments ?? []
+        let linked = owner.flatMap { owner in segments.first { $0.linkOffsets?[owner] != nil } }
+        let original = segments.first { $0.id == anchor.segmentId && $0.id != linked?.id }
+        for segment in [linked, original].compactMap({ $0 }) {
             let sourcePoint = owner.flatMap { segment.linkOffsets?[$0] }
             var resolved = anchorRange(anchor, in: segment)
             if anchor.previewKind == "formula", resolved == nil {
@@ -1467,20 +1564,35 @@ enum AIKeychain {
                 }
             }
             if let resolved {
+                revealHeadingPath(turnID: anchor.turnId, segment: segment, offset: resolved.location)
                 let target = readerForSource(turn: anchor.turnId, segment: segment.id, source: resolved)
                 if let displayed = visibleAnswerRange(turn: anchor.turnId, segment: segment.id, source: resolved, in: target) {
                     revealReadingRange(displayed, in: target)
                     return
                 }
             }
-            if let sourcePoint, let span = spans.last(where: { $0.segment.id == segment.id && $0.source.location <= sourcePoint }),
-               sourcePoint <= NSMaxRange(span.source) {
-                let at = span.atom ? NSMaxRange(span.range) : span.range.location + sourcePoint - span.source.location
-                revealReadingRange(NSRange(location: at, length: 0), in: span.reader)
-                return
+            if let sourcePoint {
+                revealHeadingPath(turnID: anchor.turnId, segment: segment, offset: max(0, sourcePoint - 1))
+                if let span = bodySpans.last(where: {
+                    $0.turn == anchor.turnId && $0.segment.id == segment.id &&
+                        $0.source.location <= sourcePoint && sourcePoint <= NSMaxRange($0.source)
+                }) {
+                    let at = span.atom ? NSMaxRange(span.range) : span.range.location + sourcePoint - span.source.location
+                    revealReadingRange(NSRange(location: at, length: 0), in: span.reader)
+                    return
+                }
             }
         }
+        changeTurnFold(.reveal, id: anchor.turnId)
         showNotice("无法定位引用出处，原回答可能已改变。")
+    }
+
+    private func revealHeadingPath(turnID: String, segment: AIAnswerSegment, offset: Int) {
+        guard let turn = current?.turns.first(where: { $0.id == turnID }) else { return }
+        let keys = AIHeadingFolding(segment).enclosing(offset, folded: turn.collapsedSections ?? [:])
+        let changed = setHeadingFolds(keys, in: turnID, collapsed: false)
+        if turn.foldState.collapsed { changeTurnFold(.reveal, id: turnID) }
+        else if changed { renderTranscript(scrollToEnd: false) }
     }
 
     private func readerForSource(turn: String, segment: String, source: NSRange) -> AIReadingTextView {
@@ -1759,8 +1871,12 @@ enum AIKeychain {
         if key.hasPrefix("texeed-turn:") {
             let id = String(key.dropFirst("texeed-turn:".count))
             changeTurnFold(.reveal, id: id)
-            if let turn = answerSpans.first(where: { $0.id == id }) {
-                revealReadingRange(NSRange(location: turn.range.location, length: 0))
+            if let turn = foldControls.first(where: { $0.id == id }),
+               let row = foldTextRect(turn.target, line: true) {
+                let clip = reading.contentView
+                let target = NSRect(x: clip.bounds.minX, y: row.minY, width: clip.bounds.width, height: clip.bounds.height)
+                clip.scroll(to: clip.constrainBoundsRect(target).origin)
+                reading.reflectScrolledClipView(clip)
             }
             return true
         }
@@ -1785,13 +1901,15 @@ enum AIKeychain {
 
     private func openEquation(_ target: AIFormulaTarget, from character: Int, in reader: AIReadingTextView, jump: Bool) {
         let source = NSRange(location: target.offset, length: target.length)
-        let destination = readerForSource(turn: target.turnId, segment: target.segmentId, source: source)
-        guard let range = visibleAnswerRange(turn: target.turnId, segment: target.segmentId, source: source, in: destination),
-              let formula = current?.turns.first(where: { $0.id == target.turnId })?.segments.first(where: { $0.id == target.segmentId })?
-                .presentation?.formulas.first(where: { $0.start == target.offset }) else { return }
+        guard let segment = current?.turns.first(where: { $0.id == target.turnId })?.segments.first(where: { $0.id == target.segmentId }),
+              let formula = segment.presentation?.formulas.first(where: { $0.start == target.offset }) else { return }
         if jump {
             equationPopover.close()
-            revealReadingRange(range, in: destination)
+            revealHeadingPath(turnID: target.turnId, segment: segment, offset: target.offset)
+            let destination = readerForSource(turn: target.turnId, segment: target.segmentId, source: source)
+            if let range = visibleAnswerRange(turn: target.turnId, segment: target.segmentId, source: source, in: destination) {
+                revealReadingRange(range, in: destination)
+            }
             return
         }
         let box = NSView(frame: NSRect(x: 0, y: 0, width: 360, height: 108))
@@ -2002,6 +2120,8 @@ private extension NSAttributedString.Key {
     var onLayout: (() -> Void)?
     var foldClick: ((NSEvent) -> Bool)?
     var foldKey: (() -> Bool)?
+    var headingClick: ((NSPoint) -> Void)?
+    var headingKey: (() -> Bool)?
 
     override func layout() {
         super.layout()
@@ -2022,7 +2142,7 @@ private extension NSAttributedString.Key {
         if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
-           foldKey?() == true { return }
+           (foldKey?() == true || headingKey?() == true) { return }
         super.keyDown(with: event)
     }
 
@@ -2085,6 +2205,10 @@ private extension NSAttributedString.Key {
             let selection = atomicSelection(selectedRange())
             if selection != selectedRange() { setSelectedRange(selection) }
             if annotationMarking { annotationSelected?() }
+        } else if !annotationMarking, event.clickCount == 1,
+                  event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty {
+            let point = convert(event.locationInWindow, from: nil)
+            if formulaRange(at: point) == nil { headingClick?(point) }
         }
     }
 

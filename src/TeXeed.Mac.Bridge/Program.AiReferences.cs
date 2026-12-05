@@ -13,7 +13,8 @@ internal static partial class Program
     private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
         string? PdfRevision, AiPastedImage[]? Images, string? PdfPath);
     private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
-        MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null);
+        MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null,
+        [property: System.Text.Json.Serialization.JsonIgnore] bool IsRevision = false);
 
     private static async Task<object> ExecuteAiReferenceAsync(string root, BridgeRequest request, CancellationToken ct)
     {
@@ -327,7 +328,7 @@ internal static partial class Program
                     foreach (var link in row.Links)
                         links.TryAdd(link.Id, Math.Clamp(start + Math.Max(0, index) + link.Offset, start, end));
                 }
-                return new MacAnswerSegment(group.Key, source, version, links);
+                return new MacAnswerSegment(group.Key, source, version, links, IsRevision: true);
             }).ToArray();
         return segments.Where(segment => segment.Kind is "text" or "final").Select(segment => new MacAnswerSegment(segment.Id, segment.Text, version)).ToArray();
     }

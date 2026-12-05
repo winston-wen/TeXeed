@@ -1422,3 +1422,11 @@ Apple M6、macOS 27.2.1，使用 1030 × 640 点双栏 AppKit 窗口、优化构
 候选首次以目录名显示模型的中位数为 255.01 ms。两个会话共享一次目录请求，发起刷新后两栏同时更新，已保存的模型和强度仍各自独立。首开净堆配对增加 494,976–516,288 B，包含独立选择器、目录加载及原生缓存。关闭选择界面后的净堆配对减少 2,489,632–2,526,816 B。统计未拆分原生缓存、桥接进程或累计分配。
 
 使用 `python3 tests/TeXeed.Mac.Tests/ai_composer_models_native/run.py /绝对路径/TeXeed.Mac.Bridge` 验证原生下拉及实际发送。使用 `--baseline 1c697e0 --baseline-bridge /绝对路径/旧版/TeXeed.Mac.Bridge` 从同一组草稿和目录复测。 [复测脚本](../tests/TeXeed.Mac.Tests/ai_composer_models_native/run.py)
+
+### macOS AI 标题折叠及回源（2026-12-05）
+
+Apple M6、macOS 27.2.1，620 × 850 点原生窗口使用同一套随包字体和 .NET Release 桥接。夹具包含标题前的公式、六个标题、五条已保存的标题折叠和一个另外折叠的轮次。构建 10 `1c697e0` 与候选各预热一次，再交错运行七对独立进程。首开计到正文和草稿可用，稳定阶段再观察 300 ms，净堆记录原生分配区的在用字节差。 [逐次样本](../tests/performance-baselines/macos-ai-heading-fold-20261205/native.json)
+
+首开显示耗时中位数为 261.34→267.47 ms，稳定耗时为 574.40→574.76 ms。首开配对差中位数为 +4.19 ms，范围 +1.61 至 +43.18 ms。净堆配对增量中位数为 255,504 B，逐对范围为 245,616 至 278,384 B。可见视图和控件均为 55 和 19 个。新增数据用于标题的原始源码区间、稳定折叠键和点击范围，提示文字也进入 TextKit 排版。此次分配量测量包含字体及排版缓存，各项成本尚未分别归因。
+
+同一 AppKit 窗口展开并收起标题时，标题纵坐标始终为 268.94 点。回源后，只展开两个必需的祖先，标题选区位于 566 点视口的 283 点处。保留目标标题自身的折叠、兄弟标题和独立标题。执行 `python3 tests/TeXeed.Mac.Tests/ai_heading_fold_native/run.py --bridge /绝对路径/TeXeed.Mac.Bridge` 可复测实际编辑、重开和改稿后的折叠键迁移。使用 `--measure` 和 `--sources` 比较首开。 [原生复测脚本](../tests/TeXeed.Mac.Tests/ai_heading_fold_native/run.py)

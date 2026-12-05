@@ -36,6 +36,7 @@ import AppKit
     private var draftEdit: DraftEdit?
     private var cleanupTasks: [Task<Void, Never>] = []
     private var foldEdits: [String: AITurnFoldState] = [:]
+    private var headingEdits: [String: (revision: String, folds: [String: Bool])] = [:]
     private var foldWrite: (token: UUID, task: Task<Void, Never>)?
     private var foldFailure: String?
     private var foldGeneration = UUID()
@@ -122,6 +123,7 @@ import AppKit
             send(last.prompt ?? last.question, retryID: id)
         }
         view.onTurnFold = { [weak self] edits in self?.saveTurnFolds(edits) }
+        view.onHeadingFold = { [weak self] edits in self?.saveHeadingFolds(edits) }
         view.onStop = { [weak self] in self?.sendTask?.cancel() }
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
@@ -197,6 +199,7 @@ import AppKit
         if let foldWrite { cleanupTasks.append(foldWrite.task) }
         foldWrite = nil
         foldEdits.removeAll(keepingCapacity: true)
+        headingEdits.removeAll(keepingCapacity: true)
         foldFailure = nil
         foldGeneration = UUID()
         loadTask?.cancel()
@@ -291,11 +294,22 @@ import AppKit
     private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true) {
         var projected = value
         let nextID = selection ?? value.activeConversationId
-        if selectedID != nextID { foldEdits.removeAll(keepingCapacity: true) }
-        if !foldEdits.isEmpty, let index = projected.conversations.firstIndex(where: { $0.id == nextID }) {
+        if selectedID != nextID {
+            foldEdits.removeAll(keepingCapacity: true)
+            headingEdits.removeAll(keepingCapacity: true)
+        }
+        if !foldEdits.isEmpty || !headingEdits.isEmpty,
+           let index = projected.conversations.firstIndex(where: { $0.id == nextID }) {
             for turn in projected.conversations[index].turns.indices {
                 let turnID = projected.conversations[index].turns[turn].id
                 if let state = foldEdits[turnID] { projected.conversations[index].turns[turn].foldState = state }
+                if let headings = headingEdits[turnID] {
+                    if headings.revision == projected.conversations[index].turns[turn].segments.first?.revision {
+                        var folded = projected.conversations[index].turns[turn].collapsedSections ?? [:]
+                        folded.merge(headings.folds) { _, latest in latest }
+                        projected.conversations[index].turns[turn].collapsedSections = folded
+                    } else { headingEdits[turnID] = nil }
+                }
             }
         }
         notebook = projected
@@ -312,16 +326,33 @@ import AppKit
     private func saveTurnFolds(_ edits: [AITurnFoldEdit]) {
         guard let root, let id = selectedID, !edits.isEmpty else { return }
         for edit in edits { foldEdits[edit.turnId] = edit.after }
+        var request = BridgeRequest("aiTurnFold")
+        request.root = root
+        request.conversationId = id
+        request.turnFolds = edits
+        saveFoldRequest(request, root: root, id: id)
+    }
+
+    private func saveHeadingFolds(_ edits: [AIHeadingFoldEdit]) {
+        guard let root, let id = selectedID, !edits.isEmpty else { return }
+        for edit in edits {
+            if headingEdits[edit.turnId]?.revision != edit.revision { headingEdits[edit.turnId] = (edit.revision, [:]) }
+            headingEdits[edit.turnId]?.folds[edit.key] = edit.after
+        }
+        var request = BridgeRequest("aiHeadingFold")
+        request.root = root
+        request.conversationId = id
+        request.headingFolds = edits
+        saveFoldRequest(request, root: root, id: id)
+    }
+
+    private func saveFoldRequest(_ request: BridgeRequest, root: String, id: String) {
         let earlier = foldWrite?.task
         let token = UUID()
         let generation = foldGeneration
         let task = Task { [weak self] in
             await earlier?.value
             do {
-                var request = BridgeRequest("aiTurnFold")
-                request.root = root
-                request.conversationId = id
-                request.turnFolds = edits
                 let _: Bool = try await Bridge.required(request)
             } catch {
                 if self?.root == root, self?.selectedID == id, self?.foldGeneration == generation {
@@ -333,6 +364,7 @@ import AppKit
             if let error = foldFailure {
                 foldFailure = nil
                 foldEdits.removeAll(keepingCapacity: true)
+                headingEdits.removeAll(keepingCapacity: true)
                 await load(root: root, selecting: id)
                 if self.root == root, selectedID == id { view.showNotice(error) }
             }

@@ -10,7 +10,8 @@ namespace TeXeed.Mac.Bridge;
 internal static partial class Program
 {
     private sealed record MacHiddenRange(int Start, int Length);
-    private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables);
+    private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables, MacReadingHeading[] Headings);
+    private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength);
     private sealed record MacReadingFormula(int Start, int Length, string Source, string CopyTex, bool Display,
         string? Number, string? Reference, bool Parenthesize, string? Label, MacFormulaTarget? Target = null);
     private sealed record MacFormulaTarget(string TurnId, string SegmentId, int Offset, int Length);
@@ -51,7 +52,7 @@ internal static partial class Program
             if (!equations.TryGetValue((cited.Id, scopedSegment, key), out var match))
             {
                 if (!candidates.TryGetValue(cited.Id, out var citation))
-                    candidates[cited.Id] = citation = ReadingSegments(AnswerSegments(cited));
+                    candidates[cited.Id] = citation = ReadingSegments(AnswerSegments(cited), includeHeadings: false);
                 match = FindEquation(cited.Id, citation, scopedSegment, key);
                 equations.Add((cited.Id, scopedSegment, key), match);
             }
@@ -82,19 +83,59 @@ internal static partial class Program
         return found;
     }
 
-    private static MacAnswerSegment[] ReadingSegments(MacAnswerSegment[] segments) => segments.Select(segment =>
+    private static MacAnswerSegment[] ReadingSegments(MacAnswerSegment[] segments, bool includeHeadings = true) => segments.Select(segment =>
     {
         var source = segment.Text;
-        if (!source.AsSpan().ContainsAny('$', '\\', '|')) return segment;
         var formulas = ReadingMath(source);
         var tables = ReadingTables(source, formulas);
-        if (formulas.Length == 0 && tables.Length == 0) return segment;
+        var headings = includeHeadings ? ReadingHeadings(segment) : [];
+        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0) return segment;
         return segment with
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
-                token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(), tables)
+                token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(), tables, headings)
         };
     }).ToArray();
+
+    private static MacReadingHeading[] ReadingHeadings(MacAnswerSegment segment)
+    {
+        var source = segment.Text;
+        if (!CouldContainHeading(source)) return [];
+        var math = source.AsSpan().ContainsAny('$', '\\') ? new ChatMath() : null;
+        var prepared = math?.Prepare(source, ChatMarkdown.ReadingPipeline) ?? source;
+        var document = ChatMarkdown.Parse(prepared, ChatMarkdown.ReadingPipeline, out _, segment.IsRevision);
+        int Original(int offset) => Math.Clamp(math?.OriginalPosition(offset) ?? offset, 0, source.Length);
+        var result = new List<MacReadingHeading>();
+        foreach (var heading in document.OfType<HeadingBlock>())
+        {
+            var start = Original(heading.Span.Start);
+            var end = Original(heading.Span.End + 1);
+            while (start > 0 && source[start - 1] is not ('\r' or '\n')) start--;
+            while (end < source.Length && source[end] is not ('\r' or '\n')) end++;
+            if (end < source.Length && source[end] == '\r') end++;
+            if (end < source.Length && source[end] == '\n') end++;
+            var titleStart = heading.Inline?.FirstChild is { } first ? Original(first.Span.Start) : start;
+            var titleEnd = heading.Inline?.LastChild is { } last ? Original(last.Span.End + 1) : titleStart;
+            if (start < end && start <= titleStart && titleStart <= titleEnd && titleEnd <= end)
+                result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart));
+        }
+        return [.. result];
+    }
+
+    private static bool CouldContainHeading(string source)
+    {
+        var end = 0;
+        while (end < source.Length)
+        {
+            var row = source.AsSpan(end);
+            var length = row.IndexOfAny('\r', '\n');
+            if (length < 0) length = row.Length;
+            var line = row[..length].TrimStart();
+            if (!line.IsEmpty && line[0] is '#' or '=' or '-') return true;
+            end += length + 1;
+        }
+        return false;
+    }
 
     private static ChatMath.Token[] ReadingMath(string source)
     {

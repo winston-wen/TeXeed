@@ -38,7 +38,18 @@ function record(action,detail={}){state.events.push({at:new Date().toISOString()
 let answerMarkingStatusTimer=null;
 function status(text){if(answerMarkingStatusTimer!==null){clearTimeout(answerMarkingStatusTimer);answerMarkingStatusTimer=null;}$('status').textContent=text;$('status').hidden=!text;}
 function time(value,short=false){if(!value)return '';const d=new Date(value);const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d);return short?parts.slice(-8):parts.replace(' ',' (+8) ');}
-function scrollEnd(){cancelReadingRestore();$('reader').scrollTop=$('reader').scrollHeight;}
+function readingEndPinned(){
+ return readingEnd?.version===readingRestoreVersion&&readingEnd.conversation===state.active;
+}
+function scrollEnd(){
+ cancelReadingRestore();
+ const intent=readingEnd={conversation:state.active,version:readingRestoreVersion};
+ const align=()=>{
+  if(readingEnd===intent&&readingEndPinned())$('reader').scrollTop=$('reader').scrollHeight;
+ };
+ align();
+ requestAnimationFrame(()=>{align();requestAnimationFrame(()=>{align();if(readingEnd===intent&&!running)readingEnd=null;});});
+}
 function svgHtml(turn){
  if(turn.answerHtml){if(turn.answerHeadingVersion!==1){turn.answerHtml=restoreAnswerHeadings(turn.answerHtml,turn.answer);turn.answerHeadingVersion=1;}return turn.answerHtml;}
  const bundled=BUNDLED_TURNS.find(t=>t.id===turn.id&&t.answer===turn.answer);if(bundled)return bundled.answerHtml;
@@ -60,7 +71,7 @@ function mountActivityCode(details){
 }
 const ICON_CLOSE='<svg class="icon" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg>';
 const ICON_SEND='<svg class="icon" viewBox="0 0 20 20"><path d="M10 17V3M4 9L10 3L16 9"/></svg>';
-let restoring=false,scrollTimer,readingRestoreVersion=0;
+let restoring=false,scrollTimer,readingRestoreVersion=0,readingEnd=null;
 function readingPosition(){
  const area=$('reader'),top=area.getBoundingClientRect().top;
  for(const node of area.querySelectorAll('.passage,.question,.fold-line')){
@@ -71,7 +82,7 @@ function readingPosition(){
 }
 function saveReading(){clearTimeout(scrollTimer);if(!restoring&&!$('chat').hidden){current().reading=readingPosition();persist();}}
 function restoreReading(pos,version){if(version!==readingRestoreVersion)return;const area=$('reader');restoring=true;area.scrollTop=pos?.top??area.scrollHeight;if(pos?.anchor){const anchor=readingAnchor(pos.anchor);if(anchor?.getClientRects().length)area.scrollTop+=anchor.getBoundingClientRect().top-area.getBoundingClientRect().top-pos.offset;}requestAnimationFrame(()=>{if(version!==readingRestoreVersion)return;lastReaderBounds=area.getBoundingClientRect();readerRounding=0;restoring=false;positionEditor();});}
-function cancelReadingRestore(){readingRestoreVersion++;restoring=false;}
+function cancelReadingRestore(){readingRestoreVersion++;restoring=false;readingEnd=null;}
 function queueReadingNavigation(navigate){
  cancelReadingRestore();
  const version=readingRestoreVersion;
@@ -467,9 +478,28 @@ function openBranchFrom(ctx){
 }
 function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}
- revealFoldedTurn(turn,parent.turns);openConversation(parent.id);cancelReadingRestore();const marker=()=>document.querySelector('[data-revision-ref="'+CSS.escape('branch:'+child.id)+'"]'),owner=()=>marker()?.closest('.passage')||$(source.block);let target=owner(),answer=target?.closest('.answer'),stack=[];
- if(answer)for(const p of answer.querySelectorAll(':scope>.passage')){const h=p.querySelector('h1,h2,h3,h4,h5,h6');if(h){const level=Number(h.tagName.slice(1));stack=stack.filter(x=>x.level<level);stack.push({level,id:p.id});}if(p===target){for(const item of stack)if(turn.sections)turn.sections[item.id]=false;break;}}
- renderTurns();target=marker()||owner();scrollToReadingTarget(target,'center');saveReading();
+ revealFoldedTurn(turn,parent.turns);openConversation(parent.id);cancelReadingRestore();const marker=()=>document.querySelector('[data-revision-ref="'+CSS.escape('branch:'+child.id)+'"]'),owner=()=>marker()?.closest('.passage')||$(source.block);
+ if(revealHeadingAncestors(turn,owner()))renderTurns();
+ scrollToReadingTarget(marker()||owner(),'center');saveReading();
+}
+function revealHeadingAncestors(turn,target){
+ const passage=target?.closest('.passage'),answer=passage?.closest('.answer');
+ if(!answer||!turn.sections)return false;
+ const ancestors=[];
+ for(const block of answer.querySelectorAll(':scope>.passage')){
+  const heading=block.querySelector('h1,h2,h3,h4,h5,h6');
+  if(heading){
+   const level=Number(heading.tagName.slice(1));
+   while(ancestors.length&&ancestors.at(-1).level>=level)ancestors.pop();
+   if(block!==passage)ancestors.push({level,id:block.id});
+  }
+  if(block===passage){
+   const closed=ancestors.filter(ancestor=>turn.sections[ancestor.id]);
+   closed.forEach(ancestor=>{turn.sections[ancestor.id]=false;});
+   return closed.length>0;
+  }
+ }
+ return false;
 }
 let annotationPosition=null,annotationDrag=null,annotationCanDrag=false,annotationDeleteArmed=false;
 function resetAnnotationDelete(){annotationDeleteArmed=false;$('annotation-delete-hint').hidden=true;}
@@ -551,7 +581,7 @@ function send(retryTurn=null){
  c.lastSentAt=t.sentAt;c.turns.push(t);if(!retryTurn)c.entries=c.entries.filter(e=>!selected.includes(e));if(c.title==='新对话')c.title=shortTitle(question);if(!retryTurn)c.draft='';if(!persist()){c.turns.pop();Object.assign(c,beforeSend);return;}if(!retryTurn){$('composer').value='';refreshEditors();}if($('entries-dialog').open)$('entries-dialog').close();selected.forEach(e=>e.state='提交中');const job={turn:t,selected,timers:[]};requests.set(c.id,job);running=job;renderTabs();status('');setBusy(true);renderTurns();scrollEnd();record('send',{question,entries:selected.map(e=>e.number)});
  const mode=$('playback-mode').value;
  const finish=()=>{
-  if(requests.get(c.id)!==job)return;const visible=state.active===c.id;const follow=visible&&$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<40;
+  if(requests.get(c.id)!==job)return;const visible=state.active===c.id;const follow=visible&&(readingEndPinned()||$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<40);
   if(mode==='failure'){job.retryCount=(job.retryCount||0)+1;const wait=Math.min(30,2**Math.min(job.retryCount-1,5));const countdown=remaining=>{if(requests.get(c.id)!==job)return;if(!remaining){finish();return;}setPendingStatus(job,'网络连接中断，'+remaining+' 秒后重试 · 第 '+job.retryCount+' 次');job.timers.push(setTimeout(()=>countdown(remaining-1),1000));};countdown(wait);record('network-retry',{attempt:job.retryCount});return;}
   if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：程序无法继续处理。',details:'原型预编失败事件。',time:t.endedAt});}
   else if(mode==='decision'){
@@ -565,7 +595,7 @@ function send(retryTurn=null){
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
-function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
+function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
 function newConversation(){
  saveReading();
  let c=state.conversations.find(item=>item.title==='新对话'&&item.draft===''&&!item.turns.length&&!item.entries.length&&
@@ -892,13 +922,8 @@ function jumpToEquation(b){const id=b.dataset.equationRef,turn=current().turns.f
  if(!turn)return;
  closeEquationPreview();cancelReadingRestore();
  if(revealFoldedTurn(turn))renderTurns();
- const target=$(id),answer=target?.closest('.answer');if(!answer)return;
- let stack=[],changed=false;
- for(const p of answer.querySelectorAll(':scope>.passage')){
-  const h=p.querySelector('h1,h2,h3,h4,h5,h6');if(h){const level=Number(h.tagName.slice(1));stack=stack.filter(x=>x.level<level);stack.push({level,id:p.id});}
-  if(p.contains(target)){for(const h of stack)if(turn.sections?.[h.id]){turn.sections[h.id]=false;changed=true;}break;}
- }
- if(changed)renderTurns();
+ const target=$(id);if(!target?.closest('.answer'))return;
+ if(revealHeadingAncestors(turn,target))renderTurns();
  queueReadingNavigation(()=>{const target=$(id);if(target){scrollToReadingTarget(target,'center');target.classList.add('equation-target');saveReading();}});
 }
 let equationPreviewLink=null,equationPreviewAnchor=null;
@@ -972,7 +997,10 @@ new ResizeObserver(()=>{
  lastReaderBounds=bounds.height?bounds:null;
  // Opening a toolbar above the transcript changes the screen origin of every visible row.
  // Read the current offset so that an intervening wheel movement is preserved.
- if(previous&&lastReaderBounds&&previous.width===bounds.width&&!restoring&&readingViewport.scrollTop>0){
+ if(readingEndPinned()){
+  readingViewport.scrollTop=readingViewport.scrollHeight;
+  readerRounding=0;
+ }else if(previous&&lastReaderBounds&&previous.width===bounds.width&&!restoring&&readingViewport.scrollTop>0){
   if(previous.top!==bounds.top){
    const previousOffset=readingViewport.scrollTop,wanted=previousOffset+bounds.top-previous.top+readerRounding;
    readingViewport.scrollTop=wanted;

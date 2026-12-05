@@ -97,6 +97,12 @@ internal static partial class Program
                 if (ApplyTurnFolds(conversation, Required(request.TurnFolds, "turnFolds"))) AiStorage.Save(root, book);
                 return true;
             }
+            case BridgeCommand.AiHeadingFold:
+            {
+                var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
+                if (ApplyHeadingFolds(conversation, Required(request.HeadingFolds, "headingFolds"))) AiStorage.Save(root, book);
+                return true;
+            }
             case BridgeCommand.AiRevisionTarget:
             {
                 var active = FindConversation(book, Required(request.ConversationId, "conversationId"));
@@ -376,6 +382,7 @@ internal static partial class Program
             {
                 turn.Id, turn.Question, turn.Prompt, Answer = CurrentAnswer(turn), turn.CreatedAt, Incomplete = turn.IsIncomplete,
                 turn.Collapsed, turn.FoldGroup,
+                turn.CollapsedSections,
                 turn.EndReason, turn.SentTime, turn.AnswerTime, CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
                 Segments = conversation.Id == (renderedConversationId ?? book.ActiveConversationId)
                     ? RenderAnswerSegments(conversation, turn) : AnswerSegments(turn),
