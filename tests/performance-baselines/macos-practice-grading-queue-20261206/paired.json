@@ -1,0 +1,310 @@
+{
+  "dateLocal": "2026-12-06",
+  "platform": {
+    "macOS": "27.2.1",
+    "osBuild": "26B7131",
+    "architecture": "arm64"
+  },
+  "baseline": {
+    "build": 53,
+    "bridgeSHA256": "bec5f8562f328b9645240dd8755db22a338fd5c1da61cf09d5c3f64f8318c8ff"
+  },
+  "candidate": {
+    "base": "fd73374",
+    "bridgeSHA256": "f14bb439d279671af6a158971db2fcc6dd6170ca06a39df1b080eacfaa1a6f33"
+  },
+  "conditions": {
+    "fixture": "First of two ordinary queued messages requests grading a text exercise. The Responses server is bound to loopback. Each sample uses a fresh notebook.",
+    "method": "Run the queued scenario from tests/TeXeed.Mac.Tests/ai_practice_grading_queue_bridge.py:exercise. Alternate baseline-first and candidate-first, one unreported warmup pair and seven measured pairs.",
+    "settleMilliseconds": "From releasing the graded loopback response until the real bridge returns the saved notebook. Timing excludes the later resumed dispatch.",
+    "peakResidentBytes": "Whole grading bridge process peak resident memory as reported by /usr/bin/time -l.",
+    "nativeControlsAdded": 0,
+    "realModelRequests": 0
+  },
+  "samples": {
+    "before": [
+      {
+        "paused": false,
+        "reason": null,
+        "pendingCount": 1,
+        "canDispatchAfterGrade": true,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "9"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 57.586375,
+        "peakResidentBytes": 93126656
+      },
+      {
+        "paused": false,
+        "reason": null,
+        "pendingCount": 1,
+        "canDispatchAfterGrade": true,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "9"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 56.718292,
+        "peakResidentBytes": 93093888
+      },
+      {
+        "paused": false,
+        "reason": null,
+        "pendingCount": 1,
+        "canDispatchAfterGrade": true,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "9"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 64.727875,
+        "peakResidentBytes": 94568448
+      },
+      {
+        "paused": false,
+        "reason": null,
+        "pendingCount": 1,
+        "canDispatchAfterGrade": true,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "9"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 74.125709,
+        "peakResidentBytes": 94470144
+      },
+      {
+        "paused": false,
+        "reason": null,
+        "pendingCount": 1,
+        "canDispatchAfterGrade": true,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "9"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 68.812166,
+        "peakResidentBytes": 94584832
+      },
+      {
+        "paused": false,
+        "reason": null,
+        "pendingCount": 1,
+        "canDispatchAfterGrade": true,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "9"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 62.082833,
+        "peakResidentBytes": 93241344
+      },
+      {
+        "paused": false,
+        "reason": null,
+        "pendingCount": 1,
+        "canDispatchAfterGrade": true,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "9"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 58.14325,
+        "peakResidentBytes": 92897280
+      }
+    ],
+    "candidate": [
+      {
+        "paused": true,
+        "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+        "pendingCount": 1,
+        "canDispatchAfterGrade": false,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "8"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 54.787375,
+        "peakResidentBytes": 93257728
+      },
+      {
+        "paused": true,
+        "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+        "pendingCount": 1,
+        "canDispatchAfterGrade": false,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "8"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 59.177791,
+        "peakResidentBytes": 93241344
+      },
+      {
+        "paused": true,
+        "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+        "pendingCount": 1,
+        "canDispatchAfterGrade": false,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "8"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 62.453875,
+        "peakResidentBytes": 93913088
+      },
+      {
+        "paused": true,
+        "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+        "pendingCount": 1,
+        "canDispatchAfterGrade": false,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "8"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 78.124,
+        "peakResidentBytes": 94486528
+      },
+      {
+        "paused": true,
+        "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+        "pendingCount": 1,
+        "canDispatchAfterGrade": false,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "8"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 74.809209,
+        "peakResidentBytes": 94683136
+      },
+      {
+        "paused": true,
+        "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+        "pendingCount": 1,
+        "canDispatchAfterGrade": false,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "8"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 55.123584,
+        "peakResidentBytes": 93306880
+      },
+      {
+        "paused": true,
+        "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+        "pendingCount": 1,
+        "canDispatchAfterGrade": false,
+        "requestsBeforeResume": 1,
+        "requestCount": 2,
+        "submissionAfterResume": [
+          {
+            "TurnId": "source",
+            "Values": {
+              "text:answer": "8"
+            },
+            "Attachments": null,
+            "AmbiguousLegacy": null
+          }
+        ],
+        "settleMilliseconds": 55.58975,
+        "peakResidentBytes": 92995584
+      }
+    ]
+  }
+}

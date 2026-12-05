@@ -253,13 +253,20 @@
     const submissionId = submitted >= 0 ? turns[submitted].id : null;
     return { locked: submitted >= 0 && graded < submitted && turn.formUnlockedSubmissionId !== submissionId, assessment, submissionId };
   }
+  const gradePausedMessage = '表单已重新开放；排队已暂停，请检查答案后选择是否继续。';
+  function pausePendingFollowups(id) {
+    const previous = state.pausedFollowups;
+    const hasPending = (state.followups?.[id] || [])
+      .some(item => item.kind !== 'steer' && (!item.state || item.state === 'pending'));
+    if (previous?.[id] || !hasPending) return false;
+    state.pausedFollowups = { ...previous, [id]: true };
+    return true;
+  }
   function unlockForm(turn) {
     const form = formState(turn); if (!form.locked) return false;
     const id = current().id, previousPauses = state.pausedFollowups;
-    const pause = !previousPauses?.[id] && (state.followups?.[id] || [])
-      .some(item => item.kind !== 'steer' && (!item.state || item.state === 'pending'));
     const previous = turn.formUnlockedSubmissionId; turn.formUnlockedSubmissionId = form.submissionId;
-    if (pause) state.pausedFollowups = { ...previousPauses, [id]: true };
+    const pause = pausePendingFollowups(id);
     if (!save()) {
       turn.formUnlockedSubmissionId = previous;
       if (pause) state.pausedFollowups = previousPauses;
@@ -680,9 +687,18 @@
     const id = current().id, items = state.followups?.[id] || [];
     if (state.pausedFollowups?.[id] || !items.length || items.some(item => item.state && item.state !== 'pending')) { running.delete(id); return false; }
     const item = items.shift(), formResponses = current().turns.filter(turn => turn.formValues && !formState(turn).locked).map(turn => ({ turnId: turn.id, values: structuredClone(turn.formValues) })), formAssessment = gradeDemo(item.question, formResponses);
+    const previousPauses = state.pausedFollowups;
+    const paused = Boolean(formAssessment) && pausePendingFollowups(id);
     current().turns.push({ ...item, formResponses, formAssessment, answer: formAssessment ? [block('paragraph', '示例判题已标在原表格中；这只是原型预设结果。')] : demoAnswer(item.question, ''), demo: true });
-    if (!save()) { current().turns.pop(); items.unshift(item); running.delete(id); return false; }
-    running.add(id); renderTranscript(); $('status').textContent = '示例队列已发送一条；未连接 AI。'; return true;
+    if (!save()) {
+      current().turns.pop(); items.unshift(item); running.delete(id);
+      if (paused) state.pausedFollowups = previousPauses;
+      return false;
+    }
+    if (paused) running.delete(id); else running.add(id);
+    renderTranscript();
+    $('status').textContent = paused ? gradePausedMessage : '示例队列已发送一条；未连接 AI。';
+    return true;
   }
   $('demo-stop').addEventListener('click', () => {
     const id = current().id;
@@ -939,12 +955,14 @@
     current().references = refs.filter(ref => ref.sourceLocked || ref.selected === false);
     current().references.filter(ref => ref.sourceLocked && ref.selected !== false).forEach(ref => { ref.selected = false; });
     const branching = pending && pending.kind === 'branch';
+    let gradingPaused = false;
     if (branching) {
       const parent = current();
       const child = { id: uid(), title: (question || selected[0]?.comment || '追问').slice(0, 36), parent: parent.id, source: { blockId: pending.blockId, endBlockId: pending.endBlockId, endTextOffset: pending.endTextOffset, textOffset: pending.sourceTextOffset, quote: pending.quote, kind: pending.sourceKind, svg: pending.svg, src: pending.src }, draft: '', references: [], attachments: retainedFiles, turns: [], model: sessionModel(parent), effort: sessionEffort(parent) };
       if (state.pendingBySession) delete state.pendingBySession[parent.id]; state.sessions.push(child); state.active = child.id; state.selected = child.id; state.pending = null;
       child.turns.push({ id: uid(), question, references: sentReferences, attachments: sentAttachments, answer: demoAnswer(question, pending.quote), demo: true });
     } else {
+      gradingPaused = Boolean(formAssessment) && pausePendingFollowups(current().id);
       current().turns.push({ id: uid(), question: question || (hasFormValues ? '已提交填写内容' : ''), references: sentReferences, attachments: sentAttachments, formResponses, formAssessment, quote: pending && pending.kind === 'quote' ? pending.quote : '', answer: formAssessment ? [block('paragraph', '示例判题已标在原表格中；这只是原型预设结果。')] : demoAnswer(question, pending && pending.quote), demo: true });
       current().draft = ''; current().attachments = retainedFiles; state.pending = null;
     }
@@ -953,7 +971,7 @@
     if (branching) { try { localStorage.removeItem(draftKey(previousSessionId)); localStorage.removeItem(referencesKey(previousSessionId)); } catch { /* The sent snapshot has already been saved. */ } }
     composer.value = ''; if (branching || hadInitialSource || formResponses.length || formAssessment) renderTranscript(); else { refreshLocalSources(sentReferences); transcript.appendChild(renderTurn(current().turns.at(-1), current().turns.length - 1)); refreshReferenceClips(); } setComposer();
     queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; });
-    $('status').textContent = '已保存示例问题和附件；下方是预设答复，未连接 AI。';
+    $('status').textContent = gradingPaused ? gradePausedMessage : '已保存示例问题和附件；下方是预设答复，未连接 AI。';
   }
   function openBookmark(candidate) {
     if (!candidate) return;

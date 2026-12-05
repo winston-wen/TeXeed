@@ -94,7 +94,7 @@ Mac 队列与正文使用同一次文档保存交接消息。两端以本地模�
 
 在可见的 PDF 栏中开始普通滚动，该栏成为文件菜单打印和导出的目标。首尾到限位时继续往外滚也可选中该栏。触控板手势的后续滚动和惯性留在起始栏。按住 Control 或 ⌘ 缩放鼠标所在栏，当前输出目标保持原样。编译期间另一栏可继续滚动，编译完成后切到仍可见的最近滚动目标。重新选择、关闭目标预览或切换项目会取消待处理的切换。 [同一份 TeX 两端复测](../tests/performance-baselines/macos-pdf-wheel-target-20261206/)
 
-焦点在 PDF 正文时，Home 和 End 分别移到当前阅读位置的最左、最右侧，Control+Home 和 Control+End 移到全文顶部、底部并保留横向位置。上下箭头和 Page Up、Page Down 沿用 PDFKit 的滚动。识别到这些阅读键时取消排队的自动 SyncTeX，实际滚动后保存位置。在没有独立 Home、End 键的 Mac 键盘上，可用 Fn+左箭头和 Fn+右箭头，需要移到全文首尾时再加按 Control。 [键盘与延迟跟踪复测](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/) [Apple 键盘快捷键](https://support.apple.com/102650)
+焦点在 PDF 正文时，Home 和 End 分别移到当前位置的最左、最右侧，Control+Home 和 Control+End 移到全文顶部、底部并保留横向位置。普通方向键移动 16 个视口点，Page Up 和 Page Down 移动一个实际视口高度，到边缘时停住。阅读键会取消排队的自动 SyncTeX，实际滚动后保存位置。左右箭头保留之前的人工阅读状态。没有独立导航键时，Fn+左右箭头对应 Home 和 End，Fn+上下箭头对应 Page Up 和 Page Down。 [Home／End 复测](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/) [方向与翻页复测](../tests/performance-baselines/macos-pdf-direction-steps-20261206/) [Apple 键盘快捷键](https://support.apple.com/102650)
 
 PDF 预览的加减按钮保持阅读区中心对应的页内位置。按住 Control 或 ⌘ 滚动时，以指针下的原始页内位置缩放。指针位于两页之间时，保持最近的页边在缩放前的屏幕位置。窗口或预览分栏改宽时，保持重排前阅读中心所指的原文坐标。两端用同一份混合尺寸 PDF 实测 520、420 和 330 点宽的视口，包括手动倍率、自动宽度和自动裁边。Mac 实测锚点位移最大约 0.03 点。 [Mac 视口复测入口](../tests/TeXeed.Mac.Tests/pdf_context_native/run.py)
 
@@ -235,6 +235,8 @@ AI 回答可以显示项目相对路径、本地文件地址和 HTTP 图片。�
 锁定题目附近的解锁入口会等待该轮正在进行的公式排版。等待时可阅读、滚动和移动到本轮其他字段，也可取消。排版失败保留锁定，完成后保存解锁状态，并保留提交记录及当前阅读位置。 [原生复测](../tests/TeXeed.Mac.Tests/ai_practice_unlock_native/run.py)
 
 有待发送消息时，手动解锁会同时保存队列暂停状态。继续排队前可以先修改作答。原消息的顺序、引用、附件和草稿随会话保留，重开后仍可按「继续排队」恢复发送。 [解锁与队列复测](../tests/TeXeed.Mac.Tests/ai_practice_unlock_queue_native/bridge.py)
+
+有效判题也会同时保存反馈和暂停状态。直接发送和排队发送的判题请求都按此顺序处理。队列已有的暂停原因照常保留，普通答复和无效判题沿用原有队列状态。此次判题暂停队列时，下方状态栏立即提示检查答案，重开会话后只恢复原题反馈和队列暂停状态。两端按相同步骤提交答案 9、暂停、重开并继续，点「继续排队」后只发出一条新增请求，原答案和主草稿保留。Mac 的状态提示复用原有控件，可见控件数保持 39，阅读区原点一致。七对排队判题回环中，释放反馈到桥接返回的用时中位数由 62.08 ms 降至 59.18 ms。桥接进程的峰值常驻内存中位数为 93.24 → 93.31 MB，暂停和恢复使用已有控件。 [判题与队列回环复测](../tests/TeXeed.Mac.Tests/ai_practice_grading_queue_bridge.py) · [样本和条件](../tests/performance-baselines/macos-practice-grading-queue-20261206/paired.json) · [两端原生验收](../tests/performance-baselines/macos-practice-grading-queue-20261206/native.json)
 
 独占一行的多行练习框使用 18 点等距更纱黑体和 25 点行高。文字与行号分栏排版，行号与首个视觉行同基线。输入框默认预留三行，计入自动折行后最多显示八行。溢出时滚动字段，达到边界后同方向的后续滚动继续移动阅读区。 [多行练习的原生复测](../tests/TeXeed.Mac.Tests/ai_practice_multiline_native/run.py)
 

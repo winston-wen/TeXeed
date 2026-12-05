@@ -21,6 +21,7 @@ final class PDFPreview: NSView {
     var onUserScroll: (() -> Void)?
     var onUserInteraction: (() -> Void)?
     var onKeyboardNavigationRequested: (() -> Void)?
+    var onHorizontalKeyboardScroll: (() -> Void)?
     enum ActivationOrigin { case pointer, wheel }
     var onActivate: ((ActivationOrigin) -> Void)?
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
@@ -340,7 +341,14 @@ final class PDFPreview: NSView {
             onUserInteraction?()
             onKeyboardNavigationRequested?()
         }
-        viewer.didScrollFromKeyboard = { [weak self] in self?.noteUserNavigation() }
+        viewer.didScrollFromKeyboard = { [weak self] claimsReading in
+            guard let self else { return }
+            if claimsReading { noteUserNavigation() }
+            else {
+                annotationOverlay.refreshAfterScroll()
+                onHorizontalKeyboardScroll?()
+            }
+        }
         viewer.preserveViewportBeforeResize = { [weak self] in
             guard let self, !adjustingViewport, viewer.document != nil else { return nil }
             let anchor = captureViewportAnchor()
@@ -1513,11 +1521,17 @@ private final class SourcePDFView: PDFView {
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var preserveViewportBeforeResize: (() -> (() -> Void)?)?
     var willNavigateFromKeyboard: (() -> Void)?
-    var didScrollFromKeyboard: (() -> Void)?
+    var didScrollFromKeyboard: ((Bool) -> Void)?
 
     private enum ReadingKey {
-        case native
+        case line(vertical: Bool, trailing: Bool)
+        case page(trailing: Bool)
         case edge(vertical: Bool, trailing: Bool)
+
+        var claimsManualReading: Bool {
+            if case .line(false, _) = self { return false }
+            return true
+        }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
@@ -1531,13 +1545,14 @@ private final class SourcePDFView: PDFView {
         let origin = clip.bounds.origin
         willNavigateFromKeyboard?()
         switch key {
-        case .native:
-            super.keyDown(with: event)
+        case let .line(vertical, trailing):
+            scrollByReadingStep(in: scroll, vertical: vertical, trailing: trailing)
+        case let .page(trailing):
+            scrollByReadingStep(in: scroll, vertical: true, trailing: trailing, fullPage: true)
         case let .edge(vertical, trailing):
             scrollToReadingEdge(in: scroll, vertical: vertical, trailing: trailing)
         }
-        // PDFKit moves the clip for a reading key without posting a live scroll notification.
-        if movedFrom(origin, to: clip.bounds.origin) { didScrollFromKeyboard?() }
+        if movedFrom(origin, to: clip.bounds.origin) { didScrollFromKeyboard?(key.claimsManualReading) }
     }
 
     private func readingKey(for event: NSEvent) -> ReadingKey? {
@@ -1545,20 +1560,39 @@ private final class SourcePDFView: PDFView {
               responder === self || responder.isDescendant(of: self),
               !(responder is NSText), !(responder is NSControl) else { return nil }
         let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
-        let function = event.modifierFlags.contains(.function)
-        let home = event.keyCode == 115 || (function && event.keyCode == 123)
-        let end = event.keyCode == 119 || (function && event.keyCode == 124)
-        if home || end {
+        // AppKit may mark ordinary arrows as function keys. Use the logical key after Fn translation.
+        let code: UInt16 = switch event.charactersIgnoringModifiers {
+        case "\u{f729}": 115 // Home
+        case "\u{f72b}": 119 // End
+        case "\u{f72c}": 116 // Page Up
+        case "\u{f72d}": 121 // Page Down
+        default: event.keyCode
+        }
+        if code == 115 || code == 119 {
             guard modifiers.isEmpty || modifiers == .control else { return nil }
-            return .edge(vertical: modifiers == .control, trailing: end)
+            return .edge(vertical: modifiers == .control, trailing: code == 119)
         }
         guard modifiers.isEmpty else { return nil }
-        switch event.keyCode {
-        case 116, 121, 125, 126: // Page Up, Page Down, Down, Up
-            return .native
+        switch code {
+        case 116: return .page(trailing: false)
+        case 121: return .page(trailing: true)
+        case 123: return .line(vertical: false, trailing: false)
+        case 124: return .line(vertical: false, trailing: true)
+        case 125: return .line(vertical: true, trailing: true)
+        case 126: return .line(vertical: true, trailing: false)
         default:
             return nil
         }
+    }
+
+    private func scrollByReadingStep(in scroll: NSScrollView, vertical: Bool, trailing: Bool, fullPage: Bool = false) {
+        let clip = scroll.contentView
+        let bounds = clip.bounds
+        let direction: CGFloat = trailing ? 1 : -1
+        let line = clip.convert(NSSize(width: 16, height: 16), from: self)
+        let dx = vertical ? 0 : abs(line.width) * direction
+        let dy = vertical ? (fullPage ? bounds.height : abs(line.height)) * (clip.isFlipped ? direction : -direction) : 0
+        scrollReadingClip(in: scroll, toward: bounds.offsetBy(dx: dx, dy: dy), vertical: vertical)
     }
 
     private func scrollToReadingEdge(in scroll: NSScrollView, vertical: Bool, trailing: Bool) {
@@ -1575,12 +1609,21 @@ private final class SourcePDFView: PDFView {
             let extent = canvas.width + bounds.width + abs(insets.left) + abs(insets.right)
             proposal = bounds.offsetBy(dx: direction * extent, dy: 0)
         }
-        let edge = clip.constrainBoundsRect(proposal).origin
-        let target = vertical ? NSPoint(x: bounds.minX, y: edge.y) : NSPoint(x: edge.x, y: bounds.minY)
+        let edgePage = vertical ? document.flatMap { $0.page(at: trailing ? $0.pageCount - 1 : 0) } : nil
+        scrollReadingClip(in: scroll, toward: proposal, vertical: vertical, preferredPage: edgePage)
+    }
+
+    private func scrollReadingClip(in scroll: NSScrollView, toward proposal: NSRect, vertical: Bool, preferredPage: PDFPage? = nil) {
+        let clip = scroll.contentView
+        let bounds = clip.bounds
+        let proposed = clip.constrainBoundsRect(proposal).origin
+        let target = vertical ? NSPoint(x: bounds.minX, y: proposed.y) : NSPoint(x: proposed.x, y: bounds.minY)
         guard movedFrom(bounds.origin, to: target) else { return }
-        if vertical, let document, let page = document.page(at: trailing ? document.pageCount - 1 : 0), currentPage !== page {
-            // Let PDFKit update its active page before restoring the stable horizontal offset.
-            go(to: page)
+        if vertical {
+            let center = NSPoint(x: bounds.midX, y: target.y + bounds.height / 2)
+            let destination = preferredPage ?? page(for: convert(center, from: clip), nearest: true)
+            // Refresh PDFKit's page state, then put the clip at the exact requested reading position.
+            if let destination, currentPage !== destination { go(to: destination) }
         }
         clip.scroll(to: target)
         scroll.reflectScrolledClipView(clip)

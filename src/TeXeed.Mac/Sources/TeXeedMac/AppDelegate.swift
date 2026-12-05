@@ -803,6 +803,7 @@ import UniformTypeIdentifiers
             guard let self, let mainPath, state.mainPath == mainPath else { return }
             syncTask?.cancel()
         }
+        preview.onHorizontalKeyboardScroll = { [weak self] in self?.queueViewPersistence() }
         preview.onUserInteraction = { [weak self, weak preview] in
             guard let preview else { return }
             self?.cancelPDFMarking(except: preview)

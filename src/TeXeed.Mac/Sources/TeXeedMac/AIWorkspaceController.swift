@@ -735,12 +735,20 @@ import AppKit
                 if action == .unlock, !wasPaused,
                    conversation?.followUps?.pauseReason == "题目已解锁，请填写后决定是否继续排队。" {
                     view.showNotice("题目已解锁，排队已暂停；填写后可继续。")
+                } else if continuation {
+                    showGradeQueuePause(wasPaused: wasPaused)
                 }
             } catch is CancellationError {
                 if self.root == root { await load(root: root) }
             } catch {
                 if self.root == root { view.setActivity(error.localizedDescription, sending: false) }
             }
+        }
+    }
+
+    private func showGradeQueuePause(wasPaused: Bool) {
+        if !wasPaused, conversation?.followUps?.pauseReason == "表单已重新开放，请检查答案后决定是否继续排队。" {
+            view.showNotice("表单已重新开放；排队已暂停，请检查答案后选择是否继续。")
         }
     }
 
@@ -788,6 +796,7 @@ import AppKit
             return
         }
         let generation = queueGeneration
+        let wasPaused = self.conversation?.followUps?.paused == true
         let pending = queued == nil ? text : nil
         mayContinueQueue = false
         view.setActivity("正在连接…", sending: true, pending: pending, retrying: retryID)
@@ -858,6 +867,7 @@ import AppKit
                 let last = value.conversations.first(where: { $0.id == conversation })?.turns.last
                 mayContinueQueue = accepted && last?.endReason == nil
                 view.setActivity(last?.error ?? "", sending: false)
+                showGradeQueuePause(wasPaused: wasPaused)
             } catch is CancellationError {
                 if self.root == root, queueGeneration == generation {
                     // Reload after the signalled bridge has persisted the interrupted turn.

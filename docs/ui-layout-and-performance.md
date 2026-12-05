@@ -1845,9 +1845,15 @@ Windows 原版和 Mac 用同一份带 UTF-8 BOM 及 CRLF 的 Markdown 文稿，�
 
 同一份三页 TeX 文档实际编译后，先保留源码第 5 行到 PDF 第 1 页的待应用 SyncTeX 结果，再在 PDF 正文分别按 End 或 Control+End。普通 End 横向到右端并保持第 1 页，Control+End 纵向到文末并保持横向位置。两端释放待应用的跟踪结果后都保留新位置。Mac 在右端重复 End 只取消待定位的请求，原位滚动计数仍为零。另核对 Home、Control+Home、文档与倍率、普通源码和嵌入文字焦点。 [两端实测与复测入口](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/)
 
-普通上下键和翻页键保留各自阅读器的原生步长。本轮 Mac 的即时视口位移为向下 9.5 点、向上 10.5 点，向下翻页 612 点、向上翻页 610.5 点。Windows 记录为上下各 16 DIP、翻页各 640 DIP。两端视口尺寸受工作区布局影响。 [Mac 功能样本](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/functional.json) [Windows 原版记录](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/windows-2235abb.json)
+Home／End 专项采样时，普通上下键和翻页键仍使用各自的原生步长。Mac 的即时视口位移是向下 9.5 点、向上 10.5 点，向下翻页 612 点、向上翻页 610.5 点。Windows 记录为上下各 16 DIP、翻页各 640 DIP。 [Mac 功能样本](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/functional.json) [Windows 原版记录](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/windows-2235abb.json)
 
 Apple M6、macOS 27.2.1 的隐藏 AppKit 窗口与 `0c44dd2` 交错测七对。普通 End、Control+End、右端重复 End 的分发配对中位差分别为 −0.36、−0.93、−0.48 ms，计入释放待定位结果、保存及 60 ms 等待为 −10.49、+361.56、−366.59 ms。Control+End 现在移动并纳入既有的 350 ms 阅读位置保存，右端重复 End 则只取消请求并保持位置，省下旧版误跳后启动的保存。净在用堆差依次为 −120,608、−51,760、−109,824 B，两版均有 36 个可见控件。 [逐次性能样本](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/native.json)
+
+### macOS PDF 方向键与视口翻页
+
+Windows 用共用三页夹具实测四个方向键为 16 DIP，翻页距离取 WPF 当前视口。Mac 在 601 与 861 点的两种真实视口中分别用 1.25 与 1.8 倍率复测。方向键均移动 16 个视口点，翻页分别移动 601 和 861 点，实际 PDFKit 页码随页切换。左右键取消已排队的跟踪并保存阅读位置，人工阅读状态保持。到达边缘时按键停在边缘。 [方向键与翻页的复测](../tests/performance-baselines/macos-pdf-direction-steps-20261206/)
+
+Apple M6、macOS 27.2.1 上与 `8c5bd12` 交错测七对。601／861 点窗口内六个阅读键的分发配对中位差为 −0.006／−0.577 ms，含位置保存和 60 ms 稳定等待为 −4.16／−8.41 ms。净在用堆配对中位差为 −45,936／−4,352 B，两种窗口的可见控件均为 36。 [逐次样本](../tests/performance-baselines/macos-pdf-direction-steps-20261206/native.json)
 
 ### macOS 阅读区中键自动滚动
 

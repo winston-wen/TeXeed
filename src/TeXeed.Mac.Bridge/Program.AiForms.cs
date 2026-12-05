@@ -307,8 +307,10 @@ internal static partial class Program
 
     private static void SaveFormGrade(AiConversation conversation, AiTurn finished, IReadOnlySet<string> sources)
     {
-        if (finished.AnsweredAt is not null && AiFormGrading.HasCandidate(finished.Answer))
-            AiFormGrading.Apply(conversation, finished, sources, out _);
+        if (finished.AnsweredAt is null || !AiFormGrading.HasCandidate(finished.Answer) ||
+            !AiFormGrading.Apply(conversation, finished, sources, out _)) return;
+        var queue = AiFollowUpQueue.Load(conversation);
+        if (queue.PausePendingQueue("表单已重新开放，请检查答案后决定是否继续排队。")) queue.Store(conversation);
     }
 
     private sealed record AiTurnContext(long? Window, AiContextMemory? Memory, bool IsBranch);
