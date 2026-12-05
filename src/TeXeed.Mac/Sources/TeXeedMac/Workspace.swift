@@ -58,7 +58,9 @@ import AppKit
     var onPreview: ((String?) -> Void)?
     var onAICompilePreview: ((String, String) -> Bool)?
     var onError: ((Error) -> Void)?
+    var onRenameSaveError: ((Error) async -> Void)?
     private var buildTask: Task<Void, Never>?
+    private var compilingBuild = false
     private var aiBuildTask: Task<String, Error>?
     private var loggedEntry: String?
     private var liveTask: Task<Void, Never>?
@@ -72,6 +74,7 @@ import AppKit
     private var queuedMarkdownSaves: Set<String> = []
 
     var entry: Entry? { mainPath.flatMap { entries[$0] } }
+    var isCompilingForAI: Bool { aiBuildTask != nil }
     var previewCompilation: Compilation? { (loggedEntry ?? mainPath).flatMap { entries[$0]?.compilation } }
     var activeFile: ProjectFile? { activePath.flatMap { files[$0] } }
     var activeText: String { activePath.map(text(for:)) ?? "" }
@@ -318,17 +321,28 @@ import AppKit
     }
 
     func renameProjectFile(_ path: String, name: String, migratingUI: (String, String) -> Void) async throws {
-        guard let project = entry?.project, !opening, !building else {
-            throw BridgeError(message: "当前项目正在切换或编译，请稍后重命名。")
-        }
+        guard let project = entry?.project, !opening else { throw BridgeError(message: "当前项目已切换。") }
+        guard !isCompilingForAI else { throw ProjectFileRenameConflict.assistantWorking }
         let previous = cleaned(path)
         opening = true
         liveTask?.cancel()
         liveTask = nil
+        queuedBuild = nil
         indexTask?.cancel()
         entryRestoreTask?.cancel()
         updateStatus("正在重命名文件…")
-        defer { opening = false; onState?() }
+        defer {
+            opening = false
+            onState?()
+            drainBuildRequests()
+            if dirty.keys.contains(where: { !isMarkdown($0) }) { scheduleLiveBuild() }
+        }
+
+        // A build can still be committing its source snapshot. Cancel only the engine phase.
+        if let running = buildTask {
+            if compilingBuild { running.cancel() }
+            await running.value
+        }
 
         let request = projectFileRenameRequest("renameProjectFile", project: project, path: previous, name: name)
         do {
@@ -738,21 +752,32 @@ import AppKit
         updateStatus(compile ? "正在编译…" : "正在保存…")
         buildTask = Task { [weak self] in
             guard let self else { return }
-            defer { buildTask = nil; finishBuild() }
+            defer {
+                compilingBuild = false
+                buildTask = nil
+                finishBuild()
+            }
             do {
                 let current = try await write(snapshot, project: project)
                 guard compile else {
-                    updateStatus(documentSaveStatus)
+                    if !opening { updateStatus(documentSaveStatus) }
                     return
                 }
+                guard !opening else { return }
+                compilingBuild = true
                 let (result, _) = try await compileSavedProject(current)
                 if result.success { onPreview?(result.pdfPath) }
                 updateStatus(compilationStatus(result))
-            } catch is CancellationError {
-                updateStatus("编译已取消")
             } catch {
-                updateStatus(compile ? "编译失败" : "保存失败")
-                onError?(error)
+                if error is CancellationError || Task.isCancelled {
+                    if !opening { updateStatus("编译已取消") }
+                } else if opening, !compilingBuild, let onRenameSaveError {
+                    updateStatusMessage(error.localizedDescription)
+                    await onRenameSaveError(error)
+                } else {
+                    if !opening { updateStatus(compile ? "编译失败" : "保存失败") }
+                    onError?(error)
+                }
             }
         }
     }
@@ -760,6 +785,11 @@ import AppKit
     private func finishBuild() {
         building = false
         onState?()
+        drainBuildRequests()
+    }
+
+    private func drainBuildRequests() {
+        guard !opening, !building else { return }
         if !queuedMarkdownSaves.isEmpty {
             let paths = queuedMarkdownSaves
             queuedMarkdownSaves.removeAll()

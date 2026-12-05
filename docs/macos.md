@@ -129,6 +129,8 @@ Win 0.6.20（`2235abb`）与 Mac 在 520 × 640 的阅读区打开 SHA-256 一�
 
 AI 请求运行时仍可从文件行打开「重命名」。名称无效时在对话框内显示原因，取消保留当时的状态。确认有效名称后返回工作区，状态栏提示「AI 正在工作，请完成或停止后再重命名文件。」。 [原生复测](../tests/performance-baselines/macos-project-rename-busy-20261206/README.md)
 
+普通编译期间可确认重命名。应用等待已经开始的源文件保存，停止正在运行的编译，保留上一次预览。如果正在等待的保存失败，先显示真实错误并等待确认，再继续更名。重命名前排队的旧编译请求会清除，已请求的 Markdown 保存随文件的新路径继续。之后可对任一入口重新编译。 [TeX 与 Markdown 原生复测](../tests/performance-baselines/macos-project-rename-build-20261206/README.md)
+
 「项目文件」按 Windows 的文件名规则忽略大小写，区分预组字符和组合字符序列，并展开命中文件的父目录。清空后恢复原目录展开状态，保留活动源码和光标位置。空项目目录显示「目录为空」。同一项目切换主文件时，当前筛选和目录展开状态随项目保留。 [文件名筛选复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)
 
 同级目录排在文件前，各组按 Windows 的文件名字符顺序排列。例如 `chapter10.tex` 排在 `chapter2.tex` 前。筛选结果沿用同一顺序。 [项目树顺序复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)

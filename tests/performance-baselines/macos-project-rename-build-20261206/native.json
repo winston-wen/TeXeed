@@ -1,0 +1,591 @@
+{
+  "baseline": "f15a5fd",
+  "warmupPairs": 1,
+  "macOS": "27.2.1",
+  "hardware": "Apple M6",
+  "save": [
+    {
+      "candidate": {
+        "confirmToPauseMilliseconds": 167.862833,
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.293583,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": true,
+        "receipt": true,
+        "renamed": true,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 99.001292,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      },
+      "baseline": {
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.333375,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": false,
+        "receipt": true,
+        "renamed": false,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 90.075375,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.284625,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": false,
+        "receipt": true,
+        "renamed": false,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 91.907167,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      },
+      "candidate": {
+        "confirmToPauseMilliseconds": 154.017667,
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.304041,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": true,
+        "receipt": true,
+        "renamed": true,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 79.871542,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "confirmToPauseMilliseconds": 150.30875,
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.2715,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": true,
+        "receipt": true,
+        "renamed": true,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 96.048167,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      },
+      "baseline": {
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.292375,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": false,
+        "receipt": true,
+        "renamed": false,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 95.634,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.361,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": false,
+        "receipt": true,
+        "renamed": false,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 92.476042,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      },
+      "candidate": {
+        "confirmToPauseMilliseconds": 167.547125,
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.467334,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": true,
+        "receipt": true,
+        "renamed": true,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 96.3865,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "confirmToPauseMilliseconds": 154.852292,
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.297791,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": true,
+        "receipt": true,
+        "renamed": true,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 82.315834,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      },
+      "baseline": {
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.29375,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": false,
+        "receipt": true,
+        "renamed": false,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 93.123042,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.28375,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": false,
+        "receipt": true,
+        "renamed": false,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 78.04425,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      },
+      "candidate": {
+        "confirmToPauseMilliseconds": 127.048334,
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.293958,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": true,
+        "receipt": true,
+        "renamed": true,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 84.493542,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "confirmToPauseMilliseconds": 117.074583,
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.474875,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": true,
+        "receipt": true,
+        "renamed": true,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 82.884167,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      },
+      "baseline": {
+        "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.287042,
+          "nativeNetHeapBytes": 1120,
+          "visibleSidebarControls": 17
+        },
+        "menuEnabled": false,
+        "receipt": true,
+        "renamed": false,
+        "repeatedBuildRequested": false,
+        "saveAcknowledgedMilliseconds": 86.993375,
+        "stage": "save",
+        "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+        "receiptPaths": [
+          "main.tex"
+        ]
+      }
+    }
+  ],
+  "compile": [
+    {
+      "candidate": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 894.013458,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.239167,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": true,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": true,
+        "secondEntryBuildMilliseconds": 777.046917,
+        "stage": "compile",
+        "target": "moved.md",
+        "receiptPaths": [
+          "moved.md"
+        ]
+      },
+      "baseline": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 748.264875,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.192667,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": false,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": false,
+        "secondEntryBuildMilliseconds": 758.697875,
+        "stage": "compile",
+        "target": "side.md",
+        "receiptPaths": [
+          "side.md"
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 784.442208,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.218375,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": false,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": false,
+        "secondEntryBuildMilliseconds": 699.445958,
+        "stage": "compile",
+        "target": "side.md",
+        "receiptPaths": [
+          "side.md"
+        ]
+      },
+      "candidate": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 864.440834,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.172875,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": true,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": true,
+        "secondEntryBuildMilliseconds": 766.028875,
+        "stage": "compile",
+        "target": "moved.md",
+        "receiptPaths": [
+          "moved.md"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 750.696875,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.210167,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": true,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": true,
+        "secondEntryBuildMilliseconds": 658.209542,
+        "stage": "compile",
+        "target": "moved.md",
+        "receiptPaths": [
+          "moved.md"
+        ]
+      },
+      "baseline": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 776.121458,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.246125,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": false,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": false,
+        "secondEntryBuildMilliseconds": 785.657084,
+        "stage": "compile",
+        "target": "side.md",
+        "receiptPaths": [
+          "side.md"
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 700.719375,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.198208,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": false,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": false,
+        "secondEntryBuildMilliseconds": 674.681542,
+        "stage": "compile",
+        "target": "side.md",
+        "receiptPaths": [
+          "side.md"
+        ]
+      },
+      "candidate": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 856.287083,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.2265,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": true,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": true,
+        "secondEntryBuildMilliseconds": 813.529792,
+        "stage": "compile",
+        "target": "moved.md",
+        "receiptPaths": [
+          "moved.md"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 903.068,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.183875,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": true,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": true,
+        "secondEntryBuildMilliseconds": 796.422625,
+        "stage": "compile",
+        "target": "moved.md",
+        "receiptPaths": [
+          "moved.md"
+        ]
+      },
+      "baseline": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 818.053,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.206042,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": false,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": false,
+        "secondEntryBuildMilliseconds": 641.367542,
+        "stage": "compile",
+        "target": "side.md",
+        "receiptPaths": [
+          "side.md"
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 806.927416,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.172458,
+          "nativeNetHeapBytes": 3232,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": false,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": false,
+        "secondEntryBuildMilliseconds": 774.324917,
+        "stage": "compile",
+        "target": "side.md",
+        "receiptPaths": [
+          "side.md"
+        ]
+      },
+      "candidate": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 833.767041,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.230416,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": true,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": true,
+        "secondEntryBuildMilliseconds": 715.285417,
+        "stage": "compile",
+        "target": "moved.md",
+        "receiptPaths": [
+          "moved.md"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 820.414209,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.243292,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": true,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": true,
+        "secondEntryBuildMilliseconds": 799.100417,
+        "stage": "compile",
+        "target": "moved.md",
+        "receiptPaths": [
+          "moved.md"
+        ]
+      },
+      "baseline": {
+        "markdownAcknowledgedAfterDecisionMilliseconds": 706.044542,
+        "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+        "menu": {
+          "menuItems": 2,
+          "menuMilliseconds": 0.182167,
+          "nativeNetHeapBytes": 6880,
+          "visibleSidebarControls": 19
+        },
+        "menuEnabled": false,
+        "newExplicitEntry": "second.tex",
+        "receipt": true,
+        "renamed": false,
+        "secondEntryBuildMilliseconds": 759.4565,
+        "stage": "compile",
+        "target": "side.md",
+        "receiptPaths": [
+          "side.md"
+        ]
+      }
+    }
+  ]
+}

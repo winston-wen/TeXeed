@@ -344,6 +344,15 @@ import UniformTypeIdentifiers
             workspace.setStatus(status, building: state.building, available: state.entry?.project.isMarkdown == false)
         }
         state.onError = { [weak self] in self?.present($0) }
+        state.onRenameSaveError = { [weak self] error in
+            guard let self else { return }
+            let alert = NSAlert(error: error)
+            // The save warning must be acknowledged before the naming sheet can finish.
+            alert.alertStyle = .critical
+            await withCheckedContinuation { continuation in
+                alert.beginSheetModal(for: self.window) { _ in continuation.resume() }
+            }
+        }
         state.onPreview = { [weak self] path in
             guard let self, let entry = state.mainPath else { return }
             if workspace.additionalDocks.paths.contains(entry) {
@@ -412,7 +421,7 @@ import UniformTypeIdentifiers
         workspace.onPriority = { [weak self] path, add in self?.setPriority(path, add: add) }
         workspace.canRenameFile = { [weak self] in
             guard let self else { return false }
-            return state.entry != nil && !state.opening && (!state.building || aiControllers.contains(where: \.hasProjectFileRenameConflict))
+            return state.entry != nil && !state.opening
         }
         workspace.onRenameFile = { [weak self] path in self?.renameProjectFile(path) }
         workspace.onSidebarOrder = { [weak self] order in
@@ -1209,11 +1218,11 @@ import UniformTypeIdentifiers
                     guard state.projectSession == session, state.entry?.project.root == root else {
                         throw BridgeError(message: "当前项目已切换。")
                     }
-                    if aiControllers.contains(where: \.hasProjectFileRenameConflict) {
+                    if state.isCompilingForAI || aiControllers.contains(where: \.hasProjectFileRenameConflict) {
                         throw ProjectFileRenameConflict.assistantWorking
                     }
                     if next != URL(fileURLWithPath: path).standardizedFileURL.path {
-                        try await performProjectFileRename(path, name: proposed, root: root)
+                        try await performProjectFileRename(path, name: proposed, root: root, session: session)
                     }
                     window.endSheet(sheet, returnCode: .OK)
                 } catch ProjectFileRenameConflict.assistantWorking {
@@ -1237,10 +1246,13 @@ import UniformTypeIdentifiers
         }
     }
 
-    private func performProjectFileRename(_ path: String, name: String, root: String) async throws {
+    private func performProjectFileRename(_ path: String, name: String, root: String, session: Int) async throws {
         var preferenceError: Error?
         try await withAIRenameGuards(aiControllers[...], root: root) {
-            guard self.state.entry?.project.root == root else { throw BridgeError(message: "当前项目已切换。") }
+            await self.pendingMarkdownSave?.value
+            guard self.state.projectSession == session, self.state.entry?.project.root == root else {
+                throw BridgeError(message: "当前项目已切换。")
+            }
             try await self.state.renameProjectFile(path, name: name) { previous, next in
                 preferenceError = self.rebindRenamedFile(previous, to: next)
             }
@@ -2290,14 +2302,19 @@ import UniformTypeIdentifiers
         if let id = item.representedObject as? String { openAIConversation(id) }
     }
 
+    private var pendingMarkdownSave: Task<Void, Never>?
+
     @objc private func save() {
         if showingAI && ai.isEditingAnswer { ai.commitAnswerIfEditing() }
         else if workspace.hasPendingMarkdownEdit {
             let path = state.activePath
-            Task { [weak self] in
+            let session = state.projectSession
+            let previous = pendingMarkdownSave
+            pendingMarkdownSave = Task { [weak self] in
+                await previous?.value
                 guard let self else { return }
                 await workspace.flushMarkdownTable()
-                if state.activePath == path { state.save() }
+                if state.projectSession == session, state.activePath == path { state.save() }
             }
         }
         else { state.save() }

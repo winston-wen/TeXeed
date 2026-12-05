@@ -1,0 +1,135 @@
+{
+  "baseline": {
+    "save": {
+      "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "menuEnabled": false,
+      "receipt": true,
+      "renamed": false,
+      "repeatedBuildRequested": false,
+      "stage": "save",
+      "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "receiptPaths": [
+        "main.tex"
+      ]
+    },
+    "compile": {
+      "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+      "menuEnabled": false,
+      "newExplicitEntry": "second.tex",
+      "receipt": true,
+      "renamed": false,
+      "stage": "compile",
+      "target": "side.md",
+      "receiptPaths": [
+        "side.md"
+      ]
+    },
+    "explicit": {
+      "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "menuEnabled": false,
+      "receipt": true,
+      "renamed": false,
+      "repeatedBuildRequested": true,
+      "stage": "queued-explicit-build",
+      "texSaved": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "receiptPaths": [
+        "main.tex",
+        "main.tex"
+      ]
+    },
+    "failure": {
+      "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "menuEnabled": false,
+      "receipt": true,
+      "renamed": false,
+      "repeatedBuildRequested": false,
+      "stage": "rename-failed",
+      "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "receiptPaths": [
+        "main.tex"
+      ]
+    }
+  },
+  "candidate": {
+    "save": {
+      "confirmToPauseMilliseconds": 124.847958,
+      "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "menu": {
+        "menuItems": 2,
+        "menuMilliseconds": 0.303458,
+        "nativeNetHeapBytes": 1120,
+        "visibleSidebarControls": 17
+      },
+      "menuEnabled": true,
+      "receipt": true,
+      "renamed": true,
+      "repeatedBuildRequested": false,
+      "saveAcknowledgedMilliseconds": 96.565708,
+      "stage": "save",
+      "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "receiptPaths": [
+        "main.tex"
+      ]
+    },
+    "compile": {
+      "markdownAcknowledgedAfterDecisionMilliseconds": 790.39925,
+      "markdownSaved": "# Notes\n\n| Item | Value |\n| --- | --- |\n| sample | 五 · 已请求保存 |\n",
+      "menu": {
+        "menuItems": 2,
+        "menuMilliseconds": 0.212834,
+        "nativeNetHeapBytes": 6880,
+        "visibleSidebarControls": 19
+      },
+      "menuEnabled": true,
+      "newExplicitEntry": "second.tex",
+      "receipt": true,
+      "renamed": true,
+      "secondEntryBuildMilliseconds": 741.302084,
+      "stage": "compile",
+      "target": "moved.md",
+      "receiptPaths": [
+        "moved.md"
+      ]
+    },
+    "explicit": {
+      "confirmToPauseMilliseconds": 111.041166,
+      "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "menu": {
+        "menuItems": 2,
+        "menuMilliseconds": 0.287666,
+        "nativeNetHeapBytes": 1120,
+        "visibleSidebarControls": 17
+      },
+      "menuEnabled": true,
+      "receipt": true,
+      "renamed": true,
+      "repeatedBuildRequested": true,
+      "saveAcknowledgedMilliseconds": 92.244208,
+      "stage": "queued-explicit-build",
+      "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "receiptPaths": [
+        "main.tex"
+      ]
+    },
+    "failure": {
+      "confirmToPauseMilliseconds": 113.256625,
+      "laterTeXDraft": "% 更新的未保存草稿\n% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "menu": {
+        "menuItems": 2,
+        "menuMilliseconds": 0.301666,
+        "nativeNetHeapBytes": 1120,
+        "visibleSidebarControls": 17
+      },
+      "menuEnabled": true,
+      "receipt": true,
+      "renamed": false,
+      "repeatedBuildRequested": false,
+      "saveAcknowledgedMilliseconds": 88.620708,
+      "stage": "rename-failed",
+      "texSaved": "% 已提交的保存\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+      "receiptPaths": [
+        "main.tex"
+      ]
+    }
+  }
+}
