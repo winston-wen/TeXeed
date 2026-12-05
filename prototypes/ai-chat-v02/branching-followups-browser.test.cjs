@@ -43,13 +43,14 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     const turns = await page.locator('.turn').count();
     await page.locator('#steer').click();
     assert.equal(await page.locator('.turn').count(), turns);
-    assert(await page.locator('.example-steer').filter({ hasText: '引导：请解释这个符号' }).isVisible());
+    await page.getByText('引导 · 发送中', { exact: true }).waitFor();
+    await page.locator('.example-steer').filter({ hasText: '引导：请解释这个符号' }).waitFor();
     await page.locator('#composer').fill('转为引导的消息'); await page.locator('#enqueue').click();
     if (process.env.TEXEED_FOLLOWUP_SCREENSHOT) await page.screenshot({ path: process.env.TEXEED_FOLLOWUP_SCREENSHOT.replace('.png', '-queue.png') });
     await page.getByRole('button', { name: '上移排队消息' }).nth(1).click();
     assert.equal(await page.locator('#followup-queue input').first().inputValue(), '转为引导的消息');
     await page.getByRole('button', { name: '转为引导' }).first().click();
-    assert(await page.locator('.example-steer').filter({ hasText: '转为引导的消息' }).isVisible());
+    await page.locator('.example-steer').filter({ hasText: '转为引导的消息' }).waitFor();
     assert.equal(await page.locator('#followup-queue input').count(), 1, '转为引导后不应继续留在待处理列表');
     assert.equal(await page.locator('#followup-queue input').inputValue(), '稍后再问具体条件');
     if (process.env.TEXEED_FOLLOWUP_SCREENSHOT) await page.screenshot({ path: process.env.TEXEED_FOLLOWUP_SCREENSHOT.replace('.png', '-converted.png') });
@@ -117,6 +118,20 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     assert(await page.getByText('排队 · 结果未知').isVisible());
     await page.getByRole('button', { name: '重试', exact: true }).click();
     assert.equal(await page.locator('#followup-queue input').first().inputValue(), '需要核对结果');
+    await page.evaluate(() => branchDemo.reset());
+    await page.reload();
+    await page.locator('#demo-running').click();
+    await page.locator('#composer').fill('收到前中止的引导');
+    await page.clock.install();
+    await page.locator('#steer').click();
+    await page.getByText('引导 · 发送中', { exact: true }).waitFor();
+    await page.locator('#demo-stop').click();
+    await page.getByText('引导 · 结果未知', { exact: true }).waitFor();
+    assert.equal(await page.locator('.example-steer').filter({ hasText: '收到前中止的引导' }).count(), 0);
+    await page.reload();
+    await page.getByText('引导 · 结果未知', { exact: true }).waitFor();
+    await page.getByRole('button', { name: '重试', exact: true }).click();
+    await page.getByText('排队 · 等待', { exact: true }).waitFor();
     assert.equal(errors.length, 0, errors.join('\n'));
     console.log('PASS followups browser');
   } finally { await browser.close(); }

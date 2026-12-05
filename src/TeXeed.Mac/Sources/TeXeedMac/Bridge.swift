@@ -155,6 +155,7 @@ struct BridgeRequest: Encodable {
     var queueAction: String?
     var queueItemId: String?
     var queueMove: Int?
+    var steeringChannel: String?
     var formEdit: AIPracticeEdit?
     var revisionVersion: String?
     var revisionChanges: [AIRevisionChange]?

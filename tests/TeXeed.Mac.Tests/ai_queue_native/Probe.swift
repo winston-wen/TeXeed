@@ -7,7 +7,16 @@ import AppKit
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         Task {
-            do { try await run(); print("PASS AppKit queue FIFO, live handoff, pause/resume and independent draft"); exit(0) }
+            do {
+                if CommandLine.arguments.dropFirst(3).contains("--steering") {
+                    try await runSteering()
+                    print("PASS AppKit active steering, conversion, exact matching turn and independent draft")
+                } else {
+                    try await run()
+                    print("PASS AppKit queue FIFO, live handoff, pause/resume and independent draft")
+                }
+                exit(0)
+            }
             catch { FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8)); exit(1) }
         }
         app.run()
@@ -49,6 +58,7 @@ import AppKit
             throw error
         }
         measures["firstAcceptedMs"] = clock() - sendStart
+        measures["activeLiveBytes"] = Double(heap() - initialHeap)
         measures["activeControls"] = Double(controls(view))
         if comparison, queueAction == nil {
             try Data().write(to: output.appendingPathComponent("release-0"))
@@ -98,7 +108,8 @@ import AppKit
             view.layoutSubtreeIfNeeded()
             let narrow = try require("narrow queued row", queueRow("queued 2 revised", in: view))
             let shown = walk(narrow).compactMap { $0 as? NSButton }
-            try check(shown.count == 4 && shown.allSatisfy { view.bounds.contains(view.convert($0.bounds, from: $0)) },
+            let expectedControls = button("引导当前任务", in: view) == nil ? 4 : 5
+            try check(shown.count == expectedControls && shown.allSatisfy { view.bounds.contains(view.convert($0.bounds, from: $0)) },
                       "The narrow queue clipped or hid a pending-row action")
             try check(composer.enclosingScrollView?.rulersVisible == true, "Queue layout detached Build 8's composer ruler")
             try capture(view, to: output.appendingPathComponent("waiting-narrow.png"))
@@ -148,6 +159,85 @@ import AppKit
         try check(!FileManager.default.fileExists(atPath: output.appendingPathComponent("request-3").path), "Resume retried an ambiguous queue item without consent")
         controller.show(root: project, selecting: "one")
         try await until("switching back preserved the first conversation's draft") { composer.string == "independent current draft" }
+        try store(measures, in: output)
+        window.orderOut(nil)
+    }
+
+    static func runSteering() async throws {
+        let project = CommandLine.arguments[1]
+        let output = URL(fileURLWithPath: CommandLine.arguments[2])
+        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 780, height: 620), styleMask: [.titled, .resizable],
+                              backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: window.contentLayoutRect)
+        view.applyTheme(dark: true)
+        let controller = AIWorkspaceController(view: view, window: window)
+        window.contentView = view
+        window.makeKeyAndOrderFront(nil)
+        controller.show(root: project, selecting: "one")
+        let composer = try textView("AI 对话输入", in: view)
+        try await until("conversation opened in native composer") { composer.isEditable }
+        let steer = try require("native steering action", button("引导当前任务", in: view))
+        let queue = try require("native queue action", button("排队作为下一轮", in: view))
+        try check(!steer.isEnabled && steer.frame.midY > queue.frame.midY, "Idle steering availability or button order")
+        var measures: [String: Double] = [:]
+        for index in 0..<2 {
+            let prompt = "request \(index)"
+            write(prompt, to: composer, in: window)
+            try require("native send action", button("发送", in: view)).performClick(nil)
+            try await until("initial answer visible in the same native turn") {
+                steer.isEnabled && composer.string.isEmpty && transcript(view).contains("partial \(index)")
+            }
+            let instruction = index == 0 ? "direct steering" : "converted steering"
+            write(instruction, to: composer, in: window)
+            var dispatchStart = clock()
+            var dispatchHeap = heap()
+            if index == 0 {
+                steer.performClick(nil)
+            } else {
+                queue.performClick(nil)
+                try await until("queued item waits while the original turn runs") { labels(view) == ["排队 · 等待  converted steering"] }
+                let row = try require("queued row available for conversion", queueRow(instruction, in: view))
+                let titles = walk(row).compactMap { ($0 as? NSButton)?.title }
+                try check(titles == ["编辑", "↑", "↓", "转为引导", "×"], "WPF pending row commands are out of order: \(titles)")
+                window.setContentSize(NSSize(width: 390, height: 620))
+                view.layoutSubtreeIfNeeded()
+                try check(walk(row).compactMap { $0 as? NSButton }.allSatisfy { view.bounds.contains(view.convert($0.bounds, from: $0)) },
+                          "Narrow queue row clips its conversion controls")
+                try capture(view, to: output.appendingPathComponent("waiting-narrow.png"))
+                write("unsubmitted draft", to: composer, in: window)
+                dispatchStart = clock()
+                dispatchHeap = heap()
+                try require("queue-to-steering action", button("转为引导", in: row)).performClick(nil)
+            }
+            try await until("native row reflects a real awaiting steering receipt") {
+                visibleLabels(view).contains("引导 · 发送中  " + instruction) && composer.isEditable
+            }
+            let name = index == 0 ? "steer" : "convert"
+            measures[name + "DispatchMs"] = clock() - dispatchStart
+            measures[name + "LiveBytes"] = Double(heap() - dispatchHeap)
+            measures[name + "Controls"] = Double(controls(view))
+            if index == 0 { try check(composer.string.isEmpty, "Durably staged steering left the submitted draft") }
+            else { try check(composer.string == "unsubmitted draft", "Converting an earlier queued prompt consumed the live draft") }
+            try check(transcript(view).contains("partial \(index)") && transcript(view).components(separatedBy: prompt).count == 2,
+                      "Steering created a second turn or discarded the partial answer")
+            try capture(view, to: output.appendingPathComponent("dispatching-\(index).png"))
+            try Data().write(to: output.appendingPathComponent("release-\(2 * index + 1)"))
+            try await until("native bridge received the real receipt and ended that same turn") {
+                !steer.isEnabled && visibleLabels(view).allSatisfy { !$0.hasPrefix("引导 · ") } &&
+                    transcript(view).contains("done \(index)")
+            }
+            try check(transcript(view).contains("partial \(index)") && transcript(view).components(separatedBy: prompt).count == 2,
+                      "Saved steering duplicated the question or discarded the earlier visible partial")
+        }
+        try check(composer.string == "unsubmitted draft", "New draft disappeared at the receipt")
+        controller.close()
+        await controller.finishCleanup()
+        controller.show(root: project, selecting: "one")
+        try await until("reopen keeps both turns and the unsubmitted draft") {
+            composer.string == "unsubmitted draft" && transcript(view).contains("done 1")
+        }
+        try check(visibleLabels(view).allSatisfy { !$0.hasPrefix("引导 · ") }, "Reopen repeated an accepted steering message")
+        try capture(view, to: output.appendingPathComponent("accepted.png"))
         try store(measures, in: output)
         window.orderOut(nil)
     }

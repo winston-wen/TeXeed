@@ -12,6 +12,9 @@ import AppKit
     private var editing: (id: String, input: NSTextView)?
     private var controls: [NSControl] = []
     private var isSaving = false
+    private var canSteer = false
+    private var dispatchingSteers: Set<String> = []
+    private var acceptedSteers: Set<String> = []
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -68,6 +71,14 @@ import AppKit
         if delivered.insert(id).inserted { render() }
     }
 
+    func setSteering(available: Bool, dispatching: Set<String>, accepted: Set<String>) {
+        guard canSteer != available || dispatchingSteers != dispatching || acceptedSteers != accepted else { return }
+        canSteer = available
+        dispatchingSteers = dispatching
+        acceptedSteers = accepted
+        if state?.items.isEmpty == false { render() }
+    }
+
     func setSaving(_ saving: Bool) {
         isSaving = saving
         for control in controls { control.isEnabled = !saving }
@@ -75,7 +86,7 @@ import AppKit
     }
 
     private func render() {
-        let items = state?.items.filter { !delivered.contains($0.id) } ?? []
+        let items = state?.items.filter { !delivered.contains($0.id) && !acceptedSteers.contains($0.id) } ?? []
         isHidden = items.isEmpty && state?.error == nil
         heading.stringValue = state?.error != nil ? "待处理消息无法读取" : state?.paused == true ? "待处理消息 · 已暂停" : "待处理消息"
         heading.toolTip = state?.error ?? state?.pauseReason
@@ -97,7 +108,8 @@ import AppKit
     }
 
     private func messageRow(_ item: AIFollowUpItem) -> NSStackView {
-        let phase = switch item.state {
+        let status = item.kind == "steer" && item.state == "pending" && dispatchingSteers.contains(item.id) ? "dispatching" : item.state
+        let phase = switch status {
         case "unknown": "结果未知"
         case "failed": "失败"
         case "dispatching": "发送中"
@@ -119,12 +131,15 @@ import AppKit
             row.addArrangedSubview(action("编辑", "编辑消息文字") { [weak self] in self?.beginEdit(item) })
             row.addArrangedSubview(action("↑", "上移") { [weak self] in self?.onChange?(.move(item.id, -1)) })
             row.addArrangedSubview(action("↓", "下移") { [weak self] in self?.onChange?(.move(item.id, 1)) })
+            if canSteer {
+                row.addArrangedSubview(action("转为引导", "将排队消息交给当前任务") { [weak self] in self?.onChange?(.convert(item.id)) })
+            }
         }
         if item.state == "unknown" || item.state == "failed" {
             let tip = item.kind == "steer" ? "将此消息作为下一轮排队发送" : "确认后再次发送"
             row.addArrangedSubview(action("重试", tip) { [weak self] in self?.onChange?(.retry(item.id)) })
         }
-        if item.state != "dispatching", item.kind != "steer" || item.state != "pending" {
+        if status != "dispatching", item.kind != "steer" || status != "pending" {
             row.addArrangedSubview(action("×", "删除这条待处理消息") { [weak self] in self?.onChange?(.remove(item.id)) })
         }
         return row

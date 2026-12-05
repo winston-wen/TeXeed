@@ -23,6 +23,12 @@ import AppKit
     private var composerWrite: Task<AINotebook, Error>?
     private var sendTask: Task<Void, Never>?
     private var queueTask: Task<Void, Never>?
+    private var steering: SteeringScope?
+
+    private struct SteeringScope: Equatable {
+        let channel: String
+        let turn: String
+    }
     private var queueGeneration = 0
     private var mayContinueQueue = false
     private var pendingAttachmentReads: Set<UUID> = []
@@ -109,6 +115,7 @@ import AppKit
         view.onDraft = { [weak self] in self?.draftChanged($0) }
         view.onSend = { [weak self] in self?.send($0) }
         view.onEnqueue = { [weak self] in self?.enqueueDraft() }
+        view.onSteer = { [weak self] in self?.stageSteer() }
         view.onFollowUpAction = { [weak self] in self?.changeFollowUps($0) }
         view.onRetry = { [weak self] id in
             guard let self, let last = conversation?.turns.last, last.id == id, last.canRetry == true else { return }
@@ -196,6 +203,7 @@ import AppKit
         presentComposerChoices?.cancel()
         if let composerPreferenceWrite { cleanupTasks.append(composerPreferenceWrite) }
         queueGeneration += 1
+        endSteering()
         mayContinueQueue = false
         pendingAttachmentReads.removeAll()
         if let queueTask { cleanupTasks.append(queueTask) }
@@ -403,11 +411,42 @@ import AppKit
         changeQueue("enqueue", text: view.draft)
     }
 
+    private func stageSteer() {
+        guard steering != nil else { return }
+        guard pendingAttachmentReads.isEmpty else { view.showNotice("请等待附件读取完成。"); return }
+        changeQueue("steer", text: view.draft)
+    }
+
+    private func endSteering() {
+        guard steering != nil else { return }
+        steering = nil
+        view.setSteeringAvailable(false)
+    }
+
+    private func receiveSteering(_ progress: BridgeProgress) -> Bool {
+        switch progress.event {
+        case "steeringReady":
+            if let channel = progress.text, !channel.isEmpty, let turn = progress.id {
+                steering = .init(channel: channel, turn: turn)
+                view.setSteeringAvailable(true)
+            }
+        case "steerDispatching":
+            if let id = progress.id { view.dispatchingSteer(id) }
+        case "steerAccepted":
+            if let id = progress.id { view.acceptSteer(id) }
+        default: return false
+        }
+        return true
+    }
+
     private func changeFollowUps(_ action: AIFollowUpAction) {
         switch action {
         case let .edit(id, text): changeQueue("edit", item: id, text: text)
         case let .remove(id): changeQueue("remove", item: id)
         case let .move(id, offset): changeQueue("move", item: id, offset: offset)
+        case let .convert(id):
+            guard pendingAttachmentReads.isEmpty else { view.showNotice("请等待附件读取完成。"); return }
+            changeQueue("convert", item: id)
         case let .retry(id): changeQueue("retry", item: id)
         case .resume: changeQueue("resume")
         }
@@ -416,6 +455,10 @@ import AppKit
     private func changeQueue(_ operation: String, item: String? = nil, text: String? = nil, offset: Int? = nil) {
         guard !renamingProjectFile, queueTask == nil, let root, let id = selectedID else { return }
         let generation = queueGeneration
+        let needsSteering = operation == "steer" || operation == "convert"
+        let scope = needsSteering ? steering : nil
+        guard !needsSteering || scope != nil else { return }
+        let usesDraft = operation == "enqueue" || operation == "steer"
         view.setFollowUpsSaving(true)
         queueTask = Task { [weak self] in
             guard let self, queueGeneration == generation, self.root == root, selectedID == id else { return }
@@ -427,12 +470,18 @@ import AppKit
                 }
             }
             do {
-                if operation == "enqueue" {
+                if usesDraft {
                     try await flushDraft()
                     try await flushAnnotation()
                     guard queueGeneration == generation, view.draft == text else { return }
                 }
+                if let scope, steering != scope {
+                    view.showNotice("原轮次已结束，草稿或排队消息仍保留。")
+                    return
+                }
                 var request = BridgeRequest("aiQueue")
+                request.steeringChannel = scope?.channel
+                request.turnId = scope?.turn
                 request.root = root
                 request.conversationId = id
                 request.queueAction = operation
@@ -445,10 +494,21 @@ import AppKit
                     latest = (try? await recoverQueue(root: root, conversation: id)) ?? latest
                     guard queueGeneration == generation else { return }
                 }
-                if operation == "enqueue", let text, view.draft == text, view.clearDraft(ifMatching: text) {
+                if let scope, steering != scope {
+                    var refresh = BridgeRequest("aiNotebook")
+                    refresh.root = root
+                    refresh.conversationId = id
+                    refresh.preserveActiveConversation = true
+                    latest = (try? await Bridge.required(refresh)) ?? latest
+                    guard queueGeneration == generation else { return }
+                }
+                if usesDraft, let text, view.clearDraft(ifMatching: text) {
                     draftTask?.cancel()
                     draftEdit = nil
-                    view.showNotice("消息已排队。")
+                    if operation == "enqueue" { view.showNotice("消息已排队。") }
+                }
+                if let scope, steering == scope {
+                    view.showNotice(operation == "steer" ? "引导已保存，等待当前任务交接。" : "排队消息已转为引导，等待当前任务交接。")
                 }
                 apply(latest, selection: id, replaceDraft: false)
                 if operation == "edit", let item { view.finishEditingQueuedMessage(item) }
@@ -577,10 +637,12 @@ import AppKit
         case .unlock: command = "aiFormUnlock"
         }
         let continuation = action == .confirm || action == .retry
+        let generation = queueGeneration
         sendTask = Task { [weak self] in
             guard let self else { return }
             defer {
-                if self.root == root, selectedID == id {
+                if self.root == root, selectedID == id, queueGeneration == generation {
+                    endSteering()
                     sendTask = nil
                     advanceQueue()
                 }
@@ -602,13 +664,14 @@ import AppKit
                     request.projectToolMailbox = mailbox?.directoryPath
                     view.setActivity("正在继续本轮…", sending: true, retrying: turn, continuingPractice: true)
                     value = try await Bridge.streaming(request) { [weak self] update in
-                        guard let self, self.root == root, !relayProjectTool(update, via: mailbox) else { return }
+                        guard let self, self.root == root, queueGeneration == generation,
+                              !relayProjectTool(update, via: mailbox), !receiveSteering(update) else { return }
                         if update.event != "accepted" { view.receive(update) }
                     }
                 } else {
                     value = try await Bridge.required(request)
                 }
-                guard self.root == root, selectedID == id else { return }
+                guard self.root == root, selectedID == id, queueGeneration == generation else { return }
                 apply(value, selection: id, replaceDraft: false)
                 if action != .unlock { mayContinueQueue = conversation?.followUps?.canDispatch == true }
                 view.setActivity("", sending: false)
@@ -671,6 +734,7 @@ import AppKit
             guard let self else { return }
             defer {
                 if self.root == root, queueGeneration == generation {
+                    endSteering()
                     sendTask = nil
                     advanceQueue()
                 }
@@ -714,7 +778,7 @@ import AppKit
                 var accepted = false
                 let value: AINotebook = try await Bridge.streaming(request) { [weak self] event in
                     guard let self, self.root == root, queueGeneration == generation else { return }
-                    if relayProjectTool(event, via: mailbox) { return }
+                    if relayProjectTool(event, via: mailbox) || receiveSteering(event) { return }
                     if event.event == "accepted" {
                         accepted = true
                         if let turn = event.id { view.acceptLiveTurn(turn) }

@@ -47,7 +47,14 @@
     }
   }
   state.pausedFollowups ||= {};
-  for (const [id, items] of Object.entries(state.followups || {})) if (items.length) state.pausedFollowups[id] = true;
+  for (const [id, items] of Object.entries(state.followups || {})) if (items.length) {
+    state.pausedFollowups[id] = true;
+    for (const item of items.filter(entry => entry.kind === 'steer')) {
+      if (item.state === 'dispatching') item.state = 'unknown';
+      else if (item.state === 'pending') item.state = 'failed';
+    }
+  }
+  const mockSteers = new Map();
   const running = new Set();
   const session = id => state.sessions.find(s => s.id === id);
   const current = () => session(state.active) || state.sessions[0];
@@ -522,7 +529,8 @@
   }
   function renderFollowups() {
     const active = running.has(current().id), blocked = state.pending?.kind === 'branch';
-    $('steer').disabled = $('enqueue').disabled = !active || blocked;
+    $('enqueue').disabled = !active || blocked;
+    $('steer').disabled = !active || blocked || !current().turns.length;
     $('conversation-model').disabled = $('conversation-effort').disabled = active;
     $('send').disabled = active || pendingFileReads > 0;
     $('demo-running-status').hidden = !active;
@@ -533,7 +541,7 @@
     if (items.length) {
       const header = document.createElement('div'); header.className = 'followup-header';
       appendText('span', '', state.pausedFollowups?.[current().id] ? '待处理消息 · 已暂停' : '待处理消息', header);
-      if (state.pausedFollowups?.[current().id] && items.some(item => !item.state || item.state === 'pending')) {
+      if (state.pausedFollowups?.[current().id] && items.some(item => item.kind !== 'steer' && (!item.state || item.state === 'pending'))) {
         const resume = document.createElement('button'); resume.type = 'button'; resume.textContent = '继续排队';
         resume.addEventListener('click', () => { const id = current().id; state.pausedFollowups[id] = false; if (!save()) { state.pausedFollowups[id] = true; return; } if (!running.has(id)) dispatchFollowup(); renderFollowups(); });
         header.appendChild(resume);
@@ -543,23 +551,72 @@
     for (const item of items) {
       const row = document.createElement('div'); row.className = 'followup-row';
       const needsReview = item.state === 'unknown' || item.state === 'failed';
-      const phase = item.state === 'unknown' ? '结果未知' : item.state === 'failed' ? '失败' : '等待';
-      appendText('span', 'followup-kind', `排队 · ${phase}`, row);
-      const text = document.createElement('input'); text.value = item.question; text.setAttribute('aria-label', '编辑排队消息'); text.readOnly = needsReview;
+      const phase = { unknown: '结果未知', failed: '失败', dispatching: '发送中' }[item.state] || '等待';
+      const steering = item.kind === 'steer';
+      appendText('span', 'followup-kind', `${steering ? '引导' : '排队'} · ${phase}`, row);
+      const text = document.createElement('input'); text.value = item.question; text.setAttribute('aria-label', '编辑排队消息'); text.readOnly = needsReview || steering;
       text.addEventListener('change', () => { const before = item.question; item.question = text.value; if (!save()) { item.question = before; text.value = before; } });
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', '移除排队消息');
       remove.addEventListener('click', () => { const index = items.indexOf(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); return; } renderFollowups(); });
       if (needsReview) {
         const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = '重试';
-        retry.addEventListener('click', () => { const before = item.state; item.state = 'pending'; if (!save()) { item.state = before; return; } renderFollowups(); });
+        retry.addEventListener('click', () => {
+          const before = { ...item };
+          item.state = 'pending'; item.kind = 'queue';
+          delete item.turnId;
+          if (!save()) { Object.keys(item).forEach(key => delete item[key]); Object.assign(item, before); return; }
+          renderFollowups();
+        });
         row.append(text, retry, remove); box.appendChild(row); continue;
       }
+      if (steering) { row.append(text); box.appendChild(row); continue; }
       const move = (offset) => { const index = items.indexOf(item), next = index + offset, neighbor = items[next]; if (!neighbor || (neighbor.state && neighbor.state !== 'pending')) return; [items[index], items[next]] = [items[next], items[index]]; if (!save()) { [items[index], items[next]] = [items[next], items[index]]; return; } renderFollowups(); };
       const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.setAttribute('aria-label', '上移排队消息'); up.disabled = items.indexOf(item) === 0; up.addEventListener('click', () => move(-1));
       const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.setAttribute('aria-label', '下移排队消息'); down.disabled = items.indexOf(item) === items.length - 1; down.addEventListener('click', () => move(1));
-      const convert = document.createElement('button'); convert.type = 'button'; convert.textContent = '转为引导'; convert.disabled = !active; convert.addEventListener('click', () => { const index = items.indexOf(item), turn = current().turns.at(-1); if (!turn) return; turn.steers ||= []; turn.steers.push(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); turn.steers.pop(); return; } renderTranscript(); renderFollowups(); $('status').textContent = '示例消息已转为引导，未连接 AI。'; });
-      row.append(text, convert, up, down, remove); box.appendChild(row);
+      row.append(text, up, down);
+      if (active && current().turns.length) {
+        const convert = document.createElement('button'); convert.type = 'button'; convert.textContent = '转为引导';
+        convert.addEventListener('click', () => {
+          const before = JSON.stringify(state);
+          const turn = current().turns.at(-1);
+          if (!turn) return;
+          items.splice(items.indexOf(item), 1);
+          items.push({ ...item, kind: 'steer', state: 'pending', turnId: turn.id });
+          if (!save()) { state = JSON.parse(before); return; }
+          startMockSteer(current().id, item.id);
+          $('status').textContent = '排队消息已转为引导，等待当前任务交接。';
+        });
+        row.append(convert);
+      }
+      row.append(remove); box.appendChild(row);
     }
+  }
+  function startMockSteer(sessionId, itemId) {
+    const item = state.followups[sessionId].find(entry => entry.id === itemId);
+    item.state = 'dispatching';
+    if (!save()) { item.state = 'pending'; renderFollowups(); return; }
+    const token = Symbol();
+    mockSteers.set(itemId, token);
+    renderFollowups();
+    setTimeout(() => {
+      if (mockSteers.get(itemId) !== token) return;
+      acceptMockSteers(sessionId, itemId);
+    }, 240);
+  }
+  function acceptMockSteers(sessionId, itemId) {
+    const items = state.followups?.[sessionId] || [];
+    const pending = items.filter(item => item.kind === 'steer' && item.state === 'dispatching' && (!itemId || item.id === itemId));
+    if (!running.has(sessionId) || !pending.length) return;
+    const before = JSON.stringify(state);
+    for (const item of pending) {
+      mockSteers.delete(item.id);
+      const turn = session(sessionId)?.turns.find(entry => entry.id === item.turnId);
+      if (!turn) { item.state = 'failed'; continue; }
+      (turn.steers ||= []).push(item);
+      items.splice(items.indexOf(item), 1);
+    }
+    if (!save()) { state = JSON.parse(before); return; }
+    if (state.active === sessionId) { renderTranscript(); renderFollowups(); $('status').textContent = '当前示例轮已收到引导。'; }
   }
   function submitFollowup(queued) {
     if (!running.has(current().id) || state.pending?.kind === 'branch' || pendingFileReads) return;
@@ -568,11 +625,13 @@
     if (!queued && !current().turns.length) { $('status').textContent = '没有可引导的模拟轮次。'; return; }
     const before = JSON.stringify(state), item = { id: uid(), question, references: structuredClone(selected), attachments: structuredClone(files) };
     current().references = refs.filter(ref => ref.sourceLocked || ref.selected === false); current().references.filter(ref => ref.sourceLocked && ref.selected !== false).forEach(ref => { ref.selected = false; }); current().attachments = []; current().draft = '';
-    if (queued) { state.followups ||= {}; (state.followups[current().id] ||= []).push(item); }
-    else { const turn = current().turns.at(-1); if (!turn) { $('status').textContent = '没有可引导的模拟轮次。'; return; } (turn.steers ||= []).push(item); }
+    if (!queued) Object.assign(item, { kind: 'steer', state: 'pending', turnId: current().turns.at(-1).id });
+    state.followups ||= {};
+    (state.followups[current().id] ||= []).push(item);
     if (!save()) { state = JSON.parse(before); $('status').textContent = '无法保存，输入内容已保留。'; return; }
-    composer.value = ''; if (!queued) renderTranscript(); setComposer();
-    $('status').textContent = queued ? '已加入示例队列；可修改或移除。' : '已发送示例引导；未连接 AI。';
+    composer.value = ''; setComposer();
+    if (!queued) startMockSteer(current().id, item.id);
+    $('status').textContent = queued ? '已加入示例队列；可修改或移除。' : '引导已保存，等待当前任务交接。';
   }
   $('steer').addEventListener('click', () => submitFollowup(false));
   $('enqueue').addEventListener('click', () => submitFollowup(true));
@@ -584,11 +643,22 @@
     if (!save()) { current().turns.pop(); items.unshift(item); running.delete(id); return false; }
     running.add(id); renderTranscript(); $('status').textContent = '示例队列已发送一条；未连接 AI。'; return true;
   }
-  $('demo-stop').addEventListener('click', () => { const id = current().id; running.delete(id); state.pausedFollowups ||= {}; state.pausedFollowups[id] = true; if (save()) { $('status').textContent = '模拟已中止；待处理消息已暂停。'; renderFollowups(); } });
+  $('demo-stop').addEventListener('click', () => {
+    const id = current().id;
+    running.delete(id);
+    for (const item of state.followups?.[id] || []) if (item.kind === 'steer') {
+      mockSteers.delete(item.id);
+      if (item.state === 'dispatching') item.state = 'unknown';
+      else if (item.state === 'pending') item.state = 'failed';
+    }
+    state.pausedFollowups[id] = true;
+    if (save()) { $('status').textContent = '模拟已中止；待处理消息已暂停。'; renderFollowups(); }
+  });
   $('demo-running').addEventListener('click', () => {
     const id = current().id;
     if (!running.has(id)) { running.add(id); $('status').textContent = ''; }
     else {
+      acceptMockSteers(id);
       if (!dispatchFollowup()) $('status').textContent = state.pausedFollowups?.[id] ? '模拟运行已结束；队列仍处于暂停状态。' : '模拟运行已结束。';
     }
     renderFollowups();
@@ -946,8 +1016,8 @@
   document.addEventListener('keydown', e => { if (answerMarking && e.key === 'Escape') { setAnswerMarking(false); e.preventDefault(); } });
   window.branchDemo = {
     getState: () => JSON.parse(JSON.stringify(state)),
-    setState: next => { cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = JSON.parse(JSON.stringify(next)); state.bookmarks ||= []; restoreRelation(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
-    reset: () => { cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = initial(); restoreRelation(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
+    setState: next => { mockSteers.clear(); cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = JSON.parse(JSON.stringify(next)); state.bookmarks ||= []; restoreRelation(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
+    reset: () => { mockSteers.clear(); cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = initial(); restoreRelation(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
     makeFixture: (turnCount = 120, branchCount = 60) => { const fixture = initial(); const root = fixture.sessions[0]; root.turns = Array.from({ length: turnCount }, (_, i) => ({ id: 'fixture-turn-' + i, question: '测试问题 ' + i, answer: [ { id: 'fixture-block-' + i, kind: 'paragraph', text: '同一阅读场景的固定测试内容。'.repeat(8) } ], demo: true })); for (let i = 0; i < branchCount; i++) fixture.sessions.push({ id: 'fixture-branch-' + i, title: '追问 ' + i, parent: 'root', source: { blockId: 'fixture-block-' + (i % turnCount), quote: '同一阅读场景' }, draft: '', turns: [] }); return fixture; },
     seedPerf: turns => { const fixture = initial(); fixture.sessions[0].turns = turns.map((t, i) => ({ id: t.id || 'fixture-turn-' + i, question: t.question, answer: Array.isArray(t.answer) ? t.answer : [{ id: 'fixture-block-' + i, kind: 'paragraph', text: String(t.answer || '') }], demo: true })); window.branchDemo.setState(fixture); }
   };

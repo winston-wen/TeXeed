@@ -109,7 +109,10 @@ internal static partial class Program
                 AiStorage.Save(root, book);
             }
             foreach (var item in dispatching)
+            {
+                output.Publish(new("steerDispatching", "", item.Id));
                 Observe?.Invoke(new("steer-" + item.Id, "activity", "引导：" + (item.Prompt.Length > 0 ? item.Prompt : "引用与附件")));
+            }
         }
 
         private async Task AfterAcceptedAsync(IReadOnlyList<string> ids, CancellationToken ct)

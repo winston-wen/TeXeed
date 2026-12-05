@@ -302,7 +302,7 @@ struct AIFollowUpItem: Decodable, Equatable {
 }
 
 enum AIFollowUpAction {
-    case edit(String, String), remove(String), move(String, Int), retry(String), resume
+    case edit(String, String), remove(String), move(String, Int), convert(String), retry(String), resume
 }
 
 struct AINotebook: Decodable {

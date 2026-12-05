@@ -33,7 +33,7 @@ def build(source_root, directory, optimize=False):
     return executable
 
 
-def run(bridge, output, executable=None, measuring=False, expected_requests=3):
+def run(bridge, output, executable=None, measuring=False, expected_requests=3, steering=False):
     output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix='run-', dir=output.resolve()))
     project = run / 'project'
@@ -66,21 +66,37 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3):
                 index = len(sent)
                 sent.append(payload)
             (run / f'request-{index}').write_text(json.dumps(payload, ensure_ascii=False))
-            for _ in range(1250):
-                if (run / f'release-{index}').exists():
-                    break
-                time.sleep(0.02)
-            else:
-                self.send_error(400, 'No release from the native probe')
-                return
-            messages = [dict(type='message', role='assistant', content=[dict(type='output_text', text=f'mock: {index}')])]
-            body = ('data: ' + json.dumps(dict(type='response.completed', response=dict(output=messages))) + '\n\n').encode()
-            try:
+            def event(value):
+                return ('data: ' + json.dumps(value) + '\n\n').encode()
+
+            def released(target):
+                for _ in range(750):
+                    if (run / f'release-{target}').exists():
+                        return True
+                    time.sleep(0.02)
+                return False
+
+            def headers():
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/event-stream')
-                self.send_header('Content-Length', str(len(body)))
                 self.end_headers()
-                self.wfile.write(body)
+
+            def complete(answer):
+                messages = [dict(type='message', role='assistant', content=[dict(type='output_text', text=answer)])]
+                self.wfile.write(event(dict(type='response.completed', response=dict(output=messages))))
+
+            try:
+                if steering and index % 2 == 0:
+                    headers()
+                    self.wfile.write(event(dict(type='response.output_text.delta', delta=f'partial {index // 2}')))
+                    self.wfile.flush()
+                    released(index + 1)
+                    return
+                if not released(index):
+                    self.send_error(400, 'No release from the native probe')
+                    return
+                headers()
+                complete(f'done {index // 2}' if steering else f'mock: {index}')
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
@@ -91,10 +107,25 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3):
         Id='proof', Name='Isolated mock', BaseUrl=f'http://127.0.0.1:{server.server_port}/v1', Model='fixture', ReasoningEffort='', Kind='responses')])))
     try:
         env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()), CFFIXED_USER_HOME=str(home))
-        args = [executable, project, run] + (['--measurement'] if measuring else [])
+        args = [executable, project, run] + (['--measurement'] if measuring else ['--steering'] if steering else [])
         subprocess.run(args, check=True, env=env, timeout=55)
         assert len(sent) == expected_requests, f'Expected {expected_requests} actual loopback requests, saw {len(sent)}'
         conversation = json.loads(notebook.read_text())['Conversations'][0]
+        if steering:
+            assert conversation['Draft'] == 'unsubmitted draft'
+            assert [turn['Prompt'] for turn in conversation['Turns']] == ['request 0', 'request 1']
+            for index, turn in enumerate(conversation['Turns']):
+                instruction = ['direct steering', 'converted steering'][index]
+                resumes = sent[2 * index + 1]['input']
+                assert any(f'partial {index}' in json.dumps(item) for item in resumes), resumes
+                assert sum(instruction in json.dumps(item) for item in resumes) == 1, resumes
+                history = turn['__texeed_steering_history_v1']
+                assert len(history) == 1 and history[0]['Prompt'] == instruction, history
+            durable = conversation['__texeed_followups_v1']['Items']
+            assert len(durable) == 2 and all(item['State'] == 'accepted' for item in durable), durable
+            assert [record['Id'] for record in durable] == [turn['__texeed_steering_history_v1'][0]['Id']
+                                                         for turn in conversation['Turns']]
+            return json.loads((run / 'metrics.json').read_text())
         if expected_requests == 3:
             assert conversation['Draft'] == 'independent current draft'
             assert [turn['Prompt'] for turn in conversation['Turns']] == ['initial run', 'queued 1', 'queued 2 revised']
@@ -124,7 +155,10 @@ def compare(bridge, output, baseline, dotnet, rounds):
         baseline_app = baseline_build.result()
         candidate_app = active_build.result()
         bridge_build.result()
-    versions = [('previous', baseline_app, old_runtime / 'TeXeed.Mac.Bridge', 1), ('candidate', candidate_app, bridge, 3)]
+    old_view = old / 'src/TeXeed.Mac/Sources/TeXeedMac/AIWorkspaceView.swift'
+    previous_requests = 3 if 'onEnqueue' in old_view.read_text() else 1
+    versions = [('previous', baseline_app, old_runtime / 'TeXeed.Mac.Bridge', previous_requests),
+                ('candidate', candidate_app, bridge, 3)]
     rows = []
     for count in range(rounds + 2):
         for name, executable, backend, requests in (versions if count % 2 == 0 else reversed(versions)):
@@ -148,6 +182,7 @@ if __name__ == '__main__':
     parser.add_argument('bridge', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/ai-queue-native')
     parser.add_argument('--benchmark', metavar='BASELINE', help='Pair the same normal send with a historical source revision')
+    parser.add_argument('--steering', action='store_true', help='Click real AppKit steer and convert controls against local SSE')
     parser.add_argument('--dotnet', default='dotnet')
     parser.add_argument('--rounds', type=int, default=5)
     args = parser.parse_args()
@@ -156,4 +191,4 @@ if __name__ == '__main__':
     if args.benchmark:
         compare(args.bridge, args.output, args.benchmark, args.dotnet, args.rounds)
     else:
-        run(args.bridge, args.output)
+        run(args.bridge, args.output, steering=args.steering, expected_requests=4 if args.steering else 3)

@@ -85,6 +85,7 @@ enum AIKeychain {
     var onDraft: ((String) -> Void)?
     var onSend: ((String) -> Void)?
     var onEnqueue: (() -> Void)?
+    var onSteer: (() -> Void)?
     var onFollowUpAction: ((AIFollowUpAction) -> Void)?
     var onRetry: ((String) -> Void)?
     var onTurnFold: (([AITurnFoldEdit]) -> Void)?
@@ -124,6 +125,9 @@ enum AIKeychain {
     private weak var composerStack: NSStackView?
     private weak var composerRow: NSStackView?
     private var savingFollowUps = false
+    private var canSteer = false
+    private var steerDispatches: Set<String> = []
+    private var steerReceipts: Set<String> = []
     private let mentions = AIMentionPicker()
     private var mentionRoot: String?
     private var mentionContents: [AIMentionCandidate]?
@@ -135,6 +139,7 @@ enum AIKeychain {
     private var composerCatalog: AIComposerCatalog?
     private var preferencesBusy = false
     private let sendButton = ActionButton("发送", symbol: "arrow.up.circle.fill", fire: {})
+    private let steerButton = ActionButton("引导当前任务", symbol: "arrow.turn.right.up", fire: {})
     private let queueButton = ActionButton("排队作为下一轮", symbol: "text.badge.plus", fire: {})
     private let stopButton = ActionButton("停止", symbol: "stop.circle.fill", fire: {})
     private let addAttachment = ActionButton("添加附件", symbol: "plus.circle", fire: {})
@@ -264,7 +269,7 @@ enum AIKeychain {
         composerLines.paper = palette.sidebar
         composerLines.needsDisplay = true
         status.textColor = palette.muted
-        for button in [modelButton, effortButton, sendButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
+        for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
@@ -287,6 +292,7 @@ enum AIKeychain {
             cancelAnnotation()
         }
         current = next
+        if replacingConversation { steerDispatches.removeAll(); steerReceipts.removeAll() }
         showFollowUps(next?.followUps, reset: replacingConversation)
         updateComposerPreferences()
         if replaceDraft || replacingConversation {
@@ -380,6 +386,29 @@ enum AIKeychain {
         followUps?.setSaving(saving)
         updateComposerPreferences()
         refreshSend()
+    }
+
+    func setSteeringAvailable(_ available: Bool) {
+        guard canSteer != available else { return }
+        canSteer = available
+        if available { steerDispatches.removeAll(); steerReceipts.removeAll() }
+        updateSteeringRows()
+        refreshSend()
+    }
+
+    func dispatchingSteer(_ id: String) {
+        if steerDispatches.insert(id).inserted { updateSteeringRows() }
+    }
+
+    func acceptSteer(_ id: String) {
+        if steerReceipts.insert(id).inserted {
+            steerDispatches.remove(id)
+            updateSteeringRows()
+        }
+    }
+
+    private func updateSteeringRows() {
+        followUps?.setSteering(available: canSteer, dispatching: steerDispatches, accepted: steerReceipts)
     }
 
     func acceptQueuedMessage(_ id: String) { followUps?.accepted(id) }
@@ -485,7 +514,7 @@ enum AIKeychain {
         composer.setAccessibilityLabel("AI 对话输入")
         input.documentView = composer
         composerLines.attach(to: composer, in: input)
-        let followUpButtons = NSStackView(views: [queueButton, NSView()])
+        let followUpButtons = NSStackView(views: [steerButton, queueButton, NSView()])
         followUpButtons.orientation = .vertical
         followUpButtons.alignment = .centerX
         followUpButtons.edgeInsets = NSEdgeInsets(top: 8, left: 0, bottom: 0, right: 8)
@@ -550,6 +579,10 @@ enum AIKeychain {
         effortButton.fire = { [weak self] in if let self { onModel?(.effort, effortButton) } }
         stopButton.fire = { [weak self] in self?.onStop?() }
         sendButton.fire = { [weak self] in self?.send() }
+        steerButton.fire = { [weak self] in self?.onSteer?() }
+        steerButton.toolTip = "引导当前任务"
+        steerButton.setAccessibilityLabel("引导当前任务")
+        steerButton.setAccessibilityIdentifier("TeXeed.AI.Steer")
         queueButton.fire = { [weak self] in self?.onEnqueue?() }
         queueButton.toolTip = "排队作为下一轮"
         queueButton.setAccessibilityLabel("排队作为下一轮")
@@ -592,6 +625,7 @@ enum AIKeychain {
 
     private func showFollowUps(_ state: AIFollowUpState?, reset: Bool) {
         if let followUps {
+            updateSteeringRows()
             followUps.display(state, reset: reset)
             return
         }
@@ -603,8 +637,9 @@ enum AIKeychain {
         stack.insertArrangedSubview(panel, at: index)
         panel.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         panel.setSaving(savingFollowUps)
-        panel.display(state, reset: reset)
         followUps = panel
+        updateSteeringRows()
+        panel.display(state, reset: reset)
     }
 
     private func renderTranscript(scrollToEnd: Bool) {
@@ -1943,6 +1978,7 @@ enum AIKeychain {
     private func refreshSend() {
         let hasText = !composer.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasComment = current?.references.contains { $0.selected && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } == true
+        steerButton.isEnabled = current != nil && !savingFollowUps && isSending && canSteer
         queueButton.isEnabled = current != nil && !savingFollowUps && isSending
         sendButton.isEnabled = !preferencesBusy && current != nil && !savingFollowUps &&
             (hasText || hasComment || current?.turns.contains { $0.form?.canSubmit == true } == true)
