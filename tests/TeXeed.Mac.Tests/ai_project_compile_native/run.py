@@ -28,7 +28,7 @@ def finish():
     return dict(type='message', role='assistant', content=[dict(type='output_text', text='Fixture verified')])
 
 
-def run(bridge, binary, output):
+def run(bridge, binary, output, research_note=False):
     source = ROOT / 'src/TeXeed.Mac/Sources/TeXeedMac'
     output.mkdir(parents=True, exist_ok=True)
     evidence = Path(tempfile.mkdtemp(prefix='run-', dir=output.resolve()))
@@ -42,15 +42,29 @@ def run(bridge, binary, output):
         path for path in source.glob('*.swift') if path.name != 'AppDelegate.swift')), str(HERE / 'Probe.swift'), '-o', executable], check=True)
 
     root = evidence / 'project'
-    notes = root / 'notes'
-    notes.mkdir(parents=True)
-    (root / 'main.tex').write_text(tex('Default marker'), encoding='utf-8')
-    (root / 'shared.tex').write_text(r'\newcommand{\FixtureMarker}{Alternate marker}', encoding='utf-8')
-    (notes / 'alternate.tex').write_text(tex(r'\FixtureMarker', r'\input{shared.tex}' + '\n'), encoding='utf-8')
-    (notes / 'broken.tex').write_text(tex(r'\UnrecognizedNativeFixture'), encoding='utf-8')
+    if research_note:
+        scenario = json.loads((HERE / 'research-note.json').read_text())
+        shutil.copytree(ROOT / 'examples/ResearchNote', root, symlinks=True, ignore=shutil.ignore_patterns('.texeed'))
+        for name, content in scenario['sources'].items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding='utf-8')
+    else:
+        scenario = dict(alternate='notes/alternate.tex', broken='notes/broken.tex',
+                        defaultBefore='Default marker', defaultAfter='Saved default marker',
+                        alternateAfter='Alternate marker', defaultPages=1, alternatePages=1, alternateSyncLine=4)
+        notes = root / 'notes'
+        notes.mkdir(parents=True)
+        (root / 'main.tex').write_text(tex('Default marker'), encoding='utf-8')
+        (root / 'shared.tex').write_text(r'\newcommand{\FixtureMarker}{Alternate marker}', encoding='utf-8')
+        (root / scenario['alternate']).write_text(tex(r'\FixtureMarker', r'\input{shared.tex}' + '\n'), encoding='utf-8')
+        (root / scenario['broken']).write_text(tex(r'\UnrecognizedNativeFixture'), encoding='utf-8')
+    expectations = evidence / 'compile-expectations.json'
+    expectations.write_text(json.dumps(scenario))
     outside = evidence / 'outside.tex'
-    outside.write_text(tex('Outside marker'), encoding='utf-8')
-    (notes / 'linked.tex').symlink_to(outside)
+    outside.write_text(scenario.get('outside', tex('Outside marker')), encoding='utf-8')
+    outside_bytes = outside.read_bytes()
+    (root / 'linked.tex').symlink_to(outside)
     home = evidence / 'home'
     notebooks = home / 'ai' / 'projects'
     notebooks.mkdir(parents=True)
@@ -74,8 +88,8 @@ def run(bridge, binary, output):
             if len(requests) == 1:
                 items = [call('default', '')]
             elif len(requests) == 2:
-                items = [call('alternate', 'notes/alternate.tex'), call('broken', 'notes/broken.tex'),
-                         call('escape', '../outside.tex'), call('link', 'notes/linked.tex'), call('missing', 'missing.tex')]
+                items = [call('alternate', scenario['alternate']), call('broken', scenario['broken']),
+                         call('escape', '../outside.tex'), call('link', 'linked.tex'), call('missing', 'missing.tex')]
             else:
                 items = [finish()]
             response = ('data: ' + json.dumps(dict(type='response.completed', response=dict(output=items))) + '\n\n').encode()
@@ -93,20 +107,22 @@ def run(bridge, binary, output):
         Model='fixture', ReasoningEffort='', Kind='responses')])))
     try:
         env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()), CFFIXED_USER_HOME=str(home))
-        subprocess.run([executable, root, binary], check=True, env=env, timeout=65)
+        subprocess.run([executable, root, binary, expectations], check=True, env=env, timeout=65)
         assert len(requests) == 3, len(requests)
-        for key, target in [('default', 'main.tex'), ('alternate', 'notes/alternate.tex')]:
+        for key, target in [('default', 'main.tex'), ('alternate', scenario['alternate'])]:
             assert '编译成功' in results[key] and f'入口：{target}' in results[key] and '引擎：xelatex' in results[key], results[key]
         assert '当前默认入口仍为 main.tex' in results['alternate'], results['alternate']
-        assert '编译失败' in results['broken'] and '错误 notes/broken.tex:3 Undefined control sequence.' in results['broken'], results['broken']
+        assert '编译失败' in results['broken'] and f"错误 {scenario['broken']}:3 Undefined control sequence." in results['broken'], results['broken']
         assert '相对源码路径' in results['escape'], results['escape']
         assert '符号链接' in results['link'], results['link']
         assert '找不到指定的编译入口' in results['missing'], results['missing']
-        assert not (evidence / '.texeed').exists()
+        assert outside.read_bytes() == outside_bytes and not (evidence / '.texeed').exists()
+        hashes = {name: sha256((root / name).read_bytes()).hexdigest() for name in scenario.get('hashes', {})}
+        assert hashes == scenario.get('hashes', {}), hashes
         manifest = {str(pdf.relative_to(root)): sha256(pdf.read_bytes()).hexdigest()
                     for pdf in root.glob('.texeed/preview/**/*.pdf')}
-        assert manifest and {Path(path).stem for path in manifest} == {'main', 'alternate'}, manifest
-        (evidence / 'compile-results.json').write_text(json.dumps(dict(results=results, pdfs=manifest), ensure_ascii=False, indent=2) + '\n')
+        assert len(manifest) == 2 and {Path(path).stem for path in manifest} == {'main', Path(scenario['alternate']).stem}, manifest
+        (evidence / 'compile-results.json').write_text(json.dumps(dict(results=results, pdfs=manifest, sources=hashes), ensure_ascii=False, indent=2) + '\n')
         print('PASS real TeX Live, scoped entry diagnostics, output hashes and preserved default')
     finally:
         server.shutdown()
@@ -118,8 +134,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bridge', type=Path)
     parser.add_argument('--xelatex', default=shutil.which('xelatex'))
+    parser.add_argument('--research-note', action='store_true', help='Replay the ResearchNote files and drafts from the Windows native case')
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/ai-project-compile-native')
     args = parser.parse_args()
     if not args.xelatex:
         parser.error('Set --xelatex to the installed TeX Live executable')
-    run(args.bridge, args.xelatex, args.output)
+    run(args.bridge, args.xelatex, args.output, args.research_note)

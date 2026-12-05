@@ -1,0 +1,23 @@
+{
+  "alternate": "validation/main.tex",
+  "broken": "validation/broken.tex",
+  "defaultSource": "sections/method.tex",
+  "defaultBefore": "\\researchnote{Edit references.bib to try bibliography completion and recompilation.}\n",
+  "defaultAfter": "\\researchnote{Edit references.bib to try bibliography completion and recompilation.}\n\\typeout{TEXEED-PARITY-DEFAULT-SAVED}\n",
+  "defaultPDFMarker": "A Small Research Note",
+  "alternateBefore": "Alternate one.\n",
+  "alternateAfter": "Alternate one.\n\\typeout{TEXEED-PARITY-ALTERNATE-SAVED}\n",
+  "alternatePDFMarker": "Alternate three.",
+  "defaultPages": 2,
+  "alternatePages": 3,
+  "alternateSyncLine": 3,
+  "sources": {
+    "validation/main.tex": "\\documentclass{article}\n\\begin{document}\nAlternate one.\n\\newpage\nAlternate two.\n\\newpage\nAlternate three.\n\\end{document}\n",
+    "validation/broken.tex": "\\documentclass{article}\n\\begin{document}\n\\TeXeedParityUndefined\n\\end{document}\n"
+  },
+  "outside": "\\documentclass{article}\n\\begin{document}\nOutside sentinel.\n\\end{document}\n",
+  "hashes": {
+    "validation/main.tex": "fa5b98878f87e7239812d2b0cf34d971e82298df167c80acdca60f49225ac685",
+    "validation/broken.tex": "59d2db012fe9efb4faca56679967886067cd6ebbadb49f5c5eb9cd9a827192c2"
+  }
+}
