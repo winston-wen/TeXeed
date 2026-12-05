@@ -37,8 +37,11 @@ import AppKit
     var debounceMs = 1000
     var onState: (() -> Void)?
     var onPreview: ((String?) -> Void)?
+    var onAICompilePreview: ((String, String) -> Bool)?
     var onError: ((Error) -> Void)?
     private var buildTask: Task<Void, Never>?
+    private var aiBuildTask: Task<String, Error>?
+    private var loggedEntry: String?
     private var liveTask: Task<Void, Never>?
     private var indexTask: Task<Void, Never>?
     private var openingTask: Task<Void, Never>?
@@ -48,6 +51,7 @@ import AppKit
     private var queuedMarkdownSaves: Set<String> = []
 
     var entry: Entry? { mainPath.flatMap { entries[$0] } }
+    var previewCompilation: Compilation? { (loggedEntry ?? mainPath).flatMap { entries[$0]?.compilation } }
     var activeFile: ProjectFile? { activePath.flatMap { files[$0] } }
     var activeText: String { activePath.map(text(for:)) ?? "" }
 
@@ -105,6 +109,7 @@ import AppKit
                 }
                 installProject(project)
                 mainPath = project.mainPath
+                loggedEntry = nil
                 if !entryOrder.contains(project.mainPath) { entryOrder.append(project.mainPath) }
                 index = project.index
                 selectSource(project.mainPath)
@@ -201,6 +206,7 @@ import AppKit
     func selectEntry(_ path: String, source: Bool = true) {
         guard let target = entries[path], !opening, !building else { return }
         mainPath = path
+        loggedEntry = nil
         index = target.project.index
         if source {
             selectSource(path)
@@ -326,6 +332,7 @@ import AppKit
         if let draft = dirty.removeValue(forKey: previous) { dirty[next] = draft }
         if queuedMarkdownSaves.remove(previous) != nil { queuedMarkdownSaves.insert(next) }
         mainPath = mainPath.map(path)
+        loggedEntry = loggedEntry.map(path)
         activePath = activePath.map(path)
         entryOrder = entryOrder.map(path)
         tabs = tabs.map(path)
@@ -388,19 +395,7 @@ import AppKit
         if snapshot.isEmpty { return "已保存项目修改。" }
         building = true
         updateStatus("正在保存项目修改…")
-        defer {
-            building = false
-            onState?()
-            if !queuedMarkdownSaves.isEmpty {
-                let paths = queuedMarkdownSaves
-                queuedMarkdownSaves.removeAll()
-                runBuild(compile: false, markdown: paths)
-            }
-            if !building, queuedBuild {
-                queuedBuild = false
-                runBuild(compile: true)
-            }
-        }
+        defer { finishBuild() }
         do {
             _ = try await write(snapshot, project: project)
             let isDirty = dirty.keys.contains { AIProjectToolMailbox.canonicalPath($0).hasPrefix(prefix) }
@@ -410,6 +405,75 @@ import AppKit
         } catch {
             updateStatus("保存失败")
             throw error
+        }
+    }
+
+    func compileAIProject(from expectedRoot: String, alternative: String?) async throws -> String {
+        let startingEntry = mainPath
+        func currentProject() -> Project? {
+            guard !opening, mainPath == startingEntry, let project = entry?.project,
+                  AIProjectToolMailbox.canonicalPath(project.root) == expectedRoot else { return nil }
+            return project
+        }
+        while building {
+            guard currentProject() != nil else { throw BridgeError(message: "工作区已经切换。") }
+            try await Task.sleep(for: .milliseconds(60))
+        }
+        try Task.checkCancellation()
+        guard let project = currentProject() else { throw BridgeError(message: "工作区已经切换。") }
+        guard !project.isMarkdown else {
+            return "当前工作区的主文件是 Markdown。用 save_project 保存，TeX 文件可另作主文件打开。"
+        }
+        liveTask?.cancel()
+        liveTask = nil
+        building = true
+        syncRevision += 1
+        updateStatus("正在编译…")
+        let task = Task {
+            let prefix = expectedRoot.hasSuffix("/") ? expectedRoot : expectedRoot + "/"
+            let snapshot = dirty.filter { !isMarkdown($0.key) && AIProjectToolMailbox.canonicalPath($0.key).hasPrefix(prefix) }
+            do {
+                let saved = try await write(snapshot, project: project)
+                try Task.checkCancellation()
+                guard dirty.keys.allSatisfy(isMarkdown) else {
+                    updateStatus("保存期间仍有新编辑，请重新编译")
+                    return "编译未执行，保存期间有新的源码编辑，请确认后重试。"
+                }
+                let target: Project
+                if let alternative {
+                    var request = BridgeRequest("open", project: saved)
+                    request.aiCompileEntry = alternative
+                    target = try await Bridge.required(request)
+                } else { target = saved }
+                if entries[target.mainPath] == nil {
+                    installProject(target)
+                    entryOrder.append(target.mainPath)
+                }
+                entries[target.mainPath]?.current = false
+                let (result, current) = try await compileSavedProject(target, aiEntry: alternative, requireCurrent: true)
+                let published = result.success && current && result.pdfPath.map {
+                    onAICompilePreview?(target.mainPath, $0) == true
+                } == true
+                if result.success && !published {
+                    updateStatus("编译结果已过期或未发布，请重新编译")
+                } else { updateStatus(compilationStatus(result)) }
+                return AICompileReport.format(result: result, target: target, main: project,
+                                              current: current, published: published,
+                                              preview: entries[target.mainPath]?.pdfPath)
+            } catch is CancellationError {
+                updateStatus("编译已取消")
+                throw CancellationError()
+            } catch {
+                updateStatus("编译失败")
+                throw error
+            }
+        }
+        aiBuildTask = task
+        defer { aiBuildTask = nil; finishBuild() }
+        return try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
         }
     }
 
@@ -458,6 +522,7 @@ import AppKit
         liveTask?.cancel()
         liveTask = nil
         buildTask?.cancel()
+        aiBuildTask?.cancel()
     }
 
     func closeProject(afterSaving: (() -> Void)? = nil) -> Bool {
@@ -512,15 +577,16 @@ import AppKit
         return syncRevision == revision && mainPath == target.project.mainPath ? point : nil
     }
 
-    func inverse(_ point: PDFPoint) async throws -> SourcePoint? {
-        guard let target = entry, target.current, target.syncAvailable, let pdfPath = target.pdfPath else { return nil }
+    func inverse(_ point: PDFPoint, entry requested: String? = nil) async throws -> SourcePoint? {
+        guard let key = requested ?? mainPath, let target = entries[key], target.current,
+              target.syncAvailable, let pdfPath = target.pdfPath else { return nil }
         var request = BridgeRequest("inverse", project: target.project)
         request.settings = settings
         request.pdfPath = pdfPath
         request.point = point
         let revision = syncRevision
         let source: SourcePoint? = try await Bridge.optional(request)
-        return syncRevision == revision && mainPath == target.project.mainPath ? source : nil
+        return syncRevision == revision && entries[key]?.pdfPath == pdfPath ? source : nil
     }
 
     private func runBuild(compile: Bool, markdown: Set<String> = []) {
@@ -545,34 +611,12 @@ import AppKit
         updateStatus(compile ? "正在编译…" : "正在保存…")
         buildTask = Task { [weak self] in
             guard let self else { return }
-            defer {
-                self.building = false
-                self.buildTask = nil
-                self.onState?()
-                if !self.queuedMarkdownSaves.isEmpty {
-                    let paths = self.queuedMarkdownSaves
-                    self.queuedMarkdownSaves.removeAll()
-                    self.runBuild(compile: false, markdown: paths)
-                }
-                if !self.building && self.queuedBuild {
-                    self.queuedBuild = false
-                    self.runBuild(compile: true)
-                }
-            }
+            defer { buildTask = nil; finishBuild() }
             do {
                 let current = try await write(snapshot, project: project)
                 guard compile else { updateStatus("已保存"); return }
-                var request = BridgeRequest("compile", project: current)
-                let compiledWith = settings
-                request.settings = compiledWith
-                let result: Compilation = try await Bridge.required(request)
-                entries[path]?.compilation = result
-                if result.success {
-                    entries[path]?.pdfPath = result.pdfPath
-                    entries[path]?.syncAvailable = result.synctexAvailable
-                    entries[path]?.current = result.inputsCurrent != false && settings == compiledWith && dirty.keys.allSatisfy(isMarkdown)
-                    onPreview?(result.pdfPath)
-                }
+                let (result, _) = try await compileSavedProject(current)
+                if result.success { onPreview?(result.pdfPath) }
                 updateStatus(compilationStatus(result))
             } catch is CancellationError {
                 updateStatus("编译已取消")
@@ -581,6 +625,41 @@ import AppKit
                 onError?(error)
             }
         }
+    }
+
+    private func finishBuild() {
+        building = false
+        onState?()
+        if !queuedMarkdownSaves.isEmpty {
+            let paths = queuedMarkdownSaves
+            queuedMarkdownSaves.removeAll()
+            runBuild(compile: false, markdown: paths)
+        }
+        if !building, queuedBuild {
+            queuedBuild = false
+            runBuild(compile: true)
+        }
+    }
+
+    private func compileSavedProject(_ project: Project, aiEntry: String? = nil,
+                                     requireCurrent: Bool = false) async throws -> (Compilation, Bool) {
+        let revision = syncRevision
+        let compiledWith = settings
+        var request = BridgeRequest("compile", project: project)
+        request.settings = compiledWith
+        request.aiCompileEntry = aiEntry
+        let result: Compilation = try await Bridge.required(request)
+        try Task.checkCancellation()
+        loggedEntry = project.mainPath
+        entries[project.mainPath]?.compilation = result
+        let currentInputs = result.inputsCurrent != false && settings == compiledWith && dirty.keys.allSatisfy(isMarkdown)
+        let current = currentInputs && (!requireCurrent || revision == syncRevision)
+        if result.success, !requireCurrent || current {
+            entries[project.mainPath]?.pdfPath = result.pdfPath
+            entries[project.mainPath]?.syncAvailable = result.synctexAvailable
+            entries[project.mainPath]?.current = current
+        }
+        return (result, current)
     }
 
     private func saveAllAndContinue(_ continuation: @escaping () -> Void) {
@@ -673,6 +752,7 @@ import AppKit
         queuedBuild = false
         queuedMarkdownSaves.removeAll()
         entries.removeAll()
+        loggedEntry = nil
         entryOrder.removeAll()
         mainPath = nil
         tabs.removeAll()

@@ -84,7 +84,15 @@ internal static partial class Program
         var projectService = new ProjectService();
         if (request.Command == BridgeCommand.Read)
             return await projectService.ReadEditableFileAsync(Required(request.Root, "root"), Required(request.Path, "path"), ct);
-        var project = (await projectService.LoadAsync(Required(request.MainPath, "mainPath"), ct, request.Root)) with
+        var mainPath = Required(request.MainPath, "mainPath");
+        if (request.AiCompileEntry is not null && request.Command is BridgeCommand.Open or BridgeCommand.Compile)
+        {
+            var workspaceRoot = Required(request.Root, "root");
+            var canonicalRoot = MacAiAttachments.ProjectRoot(workspaceRoot);
+            var validated = MacProjectToolSession.ValidateCompileEntry(canonicalRoot, request.AiCompileEntry);
+            mainPath = Path.Combine(workspaceRoot, validated.Relative);
+        }
+        var project = (await projectService.LoadAsync(mainPath, ct, request.Root)) with
         {
             IsolateEntryOutputs = request.IsolateEntryOutputs
         };
@@ -265,5 +273,6 @@ internal static partial class Program
         public string? RevisionJoinRowId { get; init; }
         public string[]? RevisionDeleteRowIds { get; init; }
         public string? ProjectToolMailbox { get; init; }
+        public string? AiCompileEntry { get; init; }
     }
 }

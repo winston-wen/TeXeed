@@ -47,17 +47,18 @@ class Plan:
         self.payloads.append(payload)
         tools = next(item["tools"] for item in payload["tools"] if item["name"] == "project")
         names = {item["name"] for item in tools}
-        assert not names & {"shell", "compile_project"}, names
+        assert "shell" not in names, names
         assert {"list_files","read_source"} <= names
         outputs = output_values(payload)
         if self.mode == "readonly":
             assert names == {"list_files","read_source"}, names
             if index == 0:
                 return [mock_call("forbidden", "replace_source",
-                    dict(file="main.tex", expected_sha256="", old_text="原有", new_text="越权覆盖"))]
-            assert "权限" in outputs["forbidden"], outputs
+                    dict(file="main.tex", expected_sha256="", old_text="原有", new_text="越权覆盖")),
+                    mock_call("no-compile", "compile_project", dict(entry_file=""))]
+            assert "权限" in outputs["forbidden"] and "权限" in outputs["no-compile"], outputs
             return self.finish()
-        assert {"replace_source","create_source","save_project"} <= names, (index, names, payload["input"][:2])
+        assert {"replace_source","create_source","save_project","compile_project"} <= names, (index, names, payload["input"][:2])
         if index == 0:
             return [mock_call("read", "read_source", dict(file="main.tex", start_line=1, line_count=20))]
         if index == 1:

@@ -1,7 +1,7 @@
 import Foundation
 
 struct AIProjectToolRequest: Decodable, Sendable {
-    enum Action: String, Decodable, Sendable { case list, read, replace, create, save }
+    enum Action: String, Decodable, Sendable { case list, read, replace, create, save, compile }
 
     let name: Action
     let root: String

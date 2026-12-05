@@ -167,6 +167,7 @@ struct BridgeRequest: Encodable {
     var revisionJoinRowId: String?
     var revisionDeleteRowIds: [String]?
     var projectToolMailbox: String?
+    var aiCompileEntry: String?
 
     init(_ command: String, project: Project? = nil) {
         self.command = command

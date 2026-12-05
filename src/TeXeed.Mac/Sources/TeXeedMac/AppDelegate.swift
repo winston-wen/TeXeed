@@ -244,6 +244,7 @@ import UniformTypeIdentifiers
             }
             updatePreviewStatus()
         }
+        state.onAICompilePreview = { [weak self] path, pdf in self?.publishAICompilePreview(path, pdf: pdf) == true }
         for group in WorkspaceTabGroup.allCases { connectSourceEditor(workspace.sourceEditor(in: group)) }
         workspace.onCloseWorkspaceTabs = { [weak self] keys in self?.closeWorkspaceTabs(keys) }
         workspace.onMarkdownTableError = { [weak self] message in self?.state.updateStatus(message) }
@@ -543,7 +544,7 @@ import UniformTypeIdentifiers
         window.representedURL = URL(fileURLWithPath: project.mainPath)
         window.isDocumentEdited = !state.dirty.isEmpty
         workspace.setStatus(state.status, building: state.building, available: !project.isMarkdown)
-        workspace.setLogs(state.entry?.compilation)
+        workspace.setLogs(state.previewCompilation)
         updatePreviewStatus()
         workspace.editor.completionLabels = state.index.labels.map(\.title)
         workspace.editor.completionCitations = state.index.citations.map(\.title)
@@ -771,7 +772,23 @@ import UniformTypeIdentifiers
             return .success(file.relativePath)
         case .save:
             return .success(try await state.saveAIProject(from: root))
+        case .compile:
+            return .success(try await state.compileAIProject(from: root, alternative: request.relative))
         }
+    }
+
+    private func publishAICompilePreview(_ path: String, pdf: String) -> Bool {
+        hiddenPreviews.remove(path)
+        if workspace.additionalDocks.paths.contains(path) {
+            workspace.additionalDocks.select(path)
+            showDockPDF(path, pdf: pdf, force: true)
+        } else {
+            requestBaseSelection(path)
+            loadPrimaryPDF(entry: path, pdf: pdf, force: true)
+        }
+        update()
+        queueViewPersistence()
+        return (previewForEntry(path)?.pageCount ?? 0) > 0
     }
 
     private func openWorkspaceReference(_ reference: AIReference) {
@@ -1283,15 +1300,14 @@ import UniformTypeIdentifiers
     }
 
     private func inverse(_ point: PDFPoint, entry requested: String? = nil) {
-        if let requested, requested != state.mainPath { selectPreview(requested) }
-        guard let entry = state.mainPath, requested == nil || requested == entry else { return }
+        guard let entry = requested ?? state.mainPath else { return }
         syncTask?.cancel()
         syncTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let source = try await state.inverse(point)
+                let source = try await state.inverse(point, entry: entry)
                 try Task.checkCancellation()
-                guard state.mainPath == entry else { return }
+                guard previewForEntry(entry) != nil else { return }
                 if let source {
                     navigate(path: source.path, line: source.line, column: source.column)
                 } else {
@@ -1872,11 +1888,16 @@ import UniformTypeIdentifiers
         }
     }
 
+    private var outputEntry: String? {
+        if let tab = focusedBaseTab, state.entries[tab]?.pdfPath != nil { return tab }
+        return state.mainPath
+    }
+
     @objc private func export() {
-        guard let path = state.entry?.pdfPath else { return }
+        guard let entry = outputEntry, let path = state.entries[entry]?.pdfPath else { return }
         let panel = NSSavePanel()
         panel.title = "导出 PDF"
-        panel.nameFieldStringValue = URL(fileURLWithPath: state.mainPath ?? path).deletingPathExtension().lastPathComponent + ".pdf"
+        panel.nameFieldStringValue = URL(fileURLWithPath: entry).deletingPathExtension().lastPathComponent + ".pdf"
         panel.allowedContentTypes = [.pdf]
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let destination = panel.url else { return }
@@ -1889,9 +1910,10 @@ import UniformTypeIdentifiers
     }
 
     @objc private func printPDF() {
-        if let preview = previewForEntry(state.mainPath), preview.pageCount > 0 {
+        guard let entry = outputEntry else { return }
+        if let preview = previewForEntry(entry), preview.pageCount > 0 {
             preview.printDocument()
-        } else if let path = state.entry?.pdfPath {
+        } else if let path = state.entries[entry]?.pdfPath {
             do { try AdvancedPrintWindow.open(url: URL(fileURLWithPath: path), owner: window) }
             catch { present(error) }
         }
@@ -2045,7 +2067,7 @@ import UniformTypeIdentifiers
             return state.activePath != nil
         case #selector(stop): return state.building
         case #selector(build), #selector(sync), #selector(showPreview): return project?.isMarkdown == false && !state.opening
-        case #selector(printPDF), #selector(export): return state.entry?.pdfPath != nil
+        case #selector(printPDF), #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
         case #selector(closeTab): return welcomeAISettingsOpen || focusedBaseTab != nil
         case #selector(find), #selector(replace), #selector(complete), #selector(indent), #selector(outdent):
             return state.activePath != nil

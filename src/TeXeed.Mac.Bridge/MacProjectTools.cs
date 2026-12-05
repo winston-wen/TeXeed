@@ -11,7 +11,7 @@ internal sealed class MacProjectToolSession
     private const int MaximumReplyBytes = 48 * 1024 * 1024;
     private static readonly JsonSerializerOptions Protocol = new(JsonSerializerDefaults.Web);
     private static readonly string[] ReadTools = ["list_files", "read_source"];
-    private static readonly string[] WriteTools = ["replace_source", "create_source", "save_project"];
+    private static readonly string[] WriteTools = ["replace_source", "create_source", "save_project", "compile_project"];
     private static readonly HashSet<string> SourceExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".tex", ".ltx", ".bib", ".sty", ".cls", ".bst", ".dtx", ".ins", ".def", ".clo", ".bbx", ".cbx", ".lbx", ".cfg", ".fd",
@@ -73,6 +73,12 @@ internal sealed class MacProjectToolSession
             return (await HostAsync(new("list", root), token)).Text ?? "当前工作区没有可编辑的源码。";
         if (name == "save_project")
             return (await HostAsync(new("save", root), token)).Text ?? "已保存项目修改。";
+        if (name == "compile_project")
+        {
+            var requested = args.TryGetProperty("entry_file", out var entry) ? entry.GetString() : null;
+            var target = string.IsNullOrWhiteSpace(requested) ? null : ValidateCompileEntry(root, requested).Relative;
+            return (await HostAsync(new("compile", root, Relative: target), token)).Text ?? "编辑器未返回编译结果。";
+        }
         var (path, relative) = ValidatePath(root, args.GetProperty("file").GetString() ?? "");
         if (name == "create_source")
         {
@@ -158,7 +164,7 @@ internal sealed class MacProjectToolSession
         try
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
-            limit.CancelAfter(TimeSpan.FromMinutes(2));
+            limit.CancelAfter(TimeSpan.FromMinutes(request.Name == "compile" ? 5 : 2));
             while (true)
             {
                 try
@@ -229,6 +235,16 @@ internal sealed class MacProjectToolSession
             throw new InvalidDataException("新建文件最多 8 万字符且须为普通文本。");
         if (File.Exists(path) || Directory.Exists(path))
             throw new IOException("目标已经存在，未覆盖。");
+    }
+
+    internal static (string Path, string Relative) ValidateCompileEntry(string root, string relative)
+    {
+        var target = ValidatePath(root, relative);
+        if (!Path.GetExtension(target.Path).Equals(".tex", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("验证入口必须是当前项目根目录内已有的 .tex 文件。");
+        if (!File.Exists(target.Path))
+            throw new FileNotFoundException("找不到指定的编译入口，请先读取目录或创建包装文件。", relative);
+        return target;
     }
 
     private static (string Path, string Relative) ValidatePath(string root, string relative)
