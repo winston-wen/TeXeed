@@ -90,15 +90,16 @@ private enum Probe {
                                     "Missing output face field")
             let rangeInput = try unwrap(controls.compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "指定页码范围" },
                                         "Missing specified range")
-            let scope = try unwrap(controls.compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles.contains("当前视图区域") },
-                                   "Missing scope options")
+            let titles = baseline ? ["全部页面", "阅读当前页", "指定范围", "当前视图区域"] : ["全部", "当前页 2", "指定页", "当前视图区域"]
+            let scope = controls.compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles.contains("当前视图区域") }
+            let scopeButtons = controls.compactMap { $0 as? NSButton }.filter { titles.contains($0.title) }
+            let selectedScope = scope?.titleOfSelectedItem ?? scopeButtons.first { $0.state == .on }?.title
             let snapshot: PDFPrintSource = try unwrap(value("source", on: controller), "Missing PDF snapshot")
             let planned: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing print plan")
             try verifyTaskDefaults(controller, pages: 3)
-            try require(planned.count == 3 && number.integerValue == (baseline ? 1 : 2) && scope.indexOfSelectedItem == 0,
+            try require(planned.count == 3 && number.integerValue == (baseline ? 1 : 2) && selectedScope == titles.first,
                         "Opening from \(route) changed range or face (actual \(number.integerValue))")
-            try require(scope.itemTitles == (baseline ? ["全部页面", "阅读当前页", "指定范围", "当前视图区域"]
-                         : ["全部", "当前页 2", "指定页", "当前视图区域"]), "Unexpected scope names")
+            try require((scope?.itemTitles ?? scopeButtons.map(\.title)) == titles, "Unexpected scope names")
             try require(rangeInput.stringValue == (baseline ? "" : "1-3"), "The default specified range should include all pages")
             try require(snapshot.readingPage == 1 && snapshot.sizes[1] == CGSize(width: 792, height: 612),
                         "The live second page snapshot is wrong")
@@ -106,7 +107,10 @@ private enum Probe {
             try require(viewRegion.width < 792 && (viewRegion.height < 612 || viewRegion.width < 500),
                         "The reading viewport should capture a partial page")
             samples[route] = ["rasterMilliseconds": elapsed, "netLiveMallocBytes": bytes, "visibleNativeControls": visible,
-                              "initialFace": number.integerValue, "title": window.title, "scope": scope.titleOfSelectedItem ?? ""]
+                              "initialFace": number.integerValue, "title": window.title, "scope": selectedScope ?? ""]
+            if route == "fileMenu", CommandLine.arguments.contains("--direct-choices") {
+                samples["directChoices"] = try await auditDirectChoices(window, controller: controller, source: snapshot, surface: surface)
+            }
             if route == "fileMenu", CommandLine.arguments.contains("--measure-settings") {
                 let setup = try unwrap(controls.compactMap { $0 as? NSButton }.first { $0.title == "页面设置…" }, "Missing Page Setup")
                 let setupBeforeBytes = liveMallocBytes()
@@ -137,8 +141,7 @@ private enum Probe {
                     controlsAudit = try await auditControls(parent: window, detail: sheet, controller: controller, face: number)
                 } else { window.endSheet(sheet) }
                 let beforeCrop: CGImage? = value("image", on: surface) ?? before
-                scope.selectItem(withTitle: "当前视图区域")
-                try require(scope.sendAction(scope.action, to: scope.target), "Could not select the live viewport")
+                try choose("当前视图区域", in: window)
                 try await wait("selected crop output") { (value("image", on: surface) as CGImage?) !== beforeCrop && (value("image", on: surface) as CGImage?) != nil }
                 let cropped: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing crop plan")
                 try require(cropped.count == 1 && cropped[0].items.first?.page == 1 && cropped[0].items.first?.source == viewRegion,
@@ -193,6 +196,154 @@ private enum Probe {
                     "Print task inherited paper, range, mode or advanced output from a prior task")
     }
 
+    private static func choose(_ title: String, in window: NSWindow) throws {
+        let controls = views(in: window.contentView)
+        let radio = controls.compactMap { $0 as? NSButton }.first { !($0 is NSPopUpButton) && $0.title == title }
+        if let radio {
+            try requireVisibleChoice(radio)
+            radio.performClick(nil)
+        } else if let segments = controls.compactMap({ $0 as? NSSegmentedControl }).first,
+                  let index = (0..<segments.segmentCount).first(where: { segments.label(forSegment: $0) == title }) {
+            try requireVisibleChoice(segments)
+            let children = segments.cell?.accessibilityChildren() ?? []
+            try require(children.indices.contains(index), "Missing native accessibility segment for \(title)")
+            let element = children[index] as AnyObject
+            let press = try unwrap(element.accessibilityPerformPress, "Segment lacks a native press action: \(title)")
+            _ = press()
+            try require(segments.selectedSegment == index, "Could not activate layout \(title)")
+        } else {
+            let oldTitle = title == "海报" ? "海报拼接" : title
+            let popup = try unwrap(controls.compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles.contains(oldTitle) },
+                                   "Missing \(title) choice")
+            popup.selectItem(withTitle: oldTitle)
+            try require(popup.sendAction(popup.action, to: popup.target), "Could not select \(title)")
+        }
+    }
+
+    private static func requireVisibleChoice(_ control: NSControl) throws {
+        let window = try unwrap(control.window, "Choice not mounted in a native window")
+        window.contentView?.layoutSubtreeIfNeeded()
+        try require(!control.isHiddenOrHasHiddenAncestor && control.isEnabled &&
+                    !control.visibleRect.isEmpty, "Choice is hidden, clipped or disabled")
+    }
+
+    private static func edit(_ field: NSTextField, to text: String, in window: NSWindow) throws {
+        try require(window.makeFirstResponder(field), "Could not focus \(field.accessibilityLabel() ?? "")")
+        let editor = try unwrap(field.currentEditor() as? NSTextView, "Missing native field editor")
+        editor.insertText(text, replacementRange: NSRange(location: 0, length: (editor.string as NSString).length))
+        try require(window.makeFirstResponder(nil), "Could not leave field")
+    }
+
+    private static func auditDirectChoices(_ window: NSWindow, controller: AdvancedPrintWindow,
+                                           source: PDFPrintSource, surface: NSView) async throws -> [String: Any] {
+        let scope = ["全部", "当前页 2", "指定页", "当前视图区域"]
+        let parity = ["不分奇偶", "奇数页", "偶数页"]
+        let layouts = ["单页", "每张多页", "小册子", "海报"]
+        let beforeChange = CommandLine.arguments.contains("--before-direct")
+        let controls = views(in: window.contentView)
+        let choices = controls.compactMap { $0 as? NSButton }.filter {
+            !($0 is NSPopUpButton) && (scope.contains($0.title) || parity.contains($0.title))
+        }
+        let modes = controls.compactMap { $0 as? NSSegmentedControl }.first
+        let range = try unwrap(controls.compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "指定页码范围" },
+                               "Missing range field")
+        try require((scope + parity) == choices.map(\.title) || (beforeChange && choices.isEmpty),
+                    "The scope and parity choices are not directly ordered and named")
+        try require(beforeChange ? modes == nil : modes.map { control in
+            (0..<control.segmentCount).compactMap { control.label(forSegment: $0) }
+        } == layouts, "Unexpected choices in the layout selector")
+
+        let frame = window.frame
+        var directVisibility: [String: Int] = [:]
+        for size in ["default", "minimum"] {
+            if size == "minimum" {
+                let minimum = window.minSize
+                window.setContentSize(window.contentRect(forFrameRect: CGRect(origin: .zero, size: minimum)).size)
+            }
+            window.contentView?.layoutSubtreeIfNeeded()
+            let direct: [NSControl] = choices + (modes.map { [$0 as NSControl] } ?? [])
+            let visible = direct.filter { !$0.isHiddenOrHasHiddenAncestor &&
+                $0.visibleRect.width >= $0.bounds.width - 1 && $0.visibleRect.height >= $0.bounds.height - 1 }
+            try require(visible.count == direct.count && range.visibleRect.width >= range.bounds.width - 1 &&
+                        range.visibleRect.height >= range.bounds.height - 1,
+                        "An immediate print choice was clipped at the \(size) window size")
+            directVisibility[size] = choices.count + (modes?.segmentCount ?? 0)
+        }
+        window.setFrame(frame, display: false)
+        window.contentView?.layoutSubtreeIfNeeded()
+
+        let mixed = "3, 1-3，2"
+        try edit(range, to: mixed, in: window)
+        func options() -> PDFPrintOptions? { value("options", on: controller) }
+        func faces() -> [PDFPrintFace] { value("faces", on: controller) ?? [] }
+        func pages() -> [[Int]] { faces().map { $0.items.map { $0.page + 1 } } }
+        try await wait("activating custom range by typing") { options()?.scope == .range && pages() == [[3], [1], [2]] }
+        if !beforeChange {
+            try require(choices.first(where: { $0.title == "指定页" })?.state == .on, "Typing did not directly select custom range")
+        }
+
+        var samples: [String: Any] = [:]
+        func select(_ title: String, until planned: () -> Bool) async throws {
+            let before: CGImage? = value("image", on: surface)
+            let bytes = liveMallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try choose(title, in: window)
+            let actionMilliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            try await wait("planning and rasterizing \(title)") {
+                guard planned(), let raster: CGImage = value("image", on: surface) else { return false }
+                return raster !== before
+            }
+            let rasterMilliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            try await Task.sleep(for: .milliseconds(70))
+            window.contentView?.layoutSubtreeIfNeeded()
+            let settled = liveMallocBytes() - bytes
+            let visible = views(in: window.contentView).filter {
+                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+            samples[title] = ["actionMilliseconds": actionMilliseconds, "rasterMilliseconds": rasterMilliseconds,
+                              "netLiveMallocBytes": settled, "visibleNativeControls": visible, "faces": pages()]
+        }
+        try await select("奇数页") { options()?.parity == .odd && pages() == [[3], [1]] }
+        try await select("偶数页") { options()?.parity == .even && pages() == [[2]] }
+        try await select("不分奇偶") { options()?.parity == .all && pages() == [[3], [1], [2]] }
+        let expectations: [(String, PDFPrintMode, Int)] = [("每张多页", .multiple, 1), ("小册子", .booklet, 2),
+            ("海报", .poster, 9), ("单页", .single, 3)]
+        for (title, layout, count) in expectations {
+            try await select(title) {
+                guard let selected = options() else { return false }
+                return selected.mode == layout && selected.scope == .range && selected.range == mixed &&
+                    selected.parity == .all && faces().count == count
+            }
+            if layout == .booklet { try require(pages() == [[3], [1, 2]], "The booklet lost page order or blank padding") }
+        }
+        try await select("当前页 2") {
+            options()?.scope == .currentPage && pages() == [[2]] &&
+                faces().first?.items.first?.source.size == source.sizes[1]
+        }
+        try choose("奇数页", in: window)
+        let status: NSTextField = try unwrap(value("status", on: controller), "Missing print status")
+        try await wait("filtering out the current even-numbered page") {
+            faces().isEmpty && status.stringValue == "当前筛选没有可打印页面。"
+        }
+        try choose("不分奇偶", in: window)
+        try await wait("restoring the current page") { options()?.parity == .all && pages() == [[2]] }
+        try await select("当前视图区域") {
+            options()?.scope == .visibleRegion && pages() == [[2]] && faces().first?.items.first?.source == source.visibleRegion
+        }
+        let exportOptions = try unwrap(options(), "Missing preview options for the PDF export")
+        let export = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true).appendingPathComponent("native-print-crop.pdf")
+        let expectedPaper = faces()[0].layout.paper
+        try PDFPrintDocument.write(source: source, faces: faces(), options: exportOptions, to: export)
+        let output = try unwrap(PDFDocument(url: export), "Could not open the isolated printable crop")
+        let exportedPaper = try unwrap(output.page(at: 0), "The printable crop has no output page").bounds(for: .mediaBox).size
+        try require(output.pageCount == 1 && abs(exportedPaper.width - expectedPaper.width) < 0.01 &&
+                    abs(exportedPaper.height - expectedPaper.height) < 0.01, "The exported PDF did not match the visible crop plan")
+        try await select("指定页") { options()?.scope == .range && options()?.range == mixed && pages() == [[3], [1], [2]] }
+        try await select("全部") { options()?.scope == .all && pages() == [[1], [2], [3]] }
+        try require(range.stringValue == mixed, "Switching scope lost the typed range")
+        return ["exposedChoices": directVisibility, "actions": samples, "exportedFaces": output.pageCount, "physicalJobs": 0]
+    }
+
     private static func auditControls(parent: NSWindow, detail: NSWindow, controller: AdvancedPrintWindow,
                                       face: NSTextField) async throws -> [String: Any] {
         func button(_ label: String, in window: NSWindow) throws -> NSButton {
@@ -208,12 +359,6 @@ private enum Probe {
             popup.selectItem(withTitle: label)
             try require(popup.titleOfSelectedItem == label, "Could not select \(label)")
             if let action = popup.action { try require(popup.sendAction(action, to: popup.target), "Could not activate \(label)") }
-        }
-        func edit(_ field: NSTextField, to text: String, in window: NSWindow) throws {
-            try require(window.makeFirstResponder(field), "Could not focus \(field.accessibilityLabel() ?? "")")
-            let editor = try unwrap(field.currentEditor() as? NSTextView, "Missing native field editor")
-            editor.insertText(text, replacementRange: NSRange(location: 0, length: (editor.string as NSString).length))
-            try require(window.makeFirstResponder(nil), "Could not leave field")
         }
         func settings() throws -> PDFPrintOptions {
             try unwrap(value("options", on: controller), "Missing validated print settings")
@@ -399,15 +544,14 @@ private enum Probe {
         try button("确定", in: custom).performClick(nil)
         try await wait("nonstandard size applied") { parent.attachedSheet == nil }
 
-        let mode = try popup("每张多页", in: parent)
         let pagesPerSheet = try popup("2 页", in: parent)
         let scenarios: [(String, PDFPrintMode, Int?, Int, Int)] = [
             ("单页", .single, nil, 3, 1), ("每张多页", .multiple, 4, 1, 0), ("每张多页", .multiple, 2, 2, 2),
-            ("海报拼接", .poster, nil, 9, 4), ("单页", .single, nil, 3, 1)
+            ("海报", .poster, nil, 9, 4), ("单页", .single, nil, 3, 1)
         ]
         var modeFaces: [[Int]] = []
         for (title, style, nUp, count, landscapes) in scenarios {
-            try select(title, in: mode)
+            try choose(title, in: parent)
             if let nUp { try select("\(nUp) 页", in: pagesPerSheet) }
             try await wait("restoring all settings in \(title)") {
                 guard let restored = try? settings() else { return false }

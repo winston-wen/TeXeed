@@ -50,12 +50,13 @@ import UniformTypeIdentifiers
     private let form = NSStackView()
     private let device = NSPopUpButton()
     private let deviceSettings = NSButton(title: "打印机属性…", target: nil, action: nil)
-    private let scope: NSPopUpButton
+    private let scope: [NSButton]
     private let range = AdvancedPrintWindow.field("")
-    private let parity = AdvancedPrintWindow.popup(["不分奇偶", "奇数页", "偶数页"])
+    private let parity = AdvancedPrintWindow.radioButtons(["不分奇偶", "奇数页", "偶数页"])
     private let reverse = NSButton(checkboxWithTitle: "逆序打印", target: nil, action: nil)
     private let actualPages = NSTextField(wrappingLabelWithString: "")
-    private let mode = AdvancedPrintWindow.popup(["单页", "每张多页", "小册子", "海报拼接"])
+    private let mode = NSSegmentedControl(labels: ["单页", "每张多页", "小册子", "海报"], trackingMode: .selectOne,
+                                          target: nil, action: nil)
     private let scaleMode = AdvancedPrintWindow.popup(["适合可打印区域", "实际大小", "仅缩小大页", "自定义倍率"])
     private let scale = PrintScaleField(frame: .zero)
     private let nUp = AdvancedPrintWindow.popup(["2 页", "4 页", "6 页", "9 页", "16 页"], selected: 1)
@@ -95,7 +96,7 @@ import UniformTypeIdentifiers
     init(source: PDFPrintSource) {
         self.source = source
         pageIndex = source.readingPage
-        scope = Self.popup(["全部", "当前页 \(source.readingPage + 1)", "指定页", "当前视图区域"])
+        scope = Self.radioButtons(["全部", "当前页 \(source.readingPage + 1)", "指定页", "当前视图区域"])
         let realWindow = AdvancedPrintNSWindow(contentRect: NSRect(x: 0, y: 0, width: 1090, height: 700),
             styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         super.init(window: realWindow)
@@ -169,6 +170,8 @@ import UniformTypeIdentifiers
         range.stringValue = "1-\(source.sizes.count)"
         range.placeholderString = "例如 1, 3, 5-8"
         range.setAccessibilityLabel("指定页码范围")
+        range.toolTip = "例如 1, 3, 5-8；也支持 8-5 的逆向范围"
+        range.widthAnchor.constraint(equalToConstant: 130).isActive = true
         scale.stringValue = "100.00"
         scale.setAccessibilityLabel("自定义打印倍率")
         scale.onFocus = { [weak self] in self?.selectCustomScale() }
@@ -178,20 +181,25 @@ import UniformTypeIdentifiers
         collate.state = .on
         deviceSettings.target = self
         deviceSettings.action = #selector(changeDriverSettings)
-        let visibleRegion = scope.item(at: PDFPrintScope.visibleRegion.rawValue)
-        visibleRegion?.toolTip = "只打印打开此窗口前，阅读区当前页中可见的局部。"
-        visibleRegion?.isEnabled = source.visibleRegion != nil
-        scope.menu?.autoenablesItems = false
+        let visibleRegion = scope[PDFPrintScope.visibleRegion.rawValue]
+        visibleRegion.toolTip = "只打印打开此窗口前，阅读区当前页中可见的局部。"
+        visibleRegion.isEnabled = source.visibleRegion != nil
         group("设备", rows: [row("打印机", device, deviceSettings)])
-        let pageOrder = NSStackView(views: [parity, reverse])
-        pageOrder.spacing = 8
         actualPages.font = .systemFont(ofSize: 11)
         actualPages.textColor = .secondaryLabelColor
-        group("页面", rows: [row("范围", scope), row("页码", range), row("筛选", pageOrder), actualPages])
+        group("页面", rows: [
+            inlineControls([scope[PDFPrintScope.all.rawValue], scope[PDFPrintScope.currentPage.rawValue]]),
+            inlineControls([scope[PDFPrintScope.range.rawValue], range, visibleRegion]),
+            inlineControls(parity + [reverse]),
+            actualPages
+        ])
 
         form.addArrangedSubview(separator())
         heading("版式")
-        form.addArrangedSubview(row("布局", mode))
+        mode.selectedSegment = PDFPrintMode.single.rawValue
+        mode.segmentDistribution = .fillEqually
+        mode.setAccessibilityLabel("版式")
+        form.addArrangedSubview(mode)
         singleControls = conditional([row("缩放", scaleMode, scale)])
         multipleControls = conditional([row("每张", nUp, order), border])
         bookletControls = conditional([row("小册子", binding, bookletSide)])
@@ -203,8 +211,8 @@ import UniformTypeIdentifiers
         group("输出", rows: [row("内容", content), row("份数", copies, collate), row("颜色", gray, advanced), row("双面", duplex)])
         manualControls = conditional([reverseBacks, rotateBacks])
 
-        let buttons: [NSControl] = [device, scope, parity, reverse, mode, scaleMode, nUp, order, border, binding, bookletSide,
-            cutMarks, orientation, sourcePaper, gray, content, collate, duplex, reverseBacks, rotateBacks]
+        let buttons: [NSControl] = [device, reverse, mode, scaleMode, nUp, order, border, binding, bookletSide,
+            cutMarks, orientation, sourcePaper, gray, content, collate, duplex, reverseBacks, rotateBacks] + scope + parity
         for button in buttons {
             button.target = self
             button.action = #selector(optionChanged(_:))
@@ -306,7 +314,11 @@ import UniformTypeIdentifiers
         let label = NSTextField(labelWithString: text)
         label.alignment = .right
         label.widthAnchor.constraint(equalToConstant: 90).isActive = true
-        let row = NSStackView(views: [label] + views)
+        return inlineControls([label] + views)
+    }
+
+    private func inlineControls(_ views: [NSView]) -> NSStackView {
+        let row = NSStackView(views: views)
         row.spacing = 7
         row.alignment = .centerY
         row.distribution = .fill
@@ -328,6 +340,19 @@ import UniformTypeIdentifiers
         menu.addItems(withTitles: titles)
         menu.selectItem(at: selected)
         return menu
+    }
+
+    private static func radioButtons(_ titles: [String]) -> [NSButton] {
+        titles.enumerated().map { index, title in
+            let button = NSButton(radioButtonWithTitle: title, target: nil, action: nil)
+            button.tag = index
+            button.state = index == 0 ? .on : .off
+            return button
+        }
+    }
+
+    private func selectRadio(_ index: Int, in buttons: [NSButton]) {
+        for button in buttons { button.state = button.tag == index ? .on : .off }
     }
 
     private static func field(_ text: String) -> NSTextField {
@@ -391,6 +416,14 @@ import UniformTypeIdentifiers
     }
 
     @objc private func optionChanged(_ sender: NSControl) {
+        if let button = sender as? NSButton {
+            if scope.contains(button) {
+                selectRadio(button.tag, in: scope)
+            } else if parity.contains(button) {
+                selectRadio(button.tag, in: parity)
+            }
+        }
+        if sender === mode { updateLayoutControls() }
         if sender === device {
             deviceProfiles.removeAll()
             deviceTemplate = nil
@@ -410,7 +443,7 @@ import UniformTypeIdentifiers
     }
 
     func controlTextDidChange(_ notification: Notification) {
-        if notification.object as? NSTextField === range { scope.selectItem(at: PDFPrintScope.range.rawValue) }
+        if notification.object as? NSTextField === range { selectRadio(PDFPrintScope.range.rawValue, in: scope) }
         if notification.object as? NSTextField === scale { selectCustomScale() }
         scheduleRefresh()
     }
@@ -432,19 +465,25 @@ import UniformTypeIdentifiers
 
     @objc private func refreshPressed() { refresh() }
 
+    private var selectedMode: PDFPrintMode { PDFPrintMode(rawValue: mode.selectedSegment) ?? .single }
+
+    private func updateLayoutControls() {
+        let selected = selectedMode
+        singleControls?.isHidden = selected != .single
+        multipleControls?.isHidden = selected != .multiple
+        bookletControls?.isHidden = selected != .booklet
+        posterControls?.isHidden = selected != .poster
+        scale.isEnabled = !busy && selected == .single
+        sourcePaper.isHidden = selected != .single
+    }
+
     private func refresh() {
         update?.cancel()
         update = nil
         imageUpdate?.cancel()
-        let mode = PDFPrintMode(rawValue: mode.indexOfSelectedItem) ?? .single
-        singleControls?.isHidden = mode != .single
-        multipleControls?.isHidden = mode != .multiple
-        bookletControls?.isHidden = mode != .booklet
-        posterControls?.isHidden = mode != .poster
+        updateLayoutControls()
         manualControls?.isHidden = !selectedDuplex.isManual
         range.isEnabled = !busy
-        scale.isEnabled = !busy && mode == .single
-        sourcePaper.isHidden = mode != .single
         do {
             let requested = try readOptions()
             let selected = try PDFPrintPlan.pages(count: source.sizes.count, readingPage: source.readingPage, options: requested)
@@ -499,7 +538,7 @@ import UniformTypeIdentifiers
             return value
         }
         var settings = PDFPrintOptions()
-        settings.mode = PDFPrintMode(rawValue: mode.indexOfSelectedItem) ?? .single
+        settings.mode = selectedMode
         settings.scaleMode = PDFPrintScale(rawValue: scaleMode.indexOfSelectedItem) ?? .fit
         if settings.mode == .single, settings.scaleMode == .custom { settings.scale = try number(scale, range: 1...1000, label: "打印倍率 (%)") }
         settings.orientation = PDFPrintOrientation(rawValue: orientation.indexOfSelectedItem) ?? .automatic
@@ -519,9 +558,9 @@ import UniformTypeIdentifiers
             settings.overlapMm = try number(overlap, range: 0...30, label: "重叠边 (mm)")
         }
         settings.cutMarks = cutMarks.state == .on
-        settings.scope = PDFPrintScope(rawValue: scope.indexOfSelectedItem) ?? .all
+        settings.scope = PDFPrintScope(rawValue: scope.first(where: { $0.state == .on })?.tag ?? 0) ?? .all
         settings.range = range.stringValue
-        settings.parity = PDFPrintParity(rawValue: parity.indexOfSelectedItem) ?? .all
+        settings.parity = PDFPrintParity(rawValue: parity.first(where: { $0.state == .on })?.tag ?? 0) ?? .all
         settings.reverse = reverse.state == .on
         settings.color = outputColor
         settings.content = PDFPrintContent(rawValue: content.indexOfSelectedItem) ?? .documentAndAnnotations

@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 
 
-def compile_probe(sources, destination):
+def compile_probe(sources, destination, offscreen=False):
     source_dir = destination.parent / (destination.name + "-source")
     source_dir.mkdir()
     for source in sources.glob("*.swift"):
@@ -24,10 +24,21 @@ def compile_probe(sources, destination):
             contents = source.read_text()
             start = contents.index("@main struct TeXeedMain")
             stop = contents.index("@MainActor final class AppDelegate")
-            target.write_text(contents[:start] + contents[stop:])
+            contents = contents[:start] + contents[stop:]
+            if offscreen:
+                contents = contents.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
+                contents = contents.replace("        window.center()", "        window.setFrameOrigin(NSPoint(x: -3000, y: 60))", 1)
+            target.write_text(contents)
+        elif offscreen and source.name == "TeXeedWindow.swift":
+            target.write_text(source.read_text().replace("class TeXeedWindow: NSWindow {", """class TeXeedWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }""", 1))
+        elif offscreen and source.name == "AdvancedPrintWindow.swift":
+            target.write_text(source.read_text().replace("        realWindow.center()",
+                "        realWindow.setFrameOrigin(NSPoint(x: -3000, y: 60))", 1))
         else:
             shutil.copy2(source, target)
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *sorted(source_dir.glob("*.swift")),
+    optimization = ["-O"] if offscreen else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *sorted(source_dir.glob("*.swift")),
                     HERE / "Probe.swift", "-o", destination], check=True, timeout=180)
 
 
@@ -59,36 +70,43 @@ def main():
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-print-entry")
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--controls", action="store_true", help="Replay modal settings, page field and custom scale interactions")
+    parser.add_argument("--direct-choices", action="store_true", help="Exercise the native visible range, parity and layout controls")
     comparison.add_argument("--compare-settings", metavar="REVISION", help="Interleave the Page Setup benchmark with a current-UI source revision")
+    comparison.add_argument("--compare-choices", metavar="REVISION", help="Interleave direct choices with the prior popup controls")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="entry-"))
     print(f"Evidence: {run}", flush=True)
     binaries = []
-    if args.compare_settings:
+    direct = args.direct_choices or bool(args.compare_choices)
+    revision = args.compare_choices or args.compare_settings
+    if revision:
         source_snapshot = run / "baseline-source"
         source_snapshot.mkdir()
         source_path = "src/TeXeed.Mac/Sources/TeXeedMac"
-        archive = subprocess.check_output(["git", "archive", args.compare_settings, source_path], cwd=REPO)
+        archive = subprocess.check_output(["git", "archive", revision, source_path], cwd=REPO)
         subprocess.run(["tar", "-x", "-C", source_snapshot], input=archive, check=True)
         before = run / "before"
-        compile_probe(source_snapshot / source_path, before)
-        binaries.append((before, ["--measure-settings"]))
+        compile_probe(source_snapshot / source_path, before, offscreen=direct)
+        benchmarks = ["--direct-choices", "--before-direct"] if args.compare_choices else ["--measure-settings"]
+        binaries.append((before, benchmarks))
     elif args.before_sources:
         before = run / "before"
         compile_probe(args.before_sources, before)
         binaries.append((before, ["--baseline"]))
     candidate = run / "candidate"
-    compile_probe(args.sources, candidate)
+    compile_probe(args.sources, candidate, offscreen=direct)
     flags = ["--controls"] if args.controls else []
     if args.second_fixture:
         flags.extend(["--second-fixture", str(args.second_fixture.resolve())])
     if args.compare_settings:
         flags.append("--measure-settings")
+    if direct:
+        flags.append("--direct-choices")
     binaries.append((candidate, flags))
 
     observations = {
-        "beforeRevision": args.compare_settings or "3daf8d1",
+        "beforeRevision": revision or "3daf8d1",
         "fixtureSHA256": hashlib.sha256(args.fixture.read_bytes()).hexdigest(),
         "bridgeSHA256": hashlib.sha256(args.bridge.read_bytes()).hexdigest(),
         "scenario": "Same mixed size PDF as Windows, reader page 2 zoom 180%. "
@@ -99,6 +117,11 @@ def main():
     if args.compare_settings:
         observations["scenario"] += " Open and lay out Page Setup, then cancel without printing."
         observations["warmupPairs"] = 1
+    if args.compare_choices:
+        observations["scenario"] += " Offscreen optimized AppKit. Match all visible range, parity and layout choices to their prior popup actions."
+        observations["warmupPairs"] = 1
+        for binary, flags in binaries:
+            run_trial(binary, run / f"{binary.name}-warmup", args.fixture, args.bridge.resolve(), flags)
     if args.second_fixture:
         observations["secondFixtureSHA256"] = hashlib.sha256(args.second_fixture.read_bytes()).hexdigest()
     for index in range(args.samples):
