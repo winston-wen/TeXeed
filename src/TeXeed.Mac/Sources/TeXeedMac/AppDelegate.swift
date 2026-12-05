@@ -2457,7 +2457,8 @@ import UniformTypeIdentifiers
         add(files, "导出 PDF…", #selector(export))
         add(files, "打印与预览…", #selector(printPDF), "p")
         add(files, "打印与预览…", #selector(printPDF), "p", [.command, .shift])
-        files.items.last?.isAlternate = true
+        files.items.last?.isHidden = true
+        files.items.last?.allowsKeyEquivalentWhenHidden = true
         files.addItem(.separator())
         add(files, "关闭当前标签", #selector(closeTab), "w")
         add(files, "关闭项目", #selector(closeWorkspace), "w", [.command, .shift])

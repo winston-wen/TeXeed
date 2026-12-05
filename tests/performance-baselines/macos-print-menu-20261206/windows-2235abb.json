@@ -1,0 +1,21 @@
+{
+  "revision": "2235abb",
+  "fileMenuSource": {
+    "file": "src/TeXeed.App/MainWindow.xaml",
+    "line": 24,
+    "visiblePrintItemsInMarkup": 1,
+    "title": "打印与预览…",
+    "shownGesture": "Ctrl+P"
+  },
+  "keyboardSource": {
+    "file": "src/TeXeed.App/MainWindow.xaml.cs",
+    "line": 885,
+    "recognized": ["Ctrl+P", "Ctrl+Shift+P"],
+    "action": "OpenPdfPrint"
+  },
+  "nativeEvidence": {
+    "ctrlP": "../macos-print-submit-shortcut-20261206/windows-2235abb.json",
+    "describedOperation": "Ctrl+P from the reader opened its Advanced Print dialog.",
+    "sameMixedPDFSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f"
+  }
+}

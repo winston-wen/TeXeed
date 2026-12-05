@@ -1,0 +1,350 @@
+{
+  "ordinaryCharacters" : [
+    "p",
+    "p"
+  ],
+  "pairs" : [
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 56.366791999999997,
+          "toActionMilliseconds" : 56.326459
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 58.451625,
+          "toActionMilliseconds" : 58.400374999999997
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 58.051417000000001,
+          "toActionMilliseconds" : 58.011958
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 57.617708,
+          "toActionMilliseconds" : 57.423707999999998
+        }
+      },
+      "firstKey" : "commandP",
+      "firstVersion" : "before"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 60.513540999999996,
+          "toActionMilliseconds" : 60.284750000000003
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 55.378709000000001,
+          "toActionMilliseconds" : 55.209499999999998
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 59.182250000000003,
+          "toActionMilliseconds" : 59.000917000000001
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 59.095125000000003,
+          "toActionMilliseconds" : 58.852542
+        }
+      },
+      "firstKey" : "commandShiftP",
+      "firstVersion" : "before"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 57.832540999999999,
+          "toActionMilliseconds" : 57.603665999999997
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 56.918708000000002,
+          "toActionMilliseconds" : 56.684708000000001
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 57.435333,
+          "toActionMilliseconds" : 57.259416999999999
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 55.567458000000002,
+          "toActionMilliseconds" : 55.315874999999998
+        }
+      },
+      "firstKey" : "commandP",
+      "firstVersion" : "candidate"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 58.996875000000003,
+          "toActionMilliseconds" : 58.784292000000001
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 57.336500000000001,
+          "toActionMilliseconds" : 57.115957999999999
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 55.881084000000001,
+          "toActionMilliseconds" : 55.656334000000001
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 60.585208000000002,
+          "toActionMilliseconds" : 60.373832999999998
+        }
+      },
+      "firstKey" : "commandShiftP",
+      "firstVersion" : "candidate"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 61.6355,
+          "toActionMilliseconds" : 61.433416999999999
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 56.131374999999998,
+          "toActionMilliseconds" : 55.886749999999999
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 59.892125,
+          "toActionMilliseconds" : 59.687750000000001
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 59.535958000000001,
+          "toActionMilliseconds" : 59.269542000000001
+        }
+      },
+      "firstKey" : "commandP",
+      "firstVersion" : "before"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 60.830874999999999,
+          "toActionMilliseconds" : 60.651375000000002
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 57.214458,
+          "toActionMilliseconds" : 56.993417000000001
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 60.321292,
+          "toActionMilliseconds" : 60.132582999999997
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 58.761457999999998,
+          "toActionMilliseconds" : 58.506290999999997
+        }
+      },
+      "firstKey" : "commandShiftP",
+      "firstVersion" : "before"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 60.184291000000002,
+          "toActionMilliseconds" : 59.999499999999998
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 58.849249999999998,
+          "toActionMilliseconds" : 58.603541999999997
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 58.672958999999999,
+          "toActionMilliseconds" : 58.540959000000001
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 57.716583,
+          "toActionMilliseconds" : 57.590249999999997
+        }
+      },
+      "firstKey" : "commandP",
+      "firstVersion" : "candidate"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 58.871208000000003,
+          "toActionMilliseconds" : 58.706833000000003
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 59.833790999999998,
+          "toActionMilliseconds" : 59.652707999999997
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 62.466042000000002,
+          "toActionMilliseconds" : 62.288832999999997
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 53.136707999999999,
+          "toActionMilliseconds" : 52.898874999999997
+        }
+      },
+      "firstKey" : "commandShiftP",
+      "firstVersion" : "candidate"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 55.446666999999998,
+          "toActionMilliseconds" : 55.231541999999997
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 60.448542000000003,
+          "toActionMilliseconds" : 60.216917000000002
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 63.257083000000002,
+          "toActionMilliseconds" : 63.069625000000002
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 58.790917,
+          "toActionMilliseconds" : 58.648167000000001
+        }
+      },
+      "firstKey" : "commandP",
+      "firstVersion" : "before"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 57.593333000000001,
+          "toActionMilliseconds" : 57.352874999999997
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 58.578415999999997,
+          "toActionMilliseconds" : 58.386791000000002
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 60.492874999999998,
+          "toActionMilliseconds" : 60.260375000000003
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 57.272834000000003,
+          "toActionMilliseconds" : 57.086750000000002
+        }
+      },
+      "firstKey" : "commandShiftP",
+      "firstVersion" : "before"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 57.374957999999999,
+          "toActionMilliseconds" : 57.267791000000003
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 60.586292,
+          "toActionMilliseconds" : 60.371124999999999
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 57.740417000000001,
+          "toActionMilliseconds" : 57.542667000000002
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 56.533749999999998,
+          "toActionMilliseconds" : 56.341749999999998
+        }
+      },
+      "firstKey" : "commandP",
+      "firstVersion" : "candidate"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 62.574333000000003,
+          "toActionMilliseconds" : 62.369
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 60.891292,
+          "toActionMilliseconds" : 60.662958000000003
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 60.210875000000001,
+          "toActionMilliseconds" : 60.07
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 56.652124999999998,
+          "toActionMilliseconds" : 56.445458000000002
+        }
+      },
+      "firstKey" : "commandShiftP",
+      "firstVersion" : "candidate"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 55.829292000000002,
+          "toActionMilliseconds" : 55.605333000000002
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 59.208208999999997,
+          "toActionMilliseconds" : 58.994917000000001
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 57.867291999999999,
+          "toActionMilliseconds" : 57.655208000000002
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 58.787959000000001,
+          "toActionMilliseconds" : 58.561917000000001
+        }
+      },
+      "firstKey" : "commandP",
+      "firstVersion" : "before"
+    },
+    {
+      "before" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 59.223374999999997,
+          "toActionMilliseconds" : 59.012416999999999
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 56.461874999999999,
+          "toActionMilliseconds" : 56.191208000000003
+        }
+      },
+      "candidate" : {
+        "commandP" : {
+          "dispatchMilliseconds" : 59.293166999999997,
+          "toActionMilliseconds" : 59.135375000000003
+        },
+        "commandShiftP" : {
+          "dispatchMilliseconds" : 55.625208000000001,
+          "toActionMilliseconds" : 55.379832999999998
+        }
+      },
+      "firstKey" : "commandShiftP",
+      "firstVersion" : "before"
+    }
+  ],
+  "scenario" : "AppKit key equivalent to a trivial command without opening a window.",
+  "shiftedCharacters" : [
+    "p",
+    "P"
+  ],
+  "warmupPairs" : 1
+}

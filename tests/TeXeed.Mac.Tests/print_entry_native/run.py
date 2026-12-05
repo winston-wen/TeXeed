@@ -87,10 +87,13 @@ def main():
     parser.add_argument("--direct-choices", action="store_true", help="Exercise the native visible range, parity and layout controls")
     parser.add_argument("--source-paper-controls", action="store_true", help="Exercise PDF paper sizing across all layouts offscreen")
     parser.add_argument("--owner-sheet", action="store_true", help="Verify closing and reopening advanced print from a new reader page or crop")
+    parser.add_argument("--print-menu", action="store_true", help="Verify one visible print command and both native equivalents offscreen")
+    parser.add_argument("--reuse-probes", type=Path, help="Use the already compiled before and candidate probe executables")
     comparison.add_argument("--compare-settings", metavar="REVISION", help="Interleave the Page Setup benchmark with a current-UI source revision")
     comparison.add_argument("--compare-choices", metavar="REVISION", help="Interleave direct choices with the prior popup controls")
     comparison.add_argument("--compare-source-paper", metavar="REVISION", help="Interleave the source-paper controls with an earlier release")
     comparison.add_argument("--compare-owner-sheet", metavar="REVISION", help="Interleave the repeated open workflow with the nonmodal release")
+    comparison.add_argument("--compare-print-menu", metavar="REVISION", help="Interleave native print entry before and after hiding its alias")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="entry-"))
@@ -99,17 +102,22 @@ def main():
     direct = args.direct_choices or bool(args.compare_choices)
     source_paper = args.source_paper_controls or bool(args.compare_source_paper)
     owner_sheet = args.owner_sheet or bool(args.compare_owner_sheet)
-    offscreen = direct or source_paper or owner_sheet
-    revision = args.compare_choices or args.compare_settings or args.compare_source_paper or args.compare_owner_sheet
+    print_menu = args.print_menu or bool(args.compare_print_menu)
+    offscreen = direct or source_paper or owner_sheet or print_menu
+    revision = args.compare_choices or args.compare_settings or args.compare_source_paper or args.compare_owner_sheet or args.compare_print_menu
+    probes = args.reuse_probes.resolve() if args.reuse_probes else run
     if revision:
-        source_snapshot = run / "baseline-source"
-        source_snapshot.mkdir()
-        source_path = "src/TeXeed.Mac/Sources/TeXeedMac"
-        archive = subprocess.check_output(["git", "archive", revision, source_path], cwd=REPO)
-        subprocess.run(["tar", "-x", "-C", source_snapshot], input=archive, check=True)
-        before = run / "before"
-        compile_probe(source_snapshot / source_path, before, offscreen=offscreen, owner_sheet=owner_sheet)
-        if args.compare_owner_sheet:
+        before = probes / "before"
+        if not args.reuse_probes:
+            source_snapshot = run / "baseline-source"
+            source_snapshot.mkdir()
+            source_path = "src/TeXeed.Mac/Sources/TeXeedMac"
+            archive = subprocess.check_output(["git", "archive", revision, source_path], cwd=REPO)
+            subprocess.run(["tar", "-x", "-C", source_snapshot], input=archive, check=True)
+            compile_probe(source_snapshot / source_path, before, offscreen=offscreen, owner_sheet=owner_sheet)
+        if args.compare_print_menu:
+            benchmarks = ["--print-menu", "--before-print-menu"]
+        elif args.compare_owner_sheet:
             benchmarks = ["--owner-sheet", "--before-owner-sheet"]
         elif args.compare_source_paper:
             benchmarks = ["--source-paper-controls", "--before-source-paper"]
@@ -119,11 +127,13 @@ def main():
             benchmarks = ["--measure-settings"]
         binaries.append((before, benchmarks))
     elif args.before_sources:
-        before = run / "before"
-        compile_probe(args.before_sources, before)
+        before = probes / "before"
+        if not args.reuse_probes:
+            compile_probe(args.before_sources, before)
         binaries.append((before, ["--baseline"]))
-    candidate = run / "candidate"
-    compile_probe(args.sources, candidate, offscreen=offscreen, owner_sheet=owner_sheet)
+    candidate = probes / "candidate"
+    if not args.reuse_probes:
+        compile_probe(args.sources, candidate, offscreen=offscreen, owner_sheet=owner_sheet)
     flags = ["--controls"] if args.controls else []
     if args.second_fixture:
         flags.extend(["--second-fixture", str(args.second_fixture.resolve())])
@@ -135,6 +145,8 @@ def main():
         flags.append("--source-paper-controls")
     if owner_sheet:
         flags.append("--owner-sheet")
+    if print_menu:
+        flags.append("--print-menu")
     if offscreen:
         binaries = [(binary, flags + ["--offscreen"]) for binary, flags in binaries]
         flags.append("--offscreen")
@@ -160,7 +172,10 @@ def main():
         observations["scenario"] = ("Transparent offscreen AppKit windows. Open from page 1, close, open from page 3, "
                                     "change the reader crop, reopen and export. Compare settled preview rasters, "
                                     "net live native malloc and visible native controls.")
-    if args.compare_choices or args.compare_source_paper or args.compare_owner_sheet:
+    if print_menu:
+        observations["scenario"] += (" Measure native File menu layout, actual visible rows and both Quartz key equivalents "
+                                     "using the same three-page PDF. Confirm unavailable routes while no PDF is open.")
+    if args.compare_choices or args.compare_source_paper or args.compare_owner_sheet or args.compare_print_menu:
         observations["warmupPairs"] = 1
         for binary, flags in binaries:
             run_trial(binary, run / f"{binary.name}-warmup", args.fixture, args.bridge.resolve(), flags)

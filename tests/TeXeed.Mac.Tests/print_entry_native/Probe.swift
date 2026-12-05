@@ -30,26 +30,41 @@ private enum Probe {
     }
 
     private static func run(app: NSApplication, baseline: Bool) async throws -> [String: Any] {
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let project = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true).standardizedFileURL
         let tex = project.appendingPathComponent("main.tex")
         let pdf = project.appendingPathComponent("main.pdf")
         let delegate = AppDelegate()
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let reader = try unwrap(app.windows.first { $0.title == "TeXeed" }, "Missing application window")
+        let fileMenu = try unwrap(app.mainMenu?.item(withTitle: "文件")?.submenu, "Missing File menu")
+        let printItems = fileMenu.items.filter { $0.title == "打印与预览…" }
+        try require(printItems.count == 2, "Missing File menu command or keyboard alias")
+        let preferred = printItems[0]
+        let alternate = printItems[1]
+        try require(!preferred.isHiddenOrHasHiddenAncestor && preferred.keyEquivalent == "p" &&
+                    preferred.keyEquivalentModifierMask == .command && alternate.keyEquivalent == "p" &&
+                    alternate.keyEquivalentModifierMask == [.command, .shift] && preferred.action == alternate.action &&
+                    (alternate.isAlternate || (alternate.isHidden && alternate.allowsKeyEquivalentWhenHidden)),
+                    "Unexpected File menu shortcuts")
+        let menuAudit = CommandLine.arguments.contains("--print-menu")
+        let expectedVisible = CommandLine.arguments.contains("--before-print-menu") ? 2 : 1
+        var menuSamples: [String: Any] = [:]
+        if menuAudit {
+            fileMenu.update()
+            let disabled = printItems.allSatisfy { !$0.isEnabled && !delegate.validateMenuItem($0) }
+            let foreignKeyHandled = try app.mainMenu?.performKeyEquivalent(with: keyboardEvent(35, [.maskCommand, .maskAlternate])) ?? false
+            let commandHandled = try app.mainMenu?.performKeyEquivalent(with: keyboardEvent(35, .maskCommand)) ?? false
+            let shiftHandled = try app.mainMenu?.performKeyEquivalent(with: keyboardEvent(35, [.maskCommand, .maskShift])) ?? false
+            try require(disabled && !commandHandled && !shiftHandled && !foreignKeyHandled && reader.attachedSheet == nil,
+                        "File menu allowed printing while the welcome window had no PDF")
+            menuSamples["availableWithoutPDF"] = [commandHandled, shiftHandled]
+        }
         delegate.application(app, open: [tex])
         try await wait("opening the isolated TeX project") { reader.representedURL?.standardizedFileURL.path == tex.path }
         let workspace = try unwrap(views(in: reader.contentView).compactMap { $0 as? WorkspaceView }.first,
                                    "Missing application workspace")
         workspace.onBuild?()
-        let fileMenu = try unwrap(app.mainMenu?.item(withTitle: "文件")?.submenu, "Missing File menu")
-        let printItems = fileMenu.items.filter { $0.title == "打印与预览…" }
-        try require(printItems.count == 2, "The File menu should forward both shortcuts to the same entry")
-        let preferred = printItems[0]
-        let alternate = printItems[1]
-        try require(preferred.keyEquivalent == "p" && preferred.keyEquivalentModifierMask == .command &&
-                    alternate.keyEquivalent == "p" && alternate.keyEquivalentModifierMask == [.command, .shift] &&
-                    alternate.isAlternate && preferred.action == alternate.action,
-                    "Unexpected File menu shortcuts")
         try await wait("building the project and enabling print") { delegate.validateMenuItem(preferred) && workspace.preview.pageCount > 0 }
         workspace.preview.applyAppearance(dark: false, invert: false, autoCrop: false)
         workspace.preview.display(pdf)
@@ -60,6 +75,30 @@ private enum Probe {
                                              ownerCommandsEnabled: { delegate.validateMenuItem(closeTab) }) {
                 fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
             }
+        }
+        if menuAudit {
+            let heap = liveMallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            fileMenu.update()
+            let size = fileMenu.size
+            menuSamples["layoutMilliseconds"] = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            menuSamples["layoutNetLiveMallocBytes"] = liveMallocBytes() - heap
+            menuSamples["fileMenuSizePoints"] = [size.width, size.height]
+            menuSamples["visibleMenuItems"] = fileMenu.items.filter { !$0.isHiddenOrHasHiddenAncestor }.count
+            menuSamples["visiblePrintItems"] = printItems.filter { !$0.isHiddenOrHasHiddenAncestor }.count
+            menuSamples["enabledWithPDF"] = printItems.map(\.isEnabled)
+            try require(printItems.allSatisfy(\.isEnabled) &&
+                        printItems.filter { !$0.isHiddenOrHasHiddenAncestor }.count == expectedVisible &&
+                        (expectedVisible == 2 || !alternate.isAlternate), "Unexpected enabled or visible print rows")
+            let foreign = try keyboardEvent(35, [.maskCommand, .maskAlternate])
+            let control = try keyboardEvent(35, .maskControl)
+            try require(app.mainMenu?.performKeyEquivalent(with: foreign) == false &&
+                        app.mainMenu?.performKeyEquivalent(with: control) == false && reader.attachedSheet == nil,
+                        "An unrelated modifier opened Advanced Print")
+            let shiftedZ = try keyboardEvent(6, [.maskCommand, .maskShift])
+            menuSamples["shiftedZ"] = [shiftedZ.characters ?? "", shiftedZ.charactersIgnoringModifiers ?? ""]
+            try require(shiftedZ.modifierFlags.contains(.shift) &&
+                        shiftedZ.charactersIgnoringModifiers == "Z", "Quartz did not produce actual Shift-Z")
         }
         let reference = PDFReadingState(page: 2, zoom: 1.8, fitWidth: false, x: 396, y: 306)
         workspace.preview.restoreReadingState(reference)
@@ -82,12 +121,21 @@ private enum Probe {
                 fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
             } else {
                 let shifted = route == "commandShiftP"
-                let physicalKey = try unwrap(CGEvent(keyboardEventSource: nil, virtualKey: 35, keyDown: true), "Missing Quartz key event")
-                physicalKey.flags = shifted ? [.maskCommand, .maskShift] : .maskCommand
-                let key = try unwrap(NSEvent(cgEvent: physicalKey), "Missing AppKit key event")
+                let key = try keyboardEvent(35, shifted ? [.maskCommand, .maskShift] : .maskCommand)
+                try require(key.modifierFlags.contains(.shift) == shifted, "Unexpected Shift state from Quartz")
+                if menuAudit {
+                    let visibleCount = printItems.filter { !$0.isHiddenOrHasHiddenAncestor }.count
+                    try require(visibleCount == expectedVisible &&
+                                key.charactersIgnoringModifiers == (shifted ? "P" : "p"),
+                                "A modified key exposed another print row or was not actual Shift-P")
+                    menuSamples[route + "Event"] = [key.characters ?? "", key.charactersIgnoringModifiers ?? ""]
+                    menuSamples[route + "VisiblePrintItems"] = visibleCount
+                }
                 try require(app.mainMenu?.performKeyEquivalent(with: key) == true, "AppKit did not handle \(route)")
             }
+            let dispatched = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
             let window = try unwrap(app.windows.first { $0.title == expectedMainTitle && $0.isVisible }, "Wrong title or missing print window after \(route)")
+            if menuAudit { try require(reader.attachedSheet === window, "Print route opened a different window type") }
             let controller = try unwrap(window.windowController as? AdvancedPrintWindow, "Missing native print controller")
             let surface = try unwrap(views(in: window.contentView).first { $0.accessibilityLabel() == "打印纸张预览" },
                                      "Missing native sheet raster view")
@@ -117,7 +165,8 @@ private enum Probe {
             viewRegion = try unwrap(snapshot.visibleRegion, "The live second page crop did not reach print")
             try require(viewRegion.width < 792 && (viewRegion.height < 612 || viewRegion.width < 500),
                         "The reading viewport should capture a partial page")
-            samples[route] = ["rasterMilliseconds": elapsed, "netLiveMallocBytes": bytes, "visibleNativeControls": visible,
+            samples[route] = ["dispatchMilliseconds": dispatched, "rasterMilliseconds": elapsed,
+                              "netLiveMallocBytes": bytes, "visibleNativeControls": visible,
                               "initialFace": number.integerValue, "title": window.title, "scope": selectedScope ?? ""]
             if route == "fileMenu", CommandLine.arguments.contains("--direct-choices") {
                 samples["directChoices"] = try await auditDirectChoices(window, controller: controller, source: snapshot, surface: surface)
@@ -164,6 +213,7 @@ private enum Probe {
             try await closePrint(window)
             try require(viewer.currentPage === viewer.document?.page(at: 1), "Closing print changed the PDF reading page")
         }
+        if menuAudit { samples["fileMenuAudit"] = menuSamples }
         if CommandLine.arguments.contains("--controls") {
             fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
             let reopened = try unwrap(app.windows.first { $0.title == expectedMainTitle && $0.isVisible }, "Missing reopened print task")
@@ -198,8 +248,18 @@ private enum Probe {
             try await closePrint(changed)
             controlsAudit["newTaskRanges"] = ["1-3", "1-2"]
         }
+        if menuAudit {
+            try require(front == NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                        "The offscreen print-menu probe changed the foreground application")
+        }
         return ["routes": samples, "viewCrop": [viewRegion.minX, viewRegion.minY, viewRegion.width, viewRegion.height],
                 "zoom": reference.zoom, "detailTitle": expectedDetailTitle, "advancedControls": controlsAudit]
+    }
+
+    private static func keyboardEvent(_ key: CGKeyCode, _ flags: CGEventFlags) throws -> NSEvent {
+        let physicalKey = try unwrap(CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: true), "Missing Quartz key event")
+        physicalKey.flags = flags
+        return try unwrap(NSEvent(cgEvent: physicalKey), "Missing AppKit key event")
     }
 
     private static func closePrint(_ window: NSWindow, usingEscape: Bool = false) async throws {
