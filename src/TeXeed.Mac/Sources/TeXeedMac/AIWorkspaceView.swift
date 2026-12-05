@@ -107,6 +107,7 @@ enum AIKeychain {
     var onAttachments: ((NSView) -> Void)?
     var onReferences: ((NSView) -> Void)?
     var onAnswerAnnotation: ((AIAnswerSelection, NSRect) -> Void)?
+    var onEditAnswerAnnotation: ((String, NSView) -> Void)?
     var onAnnotationModeChanged: (() -> Void)?
     var onFollowUp: ((AIAnswerSelection) -> Void)?
     var onAddBookmark: ((AIAnswerSelection, String?) -> Void)?
@@ -171,6 +172,9 @@ enum AIKeychain {
     private let permissionButton = ActionButton("只读", fire: {})
     private var visibleReferences: [String: AIReference] = [:]
     private var bodySpans: [BodySpan] = []
+    private var answerAnnotationTargets: [AnswerAnnotationTarget] = []
+    private var answerAnnotationLocations: [AnswerAnnotationLocation] = []
+    private var answerAnnotationButtons: [String: ActionButton] = [:]
     private let formulaAssets = AIReadingMath()
     private let pictureAssets = AIReadingPictures()
     private var hasPictures = false
@@ -274,6 +278,19 @@ enum AIKeychain {
         func visibleRange(_ raw: NSRange) -> NSRange {
             atom ? range : NSRange(location: range.location + raw.location - source.location, length: raw.length)
         }
+    }
+
+    private struct AnswerAnnotationTarget: Equatable {
+        let id: String
+        let number: Int
+        let anchor: AIAnswerAnchor
+    }
+
+    private struct AnswerAnnotationLocation {
+        let id: String
+        let number: Int
+        let reader: AIReadingTextView
+        let offset: Int
     }
     private var current: AIConversation?
     private var loadingDraft = false
@@ -468,6 +485,13 @@ enum AIKeychain {
             cancelAnnotation()
         }
         current = next
+        let annotationTargets = next?.references.compactMap { reference -> AnswerAnnotationTarget? in
+            guard reference.sourceConversationId == next?.id, !reference.protected,
+                  let number = reference.readingNumber, let anchor = reference.answerAnchor else { return nil }
+            return AnswerAnnotationTarget(id: reference.id, number: number, anchor: anchor)
+        } ?? []
+        let annotationsChanged = annotationTargets != answerAnnotationTargets
+        answerAnnotationTargets = annotationTargets
         if replacingConversation {
             steerDispatches.removeAll()
             steerReceipts.removeAll()
@@ -492,6 +516,10 @@ enum AIKeychain {
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
         if transcriptChanged { renderTranscript(scrollToEnd: followsLiveReply) }
+        else if annotationsChanged {
+            resolveAnswerAnnotations()
+            updateFoldOverlay()
+        }
         if replacingConversation {
             reading.contentView.scroll(to: next.flatMap { viewportByConversation[$0.id] } ?? .zero)
             reading.reflectScrolledClipView(reading.contentView)
@@ -1371,6 +1399,7 @@ enum AIKeychain {
             clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin)
             reading.reflectScrolledClipView(clip)
         }
+        resolveAnswerAnnotations()
         updateVisibleFormulas()
     }
 
@@ -1534,13 +1563,102 @@ enum AIKeychain {
     }
 
     private func updateFoldOverlay() {
-        let hidden = (turnOrdinals.isEmpty && foldedRows.isEmpty && answerDividers.isEmpty) || reading.isHidden
+        let hidden = (turnOrdinals.isEmpty && foldedRows.isEmpty && answerDividers.isEmpty &&
+                      answerAnnotationLocations.isEmpty) || reading.isHidden
         if foldOverlay.isHidden != hidden { foldOverlay.isHidden = hidden }
         guard !hidden else { return }
         let clip = reading.contentView
         let frame = clip.convert(clip.bounds, to: readerSurface)
         if foldOverlay.frame != frame { foldOverlay.frame = frame }
+        if !answerAnnotationLocations.isEmpty || !answerAnnotationButtons.isEmpty { placeAnswerAnnotations() }
         foldOverlay.needsDisplay = true
+    }
+
+    private func resolveAnswerAnnotations() {
+        answerAnnotationLocations.removeAll(keepingCapacity: true)
+        guard !answerAnnotationTargets.isEmpty else {
+            for button in answerAnnotationButtons.values { button.removeFromSuperview() }
+            answerAnnotationButtons.removeAll()
+            return
+        }
+        let turns = Set(answerAnnotationTargets.map { $0.anchor.turnId })
+        let spans = Dictionary(grouping: bodySpans.lazy.filter { turns.contains($0.turn) }, by: \.turn)
+        var windowsRevisions: [String: String] = [:]
+        for target in answerAnnotationTargets {
+            let anchor = target.anchor
+            guard let turnSpans = spans[anchor.turnId],
+                  let segment = turnSpans.first(where: { $0.segment.id == anchor.segmentId })?.segment else { continue }
+            if anchor.revision != segment.revision {
+                let windowsRevision = windowsRevisions[segment.id] ?? SHA256.hash(data: Data(segment.text.utf8))
+                    .map { String(format: "%02x", $0) }.joined()
+                windowsRevisions[segment.id] = windowsRevision
+                guard anchor.revision.caseInsensitiveCompare(windowsRevision) == .orderedSame else { continue }
+            }
+            guard let raw = anchorRange(anchor, in: segment) else { continue }
+            let matching = turnSpans.filter { $0.segment.id == segment.id && NSIntersectionRange($0.source, raw).length > 0 }
+            guard let span = matching.first(where: { $0.reader != nil && NSLocationInRange(raw.location, $0.source) })
+                    ?? matching.first else { continue }
+            let offset = span.visibleRange(NSIntersectionRange(span.source, raw)).location
+            answerAnnotationLocations.append(.init(id: target.id, number: target.number, reader: span.reader ?? transcript, offset: offset))
+        }
+    }
+
+    private func placeAnswerAnnotations() {
+        let bounds = foldOverlay.bounds
+        var visible = [ObjectIdentifier: NSRange]()
+        var placed = [NSRect]()
+        var visibleIDs = Set<String>()
+        for item in answerAnnotationLocations where item.reader.window != nil {
+            let reader = item.reader
+            let key = ObjectIdentifier(reader)
+            let characters = visible[key] ?? visibleCharacters(of: reader)
+            visible[key] = characters
+            guard NSLocationInRange(item.offset, characters),
+                  let glyph = placementRectangle(item.offset, in: reader) else { continue }
+            let point = reader.convert(NSPoint(x: glyph.maxX, y: glyph.minY), to: foldOverlay)
+            let region = reader.convert(reader.visibleRect, to: foldOverlay).intersection(bounds)
+            guard !region.isEmpty, point.x >= region.minX, point.x <= region.maxX,
+                  point.y >= region.minY - 24, point.y < region.maxY else { continue }
+            let right = max(bounds.minX, bounds.maxX - 30)
+            var frame = NSRect(x: right, y: max(point.y, bounds.minY), width: 28, height: 24)
+            while placed.contains(where: { $0.intersects(frame) }) {
+                if frame.minX - 30 >= bounds.minX { frame.origin.x -= 30 }
+                else { frame.origin = NSPoint(x: right, y: frame.minY + 26) }
+            }
+            guard frame.intersects(bounds) else { continue }
+            placed.append(frame)
+            visibleIDs.insert(item.id)
+            let button = answerAnnotationButtons[item.id] ?? addAnswerAnnotationButton(id: item.id)
+            let title = String(item.number)
+            let color = palette.accent
+            if button.title != title || button.layer?.backgroundColor != color.cgColor {
+                button.attributedTitle = NSAttributedString(string: title, attributes: [
+                    .font: NSFont.systemFont(ofSize: 12), .foregroundColor: palette.dark ? palette.editor : NSColor.white
+                ])
+                button.layer?.backgroundColor = color.cgColor
+                button.setAccessibilityLabel("编辑批注 \(title)")
+                button.toolTip = "编辑批注 \(title)"
+            }
+            if button.frame != frame { button.frame = frame }
+        }
+        answerAnnotationButtons = answerAnnotationButtons.filter { id, button in
+            if visibleIDs.contains(id) { return true }
+            button.removeFromSuperview()
+            return false
+        }
+    }
+
+    private func addAnswerAnnotationButton(id: String) -> ActionButton {
+        let button = ActionButton("") {}
+        button.setAccessibilityIdentifier("TeXeed.AIAnswerAnnotation.\(id)")
+        button.wantsLayer = true
+        button.layer?.cornerRadius = 10
+        button.fire = { [weak self, weak button] in
+            if let button { self?.onEditAnswerAnnotation?(id, button) }
+        }
+        answerAnnotationButtons[id] = button
+        foldOverlay.addSubview(button)
+        return button
     }
 
     private func clickTurnFold(_ event: NSEvent) -> Bool {
@@ -1810,6 +1928,7 @@ enum AIKeychain {
             placement.view.refreshMetrics()
             refreshTableSpacer(placement, width: tableViewportWidth)
         }
+        if !answerAnnotationTargets.isEmpty { resolveAnswerAnnotations() }
         schedulePracticeLayout()
     }
 
@@ -1924,6 +2043,7 @@ enum AIKeychain {
             else if placement.view.frame != frame { placement.view.frame = frame }
         }
         if needsFormulaAssets { updateVisibleFormulas() }
+        else if !answerAnnotationLocations.isEmpty { updateFoldOverlay() }
         if let anchor = practiceWidthAnchor {
             practiceWidthAnchor = nil
             if window?.firstResponder === anchor.editor, current?.id == anchor.conversation {

@@ -934,6 +934,8 @@ import UniformTypeIdentifiers
             state.retainAIFile(file)
             return .success(file.relativePath)
         case .save:
+            await workspace.flushMarkdownTable()
+            try validate()
             return .success(try await state.saveAIProject(from: root))
         case .compile:
             return .success(try await state.compileAIProject(from: root, alternative: request.relative))

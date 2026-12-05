@@ -152,6 +152,10 @@ import AppKit
             guard let self, let root else { return }
             createAnnotation(.init(kind: "answer", answer: selection), root: root, anchor: view, position: position)
         }
+        view.onEditAnswerAnnotation = { [weak self] id, pin in
+            guard let self, let reference = conversation?.references.first(where: { $0.id == id && !$0.protected }) else { return }
+            editAnnotation(reference, anchor: pin, position: pin.bounds, preferredEdge: .minX)
+        }
         view.onFollowUp = { [weak self] in self?.branch($0) }
         view.onAddBookmark = { [weak self] selection, label in self?.nameBookmark(selection, label: label) }
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }

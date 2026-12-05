@@ -1,0 +1,32 @@
+{
+  "baselineRevision": "7e366fa",
+  "platform": {
+    "macOS": "27.2.1",
+    "build": "26B7131",
+    "architecture": "arm64"
+  },
+  "fixture": {
+    "overlayPoints": [8, 30, 184, 80],
+    "pinPointsInOverlay": [154, 70, 28, 24],
+    "inputPoints": [0, 110, 200, 52],
+    "samplePointInsideHost": [170, 105],
+    "samplePointOutsideHost": [170, 117]
+  },
+  "method": "Stock layer-backed NSButton, actual AppKit hit-testing and a bitmap capture of the view hierarchy in a transparent window with prohibited activation. Compile the overlay Swift file with tests/TeXeed.Mac.Tests/ai_annotation_pins_native/EdgeProbe.swift using swiftc -swift-version 5 -parse-as-library. Pass --before only for the baseline.",
+  "before": {
+    "visiblePinHeightPoints": 24,
+    "pinInkInside": true,
+    "pinInkOutside": true,
+    "insideHitPin": true,
+    "outsideHitInput": true,
+    "foregroundChanged": false
+  },
+  "candidate": {
+    "visiblePinHeightPoints": 10,
+    "pinInkInside": true,
+    "pinInkOutside": false,
+    "insideHitPin": true,
+    "outsideHitInput": true,
+    "foregroundChanged": false
+  }
+}

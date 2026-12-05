@@ -412,7 +412,9 @@ internal static partial class Program
             ContextUsage = conversation.ContextUsage is { } usage ? ContextUsageSnapshot(usage) : null,
             PendingRevision = PendingRevisionClarification(conversation),
             Children = BranchLinks(book, conversation),
-            References = conversation.Entries.Where(entry => entry.HasReference).Select(entry => ReferenceSnapshot(book, conversation, entry)),
+            References = conversation.Entries.Select((entry, index) => (entry, number: index + 1))
+                .Where(item => item.entry.HasReference).Select(item => ReferenceSnapshot(book, conversation, item.entry,
+                    readingNumber: item.entry.AnswerAnchor is not null && item.entry.State is not ("已完成" or "提交中") ? item.number : null)),
             Attachments = AttachmentSnapshot(conversation),
             FollowUps = FollowUpSnapshot(conversation),
             Turns = conversation.Turns.Select(turn => TurnSnapshot(book, conversation, turn,

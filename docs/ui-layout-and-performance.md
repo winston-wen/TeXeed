@@ -1910,3 +1910,9 @@ Windows 原版与 Mac 使用同一份含行内公式、两格表单及已有提�
 已有暂停原因的保留由 Windows 源码和 Mac 桥接实测分别核实。 [原版手动解锁](../src/TeXeed.App/Controls/AiPanel.FormUnlock.cs) · [Mac 桥接实测](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/bridge-functional.json)
 
 同机以构建 51（`47fea66`）运行七对。点击、保存和延迟布局结束的耗时配对中位差分别为 −0.028、−2.53、−5.29 毫秒，可见控件由 46 增至 48，净在用堆配对中位增加 178,592 B。同一候选再测七对，两组都显示暂停标题及继续按钮，新出现解锁提示的组相对保留旧暂停原因的组增加 121,344 B，包含提示文字排版与相关 AppKit 缓存。两组均为 48 个可见控件，解锁前后字段最大位移为 0.125 点。 [完整对照](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/native-performance.json) · [已有暂停与新暂停的对照](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/native-notice-diagnostic.json)
+
+### AI 保存时等待 Markdown 表格输入
+
+Windows 原版和 Mac 使用同一份带 UTF-8 BOM 和 CRLF 的 `notes.md`，在原位单元格输入 `A11-保存` 再由 AI 项目工具保存。Responses 回环服务收到原版的成功回执时，修改已写入磁盘。Mac 暂缓真实单元格桥接请求复现了构建 52 提前报告成功的问题，修正后的 AppDelegate 回调等待单元格更新，再核对项目标识和取消状态。两端最终文件的 122 字节及 SHA-256 一致，只更改所选格，保留 BOM、八处 CRLF 和末尾换行。两端均保留原格焦点，各按一次 Ctrl+Z 和 Cmd+Z 恢复草稿，磁盘仍保留此前保存的内容。Windows 还核对了保存时光标留在 UTF-16 偏移 6，撤销后回到偏移 3。 [Windows 原版实测](../tests/performance-baselines/macos-ai-save-live-cell-20261206/windows-2235abb.json) · [Mac 原生实测](../tests/performance-baselines/macos-ai-save-live-cell-20261206/native-functional.json)
+
+同机以构建 52（`eba860b`）配对七次已排版单元格的常态保存，使用同一桥接二进制。回执和延迟布局结束的每对耗时中位差分别为 +0.045 和 +0.659 毫秒。可见控件均为 22 个。AppKit 净在用堆增量的配对中位为 9,600 B，单次差值在 −8,976 至 +24,464 B 之间，包含保存后的排版和缓存。 [七对原生样本](../tests/performance-baselines/macos-ai-save-live-cell-20261206/native-performance.json)

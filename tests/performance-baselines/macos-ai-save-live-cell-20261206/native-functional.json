@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "baselineBOMBytes": [
+      239,
+      187,
+      191
+    ],
+    "dirtyBeforeUndo": true,
+    "diskHasTypedText": false,
+    "diskUnchangedWhileHeld": true,
+    "heapDeltaBytes": 318848,
+    "keptActiveCell": true,
+    "mode": "baseline",
+    "replyMilliseconds": 224.726416,
+    "replyText": "已保存项目修改。",
+    "replyWhileHeld": true,
+    "settledMilliseconds": 392.654583,
+    "undoPreservedDisk": true,
+    "visibleControls": 22,
+    "savedFileSHA256": "b47d34fcc512e9545e3099d1009b03cb652b6357752f94c46aac7797696cd68e",
+    "bridgeSaveCommandInvoked": false,
+    "actualCellRequest": {
+      "value": "A11-保存"
+    }
+  },
+  "candidate": {
+    "baselineBOMBytes": [
+      239,
+      187,
+      191
+    ],
+    "dirtyBeforeUndo": false,
+    "diskHasTypedText": true,
+    "diskUnchangedWhileHeld": true,
+    "heapDeltaBytes": 1031456,
+    "keptActiveCell": true,
+    "mode": "candidate",
+    "replyMilliseconds": 490.905334,
+    "replyText": "已保存项目修改。",
+    "replyWhileHeld": false,
+    "settledMilliseconds": 495.970459,
+    "undoPreservedDisk": true,
+    "visibleControls": 22,
+    "savedFileSHA256": "b4b38c154196f7ccdec18c70c69723d5f33ab7c693c6511c34f2ec40e0c96182",
+    "bridgeSaveCommandInvoked": true,
+    "actualCellRequest": {
+      "value": "A11-保存"
+    }
+  }
+}

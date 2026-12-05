@@ -431,7 +431,19 @@ function renderEntries(){
  mountEditors($('entries'));$('entries').scrollTop=scroll;renderBubbles();
 }
 
-function renderBubbles(){document.querySelectorAll('.margin-notes').forEach(e=>e.replaceChildren());for(const e of current().entries){if(!e.block||['已完成','提交中'].includes(e.state))continue;let p=$(e.block);if(p?.dataset.joinedInto)p=$(p.dataset.joinedInto);if(!p)continue;const b=document.createElement('button');b.className='bubble';b.textContent=e.number;b.dataset.bubble=e.id;b.setAttribute('aria-label','编辑批注 '+e.number);p.querySelector('.margin-notes').append(b);}}
+function renderBubbles(){
+ document.querySelectorAll('.margin-notes').forEach(notes=>notes.replaceChildren());
+ for(const entry of current().entries){
+  if(!entry.block||entry.state==='已完成'||protectedAnnotation(entry))continue;
+  let block=$(entry.block);
+  if(block?.dataset.joinedInto)block=$(block.dataset.joinedInto);
+  const notes=block?.querySelector('.margin-notes');
+  if(!notes)continue;
+  const button=document.createElement('button'),label='编辑批注 '+entry.number;
+  button.type='button';button.className='bubble';button.textContent=entry.number;button.dataset.bubble=entry.id;
+  button.title=label;button.setAttribute('aria-label',label);notes.append(button);
+ }
+}
 function renderConversation(){setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';renderComposerModelChoices();const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
 
 function protectedAnnotation(e){return !!(e.sourceLocked||e.isBranchOrigin||e.state==='提交中');}

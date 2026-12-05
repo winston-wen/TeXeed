@@ -66,6 +66,10 @@ Mac 单次实测从发出打开请求到首次两页预览用时 1.75 秒，编�
 | 整理与 AI 改稿 | 原生段落输入后保存，Windows 用 Ctrl+S，Mac 用 ⌘S。输入要求先澄清的改稿指令，回答问题后原轮更新为「新说明保留 `$x$`。」。历史保留原答、用户整理和 AI 修订。Mac 另覆盖澄清中重开、取消、无改动和权限复核。 |
 | 排队发送 | AI 正在响应时，将两条普通消息分别排队，在「待处理消息」内调整次序和改字。新轮次进入正文时对应条目消失。中止后「继续排队」发送余下的修改稿，编辑区中后来写的草稿保留。旧版交接记录若没有唯一的已保存轮次，显示「结果未知」，须显式重试。 |
 
+等待提交的回答批注在原文行右侧显示编号，超出阅读区边界的部分随视口裁切。点击编号可直接重开已有批注，光标停在原有批注文字末尾。用 ⌘Return、Ctrl+Enter 或「✓ 完成」保存并关闭浮窗，主输入框草稿继续保留。两端用同一份两段回答实测了点击各自编号、立即续写、保存，以及缩窄窗口和滚回原文后的编号。保存后批注仍是原来的两个条目，原文和主草稿逐字保留。 [Windows 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/native.json) · [底边裁切复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/viewport-clip.json)
+
+同夹具七对 Mac 样本中，首次重开到编辑框获得焦点的中位数由从「引用」列表打开的 323 ms 降至点击原文编号的 208 ms。重开第二条由 339 ms 降至 327 ms。首条的配对净存活内存增量中位数减少约 2.07 MB。阅读区新增两枚编号按钮，每枚包含一个 AppKit 文本子控件。 [原始样本与控件核对](../tests/performance-baselines/macos-answer-annotation-pins-20261206/)
+
 此前的 Mac 版本另实测了 PDFKit 选中文字后直接批注、回答批注模式和包含复合 emoji 的选区。以下构建使用本地模拟模型复测公式、练习与源码工具。
 
 Mac 队列与正文使用同一次文档保存交接消息。两端以本地模拟响应验证普通排队。Mac 另从桥接验证了引用、上传文件和源码引文快照、进程强制退出及原轮重试。 [AppKit 队列复测](../tests/TeXeed.Mac.Tests/ai_queue_native/run.py) [保存与中断复测](../tests/TeXeed.Mac.Tests/ai_follow_up_queue_bridge.py)
@@ -247,6 +251,8 @@ AI 回答可以显示项目相对路径、本地文件地址和 HTTP 图片。�
 AI 可读当前项目的编辑缓冲区、局部替换、新建 TeX、BibTeX 和样式源码，并沿用应用的保存冲突检查。在「完全访问」和「执行前询问」下，项目源码编辑按 Windows 原规则执行。「只读」仍可读取项目资料。路径跨根目录、经符号链接越界和基于过期内容写入均被拒绝。
 
 两端用隔离项目验证 `notes.md` 从 `Original note.` 改为 `Full edit.` 再改成 `Ask-mode edit.`，保存后重开，并在只读状态核对写入拒绝和 `../outside.md` 保持原样。另在两端新建 `chapters/new.tex`，核对 `\section{Tool-created section}` 及末尾一个 LF，重复新建同一路径后原文件字节保持一致。Mac 另核对了读取未保存的草稿、源码撤销及保存后保留 BOM 和 CRLF。Mac 的项目工具还可编译当前入口或指定的项目内 TeX 入口。
+
+AI 保存项目时会等待 Markdown 表格正在处理的原位输入，再保存当前草稿。实测在保持单元格焦点时完成保存，随后撤销仍可恢复该格的草稿内容。 [原生复测](../tests/TeXeed.Mac.Tests/ai_project_save_markdown_native/run.py)
 
 两端加载同一份 ResearchNote 和相同草稿，由 TeX Live 实际编译。默认入口输出两页，备用入口输出三页。备用 PDF 保有自己的 SyncTeX，跳转源文不会更改当前默认入口。再编译带故意错误的 `validation/broken.tex`，定位第 3 行，保留此前可用的 PDF。新建和保存的测试源码按字节核对，只读及越界请求均被拦截。 [Windows 原夹具和 AppKit 复测](../tests/TeXeed.Mac.Tests/ai_project_compile_native/run.py)
 

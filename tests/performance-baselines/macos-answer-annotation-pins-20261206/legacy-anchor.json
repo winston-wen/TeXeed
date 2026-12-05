@@ -1,0 +1,45 @@
+{
+  "scenario": "Keep two pending annotations, but use the original WPF Markdown revision and a formatting-symbol offset for the second. Reopen both on the Mac using the same native probe.",
+  "windowsStyleSecondAnchor": {
+    "Revision": "C25C1E9E9ED7FA347A0A38E70A487D14F3F82749467E221C7BE62F5B7ABED3B7",
+    "Offset": 19,
+    "TextOffset": 13,
+    "Length": 4,
+    "Quote": "第二行也"
+  },
+  "sourceRevisionMatches": true,
+  "firstPin": {
+    "frame": [
+      940,
+      582.3749817609787,
+      28,
+      24
+    ],
+    "glyph": [
+      56,
+      569.2499635219574,
+      18,
+      37.1250182390213
+    ]
+  },
+  "secondPin": {
+    "frame": [
+      940,
+      517.1249635219574,
+      28,
+      24
+    ],
+    "glyph": [
+      56,
+      503.9999452829361,
+      18,
+      37.1250182390213
+    ]
+  },
+  "persistedReferenceTexts": [
+    "原批注一乙",
+    "原批注二丙"
+  ],
+  "persistedDraft": "主输入框未提交的内容",
+  "preservedOriginalRevision": true
+}

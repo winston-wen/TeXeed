@@ -266,6 +266,7 @@ struct AIReference: Decodable, Equatable {
     let imageCount: Int
     let ownerId: String?
     let citationHistory: AICitationHistory?
+    var readingNumber: Int?
 
     var summary: String {
         if let answerAnchor { return answerAnchor.previewKind == "image" ? answerAnchor.imageSummary : answerAnchor.quote }

@@ -478,9 +478,10 @@ import AppKit
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if modifiers == .command || modifiers == .control,
            (event.keyCode == 36 || event.keyCode == 76), window?.firstResponder === self, !hasMarkedText() {
-            done?()
+            if !event.isARepeat { done?() }
             return true
         }
         return super.performKeyEquivalent(with: event)

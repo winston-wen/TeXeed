@@ -1,0 +1,81 @@
+{
+  "platform": "Windows WPF",
+  "revision": "2235abb",
+  "source": {
+    "codexTurn": "01a24734-0ea2-7c01-ba68-9167258f547f",
+    "artifactDirectory": "three-native-parity-win-2235abb-1796491464508/annotations-6",
+    "files": ["events.jsonl", "result.txt", "command.txt"]
+  },
+  "replay": {
+    "arguments": ["--parity-three-annotations-only", "--offscreen"],
+    "conditions": "The original app used a private HWND desktop.",
+    "exit": 0,
+    "elapsedSeconds": 4.29,
+    "modelRequests": 0
+  },
+  "fixture": {
+    "question": "需要批注哪一处？",
+    "answer": "我们选中这句话，写下批注。\n\n第二行也需要批注。",
+    "quotes": ["我们选中", "第二行也"],
+    "draft": "主输入框未提交的内容"
+  },
+  "actions": [
+    {
+      "pinNumber": 1,
+      "selection": "Private HWND drag",
+      "create": "Original AnnotateAnswer handler",
+      "reopen": "Native click on the saved pin",
+      "focus": "WPF annotation editor when the popup opened",
+      "caretUTF16": 4,
+      "input": "乙",
+      "inputRoute": "WM_CHAR",
+      "confirm": "Native Ctrl+Enter",
+      "referenceIDPreserved": true
+    },
+    {
+      "pinNumber": 2,
+      "selection": "Private HWND drag",
+      "create": "Right click followed by the WPF MenuItem.Click action",
+      "reopen": "Native click on the saved pin",
+      "focus": "WPF annotation editor when the popup opened",
+      "caretUTF16": 4,
+      "input": "丙",
+      "inputRoute": "WM_CHAR",
+      "confirm": "Native Ctrl+Enter",
+      "referenceIDPreserved": true
+    }
+  ],
+  "persisted": {
+    "referenceTexts": ["原批注一乙", "原批注二丙"],
+    "answerPreserved": true,
+    "draftPreserved": true
+  },
+  "geometry": {
+    "unit": "DIP",
+    "origin": "WPF client area top left",
+    "rectangleOrder": ["x", "y", "width", "height"],
+    "wide": {
+      "clientWidth": 1367,
+      "pin1": {
+        "glyph": [902.205128, 201.916667, 234, 23.4],
+        "frame": [1297, 201.916667, 28, 24]
+      },
+      "pin2": {
+        "glyph": [902.205128, 240.043333, 162, 23.4],
+        "frame": [1297, 240.043333, 28, 24]
+      }
+    },
+    "narrowAfterScrollAwayAndBack": {
+      "clientWidth": 1212,
+      "scrollOffsets": [2048.328, 0],
+      "pin1": {
+        "glyph": [822.717949, 201.916667, 234, 23.4],
+        "frame": [1142, 201.916667, 28, 24]
+      },
+      "pin2": {
+        "glyph": [822.717949, 240.043333, 162, 23.4],
+        "frame": [1142, 240.043333, 28, 24]
+      }
+    }
+  }
+}

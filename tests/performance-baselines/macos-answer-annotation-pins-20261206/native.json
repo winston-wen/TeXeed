@@ -1,0 +1,502 @@
+{
+  "dateLocal": "2026-12-06",
+  "platform": {
+    "macOS": "27.2.1",
+    "build": "26B7131",
+    "architecture": "arm64",
+    "swift": "6.4.2"
+  },
+  "conditions": {
+    "pairs": 7,
+    "windowPoints": [
+      970,
+      870
+    ],
+    "narrowWindowPoints": [
+      480,
+      870
+    ],
+    "triggerBefore": "Open the AppKit reference list and choose Edit Annotation on its original row.",
+    "triggerCandidate": "Send local mouse down/up events to the numbered marker at the corresponding answer line.",
+    "timings": "From starting activation through visible native editor with actual first responder and insertion point ready.",
+    "allocation": "Net live malloc in the AppKit process over the same operation.",
+    "visibility": "Nonhidden AppKit NSControl instances with nonempty visibleRect before either annotation is opened.",
+    "foregroundChanged": false,
+    "checkedPersistedAnswerAndDraft": true,
+    "coordinates": {
+      "unit": "points",
+      "origin": "AppKit reading viewport bottom left",
+      "rectangleOrder": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "wide": "Each candidate's pin1 and pin2 fields record the original 970-point window.",
+      "narrow": "The probe verified both pins return after scrolling away and returning with the window narrowed to 480 points."
+    },
+    "probe": "tests/TeXeed.Mac.Tests/ai_annotation_pins_native/run.py"
+  },
+  "fixture": {
+    "question": "需要批注哪一处？",
+    "answer": "我们选中这句话，写下批注。\n\n第二行也需要批注。",
+    "quotes": [
+      "我们选中",
+      "第二行也"
+    ]
+  },
+  "beforeRevision": "47fea66",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 327.659084,
+        "netLiveMallocBytes": 4494816
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 338.800833,
+        "netLiveMallocBytes": 454464
+      },
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 325.481166,
+        "netLiveMallocBytes": 4385136
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 335.618,
+        "netLiveMallocBytes": 432416
+      },
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 321.251166,
+        "netLiveMallocBytes": 4417392
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 354.859458,
+        "netLiveMallocBytes": 493680
+      },
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 321.409208,
+        "netLiveMallocBytes": 4455904
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 337.401875,
+        "netLiveMallocBytes": 423824
+      },
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 322.643834,
+        "netLiveMallocBytes": 4467392
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 341.777083,
+        "netLiveMallocBytes": 430816
+      },
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 333.499416,
+        "netLiveMallocBytes": 4126336
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 344.745834,
+        "netLiveMallocBytes": 452256
+      },
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 320.65075,
+        "netLiveMallocBytes": 4486688
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 331.799333,
+        "netLiveMallocBytes": 404976
+      },
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 215.386958,
+        "netLiveMallocBytes": 2078256
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 337.730667,
+        "netLiveMallocBytes": 199584
+      },
+      "pin1": {
+        "frame": [
+          940,
+          582.3749817609787,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          569.2499635219574,
+          18,
+          37.1250182390213
+        ]
+      },
+      "pin2": {
+        "frame": [
+          940,
+          517.1249635219574,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          503.9999452829361,
+          18,
+          37.1250182390213
+        ]
+      },
+      "readerVisibleControls": 29,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 205.8825,
+        "netLiveMallocBytes": 2411680
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 318.039458,
+        "netLiveMallocBytes": 176736
+      },
+      "pin1": {
+        "frame": [
+          940,
+          582.3749817609787,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          569.2499635219574,
+          18,
+          37.1250182390213
+        ]
+      },
+      "pin2": {
+        "frame": [
+          940,
+          517.1249635219574,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          503.9999452829361,
+          18,
+          37.1250182390213
+        ]
+      },
+      "readerVisibleControls": 29,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 208.403333,
+        "netLiveMallocBytes": 2425312
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 321.066084,
+        "netLiveMallocBytes": 367920
+      },
+      "pin1": {
+        "frame": [
+          940,
+          582.3749817609787,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          569.2499635219574,
+          18,
+          37.1250182390213
+        ]
+      },
+      "pin2": {
+        "frame": [
+          940,
+          517.1249635219574,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          503.9999452829361,
+          18,
+          37.1250182390213
+        ]
+      },
+      "readerVisibleControls": 29,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 206.151041,
+        "netLiveMallocBytes": 2080736
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 327.16475,
+        "netLiveMallocBytes": 191120
+      },
+      "pin1": {
+        "frame": [
+          940,
+          582.3749817609787,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          569.2499635219574,
+          18,
+          37.1250182390213
+        ]
+      },
+      "pin2": {
+        "frame": [
+          940,
+          517.1249635219574,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          503.9999452829361,
+          18,
+          37.1250182390213
+        ]
+      },
+      "readerVisibleControls": 29,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 210.42275,
+        "netLiveMallocBytes": 2397520
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 332.450042,
+        "netLiveMallocBytes": 397024
+      },
+      "pin1": {
+        "frame": [
+          940,
+          582.3749817609787,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          569.2499635219574,
+          18,
+          37.1250182390213
+        ]
+      },
+      "pin2": {
+        "frame": [
+          940,
+          517.1249635219574,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          503.9999452829361,
+          18,
+          37.1250182390213
+        ]
+      },
+      "readerVisibleControls": 29,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 207.865875,
+        "netLiveMallocBytes": 2418624
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 313.696208,
+        "netLiveMallocBytes": 170320
+      },
+      "pin1": {
+        "frame": [
+          940,
+          582.3749817609787,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          569.2499635219574,
+          18,
+          37.1250182390213
+        ]
+      },
+      "pin2": {
+        "frame": [
+          940,
+          517.1249635219574,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          503.9999452829361,
+          18,
+          37.1250182390213
+        ]
+      },
+      "readerVisibleControls": 29,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "milliseconds": 228.640916,
+        "netLiveMallocBytes": 2098208
+      },
+      "edit2": {
+        "caret": 4,
+        "milliseconds": 393.830417,
+        "netLiveMallocBytes": 209632
+      },
+      "pin1": {
+        "frame": [
+          940,
+          582.3749817609787,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          569.2499635219574,
+          18,
+          37.1250182390213
+        ]
+      },
+      "pin2": {
+        "frame": [
+          940,
+          517.1249635219574,
+          28,
+          24
+        ],
+        "glyph": [
+          56,
+          503.9999452829361,
+          18,
+          37.1250182390213
+        ]
+      },
+      "readerVisibleControls": 29,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    }
+  ]
+}

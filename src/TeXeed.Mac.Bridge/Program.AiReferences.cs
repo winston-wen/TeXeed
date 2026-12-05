@@ -372,7 +372,7 @@ internal static partial class Program
         ? string.Join("\n\n", AnswerSegments(turn).Select(segment => segment.Text)) : turn.Answer;
 
     private static object ReferenceSnapshot(AiNotebook book, AiConversation conversation, AiEntry entry, string? ownerId = null,
-        bool includeHistory = false)
+        bool includeHistory = false, int? readingNumber = null)
     {
         AiSessionExcerptReferences.TryResolve(book, entry, out var source, out _, out _);
         var origin = AiSessionExcerptReferences.IsBranchOrigin(conversation, entry);
@@ -383,7 +383,7 @@ internal static partial class Program
             stored.ValueKind == System.Text.Json.JsonValueKind.String ? stored.GetString() : null;
         return new
         {
-            entry.Id, entry.Title, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin, OwnerId = ownerId,
+            entry.Id, entry.Title, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin, OwnerId = ownerId, ReadingNumber = readingNumber,
             SelectionLocked = origin && conversation.Turns.Count == 0, SourceConversationId = source?.Id,
             entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,
             PdfBlocks = entry.PdfBlocks.Select(block => new { block.Page, block.X, block.Y, block.Width, block.Height }),

@@ -55,6 +55,24 @@ async function checkOpeningFocus(page) {
   assert(await bubble.evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('#composer').inputValue(),'继续写主草稿');
   assert(Math.abs(await anchorY()-top)<1,'Completing the annotation moved the source paragraph');
+  await page.evaluate(()=>{
+    const session=current();
+    session.entries.push({id:'second-pin',number:session.next++,title:'AI 回答批注',question:'另一段的批注',
+      selected:true,state:'待提交',sources:[],pdf:[],block:'focus-check-p27',quote:'选择这几个字'});
+    renderEntries();
+  });
+  const adjacent=page.locator('#focus-check-p27 [data-bubble="second-pin"]');
+  const adjacentTitle=await adjacent.getAttribute('title');
+  assert.match(adjacentTitle,/^编辑批注 \d+$/);
+  assert.notEqual(await bubble.getAttribute('title'),adjacentTitle);
+  const oldID=await bubble.getAttribute('data-bubble');
+  await adjacent.click();
+  assert.deepEqual(await caret(),[true,6,6]);
+  await page.keyboard.insertText('丙');
+  await page.keyboard.press('Control+Enter');
+  assert.deepEqual(await page.evaluate(()=>current().entries.map(entry=>[entry.id,entry.question])),
+    [[oldID,'第一条批注，补充说明'],['second-pin','另一段的批注丙']]);
+  assert.equal(await page.locator('#composer').inputValue(),'继续写主草稿');
 }
 
 (async () => {
