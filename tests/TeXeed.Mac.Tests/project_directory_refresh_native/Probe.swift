@@ -76,6 +76,7 @@ import Darwin
             workspace.layoutSubtreeIfNeeded()
         }
 
+        try await until("the initial project directory") { titles().contains("watched") }
         let initial = titles()
         let hiddenFile = initial.contains(".note.txt"), hiddenDirectory = initial.contains(".notes")
         func catalogueDate() -> Date? {
@@ -208,7 +209,7 @@ import Darwin
             try expect(catalogueDate() == collapsedDate && catalogueDirty() && !titles().contains("added.txt"),
                        "A still-folded directory caused a full catalogue rebuild")
             try activateFolder("watched")
-            try expect(titles().contains("added.txt") && !catalogueDirty(), "Opening the dirty directory did not load the new file")
+            try await until("the reopened directory displaying its new file") { titles().contains("added.txt") && !catalogueDirty() }
             other["collapsedDirectoryDeferredRefresh"] = true
 
             let search = try need(views(sidebar).compactMap { $0 as? NSTextField }.first {
@@ -229,7 +230,7 @@ import Darwin
             try expect(catalogueDate() == filteredDate && !titles().contains("deferred.txt"),
                        "A directory hidden by the filter refreshed before the next query")
             filter("deferred.txt")
-            try expect(titles().contains("deferred.txt") && !catalogueDirty(), "The next query missed the added file")
+            try await until("the next query finding the new file") { titles().contains("deferred.txt") && !catalogueDirty() }
             filter("")
             other["filteredDirectoryDeferredRefresh"] = true
 

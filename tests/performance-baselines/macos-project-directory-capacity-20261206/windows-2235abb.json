@@ -1,0 +1,31 @@
+{
+  "reference": "2235abb",
+  "rawJob": "large-file-sidebar-win-2235abb-1796501556530",
+  "rawEvents": "native/events.jsonl",
+  "fixture": {
+    "payloadsExact": true,
+    "bytePathManifestSHA256": "ECE8FF476376C4CE458C540F83E981B374C485B7C9D604A86EE13AE680774DC9",
+    "groups": 24,
+    "filesPerGroup": 100
+  },
+  "visibleFilter": {
+    "query": "capacity-",
+    "logicalGroupRows": 24,
+    "logicalFileRows": 2400,
+    "logicalRows": 2424,
+    "realizedGroupRows": 1,
+    "realizedFileRows": 39
+  },
+  "initialDirectorySnapshot": {
+    "entriesIncludingMain": 2425,
+    "scanCount": 1,
+    "loadingText": "正在读取目录…",
+    "completedBeforeFirstFilterCharacter": true
+  },
+  "exactQueries": {
+    "capacity-0000.txt": "group-00/capacity-0000.txt",
+    "capacity-2399.txt": "group-23/capacity-2399.txt"
+  },
+  "sourceCaretPreservedUTF16": 48,
+  "filterFieldKeptFocus": true
+}

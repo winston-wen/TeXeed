@@ -65,7 +65,7 @@ struct WorkspaceMenuProbe {
             return
         }
         if let fileOrder {
-            try fileOrderWorkflow(window, workspace: workspace, baseline: fileOrder == "before")
+            try await fileOrderWorkflow(window, workspace: workspace, baseline: fileOrder == "before")
             return
         }
         if let comparison = catalogueMode ?? fileFilter {
@@ -187,7 +187,7 @@ struct WorkspaceMenuProbe {
         print("PASS new projects inherit current dividers and saved projects restore their own widths")
     }
 
-    static func fileOrderWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool) throws {
+    static func fileOrderWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool) async throws {
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let panel = try identified("TeXeed.SidebarPanel", in: workspace)
         func rows() -> [SidebarRow] {
@@ -197,6 +197,7 @@ struct WorkspaceMenuProbe {
             rows().map { String(repeating: "  ", count: $0.indent) + $0.title }
         }
         workspace.changeMode(.files)
+        try await until("Project file order did not load") { rows().contains { $0.title == "dir2" } }
         workspace.layoutSubtreeIfNeeded()
         let ordinary = titles()
         let expected = ["dir10", "dir2", "chapter10.tex", "chapter2.tex", "main.tex · 主文件",
@@ -272,6 +273,7 @@ struct WorkspaceMenuProbe {
         var evidence: [String: Any]
         if mode == "measure" {
             let enter = try await measure { workspace.changeMode(.files) }
+            try await until("Filename measure directory did not load") { titles().contains("names") }
             let folder = try require(rows().first { $0.title == "names" && $0.group != nil }, "Missing fixture directory")
             workspace.onRow?(folder)
             try check(rows().filter { $0.path != nil }.count == 1800, "Catalog must contain 1,800 actual file rows")
@@ -285,6 +287,7 @@ struct WorkspaceMenuProbe {
             evidence = ["files": 1800, "enter": enter, "hit": hit, "miss": miss, "clear": clear]
         } else {
             workspace.changeMode(.files)
+            try await until("Filename probe directory did not load") { titles().contains("names") }
             let checks: [(String, String?)] = [
                 ("STRASSE", nil),
                 ("STRAẞE ESSAY", nil),
@@ -324,8 +327,9 @@ struct WorkspaceMenuProbe {
             try await Task.sleep(for: .milliseconds(4150))
             try filter("")
             let emptyLabel = mode == "check" ? "目录为空" : "暂无条目"
-            try check(rows().isEmpty && visible(emptyLabel) && window.representedURL?.path == file,
-                      "An empty unfiltered directory lost its message or its loaded project")
+            try await until("An empty unfiltered directory lost its message or its loaded project") {
+                rows().isEmpty && visible(emptyLabel) && window.representedURL?.path == file
+            }
             evidence = ["queries": actual, "emptyDirectoryLabel": emptyLabel, "loadedMainStillOpen": true]
         }
         try check(!window.isVisible && NSApp.activationPolicy() == .prohibited &&
@@ -391,6 +395,7 @@ struct WorkspaceMenuProbe {
                 views(workspace.editor).contains { ($0 as? NSTextView)?.isEditable == true && !$0.isHiddenOrHasHiddenAncestor }
             }
             workspace.changeMode(.files)
+            try await until("ResearchNote directory did not load") { named("sections") != nil }
             try activateRow("sections")
             try activateRow("method.tex")
             try await until("Method source did not open") { workspace.editor.documentPath == method && editorIsEditable() }
@@ -456,7 +461,7 @@ struct WorkspaceMenuProbe {
             .appendingPathComponent("outside/outside-only.tex")
         let originalOutside = try Data(contentsOf: outside)
         let enter = try await measure { workspace.changeMode(.files) }
-        try check(named("sections") != nil, "Project catalogue did not include the sections folder")
+        try await until("Project catalogue did not include the sections folder") { named("sections") != nil }
         let initiallyExpanded = named("sections")?.expanded == true
         if initiallyExpanded { try activateRow("sections") }
         let expand = try await measure { try activateRow("sections") }

@@ -110,33 +110,14 @@ import UniformTypeIdentifiers
     private var restoredRoot: String?
     private var lastRestoredProject: String?
     private var lastRestoredWindowSession: Int?
-    private struct FileCatalog {
-        enum Kind { case file, directory, linkedDirectory }
-        static let resourceKeys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey]
-        var files: [String] = []
-        var directories: Set<String> = []
-        var linkedDirectories: Set<String> = []
-
-        func kind(of relative: String) -> Kind? {
-            if linkedDirectories.contains(relative) { return .linkedDirectory }
-            if directories.contains(relative) { return .directory }
-            return files.contains(relative) ? .file : nil
-        }
-
-        static func kind(at url: URL) -> Kind? {
-            guard let info = try? url.resourceValues(forKeys: resourceKeys) else { return nil }
-            if info.isSymbolicLink == true {
-                var directory: ObjCBool = false
-                guard FileManager.default.fileExists(atPath: url.path, isDirectory: &directory), directory.boolValue else { return nil }
-                return .linkedDirectory
-            }
-            return info.isDirectory == true ? .directory : .file
-        }
-    }
-    private var sidebarCache: (root: String, date: Date, catalog: FileCatalog)?
+    private var sidebarCache: (root: String, date: Date, catalog: ProjectFileCatalog)?
     private var sidebarCatalogDirty = false
+    private var sidebarCatalogNeedsDisplay = false
     private var directoryObserver: ProjectDirectoryObserver?
     private var directoryRefresh: Task<Void, Never>?
+    private var directoryScan: (id: UUID, worker: Task<ProjectFileCatalog?, Never>)?
+    private var directoryRevision = 0
+    private var pendingFileExpansion: (query: String, expanded: Bool)?
     private var pendingURLs: [URL] = []
     private var restoringDocument = false
 
@@ -403,15 +384,20 @@ import UniformTypeIdentifiers
             guard let self, state.mainPath != nil else { return }
             queueViewPersistence()
         }
-        workspace.onMode = { [weak self] _ in
-            self?.persistView()
-            self?.updateRows()
+        workspace.onMode = { [weak self] mode in
+            guard let self else { return }
+            if mode != .files { pendingFileExpansion = nil }
+            persistView()
+            updateRows()
         }
         workspace.onRow = { [weak self] row in self?.choose(row) }
         workspace.onOpenAsEntry = { [weak self] in self?.open($0) }
         workspace.onSearch = { [weak self] _ in
             guard let self else { return }
-            if workspace.mode == .files { collapsedSearchDirectories.removeAll() }
+            if workspace.mode == .files {
+                pendingFileExpansion = nil
+                collapsedSearchDirectories.removeAll()
+            }
             updateRows()
         }
         workspace.onShowMarkdown = { [weak self] in self?.toggleMarkdown() }
@@ -435,16 +421,18 @@ import UniformTypeIdentifiers
         workspace.onWorkspaceGeometry = { [weak self] in
             guard let self else { return }
             queueViewPersistence()
-            if workspace.mode == .files, workspace.sidebarVisible, sidebarCache == nil || sidebarCatalogDirty { updateRows() }
+            if workspace.mode == .files, workspace.sidebarVisible,
+               sidebarCache == nil || sidebarCatalogDirty || sidebarCatalogNeedsDisplay { updateRows() }
         }
         workspace.onExpandGroups = { [weak self] expanded in
             guard let self else { return }
             switch workspace.mode {
             case .files:
-                if FilenameOrdinalSearch.query(workspace.filterText).isEmpty {
-                    expandedFileDirectories = expanded ? currentFileCatalog().directories : []
+                let query = FilenameOrdinalSearch.query(workspace.filterText)
+                if let catalog = currentFileCatalog() {
+                    setFileExpansion(expanded, query: query, catalog: catalog)
                 } else {
-                    collapsedSearchDirectories = expanded ? [] : currentFileCatalog().directories
+                    pendingFileExpansion = (query, expanded)
                 }
             case .outline:
                 collapsed = expanded ? [] : Set(state.index.outline.indices.map { "outline-\($0)" })
@@ -1247,7 +1235,7 @@ import UniformTypeIdentifiers
 
     private func rebindRenamedFile(_ previous: String, to next: String) -> Error? {
         syncTask?.cancel()
-        sidebarCache = nil
+        invalidateFileCatalog()
         workspace.editor.renameSession(previous, to: next)
         workspace.renameBaseTab(previous, to: next)
         workspace.additionalDocks.renamePath(previous, to: next)
@@ -1291,7 +1279,8 @@ import UniformTypeIdentifiers
         let rows: [SidebarRow]
         switch workspace.mode {
         case .files:
-            rows = fileRows(currentFileCatalog(), query: query, root: project.root, mainPath: project.mainPath)
+            rows = currentFileCatalog().map { fileRows($0, query: query, root: project.root, mainPath: project.mainPath) } ?? []
+            sidebarCatalogNeedsDisplay = false
         case .outline:
             let entries = state.index.outline
             var visible: [SidebarRow] = []
@@ -1317,7 +1306,9 @@ import UniformTypeIdentifiers
         }
         var empty = "暂无条目"
         if workspace.mode == .search && query.isEmpty { empty = "输入文字，在整个项目中查找" }
-        if workspace.mode == .files { empty = query.isEmpty ? "目录为空" : "没有匹配的文件" }
+        if workspace.mode == .files {
+            empty = directoryScan != nil ? "正在读取目录…" : query.isEmpty ? "目录为空" : "没有匹配的文件"
+        }
         workspace.setRows(rows, empty: empty)
     }
 
@@ -1362,9 +1353,14 @@ import UniformTypeIdentifiers
     private func observeProjectDirectory(_ project: Project?) {
         directoryRefresh?.cancel()
         directoryRefresh = nil
+        directoryScan?.worker.cancel()
+        directoryScan = nil
         directoryObserver = nil
         sidebarCache = nil
         sidebarCatalogDirty = false
+        sidebarCatalogNeedsDisplay = false
+        directoryRevision = 0
+        pendingFileExpansion = nil
         guard let project, !project.isMarkdown else { return }
         let root = project.root
         directoryObserver = ProjectDirectoryObserver(root: root) { [weak self] changes in
@@ -1381,14 +1377,14 @@ import UniformTypeIdentifiers
             // FSEvents can report an earlier creation flag again when the same file is edited.
             let changed = paths.filter { path in
                 guard let catalog else { return true }
-                return catalog.kind(of: path) != FileCatalog.kind(at: base.appendingPathComponent(path))
+                return catalog.kind(of: path) != ProjectFileCatalog.kind(at: base.appendingPathComponent(path))
             }
             guard !changed.isEmpty else { return }
             affectedParents = Set(changed.map { ($0 as NSString).deletingLastPathComponent })
         } else {
             affectedParents = nil
         }
-        sidebarCatalogDirty = true
+        invalidateFileCatalog()
         guard workspace.mode == .files, workspace.sidebarVisible else { return }
         if let affectedParents {
             guard affectedParents.contains(where: { $0.isEmpty || workspace.showsExpandedFileDirectory($0) }) else { return }
@@ -1405,100 +1401,95 @@ import UniformTypeIdentifiers
         }
     }
 
-    private func currentFileCatalog() -> FileCatalog {
-        guard let project = state.entry?.project else { return FileCatalog() }
-        if let cache = sidebarCache, !sidebarCatalogDirty, cache.root == project.root,
-           Date().timeIntervalSince(cache.date) < 4 { return cache.catalog }
-        let base = URL(fileURLWithPath: project.root, isDirectory: true).resolvingSymlinksInPath()
-        let prefix = base.path.hasSuffix("/") ? base.path : base.path + "/"
-        var files = Set(project.files.map(\.relativePath))
-        var unscannedFiles = files
-        var directories = Set<String>()
-        var linkedDirectories = Set<String>()
-        if !project.isMarkdown,
-           let walker = FileManager.default.enumerator(at: base, includingPropertiesForKeys: Array(FileCatalog.resourceKeys),
-                                                       options: [.skipsPackageDescendants]) {
-            while files.count < 1800, let file = walker.nextObject() as? URL {
-                let path = file.path.hasPrefix(prefix) ? file.path : file.standardizedFileURL.path
-                guard path.hasPrefix(prefix), let kind = FileCatalog.kind(at: file) else { continue }
-                let relative = String(path.dropFirst(prefix.count))
-                switch kind {
-                case .linkedDirectory:
-                    if directories.count < 1800 {
-                        directories.insert(relative)
-                        linkedDirectories.insert(relative)
-                    }
-                case .directory:
-                    if directories.count < 1800 { directories.insert(relative) }
-                case .file:
-                    files.insert(relative)
-                    unscannedFiles.remove(relative)
+    private func invalidateFileCatalog() {
+        sidebarCatalogDirty = true
+        directoryRevision += 1
+    }
+
+    private func currentFileCatalog() -> ProjectFileCatalog? {
+        guard let project = state.entry?.project else { return nil }
+        let previous = sidebarCache.flatMap { $0.root == project.root ? $0 : nil }
+        if let previous, !sidebarCatalogDirty, Date().timeIntervalSince(previous.date) < 4 { return previous.catalog }
+        guard directoryScan == nil else { return previous?.catalog }
+        let request = ProjectFileCatalog.Request(root: project.root, isMarkdown: project.isMarkdown,
+                                                 knownFiles: project.files.map(\.relativePath))
+        if request.isMarkdown {
+            guard let catalog = try? ProjectFileCatalog.read(request) else { return previous?.catalog }
+            sidebarCache = (request.root, Date(), catalog)
+            sidebarCatalogDirty = false
+            return catalog
+        }
+        let id = UUID()
+        let revision = directoryRevision
+        let worker = Task.detached(priority: .userInitiated) { try? ProjectFileCatalog.read(request) }
+        directoryScan = (id, worker)
+        Task { [weak self] in
+            let catalog = await worker.value
+            guard let self, directoryScan?.id == id, state.entry?.project.root == request.root else { return }
+            directoryScan = nil
+            let current = workspace.mode == .files && workspace.sidebarVisible
+            if revision != directoryRevision {
+                // Keep the displayed snapshot and let a pending watcher debounce start the next scan.
+                if current, directoryRefresh == nil { updateRows() }
+                return
+            }
+            guard let catalog else { return }
+            sidebarCache = (request.root, Date(), catalog)
+            sidebarCatalogDirty = false
+            sidebarCatalogNeedsDisplay = true
+            if workspace.mode == .files, let pending = pendingFileExpansion,
+               FilenameOrdinalSearch.query(workspace.filterText) == pending.query {
+                setFileExpansion(pending.expanded, query: pending.query, catalog: catalog)
+            }
+            pendingFileExpansion = nil
+            if current { updateRows() }
+        }
+        return previous?.catalog
+    }
+
+    private func setFileExpansion(_ expanded: Bool, query: String, catalog: ProjectFileCatalog) {
+        if query.isEmpty {
+            expandedFileDirectories = expanded ? catalog.directories : []
+        } else {
+            collapsedSearchDirectories = expanded ? [] : catalog.directories
+        }
+    }
+
+    private func fileRows(_ catalog: ProjectFileCatalog, query: String, root: String, mainPath: String) -> [SidebarRow] {
+        let filtering = !query.isEmpty
+        var matches = Set<String>()
+        var ancestors = Set<String>()
+        if filtering {
+            let key = FilenameOrdinalSearch.key(query)
+            for path in catalog.files {
+                let nameStart = path.lastIndex(of: "/").map { path.index(after: $0) } ?? path.startIndex
+                guard FilenameOrdinalSearch.matches(path[nameStart...], key: key) else { continue }
+                matches.insert(path)
+                var parent = (path as NSString).deletingLastPathComponent
+                while !parent.isEmpty, ancestors.insert(parent).inserted {
+                    parent = (parent as NSString).deletingLastPathComponent
                 }
             }
         }
-        // Cached dependencies must not supply children for a path since replaced by a directory link.
-        for relative in unscannedFiles {
-            let file = base.appendingPathComponent(relative).standardizedFileURL
-            if !file.path.hasPrefix(prefix) || !FileManager.default.fileExists(atPath: file.path) ||
-                file.resolvingSymlinksInPath().path != file.path {
-                files.remove(relative)
+        let base = URL(fileURLWithPath: root, isDirectory: true)
+        var rows: [SidebarRow] = []
+        func collect(_ parent: String, depth: Int) {
+            for directory in catalog.directoriesByParent[parent] ?? [] where !filtering || ancestors.contains(directory) {
+                let open = filtering ? !collapsedSearchDirectories.contains(directory) : expandedFileDirectories.contains(directory)
+                rows.append(.init(title: (directory as NSString).lastPathComponent, indent: depth,
+                                  group: directory, expanded: open, symbol: "folder"))
+                if open { collect(directory, depth: depth + 1) }
             }
-        }
-        for file in files {
-            var parent = (file as NSString).deletingLastPathComponent
-            while !parent.isEmpty, directories.insert(parent).inserted {
-                parent = (parent as NSString).deletingLastPathComponent
-            }
-        }
-        let catalog = FileCatalog(files: FilenameOrdinalSearch.ordered(files), directories: directories,
-                                  linkedDirectories: linkedDirectories)
-        sidebarCache = (project.root, Date(), catalog)
-        sidebarCatalogDirty = false
-        return catalog
-    }
-
-    private func fileRows(_ catalog: FileCatalog, query: String, root: String, mainPath: String) -> [SidebarRow] {
-        let filtering = !query.isEmpty
-        typealias Entry = (path: Substring, isDirectory: Bool)
-        func collect(_ entries: [Entry], prefix: String, depth: Int) -> [SidebarRow] {
-            var folders: [Substring: [Entry]] = [:]
-            var files: [Substring] = []
-            for entry in entries {
-                let parts = entry.path.split(separator: "/", maxSplits: 1)
-                guard let name = parts.first else { continue }
-                if parts.count == 2 { folders[name, default: []].append((parts[1], entry.isDirectory)) }
-                else if entry.isDirectory {
-                    if folders[name] == nil { folders[name] = [] }
-                } else { files.append(name) }
-            }
-            let sorted = FilenameOrdinalSearch.ordered(folders.keys)
-            var result: [SidebarRow] = []
-            for name in sorted {
-                let relative = prefix + name
-                let open = filtering ? !collapsedSearchDirectories.contains(relative) : expandedFileDirectories.contains(relative)
-                result.append(.init(title: String(name), indent: depth, group: relative, expanded: open, symbol: "folder"))
-                if open { result += collect(folders[name, default: []], prefix: relative + "/", depth: depth + 1) }
-            }
-            for name in files {
-                let path = URL(fileURLWithPath: root, isDirectory: true).appendingPathComponent(prefix + String(name)).path
+            for relative in catalog.filesByParent[parent] ?? [] where !filtering || matches.contains(relative) {
+                let path = base.appendingPathComponent(relative).path
+                let name = (relative as NSString).lastPathComponent
                 let main = path == mainPath
                 let icon = path.hasSuffix(".bib") ? "books.vertical" : path.hasSuffix(".sty") ? "gearshape" : "doc.text"
-                result.append(.init(title: String(name) + (main ? " · 主文件" : ""), path: path, indent: depth, symbol: icon))
+                rows.append(.init(title: name + (main ? " · 主文件" : ""), path: path, indent: depth, symbol: icon))
             }
-            return result
         }
-        let files: [String]
-        if filtering {
-            let key = FilenameOrdinalSearch.key(query)
-            files = catalog.files.filter { path in
-                let nameStart = path.lastIndex(of: "/").map { path.index(after: $0) } ?? path.startIndex
-                return FilenameOrdinalSearch.matches(path[nameStart...], key: key)
-            }
-        } else {
-            files = catalog.files
-        }
-        let directories: [Entry] = filtering ? [] : catalog.directories.map { ($0[...], true) }
-        return collect(directories + files.map { ($0[...], false) }, prefix: "", depth: 0)
+        collect("", depth: 0)
+        return rows
     }
 
     private func choose(_ row: SidebarRow) {
