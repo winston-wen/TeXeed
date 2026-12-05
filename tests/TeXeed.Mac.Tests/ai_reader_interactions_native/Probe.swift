@@ -1,0 +1,362 @@
+import AppKit
+
+@main @MainActor
+private struct ReaderProbe {
+    struct Failure: LocalizedError {
+        let errorDescription: String?
+        init(_ message: String) { errorDescription = message }
+    }
+
+    struct Geometry {
+        let prose: CGFloat
+        let table: CGFloat
+        let neighbor: CGFloat
+
+        func drift(from prior: Geometry) -> CGFloat {
+            max(abs(prose - prior.prose), abs(table - prior.table), abs(neighbor - prior.neighbor))
+        }
+    }
+
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do { try await run(); exit(0) }
+            catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
+        }
+        app.run()
+        exit(2)
+    }
+
+    static func run() async throws {
+        let root = CommandLine.arguments[1]
+        let store = URL(fileURLWithPath: CommandLine.arguments[2])
+        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: 780, height: 700),
+                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        window.orderFront(nil)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        let baselineHeap = heap()
+        let loadStart = ContinuousClock.now
+        controller.show(root: root, selecting: "root")
+        let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "main transcript")
+        let outer = try require(reader.enclosingScrollView, "outer reading scroll")
+        let composer = try require(views(pane).compactMap { $0 as? NSTextView }.first {
+            $0.accessibilityLabel() == "AI 对话输入"
+        }, "composer")
+        try await until("original conversation loaded") { reader.string.contains("表后观察点3。") }
+        let loadTime = milliseconds(since: loadStart)
+
+        func center(_ section: Int) async throws -> AIReadingTable {
+            let clip = outer.contentView
+            var bounds = clip.bounds
+            let marker = try box("表后观察点\(section)。", in: reader)
+            bounds.origin.y = marker.midY - bounds.height * 0.7
+            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            outer.reflectScrolledClipView(clip)
+            let visible = {
+                tables(in: reader).first { $0.originalSource.contains("第\(section)表文字") }
+            }
+            try await until("table \(section) mounted when visible") { visible() != nil }
+            try await Task.sleep(for: .milliseconds(180))
+            let table = try require(visible(), "mounted table \(section)")
+            try check(outer.documentVisibleRect.intersects(table.frame), "positioned table did not enter viewport")
+            return table
+        }
+
+        func geometry(_ table: AIReadingTable, section: Int) throws -> Geometry {
+            let top = outer.documentVisibleRect.minY
+            let before = try box("第 \(section) 组说明 34：这里是用于定位的普通正文。", in: reader)
+            let after = try box("表后观察点\(section)。", in: reader)
+            return Geometry(prose: before.minY - top, table: table.frame.minY - top, neighbor: after.minY - top)
+        }
+
+        func stable(_ table: AIReadingTable, section: Int, while description: String, _ action: () throws -> Void) async throws {
+            let baseline = try geometry(table, section: section)
+            try action()
+            var shift: CGFloat = 0
+            for _ in 0..<12 {
+                try await Task.sleep(for: .milliseconds(16))
+                shift = max(shift, try geometry(table, section: section).drift(from: baseline))
+            }
+            try check(shift <= 2, "\(description) displaced the table or adjacent prose by \(shift) pt")
+            trace("PASS \(description), max frame displacement \(shift) pt")
+        }
+
+        let interactionStart = ContinuousClock.now
+        var synchronousSelection: Double = 0
+        for index in [1, 0, 2, 1] {
+            let table = try await center(index + 1)
+            try check(table.hasHorizontalScroller == (index == 1), "table \(index + 1) horizontal geometry changed")
+            let text = "第\(index + 1)表文字"
+            let cell = try require(table.textView as? AIReadingTextView, "table reader")
+            try await stable(table, section: index + 1, while: "table \(index + 1) plain selection") {
+                let start = ContinuousClock.now
+                let range = try find(text, in: cell)
+                cell.setSelectedRange(range)
+                synchronousSelection += milliseconds(since: start)
+                let selected = (cell.string as NSString).substring(with: cell.selectedRange())
+                try check(selected == text, "text selection escaped the current cell")
+            }
+        }
+
+        let table = try await center(2)
+        let cell = try require(table.textView as? AIReadingTextView, "second table reader")
+        try await stable(table, section: 2, while: "status notice opens") {
+            pane.showNotice("这里是会话里的临时状态提示，用于检查相邻文字位置。")
+            pane.layoutSubtreeIfNeeded()
+        }
+        try await stable(table, section: 2, while: "status notice closes") {
+            pane.showNotice("")
+            pane.layoutSubtreeIfNeeded()
+        }
+
+        if CommandLine.arguments.contains("--measure") {
+            let visible = views(outer).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let numbers: [String: Double] = [
+                "loadedMilliseconds": loadTime, "selectionMilliseconds": synchronousSelection,
+                "settledMilliseconds": milliseconds(since: interactionStart),
+                "netHeapBytes": Double(heap() - baselineHeap), "visibleViews": Double(visible.count),
+                "visibleControls": Double(visible.filter { $0 is NSControl }.count),
+                "outerCharacters": Double(reader.string.utf16.count), "tableCharacters": Double(cell.string.utf16.count),
+            ]
+            print(String(decoding: try JSONSerialization.data(withJSONObject: numbers, options: [.sortedKeys]), as: UTF8.self))
+            return
+        }
+
+        #if !READER_BASELINE
+        func closeSearch(_ bar: AIMessageSearchBar, _ field: NSTextField) throws {
+            let editor = try require(field.currentEditor() as? NSTextView, "search field editor")
+            try check(bar.control(field, textView: editor, doCommandBy: #selector(NSResponder.cancelOperation(_:))),
+                      "Escape was not handled inside search")
+        }
+        window.makeFirstResponder(cell)
+        try check(AIWorkspaceView.focused(in: window) === pane, "search did not resolve the focused table's AI pane")
+        let sourceWindow = NSWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: true)
+        let source = NSTextView()
+        sourceWindow.contentView = source
+        sourceWindow.makeFirstResponder(source)
+        try check(AIWorkspaceView.focused(in: sourceWindow) == nil, "source focus was redirected to AI search")
+        let proseSample = "表后观察点2。"
+        func screenY(_ text: String) throws -> CGFloat { reader.convert(try box(text, in: reader), to: nil).midY }
+        let beforeSearch = try screenY(proseSample)
+        pane.showSearch()
+        let bar = try require(views(pane).compactMap { $0 as? AIMessageSearchBar }.first, "native AI search bar")
+        let query = try require(views(bar).compactMap { $0 as? NSTextField }.first {
+            $0.accessibilityLabel() == "查找当前 AI 对话"
+        }, "native AI search box")
+        try await Task.sleep(for: .milliseconds(100))
+        try check(!bar.isHidden && abs((try screenY(proseSample)) - beforeSearch) <= 2, "opening search moved adjacent visible prose")
+        try check(AIWorkspaceView.focused(in: window) === pane && query.currentEditor() != nil,
+                  "search did not focus its own field")
+        try closeSearch(bar, query)
+        try await Task.sleep(for: .milliseconds(100))
+        try check(bar.isHidden && abs((try screenY(proseSample)) - beforeSearch) <= 2 && window.firstResponder === composer,
+                  "closing search moved adjacent prose or skipped the composer")
+        pane.showSearch()
+        try require(query.currentEditor() as? NSTextView, "search editor").insertText("后续问题", replacementRange: NSRange(location: 0, length: 0))
+        let count = try require(views(bar).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "查找结果" },
+                                "native search match counter")
+        func targetVisible(_ value: String) -> Bool {
+            guard let bounds = try? box(value, in: reader) else { return false }
+            return outer.documentVisibleRect.contains(bounds)
+        }
+        try await until("search reached the first folded match") { count.stringValue == "1/12" && targetVisible("后续问题 1") }
+        let next = try require(views(bar).compactMap { $0 as? NSButton }.first { $0.title == "↓" }, "next search match")
+        try click(next)
+        try await until("next search match is visible") { count.stringValue == "2/12" && targetVisible("后续问题 2") }
+        try closeSearch(bar, query)
+        _ = try await center(2)
+        trace("PASS focused AI search scope, folded targets and adjacent visible prose held through search bar open/close")
+        #endif
+
+        let linkText = try find("第2表链接", in: cell)
+        let link = try require(cell.textStorage?.attribute(.link, at: linkText.location, effectiveRange: nil), "original table hyperlink")
+        try check(String(describing: link).contains("#missing"), "table link target changed")
+        try check(!cell.string.contains("[第2表链接](#missing)"), "table still shows Markdown link delimiters")
+        try await stable(table, section: 2, while: "original missing local hyperlink") {
+            table.reveal(linkText)
+            try check(pane.textView(cell, clickedOnLink: link, at: linkText.location),
+                      "a missing local target escaped to the system")
+        }
+        try check(cell.textStorage?.attribute(.toolTip, at: linkText.location, effectiveRange: nil) as? String == "未找到公式：missing",
+                  "a missing formula link did not expose its navigation result")
+        let reference = try attributeLink(in: cell, with: "texeed-equation:")
+        try await stable(table, section: 2, while: "formula reference preview in wide table") {
+            table.reveal(reference.range)
+            try check(pane.textView(cell, clickedOnLink: reference.href, at: reference.range.location),
+                      "the reader did not handle the internal formula reference")
+        }
+        try check(NSApp.windows.filter { $0 !== window }.flatMap { $0.contentView.map(views) ?? [] }
+            .contains { ($0 as? NSImageView)?.image != nil && ($0.accessibilityLabel() ?? "").contains("x_1") },
+                  "the formula reference popup did not contain the target asset")
+        let jump = try attributeLink(in: cell, with: "texeed-equation-jump:")
+        try check(pane.textView(cell, clickedOnLink: jump.href, at: jump.range.location), "local formula hyperlink did not navigate")
+
+        _ = try await center(2)
+        let fieldLabel = try find("输入", in: cell)
+        table.reveal(fieldLabel)
+        let field = try await waitForField("field2", in: table)
+        table.reveal(try fieldSource(in: cell, field: field))
+        let fieldGeometry = try geometry(table, section: 2)
+        window.makeFirstResponder(field)
+        let fieldEditor = try require(field.currentEditor() as? NSTextView, "native practice field editor")
+        fieldEditor.insertText("持续保存的练习答案", replacementRange: fieldEditor.selectedRange())
+        try await until("editor write reached the actual notebook") {
+            storedTurns(store).first?["texeedFormDraftV1"] as? [String: String] == ["text:field2": "持续保存的练习答案"]
+        }
+        try await Task.sleep(for: .milliseconds(150))
+        try check(try geometry(table, section: 2).drift(from: fieldGeometry) <= 2,
+                  "entering and persisting the answer displaced its table")
+        window.makeFirstResponder(composer)
+        composer.insertText("保存练习。", replacementRange: composer.selectedRange())
+        try click(try require(views(pane).compactMap { $0 as? NSButton }.first {
+            ($0.accessibilityLabel() == "发送" || $0.toolTip?.contains("发送") == true) &&
+                !$0.isHiddenOrHasHiddenAncestor && $0.isEnabled
+        }, "send button"))
+        try await until("saved and locked exercise appears in the reader") {
+            reader.string.contains("练习已可靠提交。") && storedTurns(store).count == 14
+        }
+        _ = try await center(2)
+        table.reveal(fieldLabel)
+        let locked = try await waitForField("field2", in: table)
+        try check(!locked.isEnabled && locked.stringValue == "持续保存的练习答案", "practice field was not locked with saved answer")
+        let lockedGeometry = try geometry(table, section: 2)
+        let control = try require(views(table).compactMap { $0 as? AIPracticeControl }.first {
+            locked.isDescendant(of: $0)
+        }, "locked practice input host")
+        control.mouseDown(with: try mouse(.leftMouseDown, at: control.convert(NSPoint(x: control.bounds.midX, y: control.bounds.midY), to: nil),
+                                          in: window))
+        try await until("field-local unlock popup") {
+            NSApp.windows.filter { $0 !== window }.flatMap { $0.contentView.map(views) ?? [] }
+                .compactMap { $0 as? NSButton }.contains { $0.title == "解锁后重新填写" && !$0.isHiddenOrHasHiddenAncestor }
+        }
+        let popup = NSApp.windows.filter { $0 !== window }.flatMap { $0.contentView.map(views) ?? [] }
+        try click(try require(popup.compactMap { $0 as? NSButton }.first { $0.title == "解锁后重新填写" }, "field-local unlock button"))
+        var maximumDrift: CGFloat = 0
+        for _ in 0..<22 {
+            try await Task.sleep(for: .milliseconds(16))
+            maximumDrift = max(maximumDrift, try geometry(table, section: 2).drift(from: lockedGeometry))
+        }
+        try await until("reopened practice control") { locked.isEnabled }
+        try check(maximumDrift <= 2 && (try geometry(table, section: 2).drift(from: lockedGeometry)) <= 2,
+                  "reopening the saved exercise moved the viewport by \(maximumDrift) pt")
+        try check(locked.stringValue == "持续保存的练习答案" && storedTurns(store).count == 14,
+                  "unlock discarded a saved practice value or its submitted turn")
+        trace("PASS native editor → persisted draft → mock submission → field-local unlock, max frame displacement \(maximumDrift) pt")
+        await controller.finishCleanup()
+
+        // TextKit pumps a nested input loop during a real drag; leave it after async operations.
+        _ = try await center(2)
+        let selection = try find("第2表文字", in: cell)
+        table.reveal(selection)
+        let prior = try geometry(table, section: 2)
+        let bounds = try box(selection, in: cell)
+        let localLeft = NSPoint(x: bounds.minX + 1, y: bounds.midY)
+        let localRight = NSPoint(x: bounds.maxX - 1, y: bounds.midY)
+        let left = cell.convert(localLeft, to: nil)
+        let right = cell.convert(localRight, to: nil)
+        NSApp.postEvent(try mouse(.leftMouseDragged, at: right, in: window), atStart: false)
+        NSApp.postEvent(try mouse(.leftMouseUp, at: right, in: window), atStart: false)
+        cell.mouseDown(with: try mouse(.leftMouseDown, at: left, in: window))
+        try check(cell.selectedRange() == selection && (try geometry(table, section: 2).drift(from: prior)) <= 2,
+                  "native drag selected \(cell.selectedRange()) instead of \(selection) or displaced prose")
+        trace("PASS native pointer drag selects the normal cell phrase")
+    }
+
+    static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+
+    static func milliseconds(since start: ContinuousClock.Instant) -> Double {
+        let elapsed = start.duration(to: .now).components
+        return Double(elapsed.seconds) * 1_000 + Double(elapsed.attoseconds) / 1e15
+    }
+
+    static func trace(_ text: String) { fputs(text + "\n", stderr) }
+
+    static func storedTurns(_ url: URL) -> [[String: Any]] {
+        guard let data = try? Data(contentsOf: url),
+              let book = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let conversations = book["Conversations"] as? [[String: Any]],
+              let root = conversations.first(where: { $0["Id"] as? String == "root" }) else { return [] }
+        return root["Turns"] as? [[String: Any]] ?? []
+    }
+
+    static func fieldSource(in reader: NSTextView, field: NSTextField) throws -> NSRange {
+        let control = try require(views(reader).compactMap { $0 as? AIPracticeControl }.first {
+            field.isDescendant(of: $0)
+        }, "input attachment")
+        let point = reader.convert(NSPoint(x: control.bounds.minX + 1, y: control.bounds.midY), from: control)
+        return NSRange(location: reader.characterIndexForInsertion(at: point), length: 1)
+    }
+
+    static func attributeLink(in reader: NSTextView, with prefix: String) throws -> (href: String, range: NSRange) {
+        let data = try require(reader.textStorage, "table text storage")
+        var result: (String, NSRange)?
+        data.enumerateAttribute(.link, in: NSRange(location: 0, length: data.length)) { value, range, stop in
+            if let href = value as? String, href.hasPrefix(prefix) { result = (href, range); stop.pointee = true }
+        }
+        return try require(result, prefix)
+    }
+
+    static func mouse(_ type: NSEvent.EventType, at point: NSPoint, in window: NSWindow) throws -> NSEvent {
+        try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                                       timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                       context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "local AppKit pointer event")
+    }
+
+    static func box(_ text: String, in reader: NSTextView) throws -> NSRect {
+        try box(find(text, in: reader), in: reader)
+    }
+
+    static func box(_ range: NSRange, in reader: NSTextView) throws -> NSRect {
+        let layout = try require(reader.layoutManager, "TextKit layout")
+        let container = try require(reader.textContainer, "TextKit container")
+        layout.ensureLayout(forCharacterRange: range)
+        let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        let result = layout.boundingRect(forGlyphRange: glyphs, in: container)
+        return result.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+    }
+
+    static func find(_ text: String, in reader: NSTextView) throws -> NSRange {
+        let range = (reader.string as NSString).range(of: text)
+        try check(range.location != NSNotFound, "reader did not render \(text)")
+        return range
+    }
+
+    static func tables(in reader: NSView) -> [AIReadingTable] {
+        reader.subviews.compactMap { $0 as? AIReadingTable }.sorted { $0.frame.minY < $1.frame.minY }
+    }
+
+    static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap { views($0) } }
+
+    static func waitForField(_ label: String, in table: AIReadingTable) async throws -> NSTextField {
+        let field = { views(table).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == label } }
+        try await until(label) { field() != nil }
+        return try require(field(), label)
+    }
+
+    static func click(_ button: NSButton) throws {
+        let action = try require(button.action, "button selector")
+        try check(NSApp.sendAction(action, to: button.target, from: button), "click did not dispatch")
+    }
+
+    static func check(_ condition: Bool, _ message: String) throws {
+        if !condition { throw Failure(message) }
+    }
+
+    static func require<T>(_ value: T?, _ name: String) throws -> T {
+        guard let value else { throw Failure("missing " + name) }
+        return value
+    }
+
+    static func until(_ label: String, _ condition: () -> Bool) async throws {
+        let end = ContinuousClock.now.advanced(by: .seconds(7))
+        while !condition() && ContinuousClock.now < end { try await Task.sleep(for: .milliseconds(20)) }
+        try check(condition(), "timed out: " + label)
+    }
+}

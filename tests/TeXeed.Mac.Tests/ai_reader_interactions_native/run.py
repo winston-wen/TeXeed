@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Exercise mixed AI reading controls using local AppKit and an isolated Responses fixture."""
+import argparse
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import plistlib
+import shutil
+import subprocess
+import tempfile
+from threading import Thread
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+STAMP = "2026-12-05T02:00:00Z"
+
+
+class Responses(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def do_POST(self):
+        self.server.requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        final = {"type": "response.completed", "response": {"output": [
+            {"type": "message", "role": "assistant",
+             "content": [{"type": "output_text", "text": "练习已可靠提交。"}]}
+        ]}}
+        body = ("data: " + json.dumps(final, ensure_ascii=False) + "\n\n").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def seed(project, core):
+    sections = []
+    for i in range(1, 4):
+        paragraphs = "\n\n".join(f"第 {i} 组说明 {n}：这里是用于定位的普通正文。" for n in range(35))
+        heading = f"## 第 {i} 组"
+        reference = fr"\eqref{{wide-{i}}}"
+        formula = fr"$$x_1 + x_2 + x_3\label{{wide-{i}}}$$"
+        extra_columns = 7 if i == 2 else 0
+        headers = ["项目", "公式", "链接", "输入", "空白", "引用"] + ["宽表格额外列"] * extra_columns
+        link = f"[第{i}表链接](#missing)"
+        if i == 2:
+            link += " [同轮公式链接](#wide-2)"
+        cells = [f"第{i}表文字", f"$x+{i}$", link, f"{{{{text:field{i}}}}}", "", reference]
+        cells += [f"第{j}列额外文本" for j in range(extra_columns)]
+        table = "\n".join("| " + " | ".join(row) + " |" for row in (headers, ["---"] * len(headers), cells))
+        sections.append(f"{paragraphs}\n\n{heading}\n\n{formula}\n\n{table}\n\n表后观察点{i}。")
+    response = "\n\n".join(sections) + "\n\n" + "后" * 2000
+
+    def turn(identity, question, answer):
+        return {"Id": identity, "Question": question, "Prompt": question, "Answer": answer, "CreatedAt": STAMP,
+                "SentAt": STAMP, "AnsweredAt": STAMP,
+                "Segments": [{"Id": "answer", "Kind": "final", "Text": answer, "CreatedAt": STAMP}]}
+
+    long_turn = turn("table-long", "测试", response)
+    long_turn["texeedFormProtocolVersion"] = 1
+    later = [turn(f"short-{i}", f"后续问题 {i}", "后续回答。") for i in range(1, 13)]
+    for item in later[:2]:
+        item["Collapsed"] = True
+    conversation = {"Id": "root", "Title": "本地表格阅读夹具", "Draft": "", "Permission": 2,
+                    "Turns": [long_turn] + later}
+    notebook = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
+    notebook.parent.mkdir(parents=True)
+    notebook.write_text(json.dumps({"ActiveConversationId": "root", "Conversations": [conversation]}, ensure_ascii=False))
+    cache = core / "ai/math-svg"
+    cache.mkdir()
+    for source, display in [(f"x+{i}", False) for i in range(1, 4)] + [("x_1 + x_2 + x_3", True)]:
+        key = sha256(f"latex-svg-v1\n{display}\n{source}".encode()).hexdigest().upper()
+        shutil.copy2(ROOT / "tests/TeXeed.AppTests/Fixtures/eqref/single.svg", cache / (key + ".svg"))
+    return notebook
+
+
+def build(sources, run, baseline=False):
+    snapshot = run / "sources"
+    shutil.copytree(sources, snapshot)
+    delegate = snapshot / "AppDelegate.swift"
+    delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
+    probe = run / "TeXeedReaderProbe.app/Contents/MacOS/TeXeedReaderProbe"
+    probe.parent.mkdir(parents=True)
+    fonts = probe.parent.parent / "Resources/Assets/Fonts"
+    fonts.mkdir(parents=True)
+    shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
+    (probe.parent.parent / "Info.plist").write_bytes(plistlib.dumps({
+        "CFBundleIdentifier": "org.texeed.AIReaderProbe", "CFBundleExecutable": probe.name,
+        "CFBundlePackageType": "APPL",
+    }))
+    flags = ["-D", "READER_BASELINE"] if baseline else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags,
+                    *map(str, sorted(snapshot.glob("*.swift"))), str(HERE / "Probe.swift"), "-o", str(probe)], check=True)
+    return probe
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bridge", required=True, type=Path)
+    parser.add_argument("--output", default=ROOT / "artifacts/reader-interactions", type=Path)
+    parser.add_argument("--sources", default=ROOT / "src/TeXeed.Mac/Sources/TeXeedMac", type=Path)
+    parser.add_argument("--measure", type=int, default=0)
+    parser.add_argument("--baseline-sources", type=Path)
+    parser.add_argument("--baseline-bridge", type=Path)
+    args = parser.parse_args()
+    if args.measure and not (args.baseline_sources and args.baseline_bridge):
+        parser.error("--measure needs both baseline Swift sources and baseline bridge")
+    args.output.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
+    print("Evidence:", run, flush=True)
+    project, core, home = (run / name for name in ("Project", "core", "home"))
+    project.mkdir()
+    home.mkdir()
+    notebook = seed(project, core)
+    probe = build(args.sources, run / "candidate")
+    bridge = args.bridge.resolve()
+    env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    if args.measure:
+        baseline = build(args.baseline_sources, run / "baseline", baseline=True)
+        candidates = [("baseline", baseline, args.baseline_bridge.resolve()), ("candidate", probe, bridge)]
+        pairs = []
+        for index in range(args.measure + 1):
+            pair = {}
+            for name, binary, runtime in candidates[::(-1 if index % 2 else 1)]:
+                measured = subprocess.run([binary, project, notebook, "--measure"], timeout=45, check=True, text=True,
+                                          stdout=subprocess.PIPE, env=dict(env, TEXEED_MAC_BRIDGE=str(runtime)))
+                print(index, name, measured.stdout, end="", flush=True)
+                pair[name] = json.loads(measured.stdout)
+            if index:
+                pairs.append(pair)
+        (run / "measurements.json").write_text(json.dumps(pairs, indent=2) + "\n")
+        return
+    with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
+        server.requests = []
+        listener = Thread(target=server.serve_forever, daemon=True)
+        listener.start()
+        try:
+            profile = {"id": "reader-mock", "name": "Reader mock", "baseUrl": f"http://127.0.0.1:{server.server_port}/v1",
+                       "model": "fixture", "kind": "responses"}
+            result = subprocess.run([bridge], env=env, input=json.dumps({"command": "aiConfigure", "aiProfile": profile,
+                                    "activateProfile": True}), check=True, capture_output=True, text=True, timeout=15)
+            assert json.loads(result.stdout)["ok"], result.stdout
+            result = subprocess.run([probe, project, notebook], env=env, timeout=55)
+            (run / "payloads.json").write_text(json.dumps(server.requests, ensure_ascii=False, indent=2))
+            result.check_returncode()
+            assert len(server.requests) == 1 and "持续保存的练习答案" in json.dumps(server.requests, ensure_ascii=False)
+        finally:
+            server.shutdown()
+            listener.join()
+
+
+if __name__ == "__main__":
+    main()

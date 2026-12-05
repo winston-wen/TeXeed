@@ -117,6 +117,11 @@ enum AIKeychain {
     private let transcript = AIReadingTextView()
     private let reading = NSScrollView()
     private let readerSurface = NSView()
+    private weak var readingStack: NSStackView?
+    private var searchBar: AIMessageSearchBar?
+    private var searchQuery = ""
+    private var searchMatches: [String] = []
+    private var searchIndex = 0
     private var emptyIntro: NSStackView?
     private let foldOverlay = AITurnFoldOverlay()
     private weak var revisionSurface: AIRevisionPanel?
@@ -474,6 +479,7 @@ enum AIKeychain {
         root.alignment = .leading
         root.spacing = 0
         addPinned(root, to: self)
+        readingStack = root
         bookmarksButton.isHidden = true
         let bar = NSStackView(views: [sourceButton, downstreamButton, NSView(), bookmarksButton, relationButton])
         bar.edgeInsets = NSEdgeInsets(top: 7, left: 20, bottom: 3, right: 14)
@@ -1253,6 +1259,8 @@ enum AIKeychain {
         var output = result
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
+        let markdownLinks = segment.presentation?.links ?? []
+        var markdownLinkIndex = 0
         let tables = segment.presentation?.tables ?? []
         let hidden = segment.hidden ?? []
         var hiddenIndex = 0
@@ -1296,15 +1304,42 @@ enum AIKeychain {
                 let hiddenRange = hiddenIndex < hidden.count ? NSIntersectionRange(hidden[hiddenIndex].range, raw) : NSRange()
                 let hiddenOffset = hiddenRange.length > 0 ? max(cursor, hiddenRange.location) : Int.max
                 let markerOffset = marker < links.count ? max(cursor, links[marker].0) : Int.max
-                if hiddenOffset < min(formula?.start ?? Int.max, fieldOffset, markerOffset) {
+                while markdownLinkIndex < markdownLinks.count, markdownLinks[markdownLinkIndex].start < cursor {
+                    markdownLinkIndex += 1
+                }
+                let link = markdownLinkIndex < markdownLinks.count ? markdownLinks[markdownLinkIndex] : nil
+                let linkOffset = link.flatMap { NSMaxRange($0.range) <= NSMaxRange(raw) ? $0.start : nil } ?? Int.max
+                if hiddenOffset < min(formula?.start ?? Int.max, fieldOffset, markerOffset, linkOffset) {
                     appendText(NSRange(location: cursor, length: hiddenOffset - cursor), style)
                     cursor = NSMaxRange(hiddenRange)
                     while marker < links.count, links[marker].0 < cursor { marker += 1 }
-                } else if markerOffset <= NSMaxRange(raw), markerOffset <= min(formula?.start ?? Int.max, fieldOffset) {
+                } else if markerOffset <= NSMaxRange(raw), markerOffset <= min(formula?.start ?? Int.max, fieldOffset, linkOffset) {
                     appendText(NSRange(location: cursor, length: markerOffset - cursor), style)
                     appendBranch(links[marker].1, style)
                     cursor = markerOffset
                     marker += 1
+                } else if let link, linkOffset < Int.max, linkOffset <= min(formula?.start ?? Int.max, fieldOffset) {
+                    appendText(NSRange(location: cursor, length: linkOffset - cursor), style)
+                    markdownLinkIndex += 1
+                    var linked = style
+                    if let destination = link.destination {
+                        linked[.foregroundColor] = palette.accent
+                        if destination.hasPrefix("#") {
+                            let label = String(destination.dropFirst())
+                            linked[.toolTip] = "跳转到公式 " + (label.removingPercentEncoding ?? label)
+                        }
+                        if let target = link.target {
+                            let targetID = "\(turn)/\(segment.id)/\(link.start)"
+                            equationDestinations[targetID] = target
+                            linked[.link] = "texeed-equation-jump:" + targetID
+                        } else { linked[.link] = destination }
+                    }
+                    appendInline(link.label, linked, inTable: inTable)
+                    cursor = NSMaxRange(link.range)
+                    while marker < links.count, links[marker].0 < cursor {
+                        appendBranch(links[marker].1, style)
+                        marker += 1
+                    }
                 } else if let candidate, fieldOffset < (formula?.start ?? Int.max),
                           let control = practice?.inlineControl(segmentId: segment.id, token: candidate.field.token,
                                                                occurrence: candidate.occurrence) {
@@ -1932,9 +1967,25 @@ enum AIKeychain {
     func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
         guard let reader = textView as? AIReadingTextView, let key = link as? String else { return false }
         if key == "texeed-origin" { onBranchOrigin?(); return true }
+        if key.hasPrefix("texeed-equation-jump:"),
+           let target = equationDestinations[String(key.dropFirst("texeed-equation-jump:".count))] {
+            openEquation(target, from: charIndex, in: reader, jump: true)
+            return true
+        }
+        if key.hasPrefix("#") {
+            if let storage = reader.textStorage, charIndex >= 0, charIndex < storage.length {
+                var range = NSRange()
+                _ = storage.attribute(.link, at: charIndex, effectiveRange: &range)
+                let name = String(key.dropFirst())
+                storage.addAttribute(.toolTip, value: "未找到公式：" + (name.removingPercentEncoding ?? name), range: range)
+            }
+            return true
+        }
         if key.hasPrefix("texeed-equation:"),
            let target = equationDestinations[String(key.dropFirst("texeed-equation:".count))] {
-            openEquation(target, from: charIndex, in: reader, jump: (NSApp.currentEvent?.clickCount ?? 0) > 1)
+            let event = NSApp.currentEvent
+            let mouseClick = event?.type == .leftMouseUp || event?.type == .leftMouseDown
+            openEquation(target, from: charIndex, in: reader, jump: mouseClick && (event?.clickCount ?? 0) > 1)
             return true
         }
         if key.hasPrefix("texeed-retry:") { onRetry?(String(key.dropFirst("texeed-retry:".count))); return true }
@@ -2076,6 +2127,96 @@ enum AIKeychain {
         modelButton.toolTip = shownModel?.isAvailable == false ? "当前会话选择的模型暂不可用，请刷新模型或选择其他模型。" : "选择当前会话的模型"
         effortButton.title = catalog.displayedChoice(.effort, for: current)?.label ?? "服务端默认"
         effortButton.toolTip = catalog.effortTooltip(for: current)
+    }
+
+    static func focused(in window: NSWindow?) -> AIWorkspaceView? {
+        var candidate = window?.firstResponder as? NSView
+        if let editor = candidate as? NSTextView, editor.isFieldEditor, let owner = editor.delegate as? NSView {
+            candidate = owner
+        }
+        while let view = candidate {
+            if let pane = view as? AIWorkspaceView {
+                return pane.window === window && !pane.isHiddenOrHasHiddenAncestor && pane.current != nil ? pane : nil
+            }
+            candidate = view.superview
+        }
+        return nil
+    }
+
+    func showSearch() {
+        guard current != nil, let readingStack else { return }
+        if searchBar == nil {
+            let bar = AIMessageSearchBar(frame: .zero)
+            bar.onQuery = { [weak self] query in
+                guard let self else { return }
+                searchQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                searchIndex = 0
+                searchMatches.removeAll(keepingCapacity: true)
+                updateSearchMatches()
+                revealSearchMatch()
+            }
+            bar.onStep = { [weak self] in self?.moveSearch(by: $0) }
+            bar.onClose = { [weak self] in self?.closeSearch() }
+            bar.isHidden = true
+            readingStack.insertArrangedSubview(bar, at: 1)
+            bar.widthAnchor.constraint(equalTo: readingStack.widthAnchor).isActive = true
+            searchBar = bar
+        }
+        setSearchVisible(true)
+        searchBar?.focus()
+    }
+
+    private func closeSearch() {
+        setSearchVisible(false)
+        focusComposer()
+    }
+
+    private func setSearchVisible(_ visible: Bool) {
+        guard let searchBar, searchBar.isHidden == visible else { return }
+        let clip = reading.contentView
+        func topInWindow() -> CGFloat {
+            let top = clip.isFlipped ? clip.bounds.minY : clip.bounds.maxY
+            return clip.convert(NSPoint(x: clip.bounds.minX, y: top), to: nil).y
+        }
+        let top = topInWindow()
+        let origin = clip.bounds.origin
+        searchBar.isHidden = !visible
+        layoutSubtreeIfNeeded()
+        guard !followsLiveReply else { return }
+        let desired = NSPoint(x: origin.x, y: origin.y + top - topInWindow())
+        clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: desired, size: clip.bounds.size)).origin)
+        reading.reflectScrolledClipView(clip)
+    }
+
+    private func updateSearchMatches() {
+        let previous = searchMatches.indices.contains(searchIndex) ? searchMatches[searchIndex] : nil
+        searchMatches = searchQuery.isEmpty ? [] : (current?.turns ?? []).filter {
+            $0.question.range(of: searchQuery, options: .caseInsensitive) != nil ||
+                $0.answer.range(of: searchQuery, options: .caseInsensitive) != nil
+        }.map(\.id)
+        searchIndex = previous.flatMap { searchMatches.firstIndex(of: $0) } ?? 0
+        searchBar?.update(position: searchIndex, count: searchMatches.count)
+    }
+
+    private func moveSearch(by step: Int) {
+        guard !searchMatches.isEmpty else { return }
+        searchIndex = (searchIndex + step + searchMatches.count) % searchMatches.count
+        searchBar?.update(position: searchIndex, count: searchMatches.count)
+        revealSearchMatch()
+    }
+
+    private func revealSearchMatch() {
+        guard searchMatches.indices.contains(searchIndex) else { return }
+        followsLiveReply = false
+        let id = searchMatches[searchIndex]
+        changeTurnFold(.reveal, id: id)
+        guard let target = questionSpans.first(where: { $0.turn == id })?.range
+                ?? answerSpans.first(where: { $0.id == id })?.range,
+              let row = foldTextRect(target, line: true) else { return }
+        let clip = reading.contentView
+        let location = NSPoint(x: clip.bounds.minX, y: row.minY)
+        clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: location, size: clip.bounds.size)).origin)
+        reading.reflectScrolledClipView(clip)
     }
 
     func showNotice(_ message: String) { status.stringValue = message }

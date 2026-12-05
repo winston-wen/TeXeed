@@ -1863,7 +1863,10 @@ import UniformTypeIdentifiers
         persistView()
         _ = state.closeProject()
     }
-    @objc private func find() { workspace.editor.find() }
+    @objc private func find() {
+        if let pane = AIWorkspaceView.focused(in: window) { pane.showSearch() }
+        else { workspace.editor.find() }
+    }
     @objc private func replace() { workspace.editor.find(replacing: true) }
     @objc private func complete() { workspace.editor.complete() }
     @objc private func sourceMode() { if language == "Markdown" { toggleMarkdown() } else { workspace.editor.toggleComments() } }
@@ -2070,7 +2073,8 @@ import UniformTypeIdentifiers
         case #selector(build), #selector(sync), #selector(showPreview): return project?.isMarkdown == false && !state.opening
         case #selector(printPDF), #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
         case #selector(closeTab): return welcomeAISettingsOpen || focusedBaseTab != nil
-        case #selector(find), #selector(replace), #selector(complete), #selector(indent), #selector(outdent):
+        case #selector(find): return AIWorkspaceView.focused(in: window) != nil || state.activePath != nil
+        case #selector(replace), #selector(complete), #selector(indent), #selector(outdent):
             return state.activePath != nil
         case #selector(format): return state.activePath != nil && language == "LaTeX"
         case #selector(aiConversation): return project != nil && !openingNewConversation

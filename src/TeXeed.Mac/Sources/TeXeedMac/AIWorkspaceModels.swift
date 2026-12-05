@@ -89,6 +89,19 @@ struct AIAnswerPresentation: Decodable, Equatable {
     let formulas: [AIAnswerFormula]
     let tables: [AIAnswerTable]
     let headings: [AIAnswerHeading]?
+    let links: [AIAnswerLink]?
+}
+
+struct AIAnswerLink: Decodable, Equatable {
+    let start: Int
+    let length: Int
+    let labelStart: Int
+    let labelLength: Int
+    let destination: String?
+    let target: AIFormulaTarget?
+
+    var range: NSRange { NSRange(location: start, length: length) }
+    var label: NSRange { NSRange(location: labelStart, length: labelLength) }
 }
 
 struct AIAnswerFormula: Decodable, Equatable {

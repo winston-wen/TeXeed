@@ -10,7 +10,10 @@ namespace TeXeed.Mac.Bridge;
 internal static partial class Program
 {
     private sealed record MacHiddenRange(int Start, int Length);
-    private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables, MacReadingHeading[] Headings);
+    private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables, MacReadingHeading[] Headings,
+        MacReadingLink[]? Links = null);
+    private sealed record MacReadingLink(int Start, int Length, int LabelStart, int LabelLength, string? Destination,
+        MacFormulaTarget? Target = null);
     private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength);
     private sealed record MacReadingFormula(int Start, int Length, string Source, string CopyTex, bool Display,
         string? Number, string? Reference, bool Parenthesize, string? Label, MacFormulaTarget? Target = null);
@@ -30,14 +33,19 @@ internal static partial class Program
         var equations = new Dictionary<(string Turn, string? Segment, string Key), (MacFormulaTarget Target, string Number)?>();
         return source.Select(segment =>
         {
-            if (segment.Presentation is not { } presentation || !presentation.Formulas.Any(formula => formula.Reference is not null))
-                return segment;
-            var formulas = presentation.Formulas.Select(formula => formula.Reference is { } reference
-                ? ResolveReference(segment.Id, formula, reference) : formula).ToArray();
-            return segment with { Presentation = presentation with { Formulas = formulas } };
+            if (segment.Presentation is not { } presentation) return segment;
+            var formulas = presentation.Formulas.Any(formula => formula.Reference is not null)
+                ? presentation.Formulas.Select(formula => formula.Reference is { } reference &&
+                    ResolveReference(segment.Id, reference) is { } resolved
+                    ? formula with { Number = resolved.Number, Target = resolved.Target } : formula).ToArray()
+                : presentation.Formulas;
+            var links = presentation.Links?.Select(link => link.Destination is { } destination &&
+                destination.StartsWith('#') && ResolveReference(segment.Id, Uri.UnescapeDataString(destination[1..])) is { } resolved
+                ? link with { Target = resolved.Target } : link).ToArray();
+            return segment with { Presentation = presentation with { Formulas = formulas, Links = links } };
         }).ToArray();
 
-        MacReadingFormula ResolveReference(string ownerSegment, MacReadingFormula formula, string reference)
+        (MacFormulaTarget Target, string Number)? ResolveReference(string ownerSegment, string reference)
         {
             var qualified = AiEquationIndex.TrySplit(reference, out _, out var local);
             var cited = turn;
@@ -45,7 +53,7 @@ internal static partial class Program
             if (qualified)
             {
                 cited = AiEquationIndex.TargetTurn(conversation.Turns, turn, reference, out number);
-                if (cited is null) return formula;
+                if (cited is null) return null;
             }
             var scopedSegment = qualified ? null : ownerSegment;
             var key = AiEquationIndex.EffectiveKey(turn, reference, local, ownerSegment);
@@ -56,12 +64,8 @@ internal static partial class Program
                 match = FindEquation(cited.Id, citation, scopedSegment, key);
                 equations.Add((cited.Id, scopedSegment, key), match);
             }
-            if (match is not { } resolved) return formula;
-            return formula with
-            {
-                Number = cited.Id == turn.Id ? resolved.Number : $"{number}:{resolved.Number}",
-                Target = resolved.Target
-            };
+            if (match is not { } resolved) return null;
+            return (resolved.Target, cited.Id == turn.Id ? resolved.Number : $"{number}:{resolved.Number}");
         }
     }
 
@@ -86,16 +90,50 @@ internal static partial class Program
     private static MacAnswerSegment[] ReadingSegments(MacAnswerSegment[] segments, bool includeHeadings = true) => segments.Select(segment =>
     {
         var source = segment.Text;
-        var formulas = ReadingMath(source);
+        var linkDocument = includeHeadings && CouldContainLink(source) ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
+        var formulas = ReadingMath(source, linkDocument);
         var tables = ReadingTables(source, formulas);
         var headings = includeHeadings ? ReadingHeadings(segment) : [];
-        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0) return segment;
+        var links = linkDocument is null ? null : ReadingLinks(source, linkDocument);
+        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null) return segment;
         return segment with
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
-                token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(), tables, headings)
+                token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(), tables, headings, links)
         };
     }).ToArray();
+
+    private static bool CouldContainLink(string source) =>
+        source.AsSpan().ContainsAny('[', '<', '@') || source.Contains("://", StringComparison.Ordinal);
+
+    private static MacReadingLink[]? ReadingLinks(string source, MarkdownDocument document)
+    {
+        var result = new List<MacReadingLink>();
+        foreach (var node in document.Descendants())
+        {
+            if (node is LinkInline { IsImage: false, FirstChild: { } first, LastChild: { } last } link)
+                Add(link.Span.Start, link.Span.End + 1, first.Span.Start, last.Span.End + 1, link.Url);
+            else if (node is AutolinkInline automatic)
+            {
+                var start = automatic.Span.Start;
+                var end = automatic.Span.End + 1;
+                var angle = start >= 0 && end > start + 2 && end <= source.Length &&
+                    source[start] == '<' && source[end - 1] == '>';
+                Add(start, end, start + (angle ? 1 : 0), end - (angle ? 1 : 0),
+                    automatic.IsEmail ? "mailto:" + automatic.Url : automatic.Url);
+            }
+        }
+        return result.Count > 0 ? result.OrderBy(link => link.Start).ToArray() : null;
+
+        void Add(int start, int end, int labelStart, int labelEnd, string? destination)
+        {
+            if (start < 0 || labelStart < start || labelEnd <= labelStart || labelEnd > end || end > source.Length) return;
+            if (destination?.StartsWith('#') != true &&
+                (!Uri.TryCreate(destination, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https" or "mailto")))
+                destination = null;
+            result.Add(new(start, end - start, labelStart, labelEnd - labelStart, destination));
+        }
+    }
 
     private static MacReadingHeading[] ReadingHeadings(MacAnswerSegment segment)
     {
@@ -137,12 +175,12 @@ internal static partial class Program
         return false;
     }
 
-    private static ChatMath.Token[] ReadingMath(string source)
+    private static ChatMath.Token[] ReadingMath(string source, MarkdownDocument? document = null)
     {
         if (!source.AsSpan().ContainsAny('$', '\\')) return [];
         var math = MarkdownView.RevisionMath(source, 0);
         if (math.Tokens.Count == 0) return [];
-        var parsed = Markdown.Parse(source, ChatMarkdown.ReadingPipeline);
+        var parsed = document ?? Markdown.Parse(source, ChatMarkdown.ReadingPipeline);
         var protectedSpans = parsed.Descendants<LinkInline>().SelectMany(link => new[] { link.UrlSpan, link.TitleSpan })
             .Concat(parsed.Descendants<AutolinkInline>().Select(link => link.Span))
             .Concat(parsed.Descendants<LinkReferenceDefinition>().Select(reference => reference.Span))

@@ -413,7 +413,7 @@ dialog textarea { width:100%; height:220px }
 <main class="app">
  <nav class="tabs" aria-label="工作区标签"><button id="ai-menu-button" aria-haspopup="menu" aria-expanded="false">AI</button><div id="workspace-tabs" role="tablist"></div></nav>
  <section class="chat" id="chat">
-  <div class="search" id="search" hidden><input id="search-input" aria-label="查找当前 AI 对话"><span id="search-count">0</span><button id="search-prev" aria-label="上一个匹配">↑</button><button id="search-next" aria-label="下一个匹配">↓</button></div>
+  <div class="search" id="search" hidden><input id="search-input" aria-label="查找当前 AI 对话" placeholder="查找问题和回答"><span id="search-count">0</span><button id="search-prev" aria-label="上一个匹配" disabled>↑</button><button id="search-next" aria-label="下一个匹配" disabled>↓</button></div>
   <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div></div>
   <div id="status" class="status" role="status" hidden></div>
   <div class="composer-shell">

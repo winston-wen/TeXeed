@@ -413,7 +413,7 @@ dialog textarea { width:100%; height:220px }
 <main class="app">
  <nav class="tabs" aria-label="工作区标签"><button id="ai-menu-button" aria-haspopup="menu" aria-expanded="false">AI</button><div id="workspace-tabs" role="tablist"></div></nav>
  <section class="chat" id="chat">
-  <div class="search" id="search" hidden><input id="search-input" aria-label="查找当前 AI 对话"><span id="search-count">0</span><button id="search-prev" aria-label="上一个匹配">↑</button><button id="search-next" aria-label="下一个匹配">↓</button></div>
+  <div class="search" id="search" hidden><input id="search-input" aria-label="查找当前 AI 对话" placeholder="查找问题和回答"><span id="search-count">0</span><button id="search-prev" aria-label="上一个匹配" disabled>↑</button><button id="search-next" aria-label="下一个匹配" disabled>↓</button></div>
   <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div></div>
   <div id="status" class="status" role="status" hidden></div>
   <div class="composer-shell">
@@ -1225,8 +1225,18 @@ function newConversation(){
  }
  openConversation(c.id);$('composer').focus();
 }
-function search(){const q=$('search-input').value.trim().toLowerCase();matches=q?current().turns.filter(t=>(t.question+' '+t.answer).toLowerCase().includes(q)):[];matchIndex=0;showMatch();}
-function showMatch(){if(!matches.length){$('search-count').textContent='0';return;}matchIndex=(matchIndex+matches.length)%matches.length;$('search-count').textContent=(matchIndex+1)+'/'+matches.length;const turn=matches[matchIndex];if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'start');saveReading();}
+function search(){
+ const q=$('search-input').value.trim().toLowerCase();
+ matches=q?current().turns.filter(t=>[t.question,t.answer].some(value=>value?.toLowerCase().includes(q))):[];
+ matchIndex=0;showMatch();
+}
+function showMatch(){
+ $('search-prev').disabled=$('search-next').disabled=!matches.length;
+ if(!matches.length){$('search-count').textContent='0';return;}
+ matchIndex=(matchIndex+matches.length)%matches.length;
+ $('search-count').textContent=(matchIndex+1)+'/'+matches.length;
+ const turn=matches[matchIndex];if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'start');saveReading();
+}
 function tabTitle(title){const chars=[...new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(title)].map(x=>x.segment);return chars.slice(0,15).join('')+(chars.length>15?'…':'');}
 function renderTabs(){
  state.openTabs=openTabs;const root=$('workspace-tabs');
@@ -1242,7 +1252,7 @@ function renderTabs(){
  });
 }
 function showView(id){stopReaderAutoScroll();if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();activeView=id;if(!openTabs.includes(id))openTabs.push(id);$('chat').hidden=['settings','history'].includes(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';$('closed').hidden=!!openTabs.length;if(id==='history')historyDialog.open();renderTabs();persist();}
-function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
+function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();if(state.active!==id){$('search-input').value='';matches=[];showMatch();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
 function closeTab(id){if(id==='settings')connections.reset();if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(['settings','history'].includes(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
 function showSettings(){closePopups(true);showView('settings');}
 function showChat(){openConversation(state.active);}
@@ -1356,26 +1366,21 @@ const historyDialog=createHistoryManager({getConversations:()=>state.conversatio
 $('reopen').onclick=showChat;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ai-menu,#ai-history-menu,#ai-menu-button'))hideAiMenu();});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#options-button'))$('options').hidden=true;if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
-let searchPreviousFocus=null;
 document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if(e.ctrlKey&&e.altKey&&key==='t'){e.preventDefault();openLab();}
- if(e.ctrlKey&&!e.altKey&&key==='f'){
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&key==='f'){
   e.preventDefault();
   if(activeView==='history')$('history-search').focus();
   else if(!$('chat').hidden){
    cancelReadingRestore();
-   if($('search').hidden)searchPreviousFocus=document.activeElement;
-   $('search').hidden=false;$('search-input').focus({preventScroll:true});
+   $('search').hidden=false;$('search-input').focus({preventScroll:true});$('search-input').select();
   }
  }
  if(e.altKey&&key==='a'){e.preventDefault();showAiMenu();}
  if(e.key==='Escape'){
   setAnswerMarking(false);hideAiMenu();closePopups();
-  const returnFocus=$('search').contains(document.activeElement);
-  $('search').hidden=true;
-  if(returnFocus)(searchPreviousFocus?.isConnected&&searchPreviousFocus!==document.body?searchPreviousFocus:$('reader')).focus({preventScroll:true});
-  searchPreviousFocus=null;
+  if(!$('search').hidden){$('search').hidden=true;$('composer').focus({preventScroll:true});}
  }
 });
 document.addEventListener('copy',e=>{if(e.target.closest('textarea,input'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;if(!start.closest('.answer'))return;e.clipboardData.setData('text/plain',serializeReadingClipboard(wholeReadingFormulaRange(r).cloneContents()));e.preventDefault();});
@@ -1500,6 +1505,17 @@ function prepareReadingLayout(answer){
  const tid=answer.dataset.turn;
  const equations=answer.querySelectorAll('.equation'),bodySize=equations.length?parseFloat(getComputedStyle(answer).fontSize):0;
  const local=equationIndex(tid,Array.from(equations,eq=>eq.querySelector('.math')));
+ for(const link of answer.querySelectorAll('a[href^="#"]:not([data-snapshot-turn])')){
+  let label=link.getAttribute('href').slice(1);
+  try{label=decodeURIComponent(label);}catch{}
+  const destination=local.find(label);
+  if(destination){
+   link.dataset.equationRef=destination.id;link.dataset.equationTurn=destination.turnId;link.dataset.direct='true';
+   link.title='跳转到公式 '+label;
+  }else{
+   link.dataset.missingEquation=label;link.title='跳转到公式 '+label;
+  }
+ }
  for(const [i,eq] of equations.entries()){const number=eq.querySelector('.equation-number'),math=eq.querySelector('.math');
   const source=math.dataset.tex,target=local.entries[i],tag=target.tag;
   eq.id=target.id;number.textContent='('+tag+')';
@@ -1582,7 +1598,10 @@ function previewEquation(link){
  link.setAttribute('aria-expanded','true');equationPreviewLink=link;equationPreviewAnchor=anchor;
 }
 $('thread').addEventListener('click',event=>{
+ const missing=event.target.closest('[data-missing-equation]');
+ if(missing){event.preventDefault();missing.title='未找到公式：'+missing.dataset.missingEquation;return;}
  const link=event.target.closest('[data-equation-ref]');if(!link)return;
+ event.preventDefault();
  if(link.dataset.direct)jumpToEquation(link);
  else if(event.detail<=1)previewEquation(link);
 });
