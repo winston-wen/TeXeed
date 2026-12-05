@@ -397,16 +397,35 @@ import AppKit
             var request = BridgeRequest("aiModels")
             request.profileId = profile.id
             request.bearer = try await AIOAuth.bearer(for: profile)
-            let choices: [AIModelChoice] = try await Bridge.required(request)
+            let choices: [AIModelChoice]
+            let refreshedProfile: AIProfile
+            if profiles.activeProfileId == profile.id {
+                request.syncActiveModelDefaults = true
+                let result: AIActiveModelCatalog = try await Bridge.required(request)
+                refreshedProfile = result.profile
+                choices = result.models
+            } else {
+                refreshedProfile = profile
+                choices = try await Bridge.required(request)
+            }
             try Task.checkCancellation()
             guard editorId == profile.id else { return }
-            if profiles.active == profile { onActiveModelsRefreshed?(.init(profile: profile, models: choices)) }
+            if profiles.activeProfileId == profile.id {
+                if profiles.active != refreshedProfile {
+                    profiles = AIProfiles(profiles: profiles.profiles.map { $0.id == profile.id ? refreshedProfile : $0 },
+                                          activeProfileId: profiles.activeProfileId)
+                }
+                onActiveModelsRefreshed?(.init(profile: refreshedProfile, models: choices))
+            }
             let previous = model.stringValue
+            let previousEffort = effort.selectedItem?.representedObject as? String ?? ""
             modelOptions = choices
             model.removeAllItems()
             model.addItems(withObjectValues: choices.map(\.id))
-            model.stringValue = previous
-            selectedModelChanged()
+            model.stringValue = previous == profile.model ? refreshedProfile.model : previous
+            let retainedEffort = previous == profile.model && previousEffort == profile.reasoningEffort
+                ? refreshedProfile.reasoningEffort : previousEffort
+            setEfforts(retainedEffort)
             status.stringValue = choices.isEmpty ? "连接未提供模型列表。" : ""
         }
     }

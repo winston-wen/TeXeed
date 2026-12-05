@@ -132,6 +132,7 @@ struct BridgeRequest: Encodable {
     var reuseEmptyConversation: Bool?
     var preserveActiveConversation: Bool?
     var initializeConversationModel: Bool?
+    var syncActiveModelDefaults: Bool?
     var excludedConversationIds: [String]?
     var conversationId: String?
     var turnFolds: [AITurnFoldEdit]?

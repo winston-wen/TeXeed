@@ -34,7 +34,7 @@ def build(source, output, historical=False):
     return binary
 
 
-def run(binary, bridge, output, measuring=False, historical=False, check_context=False):
+def run(binary, bridge, output, measuring=False, historical=False, check_context=False, check_defaults=False):
     directory = Path(tempfile.mkdtemp(prefix='run-', dir=output))
     project = directory / 'project'
     project.mkdir()
@@ -42,9 +42,11 @@ def run(binary, bridge, output, measuring=False, historical=False, check_context
     notebooks = home / 'ai' / 'projects'
     notebooks.mkdir(parents=True)
     saved = notebooks / (sha256(str(project).upper().encode()).hexdigest().upper() + '.json')
+    left = dict(Id='left', Title='会话 A', Draft='左栏未发送草稿 A-23', Permission=0)
+    if not check_defaults:
+        left.update(SelectedModelId='fixture-alpha', SelectedReasoningEffort='low', ModelPreferenceExplicit=True)
     saved.write_text(json.dumps(dict(ActiveConversationId='left', Conversations=[
-        dict(Id='left', Title='会话 A', Draft='左栏未发送草稿 A-23', SelectedModelId='fixture-alpha',
-             SelectedReasoningEffort='low', ModelPreferenceExplicit=True, Permission=0),
+        left,
         dict(Id='right', Title='会话 B', Draft='右栏未发送草稿 B-47', SelectedModelId='fixture-beta',
              SelectedReasoningEffort='medium', ModelPreferenceExplicit=True, Permission=0),
     ]), ensure_ascii=False))
@@ -63,7 +65,12 @@ def run(binary, bridge, output, measuring=False, historical=False, check_context
             if self.path != '/v1/models':
                 self.send_error(404)
                 return
-            available = catalog[:1] if (directory / 'hide-beta').exists() else catalog
+            if (directory / 'hide-beta').exists():
+                available = catalog[:1]
+            elif (directory / 'hide-alpha').exists():
+                available = catalog[1:]
+            else:
+                available = catalog
             self.respond(json.dumps(dict(data=available), ensure_ascii=False).encode(), 'application/json')
 
         def do_POST(self):
@@ -97,7 +104,7 @@ def run(binary, bridge, output, measuring=False, historical=False, check_context
     worker = Thread(target=server.serve_forever, daemon=True)
     worker.start()
     profiles = dict(ActiveProfileId='fixture', Profiles=[dict(Id='fixture', Name='两个测试模型',
-                    BaseUrl=f'http://127.0.0.1:{server.server_port}/v1', Model='fixture-alpha', ReasoningEffort='low', Kind='responses')])
+                    BaseUrl=f'http://127.0.0.1:{server.server_port}/v1', Model='' if check_defaults else 'fixture-alpha', ReasoningEffort='low', Kind='responses')])
     (home / 'ai' / 'mac-profiles.json').write_text(json.dumps(profiles, ensure_ascii=False))
     try:
         print(f'Evidence: {directory}', flush=True)
@@ -108,12 +115,15 @@ def run(binary, bridge, output, measuring=False, historical=False, check_context
             args.append('--historical')
         if check_context:
             args.append('--check-context')
+        if check_defaults:
+            args.append('--check-defaults')
         env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()), CFFIXED_USER_HOME=str(home))
         subprocess.run(args, check=True, env=env, timeout=55)
         if not measuring:
             assert len(requests) == (2 if check_context else 1) and requests[0]['model'] == 'fixture-beta'
             assert 'reasoning' not in requests[0] and 'effort' not in requests[0]
-            left, right = json.loads(saved.read_text())['Conversations']
+            conversations = {item['Id']:item for item in json.loads(saved.read_text())['Conversations']}
+            left, right = conversations['left'], conversations['right']
             assert (left['SelectedModelId'], left['SelectedReasoningEffort'], left['Permission']) == (
                 'fixture-alpha', 'low', 1)
             assert (right['SelectedModelId'], right['SelectedReasoningEffort'], right['Draft']) == (
@@ -123,6 +133,8 @@ def run(binary, bridge, output, measuring=False, historical=False, check_context
                 assert requests[1]['model'] == 'fixture-alpha' and requests[1]['reasoning']['effort'] == 'low'
                 assert left['ContextUsage'] == dict(Model='fixture-alpha', InputTokens=100, OutputTokens=5, ContextWindow=1000)
                 assert right.get('ContextUsage') is None
+            if check_defaults:
+                assert json.loads((home / 'ai' / 'mac-profiles.json').read_text())['Profiles'][0]['Model'] == 'fixture-beta'
         return json.loads((directory / 'metrics.json').read_text())
     finally:
         server.shutdown()
@@ -165,6 +177,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/ai-models-native')
     parser.add_argument('--binary', type=Path)
     parser.add_argument('--check-context', action='store_true', help='Assert live and reopened context usage on both models')
+    parser.add_argument('--check-defaults', action='store_true', help='Start with an empty default and then remove the active default from the catalog')
     parser.add_argument('--baseline')
     parser.add_argument('--baseline-bridge', type=Path)
     parser.add_argument('--rounds', type=int, default=5)
@@ -176,4 +189,4 @@ if __name__ == '__main__':
         compare(args)
     else:
         binary = args.binary or build(ROOT, args.output / 'probe')
-        run(binary, args.bridge, args.output, check_context=args.check_context)
+        run(binary, args.bridge, args.output, check_context=args.check_context, check_defaults=args.check_defaults)

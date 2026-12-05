@@ -765,7 +765,11 @@ function prototypeModels(provider) {
 }
 function syncPrototypeModelCatalog(profile) {
  catalogProvider=profile?.type || '';
- if(profile) {state.defaultModel=profile.model;state.defaultEffort=profile.effort;}
+ if(profile) {
+  const available=prototypeModels(catalogProvider);
+  state.defaultModel=available.some(([id])=>id===profile.model)?profile.model:available[0]?.[0]||profile.model;
+  state.defaultEffort=prototypeComposerModels.effortAfterModelChange(state.defaultModel,profile.effort);
+ }
  renderComposerModelChoices();
  prototypeComposerModels.setOptions($('settings-model'),prototypeModels(catalogProvider),defaultModel());
 }

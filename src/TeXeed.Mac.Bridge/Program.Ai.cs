@@ -139,10 +139,14 @@ internal static partial class Program
             case BridgeCommand.AiPreference:
             {
                 var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
-                conversation.SelectedModelId = NormalizeModel(request.Model);
-                // Null follows the connection, while an empty string uses the provider default.
-                conversation.SelectedReasoningEffort = request.ReasoningEffort?.Trim();
-                conversation.ModelPreferenceExplicit = conversation.SelectedModelId is not null || conversation.SelectedReasoningEffort is not null;
+                if (request.InitializeConversationModel == true) InitializeComposerModel(conversation, request.ProfileId);
+                else
+                {
+                    conversation.SelectedModelId = NormalizeModel(request.Model);
+                    // Null follows the connection, while an empty string uses the provider default.
+                    conversation.SelectedReasoningEffort = request.ReasoningEffort?.Trim();
+                    conversation.ModelPreferenceExplicit = conversation.SelectedModelId is not null || conversation.SelectedReasoningEffort is not null;
+                }
                 break;
             }
         }
@@ -152,13 +156,14 @@ internal static partial class Program
         return NotebookSnapshot(book, request.ConversationId);
     }
 
-    private static bool InitializeComposerModel(AiConversation conversation)
+    private static bool InitializeComposerModel(AiConversation conversation, string? expectedProfile = null)
     {
         if (conversation.ModelPreferenceExplicit || conversation.SelectedReasoningEffort is not null) return false;
         MacAiProfiles profiles;
         try { profiles = MacAiProfiles.Load(); }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return false; }
         var active = profiles.Profiles.FirstOrDefault(profile => profile.Id == profiles.ActiveProfileId);
+        if (expectedProfile is not null && active?.Id != expectedProfile) return false;
         var defaultModel = NormalizeModel(active?.Model);
         if (conversation.SelectedModelId is null && defaultModel is null) return false;
         conversation.SelectedModelId ??= defaultModel;
@@ -168,14 +173,14 @@ internal static partial class Program
 
     private static async Task<object> AiModelsAsync(BridgeRequest request, CancellationToken ct)
     {
-        var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: false);
+        var synchronizeDefaults = request.SyncActiveModelDefaults == true;
+        var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: synchronizeDefaults);
         var bearer = profile.Bearer(request.Bearer);
         using var connection = new AiConnection(profile, bearer);
         try
         {
-            var models = await connection.ModelsAsync(ct);
-            return models.Where(model => bearer.Length == 0 || !model.Id.Contains(bearer, StringComparison.Ordinal))
-                .Select(model => new
+            var models = (await connection.ModelsAsync(ct)).Where(model => bearer.Length == 0 || !model.Id.Contains(bearer, StringComparison.Ordinal)).ToArray();
+            var visible = models.Select(model => new
                 {
                     model.Id, Name = Redact(model.Name, bearer),
                     ReasoningEfforts = model.ReasoningEfforts.Select(effort => Redact(effort, bearer)),
@@ -185,11 +190,31 @@ internal static partial class Program
                     }).ToArray(),
                     DefaultReasoningEffort = Redact(model.DefaultReasoningEffort, bearer), model.ContextWindow
                 }).ToArray();
+            if (!synchronizeDefaults) return visible;
+            var updated = await SyncDefaultModelAsync(profile, models, ct);
+            return new { Profile = updated, Models = visible };
         }
         catch (Exception error) when (error is HttpRequestException or JsonException or InvalidOperationException or OperationCanceledException && !ct.IsCancellationRequested)
         {
             throw new InvalidOperationException(Redact(error.Message, bearer));
         }
+    }
+
+    private static async Task<MacAiProfile> SyncDefaultModelAsync(MacAiProfile profile, AiModel[] models, CancellationToken ct)
+    {
+        var state = await MacAiProfiles.ChangeAsync(current =>
+        {
+            var active = current.Get(profile.Id, onlyActive: true);
+            if (active.BaseUrl != profile.BaseUrl || active.Kind != profile.Kind)
+                throw new InvalidOperationException("连接已改变，请重新读取模型列表。");
+            var model = models.FirstOrDefault(item => item.Id == active.Model) ?? models.FirstOrDefault();
+            if (model is null) return current;
+            var effort = AiEffort.Choices(model).Any(choice => choice.Value == active.ReasoningEffort) ? active.ReasoningEffort : "";
+            if (active.Model == model.Id && active.ReasoningEffort == effort) return current;
+            var updated = active with { Model = model.Id, ReasoningEffort = effort };
+            return current with { Profiles = current.Profiles.Select(item => item.Id == updated.Id ? updated : item).ToList() };
+        }, ct, skipUnchanged: true);
+        return state.Get(profile.Id, onlyActive: true);
     }
 
     private static async Task<object> AiSendAsync(string root, BridgeRequest request, BridgeOutput? output, CancellationToken ct)

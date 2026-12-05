@@ -11,6 +11,11 @@ struct AIComposerChoice {
     var isAvailable = true
 }
 
+struct AIActiveModelCatalog: Decodable {
+    let profile: AIProfile
+    let models: [AIModelChoice]
+}
+
 struct AIComposerCatalog {
     let profile: AIProfile
     let models: [AIModelChoice]
@@ -154,11 +159,15 @@ struct AIComposerCatalog {
             guard let profile = profiles.active else { return nil }
             var request = BridgeRequest("aiModels")
             request.profileId = profile.id
+            request.syncActiveModelDefaults = true
             request.bearer = try await AIOAuth.bearer(for: profile)
-            let models: [AIModelChoice] = try await Bridge.required(request)
+            let active: AIActiveModelCatalog = try await Bridge.required(request)
             try Task.checkCancellation()
-            let catalog = AIComposerCatalog(profile: profile, models: models)
-            if let self, revision == attempt { publish(catalog) }
+            let catalog = AIComposerCatalog(profile: active.profile, models: active.models)
+            if let self, revision == attempt {
+                publishProfile(active.profile)
+                publish(catalog)
+            }
             return catalog
         }
         pending = task

@@ -13,8 +13,8 @@ enum AIConversationPermission: String, Codable, CaseIterable {
 
     var description: String {
         switch self {
-        case .fullAccess: return "按明确指令直接改稿。自动执行命令、修改文件、访问网络，使用当前 macOS 用户权限。"
-        case .askBeforeShell: return "保存 AI 会话改稿及执行 Shell 命令前确认。项目源码编辑、保存和编译自动执行。"
+        case .fullAccess: return "按明确指令直接改稿。可编辑、保存及编译项目源码，使用当前 macOS 用户权限。"
+        case .askBeforeShell: return "保存 AI 会话改稿前确认。项目源码编辑、保存和编译自动执行。"
         case .readOnly: return "仅使用项目读取与搜索工具；禁止修改、保存、编译及 Shell。"
         }
     }
@@ -281,6 +281,7 @@ struct AIConversation: Decodable {
     var turns: [AITurn]
     let selectedModelId: String?
     let selectedReasoningEffort: String?
+    let modelPreferenceExplicit: Bool?
     let contextUsage: AIContextUsage?
     let permission: AIConversationPermission
     let parentConversationId: String?

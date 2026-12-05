@@ -248,7 +248,8 @@ internal static partial class Program
         public bool? ActivateProfile { get; init; }
         public bool? ReuseEmptyConversation { get; init; }
         public bool? PreserveActiveConversation { get; init; }
-    public bool? InitializeConversationModel { get; init; }
+        public bool? InitializeConversationModel { get; init; }
+        public bool? SyncActiveModelDefaults { get; init; }
         public string[]? ExcludedConversationIds { get; init; }
         public bool Stream { get; init; }
         public TeXeed.App.AI.AiPermission? Permission { get; init; }

@@ -57,6 +57,7 @@ import AppKit
         let measuring = CommandLine.arguments.contains("--measure")
         let historical = CommandLine.arguments.contains("--historical")
         let checkContext = CommandLine.arguments.contains("--check-context")
+        let checkDefaults = CommandLine.arguments.contains("--check-defaults")
         let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 1030, height: 640), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
         #if TEXEED_MODEL_CANDIDATE
@@ -81,8 +82,18 @@ import AppKit
         let openMs = clock() - openStart
         if !historical {
             try await until("initial A and B model names and different reasoning") {
-                left.model?.title == "模型 A" && right.model?.title == "模型 B" && left.effort?.title == "低" && right.effort?.title == "中"
+                left.model?.title == "模型 A" && right.model?.title == "模型 B" && left.effort?.title == "低" && right.effort?.title == "中" &&
+                left.model?.isEnabled == true && right.model?.isEnabled == true
             }
+        }
+        if checkDefaults {
+            var opened = BridgeRequest("aiNotebook")
+            opened.root = project
+            opened.conversationId = "left"
+            opened.preserveActiveConversation = true
+            let first: AINotebook = try await Bridge.required(opened)
+            try check(first.conversations.first(where: { $0.id == "left" })?.selectedModelId == "fixture-alpha",
+                      "no-model conversation's current default was not persisted")
         }
         let catalogMs = clock() - openStart
         if checkContext {
@@ -211,6 +222,22 @@ import AppKit
             let footer = try require("responsive footer", walk(left.view).first { NSStringFromClass(type(of: $0)).hasSuffix("AIComposerFooter") })
             try check(abs(left.view.bounds.width - 376.0) <= 6 && footer.bounds.height > 32,
                       "380 point pane did not reflow the input controls: pane \(left.view.bounds.width), footer \(footer.bounds.height)")
+        }
+        if checkDefaults {
+            try Data().write(to: output.appendingPathComponent("hide-alpha"))
+            try menuCommand("刷新模型", right.view)
+            try await until("existing Alpha stays unavailable at global default fallback") {
+                model.title == "fixture-alpha（当前不可用）" && rightModel.title == "模型 B"
+            }
+            var request = BridgeRequest("aiNew")
+            request.root = project
+            request.reuseEmptyConversation = true
+            let notebook: AINotebook = try await Bridge.required(request)
+            let new = notebook.conversations.first { $0.id == notebook.activeConversationId }
+            try check(new?.selectedModelId == "fixture-beta" && new?.selectedReasoningEffort == "low",
+                      "new conversation did not use the replacement default and compatible effort")
+            try check(notebook.conversations.first(where: { $0.id == "left" })?.selectedModelId == "fixture-alpha",
+                      "global fallback switched an existing conversation")
         }
         for pane in [left, right] { pane.controller.close(); await pane.controller.finishCleanup() }
     }

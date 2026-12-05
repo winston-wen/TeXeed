@@ -96,6 +96,7 @@ enum AIKeychain {
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
     var onStop: (() -> Void)?
     var onModel: ((AIComposerChoiceKind, NSView) -> Void)?
+    var onModelCatalogReady: ((AIComposerCatalog) -> Void)?
     var onPermissions: ((NSView) -> Void)?
     var onRelationships: (() -> Void)?
     var onAddAttachment: ((String) -> Void)?
@@ -2010,6 +2011,7 @@ enum AIKeychain {
     func showComposerCatalog(_ catalog: AIComposerCatalog?) {
         composerCatalog = catalog
         updateComposerPreferences()
+        if let catalog { onModelCatalogReady?(catalog) }
     }
 
     func showComposerConnection(_ name: String?) {

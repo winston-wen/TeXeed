@@ -68,10 +68,13 @@ internal sealed record MacAiProfiles(List<MacAiProfile> Profiles, string? Active
             ?? throw new InvalidOperationException("AI 连接已删除。");
     }
 
-    internal static async Task<MacAiProfiles> ChangeAsync(Func<MacAiProfiles, MacAiProfiles> mutation, CancellationToken ct)
+    internal static async Task<MacAiProfiles> ChangeAsync(Func<MacAiProfiles, MacAiProfiles> mutation, CancellationToken ct, bool skipUnchanged = false)
     {
         using var access = await LockAsync(Location + ".lock", ct);
-        var saved = mutation(Load());
+        var previous = Load();
+        var saved = mutation(previous);
+        if (skipUnchanged && ReferenceEquals(previous, saved)) return saved;
+        ct.ThrowIfCancellationRequested();
         var temporary = Location + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {

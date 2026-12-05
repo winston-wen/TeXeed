@@ -129,6 +129,7 @@ import AppKit
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
         view.onPracticeAction = { [weak self] turn, action in self?.performPractice(turn: turn, action: action) }
         view.onModel = { [weak self] kind, anchor in self?.chooseModel(kind, anchor: anchor) }
+        view.onModelCatalogReady = { [weak self] catalog in self?.initializeConversationModel(using: catalog) }
         view.onPermissions = { [weak self] anchor in self?.changePermissions(anchor: anchor) }
         view.onRelationships = { [weak self] in self?.showRelationships() }
         view.onAddAttachment = { [weak self] in self?.chooseAttachments($0) }
@@ -1048,8 +1049,16 @@ import AppKit
     }
 
     private func preloadComposerCatalog() {
-        guard root != nil, composerModels.catalog == nil else { return }
-        _ = composerModels.load()
+        guard root != nil else { return }
+        if let catalog = composerModels.catalog { initializeConversationModel(using: catalog) }
+        else { _ = composerModels.load() }
+    }
+
+    private func initializeConversationModel(using catalog: AIComposerCatalog) {
+        guard let root, let conversation, let model = catalog.model(for: conversation),
+              !model.id.isEmpty, conversation.selectedModelId == nil, conversation.modelPreferenceExplicit != true,
+              conversation.selectedReasoningEffort == nil else { return }
+        saveModel(nil, nil, root: root, conversation: conversation.id, initializeFor: catalog.profile.id)
     }
 
     private func loadComposerCatalog(refresh: Bool, then action: @escaping (AIComposerCatalog) -> Void) {
@@ -1594,7 +1603,7 @@ import AppKit
         }
     }
 
-    private func saveModel(_ model: String, _ effort: String, root: String, conversation: String) {
+    private func saveModel(_ model: String?, _ effort: String?, root: String, conversation: String, initializeFor profileID: String? = nil) {
         guard self.root == root, selectedID == conversation, sendTask == nil, queueTask == nil, composerPreferenceWrite == nil else { return }
         view.setPreferencesBusy(true)
         composerPreferenceWrite = Task { [weak self] in
@@ -1612,6 +1621,8 @@ import AppKit
                 request.preserveActiveConversation = onOpenConversation != nil
                 request.model = model
                 request.reasoningEffort = effort
+                request.profileId = profileID
+                request.initializeConversationModel = profileID != nil
                 let value: AINotebook = try await Bridge.required(request)
                 guard self.root == root, selectedID == conversation else { return }
                 apply(value, selection: conversation, replaceDraft: false)
