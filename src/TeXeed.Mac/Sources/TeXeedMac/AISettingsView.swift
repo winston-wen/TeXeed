@@ -23,6 +23,7 @@ import AppKit
     }
     private var page: Page = .connections
     private var operation: Task<Void, Never>?
+    private var retiringOperation: Task<Void, Never>?
     private var operationId = UUID()
     private var editorId: String?
     private var editorKind = ""
@@ -30,6 +31,7 @@ import AppKit
     private var modelOptions: [AIModelChoice] = []
     private var wizardDraft: [String: (name: String, address: String, secret: String)] = [:]
     private weak var authorizationButton: NSButton?
+    private var authorizationTitle: String?
 
     init(openAuthorization: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
         self.openAuthorization = openAuthorization
@@ -80,9 +82,10 @@ import AppKit
     func open() {
         guard page == .connections, operation == nil else { return }
         run { [self] in
-            profiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+            let loaded: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
             try Task.checkCancellation()
-            if page == .connections { showConnections() }
+            profiles = loaded
+            if page == .connections { showConnections(status.stringValue) }
         }
     }
 
@@ -240,11 +243,14 @@ import AppKit
     }
 
     private func run(_ action: @escaping @MainActor () async throws -> Void) {
-        guard operation == nil else { return }
-        let id = UUID()
-        operationId = id
+        cancelOperation()
+        let id = operationId
+        let previous = retiringOperation
         operation = Task { [weak self] in
-            guard let self else { return }
+            // The previous authorization owns the loopback listener until its process exits.
+            await previous?.value
+            guard let self, operationId == id, !Task.isCancelled else { return }
+            retiringOperation = nil
             defer { if operationId == id { operation = nil } }
             do { try await action() }
             catch where !Task.isCancelled && operationId == id { status.stringValue = error.localizedDescription }
@@ -254,8 +260,23 @@ import AppKit
 
     private func cancelOperation() {
         operationId = UUID()
-        operation?.cancel()
-        operation = nil
+        if let operation {
+            operation.cancel()
+            retiringOperation = operation
+            self.operation = nil
+        }
+        if authorizationTitle != nil {
+            restoreAuthorizationButton()
+            status.stringValue = ""
+        }
+    }
+
+    private func commitConnection<Value>(_ write: @escaping @MainActor () async throws -> Value) async throws -> Value {
+        try Task.checkCancellation()
+        // Keep the configuration and Keychain steps together once a write starts.
+        let saved = try await Task { try await write() }.value
+        try Task.checkCancellation()
+        return saved
     }
 
     private func changeActive(_ profile: AIProfile, activate: Bool) {
@@ -285,21 +306,24 @@ import AppKit
 
     private func delete(_ profile: AIProfile) {
         run { [self] in
-            var request = BridgeRequest("aiDeleteProfile")
-            request.profileId = profile.id
-            profiles = try await Bridge.required(request)
-            try Task.checkCancellation()
+            let saved = try await commitConnection {
+                var request = BridgeRequest("aiDeleteProfile")
+                request.profileId = profile.id
+                let value: AIProfiles = try await Bridge.required(request)
+                if profile.kind == "chatgpt" { try AIOAuth.unlink(profile) }
+                else { try AIKeychain.remove(profile: profile) }
+                return value
+            }
+            profiles = saved
             if page == .connections { showConnections("已删除「\(profile.name)」。") }
-            if profile.kind == "chatgpt" { try AIOAuth.unlink(profile) }
-            else { try AIKeychain.remove(profile: profile) }
         }
     }
 
     private func saveConnection() {
         let previous = selectedConnection
         let creatingOAuth = editorKind == "chatgpt" && previous == nil
-        if creatingOAuth && authorizationButton?.title == "取消登录" {
-            cancelAuthorization(new: true)
+        if creatingOAuth && authorizationTitle != nil {
+            cancelAuthorization()
             return
         }
         let title = name.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -318,17 +342,18 @@ import AppKit
         let removeSecret = clearSecret.superview != nil && clearSecret.state == .on
         run { [self] in
             let account = creatingOAuth ? try await signIn(initialLabel: "登录并保存", prior: nil) : nil
-            try Task.checkCancellation()
-            var request = BridgeRequest("aiConfigure")
-            request.aiProfile = profile
-            request.activateProfile = false
-            let saved: AIProfiles = try await Bridge.required(request)
-            try Task.checkCancellation()
-            let normalized = saved.profiles.first { $0.id == profile.id } ?? profile
-            if let account { try AIOAuth.store(account, for: normalized) }
-            else if normalized.kind != "chatgpt" {
-                if removeSecret { try AIKeychain.remove(profile: normalized) }
-                else if !token.isEmpty { try AIKeychain.write(token, profile: normalized) }
+            let saved = try await commitConnection {
+                var request = BridgeRequest("aiConfigure")
+                request.aiProfile = profile
+                request.activateProfile = false
+                let value: AIProfiles = try await Bridge.required(request)
+                let normalized = value.profiles.first { $0.id == profile.id } ?? profile
+                if let account { try AIOAuth.store(account, for: normalized) }
+                else if normalized.kind != "chatgpt" {
+                    if removeSecret { try AIKeychain.remove(profile: normalized) }
+                    else if !token.isEmpty { try AIKeychain.write(token, profile: normalized) }
+                }
+                return value
             }
             let activeUnchanged = saved.active == profiles.active
             profiles = saved
@@ -340,7 +365,7 @@ import AppKit
     }
 
     private func authorize(_ profile: AIProfile) {
-        if authorizationButton?.title == "取消登录" { cancelAuthorization(new: false); return }
+        if authorizationTitle != nil { cancelAuthorization(); return }
         run { [self] in
             let prior = try AIOAuth.account(for: profile)
             let account = try await signIn(initialLabel: prior == nil ? "登录 ChatGPT" : "重新授权", prior: prior)
@@ -355,30 +380,35 @@ import AppKit
     private func signIn(initialLabel: String, prior: AIOAuthAccount?) async throws -> AIOAuthAccount {
         let id = operationId
         status.stringValue = "请在系统浏览器中完成授权。"
+        authorizationTitle = initialLabel
         authorizationButton?.title = "取消登录"
-        defer { if operationId == id { authorizationButton?.title = initialLabel } }
+        defer { if operationId == id { restoreAuthorizationButton() } }
         return try await AIOAuth.signIn(prior: prior, open: openAuthorization)
     }
 
-    private func cancelAuthorization(new: Bool) {
+    private func restoreAuthorizationButton() {
+        if let title = authorizationTitle { authorizationButton?.title = title }
+        authorizationTitle = nil
+    }
+
+    private func cancelAuthorization() {
         cancelOperation()
-        let account = selectedConnection.flatMap { try? AIOAuth.account(for: $0) }
-        authorizationButton?.title = new ? "登录并保存" : account == nil ? "登录 ChatGPT" : "重新授权"
         status.stringValue = "已取消登录。"
     }
 
     private func logout(_ profile: AIProfile) {
-        cancelOperation()
         run { [self] in
-            try AIOAuth.unlink(profile)
-            if profiles.activeProfileId == profile.id {
+            let wasActive = profiles.activeProfileId == profile.id
+            let saved: AIProfiles? = try await commitConnection {
+                try AIOAuth.unlink(profile)
+                guard wasActive else { return nil }
                 var request = BridgeRequest("aiActivate")
                 request.profileId = profile.id
                 request.activateProfile = false
-                let saved: AIProfiles = try await Bridge.required(request)
-                try Task.checkCancellation()
-                profiles = saved
+                let value: AIProfiles = try await Bridge.required(request)
+                return value
             }
+            if let saved { profiles = saved }
             refreshAuthorizationUI(nil)
             status.stringValue = "已退出登录。"
         }
@@ -397,6 +427,7 @@ import AppKit
             var request = BridgeRequest("aiModels")
             request.profileId = profile.id
             request.bearer = try await AIOAuth.bearer(for: profile)
+            try Task.checkCancellation()
             let choices: [AIModelChoice]
             let refreshedProfile: AIProfile
             if profiles.activeProfileId == profile.id {

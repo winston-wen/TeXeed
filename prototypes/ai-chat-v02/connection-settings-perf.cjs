@@ -12,10 +12,51 @@ fs.writeFileSync(archive,cp.execFileSync('git',['archive','--format=tar',before,
 cp.execFileSync('tar',['-xf',archive,'-C',output]);
 const versions = {before:path.join(output,'prototypes','ai-chat-v02','index.html'),after:path.join(__dirname,'index.html')};
 const median = items => [...items].sort((a,b)=>a-b)[Math.floor(items.length/2)];
+
+async function measurePendingRename(browser) {
+  const samples = {};
+  for (const [version,file] of Object.entries(versions)) {
+    const page = await browser.newPage({viewport:{width:849,height:932},colorScheme:'dark'});
+    const session = await page.context().newCDPSession(page);
+    samples[version] = [];
+    try {
+      for (let i=-2; i<7; i++) {
+        await page.goto(pathToFileURL(file).href+'?test=1');
+        await page.evaluate(async ()=>{
+          await document.fonts.ready;
+          document.querySelector('#ai-settings').click();
+          document.querySelector('[data-id="personal"][data-action="edit"]').click();
+        });
+        await session.send('HeapProfiler.collectGarbage');
+        await session.send('HeapProfiler.startSampling',{samplingInterval:4096,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true});
+        const sample = await page.evaluate(async name=>{
+          document.querySelector('#oauth-login').click();
+          document.querySelector('#connection-name').value=name;
+          const start=performance.now();
+          document.querySelector('#connection-editor [type=submit]').click();
+          const clickMs=performance.now()-start;
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          const elapsedMs=performance.now()-start;
+          const savedLatest=document.querySelector('[data-id="personal"][data-action="edit"]').getAttribute('aria-label')==='编辑 '+name;
+          const visibleControls=[...document.querySelectorAll('#settings :is(input,button,select)')].filter(el=>{
+            const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility==='visible';
+          }).length;
+          return {clickMs,elapsedMs,savedLatest,visibleControls};
+        }, '测试连接 '+i);
+        const {profile}=await session.send('HeapProfiler.stopSampling');
+        if(i>=0) samples[version].push({...sample,sampledBytes:profile.samples.reduce((sum,entry)=>sum+entry.size,0)});
+      }
+    } finally { await page.close(); }
+  }
+  const scenario='Start simulated reauthorization in an existing editor and click Save for a new profile name. Measure two animation frames before the 650 ms simulated authorization completes. Two warmups and seven measured iterations per build.';
+  fs.writeFileSync(path.join(output,'pending-rename.json'),JSON.stringify({before,browser:browser.version(),viewport:'849x932',scenario,samples},null,2)+'\n');
+}
+
 (async()=>{
   const browser = await chromium.launch({headless:true,...(process.env.TEXEED_BROWSER_PATH ? {executablePath:process.env.TEXEED_BROWSER_PATH} : {})});
   const results = [];
   try {
+    if (process.argv.includes('--pending-rename')) { await measurePendingRename(browser); return; }
     for (const operation of ['open','effort','activate','delete-dialog']) {
       for (const [version,file] of Object.entries(versions)) {
         const page = await browser.newPage({viewport:{width:849,height:932},colorScheme:'dark'});

@@ -1,0 +1,92 @@
+{
+  "baseline": "5139cea",
+  "system": "Apple M6, macOS 27.2.1 (26B7131), AppKit Swift probe with a shared .NET Release bridge",
+  "bridgeAppHostSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "viewport": [
+    890,
+    680
+  ],
+  "scenario": "Open AI Settings from Welcome with no project. In an existing connection editor, wait for a synthetic browser authorization launch, then enter and click Save twice with distinct names. One warmup pair and five alternating pairs of separate processes. Observe AppKit for 700 ms with 10 ms polling, then verify the name in the durable profile list. The heap delta is allocator bytes in use, not cumulative allocation.",
+  "pairs": [
+    {
+      "current": {
+        "clickMs": 0.1937916676979512,
+        "liveHeapDeltaBytes": 1057376,
+        "savedLatest": true,
+        "settledMs": 143.0027083333698,
+        "visibleControls": 13
+      },
+      "baseline": {
+        "clickMs": 0.1655000014579855,
+        "liveHeapDeltaBytes": 562128,
+        "savedLatest": false,
+        "settledMs": null,
+        "visibleControls": 10
+      }
+    },
+    {
+      "baseline": {
+        "clickMs": 0.1649999976507388,
+        "liveHeapDeltaBytes": 562192,
+        "savedLatest": false,
+        "settledMs": null,
+        "visibleControls": 10
+      },
+      "current": {
+        "clickMs": 0.19708333275048062,
+        "liveHeapDeltaBytes": 1051760,
+        "savedLatest": true,
+        "settledMs": 138.90412500040838,
+        "visibleControls": 13
+      }
+    },
+    {
+      "current": {
+        "clickMs": 0.1912500010803342,
+        "liveHeapDeltaBytes": 1047536,
+        "savedLatest": true,
+        "settledMs": 129.29925000207732,
+        "visibleControls": 13
+      },
+      "baseline": {
+        "clickMs": 0.17262499750358984,
+        "liveHeapDeltaBytes": 561456,
+        "savedLatest": false,
+        "settledMs": null,
+        "visibleControls": 10
+      }
+    },
+    {
+      "baseline": {
+        "clickMs": 0.17425000260118395,
+        "liveHeapDeltaBytes": 563904,
+        "savedLatest": false,
+        "settledMs": null,
+        "visibleControls": 10
+      },
+      "current": {
+        "clickMs": 0.1934583342517726,
+        "liveHeapDeltaBytes": 1040352,
+        "savedLatest": true,
+        "settledMs": 80.35499999823514,
+        "visibleControls": 13
+      }
+    },
+    {
+      "current": {
+        "clickMs": 0.19566666742321104,
+        "liveHeapDeltaBytes": 1047632,
+        "savedLatest": true,
+        "settledMs": 137.94208333274582,
+        "visibleControls": 13
+      },
+      "baseline": {
+        "clickMs": 0.1839166652644053,
+        "liveHeapDeltaBytes": 562384,
+        "savedLatest": false,
+        "settledMs": null,
+        "visibleControls": 10
+      }
+    }
+  ]
+}

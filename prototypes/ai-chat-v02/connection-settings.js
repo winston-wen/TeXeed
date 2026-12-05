@@ -185,7 +185,10 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
   editor.onsubmit = event => {
     event.preventDefault();
     if (!name.value.trim()) { status.textContent = '请填写连接名称。'; name.focus(); return; }
-    if (editing.type === 'oauth' && (!editing.identity || authTimer)) { status.textContent = '请先完成授权。'; return; }
+    if (editing.type === 'oauth' && !editing.id && (!editing.identity || authTimer)) {
+      status.textContent = '请先完成授权。'; return;
+    }
+    if (authTimer) stopAuthorization();
     let endpoint;
     if (editing.type === 'magpie') {
       try {

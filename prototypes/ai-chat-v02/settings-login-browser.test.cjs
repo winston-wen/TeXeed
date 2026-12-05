@@ -109,9 +109,20 @@ async function snapshot(page, file) {
     await toggle('我的写作').click();
     await action('编辑','我的写作').click();
     assert.equal(await page.locator('#connection-url').isVisible(),false);
+    await page.locator('#oauth-login').click();
+    assert.match(await page.locator('#settings-status').innerText(),/正在模拟浏览器授权/);
     await page.locator('#connection-name').fill('写作');
     await page.getByRole('button',{name:'保存连接'}).click();
     assert.equal(await toggle('写作').getAttribute('aria-checked'),'true');
+    await page.waitForTimeout(700);
+    assert.match(await page.locator('#settings-status').innerText(),/已保存连接/);
+    await action('编辑','写作').click();
+    await page.locator('#oauth-login').click();
+    await page.locator('.editor-actions .connection-back').click();
+    await toggle('未命名工作区').click();
+    assert.equal(await toggle('未命名工作区').getAttribute('aria-checked'),'true');
+    assert.equal(await toggle('写作').getAttribute('aria-checked'),'false');
+    await toggle('写作').click();
     await page.setViewportSize({width:390,height:780});
     await action('删除','本机 Magpie').click();
     assert.equal(await page.locator('#workspace-delete-cancel').evaluate(el=>el===document.activeElement),true);
@@ -154,6 +165,25 @@ async function snapshot(page, file) {
     assert.equal(await page.evaluate(()=>current().turns.length),oldTurnCount+1);
     assert.equal(await page.locator('#composer').inputValue(),'重试期间保留的草稿'); await page.locator('#stop').click();
     assert.deepEqual(errors,[]);
+    const welcome = await browser.newPage({viewport:{width:849,height:700}});
+    try {
+      await welcome.goto(fixture);
+      await welcome.evaluate(()=>[...openTabs].forEach(id=>closeTab(id)));
+      const openSettings = async () => { await welcome.locator('#ai-menu-button').click(); await welcome.locator('#ai-settings').click(); };
+      await openSettings();
+      await welcome.locator('#connection-new').click();
+      await welcome.locator('[data-type="oauth"]').click();
+      await welcome.locator('#connection-name').fill('欢迎页授权');
+      await welcome.locator('#playback-mode').evaluate(el=>{el.value='failure';});
+      await welcome.locator('#oauth-login').click();
+      await welcome.locator('[data-close-tab="settings"]').click();
+      assert(await welcome.locator('#closed').isVisible());
+      await welcome.waitForFunction(()=>document.querySelector('#settings-status').textContent.includes('失败'));
+      await openSettings();
+      assert.equal(await welcome.locator('#connection-name').inputValue(),'欢迎页授权');
+      assert(await welcome.locator('#oauth-login').isEnabled());
+      assert.match(await welcome.locator('#settings-status').innerText(),/失败/);
+    } finally { await welcome.close(); }
     console.log('PASS connection list, wizard, editing, zero/one active, confirmed deletion, both themes, legacy profiles, draft, retries and simulated secrets.');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

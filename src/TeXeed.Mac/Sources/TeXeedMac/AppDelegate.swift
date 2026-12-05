@@ -1250,9 +1250,10 @@ import UniformTypeIdentifiers
         if pendingBaseSelection.map(keys.contains) == true { pendingBaseSelection = nil }
         if keys.contains(Self.aiTab) { aiTabOpen = false; implicitAI.close() }
         if keys.contains(Self.aiSettingsTab) {
+            let returningToWelcome = state.entry == nil && welcomeAISettingsOpen
             aiSettingsTabOpen = false
             welcomeAISettingsOpen = false
-            aiSettingsPane.close()
+            if !returningToWelcome { aiSettingsPane.close() }
         }
         if keys.contains(Self.aiHistoryTab) { aiHistoryOpen = false }
         for id in tabs.compactMap(Self.conversationID(for:)) { closeAIConversation(id) }

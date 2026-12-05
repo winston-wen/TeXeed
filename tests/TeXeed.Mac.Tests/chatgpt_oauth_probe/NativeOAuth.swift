@@ -2,7 +2,11 @@ import AppKit
 import Security
 
 @main @MainActor
-private struct OAuthUIProbe {
+struct OAuthUIProbe {
+    private static let settingsBrowser = BrowserRelay()
+
+    static func openMockBrowser(_ url: URL) -> Bool { settingsBrowser.open(url) }
+
     static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
@@ -21,6 +25,10 @@ private struct OAuthUIProbe {
     }
 
     private static func run() async throws {
+        if CommandLine.arguments.contains("--measure") {
+            try await nativeSettings(measure: true)
+            return
+        }
         let candidate = URL(string: "https://auth.openai.com/api/accounts/authorize?response_type=code")!
         try check(AIOAuth.authorizationURL(candidate.absoluteString) == candidate, "Valid issuer URL was dropped")
         for invalid in [
@@ -49,13 +57,7 @@ private struct OAuthUIProbe {
         let secondQuery = try query(second)
         try check(firstQuery["ext_agent_host_id"] == secondQuery["ext_agent_host_id"], "Native host ID changed across attempts")
         try check(firstQuery["state"] != secondQuery["state"], "OAuth attempts reused the state value")
-        let redirect = try require(secondQuery["redirect_uri"])
-        let state = try require(secondQuery["state"])
-        var callback = try require(URLComponents(string: redirect))
-        try check(callback.host == "127.0.0.1" && callback.path == "/auth/callback", "The flow used the wrong loopback handler")
-        callback.queryItems = [URLQueryItem(name: "state", value: state), URLQueryItem(name: "error", value: "access_denied")]
-        let (_, receipt) = try await URLSession.shared.data(from: try require(callback.url))
-        try check((receipt as? HTTPURLResponse)?.statusCode == 200, "Local browser callback was not processed")
+        try await deny(second)
         do {
             _ = try await denied.value
             throw ProbeError("The denied callback returned an account")
@@ -91,34 +93,180 @@ private struct OAuthUIProbe {
         log("PASS: unique temporary OAuth identity round-tripped in the actual native Keychain and supplied its current bearer.")
     }
 
-    private static func nativeSettings() async throws {
-        let window = NSWindow(contentRect: CGRect(x: -2400, y: 70, width: 890, height: 680),
-                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        window.orderFrontRegardless()
-        let browser = BrowserRelay()
-        let settings = AISettingsView(openAuthorization: browser.open)
-        window.contentView = settings
-        try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "新建连接向导" }).performClick(nil)
-        try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "ChatGPT OAuth" }).performClick(nil)
+    private static func nativeSettings(measure: Bool = false) async throws {
+        let window = OffscreenWindow(contentRect: CGRect(x: -2400, y: -900, width: 890, height: 680),
+                                     styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let delegate = AppDelegate(window: window)
+        defer { withExtendedLifetime(delegate) {}; window.orderOut(nil) }
+        delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: NSApp))
+        try check(window.representedURL == nil, "The welcome OAuth fixture started with a project")
+        let root = try require(window.contentView)
+        try press("AI 设置", in: root)
+        let settings = try require(views(root).compactMap { $0 as? AISettingsView }.first { !$0.isHiddenOrHasHiddenAncestor })
+        defer { settings.close() }
+        try await until("AI connection list did not load") { settingsStatus(settings).contains("尚未添加连接。") }
+        try press("新建连接向导", in: settings)
+        try press("ChatGPT OAuth", in: settings)
         let name = try require(views(settings).compactMap { $0 as? NSTextField }.first { $0.accessibilityIdentifier() == "TeXeed.AISettings.ConnectionName" })
         name.stringValue = "Synthetic OAuth settings"
-        let login = try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "登录并保存" })
-        let back = try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "上一步" })
-        login.performClick(nil)
-        let authorized = try await waitURL(browser)
+        let login = try require(button("登录并保存", in: settings))
+        let back = try require(button("上一步", in: settings))
+        click(login)
+        let authorized = try await waitURL(settingsBrowser)
         try check(AIOAuth.authorizationURL(authorized.absoluteString) == authorized, "AI settings offered an invalid browser URL")
         try check(login.title == "取消登录" && login.isEnabled && back.isEnabled &&
                   settingsStatus(settings).contains("请在系统浏览器中完成授权。"), "Settings did not show the pending native login state")
-        login.performClick(nil)
+        click(login)
         try check(window.attachedSheet == nil && login.title == "登录并保存" && login.isEnabled &&
                   back.isEnabled && settingsStatus(settings).contains("已取消登录。"),
                   "Cancelling native OAuth did not restore the settings tab")
-        let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
-        try check(profiles.profiles.isEmpty, "Cancelling authorization wrote a setting")
-        settings.close()
-        window.orderOut(nil)
-        log("PASS: selected ChatGPT OAuth in native AI Settings, clicked Login then Cancel, and left the settings tab usable.")
+        click(login)
+        let denied = try await waitURL(settingsBrowser)
+        try await deny(denied)
+        try await until("Failed authorization did not restore retry in the same welcome tab") {
+            login.title == "登录并保存" && settingsStatus(settings).contains(where: { $0.contains("授权未完成") }) && back.isEnabled
+        }
+        click(login)
+        let background = try await waitURL(settingsBrowser)
+        if measure {
+            click(login)
+        } else {
+            try press("← 返回欢迎页", in: root)
+            try check(settings.isHiddenOrHasHiddenAncestor && button("AI 设置", in: root) != nil,
+                      "In-flight authorization blocked returning to the welcome page")
+            try press("AI 设置", in: root)
+            try check(button("取消登录", in: settings) === login && name.stringValue == "Synthetic OAuth settings",
+                      "Reopening welcome settings replaced the pending authorization editor")
+            try press("← 返回欢迎页", in: root)
+            try await deny(background)
+            try press("AI 设置", in: root)
+            try await until("Returning to welcome lost the in-flight login result or editor") {
+                settingsStatus(settings).contains(where: { $0.contains("授权未完成") }) &&
+                    name.stringValue == "Synthetic OAuth settings" && button("登录并保存", in: settings) === login
+            }
+        }
+        try press("上一步", in: settings)
+        try press("返回连接列表", in: settings)
+        try press("← 返回欢迎页", in: root)
+        let afterCancelled = try await profiles()
+        try check(afterCancelled.profiles.isEmpty, "Cancelled/failed authorization wrote a connection")
+
+        let oauth = AIProfile(id: UUID().uuidString, name: "Fixture OAuth", baseUrl: AIOAuth.endpoint,
+                              model: "", reasoningEffort: "", kind: "chatgpt")
+        let other = AIProfile(id: UUID().uuidString, name: "Fixture Magpie", baseUrl: "http://127.0.0.1:1/v1",
+                               model: "", reasoningEffort: "", kind: "magpie")
+        try await save(oauth)
+        try await save(other)
+        try press("AI 设置", in: root)
+        try await until("Welcome settings did not load the seeded connections") { settingsStatus(settings).contains(oauth.name) }
+        try edit(oauth.name, in: settings)
+        try press("登录 ChatGPT", in: settings)
+        _ = try await waitURL(settingsBrowser)
+        let rename = try require(button("保存", in: settings))
+        try check(rename.isEnabled && name.isEnabled, "Login disabled unrelated name controls")
+        name.stringValue = "Obsolete profile name"
+        let heapBefore = heapBytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        click(rename)
+        let finalName = "Saved without login"
+        name.stringValue = finalName
+        click(rename)
+        let clickMs = (ProcessInfo.processInfo.systemUptime - start) * 1_000
+        if measure {
+            var settledMs: Double?
+            let clock = ContinuousClock(), deadline = clock.now + .milliseconds(700)
+            while clock.now < deadline {
+                if settledMs == nil, button("新建连接向导", in: settings) != nil && settingsStatus(settings).contains(finalName) {
+                    settledMs = (ProcessInfo.processInfo.systemUptime - start) * 1_000
+                }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            root.layoutSubtreeIfNeeded()
+            let visible = views(settings).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let heapDelta = heapBytes() - heapBefore
+            let actual = try await profiles()
+            let stored = actual.profiles.first { $0.id == oauth.id }?.name == finalName
+            let sample: [String: Any] = ["clickMs": clickMs, "settledMs": settledMs.map { $0 as Any } ?? NSNull(),
+                "liveHeapDeltaBytes": heapDelta, "visibleControls": visible.count, "savedLatest": stored]
+            let data = try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys)
+            log(String(decoding: data, as: UTF8.self))
+            return
+        }
+        try await until("Saving a name while authorization waited was ignored") {
+            button("新建连接向导", in: settings) != nil && settingsStatus(settings).contains(finalName)
+        }
+        let renamed = try await profiles()
+        try check(renamed.profiles.first { $0.id == oauth.id }?.name == finalName && renamed.activeProfileId == nil,
+                  "Rapid replacement saved the wrong profile or activated it")
+
+        try edit(finalName, in: settings)
+        try press("登录 ChatGPT", in: settings)
+        _ = try await waitURL(settingsBrowser)
+        name.stringValue = "Cancelled queued change"
+        try press("保存", in: settings)
+        try press("取消", in: settings)
+        let activate = try require(views(settings).compactMap { $0 as? NSSwitch }.first {
+            $0.accessibilityLabel() == "激活「\(other.name)」" && !$0.isHiddenOrHasHiddenAncestor
+        })
+        if let action = activate.action { activate.sendAction(action, to: activate.target) }
+        try await until("Switching connection after leaving authorization did not complete") {
+            try await profiles().activeProfileId == other.id
+        }
+        let switched = try await profiles()
+        try check(switched.profiles.first { $0.id == oauth.id }?.name == finalName,
+                  "A queued change survived cancellation during the account switch")
+        try check(window.representedURL == nil && window.attachedSheet == nil, "OAuth unexpectedly opened a project or a modal session")
+        log("PASS: no-project welcome navigation, actual callback cancellation/denial and retry, saved the latest unrelated edit during OAuth, and switched to the second saved connection.")
+    }
+
+    private static func profiles() async throws -> AIProfiles { try await Bridge.required(BridgeRequest("aiProfiles")) }
+
+    private static func heapBytes() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+
+    private static func save(_ profile: AIProfile) async throws {
+        var request = BridgeRequest("aiConfigure")
+        request.aiProfile = profile
+        request.activateProfile = false
+        let _: AIProfiles = try await Bridge.required(request)
+    }
+
+    private static func deny(_ address: URL) async throws {
+        let parameters = try query(address)
+        let redirect = try require(parameters["redirect_uri"])
+        let state = try require(parameters["state"])
+        var callback = try require(URLComponents(string: redirect))
+        try check(callback.host == "127.0.0.1" && callback.path == "/auth/callback", "The flow used the wrong loopback handler")
+        callback.queryItems = [URLQueryItem(name: "state", value: state), URLQueryItem(name: "error", value: "access_denied")]
+        let (_, receipt) = try await URLSession.shared.data(from: try require(callback.url))
+        try check((receipt as? HTTPURLResponse)?.statusCode == 200, "Local browser callback was not processed")
+    }
+
+    private static func button(_ title: String, in view: NSView) -> NSButton? {
+        views(view).compactMap { $0 as? NSButton }.first { $0.title == title && !$0.isHiddenOrHasHiddenAncestor }
+    }
+
+    private static func click(_ control: NSButton) {
+        if let action = control.action { control.sendAction(action, to: control.target) }
+    }
+
+    private static func press(_ title: String, in view: NSView) throws { click(try require(button(title, in: view))) }
+
+    private static func edit(_ name: String, in settings: AISettingsView) throws {
+        let label = try require(views(settings).compactMap { $0 as? NSTextField }.first { $0.stringValue == name })
+        try press("编辑", in: try require(label.superview?.superview))
+    }
+
+    private static func until(_ message: String, _ predicate: @MainActor () async throws -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(6)
+        while ContinuousClock.now < limit {
+            if try await predicate() { return }
+            try await Task.sleep(for: .milliseconds(30))
+        }
+        throw ProbeError(message)
     }
 
     private static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
@@ -160,6 +308,10 @@ private struct OAuthUIProbe {
             urls.append(url)
             return true
         }
+    }
+
+    private final class OffscreenWindow: TeXeedWindow {
+        override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
     }
 
     private struct ProbeError: LocalizedError {
