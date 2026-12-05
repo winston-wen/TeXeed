@@ -1,0 +1,28 @@
+{
+  "baseline": "1c697e0",
+  "candidate": "7b2a751",
+  "macOS": "27.2.1",
+  "hardware": "Apple M6",
+  "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+  "dotnet": "10.0.404",
+  "windowPoints": {
+    "direct": [
+      780,
+      620
+    ],
+    "convert": [
+      390,
+      620
+    ]
+  },
+  "samples": [
+    {
+      "convertControls": 24,
+      "convertDispatchMs": 447.63075000047684,
+      "convertLiveBytes": -103056,
+      "steerControls": 24,
+      "steerDispatchMs": 631.9933749958873,
+      "steerLiveBytes": 1133024
+    }
+  ]
+}
