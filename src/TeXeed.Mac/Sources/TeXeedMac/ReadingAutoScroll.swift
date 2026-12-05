@@ -77,8 +77,10 @@ import AppKit
 
     private static func scrollableAxes(of clip: NSClipView) -> (horizontal: Bool, vertical: Bool) {
         let bounds = clip.bounds
-        let distances = clip.documentRect.size
-        return (distances.width > bounds.width + 0.5, distances.height > bounds.height + 0.5)
+        let size = clip.documentRect.size
+        let insets = clip.contentInsets
+        return (size.width + insets.left + insets.right > bounds.width + 0.5,
+                size.height + insets.top + insets.bottom > bounds.height + 0.5)
     }
 
     private func handle(_ event: NSEvent) -> Bool {

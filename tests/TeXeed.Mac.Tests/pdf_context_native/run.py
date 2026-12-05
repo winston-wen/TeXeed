@@ -18,6 +18,8 @@ def main():
     parser.add_argument("--measure-source-menus", action="store_true")
     parser.add_argument("--zoom-pdf", type=Path, help="Check PDF viewport anchors against this exact fixture")
     parser.add_argument("--vertical-crop", type=Path, help="Exercise the shared Windows crop fixtures")
+    parser.add_argument("--gutters", type=Path, help="Check the exact Windows PDF fixture's viewport gutters")
+    parser.add_argument("--before-gutters", action="store_true", help="Collect the same trace before viewport gutters")
     parser.add_argument("--autoscroll", type=Path, help="Replay middle-button autoscroll against this 60-page fixture")
     parser.add_argument("--before-autoscroll", action="store_true", help="Measure the same gestures before autoscroll support")
     parser.add_argument("--record-zoom", action="store_true", help="Record the old behavior before assertions")
@@ -31,7 +33,7 @@ def main():
         if path.name != "AppDelegate.swift":
             shutil.copy2(path, sources)
     probe = evidence / "Probe"
-    optimization = ["-O"] if args.measure_source_menus or args.zoom_pdf else []
+    optimization = ["-O"] if args.measure_source_menus or args.zoom_pdf or args.gutters else []
     subprocess.run(["swiftc", *optimization, "-swift-version", "5", "-parse-as-library",
                     *map(str, sorted(sources.glob("*.swift"))), str(HERE / "Probe.swift"), "-o", str(probe)],
                    check=True, timeout=240)
@@ -41,6 +43,10 @@ def main():
         scenario += ["--zoom-pdf", str(args.zoom_pdf.resolve())]
     if args.vertical_crop:
         scenario += ["--vertical-crop", str(args.vertical_crop.resolve())]
+    if args.gutters:
+        scenario += ["--gutters", str(args.gutters.resolve())]
+    if args.before_gutters:
+        scenario.append("--before-gutters")
     if args.autoscroll:
         scenario += ["--autoscroll", str(args.autoscroll.resolve())]
     if args.before_autoscroll:
@@ -57,6 +63,8 @@ def main():
         success = "PASS native PDF vertical compression, crop settings, anchors and annotations"
     if args.autoscroll:
         success = "PASS native PDF middle-button autoscroll"
+    if args.gutters:
+        success = "PASS native PDF scroll gutters and reading anchors"
     if not args.measure_source_menus and success not in result.stdout:
         raise RuntimeError("Native context-menu probe exited before its success check")
 

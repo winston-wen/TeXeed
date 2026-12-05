@@ -30,6 +30,9 @@ private struct PDFContextProbe {
                     try await measureSourceMenus()
                 } else if let crop = CommandLine.arguments.firstIndex(of: "--vertical-crop") {
                     try await runVerticalCrop(fixtures: URL(fileURLWithPath: CommandLine.arguments[crop + 1]))
+                } else if let index = CommandLine.arguments.firstIndex(of: "--gutters") {
+                    try await gutters(fixtures: URL(fileURLWithPath: CommandLine.arguments[index + 1]),
+                                      baseline: CommandLine.arguments.contains("--before-gutters"))
                 } else if let index = CommandLine.arguments.firstIndex(of: "--autoscroll") {
                     try await autoscroll(file: URL(fileURLWithPath: CommandLine.arguments[index + 1]),
                                          before: CommandLine.arguments.contains("--before-autoscroll"))
@@ -47,6 +50,166 @@ private struct PDFContextProbe {
         }
         app.run()
         exit(2)
+    }
+
+    private static func scrollEndpoints(_ clip: NSClipView) -> (start: CGPoint, end: CGPoint) {
+        let origin = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: -1e8, dy: clip.isFlipped ? -1e8 : 1e8)).origin
+        let end = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 1e8, dy: clip.isFlipped ? 1e8 : -1e8)).origin
+        return (origin, end)
+    }
+
+    static func gutters(fixtures: URL, baseline: Bool) async throws {
+        let source = fixtures.appendingPathComponent("body-footer-60.pdf")
+        let short = fixtures.appendingPathComponent("short-page.pdf")
+        let viewportSize = NSSize(width: 520, height: 640)
+        let initialSize = NSSize(width: viewportSize.width, height: viewportSize.height + 30)
+        let window = PDFAnchorProbeWindow(contentRect: NSRect(origin: CGPoint(x: -2500, y: 80), size: initialSize),
+                                          styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let preview = PDFPreview(frame: CGRect(origin: .zero, size: initialSize))
+        let host = try unwrap(window.contentView, "Missing gutter probe host")
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(preview)
+        NSLayoutConstraint.activate([
+            preview.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            preview.trailingAnchor.constraint(equalTo: host.trailingAnchor),
+            preview.topAnchor.constraint(equalTo: host.topAnchor),
+            preview.bottomAnchor.constraint(equalTo: host.bottomAnchor)
+        ])
+        window.orderBack(nil)
+        window.setContentSize(initialSize)
+        host.layoutSubtreeIfNeeded()
+        defer { window.orderOut(nil) }
+        let viewer = try unwrap(preview.subviews.compactMap { $0 as? PDFView }.first, "Missing PDFKit preview")
+        var statistics = malloc_statistics_t()
+        let start = ContinuousClock.now
+        let footer = CGPoint(x: 100, y: 14)
+        var samples: [[String: Any]] = []
+
+        func checkFooter(_ phase: String) throws {
+            let reading = try unwrap(preview.readingState(), "Missing reading state after \(phase)")
+            try require(reading.page == 20 && hypot((reading.x ?? 0) - footer.x, (reading.y ?? 0) - footer.y) < 0.15,
+                        "Unexpected source point after \(phase): \(reading)")
+        }
+
+        func measure(_ phase: String, manualReference: Bool = false) throws {
+            let document = try unwrap(viewer.document, "Missing document in \(phase)")
+            let scroll = try unwrap(viewer.documentView?.enclosingScrollView, "Missing reading viewport in \(phase)")
+            let clip = scroll.contentView
+            let first = try unwrap(document.page(at: 0), "Missing first paper")
+            let last = try unwrap(document.page(at: document.pageCount - 1), "Missing last paper")
+            let viewport = viewer.convert(clip.bounds, from: clip)
+            let old = clip.bounds.origin
+            let edges = scrollEndpoints(clip)
+            let firstEdge = viewer.convert(edges.start, from: clip)
+            let lastEdge = viewer.convert(edges.end, from: clip)
+            let currentEdge = viewer.convert(old, from: clip)
+            let xRange = abs(lastEdge.x - firstEdge.x)
+            let yRange = abs(lastEdge.y - firstEdge.y)
+            let offset = [abs(currentEdge.x - firstEdge.x), abs(currentEdge.y - firstEdge.y)]
+
+            clip.scroll(to: edges.start)
+            scroll.reflectScrolledClipView(clip)
+            let firstPaper = viewer.convert(first.bounds(for: viewer.displayBox), from: first)
+            let firstReading = preview.readingState()
+            let firstRemainder = viewport.maxY - firstPaper.maxY
+            clip.scroll(to: edges.end)
+            scroll.reflectScrolledClipView(clip)
+            let lastPaper = viewer.convert(last.bounds(for: viewer.displayBox), from: last)
+            let lastReading = preview.readingState()
+            let lastRemainder = lastPaper.minY - viewport.minY
+            clip.scroll(to: old)
+            scroll.reflectScrolledClipView(clip)
+
+            let wide = (0..<document.pageCount).compactMap { document.page(at: $0) }.map {
+                viewer.convert($0.bounds(for: viewer.displayBox), from: $0).width
+            }.max() ?? 0
+            let pagesHeight = (0..<document.pageCount).compactMap { document.page(at: $0) }.map {
+                viewer.convert($0.bounds(for: viewer.displayBox), from: $0).height
+            }.reduce(0, +)
+            let extras = phase.hasPrefix("cropped") || phase == "fitted" || phase == "resized" || phase == "reopen" ? 8.0 : 18.0
+            let targetX = max(0, wide + 42 - viewport.width)
+            let targetY = pagesHeight + Double(document.pageCount - 1) * extras + 2
+            let verticalGutter = max(20, viewport.height / 2) + 1
+            if !baseline {
+                try require(abs(xRange - targetX) < 0.15 && abs(yRange - targetY) < 0.15,
+                            "Unexpected scroll extents after \(phase): \(xRange) × \(yRange) expected \(targetX) × \(targetY)")
+                try require(abs(firstRemainder - verticalGutter) < 0.15 && abs(lastRemainder - verticalGutter) < 0.15,
+                            "The first/last paper cannot reach the viewport center after \(phase): \(firstRemainder), \(lastRemainder)")
+                try require(firstReading?.page == 1 && lastReading?.page == document.pageCount,
+                            "The center no longer selects the nearest edge page after \(phase)")
+                if preview.isAutomaticWidth {
+                    try require(abs(firstPaper.midX - viewport.midX) < 0.15 && xRange < 0.15,
+                                "Fit-width shows an off-center paper or horizontal range after \(phase)")
+                }
+                if phase == "fitted" {
+                    try require(abs(offset[1] - 308) < 0.15,
+                                "The first paper did not start with the 13-point cropped margin: \(offset)")
+                }
+                if manualReference {
+                    try require(abs(xRange - 138) < 0.15 && abs(yRange - 21194) < 0.15
+                                && abs(offset[0] - 69) < 0.15 && abs(offset[1] - 7013) < 0.15,
+                                "The matched Windows reading position differs in \(phase): extents \(xRange) × \(yRange), offset \(offset)")
+                }
+            }
+            let duration = (ContinuousClock.now - start).components
+            malloc_zone_statistics(nil, &statistics)
+            func visibleControls(_ view: NSView) -> Int {
+                guard !view.isHiddenOrHasHiddenAncestor && !view.visibleRect.isEmpty else { return 0 }
+                return (view is NSControl ? 1 : 0) + view.subviews.map(visibleControls).reduce(0, +)
+            }
+            samples.append(["phase": phase, "viewport": [viewport.width, viewport.height],
+                            "offset": offset, "range": [xRange, yRange], "firstLastGutters": [firstRemainder, lastRemainder],
+                            "firstPaperLeft": firstPaper.minX, "lastPaperRight": viewport.maxX - lastPaper.maxX,
+                            "elapsedMilliseconds": Double(duration.seconds) * 1000 + Double(duration.attoseconds) / 1e15,
+                            "liveHeapBytes": statistics.size_in_use, "visibleControls": visibleControls(preview)])
+        }
+
+        preview.applyAppearance(dark: false, invert: false, autoCrop: true, compress: true)
+        preview.display(source)
+        try await until({
+            guard let box = viewer.document?.page(at: 19)?.bounds(for: viewer.displayBox) else { return false }
+            return abs(box.width - 132) < 0.01 && abs(box.height - 74) < 0.01
+        }, "Missing the shared PDF and sidecar crop")
+        try measure("fitted")
+        preview.setPreviewZoom(automatic: false, ratio: 3.5)
+        let manual = try unwrap(preview.readingState()?.zoom, "Missing the 350% scale")
+        preview.restoreReadingState(.init(page: 20, zoom: manual, fitWidth: false, x: footer.x, y: footer.y))
+        try checkFooter("350%")
+        try measure("cropped-manual", manualReference: true)
+        let saved = try unwrap(preview.readingState(), "Missing the 350% reading position")
+        window.setContentSize(.init(width: 600, height: 580))
+        host.layoutSubtreeIfNeeded()
+        try checkFooter("resize")
+        try measure("resized")
+        window.setContentSize(initialSize)
+        host.layoutSubtreeIfNeeded()
+        preview.applyAppearance(dark: false, invert: false, autoCrop: false, compress: false)
+        try checkFooter("crop off")
+        try measure("uncropped")
+        preview.applyAppearance(dark: false, invert: false, autoCrop: true, compress: true)
+        try checkFooter("crop restored")
+        try measure("cropped-again")
+        preview.restoreReadingState(saved)
+        try measure("cropped-350-restored", manualReference: true)
+        preview.display(nil)
+        preview.restoreReadingState(saved)
+        preview.display(source)
+        try await until({
+            guard let box = viewer.document?.page(at: 19)?.bounds(for: viewer.displayBox) else { return false }
+            return abs(box.width - 132) < 0.01 && abs(box.height - 74) < 0.01
+        }, "Missing the restored compressed document after reopen")
+        try checkFooter("reopen")
+        try measure("reopen", manualReference: true)
+        preview.applyAppearance(dark: false, invert: false, autoCrop: false, compress: false)
+        preview.display(short)
+        try require(preview.pageCount == 1, "Missing the one-page fixture")
+        preview.setPreviewZoom(automatic: false, ratio: 0.25)
+        try measure("short-manual")
+        preview.setPreviewZoom(automatic: true, ratio: 1)
+        try measure("short-fit")
+        let data = try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys])
+        print(String(decoding: data, as: UTF8.self))
+        print("PASS native PDF scroll gutters and reading anchors")
     }
 
     static func autoscroll(file: URL, before: Bool) async throws {
@@ -109,6 +272,10 @@ private struct PDFContextProbe {
             return CGPoint(x: clip.bounds.minX * (point.width / clip.bounds.width),
                            y: clip.bounds.minY * (point.height / clip.bounds.height) * (clip.isFlipped ? 1 : -1))
         }
+        func isStationary(at point: CGPoint) -> Bool {
+            let current = paperPosition()
+            return hypot(current.x - point.x, current.y - point.y) < 0.01
+        }
         var memory = malloc_statistics_t()
         malloc_zone_statistics(nil, &memory)
         let bytes = memory.size_in_use
@@ -122,7 +289,7 @@ private struct PDFContextProbe {
         try await Task.sleep(for: .milliseconds(40))
         let near = paperPosition()
         if !before {
-            try require(armed && marker() != nil && near == initial && firstMovement == 0 && readingChanges == 0,
+            try require(armed && marker() != nil && isStationary(at: initial) && firstMovement == 0 && readingChanges == 0,
                         "Middle tap ended early, moved in the dead zone or stole reading priority")
         }
         try pointer(.mouseMoved, dx: 100, dy: -100)
@@ -142,12 +309,12 @@ private struct PDFContextProbe {
         try pointer(.mouseMoved)
         let atCenter = paperPosition()
         try await Task.sleep(for: .milliseconds(80))
-        try require(paperPosition() == atCenter && (before || marker() != nil), "Returning to the anchor did not stop motion while staying armed")
+        try require(isStationary(at: atCenter) && (before || marker() != nil), "Returning to the anchor did not stop motion while staying armed")
         try pointer(.otherMouseDown)
         try pointer(.otherMouseUp)
         let steady = paperPosition()
         try await Task.sleep(for: .milliseconds(37))
-        try require(marker() == nil && paperPosition() == steady, "Repeating the middle click did not stop movement")
+        try require(marker() == nil && isStationary(at: steady), "Repeating the middle click did not stop movement")
         malloc_zone_statistics(nil, &memory)
         let allocation = Int(memory.size_in_use) - Int(bytes)
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
@@ -163,7 +330,8 @@ private struct PDFContextProbe {
             try pointer(.otherMouseUp)
             try pointer(.mouseMoved, dy: -12)
             try await Task.sleep(for: .milliseconds(75))
-            try require(paperPosition() == steady && marker() != nil, "The 12-point dead zone shifted the page")
+            try require(isStationary(at: steady) && marker() != nil,
+                        "The 12-point dead zone changed the reading position \(steady) → \(paperPosition()) or marker visibility")
             try pointer(.mouseMoved, dy: -13)
             try await Task.sleep(for: .milliseconds(250))
             try require(paperPosition().y > steady.y + 0.25, "Moving 13 points did not start scrolling")
@@ -198,13 +366,15 @@ private struct PDFContextProbe {
             try pointer(.otherMouseUp, origin: corner)
             try pointer(.mouseMoved, dy: -8, origin: corner)
             try await Task.sleep(for: .milliseconds(40))
-            try require(paperPosition() == startingCornerPosition, "Clamping the indicator changed the real cursor dead zone")
+            try require(isStationary(at: startingCornerPosition), "Clamping the indicator changed the real cursor dead zone")
             preview.isHidden = true
             try require(marker() == nil, "Hiding the preview left autoscroll active")
         }
         let viewport = viewer.convert(clip.bounds, from: clip).size
-        let scrollingRange = [(clip.documentRect.width - clip.bounds.width) * viewport.width / clip.bounds.width,
-                              (clip.documentRect.height - clip.bounds.height) * viewport.height / clip.bounds.height]
+        let edges = scrollEndpoints(clip)
+        let nearEdge = viewer.convert(edges.start, from: clip)
+        let far = viewer.convert(edges.end, from: clip)
+        let scrollingRange = [abs(far.x - nearEdge.x), abs(far.y - nearEdge.y)]
         let sample: [String: Any] = ["initial": [initial.x, initial.y], "near": [near.x, near.y],
                                      "forward": [farther.x, farther.y], "reverse": [reversed.x, reversed.y],
                                      "armed": armed, "firstMovement": measuredFirstMovements, "armMilliseconds": armMs,

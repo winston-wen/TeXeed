@@ -42,6 +42,7 @@ def main() -> None:
     (output / "body-footer-60.texeed-layout").write_bytes(sidecar.encode("ascii"))
     (output / "protected-single-path.pdf").write_bytes(fixture(1, "0 0 0 rg 40 250 120 5 re 40 90 120 5 re f"))
     (output / "body-rotated-90.pdf").write_bytes(fixture(1, bars, rotation=90, crop=True))
+    (output / "short-page.pdf").write_bytes(fixture(1, "0 0 0 rg 70 260 15 12 re f 95 10 10 8 re f"))
 
 
 if __name__ == "__main__":

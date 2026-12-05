@@ -55,7 +55,7 @@ final class PDFPreview: NSView {
     private var compactDocument: PDFDocument?
     private var vectorCrop: PDFVerticalCrop?
     private var automaticWidth = true
-    private var widestPageWidth: CGFloat?
+    private var widestPage: (index: Int, width: CGFloat)?
     private var cropAnalysis: Task<Void, Never>?
     private var cropAnalysisID: UUID?
     private var originalBoxes: [CGRect] = []
@@ -63,6 +63,7 @@ final class PDFPreview: NSView {
     private var pageLayouts: [PDFPageLayout] = []
     private var positions: [URL: PDFReadingState] = [:]
     private var pendingReadingState: PDFReadingState?
+    private var presentingInitialCrop = false
     private var annotationCapture: Task<Void, Never>?
     private var marking = false
     private var pointerMonitor: Any?
@@ -75,6 +76,15 @@ final class PDFPreview: NSView {
     private weak var paddedScroll: NSScrollView?
     private var ordinaryInsets = NSEdgeInsets()
     private var automaticInsets = true
+    private var gutterGeometry: GutterGeometry?
+    private var gutters = NSEdgeInsets()
+    private var anchorPadding = NSEdgeInsets()
+
+    private struct GutterGeometry: Equatable {
+        let document: ObjectIdentifier
+        let viewport: NSSize
+        let scale: CGFloat
+    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -215,6 +225,7 @@ final class PDFPreview: NSView {
 
     func restoreReadingState(_ state: PDFReadingState) {
         guard state.page > 0, state.zoom.isFinite, state.zoom > 0 else { return }
+        presentingInitialCrop = false
         pendingReadingState = pageCount == 0 || cropAnalysis != nil ? state : nil
         if pageCount > 0 { restore(state) }
     }
@@ -245,12 +256,12 @@ final class PDFPreview: NSView {
         if key != displayedURL, let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         cancelAnnotation()
         clearHighlight()
-        resetViewportPadding()
+        releaseViewportPadding()
         resetCropAnalysis()
         displayedURL = key
         originalData = data
         sourceDocument = document
-        widestPageWidth = nil
+        widestPage = nil
         viewer.document = document
         updatePaperAppearance()
         emptyLabel.isHidden = true
@@ -258,8 +269,10 @@ final class PDFPreview: NSView {
         if let position = positions[key] {
             restore(position)
         } else {
+            presentingInitialCrop = autoCrop && pendingReadingState == nil
             automaticWidth = true
             updateAutomaticScale()
+            showInitialPaper()
         }
         if autoCrop { beginCropAnalysis(data) }
         if let pending = takePendingReadingState() { restoreReadingState(pending) }
@@ -288,6 +301,7 @@ final class PDFPreview: NSView {
         guard !rect.isEmpty, !rect.isNull else { return }
 
         pendingReadingState = nil
+        presentingInitialCrop = false
         clearHighlight()
         let annotation = PDFAnnotation(bounds: rect, forType: .square, withProperties: nil)
         annotation.interiorColor = .systemYellow.withAlphaComponent(0.25)
@@ -396,7 +410,7 @@ final class PDFPreview: NSView {
 
     private func clear(message: String) {
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
-        resetViewportPadding()
+        releaseViewportPadding()
         cancelAnnotation()
         clearHighlight()
         resetCropAnalysis()
@@ -488,6 +502,7 @@ final class PDFPreview: NSView {
         cropAnalysis?.cancel()
         cropAnalysis = nil
         cropAnalysisID = nil
+        presentingInitialCrop = false
         originalBoxes = []
         vectorCrop = nil
         compactDocument = nil
@@ -543,7 +558,8 @@ final class PDFPreview: NSView {
 
     private func updateCropBoxes(restoring requested: PDFReadingState? = nil) {
         guard let original = sourceDocument, originalBoxes.count == original.pageCount else { return }
-        let position = requested ?? readingState()
+        let position = requested ?? (presentingInitialCrop && autoCrop ? nil : readingState())
+        presentingInitialCrop = false
         if autoCrop, compressWhitespace, compactDocument == nil, let vectorCrop, let originalData {
             compactDocument = PDFCompactDocument.make(originalData: originalData, crop: vectorCrop)
         }
@@ -578,7 +594,7 @@ final class PDFPreview: NSView {
         if replacesViewerDocument {
             clearHighlight()
             cancelAnnotation()
-            resetViewportPadding()
+            releaseViewportPadding()
             // Detach the old page views before reattaching a cached PDFKit document.
             viewer.document = nil
             viewer.document = document
@@ -588,10 +604,15 @@ final class PDFPreview: NSView {
             if let requested { restore(requested) }
             return
         }
-        widestPageWidth = nil
+        widestPage = nil
+        gutterGeometry = nil
         viewer.layoutDocumentView()
-        if let position { restore(position) } else { updateAutomaticScale() }
         updatePageSpacing()
+        if let position { restore(position) }
+        else {
+            updateAutomaticScale()
+            showInitialPaper()
+        }
         updateControls()
     }
 
@@ -666,6 +687,7 @@ final class PDFPreview: NSView {
         if viewer.minScaleFactor != Self.minimumManualScale { viewer.minScaleFactor = Self.minimumManualScale }
         applyScale(min(max(scale, Self.minimumManualScale), viewer.maxScaleFactor))
         if let anchor { restoreViewportAnchor(anchor) }
+        else { refreshViewportGutters() }
         updateControls()
     }
 
@@ -687,22 +709,26 @@ final class PDFPreview: NSView {
     private func refreshAutomaticWidth(retaining anchor: ViewportAnchor?, followingViewportCenter: Bool = false) {
         updateAutomaticScale()
         if let anchor { restoreViewportAnchor(anchor, followViewportCenter: followingViewportCenter) }
+        else { refreshViewportGutters() }
         updateControls()
+    }
+
+    private func widestPaper(in document: PDFDocument) -> (index: Int, width: CGFloat)? {
+        if widestPage == nil {
+            for index in 0..<document.pageCount {
+                guard let page = document.page(at: index) else { continue }
+                let size = page.bounds(for: viewer.displayBox).size
+                let width = page.rotation.isMultiple(of: 180) ? size.width : size.height
+                if width > (widestPage?.width ?? 0) { widestPage = (index, width) }
+            }
+        }
+        return widestPage
     }
 
     private func updateAutomaticScale() {
         guard automaticWidth, let document = viewer.document, let scroll = viewer.documentView?.enclosingScrollView,
               viewer.bounds.width > 42 else { return }
-        if widestPageWidth == nil {
-            var widest: CGFloat = 0
-            for index in 0..<document.pageCount {
-                guard let page = document.page(at: index) else { continue }
-                let size = page.bounds(for: viewer.displayBox).size
-                widest = max(widest, page.rotation.isMultiple(of: 180) ? size.width : size.height)
-            }
-            widestPageWidth = widest
-        }
-        guard let width = widestPageWidth, width > 0 else { return }
+        guard let width = widestPaper(in: document)?.width else { return }
         let viewportWidth = viewer.convert(scroll.contentView.bounds, from: scroll.contentView).width
         let physicalLimit = pointsPerCentimeter * CGFloat(maximumAutomaticWidth)
         let scale = min(min(viewportWidth - 42, physicalLimit) / width, viewer.maxScaleFactor)
@@ -743,6 +769,7 @@ final class PDFPreview: NSView {
             let anchor = captureViewportAnchor()
             updatePageSpacing()
             if let anchor { restoreViewportAnchor(anchor) }
+            else { refreshViewportGutters() }
         }
         updateControls()
     }
@@ -788,20 +815,94 @@ final class PDFPreview: NSView {
                               viewportSize: viewport.size)
     }
 
-    private func resetViewportPadding() {
-        guard let scroll = paddedScroll else { return }
+    private func releaseViewportPadding() {
+        if let scroll = paddedScroll {
+            scroll.contentInsets = ordinaryInsets
+            scroll.automaticallyAdjustsContentInsets = automaticInsets
+        }
         paddedScroll = nil
-        scroll.contentInsets = ordinaryInsets
-        scroll.automaticallyAdjustsContentInsets = automaticInsets
+        gutterGeometry = nil
+        gutters = NSEdgeInsets()
+        anchorPadding = NSEdgeInsets()
+    }
+
+    private func showInitialPaper() {
+        viewer.layoutSubtreeIfNeeded()
+        guard let document = viewer.document, let first = document.page(at: 0) else { return }
+        viewer.go(to: first)
+        guard let clip = viewer.documentView?.enclosingScrollView?.contentView else { return }
+        let viewport = viewer.convert(clip.bounds, from: clip)
+        let paper = viewer.convert(first.bounds(for: viewer.displayBox), from: first)
+        let top = viewer.convert(NSPoint(x: paper.midX, y: paper.maxY), to: first)
+        let offset = NSPoint(x: viewport.width / 2, y: viewport.height - (autoCrop ? 13 : 1))
+        restoreViewportAnchor(.init(document: document, page: first, point: top, offset: offset, viewportSize: viewport.size))
+    }
+
+    private func refreshViewportGutters() {
+        guard !adjustingViewport, let scroll = viewer.documentView?.enclosingScrollView else { return }
+        adjustingViewport = true
+        defer { adjustingViewport = false }
+        anchorPadding = NSEdgeInsets()
+        updateViewportGutters(in: scroll)
+    }
+
+    private func updateViewportGutters(in scroll: NSScrollView) {
+        let clip = scroll.contentView
+        let viewport = viewer.convert(clip.frame, from: scroll).size
+        guard let document = viewer.document, viewport.width > 0, viewport.height > 0 else { return }
+        if paddedScroll !== scroll {
+            releaseViewportPadding()
+            paddedScroll = scroll
+            ordinaryInsets = scroll.contentInsets
+            automaticInsets = scroll.automaticallyAdjustsContentInsets
+            scroll.automaticallyAdjustsContentInsets = false
+        }
+        let geometry = GutterGeometry(document: ObjectIdentifier(document), viewport: viewport, scale: viewer.scaleFactor)
+        if geometry != gutterGeometry,
+           let widest = widestPaper(in: document), let wide = document.page(at: widest.index),
+           let first = document.page(at: 0), let last = document.page(at: document.pageCount - 1) {
+            let displayedWidth = viewer.convert(wide.bounds(for: viewer.displayBox), from: wide).width
+            let horizontal = max(21, (viewport.width - displayedWidth) / 2)
+            let vertical = max(20, viewport.height / 2) + 1
+            // PDFKit expands a short document view to fill the clip. Prime the
+            // gutters before measuring its actual paper and native page borders.
+            setViewportInsets(NSEdgeInsets(top: vertical, left: horizontal, bottom: vertical, right: horizontal), on: scroll)
+            viewer.layoutSubtreeIfNeeded()
+            let canvas = viewer.convert(clip.documentRect, from: clip)
+            let leftRight = viewer.convert(wide.bounds(for: viewer.displayBox), from: wide)
+            let top = viewer.convert(first.bounds(for: viewer.displayBox), from: first).maxY
+            let bottom = viewer.convert(last.bounds(for: viewer.displayBox), from: last).minY
+            gutters = NSEdgeInsets(top: max(0, vertical - (canvas.maxY - top)),
+                                  left: max(0, horizontal - (leftRight.minX - canvas.minX)),
+                                  bottom: max(0, vertical - (bottom - canvas.minY)),
+                                  right: max(0, horizontal - (canvas.maxX - leftRight.maxX)))
+            gutterGeometry = geometry
+        }
+        applyViewportPadding(to: scroll)
+    }
+
+    private func setViewportInsets(_ insets: NSEdgeInsets, on scroll: NSScrollView) {
+        let old = scroll.contentInsets
+        if abs(old.top - insets.top) > 0.001 || abs(old.left - insets.left) > 0.001
+            || abs(old.bottom - insets.bottom) > 0.001 || abs(old.right - insets.right) > 0.001 {
+            scroll.contentInsets = insets
+        }
+    }
+
+    private func applyViewportPadding(to scroll: NSScrollView) {
+        setViewportInsets(NSEdgeInsets(top: gutters.top + anchorPadding.top, left: gutters.left + anchorPadding.left,
+                                        bottom: gutters.bottom + anchorPadding.bottom, right: gutters.right + anchorPadding.right),
+                          on: scroll)
     }
 
     private func restoreViewportAnchor(_ anchor: ViewportAnchor, followViewportCenter: Bool = false) {
         guard viewer.document === anchor.document, !adjustingViewport else { return }
         adjustingViewport = true
         defer { adjustingViewport = false }
-        resetViewportPadding()
         viewer.layoutSubtreeIfNeeded()
         guard let scroll = viewer.documentView?.enclosingScrollView else { return }
+        anchorPadding = NSEdgeInsets()
+        updateViewportGutters(in: scroll)
         let clip = scroll.contentView
         let viewport = viewer.convert(clip.bounds, from: clip)
         guard clip.bounds.width > 0, clip.bounds.height > 0, viewport.width > 0, viewport.height > 0 else { return }
@@ -823,8 +924,8 @@ final class PDFPreview: NSView {
                 // A short document is centered, so extending one edge shifts its center by half as much.
                 let content = clip.documentView?.frame.size ?? .zero
                 let insets = clip.contentInsets
-                let centeredX = content.width + insets.left + insets.right < clip.bounds.width
-                let centeredY = content.height + insets.top + insets.bottom < clip.bounds.height
+                let centeredX = content.width + insets.left + insets.right < clip.bounds.width - 0.001
+                let centeredY = content.height + insets.top + insets.bottom < clip.bounds.height - 0.001
                 addViewportPadding(to: scroll, x: missingX * (centeredX ? 2 : 1), y: missingY * (centeredY ? 2 : 1))
                 continue
             }
@@ -835,18 +936,11 @@ final class PDFPreview: NSView {
     }
 
     private func addViewportPadding(to scroll: NSScrollView, x: CGFloat, y: CGFloat) {
-        if paddedScroll == nil {
-            paddedScroll = scroll
-            ordinaryInsets = scroll.contentInsets
-            automaticInsets = scroll.automaticallyAdjustsContentInsets
-            scroll.automaticallyAdjustsContentInsets = false
-        }
-        var insets = scroll.contentInsets
-        insets.left += max(0, -x)
-        insets.right += max(0, x)
-        insets.top += max(0, -y)
-        insets.bottom += max(0, y)
-        scroll.contentInsets = insets
+        anchorPadding.left += max(0, -x)
+        anchorPadding.right += max(0, x)
+        anchorPadding.top += max(0, -y)
+        anchorPadding.bottom += max(0, y)
+        applyViewportPadding(to: scroll)
     }
 
     @objc private func didScroll(_ notification: Notification) {
@@ -857,6 +951,7 @@ final class PDFPreview: NSView {
 
     private func noteUserNavigation() {
         pendingReadingState = nil
+        presentingInitialCrop = false
         annotationOverlay.refreshAfterScroll()
         onUserScroll?()
     }
