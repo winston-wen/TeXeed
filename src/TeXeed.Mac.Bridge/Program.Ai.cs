@@ -414,10 +414,12 @@ internal static partial class Program
     private static object ContextUsageSnapshot(AiContextUsage usage) =>
         new { usage.Model, usage.Display, usage.Description };
 
-    private static object NotebookSnapshot(AiNotebook book, string? renderedConversationId = null, string? branchConversationId = null) => new
+    private static object NotebookSnapshot(AiNotebook book, string? renderedConversationId = null,
+        string? branchConversationId = null, string? attachmentNotice = null) => new
     {
         book.ActiveConversationId,
         BranchConversationId = branchConversationId,
+        AttachmentNotice = attachmentNotice,
         Conversations = book.Conversations.Select(conversation => new
         {
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,

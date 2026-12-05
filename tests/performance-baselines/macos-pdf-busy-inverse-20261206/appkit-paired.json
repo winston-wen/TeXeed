@@ -1,0 +1,467 @@
+{
+  "beforeCommit": "6364da1cfa4933dd4840685f41cbc414b3ca6491",
+  "environment": {
+    "macOS": "27.2.1",
+    "macOSBuild": "26B7131",
+    "cpu": "Apple M6",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)"
+  },
+  "fixtureSha256": {
+    "A.tex": "26a2b66efa302aca021bd99681e3854f12d0bb5c2c035943d25a73f65ba1e14c",
+    "B.tex": "94d1a29ae1ad1954f011ade439a491ce81cc85eed9cf14e1686c8a0719b9980c"
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "commandClick": {
+          "afterReleaseMS": 924.942958,
+          "dispatchMS": 0.053208,
+          "elapsedMS": 1035.982208,
+          "liveBytesChanged": 885680,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1265.896083,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 957.587167,
+          "dispatchMS": 0.071959,
+          "elapsedMS": 1059.138917,
+          "liveBytesChanged": 52320,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1314.517875,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "afterReleaseMS": 847.109,
+          "dispatchMS": 0.048459,
+          "elapsedMS": 954.766125,
+          "liveBytesChanged": 879824,
+          "menuEarly": false,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 954.976334,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 785.682417,
+          "dispatchMS": 0.0305,
+          "elapsedMS": 897.139625,
+          "liveBytesChanged": -8976,
+          "menuEarly": true,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 897.345083,
+          "sourceAfter": "A.tex",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "commandClick": {
+          "afterReleaseMS": 841.873542,
+          "dispatchMS": 0.078458,
+          "elapsedMS": 955.341792,
+          "liveBytesChanged": 864688,
+          "menuEarly": false,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 955.5615,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 784.685375,
+          "dispatchMS": 0.041084,
+          "elapsedMS": 888.35175,
+          "liveBytesChanged": -9440,
+          "menuEarly": true,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 888.563542,
+          "sourceAfter": "A.tex",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "commandClick": {
+          "afterReleaseMS": 939.369625,
+          "dispatchMS": 0.050958,
+          "elapsedMS": 1050.398958,
+          "liveBytesChanged": 876240,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1275.521041,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 978.306208,
+          "dispatchMS": 0.052833,
+          "elapsedMS": 1091.212333,
+          "liveBytesChanged": 66736,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1338.460291,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "commandClick": {
+          "afterReleaseMS": 819.13375,
+          "dispatchMS": 0.065042,
+          "elapsedMS": 930.42075,
+          "liveBytesChanged": 917936,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1200.924459,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 984.553667,
+          "dispatchMS": 0.043,
+          "elapsedMS": 1094.928334,
+          "liveBytesChanged": 27920,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1315.065167,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "afterReleaseMS": 687.260541,
+          "dispatchMS": 0.052,
+          "elapsedMS": 788.779041,
+          "liveBytesChanged": 844672,
+          "menuEarly": false,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 788.96225,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 794.16975,
+          "dispatchMS": 0.040916,
+          "elapsedMS": 903.076375,
+          "liveBytesChanged": -2464,
+          "menuEarly": true,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 903.2745,
+          "sourceAfter": "A.tex",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "commandClick": {
+          "afterReleaseMS": 762.714833,
+          "dispatchMS": 0.0905,
+          "elapsedMS": 864.411208,
+          "liveBytesChanged": 869584,
+          "menuEarly": false,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 864.630042,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 701.240458,
+          "dispatchMS": 0.030209,
+          "elapsedMS": 811.494875,
+          "liveBytesChanged": -13232,
+          "menuEarly": true,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 811.710584,
+          "sourceAfter": "A.tex",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "commandClick": {
+          "afterReleaseMS": 1008.423,
+          "dispatchMS": 0.059542,
+          "elapsedMS": 1114.109875,
+          "liveBytesChanged": 912416,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1334.038542,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 917.997584,
+          "dispatchMS": 0.062666,
+          "elapsedMS": 1028.11475,
+          "liveBytesChanged": 74608,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1226.260791,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "commandClick": {
+          "afterReleaseMS": 1009.798416,
+          "dispatchMS": 0.062959,
+          "elapsedMS": 1119.36,
+          "liveBytesChanged": 873856,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1355.136959,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 816.144,
+          "dispatchMS": 0.046125,
+          "elapsedMS": 919.879917,
+          "liveBytesChanged": 36928,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1181.029125,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "afterReleaseMS": 812.208916,
+          "dispatchMS": 0.050333,
+          "elapsedMS": 922.548666,
+          "liveBytesChanged": 842416,
+          "menuEarly": false,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 922.778916,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 675.84625,
+          "dispatchMS": 0.03375,
+          "elapsedMS": 778.317542,
+          "liveBytesChanged": 24288,
+          "menuEarly": true,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 778.511625,
+          "sourceAfter": "A.tex",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "commandClick": {
+          "afterReleaseMS": 871.085709,
+          "dispatchMS": 0.063458,
+          "elapsedMS": 981.480167,
+          "liveBytesChanged": 836176,
+          "menuEarly": false,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 981.706417,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 820.535875,
+          "dispatchMS": 0.042375,
+          "elapsedMS": 930.934875,
+          "liveBytesChanged": -9456,
+          "menuEarly": true,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 931.167917,
+          "sourceAfter": "A.tex",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "commandClick": {
+          "afterReleaseMS": 1004.897625,
+          "dispatchMS": 0.08675,
+          "elapsedMS": 1115.851792,
+          "liveBytesChanged": 908992,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1335.144708,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 1017.653042,
+          "dispatchMS": 0.082875,
+          "elapsedMS": 1128.048083,
+          "liveBytesChanged": 50656,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1364.016958,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "commandClick": {
+          "afterReleaseMS": 1044.316125,
+          "dispatchMS": 0.058375,
+          "elapsedMS": 1150.353375,
+          "liveBytesChanged": 917136,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1393.2245,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 1016.788959,
+          "dispatchMS": 0.065542,
+          "elapsedMS": 1127.208834,
+          "liveBytesChanged": 60464,
+          "menuEarly": false,
+          "pageAfter": 2,
+          "printAfter": "B.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1368.884667,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "afterReleaseMS": 910.22375,
+          "dispatchMS": 0.051958,
+          "elapsedMS": 1019.867,
+          "liveBytesChanged": 884320,
+          "menuEarly": false,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 1020.083666,
+          "sourceAfter": "B.tex:8",
+          "sourceEarly": false,
+          "visibleControls": 53
+        },
+        "rightClick": {
+          "afterReleaseMS": 808.762791,
+          "dispatchMS": 0.030333,
+          "elapsedMS": 919.055208,
+          "liveBytesChanged": -36800,
+          "menuEarly": true,
+          "pageAfter": 1,
+          "printAfter": "A.pdf",
+          "printDuring": "A.pdf",
+          "settledMS": 919.260792,
+          "sourceAfter": "A.tex",
+          "sourceEarly": false,
+          "visibleControls": 53
+        }
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "commandClick": {
+      "dispatchMS": 0.006417000000000006,
+      "elapsedMS": 134.37162499999988,
+      "settledMS": 373.14083400000004,
+      "afterReleaseMS": 133.811916,
+      "liveBytesChanged": 32816,
+      "visibleControls": 0
+    },
+    "rightClick": {
+      "dispatchMS": 0.032457,
+      "elapsedMS": 197.11320799999987,
+      "settledMS": 417.17279199999996,
+      "afterReleaseMS": 193.62083299999995,
+      "liveBytesChanged": 61296,
+      "visibleControls": 0
+    }
+  }
+}

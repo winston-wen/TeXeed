@@ -22,8 +22,11 @@ final class PDFPreview: NSView {
     var onUserInteraction: (() -> Void)?
     var onKeyboardNavigationRequested: (() -> Void)?
     var onHorizontalKeyboardScroll: (() -> Void)?
-    enum ActivationOrigin { case pointer, wheel }
-    var onActivate: ((ActivationOrigin) -> Void)?
+    struct ActiveInput {
+        let isCurrent: () -> Bool
+    }
+    typealias ActivatedAction = (ActiveInput) -> Void
+    var onActivate: ((ActivatedAction?) -> Void)?
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
@@ -77,7 +80,20 @@ final class PDFPreview: NSView {
     private var annotationCapture: Task<Void, Never>?
     private var marking = false
     private var pointerMonitor: Any?
-    private var secondaryPress: (event: NSEvent, document: PDFDocument?)?
+    private final class SecondaryPress {
+        let event: NSEvent
+        let document: PDFDocument?
+        let location: SourceLocation?
+        var released = false
+        var activeInput: ActiveInput?
+
+        init(event: NSEvent, document: PDFDocument?, location: SourceLocation?) {
+            self.event = event
+            self.document = document
+            self.location = location
+        }
+    }
+    private var secondaryPress: SecondaryPress?
     private var secondaryMenu: Task<Void, Never>?
     private var highlight: (page: PDFPage, annotation: PDFAnnotation)?
     private var highlightTimer: Task<Void, Never>?
@@ -115,6 +131,8 @@ final class PDFPreview: NSView {
 
     override func viewDidHide() {
         super.viewDidHide()
+        secondaryPress = nil
+        secondaryMenu?.cancel()
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
     }
 
@@ -1061,26 +1079,34 @@ final class PDFPreview: NSView {
             }
             // AppKit sends the rest of a phased gesture to the view where it began.
             let unphasedWheel = event.phase.isEmpty && (event.scrollingDeltaX != 0 || event.scrollingDeltaY != 0)
-            if viewer.document != nil, event.phase.contains(.began) || unphasedWheel { onActivate?(.wheel) }
+            if viewer.document != nil, event.phase.contains(.began) || unphasedWheel { onActivate?(nil) }
             return false
         case .rightMouseDown, .leftMouseDown:
             guard eventHitsViewer(event) else { return false }
             onUserInteraction?()
+            secondaryMenu?.cancel()
+            secondaryPress = nil
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
-                onActivate?(.pointer)
-                secondaryMenu?.cancel()
-                secondaryPress = (event, viewer.document)
+                let press = SecondaryPress(event: event, document: viewer.document, location: sourceLocation(at: windowPoint))
+                secondaryPress = press
+                afterActivation { [weak self, weak press] input in
+                    guard let self, let press, secondaryPress === press else { return }
+                    press.activeInput = input
+                    presentReleasedContextMenu(press)
+                }
                 return true
             }
             if event.modifierFlags.contains(.command), let location = sourceLocation(at: event.locationInWindow), let onInverse {
-                onActivate?(.pointer)
-                onInverse(location.page, location.x, location.y)
+                afterActivation { [weak self] input in
+                    guard input.isCurrent(), self?.viewer.document === location.document else { return }
+                    onInverse(location.page, location.x, location.y)
+                }
                 return true
             }
             let modifiers = event.modifierFlags.intersection([.option, .command, .shift])
             guard modifiers.isEmpty else { return false }
             if pendingAnnotationPins.hitPin(atWindowPoint: event.locationInWindow) { return false }
-            onActivate?(.pointer)
+            onActivate?(nil)
             guard canMark else { return false }
             viewer.clearSelection()
             window.makeFirstResponder(marking ? annotationOverlay : viewer)
@@ -1093,8 +1119,8 @@ final class PDFPreview: NSView {
         case .rightMouseUp, .leftMouseUp:
             let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
             if let press = secondaryPress, press.event.type == downType {
-                secondaryPress = nil
-                if viewer.document === press.document { presentContextMenu(for: press.event) }
+                press.released = true
+                presentReleasedContextMenu(press)
                 return true
             }
             guard event.type == .leftMouseUp, annotationOverlay.isDragging else { return false }
@@ -1122,26 +1148,35 @@ final class PDFPreview: NSView {
         return hit === viewer || hit.isDescendant(of: viewer) || hit === emptyLabel || hit.isDescendant(of: pendingAnnotationPins)
     }
 
-    private func presentContextMenu(for press: NSEvent) {
-        let document = viewer.document
-        let point = press.locationInWindow
+    private func afterActivation(_ action: @escaping ActivatedAction) {
+        if let onActivate { onActivate(action) }
+        else { action(ActiveInput(isCurrent: { true })) }
+    }
+
+    private func presentReleasedContextMenu(_ press: SecondaryPress) {
+        guard press.released, let input = press.activeInput else { return }
+        secondaryPress = nil
+        let point = press.event.locationInWindow
         secondaryMenu = Task { [weak self] in
-            guard !Task.isCancelled, let self, viewer.document === document,
-                  window === press.window, !isHiddenOrHasHiddenAncestor else { return }
+            guard !Task.isCancelled, input.isCurrent(), let self, viewer.document === press.document,
+                  window === press.event.window, !isHiddenOrHasHiddenAncestor, eventHitsViewer(at: point) else { return }
             secondaryMenu = nil
-            contextMenu(at: point).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)
+            makeContextMenu(at: point, source: press.location).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)
         }
     }
 
     func contextMenu(at windowPoint: NSPoint) -> NSMenu {
-        onActivate?(.pointer)
+        onActivate?(nil)
+        return makeContextMenu(at: windowPoint, source: sourceLocation(at: windowPoint))
+    }
+
+    private func makeContextMenu(at windowPoint: NSPoint, source location: SourceLocation?) -> NSMenu {
         if let documentView = viewer.documentView, let region = annotationOverlay.selectedRegion,
            !region.contains(documentView.convert(windowPoint, from: nil)) {
             annotationOverlay.clearSelection()
         }
         let menu = NSMenu()
         menu.autoenablesItems = false
-        let location = sourceLocation(at: windowPoint)
         let inverse = NSMenuItem(title: "跳转到源码", action: #selector(jumpFromContext(_:)), keyEquivalent: "")
         inverse.target = self
         inverse.representedObject = location

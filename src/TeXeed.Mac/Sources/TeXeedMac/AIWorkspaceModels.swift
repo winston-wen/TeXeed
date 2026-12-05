@@ -444,6 +444,7 @@ struct AINotebook: Decodable {
     let activeConversationId: String
     var conversations: [AIConversation]
     let branchConversationId: String?
+    let attachmentNotice: String?
 }
 
 struct AIRevisionPart: Codable, Equatable {

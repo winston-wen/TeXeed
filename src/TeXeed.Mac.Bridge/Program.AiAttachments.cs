@@ -23,12 +23,17 @@ internal static partial class Program
         if (request.Command == BridgeCommand.AiAttachmentAdd)
         {
             var inputs = Required(request.Attachments, "attachments");
-            var combine = request.CombineFileAttachments && request.Text is null && inputs.Length > 1 &&
-                inputs.All(input => input is { Kind: "upload" or "reference" });
+            var fileBatch = request.Text is null && inputs.All(input => input is { Kind: "upload" or "reference" });
+            var combine = request.CombineFileAttachments && fileBatch && inputs.Length > 1;
+            var notices = request.SkipInvalidAttachmentFiles && fileBatch && request.FormEdit is null
+                ? new List<string>() : null;
             using (await OpenNotebookLockAsync(notebookRoot, ct))
                 CheckCapacity(FindConversation(AiStorage.Load(notebookRoot), conversationId), combine ? 1 : inputs.Length);
-            var additions = await Task.Run(() => MacAiAttachments.CreateEntries(root, inputs, ct), ct);
-            if (combine)
+            var additions = await Task.Run(() => MacAiAttachments.CreateEntries(root, inputs, notices, ct), ct);
+            var skipped = AttachmentReadNotice(notices);
+            if (additions.Count == 0)
+                throw new InvalidDataException("没有可添加的文件或文件夹。" + skipped);
+            if (combine && additions.Count > 1)
             {
                 var files = additions.SelectMany(entry => entry.Files).ToList();
                 var label = files.All(file => file.ReferenceKind == "file") ? "文件引用：" : "附件：";
@@ -66,7 +71,7 @@ internal static partial class Program
                     throw new ArgumentException("选择路径候选时须同时保存输入草稿。");
                 var next = conversation.Entries.Select(entry => entry.Number).DefaultIfEmpty(0).Max();
                 foreach (var entry in additions) { entry.Number = ++next; conversation.Entries.Add(entry); }
-            });
+            }, notices is null ? null : "附件已添加到附件列表。" + skipped);
         }
 
         var id = Required(request.AttachmentId, "attachmentId");
@@ -118,7 +123,7 @@ internal static partial class Program
             entry.AttachmentSelected = false;
         });
 
-        async Task<object> MutateAsync(Action<AiConversation> mutate)
+        async Task<object> MutateAsync(Action<AiConversation> mutate, string? attachmentNotice = null)
         {
             // Use the same notebook identity as the remaining conversation commands.
             using var access = await OpenNotebookLockAsync(notebookRoot, ct);
@@ -126,8 +131,15 @@ internal static partial class Program
             mutate(FindConversation(book, conversationId));
             ct.ThrowIfCancellationRequested();
             AiStorage.Save(notebookRoot, book);
-            return NotebookSnapshot(book, conversationId);
+            return NotebookSnapshot(book, conversationId, attachmentNotice: attachmentNotice);
         }
+    }
+
+    private static string AttachmentReadNotice(List<string>? notices)
+    {
+        if (notices is not { Count: > 0 }) return "";
+        return " " + string.Join("；", notices.Take(10)) +
+            (notices.Count > 10 ? $"；另有 {notices.Count - 10} 项未添加。" : "。");
     }
 
     private static string MentionToken(string path) =>

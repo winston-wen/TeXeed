@@ -60,6 +60,7 @@ class TeXeedWindow: NSWindow {
     private var fullscreenPlacement: ProjectWindowPlacement?
     private var pendingPlacement: ProjectWindowPlacement?
     var onPrimaryPointer: ((NSPoint) -> Void)?
+    var onSecondaryPointer: (() -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
     var onKeyDown: ((NSEvent) -> Bool)?
 
@@ -191,6 +192,8 @@ class TeXeedWindow: NSWindow {
         }
         if event.type == .leftMouseDown, !event.modifierFlags.contains(.control) {
             onPrimaryPointer?(event.locationInWindow)
+        } else if event.type == .rightMouseDown || event.type == .leftMouseDown || event.type == .otherMouseDown {
+            onSecondaryPointer?()
         }
         if !textContext.handle(event, in: self) { super.sendEvent(event) }
     }

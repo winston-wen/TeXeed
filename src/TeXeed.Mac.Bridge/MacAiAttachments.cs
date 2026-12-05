@@ -28,7 +28,8 @@ internal static class MacAiAttachments
         return root;
     }
 
-    internal static IReadOnlyList<AiEntry> CreateEntries(string root, IReadOnlyList<MacAiAttachmentRequest> attachments, CancellationToken ct)
+    internal static IReadOnlyList<AiEntry> CreateEntries(string root, IReadOnlyList<MacAiAttachmentRequest> attachments,
+        List<string>? notices, CancellationToken ct)
     {
         if (attachments.Count == 0) throw new ArgumentException("请选择要添加的附件。");
         var entries = new List<AiEntry>(attachments.Count);
@@ -39,34 +40,51 @@ internal static class MacAiAttachments
             if (attachment.Kind == "image") { entries.Add(CreateImage(attachment)); continue; }
             if (attachment.Kind is not ("upload" or "reference")) throw new ArgumentException("不支持的附件类型。");
             if (string.IsNullOrWhiteSpace(attachment.Path)) throw new ArgumentException("缺少附件路径。");
-            var path = FullPath(attachment.Path, root);
-            var attributes = OrdinaryAttributes(path);
-            var isDirectory = (attributes & FileAttributes.Directory) != 0;
-            if (attachment.Kind == "reference" || isDirectory)
+            try
             {
-                var explicitDirectory = isDirectory && attachment.MentionToken is null && Path.IsPathFullyQualified(attachment.Path);
-                var label = ReferenceLabel(root, path, explicitDirectory);
-                if (isDirectory) label = DirectoryLabel(label);
-                var reference = new AiAttachedFile(label, isDirectory ? DirectoryReference : FileReference, "")
-                {
-                    ReferenceKind = isDirectory ? "directory" : "file", ReferencePath = label,
-                    FolderPath = isDirectory ? label : null
-                };
-                entries.Add(new AiEntry { Title = "路径引用：" + label, EntryKind = "attachment", Files = [reference] });
-                continue;
+                entries.Add(CreateFileEntry(root, attachment.Path, attachment, ct));
             }
-
-            var name = Path.GetFileName(path);
-            var mime = UploadMime(name);
-            if (new FileInfo(path).Length == 0) throw new InvalidDataException($"附件为空：{name}");
-            var (id, length) = AiAttachmentBlobStore.Store(path, ct);
-            if (length == 0) throw new InvalidDataException($"附件为空：{name}");
-            entries.Add(new AiEntry
+            catch (InvalidDataException error) when (notices is not null)
             {
-                Title = "附件：" + name, EntryKind = "attachment", Files = [new AiAttachedFile(name, mime, "") { BlobId = id }]
-            });
+                notices.Add(error.Message);
+            }
+            catch (Exception error) when (notices is not null && error is IOException or UnauthorizedAccessException or
+                InvalidOperationException or ArgumentException or NotSupportedException or System.Security.SecurityException)
+            {
+                notices.Add($"无法添加 {Path.GetFileName(attachment.Path)}：{error.Message}");
+            }
         }
         return entries;
+    }
+
+    private static AiEntry CreateFileEntry(string root, string requestedPath, MacAiAttachmentRequest attachment, CancellationToken ct)
+    {
+        var path = FullPath(requestedPath, root);
+        var attributes = OrdinaryAttributes(path);
+        var isDirectory = (attributes & FileAttributes.Directory) != 0;
+        if (attachment.Kind == "reference" || isDirectory)
+        {
+            var explicitDirectory = isDirectory && attachment.MentionToken is null && Path.IsPathFullyQualified(requestedPath);
+            var label = ReferenceLabel(root, path, explicitDirectory);
+            if (isDirectory) label = DirectoryLabel(label);
+            var reference = new AiAttachedFile(label, isDirectory ? DirectoryReference : FileReference, "")
+            {
+                ReferenceKind = isDirectory ? "directory" : "file",
+                ReferencePath = label,
+                FolderPath = isDirectory ? label : null
+            };
+            return new AiEntry { Title = "路径引用：" + label, EntryKind = "attachment", Files = [reference] };
+        }
+
+        var name = Path.GetFileName(path);
+        var mime = UploadMime(name);
+        if (new FileInfo(path).Length == 0) throw new InvalidDataException($"已跳过空文件 {name}");
+        var (id, length) = AiAttachmentBlobStore.Store(path, ct);
+        if (length == 0) throw new InvalidDataException($"已跳过空文件 {name}");
+        return new AiEntry
+        {
+            Title = "附件：" + name, EntryKind = "attachment", Files = [new AiAttachedFile(name, mime, "") { BlobId = id }]
+        };
     }
 
     internal static bool IsReference(AiAttachedFile file) => file.ReferenceKind is "file" or "directory";
@@ -135,7 +153,7 @@ internal static class MacAiAttachments
         {
             "png" => "image/png", "jpeg" or "jpg" => "image/jpeg", "webp" => "image/webp", "gif" => "image/gif", "pdf" => "application/pdf",
             _ when TextExtensions.Contains(extension) || TextNames.Contains(name) || TextExtensions.Contains(name) => "text/plain",
-            _ => throw new InvalidDataException($"不支持的附件类型：{name}")
+            _ => throw new InvalidDataException($"不支持的文件 {name}")
         };
     }
 

@@ -4,11 +4,19 @@ import PDFKit
 
 @MainActor enum PreviewProbeCapture {
     static var menuTitles: [String] = []
+    static var menu: NSMenu?
+    static var menuPoint: NSPoint?
     static var exportURL: URL?
     static var exportName: String?
     static var printSource: PDFPrintSource?
     static var holdCompile = false
     static var compileGate: CheckedContinuation<Void, Never>?
+
+    static func capture(menu: NSMenu, at point: NSPoint) {
+        menuTitles = menu.items.map(\.title)
+        self.menu = menu
+        menuPoint = point
+    }
 
     static func waitIfHoldingCompile() async {
         guard holdCompile else { return }
@@ -58,6 +66,7 @@ import PDFKit
         let initial = NSRect(x: 0, y: 0, width: 1270, height: 810)
         let wheelOnly = CommandLine.arguments.contains("--wheel-only")
         let inverseOnly = CommandLine.arguments.contains("--inverse-only")
+        let busyInverse = CommandLine.arguments.contains("--busy-inverse")
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         let window: TeXeedWindow = wheelOnly
             ? PreviewProbeWindow(contentRect: initial, styleMask: style, backing: .buffered, defer: false)
@@ -166,6 +175,12 @@ import PDFKit
         let pdfB = try viewer(previewB)
         let documentB = try require(pdfB.document, "The alternate PDF has no document")
         let selectionB = try require(documentB.findString("Bravo second page.", withOptions: []).first, "B page text missing")
+        if busyInverse {
+            return try await checkBusyInverse(app: app, window: window, delegate: delegate, root: root,
+                                               workspace: workspace, a: a.path, b: b.path, previewA: previewA,
+                                               previewB: previewB, pdfB: pdfB, documentB: documentB, selectionB: selectionB,
+                                               measuring: measuring, baseline: allowBaseline, chooseTab: chooseTab, runMenu: runMenu)
+        }
         if inverseOnly {
             let page = try require(documentB.page(at: 1), "Missing second page in B")
             let textBox = selectionB.bounds(for: page)
@@ -337,6 +352,203 @@ import PDFKit
                extra: ["wroteSource": afterSave, "updatedPDF": afterPDF, "otherSourceUnchanged": unchangedA, "debounceMS": debounce])
         try check(!window.isVisible && !app.isActive, "The test activated a foreground window")
         return samples
+    }
+
+    private static func checkBusyInverse(app: NSApplication, window: TeXeedWindow, delegate: AppDelegate,
+                                         root: NSView, workspace: WorkspaceView, a: String, b: String,
+                                         previewA: PDFPreview, previewB: PDFPreview, pdfB: PDFView, documentB: PDFDocument,
+                                         selectionB: PDFSelection, measuring: Bool, baseline: Bool,
+                                         chooseTab: (String) throws -> Void, runMenu: (String, String) throws -> Void) async throws -> [String: Any] {
+        let pdfA = try require(views(previewA).compactMap { $0 as? PDFView }.first, "A viewer missing")
+
+        func wait(_ message: String, _ ready: () -> Bool) async throws {
+            let deadline = Date(timeIntervalSinceNow: 12)
+            while !ready() {
+                try check(Date() < deadline, "\(message) · \(delegate.probeStatus)")
+                try await Task.sleep(for: .milliseconds(8))
+            }
+        }
+
+        func point(_ viewer: PDFView, _ page: PDFPage, _ rect: CGRect) -> NSPoint {
+            viewer.convert(viewer.convert(NSPoint(x: rect.midX, y: rect.midY), from: page), to: nil)
+        }
+
+        func prepare() async throws -> NSPoint {
+            try chooseTab(WorkspaceView.sourceTabKey(a))
+            try chooseTab(a)
+            try check(delegate.probeEntry == a && workspace.editor.documentPath == a, "Could not make A the active source and preview")
+            let current = try require(pdfB.document, "B document missing")
+            let page = try require(current.page(at: 1), "B second page missing")
+            let selection = try require(current.findString("Bravo second page.", withOptions: []).first, "B page text missing")
+            let box = selection.bounds(for: page)
+            previewB.restoreReadingState(.init(page: 2, zoom: 1.18, fitWidth: false, x: box.midX, y: box.midY))
+            pdfB.go(to: box.insetBy(dx: -12, dy: -12), on: page)
+            pdfB.setCurrentSelection(selection, animate: false)
+            try await Task.sleep(for: .milliseconds(80))
+            await delegate.probeSettleDeferredWork()
+            root.layoutSubtreeIfNeeded()
+            let target = point(pdfB, page, box)
+            try check(previewB.probeWheelHit(target), "Could not hit B's actual second-page text: \(target), reading \(String(describing: previewB.readingState()))")
+            PreviewProbeCapture.menu = nil
+            PreviewProbeCapture.menuPoint = nil
+            PreviewProbeCapture.menuTitles = []
+            PreviewProbeCapture.holdCompile = true
+            try runMenu("排版", "编译文档")
+            try await wait("A did not start a real build") { PreviewProbeCapture.compileGate != nil }
+            return target
+        }
+
+        func mouse(_ type: NSEvent.EventType, at point: NSPoint, flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
+            try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: flags,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 41, clickCount: 1, pressure: 1), "Could not create local \(type) input")
+        }
+
+        func activate(_ method: String, _ preview: PDFPreview, _ point: NSPoint) throws {
+            switch method {
+            case "commandClick":
+                try check(preview.handlePreviewEvent(try mouse(.leftMouseDown, at: point, flags: .command)), "Command-click missed the preview")
+            case "rightClick", "controlClick":
+                let left = method == "controlClick"
+                let flags: NSEvent.ModifierFlags = left ? .control : []
+                for type: NSEvent.EventType in [left ? .leftMouseDown : .rightMouseDown, left ? .leftMouseUp : .rightMouseUp] {
+                    try check(preview.handlePreviewEvent(try mouse(type, at: point, flags: flags)), "Secondary gesture missed the PDF: \(type)")
+                }
+            default: throw Failure(errorDescription: "Unexpected native method \(method)")
+            }
+        }
+
+        func chooseCapturedMenu(_ expected: NSPoint) throws {
+            let menu = try require(PreviewProbeCapture.menu, "The PDF menu did not reach its real AppKit presentation boundary")
+            try check(PreviewProbeCapture.menuPoint == expected && menu.items.map(\.title) == ["跳转到源码", "AI 圈点"],
+                      "The deferred menu lost the original point or changed commands")
+            let item = try require(menu.item(withTitle: "跳转到源码"), "Missing inverse menu item")
+            try check(item.isEnabled && item.action.map { app.sendAction($0, to: item.target, from: item) } == true,
+                      "The captured ordinary inverse menu item did not dispatch")
+        }
+
+        func printSource() throws -> PDFPrintSource {
+            PreviewProbeCapture.printSource = nil
+            try runMenu("文件", "打印与预览…")
+            return try require(PreviewProbeCapture.printSource, "Missing production print source")
+        }
+
+        func finish() async throws {
+            PreviewProbeCapture.releaseCompile()
+            try await wait("A did not leave its build") { delegate.probeIdle }
+            await withCheckedContinuation { continuation in DispatchQueue.main.async { continuation.resume() } }
+        }
+
+        func returnedToB() -> Bool { workspace.editor.documentPath == b && workspace.editor.location.line == 8 }
+        defer { PreviewProbeCapture.releaseCompile() }
+        var result: [String: Any] = [:]
+
+        for method in measuring ? ["commandClick", "rightClick"] : ["commandClick", "rightClick", "controlClick"] {
+            let target = try await prepare()
+            let beforeReading = previewB.readingState()
+            let heapStart = heap()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try activate(method, previewB, target)
+            let dispatched = DispatchTime.now().uptimeNanoseconds
+            try await Task.sleep(for: .milliseconds(100))
+            let menuEarly = PreviewProbeCapture.menu != nil
+            let sourceEarly = returnedToB()
+            let whileHeld = try printSource()
+            try check(!delegate.probeIdle && delegate.probeEntry == a && whileHeld.originalURL?.lastPathComponent == "A.pdf",
+                      "A lost its print target while compiling")
+            if !baseline {
+                try check(!menuEarly && !sourceEarly, "B navigated or opened its menu before activation")
+                try check(delegate.probeQueuedPreview == b, "\(method) did not leave B queued while A was busy")
+                if method == "commandClick" {
+                    let escape = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                        windowNumber: window.windowNumber, context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+                        isARepeat: false, keyCode: 53), "Could not construct native Escape")
+                    window.sendEvent(escape)
+                    try check(!delegate.probeIdle && delegate.probeQueuedPreview == b, "Escape stopped the build or cleared B's queued action")
+                }
+            }
+            let release = DispatchTime.now().uptimeNanoseconds
+            try await finish()
+            if !baseline {
+                if method != "commandClick" {
+                    try await wait("B's deferred menu did not open") { PreviewProbeCapture.menu != nil }
+                    try check(!returnedToB(), "Opening the context menu itself jumped to source")
+                    try chooseCapturedMenu(target)
+                }
+                try await wait("\(method) did not reach B.tex:8 (current preview after release \(delegate.probeEntry ?? "none"))") { returnedToB() }
+            } else {
+                try await Task.sleep(for: .milliseconds(80))
+            }
+            let elapsed = DispatchTime.now().uptimeNanoseconds
+            let after = try printSource()
+            if !baseline {
+                try check(delegate.probeEntry == b && after.originalURL?.lastPathComponent == "B.pdf" && after.readingPage == 1 && after.sizes.count == 3,
+                          "B lost its document, print target or visible page after the deferred action")
+                try check(pdfB.document === documentB && pdfB.currentSelection?.string == selectionB.string && matchesReading(previewB.readingState(), beforeReading),
+                          "Deferred inverse moved or reloaded B's visible page")
+            }
+            if measuring { await delegate.probeSettleDeferredWork() }
+            result[method] = ["elapsedMS": Double(elapsed - start) / 1e6,
+                              "settledMS": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6,
+                              "dispatchMS": Double(dispatched - start) / 1e6, "afterReleaseMS": Double(elapsed - release) / 1e6,
+                              "liveBytesChanged": heap() - heapStart, "visibleControls": views(root).filter {
+                                  $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !root.bounds.intersection($0.convert($0.bounds, to: root)).isEmpty
+                              }.count, "menuEarly": menuEarly, "sourceEarly": sourceEarly,
+                              "printDuring": whileHeld.originalURL?.lastPathComponent ?? "", "printAfter": after.originalURL?.lastPathComponent ?? "",
+                              "pageAfter": after.readingPage + 1, "sourceAfter": returnedToB() ? "B.tex:8" : "A.tex"]
+        }
+        guard !measuring, !baseline else { return result }
+
+        _ = try await prepare()
+        let documentA = try require(pdfA.document, "A document missing")
+        let firstPage = try require(documentA.page(at: 0), "A first page missing")
+        let labelA = try require(documentA.findString("Alpha control reading.", withOptions: []).first, "A page text missing")
+        let activePoint = point(pdfA, firstPage, labelA.bounds(for: firstPage))
+        try check(previewA.probeWheelHit(activePoint), "Could not hit active A's page")
+        let oldLocation = workspace.editor.location
+        try activate("commandClick", previewA, activePoint)
+        try await finish()
+        try check(delegate.probeEntry == a && workspace.editor.location == oldLocation, "An inverse click on active A escaped the busy guard")
+
+        var target = try await prepare()
+        try activate("rightClick", previewB, target)
+        try activate("commandClick", previewB, target)
+        try await finish()
+        try await wait("The later Command-click did not replace the queued menu") { returnedToB() }
+        try check(PreviewProbeCapture.menu == nil, "A newer B click allowed its previous menu to appear")
+
+        target = try await prepare()
+        try activate("rightClick", previewB, target)
+        try runMenu("排版", "停止编译")
+        try await finish()
+        try await wait("Stopping a build did not release the eligible preview menu") { PreviewProbeCapture.menu != nil }
+        try check(delegate.probeEntry == b, "Stop Compile resolved the wrong preview")
+        try chooseCapturedMenu(target)
+        try await wait("B source did not resolve after Stop Compile") { returnedToB() }
+
+        target = try await prepare()
+        try activate("rightClick", previewB, target)
+        try chooseTab(WorkspaceView.sourceTabKey(a))
+        try await finish()
+        try check(delegate.probeEntry == a && !returnedToB() && PreviewProbeCapture.menu == nil, "Selecting a newer source tab did not cancel B")
+
+        target = try await prepare()
+        try activate("rightClick", previewB, target)
+        let firstPDF = try require(delegate.probePDF, "Missing different PDF for replacement control")
+        previewB.display(firstPDF)
+        try await finish()
+        try check(PreviewProbeCapture.menu == nil && !returnedToB(), "A replacement PDF inherited an obsolete context menu")
+        previewB.display(try require(delegate.probePDF, "Missing B PDF for restoring its document"))
+
+        target = try await prepare()
+        try activate("rightClick", previewB, target)
+        workspace.onCloseWorkspaceTabs?([b])
+        try await finish()
+        try check(delegate.probeEntry == a && PreviewProbeCapture.menu == nil && !returnedToB(), "A closed B remained queued")
+        result["negativeControls"] = ["activeBusy": true, "newerSamePreview": true, "stopCompile": true,
+                                      "sourceTab": true, "documentReplacement": true, "closedPreview": true]
+        try check(!window.isVisible && !app.isActive, "Busy PDF probe stole desktop focus")
+        return result
     }
 
     private static func checkWheel(window: TeXeedWindow, delegate: AppDelegate, root: NSView, a: String, b: String,

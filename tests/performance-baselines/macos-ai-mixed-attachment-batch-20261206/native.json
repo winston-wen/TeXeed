@@ -1,0 +1,702 @@
+{
+  "before": "6364da1",
+  "platform": "27.2.1",
+  "architecture": "arm64",
+  "fixtureSHA256": "da70764880e91883800ac702977200fdbbf6ee1c12341641815760f2ad438246",
+  "results": {
+    "mixed": {
+      "pairs": [
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.182208,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 231696,
+            "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 146.388667,
+            "updatedMilliseconds": 95.486875,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [],
+            "attachmentAlert": "附件为空：empty.txt ",
+            "dispatchMilliseconds": 0.178375,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 1890224,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 158.199375,
+            "updatedMilliseconds": 103.1035,
+            "visibleControls": 29
+          }
+        },
+        {
+          "before": {
+            "accepted": [],
+            "attachmentAlert": "附件为空：empty.txt ",
+            "dispatchMilliseconds": 0.168375,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 1934992,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 152.718375,
+            "updatedMilliseconds": 101.08825,
+            "visibleControls": 29
+          },
+          "candidate": {
+            "accepted": [
+              "keep.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.177791,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 243728,
+            "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 153.50075,
+            "updatedMilliseconds": 98.42025,
+            "visibleControls": 29
+          }
+        },
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.248792,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 249392,
+            "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 158.764375,
+            "updatedMilliseconds": 104.919167,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [],
+            "attachmentAlert": "附件为空：empty.txt ",
+            "dispatchMilliseconds": 0.195666,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 1932432,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 157.864875,
+            "updatedMilliseconds": 107.27875,
+            "visibleControls": 29
+          }
+        },
+        {
+          "before": {
+            "accepted": [],
+            "attachmentAlert": "附件为空：empty.txt ",
+            "dispatchMilliseconds": 0.160917,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 1909344,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 147.123542,
+            "updatedMilliseconds": 95.201958,
+            "visibleControls": 29
+          },
+          "candidate": {
+            "accepted": [
+              "keep.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.160291,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 227632,
+            "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 152.078583,
+            "updatedMilliseconds": 96.937291,
+            "visibleControls": 29
+          }
+        },
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.170084,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 227952,
+            "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 149.280625,
+            "updatedMilliseconds": 96.146709,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [],
+            "attachmentAlert": "附件为空：empty.txt ",
+            "dispatchMilliseconds": 0.160417,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 1927520,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 150.49,
+            "updatedMilliseconds": 100.028542,
+            "visibleControls": 29
+          }
+        },
+        {
+          "before": {
+            "accepted": [],
+            "attachmentAlert": "附件为空：empty.txt ",
+            "dispatchMilliseconds": 0.167083,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 1927568,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 159.957708,
+            "updatedMilliseconds": 105.69075,
+            "visibleControls": 29
+          },
+          "candidate": {
+            "accepted": [
+              "keep.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.15775,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 279136,
+            "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 153.596292,
+            "updatedMilliseconds": 98.968292,
+            "visibleControls": 29
+          }
+        },
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.160167,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 223872,
+            "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 150.817625,
+            "updatedMilliseconds": 95.707084,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [],
+            "attachmentAlert": "附件为空：empty.txt ",
+            "dispatchMilliseconds": 0.164542,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "empty.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 1902640,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 155.489583,
+            "updatedMilliseconds": 103.633958,
+            "visibleControls": 29
+          }
+        }
+      ],
+      "pairedMedians": {
+        "dispatchMilliseconds": 0.003833000000000003,
+        "updatedMilliseconds": -3.8818330000000003,
+        "settledMilliseconds": -1.2093750000000227,
+        "netLiveHeapBytes": -1681712,
+        "visibleControls": 0
+      }
+    },
+    "homogeneous": {
+      "pairs": [
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.160625,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 175888,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 152.855833,
+            "updatedMilliseconds": 94.996041,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.162667,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 115600,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 152.183125,
+            "updatedMilliseconds": 97.360209,
+            "visibleControls": 29
+          }
+        },
+        {
+          "before": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.166833,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 121728,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 149.27625,
+            "updatedMilliseconds": 98.903791,
+            "visibleControls": 29
+          },
+          "candidate": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.169333,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 187664,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 157.294583,
+            "updatedMilliseconds": 102.196625,
+            "visibleControls": 29
+          }
+        },
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.171667,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 181808,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 198.888625,
+            "updatedMilliseconds": 148.322917,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.182,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 120592,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 155.926792,
+            "updatedMilliseconds": 100.827375,
+            "visibleControls": 29
+          }
+        },
+        {
+          "before": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.161417,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 94640,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 151.809875,
+            "updatedMilliseconds": 99.069333,
+            "visibleControls": 29
+          },
+          "candidate": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.168167,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 190752,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 152.949375,
+            "updatedMilliseconds": 102.603334,
+            "visibleControls": 29
+          }
+        },
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.16225,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 176656,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 158.580958,
+            "updatedMilliseconds": 107.279958,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.164083,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 121696,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 158.684583,
+            "updatedMilliseconds": 107.964792,
+            "visibleControls": 29
+          }
+        },
+        {
+          "before": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.169375,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 110304,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 150.428625,
+            "updatedMilliseconds": 96.15475,
+            "visibleControls": 29
+          },
+          "candidate": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.187042,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 177392,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 169.529583,
+            "updatedMilliseconds": 114.719417,
+            "visibleControls": 29
+          }
+        },
+        {
+          "candidate": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.157583,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 181664,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 161.401416,
+            "updatedMilliseconds": 107.366041,
+            "visibleControls": 29
+          },
+          "before": {
+            "accepted": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "attachmentAlert": "",
+            "dispatchMilliseconds": 0.173375,
+            "draft": "已有草稿，继续编辑。",
+            "frontApplicationUnchanged": true,
+            "inputOrder": [
+              "keep.txt",
+              "also-valid.txt"
+            ],
+            "mode": "drop",
+            "netLiveHeapBytes": 127536,
+            "notice": "",
+            "selection": [
+              2,
+              4
+            ],
+            "settledMilliseconds": 152.561583,
+            "updatedMilliseconds": 100.8995,
+            "visibleControls": 29
+          }
+        }
+      ],
+      "pairedMedians": {
+        "dispatchMilliseconds": -0.0018330000000000013,
+        "updatedMilliseconds": 3.5340010000000035,
+        "settledMilliseconds": 8.018332999999984,
+        "netLiveHeapBytes": 61216,
+        "visibleControls": 0
+      }
+    }
+  }
+}

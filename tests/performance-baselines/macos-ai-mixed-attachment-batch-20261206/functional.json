@@ -1,0 +1,278 @@
+{
+  "before-drop": {
+    "accepted": [],
+    "attachmentAlert": "附件为空：empty.txt ",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "keep.txt",
+      "empty.txt"
+    ],
+    "mode": "drop",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "before-reverse": {
+    "accepted": [],
+    "attachmentAlert": "附件为空：empty.txt ",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "keep.txt"
+    ],
+    "mode": "drop",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "before-upload": {
+    "accepted": [],
+    "attachmentAlert": "附件为空：empty.txt ",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "keep.txt",
+      "empty.txt"
+    ],
+    "mode": "upload",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "before-uploadReverse": {
+    "accepted": [],
+    "attachmentAlert": "附件为空：empty.txt ",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "keep.txt"
+    ],
+    "mode": "upload",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "before-paste": {
+    "accepted": [],
+    "attachmentAlert": "附件为空：empty.txt ",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "keep.txt"
+    ],
+    "mode": "paste",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "before-allInvalid": {
+    "accepted": [],
+    "attachmentAlert": "附件为空：empty.txt ",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "unsupported.bin"
+    ],
+    "mode": "drop",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29,
+    "bridgeErrors": {
+      "allInvalid": "附件为空：empty.txt",
+      "explicitStrict": "附件为空：empty.txt",
+      "mixed": "附件为空：empty.txt"
+    }
+  },
+  "before-homogeneous": {
+    "accepted": [
+      "keep.txt",
+      "also-valid.txt"
+    ],
+    "attachmentAlert": "",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "keep.txt",
+      "also-valid.txt"
+    ],
+    "mode": "drop",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "candidate-drop": {
+    "accepted": [
+      "keep.txt"
+    ],
+    "attachmentAlert": "",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "keep.txt",
+      "empty.txt"
+    ],
+    "mode": "drop",
+    "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "candidate-reverse": {
+    "accepted": [
+      "keep.txt"
+    ],
+    "attachmentAlert": "",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "keep.txt"
+    ],
+    "mode": "drop",
+    "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "candidate-upload": {
+    "accepted": [
+      "keep.txt"
+    ],
+    "attachmentAlert": "",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "keep.txt",
+      "empty.txt"
+    ],
+    "mode": "upload",
+    "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "candidate-uploadReverse": {
+    "accepted": [
+      "keep.txt"
+    ],
+    "attachmentAlert": "",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "keep.txt"
+    ],
+    "mode": "upload",
+    "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "candidate-paste": {
+    "accepted": [
+      "keep.txt"
+    ],
+    "attachmentAlert": "",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "keep.txt"
+    ],
+    "mode": "paste",
+    "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt。",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  },
+  "candidate-allInvalid": {
+    "accepted": [],
+    "attachmentAlert": "没有可添加的文件或文件夹。 已跳过空文件 empty.txt；不支持的文件 unsupported.bin。 ",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "empty.txt",
+      "unsupported.bin"
+    ],
+    "mode": "drop",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29,
+    "bridgeErrors": {
+      "allInvalid": "没有可添加的文件或文件夹。 已跳过空文件 empty.txt；不支持的文件 unsupported.bin。",
+      "explicitStrict": "已跳过空文件 empty.txt",
+      "mixed": {
+        "accepted": [
+          "keep.txt"
+        ],
+        "notice": "附件已添加到附件列表。 已跳过空文件 empty.txt；不支持的文件 unsupported.bin；无法添加 alias.txt：附件路径包含符号链接或设备：alias.txt。"
+      },
+      "subsequentValid": {
+        "accepted": [
+          "keep.txt",
+          "also-valid.txt"
+        ],
+        "notice": "附件已添加到附件列表。"
+      }
+    }
+  },
+  "candidate-homogeneous": {
+    "accepted": [
+      "keep.txt",
+      "also-valid.txt"
+    ],
+    "attachmentAlert": "",
+    "draft": "已有草稿，继续编辑。",
+    "frontApplicationUnchanged": true,
+    "inputOrder": [
+      "keep.txt",
+      "also-valid.txt"
+    ],
+    "mode": "drop",
+    "notice": "",
+    "selection": [
+      2,
+      4
+    ],
+    "visibleControls": 29
+  }
+}

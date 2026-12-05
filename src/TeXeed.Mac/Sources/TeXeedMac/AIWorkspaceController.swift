@@ -1066,15 +1066,21 @@ enum ProjectFileRenameConflict: Error {
         panel.directoryURL = URL(fileURLWithPath: root, isDirectory: true)
         panel.beginSheetModal(for: window) { [weak self] answer in
             guard answer == .OK else { return }
-            self?.addAttachments(panel.urls.map { .init(kind: kind == "upload" ? "upload" : "reference", path: $0.path) })
+            self?.attachSelectedFiles(panel.urls, kind: kind)
         }
     }
 
-    func addAttachments(_ inputs: [AIAttachmentInput]) {
+    func attachSelectedFiles(_ urls: [URL], kind: String) {
+        let upload = kind == "upload"
+        addAttachments(urls.map { .init(kind: upload ? "upload" : "reference", path: $0.path) }, skipInvalidFiles: upload)
+    }
+
+    func addAttachments(_ inputs: [AIAttachmentInput], skipInvalidFiles: Bool = true) {
         guard !inputs.isEmpty else { return }
         changeEntries("aiAttachmentAdd") { request in
             request.attachments = inputs
             request.combineFileAttachments = true
+            if skipInvalidFiles { request.skipInvalidAttachmentFiles = true }
         }
     }
 
@@ -1167,6 +1173,7 @@ enum ProjectFileRenameConflict: Error {
         let writing = command.hasPrefix("aiAttachment") ? writeComposer(request) { [weak self] result in
             guard let self, self.root == root, selectedID == id else { return }
             apply(result, selection: id, replaceDraft: false)
+            if let notice = result.attachmentNotice { view.showNotice(notice) }
         } : nil
         Task { [weak self] in
             guard let self else { return }

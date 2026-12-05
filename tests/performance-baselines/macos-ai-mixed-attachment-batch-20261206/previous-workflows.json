@@ -1,0 +1,24 @@
+{
+  "escapingSymlinkRejected": true,
+  "independentGroupSelection": true,
+  "inputAndSelectionPreserved": true,
+  "removedOnlySecond": true,
+  "sameNamePasteRowsDistinct": true,
+  "selectedUTF16": {
+    "length": 4,
+    "offset": 2
+  },
+  "shiftFinderOrderedRows": [
+    "parts/notes.txt",
+    "empty/",
+    "notes.txt"
+  ],
+  "sidebarStates": [
+    "upload",
+    "reference"
+  ],
+  "singleExternalShiftIsSnapshot": true,
+  "loopbackRequests": 1,
+  "immutableUploads": true,
+  "currentProjectFile": true
+}

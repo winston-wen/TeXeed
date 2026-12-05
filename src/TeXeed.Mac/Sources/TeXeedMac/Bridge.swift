@@ -178,6 +178,7 @@ struct BridgeRequest: Encodable {
     var attachmentItemId: String?
     var attachmentSelected: Bool?
     var combineFileAttachments: Bool?
+    var skipInvalidAttachmentFiles: Bool?
     var attachmentPreviewIds: [String]?
     var turnId: String?
     var activityId: String?

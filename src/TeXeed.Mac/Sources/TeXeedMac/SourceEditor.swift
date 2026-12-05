@@ -22,7 +22,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onChange: ((String) -> Void)?
     var onSelectionChange: (() -> Void)?
     var onViewportChange: (() -> Void)?
-    var onUserInteraction: (() -> Void)?
+    var onUserInteraction: ((NSEvent?) -> Void)?
     var onSync: (() -> Void)?
     var onFormat: (() -> Void)?
     var onAnnotateSelection: (([AISourceQuote]) -> Void)?
@@ -821,9 +821,9 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         document.textView.sync = { [weak self] in self?.onSync?() }
         document.textView.tab = { [weak self] outdent in self?.handleTab(outdent: outdent) ?? false }
         document.textView.usesTeXCompletion = document.usesTeXCommands
-        document.textView.userInteraction = { [weak self, weak document] in
+        document.textView.userInteraction = { [weak self, weak document] event in
             guard let self, document === activeDocument else { return }
-            onUserInteraction?()
+            onUserInteraction?(event)
         }
         document.textView.annotationAvailable = { [weak self, weak document] in
             guard let self, document === activeDocument else { return false }
@@ -1059,7 +1059,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
         scrollView.contentView = SourceNavigationClipView(frame: scrollView.contentView.frame)
         scrollView.documentView = textView
-        scrollView.userInteraction = { [weak textView] in textView?.userInteraction?() }
+        scrollView.userInteraction = { [weak textView] in textView?.userInteraction?(nil) }
         NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.willStartLiveScrollNotification, object: scrollView)
         NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.didLiveScrollNotification, object: scrollView)
         let clip = scrollView.contentView
@@ -1413,7 +1413,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     }
 
     @objc private func userDidScroll(_ notification: Notification) {
-        textView.userInteraction?()
+        textView.userInteraction?(nil)
     }
 
     func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
@@ -1536,7 +1536,7 @@ private final class EditorTextView: NSTextView {
     private var sourcePasteboard: NSPasteboard { NSPasteboard.general }
     var sync: (() -> Void)?
     var tab: ((Bool) -> Bool)?
-    var userInteraction: (() -> Void)?
+    var userInteraction: ((NSEvent?) -> Void)?
     var annotationAvailable: (() -> Bool)?
     var contextCommand: ((SourceContextCommand) -> Void)?
     var annotate: (([NSRange]) -> Void)?
@@ -1612,7 +1612,7 @@ private final class EditorTextView: NSTextView {
     }
 
     override func keyDown(with event: NSEvent) {
-        userInteraction?()
+        userInteraction?(event)
         if handleSourceLineShortcut(event) { return }
         if isAnnotationMarking, event.keyCode == 53 {
             cancelAnnotation?()
@@ -1666,7 +1666,7 @@ private final class EditorTextView: NSTextView {
         if handleSourceLineShortcut(event) { return true }
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "j", let sync {
-            userInteraction?()
+            userInteraction?(event)
             sync()
             return true
         }
@@ -1686,7 +1686,7 @@ private final class EditorTextView: NSTextView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        userInteraction?()
+        userInteraction?(event)
         let modifiers = event.modifierFlags
         let point = convert(event.locationInWindow, from: nil)
         if modifiers.contains(.command), openMarkdownLink?(point) == true { return }
@@ -1720,18 +1720,18 @@ private final class EditorTextView: NSTextView {
     }
 
     override func otherMouseDown(with event: NSEvent) {
-        userInteraction?()
+        userInteraction?(event)
         if usesTeXCompletion, event.buttonNumber == 2 { beginCaretGesture(event, additive: false) }
         else { super.otherMouseDown(with: event) }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
-        userInteraction?()
+        userInteraction?(event)
         return sourceContextMenu(selection: contextSelection(at: convert(event.locationInWindow, from: nil)))
     }
 
     func markdownTableContextMenu(at point: NSPoint) -> NSMenu {
-        userInteraction?()
+        userInteraction?(nil)
         window?.makeFirstResponder(self)
         return sourceContextMenu(selection: contextSelection(at: convert(point, from: nil)))
     }

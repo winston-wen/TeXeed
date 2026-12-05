@@ -66,6 +66,8 @@ Mac 单次实测从发出打开请求到首次两页预览用时 1.75 秒，编�
 | 整理与 AI 改稿 | 原生段落输入后保存，Windows 用 Ctrl+S，Mac 用 ⌘S。输入要求先澄清的改稿指令，回答问题后原轮更新为「新说明保留 `$x$`。」。历史保留原答、用户整理和 AI 修订。Mac 另覆盖澄清中重开、取消、无改动和权限复核。 |
 | 排队发送 | AI 正在响应时，将两条普通消息分别排队，在「待处理消息」内调整次序和改字。新轮次进入正文时对应条目消失。中止后「继续排队」发送余下的修改稿，编辑区中后来写的草稿保留。旧版交接记录若没有唯一的已保存轮次，显示「结果未知」，须显式重试。 |
 
+向主编辑框一次拖入、粘贴或上传多个文件时，有效项仍按原顺序加入同一批附件。状态区列出跳过的空文件或无法读取的文件。全部无法读取时会显示原因。重开会话可继续使用已保存的附件快照和草稿。 [夹具与复测](../tests/performance-baselines/macos-ai-mixed-attachment-batch-20261206/)
+
 等待提交的回答批注在原文行右侧显示编号，超出阅读区边界的部分随视口裁切。点击编号可直接重开已有批注，光标停在原有批注文字末尾。用 ⌘Return、Ctrl+Enter 或「✓ 完成」保存并关闭浮窗，主输入框草稿继续保留。两端用同一份两段回答实测了点击各自编号、立即续写、保存，以及缩窄窗口和滚回原文后的编号。保存后批注仍是原来的两个条目，原文和主草稿逐字保留。 [Windows 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/native.json) · [底边裁切复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/viewport-clip.json)
 
 同夹具七对 Mac 样本中，首次重开到编辑框获得焦点的中位数由从「引用」列表打开的 323 ms 降至点击原文编号的 208 ms。重开第二条由 339 ms 降至 327 ms。首条的配对净存活内存增量中位数减少约 2.07 MB。阅读区新增两枚编号按钮，每枚包含一个 AppKit 文本子控件。 [原始样本与控件核对](../tests/performance-baselines/macos-answer-annotation-pins-20261206/)
@@ -105,6 +107,8 @@ Windows 与 Mac 用同一 60 页 PDF 验证了 24 点步幅、32 点触边阈值
 PDF 待发送批注在所选区域左上方附近显示编号。点击编号就地续写，按 Ctrl+Enter 或「✓ 完成」保存此条批注。编号随滚动和缩放移动，离开视口时裁切，回到原区域时恢复。重开项目，即使 AI 面板仍未打开，也可以直接点击原 PDF 上的编号。不同 PDF 按各自的文件指纹匹配。 [Windows 与 Mac 实测](../tests/performance-baselines/macos-pdf-annotation-pins-20261206/)
 
 在可见的 PDF 栏中开始普通滚动，该栏成为文件菜单打印和导出的目标。首尾到限位时继续往外滚也可选中该栏。触控板手势的后续滚动和惯性留在起始栏。按住 Control 或 ⌘ 缩放鼠标所在栏，当前输出目标保持原样。编译期间另一栏可继续滚动，编译完成后切到仍可见的最近滚动目标。重新选择、关闭目标预览或切换项目会取消待处理的切换。 [同一份 TeX 两端复测](../tests/performance-baselines/macos-pdf-wheel-target-20261206/)
+
+编译期间，在另一栏可见的 PDF 上 ⌘点按、右键或 Control 点按会等该次编译收尾，再切到所点的预览。⌘点按直接回到原纸面位置对应的源码，后两种点按在原处打开右键菜单。等待时文件菜单继续使用正在编译的 PDF。后续选择会取代等候中的操作。 [跨栏编译和回源码复测](../tests/performance-baselines/macos-pdf-busy-inverse-20261206/)
 
 焦点在 PDF 正文时，Home 和 End 分别移到当前位置的最左、最右侧，Control+Home 和 Control+End 移到全文顶部、底部并保留横向位置。普通方向键移动 16 个视口点，Page Up 和 Page Down 移动一个实际视口高度，到边缘时停住。阅读键会取消排队的自动 SyncTeX，实际滚动后保存位置。左右箭头保留之前的人工阅读状态。没有独立导航键时，Fn+左右箭头对应 Home 和 End，Fn+上下箭头对应 Page Up 和 Page Down。 [Home／End 复测](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/) [方向与翻页复测](../tests/performance-baselines/macos-pdf-direction-steps-20261206/) [Apple 键盘快捷键](https://support.apple.com/102650)
 

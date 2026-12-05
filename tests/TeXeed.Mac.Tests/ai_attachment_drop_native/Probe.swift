@@ -18,6 +18,12 @@ private enum Probe {
         let changedText: String
         let draft: String
     }
+    struct InvalidFixture: Decodable {
+        let validName: String
+        let emptyName: String
+        let unsupportedName: String
+        let draft: String
+    }
 
     static func main() {
         let app = NSApplication.shared
@@ -36,6 +42,10 @@ private enum Probe {
     static func run() async throws -> [String: Any] {
         let args = CommandLine.arguments
         let root = URL(fileURLWithPath: args[1], isDirectory: true)
+        if args.contains("--invalid-files") {
+            let fixture = try JSONDecoder().decode(InvalidFixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
+            return try await invalidFiles(root: root, fixture: fixture, arguments: Set(args))
+        }
         if args.contains("--external-directory") {
             let fixture = try JSONDecoder().decode(DirectoryFixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
             return try await externalDirectory(root: root, fixture: fixture, measuring: args.contains("--measure"))
@@ -313,6 +323,113 @@ private enum Probe {
                 "linkedDirectoryRejected": true, "newAndLegacyRequestsCompleted": true]
     }
 
+    static func invalidFiles(root: URL, fixture: InvalidFixture, arguments: Set<String>) async throws -> [String: Any] {
+        let beforeFront = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let window = NSWindow(contentRect: NSRect(x: -30_000, y: -30_000, width: 820, height: 620),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: NSRect(x: 0, y: 0, width: 820, height: 620))
+        window.contentView = view
+        let controller = AIWorkspaceController(view: view, window: window)
+        defer { controller.close() }
+        controller.show(root: root.path, selecting: "fixture")
+        try await until("the preexisting composer draft") { view.draft == fixture.draft }
+        let composer = try require(views(view).compactMap { $0 as? AIComposer }.first)
+        try expect(window.makeFirstResponder(composer), "Could not focus the native composer")
+        let selection = NSRange(location: 2, length: 4)
+        composer.setSelectedRange(selection)
+        let allInvalid = arguments.contains("--all-invalid")
+        let homogeneous = arguments.contains("--homogeneous")
+        let mode = arguments.contains("--upload") ? "upload" : arguments.contains("--paste") ? "paste" : "drop"
+        var names = allInvalid ? [fixture.emptyName, fixture.unsupportedName] :
+            homogeneous ? [fixture.validName, "also-valid.txt"] : [fixture.validName, fixture.emptyName]
+        if arguments.contains("--reverse") { names.reverse() }
+        let urls = names.map { root.appendingPathComponent($0) }
+        let drag = Drag(window: window, source: nil, operations: .copy)
+        defer { drag.draggingPasteboard.releaseGlobally() }
+        try expect(drag.draggingPasteboard.writeObjects(urls.map { $0 as NSURL }), "Could not write the fixture file list")
+
+        #if AI_ATTACHMENT_MIXED_BATCH_BASELINE
+        let failureExpected = !homogeneous
+        #else
+        let failureExpected = allInvalid
+        #endif
+        let rowNames = homogeneous ? names : [fixture.validName]
+        let count = failureExpected ? 0 : rowNames.count
+        let title = count == 0 ? "附件" : "附件 · \(count)"
+        let emptyNotice = "已跳过空文件 " + fixture.emptyName
+        func notice() -> String? {
+            views(view).compactMap { ($0 as? NSTextField)?.stringValue }.first { $0.contains(emptyNotice) }
+        }
+        func countIsReady() -> Bool {
+            views(view).compactMap { $0 as? NSButton }.contains { $0.title == title }
+        }
+        func notebook() async throws -> AIConversation {
+            var request = BridgeRequest("aiNotebook")
+            request.root = root.path
+            request.conversationId = "fixture"
+            let book: AINotebook = try await Bridge.required(request)
+            return try require(book.conversations.first { $0.id == "fixture" })
+        }
+        if mode == "drop" {
+            try expect(composer.draggingEntered(drag) == .copy && composer.draggingUpdated(drag) == .copy,
+                       "The native destination did not accept Finder file URLs")
+        }
+        let initialHeap = heap()
+        let start = ContinuousClock.now
+        switch mode {
+        case "upload":
+            #if AI_ATTACHMENT_MIXED_BATCH_BASELINE
+            controller.addAttachments(urls.map { .init(kind: "upload", path: $0.path) })
+            #else
+            controller.attachSelectedFiles(urls, kind: "upload")
+            #endif
+        case "paste":
+            try expect(composer.acceptPastedAttachments(drag.draggingPasteboard), "The native composer declined a file paste")
+        default:
+            try expect(composer.performDragOperation(drag), "The Finder file list did not reach the native controller")
+        }
+        let dispatch = elapsed(start)
+        if failureExpected {
+            try await until("the existing attachment error action") { AttachmentAlertProbe.alert != nil }
+        } else {
+            try await until("the accepted file count and skipped-file notice") {
+                countIsReady() && (homogeneous || notice() != nil)
+            }
+        }
+        let update = elapsed(start)
+        try await Task.sleep(for: .milliseconds(50))
+        view.layoutSubtreeIfNeeded()
+        let settled = elapsed(start)
+        let bytes = heap() - initialHeap
+        let controls = views(view).filter { $0 is NSControl && !$0.visibleRect.isEmpty && !$0.isHiddenOrHasHiddenAncestor }.count
+        let visibleNotice = notice() ?? ""
+        let errorMessage = AttachmentAlertProbe.alert.map { $0.messageText + " " + $0.informativeText } ?? ""
+        if failureExpected { try expect(errorMessage.contains(fixture.emptyName), "The attachment alert omitted the rejected file") }
+        try expect(countIsReady() && view.draft == fixture.draft && composer.selectedRange() == selection,
+                   "The file batch changed the draft, selection or native attachment count")
+        if !failureExpected { try expect(window.firstResponder === composer, "The successful batch moved composer focus") }
+        let saved = try await notebook()
+        let rows = saved.attachments.flatMap { $0.rows ?? [] }
+        try expect(saved.draft == fixture.draft && saved.attachments.count == (failureExpected ? 0 : 1) &&
+                   rows.map(\.name) == (failureExpected ? [] : rowNames) && rows.allSatisfy { $0.referencePath == nil },
+                   "The notebook did not save the valid upload in its original order")
+        if !arguments.contains("--measure") {
+            controller.close()
+            controller.show(root: root.path, selecting: "fixture")
+            try await until("the reopened composer draft and attachments") { view.draft == fixture.draft && countIsReady() }
+            let reopened = try await notebook()
+            try expect(reopened.attachments == saved.attachments && reopened.draft == saved.draft,
+                       "Reopening changed the selected snapshot or draft")
+        }
+        try expect(!window.isVisible && !NSApp.isActive && window.attachedSheet == nil,
+                   "The probe exposed or activated a window")
+        return ["mode": mode, "inputOrder": names, "accepted": rows.map(\.name), "notice": visibleNotice,
+                "attachmentAlert": errorMessage, "dispatchMilliseconds": dispatch, "updatedMilliseconds": update,
+                "settledMilliseconds": settled, "netLiveHeapBytes": bytes, "visibleControls": controls,
+                "draft": saved.draft, "selection": [selection.location, selection.length],
+                "frontApplicationUnchanged": NSWorkspace.shared.frontmostApplication?.processIdentifier == beforeFront]
+    }
+
     static func views(_ root: NSView) -> [NSView] { [root] + root.subviews.flatMap(views) }
 
     static func until(_ description: String, ready: () -> Bool) async throws {
@@ -342,6 +459,10 @@ private enum Probe {
         guard let value else { throw Failure(errorDescription: "Missing native drag fixture data or view") }
         return value
     }
+}
+
+@MainActor enum AttachmentAlertProbe {
+    static var alert: NSAlert?
 }
 
 @MainActor private final class Drag: NSObject, NSDraggingInfo {

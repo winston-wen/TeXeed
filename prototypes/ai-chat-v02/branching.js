@@ -955,7 +955,9 @@
   async function appendFiles(files, referenceId, formOrigin = null) {
     const originSession = state.active;
     const ref = referenceId ? ensureSession(current()).references.find(r => r.id === referenceId) : null; if (referenceId && !ref) return;
-    const target = ref ? (ref.attachments ||= []) : mainAttachments(); const staged = [], directoryGroups = new Map();
+    const target = ref ? (ref.attachments ||= []) : mainAttachments();
+    const staged = [], skipped = [], directoryGroups = new Map();
+    const skipUnreadableFiles = !ref && !formOrigin;
     pendingFileReads++; $('send').disabled = true; $('status').textContent = '正在读取附件。';
     const batchId = !ref && files.length > 1 ? uid() : null;
     try {
@@ -965,10 +967,21 @@
           attachment = pathReference(entry.name,entry.referenceKind);
         } else {
           const file = entry.file || entry;
-          const data = await new Promise((resolve, reject) => {
-            const reader = new FileReader(); reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(reader.error); reader.readAsDataURL(file);
-          });
+          if (skipUnreadableFiles && file.size === 0) {
+            skipped.push('已跳过空文件 ' + file.name);
+            continue;
+          }
+          let data;
+          try {
+            data = await new Promise((resolve, reject) => {
+              const reader = new FileReader(); reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(reader.error); reader.readAsDataURL(file);
+            });
+          } catch (error) {
+            if (!skipUnreadableFiles) throw error;
+            skipped.push('无法读取 ' + file.name);
+            continue;
+          }
           const path = (entry.path || file.webkitRelativePath || file.name).replaceAll('\\', '/');
           const directory = path.includes('/') ? path.split('/')[0] + '/' : '';
           if (directory && !directoryGroups.has(directory)) directoryGroups.set(directory, uid());
@@ -979,6 +992,12 @@
         if (batchId) attachment.batchId = batchId;
         staged.push(attachment);
       }
+      const notice = skipped.length ? ' ' + skipped.slice(0, 10).join('；') +
+        (skipped.length > 10 ? '；另有 ' + (skipped.length - 10) + ' 项未添加。' : '。') : '';
+      if (!staged.length) {
+        $('status').textContent = '没有可添加的文件或文件夹。' + notice;
+        return;
+      }
       if (ref && !session(originSession)?.references?.includes(ref)) throw new Error('reference removed');
       target.push(...staged);
       const moved = state.active !== originSession;
@@ -987,9 +1006,9 @@
         localStorage.removeItem(referencesKey(originSession)); localStorage.removeItem(draftKey(originSession));
       } else if (ref) renderReferenceEditor();
       else renderMainAttachments();
-      $('status').textContent = staged.some(attachment => attachment.referenceKind === 'directory')
+      $('status').textContent = (staged.some(attachment => attachment.referenceKind === 'directory')
         ? '已保存文件夹路径引用示例。原型无法重新读取本机文件夹。'
-        : '附件已保存在此浏览器的示例会话中。';
+        : '附件已保存在此浏览器的示例会话中。') + notice;
     }
     catch { for (const file of staged) { const i = target.indexOf(file); if (i >= 0) target.splice(i, 1); } $('status').textContent = '无法保存附件；文件可能超过浏览器存储容量。'; }
     finally { pendingFileReads--; $('send').disabled = pendingFileReads > 0 || running.has(current().id); }

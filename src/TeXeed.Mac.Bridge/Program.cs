@@ -277,6 +277,7 @@ internal static partial class Program
         public string? AttachmentItemId { get; init; }
         public bool? AttachmentSelected { get; init; }
         public bool CombineFileAttachments { get; init; }
+        public bool SkipInvalidAttachmentFiles { get; init; }
         public string[]? AttachmentPreviewIds { get; init; }
         public MacFormEdit? FormEdit { get; init; }
         public string? TurnId { get; init; }

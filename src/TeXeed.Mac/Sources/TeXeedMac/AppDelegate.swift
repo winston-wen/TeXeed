@@ -93,12 +93,15 @@ import UniformTypeIdentifiers
     private var basePDFEntries: [WorkspaceTabGroup: String] = [:]
     private var basePDFFiles: [WorkspaceTabGroup: String] = [:]
     private weak var markingPDFPreview: PDFPreview?
-    private struct PendingWheelActivation {
+    private struct PendingPreviewActivation {
         weak var preview: PDFPreview?
         let entry: String
         let projectSession: Int
+        let pdfGeneration: Int?
+        let action: PDFPreview.ActivatedAction?
     }
-    private var pendingWheelActivation: PendingWheelActivation?
+    private var pendingPreviewActivation: PendingPreviewActivation?
+    private var previewInputSequence = 0
     private var dockEdge = AdditionalPDFDocks.Edge.right
     private var dockFiles: [String: String] = [:]
     private var previewReadings: [String: PDFReadingState] = [:]
@@ -295,10 +298,11 @@ import UniformTypeIdentifiers
 
     private func connect() {
         window.onCancelPointerGesture = { [weak self] in self?.workspace.cancelSidebarReorder() ?? false }
+        window.onSecondaryPointer = { [weak self] in self?.cancelPendingPreviewActivation() }
         window.onPrimaryPointer = { [weak self] point in
-            guard let self, let root = state.entry?.project.root,
-                  let key = workspace.activeTab(atWindowPoint: point) else { return }
-            pendingWheelActivation = nil
+            guard let self else { return }
+            cancelPendingPreviewActivation()
+            guard let root = state.entry?.project.root, let key = workspace.activeTab(atWindowPoint: point) else { return }
             if state.entries[key] != nil, let preview = previewForEntry(key) {
                 activateVisiblePreview(preview, entry: key)
                 return
@@ -337,7 +341,7 @@ import UniformTypeIdentifiers
         aiHistoryPane.onMutation = { [weak self] mutation in self?.applyHistoryMutation(mutation) }
         state.onState = { [weak self] in
             self?.update()
-            self?.schedulePendingWheelActivation()
+            self?.schedulePendingPreviewActivation()
         }
         state.onStatusMessage = { [weak self] status in
             guard let self else { return }
@@ -462,8 +466,10 @@ import UniformTypeIdentifiers
             guard let self, let path = editor?.documentPath else { return }
             state.edit(content, for: path)
         }
-        editor.onUserInteraction = { [weak self, weak editor] in
+        editor.onUserInteraction = { [weak self, weak editor] event in
             guard let self, let path = editor?.documentPath else { return }
+            if pendingPreviewActivation != nil, event?.type == .keyDown, event?.keyCode == 53 { return }
+            cancelPendingPreviewActivation()
             waitForSourceGesture = false
             selectSourceFromEditor(path)
         }
@@ -598,7 +604,7 @@ import UniformTypeIdentifiers
             addPinned(aiSettingsPane, to: welcomeSettingsContent)
         }
         guard let project else {
-            pendingWheelActivation = nil
+            cancelPendingPreviewActivation()
             cancelSidebarSearch()
             window.title = "TeXeed"
             window.representedURL = nil
@@ -737,7 +743,7 @@ import UniformTypeIdentifiers
         }
         workspace.setTabs(tabs, selection: { [weak self] path in
             guard let self else { return }
-            pendingWheelActivation = nil
+            cancelPendingPreviewActivation()
             baseTabInteraction += 1
             selectSource(path, tabInteraction: baseTabInteraction)
         }, close: { [weak self] path in self?.closeSource(path) },
@@ -786,7 +792,7 @@ import UniformTypeIdentifiers
     }
 
     private func requestBaseSelection(_ key: String) {
-        pendingWheelActivation = nil
+        cancelPendingPreviewActivation()
         baseTabInteraction += 1
         pendingBaseSelection = workspace.activateBaseTab(key) == nil ? key : nil
     }
@@ -864,9 +870,9 @@ import UniformTypeIdentifiers
             guard let preview else { return }
             self?.cancelPDFMarking(except: preview)
         }
-        preview.onActivate = { [weak self, weak preview] origin in
+        preview.onActivate = { [weak self, weak preview] action in
             guard let preview, let mainPath else { return }
-            self?.activateVisiblePreview(preview, entry: mainPath, origin: origin)
+            self?.activateVisiblePreview(preview, entry: mainPath, action: action)
         }
         preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
             guard let self, let preview else { return }
@@ -961,39 +967,56 @@ import UniformTypeIdentifiers
         }
     }
 
-    private func activateVisiblePreview(_ preview: PDFPreview, entry: String, origin: PDFPreview.ActivationOrigin = .pointer) {
-        guard !state.opening, preview.window === window, !preview.isHiddenOrHasHiddenAncestor,
-              previewForEntry(entry) === preview else { return }
-        if state.building {
-            pendingWheelActivation = origin == .wheel && state.mainPath != entry
-                ? PendingWheelActivation(preview: preview, entry: entry, projectSession: state.projectSession) : nil
-            return
-        }
-        pendingWheelActivation = nil
-        let dock = workspace.additionalDocks
-        let isDocked = dock.preview(for: entry) === preview
-        let changesFocus = isDocked ? dock.selectedPath != entry : focusedBaseTab != entry
-        guard changesFocus || state.mainPath != entry else { return }
-        if changesFocus {
-            if isDocked { dock.select(entry) }
-            else { requestBaseSelection(entry) }
-        }
-        if state.mainPath != entry {
-            syncTask?.cancel()
-            // The pointer reached an already-mounted preview. Keep its document and viewport.
-            state.selectEntry(entry, source: false, refreshPreview: false)
-        }
-        queueViewPersistence()
+    private func cancelPendingPreviewActivation() {
+        pendingPreviewActivation = nil
+        previewInputSequence &+= 1
     }
 
-    private func schedulePendingWheelActivation() {
-        guard pendingWheelActivation != nil, !state.opening, !state.building else { return }
+    private func activateVisiblePreview(_ preview: PDFPreview, entry: String, action: PDFPreview.ActivatedAction? = nil) {
+        guard !state.opening, preview.window === window, !preview.isHiddenOrHasHiddenAncestor,
+              previewForEntry(entry) === preview else { return }
+        cancelPendingPreviewActivation()
+        if state.building, state.mainPath != entry {
+            pendingPreviewActivation = PendingPreviewActivation(preview: preview, entry: entry, projectSession: state.projectSession,
+                                                                 pdfGeneration: state.entries[entry]?.pdfGeneration, action: action)
+            state.updateStatusMessage("正在编译；完成后切换到所选预览。")
+            return
+        }
+        if !state.building {
+            let dock = workspace.additionalDocks
+            let isDocked = dock.preview(for: entry) === preview
+            let changesFocus = isDocked ? dock.selectedPath != entry : focusedBaseTab != entry
+            let changesEntry = state.mainPath != entry
+            if changesFocus {
+                if isDocked { dock.select(entry) }
+                else { requestBaseSelection(entry) }
+            }
+            if changesEntry {
+                syncTask?.cancel()
+                // The pointer reached an already-mounted preview. Keep its document and viewport.
+                state.selectEntry(entry, source: false, refreshPreview: false)
+            }
+            if changesFocus || changesEntry { queueViewPersistence() }
+        }
+        guard let action else { return }
+        let sequence = previewInputSequence, session = state.projectSession, generation = state.entries[entry]?.pdfGeneration
+        action(PDFPreview.ActiveInput(isCurrent: { [weak self, weak preview] in
+            guard let self, let preview else { return false }
+            return previewInputSequence == sequence && state.projectSession == session && !state.opening &&
+                state.mainPath == entry && state.entries[entry]?.pdfGeneration == generation &&
+                previewForEntry(entry) === preview && preview.window === window && !preview.isHiddenOrHasHiddenAncestor
+        }))
+    }
+
+    private func schedulePendingPreviewActivation() {
+        guard pendingPreviewActivation != nil, !state.opening, !state.building else { return }
         // Workspace can start another queued build before the state callback finishes.
         DispatchQueue.main.async { [weak self] in
-            guard let self, !state.opening, !state.building, let pending = pendingWheelActivation else { return }
-            pendingWheelActivation = nil
+            guard let self, !state.opening, !state.building, let pending = pendingPreviewActivation else { return }
+            pendingPreviewActivation = nil
             guard pending.projectSession == state.projectSession, let preview = pending.preview else { return }
-            activateVisiblePreview(preview, entry: pending.entry, origin: .wheel)
+            let action = state.entries[pending.entry]?.pdfGeneration == pending.pdfGeneration ? pending.action : nil
+            activateVisiblePreview(preview, entry: pending.entry, action: action)
         }
     }
 
@@ -1657,7 +1680,7 @@ import UniformTypeIdentifiers
     }
 
     private func selectPreview(_ path: String) {
-        pendingWheelActivation = nil
+        cancelPendingPreviewActivation()
         if waitForMarkdownEdit({ $0.selectPreview(path) }) { return }
         if path == Self.aiTab { requestBaseSelection(path); update(); return }
         if let id = Self.conversationID(for: path) { openAIConversation(id); return }
@@ -1667,6 +1690,10 @@ import UniformTypeIdentifiers
             requestBaseSelection(path)
             update()
             queueViewPersistence()
+            return
+        }
+        if state.building, let preview = previewForEntry(path), !preview.isHiddenOrHasHiddenAncestor {
+            activateVisiblePreview(preview, entry: path)
             return
         }
         persistView()
@@ -1687,7 +1714,7 @@ import UniformTypeIdentifiers
     private func closeWorkspaceTabs(_ tabs: [String]) {
         guard !tabs.isEmpty, !waitForMarkdownEdit({ $0.closeWorkspaceTabs(tabs) }) else { return }
         let keys = Set(tabs)
-        if let pendingWheelActivation, keys.contains(pendingWheelActivation.entry) { self.pendingWheelActivation = nil }
+        if let pendingPreviewActivation, keys.contains(pendingPreviewActivation.entry) { cancelPendingPreviewActivation() }
         if keys.contains(Self.aiHistoryTab), waitForHistoryEdit({ $0.closeWorkspaceTabs(tabs) }) { return }
         baseTabInteraction += 1
         let priorFocus = focusedBaseTab
@@ -1760,14 +1787,18 @@ import UniformTypeIdentifiers
     }
 
     private func inverse(_ point: PDFPoint, entry requested: String? = nil) {
-        guard let entry = requested ?? state.mainPath else { return }
+        guard let entry = requested ?? state.mainPath, state.mainPath == entry,
+              !state.opening, !state.building, let preview = previewForEntry(entry) else { return }
+        let sequence = previewInputSequence, session = state.projectSession, generation = state.entries[entry]?.pdfGeneration
         syncTask?.cancel()
-        syncTask = Task { [weak self] in
-            guard let self else { return }
+        syncTask = Task { [weak self, weak preview] in
+            guard let self, let preview else { return }
             do {
                 let source = try await state.inverse(point, entry: entry)
                 try Task.checkCancellation()
-                guard previewForEntry(entry) != nil else { return }
+                guard previewInputSequence == sequence, state.projectSession == session, state.mainPath == entry,
+                      state.entries[entry]?.pdfGeneration == generation, !state.opening, !state.building,
+                      previewForEntry(entry) === preview, !preview.isHiddenOrHasHiddenAncestor else { return }
                 if let source {
                     navigate(path: source.path, line: source.line, column: source.column)
                 } else {
@@ -1775,7 +1806,7 @@ import UniformTypeIdentifiers
                 }
             } catch is CancellationError {
                 return
-            } catch { present(error) }
+            } catch { if previewInputSequence == sequence && state.projectSession == session { present(error) } }
         }
     }
 
@@ -1786,7 +1817,7 @@ import UniformTypeIdentifiers
     }
 
     private func open(_ path: String, separate: Bool = false, restore: Bool = true) {
-        pendingWheelActivation = nil
+        cancelPendingPreviewActivation()
         if waitForHistoryEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         if waitForMarkdownEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         persistView()
@@ -2337,7 +2368,7 @@ import UniformTypeIdentifiers
     @objc private func build() { state.build() }
     @objc private func stop() { state.cancelBuild() }
     @objc private func reload() {
-        pendingWheelActivation = nil
+        cancelPendingPreviewActivation()
         state.refresh()
     }
     @objc private func sync() { showPreview(); scheduleSync(manual: true) }

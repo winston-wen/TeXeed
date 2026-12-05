@@ -61,19 +61,21 @@ def build(run, name, revision=None):
 
 '''
     delegate = delegate[:first] + name_line.replace("panel.nameFieldStringValue", "PreviewProbeCapture.exportName") + "\n" + capture + delegate[last:]
+    pending_preview = "pendingPreviewActivation" if "PendingPreviewActivation" in delegate else "pendingWheelActivation"
     delegate += """
 extension AppDelegate {
     var probeEntry: String? { state.mainPath }
     var probePDF: URL? { state.entry?.pdfPath.map { URL(fileURLWithPath: $0) } }
     var probeIdle: Bool { !state.opening && !state.building }
     var probeStatus: String { state.status }
+    var probeQueuedPreview: String? { __PENDING_PREVIEW__?.entry }
     func probeSetDebounce(_ milliseconds: Int) { state.debounceMs = milliseconds }
     func probeSettleDeferredWork() async {
         await state.probeWaitForIndex()
         await persistenceTask?.value
     }
 }
-"""
+""".replace("__PENDING_PREVIEW__", pending_preview)
     files["AppDelegate.swift"] = delegate
     files["Workspace.swift"] = replace(files["Workspace.swift"],
                                        "                let (result, _) = try await compileSavedProject(current)",
@@ -81,8 +83,9 @@ extension AppDelegate {
                                        "                let (result, _) = try await compileSavedProject(current)")
     files["Workspace.swift"] += "\nextension Workspace { func probeWaitForIndex() async { await indexTask?.value } }\n"
     pdf = files["PDFPreview.swift"]
-    pdf = replace(pdf, "contextMenu(at: point).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)",
-                  "PreviewProbeCapture.menuTitles = contextMenu(at: point).items.map(\\.title)")
+    menu = "makeContextMenu(at: point, source: press.location)" if "presentReleasedContextMenu" in pdf else "contextMenu(at: point)"
+    pdf = replace(pdf, menu + ".popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)",
+                  f"PreviewProbeCapture.capture(menu: {menu}, at: point)")
     files["PDFPreview.swift"] = pdf + """
 extension PDFPreview {
     var probeMarking: Bool { marking }
@@ -146,6 +149,7 @@ def main():
     input_scope = parser.add_mutually_exclusive_group()
     input_scope.add_argument("--wheel-only", action="store_true", help="Check only preview switching on trackpad-like PDF scroll events")
     input_scope.add_argument("--inverse-only", action="store_true", help="Check PDF-to-source navigation from an inactive preview")
+    input_scope.add_argument("--busy-inverse", action="store_true", help="Check PDF-to-source and context inputs during a gated build")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("Number of pairs must be positive")
@@ -170,6 +174,9 @@ def main():
     elif args.inverse_only:
         scope = ["--inverse-only"]
         finished = "PDF inverse SyncTeX, source line and print target"
+    elif args.busy_inverse:
+        scope = ["--busy-inverse"]
+        finished = "gated build, queued PDF input, latest selection, and print target"
     functional = execute(selected, run, bridge, "functional", *scope)
     if not scope:
         functional = {"defaultProjectName": functional,
@@ -222,6 +229,11 @@ def main():
     if args.inverse_only:
         evidence["conditions"]["output"] = ("Command-click and the inverse menu command use the same actual B.pdf text point. "
                                            "Both resolve through the real SyncTeX bridge. Capture the subsequent print source before showing the panel.")
+        del evidence["conditions"]["live"]
+    if args.busy_inverse:
+        evidence["conditions"]["output"] = ("A real A build waits at a controlled pre-compiler gate. Native PDF events target B.pdf's second page. "
+                                               "The ordinary AppKit menu is captured at its presentation boundary and its real action invokes SyncTeX.")
+        evidence["conditions"]["settledMS"] = "Through release, actual compilation, resolving the clicked source, and deferred workspace work"
         del evidence["conditions"]["live"]
     (run / "native.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(differences, indent=2), flush=True)
