@@ -566,6 +566,11 @@ enum AIKeychain {
             else { panel.onCommit?() }
             return true
         }
+        transcript.onRevisionLockedInsert = { [weak self] before in
+            guard let self, let panel = revisionSurface,
+                  let row = revisionRow(at: transcript.selectedRange().location, in: transcript, panel: panel) else { return false }
+            return panel.insertNearLocked(row: row.id, before: before)
+        }
         transcript.foldClick = { [weak self] event in
             guard let self else { return false }
             return clickRevisionRow(event) || clickTurnFold(event)
@@ -754,15 +759,23 @@ enum AIKeychain {
                 refreshRevision(panel, anchor: anchor)
             }
             panel.onHeightChange = { [weak self, weak panel] in
-                guard let self, revisionResize == nil else { return }
-                revisionResize = Task { [weak self, weak panel] in
-                    guard let self else { return }
-                    revisionResize = nil
-                    guard let panel, revisionSurface === panel else { return }
-                    refreshRevision(panel, anchor: panel.visibleAnchor())
-                }
+                if let panel { self?.scheduleRevisionResize(panel) }
             }
             panel.onNotice = { [weak self] in self?.showNotice($0) }
+            panel.onRevealSource = { [weak self, weak panel] in
+                guard let self, let panel, let placement = practicePlacements.first(where: { $0.view === panel }) else { return }
+                if panel.superview === transcript, reading.documentVisibleRect.intersects(panel.frame) { return }
+                transcript.scrollRangeToVisible(NSRange(location: placement.offset, length: 1))
+                placeReadingOverlays()
+            }
+            panel.onFocusLocked = { [weak self, weak panel] id, atEnd in
+                guard let self, let panel, let row = panel.rows.first(where: { $0.id == id }),
+                      let range = revisionReadingSpan(turn: panel.revision.turnId, row: row) else { return }
+                transcript.scrollRangeToVisible(range)
+                window?.makeFirstResponder(transcript)
+                let offset = atEnd ? max(range.location, NSMaxRange(range) - 1) : range.location
+                transcript.setSelectedRange(NSRange(location: offset, length: 0))
+            }
             panel.onDismissSource = { [weak self, weak panel] id in
                 guard let self, let panel, let row = panel.rows.first(where: { $0.id == id }),
                       let offset = revisionReadingOffset(turn: panel.revision.turnId, row: row) else { return }
@@ -782,6 +795,29 @@ enum AIKeychain {
         if let anchor, let row = panel.rows.first(where: { $0.id == anchor.id }) {
             restoreRevisionReading(turn: panel.revision.turnId, row: row, windowTop: anchor.top)
             placeReadingOverlays()
+        }
+    }
+
+    private func scheduleRevisionResize(_ panel: AIRevisionPanel) {
+        guard revisionResize == nil else { return }
+        revisionResize = Task { [weak self, weak panel] in
+            guard let self else { return }
+            revisionResize = nil
+            guard let panel, revisionSurface === panel,
+                  let index = practicePlacements.firstIndex(where: { $0.view === panel }),
+                  let storage = transcript.textStorage else { return }
+            let placement = practicePlacements[index]
+            let size = NSSize(width: tableViewportWidth, height: panel.editorHeight)
+            guard placement.size != size, placement.offset < storage.length else { return }
+            let anchor = panel.visibleAnchor()
+            practicePlacements[index].size = size
+            let range = NSRange(location: placement.offset, length: 1)
+            storage.addAttribute(.attachment, value: spacer(size), range: range)
+            placeReadingOverlays()
+            if let anchor, let row = panel.rows.first(where: { $0.id == anchor.id }) {
+                restoreRevisionReading(turn: panel.revision.turnId, row: row, windowTop: anchor.top)
+                placeReadingOverlays()
+            }
         }
     }
 
@@ -822,6 +858,7 @@ enum AIKeychain {
 
     @objc private func readingSizeChanged() {
         if historyRevealPending { revealHistoryRow() }
+        if let revisionSurface { scheduleRevisionResize(revisionSurface) }
         guard followsLiveReply, readingResize == nil else { return }
         readingResize = Task { [weak self] in
             guard let self else { return }
@@ -2350,9 +2387,9 @@ enum AIKeychain {
               event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty else { return false }
         let point = transcript.convert(event.locationInWindow, from: nil)
         let offset = transcript.characterIndexForInsertion(at: point)
-        guard let row = revisionRow(at: offset, in: transcript, panel: panel), panel.selectingRows || !row.locked else { return false }
+        guard let row = revisionRow(at: offset, in: transcript, panel: panel) else { return false }
         panel.activate(row, top: revisionTop(turn: panel.revision.turnId, row: row))
-        return true
+        return panel.selectingRows || !row.locked
     }
 
     private func revisionTop(turn: String, row: AIRevisionRow) -> CGFloat? {
@@ -2365,13 +2402,20 @@ enum AIKeychain {
     }
 
     private func revisionReadingOffset(turn: String, row: AIRevisionRow) -> Int? {
-        guard let source = row.sourceRange, source.length > 0,
-              let span = bodySpans.first(where: {
-                  $0.turn == turn && $0.segment.id == row.segmentId && $0.reader == nil &&
-                      NSIntersectionRange($0.source, source).length > 0
-              }) else { return nil }
-        let intersection = NSIntersectionRange(span.source, source)
-        return span.visibleRange(intersection).location
+        revisionReadingSpan(turn: turn, row: row, firstOnly: true)?.location
+    }
+
+    private func revisionReadingSpan(turn: String, row: AIRevisionRow, firstOnly: Bool = false) -> NSRange? {
+        guard let source = row.sourceRange, source.length > 0 else { return nil }
+        var covered: NSRange?
+        for span in bodySpans where span.turn == turn && span.segment.id == row.segmentId && span.reader == nil {
+            let intersection = NSIntersectionRange(span.source, source)
+            guard intersection.length > 0 else { continue }
+            let visible = span.visibleRange(intersection)
+            if firstOnly { return visible }
+            covered = covered.map { NSUnionRange($0, visible) } ?? visible
+        }
+        return covered
     }
 
     func restoreRevisionReading(turn: String, row: AIRevisionRow, windowTop: CGFloat) {
@@ -2825,6 +2869,7 @@ private extension NSAttributedString.Key {
     var headingClick: ((NSPoint) -> Void)?
     var headingKey: (() -> Bool)?
     var onRevisionCommand: ((String) -> Bool)?
+    var onRevisionLockedInsert: ((Bool) -> Bool)?
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldUse attributes: [NSAttributedString.Key: Any],
                        forDrawingToScreen drawingToScreen: Bool, atCharacterIndex character: Int,
@@ -2869,6 +2914,10 @@ private extension NSAttributedString.Key {
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
            let command = event.charactersIgnoringModifiers, ["s", "z"].contains(command),
            onRevisionCommand?(command) == true { return }
+        if !annotationMarking, [36, 76].contains(event.keyCode), !event.isARepeat {
+            let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
+            if (modifiers.isEmpty || modifiers == .shift), onRevisionLockedInsert?(modifiers == .shift) == true { return }
+        }
         if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,

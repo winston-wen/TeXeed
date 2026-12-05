@@ -30,6 +30,10 @@ import AppKit
             try await runStructure(project: project)
             return
         }
+        if CommandLine.arguments.contains("--navigation") {
+            try await runNavigation(project: project)
+            return
+        }
         let baseline = CommandLine.arguments.contains("--baseline")
         let escape = CommandLine.arguments.contains("--escape")
         let measure = CommandLine.arguments.contains("--measure")
@@ -108,7 +112,10 @@ import AppKit
                       "editing created additional source editors")
         }
 
-        editor.setSelectedRange(NSRange(location: 4, length: 0))
+        let paragraph = editor.string
+        let splitOffset = 4
+        let continuation = (paragraph as NSString).substring(from: splitOffset)
+        editor.setSelectedRange(NSRange(location: splitOffset, length: 0))
         if !baseline, !measure {
             let lit = try caretPixels(in: editor, window: window, output: output, name: "caret-on")
             try await Task.sleep(for: .milliseconds(315))
@@ -121,9 +128,12 @@ import AppKit
             measures["caretDarkPixels"] = Double(dark)
         }
         let splitStart = clock(), splitHeap = heap()
+        try check(editor.string == paragraph && editor.selectedRange() == NSRange(location: splitOffset, length: 0),
+                  "the selected source changed before splitting: \(editor.string) at \(editor.selectedRange())")
         editor.keyDown(with: try key(window, code: 36, characters: "\r"))
         try await until("Enter split and transferred to the continuation") {
-            active()?.string.hasPrefix("4 段") == true || active()?.string.hasPrefix(" 段") == true
+            guard let editor = active() else { return false }
+            return editor.string == continuation && editor.isEditable && window.firstResponder === editor
         }
         let splitCaret = try require("continuation caret", active())
         let sameReader = walk(pane).contains { $0 === reader && !$0.isHiddenOrHasHiddenAncestor }
@@ -135,9 +145,12 @@ import AppKit
             try check(abs(splitTop - oldPreviousTop) <= 4, "splitting moved the adjacent paragraph: \(oldPreviousTop) → \(splitTop)")
             try check(splitCaret.selectedRange().location == 0, "split caret did not land at the continuation start")
         }
-        splitCaret.setSelectedRange(NSRange(location: 0, length: 0))
+        if baseline { splitCaret.setSelectedRange(NSRange(location: 0, length: 0)) }
         splitCaret.keyDown(with: try key(window, code: 51, characters: "\u{7f}"))
-        try await until("Backspace joined and focused the original paragraph") { active()?.string.hasPrefix(target) == true }
+        try await until("Backspace joined and focused the original paragraph") {
+            guard let editor = active() else { return false }
+            return editor.string == paragraph && editor.isEditable && window.firstResponder === editor
+        }
         let joined = try require("joined source", active())
         if !baseline { try check(joined.selectedRange().location == 4, "join caret did not land at the seam") }
         joined.insertText("已校对。", replacementRange: NSRange(location: joined.string.utf16.count, length: 0))
@@ -323,6 +336,128 @@ import AppKit
                 try check(neighbour?.fontName != "AppleColorEmoji", "the bubble font changed the neighbouring text")
             }
         }
+    }
+
+    static func runNavigation(project: String) async throws {
+        let window = RevisionProbeWindow(contentRect: NSRect(x: 110, y: 75, width: 445, height: 720),
+                                        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        window.contentView = pane
+        window.makeKeyAndOrderFront(nil)
+        controller.show(root: project, selecting: "main")
+        let reader = try require("native transcript", walk(pane).compactMap { $0 as? AIReadingTextView }.first {
+            $0.accessibilityLabel() == "AI 回答阅读区"
+        })
+        let wrapped = "This paragraph wraps"
+        try await until("the wrapped and locked paragraphs") { reader.string.contains(wrapped) && reader.string.contains("表格后。") }
+        pane.layoutSubtreeIfNeeded()
+
+        func editor() -> NSTextView? {
+            walk(pane).compactMap { $0 as? NSTextView }.first {
+                $0.accessibilityLabel() == "正在整理的回答段落" && !$0.isHiddenOrHasHiddenAncestor
+            }
+        }
+        func source(_ prefix: String) async throws -> NSTextView {
+            try await until("focused source at \(prefix)") {
+                editor()?.string.hasPrefix(prefix) == true && window.firstResponder === editor()
+            }
+            return try require("focused source", editor())
+        }
+        func click(_ word: String, secondary: Bool) throws {
+            let range = (reader.string as NSString).range(of: word)
+            try check(range.location != NSNotFound, "missing rendered row \(word)")
+            let target = NSRange(location: range.location + 1, length: 1)
+            reader.scrollRangeToVisible(target)
+            let text = try textRect(target, in: reader)
+            let event = try require("native click", NSEvent.mouseEvent(with: secondary ? .rightMouseDown : .leftMouseDown,
+                location: NSPoint(x: text.midX, y: text.midY), modifierFlags: [], timestamp: clock() / 1000,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+            if secondary {
+                let menu = try require("answer context menu", reader.menu(for: event))
+                let edit = try require("整理这一段", menu.item(withTitle: "整理这一段"))
+                _ = NSApp.sendAction(try require("editing action", edit.action), to: edit.target, from: edit)
+            } else { reader.mouseDown(with: event) }
+        }
+        func press(_ view: NSTextView, _ code: UInt16, _ text: String, modifiers: NSEvent.ModifierFlags = []) throws {
+            view.keyDown(with: try key(window, code: code, characters: text, modifiers: modifiers))
+        }
+        func undo(_ view: NSTextView) throws {
+            try check(view.performKeyEquivalent(with: try key(window, code: 6, characters: "z", modifiers: .control)),
+                      "Ctrl+Z did not reach the revision editor")
+        }
+
+        try click(wrapped, secondary: true)
+        let initial = try await source(wrapped)
+        try check(initial.selectedRange().location == 0, "clicked row did not start at its beginning")
+        try press(initial, 123, "\u{f702}")
+        let previous = try await source("承接段。")
+        try check(previous.string == "承接段。" + AIReadingTypography.chatBubble && previous.selectedRange().location == 4,
+                  "Left should leave the caret before the preceding row's trailing anchor")
+        previous.setSelectedRange(NSRange(location: previous.string.utf16.count, length: 0))
+        try press(previous, 124, "\u{f703}")
+        let again = try await source(wrapped)
+        try check(again.selectedRange().location == 0, "Right should enter the next paragraph at zero")
+        let font = try require("source font", again.typingAttributes[.font] as? NSFont)
+        try check(font.pointSize == AIReadingTypography.bodySize, "the revision source did not use the reading point size")
+        let manager = try require("source line layout", again.layoutManager)
+        let container = try require("source text container", again.textContainer)
+        let narrowWidth = container.containerSize.width
+        window.setContentSize(NSSize(width: 570, height: 720))
+        try await until("a wider editor in the same paragraph") {
+            container.containerSize.width > narrowWidth + 100 && window.firstResponder === again
+        }
+        try check(again.selectedRange().location == 0, "widening the pane moved the source caret")
+        window.setContentSize(NSSize(width: 445, height: 720))
+        try await until("the restored narrow source width") {
+            abs(container.containerSize.width - narrowWidth) < 1 && window.firstResponder === again
+        }
+        manager.ensureLayout(for: container)
+        var lines: [NSRange] = []
+        manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: manager.numberOfGlyphs)) { _, _, _, glyphs, _ in
+            lines.append(glyphs)
+        }
+        try check(lines.count >= 3, "the shared question must occupy at least three displayed source rows")
+        let offsets = lines.map { manager.characterRange(forGlyphRange: $0, actualGlyphRange: nil) }
+        let sourceWidth = container.containerSize.width
+        let middle = manager.characterIndexForGlyph(at: lines[1].location + 2)
+        again.setSelectedRange(NSRange(location: middle, length: 0))
+        try press(again, 126, "\u{f700}")
+        try check(again.string.hasPrefix(wrapped), "Up from an interior display row left the paragraph")
+        again.setSelectedRange(NSRange(location: 0, length: 0))
+        try press(again, 126, "\u{f700}")
+        let top = try await source("承接段。")
+        try check(top.selectedRange().location == 4, "Up from the first display row landed after the protected link")
+        top.setSelectedRange(NSRange(location: top.string.utf16.count, length: 0))
+        try press(top, 124, "\u{f703}")
+        let body = try await source(wrapped)
+        body.setSelectedRange(NSRange(location: middle, length: 0))
+        try press(body, 125, "\u{f701}")
+        try check(body.string.hasPrefix(wrapped), "Down from an interior display row left the paragraph")
+        let lastLine = manager.characterIndexForGlyph(at: lines.last!.location)
+        body.setSelectedRange(NSRange(location: lastLine, length: 0))
+        try press(body, 125, "\u{f701}")
+        let beforeFormula = try await source("下一段。")
+        try check(beforeFormula.selectedRange().location == 0, "Down from the final display line did not enter at zero")
+
+        beforeFormula.setSelectedRange(NSRange(location: beforeFormula.string.utf16.count, length: 0))
+        try press(beforeFormula, 124, "\u{f703}")
+        try await until("locked formula has read-only focus") { editor() == nil && window.firstResponder === reader }
+        try press(reader, 36, "\r")
+        try await until("Enter opened an empty paragraph after the formula") { editor()?.string == "" && window.firstResponder === editor() }
+        try undo(try require("new paragraph after the formula", editor()))
+        try await until("undo restored the formula's read-only focus") { editor() == nil && window.firstResponder === reader }
+        try click("公式后。", secondary: false)
+        let beforeTable = try await source("公式后。")
+        beforeTable.setSelectedRange(NSRange(location: beforeTable.string.utf16.count, length: 0))
+        try press(beforeTable, 124, "\u{f703}")
+        try await until("locked table has read-only focus") { editor() == nil && window.firstResponder === reader }
+        try press(reader, 36, "\r", modifiers: .shift)
+        try await until("Shift+Enter opened an empty paragraph before the table") { editor()?.string == "" && window.firstResponder === editor() }
+        try undo(try require("new paragraph before the table", editor()))
+        try await until("undo restored the table's read-only focus") { editor() == nil && window.firstResponder === reader }
+        print("PASS native arrow navigation through \(lines.count) source lines, two protected rows and one trailing reference")
+        print("Source width \(sourceWidth), font \(font.fontName), displayed ranges \(offsets)")
     }
 
     static func caretPixels(in editor: NSTextView, window: NSWindow, output: URL, name: String) throws -> Int {

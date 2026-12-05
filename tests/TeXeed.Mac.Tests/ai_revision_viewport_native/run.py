@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import plistlib
 import runpy
+import shutil
 import subprocess
 import tempfile
 
@@ -19,6 +20,9 @@ def build(sources, output):
     contents = output / 'RevisionViewportProbe.app' / 'Contents'
     binary = contents / 'MacOS' / 'RevisionViewportProbe'
     binary.parent.mkdir(parents=True)
+    fonts = contents / 'Resources/Assets/Fonts'
+    fonts.mkdir(parents=True)
+    shutil.copy2(ROOT / 'src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf', fonts)
     (contents / 'Info.plist').write_bytes(plistlib.dumps(dict(
         CFBundleIdentifier='org.texeed.RevisionViewportProbe',
         CFBundleExecutable='RevisionViewportProbe', CFBundlePackageType='APPL')))
@@ -43,6 +47,29 @@ def fixture(directory):
     return project, home, notebook, paragraphs
 
 
+
+def navigation_fixture(directory):
+    project = directory / 'project'
+    project.mkdir()
+    home = directory / 'state'
+    notebooks = home / 'ai' / 'projects'
+    notebooks.mkdir(parents=True)
+    notebook = notebooks / (sha256(str(project).upper().encode()).hexdigest().upper() + '.json')
+    wrapped = ('This paragraph wraps across several lines in a narrow reading pane. Check that going down moves inside '
+               'the paragraph until the final displayed line, then switches to the following paragraph.')
+    answer = '\n\n'.join(('起始段。', '承接段。', wrapped, '下一段。', '$$E=mc^2$$', '公式后。',
+                            '| 项目 | 数值 |\n| --- | --- |\n| A | 1 |', '表格后。'))
+    turn = dict(Id='navigation', Question='逐段导航', Answer=answer,
+                Segments=[dict(Id='source', Kind='final', Text=answer)])
+    offset = answer.index('承接段。')
+    anchor = dict(TurnId='navigation', SegmentId='source', Offset=offset, TextOffset=offset,
+                  Length=4, Quote='承接段。', Revision='original')
+    result = dict(ActiveConversationId='main', Conversations=[
+        dict(Id='main', Title='按显示行导航', Draft='保留', Permission=0, Turns=[turn]),
+        dict(Id='branch', Title='原有追问', ParentConversationId='main', BranchAnchor=anchor, Turns=[])])
+    notebook.write_text(json.dumps(result, ensure_ascii=False))
+    return project, home, notebook, answer
+
 def run(args):
     args.output.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix='revision-', dir=args.output.resolve()))
@@ -51,6 +78,8 @@ def run(args):
     if args.structure:
         bridge_fixture = runpy.run_path(str(HERE.parent / 'ai_revision_undo_bridge.py'))
         project, home, notebook, branches = bridge_fixture['seed'](directory)
+    elif args.navigation:
+        project, home, notebook, answer = navigation_fixture(directory)
     else:
         project, home, notebook, paragraphs = fixture(directory)
     env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()), CFFIXED_USER_HOME=str(home))
@@ -63,9 +92,16 @@ def run(args):
         invocation.append('--measure')
     if args.structure:
         invocation.append('--structure')
+    if args.navigation:
+        invocation.append('--navigation')
     subprocess.run(invocation, env=env, timeout=60, check=True)
     book = json.loads(notebook.read_text())
     saved = book['Conversations'][0]
+    if args.navigation:
+        [turn] = saved['Turns']
+        assert turn['Answer'] == answer and not turn.get('UserRevisionDraft') and not turn.get('RevisionHistory')
+        assert saved['Draft'] == '保留'
+        return
     if args.structure:
         [turn] = saved['Turns']
         assert turn['Answer'] == bridge_fixture['ANSWER'] and not turn.get('RevisionHistory')
@@ -93,5 +129,6 @@ if __name__ == '__main__':
     parser.add_argument('--baseline', action='store_true')
     parser.add_argument('--escape', action='store_true')
     parser.add_argument('--structure', action='store_true')
+    parser.add_argument('--navigation', action='store_true')
     parser.add_argument('--measure', action='store_true', help='Measure UI without screenshot drawing between operations')
     run(parser.parse_args())

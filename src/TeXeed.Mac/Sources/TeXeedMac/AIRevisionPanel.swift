@@ -11,6 +11,8 @@ import AppKit
     var onReadingChange: (((id: String, top: CGFloat)?) -> Void)?
     var onHeightChange: (() -> Void)?
     var onDismissSource: ((String?) -> Void)?
+    var onRevealSource: (() -> Void)?
+    var onFocusLocked: ((String, Bool) -> Void)?
     var onFlushDraft: (() -> Void)?
     var onNotice: ((String) -> Void)?
     var readingTop: ((AIRevisionRow) -> CGFloat?)?
@@ -21,6 +23,7 @@ import AppKit
     private let editing = NSScrollView()
     private var loading = false
     private var folded = false
+    private var lockedFocus: String?
     private var busy = false
     private var splitAfter: (id: String, additionalRows: Int)?
     private var seam: Int?
@@ -137,6 +140,8 @@ import AppKit
 
     func focusEditor() {
         guard editingRow != nil else { return }
+        lockedFocus = nil
+        onRevealSource?()
         window?.makeFirstResponder(editor)
     }
 
@@ -181,6 +186,7 @@ import AppKit
             return true
         }
         editor.onJoin = { [weak self] backward in self?.join(backward: backward) ?? false }
+        editor.onNavigate = { [weak self] forward in self?.visitAdjacentParagraph(forward: forward) ?? false }
         editing.documentView = editor
     }
 
@@ -210,7 +216,7 @@ import AppKit
     }
 
     private func plainAttributes() -> [NSAttributedString.Key: Any] {
-        [.font: NSFont.monospacedSystemFont(ofSize: 16, weight: .regular), .foregroundColor: palette.ink]
+        [.font: AIReadingTypography.body, .foregroundColor: palette.ink]
     }
 
     private func loadEditor(_ row: AIRevisionRow) {
@@ -237,18 +243,59 @@ import AppKit
     func activate(_ row: AIRevisionRow, top: CGFloat?) {
         guard !busy else { return }
         if var selected = selectedRows {
+            guard !row.locked else { return }
             if !selected.insert(row.id).inserted { selected.remove(row.id) }
             selectedRows = selected
             onReadingChange?(nil)
             return
         }
-        guard !row.locked else { return }
+        if row.locked {
+            selectLocked(row, atEnd: false)
+            return
+        }
         if !folded, active == row.id { focusEditor(); return }
         if let change = activeChange { onDraft?(change) }
         active = row.id
         folded = false
         if let top { pendingAnchor = (row.id, top) }
         rebuild(focus: true)
+    }
+
+    private func visitAdjacentParagraph(forward: Bool) -> Bool {
+        guard !busy, let row = editingRow, let index = rows.firstIndex(where: { $0.id == row.id }),
+              rows.indices.contains(index + (forward ? 1 : -1)) else { return false }
+        let next = rows[index + (forward ? 1 : -1)]
+        if next.locked {
+            selectLocked(next, atEnd: !forward)
+        } else {
+            activate(next, top: windowTop(of: next.id))
+            let offset = forward ? 0 : sourceLength(of: edits[next.id]?.parts ?? next.parts, skippingEndLinks: true)
+            setEditorSelection(NSRange(location: offset, length: 0))
+        }
+        return true
+    }
+
+    private func selectLocked(_ row: AIRevisionRow, atEnd: Bool) {
+        if let change = activeChange { onDraft?(change) }
+        let top = windowTop(of: row.id)
+        active = row.id
+        lockedFocus = row.id
+        folded = true
+        if let top { pendingAnchor = (row.id, top) }
+        rebuild(focus: false)
+        onFocusLocked?(row.id, atEnd)
+    }
+
+    func insertNearLocked(row: String, before: Bool) -> Bool {
+        guard !busy, selectedRows == nil, lockedFocus == row,
+              rows.contains(where: { $0.id == row && $0.locked }) else { return false }
+        rememberStructure()
+        pendingAnchor = visibleAnchor()
+        splitAfter = (row, before ? -1 : 1)
+        folded = false
+        onChangeStructure?([.init(row: row, position: before ? "before" : "after",
+                                  paragraphs: [.init(level: 0, parts: [])])], row)
+        return true
     }
 
     override func menu(for event: NSEvent) -> NSMenu? { paragraphMenu(active) }
@@ -453,7 +500,11 @@ import AppKit
         selectedRows = nil
         folded = false
         display(revision, selecting: cursor.row, focus: true)
-        setEditorSelection(cursor.selection)
+        if let row = rows.first(where: { $0.id == cursor.row && $0.locked }) {
+            selectLocked(row, atEnd: false)
+        } else {
+            setEditorSelection(cursor.selection)
+        }
     }
 
     private func restore(_ cursor: Cursor, paragraph: AIRevisionParagraph) {
@@ -575,6 +626,7 @@ private final class RevisionPartBox: NSObject {
     var onSplit: (() -> Void)?
     var onUndo: (() -> Bool)?
     var onJoin: ((Bool) -> Bool)?
+    var onNavigate: ((Bool) -> Bool)?
 
     private var caretStart: TimeInterval = 0
     private var caretBox = NSRect.zero
@@ -680,6 +732,15 @@ private final class RevisionPartBox: NSObject {
         didChangeText()
     }
 
+    private func atVisualEdge(offset: Int, forward: Bool) -> Bool {
+        guard let layoutManager, let textContainer, string.utf16.count > 0 else { return true }
+        layoutManager.ensureLayout(for: textContainer)
+        let glyph = layoutManager.glyphIndexForCharacter(at: min(offset, string.utf16.count - 1))
+        var line = NSRange()
+        _ = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+        return forward ? NSMaxRange(line) == layoutManager.numberOfGlyphs : line.location == 0
+    }
+
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if !hasMarkedText(), modifiers == .control, event.charactersIgnoringModifiers == "z", onUndo?() == true { return }
@@ -693,6 +754,13 @@ private final class RevisionPartBox: NSObject {
             if range.length > 0, [51, 117].contains(event.keyCode) {
                 insertText("", replacementRange: range)
                 return
+            }
+            if range.length == 0, [123, 124, 125, 126].contains(event.keyCode) {
+                let forward = event.keyCode == 124 || event.keyCode == 125
+                let vertical = event.keyCode == 125 || event.keyCode == 126
+                let atEdge = vertical ? atVisualEdge(offset: range.location, forward: forward)
+                    : range.location == (forward ? length : 0)
+                if atEdge, onNavigate?(forward) == true { return }
             }
             switch event.keyCode {
             case 53: onEscape?(); return

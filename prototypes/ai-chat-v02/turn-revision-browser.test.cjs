@@ -289,6 +289,14 @@ async function checkCaretBlink(page,editor,dir){
   assert.equal(await first.textContent(),adjacentDraft);
   assert.deepEqual(await protectedOrder(),adjacentLinks);
   assert.equal(await first.evaluate(node=>node===document.activeElement),true);
+  await caret(first,'start',true);await page.keyboard.insertText('承接段。');
+  await caret(row('up-p2'),'start');await page.keyboard.press('ArrowLeft');
+  assert.equal(await first.evaluate(node=>{
+    const range=getSelection().getRangeAt(0).cloneRange();range.setStart(node,0);
+    return node===document.activeElement&&range.toString()==='承接段。';
+  }),true,'向左跨段应停在末尾的追问引用之前');
+  await page.keyboard.press('Control+z');
+  assert.equal(await first.textContent(),adjacentDraft);
   await caret(first,'start',true);
   const ime=await page.context().newCDPSession(page);await ime.send('Input.imeSetComposition',{text:'zheng',selectionStart:5,selectionEnd:5});
   await ime.send('Input.insertText',{text:'整句重写'});await ime.detach();

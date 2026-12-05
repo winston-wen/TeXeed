@@ -546,6 +546,17 @@
     cancelAnimationFrame(caretFrame);caretFrame=0;caret.remove();
   }
   function caretIn(i,at){setCaret(body.querySelectorAll('.words')[i],at)}
+  function endOfSource(parts){
+    let end=parts.length;
+    while(end&&!isText(parts[end-1])&&!atomic(parts[end-1].ref))end--;
+    return lengthOf(parts.slice(0,end));
+  }
+  function focusLocked(words,forward){
+    words.focus({preventScroll:true});
+    const range=document.createRange();range.selectNodeContents(words);range.collapse(forward);
+    const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+    words.scrollIntoView({block:'nearest'});
+  }
   function removeEmpty(i,forward){
     const row=paragraphs[i],links=refs(row.parts);
     if((i===0&&links.length)||links.some(p=>atomic(p.ref))||paragraphs.length===1){
@@ -559,7 +570,7 @@
     }
     paragraphs.splice(i,1);render();
     if(forward||i===0)caretIn(i,0);
-    else {const previous=paragraphs[i-1].parts;let end=previous.length;while(end&&!isText(previous[end-1])&&!atomic(previous[end-1].ref))end--;caretIn(i-1,lengthOf(previous.slice(0,end)));}
+    else caretIn(i-1,endOfSource(paragraphs[i-1].parts));
     notice.textContent=links.length?'引用已移至上一段。':'空白段落已删除。';
   }
   function deferDraftCleanup(id){
@@ -686,8 +697,8 @@
           const next=forward?i+1:i-1;
           if(boundary&&paragraphs[next]){
             e.preventDefault();
-            if(protectedBlock(paragraphs[next]))body.children[next].querySelector('.words').focus();
-            else caretIn(next,forward?0:lengthOf(paragraphs[next].parts));
+            if(protectedBlock(paragraphs[next]))focusLocked(body.children[next].querySelector('.words'),forward);
+            else caretIn(next,forward?0:endOfSource(paragraphs[next].parts));
           }
         }
       }
