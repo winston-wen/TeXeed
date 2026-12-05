@@ -54,6 +54,19 @@ catch (error) {
     await page.waitForTimeout(2000);
     const distanceToBottom = await reader.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop);
     assert(distanceToBottom < 5, 'reader at the bottom must continue to follow an answer');
+    await page.locator('#composer').fill('在尾端附近继续读'); await page.locator('#send').click();
+    await page.waitForTimeout(160);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -18);
+    await page.waitForFunction(() => {
+      const reader = document.getElementById('reader');
+      const gap = reader.scrollHeight - reader.clientHeight - reader.scrollTop;
+      return gap >= 10 && gap <= 30;
+    });
+    const nearTail = await reader.evaluate(el => el.scrollTop);
+    await page.waitForTimeout(1800);
+    assert(Math.abs((await reader.evaluate(el => el.scrollTop)) - nearTail) < 5,
+      'a shallow upward reading gesture must also cancel bottom follow');
     await require('./fold-boundary-wheel-browser.cjs')(page);
     assert.deepEqual(errors, []);
     console.log('PASS: wheel cancels delayed restore; reopen keeps viewport and draft; answer completion respects reading and follows at bottom');

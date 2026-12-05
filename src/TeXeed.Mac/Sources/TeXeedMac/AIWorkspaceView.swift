@@ -233,6 +233,8 @@ enum AIKeychain {
     private var retryingTurn: String?
     private var continuingPractice = false
     private var isSending = false
+    private var followsLiveReply = false
+    private var readingResize: Task<Void, Never>?
     private var pendingOrder: [String] = []
     private var pendingSegments: [String: String] = [:]
     private var pendingRedraw: Task<Void, Never>?
@@ -296,6 +298,7 @@ enum AIKeychain {
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
         if replacingConversation {
             acceptedTurnID = nil
+            followsLiveReply = false
             mentions.dismiss()
             equationPopover.close()
         }
@@ -326,7 +329,7 @@ enum AIKeychain {
         updateBranchNavigation(conversations.map(AIConversationRelation.init))
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
-        if transcriptChanged { renderTranscript(scrollToEnd: false) }
+        if transcriptChanged { renderTranscript(scrollToEnd: followsLiveReply) }
         if replacingConversation {
             reading.contentView.scroll(to: next.flatMap { viewportByConversation[$0.id] } ?? .zero)
             reading.reflectScrolledClipView(reading.contentView)
@@ -338,6 +341,9 @@ enum AIKeychain {
                      continuingPractice: Bool = false) {
         status.stringValue = text
         let previousSending = isSending
+        if sending && !previousSending {
+            followsLiveReply = pending != nil || retrying != nil || readingTailDistance <= 45
+        }
         isSending = sending
         if sending != previousSending { liveContextUsage = nil }
         if !sending { acceptedTurnID = nil }
@@ -354,10 +360,11 @@ enum AIKeychain {
             pendingOrder.removeAll()
             pendingRedraw?.cancel()
             pendingRedraw = nil
-            renderTranscript(scrollToEnd: true)
+            renderTranscript(scrollToEnd: followsLiveReply)
         } else if previousSending != sending, current?.turns.last?.canRetry == true {
-            renderTranscript(scrollToEnd: false)
+            renderTranscript(scrollToEnd: followsLiveReply)
         }
+        if !sending { followsLiveReply = false }
         composer.isEditable = current != nil && !savingFollowUps
         stopButton.isHidden = !sending
         sendButton.isHidden = sending
@@ -393,8 +400,7 @@ enum AIKeychain {
                     try await Task.sleep(for: .milliseconds(60))
                     guard let self else { return }
                     pendingRedraw = nil
-                    let nearEnd = reading.documentVisibleRect.maxY + 45 >= transcript.bounds.maxY
-                    renderTranscript(scrollToEnd: nearEnd)
+                    renderTranscript(scrollToEnd: followsLiveReply)
                 } catch { return }
             }
         default: break
@@ -441,7 +447,7 @@ enum AIKeychain {
     func acceptLiveTurn(_ id: String) {
         guard isSending, id != acceptedTurnID else { return }
         acceptedTurnID = id
-        if current?.turns.contains(where: { $0.id == id }) == true { renderTranscript(scrollToEnd: false) }
+        if current?.turns.contains(where: { $0.id == id }) == true { renderTranscript(scrollToEnd: followsLiveReply) }
     }
 
     @discardableResult func clearDraft(ifMatching submitted: String) -> Bool {
@@ -504,8 +510,16 @@ enum AIKeychain {
         reading.hasVerticalScroller = true
         reading.drawsBackground = false
         reading.contentView.postsBoundsChangedNotifications = true
+        reading.contentView.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(readingSizeChanged),
+                                               name: NSView.frameDidChangeNotification, object: reading.contentView)
         NotificationCenter.default.addObserver(self, selector: #selector(updateVisibleFormulas),
                                                name: NSView.boundsDidChangeNotification, object: reading.contentView)
+        transcript.onVerticalNavigation = { [weak self] finished in self?.trackReadingNavigation(finished: finished) }
+        NotificationCenter.default.addObserver(self, selector: #selector(readingScrollBegan),
+                                               name: NSScrollView.willStartLiveScrollNotification, object: reading)
+        NotificationCenter.default.addObserver(self, selector: #selector(readingScrollChanged),
+                                               name: NSScrollView.didLiveScrollNotification, object: reading)
         reading.documentView = transcript
         reading.setContentHuggingPriority(.defaultLow, for: .vertical)
         readerSurface.setContentHuggingPriority(.defaultLow, for: .vertical)
@@ -673,6 +687,36 @@ enum AIKeychain {
         panel.display(state, reset: reset)
     }
 
+    private var readingTailDistance: CGFloat {
+        max(0, transcript.bounds.maxY - reading.documentVisibleRect.maxY)
+    }
+
+    private func trackReadingNavigation(finished: Bool) {
+        if isSending { followsLiveReply = finished && readingTailDistance <= 2 }
+    }
+
+    @objc private func readingSizeChanged() {
+        guard followsLiveReply, readingResize == nil else { return }
+        readingResize = Task { [weak self] in
+            guard let self else { return }
+            readingResize = nil
+            if followsLiveReply { scrollToReadingTail() }
+        }
+    }
+
+    @objc private func readingScrollBegan() { trackReadingNavigation(finished: false) }
+    @objc private func readingScrollChanged() { trackReadingNavigation(finished: true) }
+
+    private func scrollToReadingTail() {
+        guard let storage = transcript.textStorage, storage.length > 0 else { return }
+        transcript.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
+        let clip = reading.contentView
+        var bounds = clip.bounds
+        bounds.origin.y = transcript.frame.maxY
+        clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+        reading.reflectScrolledClipView(clip)
+    }
+
     private func renderTranscript(scrollToEnd: Bool) {
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
@@ -831,7 +875,7 @@ enum AIKeychain {
         }
         schedulePracticeLayout()
         if scrollToEnd {
-            transcript.scrollRangeToVisible(NSRange(location: result.length, length: 0))
+            scrollToReadingTail()
         } else {
             if savedSelection.location <= result.length, NSMaxRange(savedSelection) <= result.length {
                 transcript.setSelectedRange(savedSelection)
@@ -1530,7 +1574,9 @@ enum AIKeychain {
             storage.endEditing()
             remapReaderOffsets(reader, using: mapper.range)
             if selection.location != NSNotFound { reader.setSelectedRange(mapper.range(selection)) }
-            if let origin, let (previous, offset) = viewport, reading.contentView.bounds.origin == origin,
+            if reader === transcript, followsLiveReply {
+                scrollToReadingTail()
+            } else if let origin, let (previous, offset) = viewport, reading.contentView.bounds.origin == origin,
                mapper.offset(previous) < storage.length {
                 let next = mapper.offset(previous)
                 manager.ensureLayout(forCharacterRange: NSRange(location: next, length: 1))
@@ -1642,6 +1688,7 @@ enum AIKeychain {
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil) {
         let reader = target ?? transcript
         guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
+        followsLiveReply = false
         reader.setSelectedRange(range)
         if reader === transcript {
             transcript.scrollRangeToVisible(range)
@@ -1891,6 +1938,7 @@ enum AIKeychain {
         }
         if key.hasPrefix("texeed-retry:") { onRetry?(String(key.dropFirst("texeed-retry:".count))); return true }
         if key.hasPrefix("texeed-turn:") {
+            followsLiveReply = false
             let id = String(key.dropFirst("texeed-turn:".count))
             changeTurnFold(.reveal, id: id)
             if let turn = foldControls.first(where: { $0.id == id }),
@@ -2158,6 +2206,7 @@ private extension NSAttributedString.Key {
 }
 
 @MainActor final class AIReadingTextView: NSTextView {
+    var onVerticalNavigation: ((Bool) -> Void)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var annotationSelected: (() -> Void)?
     var annotationCancelled: (() -> Void)?
@@ -2187,7 +2236,11 @@ private extension NSAttributedString.Key {
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
            (foldKey?() == true || headingKey?() == true) { return }
+        let page = [115, 116, 119, 121].contains(event.keyCode)
+        let documentEdge = event.modifierFlags.contains(.command) && [125, 126].contains(event.keyCode)
+        if page || documentEdge { onVerticalNavigation?(false) }
         super.keyDown(with: event)
+        if page || documentEdge { onVerticalNavigation?(true) }
     }
 
     private func formulaIndex(at localPoint: NSPoint) -> Int? {

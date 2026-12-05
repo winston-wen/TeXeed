@@ -1,0 +1,296 @@
+import AppKit
+
+@main @MainActor
+private struct ColdReaderProbe {
+    struct Failure: LocalizedError {
+        let errorDescription: String?
+        init(_ message: String) { errorDescription = message }
+    }
+
+    struct Sample: Codable {
+        let cause: String
+        let turn: Int
+        let character: Int
+        let line: String
+        let lineY: CGFloat
+        let turnY: CGFloat
+        let offset: CGFloat
+        let height: CGFloat
+    }
+
+    static func main() {
+        let application = NSApplication.shared
+        application.setActivationPolicy(.accessory)
+        Task {
+            do { try await run(); exit(0) }
+            catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
+        }
+        application.run()
+        exit(2)
+    }
+
+    static func run() async throws {
+        let args = CommandLine.arguments
+        let path = args[1]
+        let store = URL(fileURLWithPath: args[2])
+        let report = URL(fileURLWithPath: args[3])
+        let mode = args[4]
+        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 860, height: 1060),
+                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        window.orderFront(nil)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "reader")
+        let scroll = try require(reader.enclosingScrollView, "scroll view")
+        let manager = try require(reader.layoutManager, "TextKit layout manager")
+        let container = try require(reader.textContainer, "TextKit text container")
+        let storage = try require(reader.textStorage, "TextKit storage")
+        let viewport = { scroll.documentVisibleRect }
+        var samples: [Sample] = []
+        defer {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            try? encoder.encode(samples).write(to: report)
+        }
+        let start = ContinuousClock.now
+        controller.show(root: path, selecting: "root")
+        try await until("conversation loaded") { reader.string.contains("第 11 组怎样读取？") }
+        pane.layoutSubtreeIfNeeded()
+        reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
+        let loadMs = milliseconds(since: start)
+        try await Task.sleep(for: .milliseconds(220))
+
+        let text = storage.string as NSString
+        let regex = try NSRegularExpression(pattern: #"(?m)^\[(\d+)\]"#)
+        let matches = regex.matches(in: storage.string, range: NSRange(location: 0, length: storage.length))
+        let markers: [(Int, Int)] = matches.compactMap { match in
+            Int(text.substring(with: match.range(at: 1))).map { ($0, match.range.location) }
+        }
+        try check(markers.map(\.0) == Array(1...11), "expected native turn badges, got \(markers.map(\.0))")
+        func firstFormula() -> AIFormulaGroup? {
+            var first: AIFormulaGroup?
+            storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, _, stop in
+                first = value as? AIFormulaGroup
+                if first != nil { stop.pointee = true }
+            }
+            return first
+        }
+        try check(firstFormula()?.isResolved == false, "cold long first turn formula already resolved or missing")
+        if ProcessInfo.processInfo.environment["TEXEED_TEST_COLD_PRACTICE"] == "1" {
+            let buttons = views(scroll).compactMap { $0 as? NSButton }.map(\.title)
+            try check(buttons.contains("记录距离") && buttons.contains("记录时间"),
+                      "mixed fixture did not mount native practice controls in the late turns")
+        }
+
+        func line(at character: Int) -> NSRect {
+            let glyph = manager.glyphIndexForCharacter(at: character)
+            return manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+        }
+        @discardableResult func sample(_ cause: String) throws -> Sample {
+            let visible = viewport()
+            let y = visible.midY - reader.textContainerOrigin.y
+            let glyph = manager.glyphIndex(for: NSPoint(x: 190, y: y), in: container)
+            var glyphs = NSRange()
+            let rect = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &glyphs)
+            let lineRange = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            let owner = try require(markers.last { $0.1 <= lineRange.location }, "turn at \(lineRange.location)")
+            let current = Sample(cause: cause, turn: owner.0, character: lineRange.location,
+                                 line: (storage.string as NSString).substring(with: lineRange),
+                                 lineY: rect.minY + reader.textContainerOrigin.y - visible.minY,
+                                 turnY: line(at: owner.1).minY - visible.minY, offset: visible.minY, height: visible.height)
+            samples.append(current)
+            return current
+        }
+        func wheel(_ vertical: Int32) throws {
+            let quartz = try require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+                                             wheel1: vertical, wheel2: 0, wheel3: 0), "wheel event")
+            quartz.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+            let native = try require(NSEvent(cgEvent: quartz), "native wheel event")
+            scroll.scrollWheel(with: native)
+        }
+        func bottomGap() -> CGFloat { max(0, reader.bounds.maxY - viewport().maxY) }
+        func requireMotion(_ old: Sample, _ new: Sample, upwards: Bool) throws {
+            if upwards {
+                try check(new.turn <= old.turn && (new.turn < old.turn || new.turnY >= old.turnY - 2),
+                          "upward wheel reversed from \(old) to \(new)")
+            } else {
+                try check(new.turn >= old.turn && (new.turn > old.turn || new.turnY <= old.turnY + 2),
+                          "downward wheel reversed from \(old) to \(new)")
+            }
+        }
+        let initial = try sample("cold bottom")
+        try check(initial.turn >= 8, "did not start among late turns: \(initial)")
+        try check(abs(container.containerSize.width - 832) <= 1 &&
+                  abs(viewport().height - 566.87) <= 1, "Win/Mac reader text lane or viewport height differs")
+        if mode != "live" {
+            var previous = initial
+            var visited = Set([initial.turn])
+            var pulseMs: Double = 0
+            let pulseStart = ContinuousClock.now
+            let heapBefore = heap()
+            let pulseCount = mode == "measure" ? 72 : 230
+            var pulses = 0
+            for index in 1...pulseCount {
+                let dispatch = ContinuousClock.now
+                try wheel(48)
+                pulseMs += milliseconds(since: dispatch)
+                pulses += 1
+                let current = try sample("wheel up \(index)")
+                try requireMotion(previous, current, upwards: true)
+                previous = current
+                visited.insert(current.turn)
+                try await Task.sleep(for: .milliseconds(1))
+                let frame = try sample("frame up \(index)")
+                try requireMotion(previous, frame, upwards: true)
+                previous = frame
+                visited.insert(frame.turn)
+                if mode != "measure", frame.turn == 1, frame.line.contains("先读取"), visited.contains(6) { break }
+            }
+            let stop = previous
+            try await until("first formula rendered on approach") { firstFormula()?.isResolved == true }
+            try await Task.sleep(for: .milliseconds(360))
+            let fixedLineY = line(at: stop.character).minY - viewport().minY
+            let settled = try sample("settled after cold upward wheel")
+            try check(abs(fixedLineY - stop.lineY) <= 2, "visible row drifted \(stop.lineY) to \(fixedLineY) pt after release")
+            try check(settled.turn == 1 && visited.contains(6) && !visited.isDisjoint(with: [2, 3, 4, 5, 7]),
+                      "did not cross long, short, and folded turns: \(visited.sorted())")
+            let readerViews = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let metrics: [String: Double] = [
+                "textWidth": container.containerSize.width,
+                "viewportWidth": viewport().width, "viewportHeight": viewport().height,
+                "loadedMilliseconds": loadMs, "syncWheelMilliseconds": pulseMs,
+                "settledWheelMilliseconds": milliseconds(since: pulseStart), "pulses": Double(pulses),
+                "netHeapBytes": Double(heap() - heapBefore), "visibleReaderViews": Double(readerViews.count),
+                "visibleReaderControls": Double(readerViews.filter { $0 is NSControl }.count),
+                "postReleaseDriftPoints": fixedLineY - stop.lineY
+            ]
+            print(String(decoding: try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys]), as: UTF8.self))
+            print("PASS cold upward motion visited \(visited.sorted()); stayed on \(stop.line.trimmingCharacters(in: .whitespacesAndNewlines)) at \(stop.lineY) → \(fixedLineY) pt")
+            if mode == "measure" { return }
+            previous = settled
+            for direction in [-1, 1] {
+                let beginning = previous.offset
+                for index in 1...10 {
+                    try wheel(Int32(48 * direction))
+                    let new = try sample("reverse \(direction) \(index)")
+                    try requireMotion(previous, new, upwards: direction > 0)
+                    previous = new
+                    try await Task.sleep(for: .milliseconds(2))
+                }
+                try check((previous.offset - beginning) * CGFloat(direction) < -120,
+                          "reversal did not respond with user motion")
+            }
+            let stopAgain = previous
+            try await Task.sleep(for: .milliseconds(460))
+            let afterReversal = try sample("settled after reversal")
+            try check(abs(line(at: stopAgain.character).minY - viewport().minY - stopAgain.lineY) <= 2,
+                      "reader snapped back after reversing \(stopAgain) -> \(afterReversal)")
+            _ = pane.textView(reader, clickedOnLink: "texeed-turn:cold-10", at: 0)
+            try await until("explicit turn 10 in viewport") {
+                guard let marker = markers.first(where: { $0.0 == 10 }) else { return false }
+                let box = line(at: marker.1)
+                return viewport().intersects(box)
+            }
+            _ = try sample("explicit jump to turn 10")
+            print("PASS real reversed AppKit wheel input and explicit turn-10 jump")
+        }
+        if mode == "motion" { return }
+
+        let question = "冷读回归新问题。"
+        let live = "还在实时生成正文。"
+        func append(_ id: String, _ text: String) {
+            pane.receive(BridgeProgress(event: "delta", id: id, text: text, append: nil, reset: nil))
+        }
+        pane.setActivity("正在连接…", sending: true, pending: question)
+        try check(reader.string.contains(question) && bottomGap() <= 2, "explicit send did not reveal the waiting question")
+        append("live", live)
+        try await until("first live reply") { reader.string.contains(live) }
+        try check(bottomGap() <= 2, "live reply did not follow bottom")
+        let contentSize = pane.bounds.size
+        let readingHeight = viewport().height
+        window.setContentSize(NSSize(width: contentSize.width, height: contentSize.height - 100))
+        pane.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(120))
+        try check(viewport().height < readingHeight - 60 && bottomGap() <= 2,
+                  "resize did not keep the reply visible: reader \(readingHeight) → \(viewport().height) pt, gap \(bottomGap())")
+        window.setContentSize(contentSize)
+        pane.layoutSubtreeIfNeeded()
+        try await until("follow after restoring reader height") { abs(viewport().height - readingHeight) <= 2 && bottomGap() <= 2 }
+        try wheel(18)
+        let shallow = viewport().minY
+        try check((10...28).contains(bottomGap()), "shallow wheel did not leave the measured tail")
+        append("live", String(repeating: live + "\n\n", count: 9))
+        try await until("growth after shallow user scroll") { reader.string.components(separatedBy: live).count > 8 }
+        try check(abs(viewport().minY - shallow) <= 2, "small upward gesture was overwritten by a pending reply")
+        for _ in 0..<9 { try wheel(73) }
+        let user = try sample("user left live bottom")
+        try check(bottomGap() > 120, "user wheel did not leave streaming bottom")
+        append("live", String(repeating: live + "\n\n", count: 36))
+        try await until("long live reply") { reader.string.components(separatedBy: live).count > 30 }
+        let during = try sample("after live reading-away update")
+        try check(user.line == during.line && abs(user.lineY - during.lineY) <= 2, "stream update displaced user")
+        let original = try Data(contentsOf: store)
+        defer { try? original.write(to: store, options: .atomic) }
+        var book = try require(JSONSerialization.jsonObject(with: original) as? [String: Any], "fixture JSON")
+        var conversations = try require(book["Conversations"] as? [[String: Any]], "fixture conversations")
+        var turns = try require(conversations[0]["Turns"] as? [[String: Any]], "fixture turns")
+        for attempt in 1...2 {
+            let final = String(repeating: "第 \(attempt) 次已可靠保存的完整回答。\n\n", count: 43)
+            let saved: [String: Any] = [
+                "Id": "cold-\(11 + attempt)", "Question": question, "Answer": final, "CreatedAt": "2026-12-05T02:00:00Z",
+                "Segments": [["Id": "answer", "Kind": "final", "Text": final]]
+            ]
+            turns.append(saved)
+            conversations[0]["Turns"] = turns
+            book["Conversations"] = conversations
+            try JSONSerialization.data(withJSONObject: book).write(to: store, options: .atomic)
+            var request = BridgeRequest("aiNotebook")
+            request.root = path
+            request.conversationId = "root"
+            request.preserveActiveConversation = true
+            let notebook: AINotebook = try await Bridge.required(request)
+            pane.acceptLiveTurn("cold-\(11 + attempt)")
+            pane.show(notebook, selectedID: "root", replaceDraft: false)
+            pane.setActivity("", sending: false)
+            try await Task.sleep(for: .milliseconds(220))
+            if attempt == 1 {
+                let complete = try sample("completion while reading earlier text")
+                try check(complete.line == user.line && abs(complete.lineY - user.lineY) <= 2,
+                          "completion pulled reader away from \(user.line) at \(user.lineY) pt to \(complete)")
+                pane.setActivity("正在连接…", sending: true, pending: question)
+                append("following", live)
+                try await until("second live reply") { reader.string.contains(live) }
+                try check(bottomGap() <= 2, "second explicit send did not follow bottom")
+            } else {
+                try check(bottomGap() <= 2, "final persisted answer did not remain at bottom: gap \(bottomGap())")
+            }
+        }
+        await controller.finishCleanup()
+        print("PASS explicit send follows, user wheel revokes follow, reliable completion honors both reading positions")
+    }
+
+    static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap { views($0) } }
+    static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+    static func milliseconds(since start: ContinuousClock.Instant) -> Double {
+        let duration = start.duration(to: .now).components
+        return Double(duration.seconds) * 1_000 + Double(duration.attoseconds) / 1e15
+    }
+    static func check(_ condition: Bool, _ message: String) throws {
+        if !condition { throw Failure(message) }
+    }
+    static func require<T>(_ value: T?, _ name: String) throws -> T {
+        guard let value else { throw Failure("missing " + name) }
+        return value
+    }
+    static func until(_ label: String, _ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !condition() && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(8)) }
+        try check(condition(), "timed out: " + label)
+    }
+}
