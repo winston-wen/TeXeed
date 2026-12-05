@@ -767,32 +767,63 @@
       if(pos&&text)replace(...pos,text.replace(/\r\n?/g,'\n'));
     };
   }
+   const renderedRows=new Map();
    function render(){
-     painting=true;endCaret();body.replaceChildren();
+     const formerSource=renderedRows.get(sourceWords?.parentElement?.dataset.id);
+     painting=true;endCaret();
+     if(formerSource)formerSource.parts=null;
      if(!paragraphs.length)paragraphs.push(newRow([]));
      const numbering=Array(6).fill(0),turnNumber=current().turns.indexOf(turn)+1;
+     const currentIds=new Set(paragraphs.map(row=>row.id));
+     for(const [id,{node}] of renderedRows){
+       if(!currentIds.has(id)){node.remove();renderedRows.delete(id);}
+     }
+     let next=body.firstElementChild;
      for(const [i,row] of paragraphs.entries()){
-       const p=make('div','revision-row');p.dataset.id=row.id;
        const locked=protectedBlock(row);
+       let label='';
        if(row.level){
          numbering[row.level-1]++;numbering.fill(0,row.level);
-         const label='['+turnNumber+':'+numbering.slice(0,row.level).join('.')+'] ',number=make('span','revision-number',label);
-         number.dataset.number=label;p.append(number);
+         label='['+turnNumber+':'+numbering.slice(0,row.level).join('.')+'] ';
        }
-       const words=make('div','words');words.style.display=row.level&&!locked?'inline':'block';
-       if(selecting&&!locked){
-         p.classList.add('revision-choice');p.setAttribute('role','button');p.tabIndex=0;p.setAttribute('aria-pressed',String(selected.has(row.id)));
-         const choose=()=>{if(selected.has(row.id))selected.delete(row.id);else selected.add(row.id);p.setAttribute('aria-pressed',String(selected.has(row.id)));};
-         p.onclick=choose;p.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();choose();}};
-       }else if(!locked&&!selecting){
-          words.setAttribute('role','textbox');words.setAttribute('aria-label','修改第 '+(i+1)+' 段');bindEditor(words,row.id);
-       }else {words.tabIndex=0;words.onfocus=()=>{activeId=row.id;};words.setAttribute('aria-label','受保护的原文');}
-        paintReading(words,row);
-       if(locked){
-         words.classList.add('revision-locked');
-         words.onkeydown=e=>{if(e.key==='Enter'&&!selecting){e.preventDefault();remember();const at=i+(e.shiftKey?0:1);paragraphs.splice(at,0,newRow([]));render();caretIn(at,0);save();}};
+       const previous=renderedRows.get(row.id);
+       let node=previous?.node,words=previous?.words,number=previous?.number;
+       if(!previous||previous.row!==row||previous.parts!==row.parts||previous.selecting!==selecting){
+         node=make('div','revision-row');node.dataset.id=row.id;
+         number=label?make('span','revision-number'):null;
+         if(number)node.append(number);
+         words=make('div','words');words.style.display=row.level&&!locked?'inline':'block';
+         if(selecting&&!locked){
+           node.classList.add('revision-choice');node.setAttribute('role','button');node.tabIndex=0;
+           const choose=()=>{if(selected.has(row.id))selected.delete(row.id);else selected.add(row.id);node.setAttribute('aria-pressed',String(selected.has(row.id)));};
+           node.onclick=choose;node.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();choose();}};
+         }else if(!locked&&!selecting){
+           words.setAttribute('role','textbox');bindEditor(words,row.id);
+         }else {
+           words.tabIndex=0;words.onfocus=()=>{activeId=row.id;};words.setAttribute('aria-label','受保护的原文');
+         }
+         paintReading(words,row);
+         if(locked){
+           words.classList.add('revision-locked');
+           words.onkeydown=e=>{
+             if(e.key!=='Enter'||selecting)return;
+             e.preventDefault();remember();
+             const at=paragraphs.findIndex(item=>item.id===row.id)+(e.shiftKey?0:1);
+             paragraphs.splice(at,0,newRow([]));render();caretIn(at,0);save();
+           };
+         }
+         node.append(words);
+         if(previous){
+           if(next===previous.node)next=node;
+           previous.node.replaceWith(node);
+         }
+         renderedRows.set(row.id,{row,parts:row.parts,node,words,number,selecting});
        }
-       p.append(words);body.append(p);
+       if(node!==next)body.insertBefore(node,next);
+       next=node.nextElementSibling;
+       if(number&&number.dataset.number!==label){number.dataset.number=label;number.textContent=label;}
+       if(selecting&&!locked)node.setAttribute('aria-pressed',String(selected.has(row.id)));
+       if(!selecting&&!locked)words.setAttribute('aria-label','修改第 '+(i+1)+' 段');
      }
      prepareReadingMath(body);
      painting=false;

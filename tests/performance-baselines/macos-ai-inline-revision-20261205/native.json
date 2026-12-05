@@ -1,0 +1,201 @@
+{
+  "beforeRevision": "ca1e5bd",
+  "operatingSystem": "macOS 27.2.1",
+  "architecture": "arm64",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": {
+    "windowPoints": [
+      740,
+      720
+    ],
+    "turns": 40,
+    "targetTurn": 18,
+    "paragraphs": 70,
+    "targetParagraph": 44,
+    "viewportTargetFromTop": 150,
+    "splitOffsetUTF16": 4,
+    "saveSettleMs": 250,
+    "screenshotsDuringMeasurement": false
+  },
+  "windowsOriginal": {
+    "revision": "2235abb",
+    "latestMs": {
+      "opening": 120.4842,
+      "split": 18.2828,
+      "save": 193.6811
+    },
+    "earlierBestMs": {
+      "opening": 44.1432,
+      "split": 10.6022,
+      "save": 108.1363
+    },
+    "paragraphTopBeforeAfterAndSettled": 150,
+    "visibleSourceEditors": 1
+  },
+  "pairs": [
+    {
+      "previous": {
+        "currentRowJump": 123,
+        "openingMs": 261.710166670382,
+        "openingNetBytes": 4178928,
+        "saveMs": 804.8672083318233,
+        "saveNetBytes": -2495248,
+        "settledSaveJump": 123.1264226436615,
+        "splitMs": 256.00912500172853,
+        "splitNetBytes": 377664,
+        "visibleReaderControls": 25,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 290.27179166674614,
+        "openingNetBytes": -393552,
+        "saveMs": 590.6635416671634,
+        "saveNetBytes": 439264,
+        "settledSaveJump": 0.375,
+        "splitMs": 341.0793749988079,
+        "splitNetBytes": -252928,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 123,
+        "openingMs": 499.7825833261013,
+        "openingNetBytes": 4196896,
+        "saveMs": 941.4016249924898,
+        "saveNetBytes": -2683072,
+        "settledSaveJump": 123.1264226436615,
+        "splitMs": 413.8123750016093,
+        "splitNetBytes": 809200,
+        "visibleReaderControls": 25,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 290.52212499827147,
+        "openingNetBytes": 758224,
+        "saveMs": 638.9863749966025,
+        "saveNetBytes": 441680,
+        "settledSaveJump": 0.375,
+        "splitMs": 310.39966666698456,
+        "splitNetBytes": 126032,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 123,
+        "openingMs": 325.52291667461395,
+        "openingNetBytes": 4180528,
+        "saveMs": 857.6242083385587,
+        "saveNetBytes": -2647760,
+        "settledSaveJump": 123.1264226436615,
+        "splitMs": 286.7994999960065,
+        "splitNetBytes": 364240,
+        "visibleReaderControls": 25,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 320.1435000002384,
+        "openingNetBytes": 760400,
+        "saveMs": 586.0419166684151,
+        "saveNetBytes": 445904,
+        "settledSaveJump": 0.375,
+        "splitMs": 329.800666667521,
+        "splitNetBytes": 138832,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 123,
+        "openingMs": 265.57245832681656,
+        "openingNetBytes": 4154176,
+        "saveMs": 805.4966249987483,
+        "saveNetBytes": -4030016,
+        "settledSaveJump": 123.1264226436615,
+        "splitMs": 261.4902499988675,
+        "splitNetBytes": 396688,
+        "visibleReaderControls": 25,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 295.75900000333786,
+        "openingNetBytes": 752272,
+        "saveMs": 588.330833338201,
+        "saveNetBytes": 445184,
+        "settledSaveJump": 0.375,
+        "splitMs": 309.5735416710377,
+        "splitNetBytes": 126992,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 123,
+        "openingMs": 270.37941666692495,
+        "openingNetBytes": 4165168,
+        "saveMs": 809.6053333356977,
+        "saveNetBytes": -4028176,
+        "settledSaveJump": 123.1264226436615,
+        "splitMs": 259.1250416710973,
+        "splitNetBytes": 407792,
+        "visibleReaderControls": 25,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 294.1755833402276,
+        "openingNetBytes": 773168,
+        "saveMs": 587.6498750001192,
+        "saveNetBytes": 607264,
+        "settledSaveJump": 0.375,
+        "splitMs": 305.28966666013,
+        "splitNetBytes": 92064,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    }
+  ],
+  "separateBridgeProcessMs": {
+    "previous": {
+      "open": [
+        266.542,
+        209.634,
+        207.835,
+        206.653,
+        210.11
+      ],
+      "split": [
+        219.57,
+        219.145,
+        219.632,
+        217.107,
+        220.427
+      ]
+    },
+    "current": {
+      "open": [
+        209.426,
+        209.393,
+        209.607,
+        211.454,
+        209.222
+      ],
+      "split": [
+        221.916,
+        220.924,
+        222.096,
+        221.112,
+        222.519
+      ]
+    }
+  }
+}

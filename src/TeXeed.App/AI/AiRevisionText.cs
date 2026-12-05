@@ -64,7 +64,8 @@ internal static class AiRevisionText
         }
     }
 
-    internal static string Source(IReadOnlyList<AiRevisionRow> rows, bool includeMargins = true)
+    internal static string Source(IReadOnlyList<AiRevisionRow> rows, bool includeMargins = true,
+        Action<AiRevisionRow, int, int>? locateRow = null, bool showEmptyRows = false)
     {
         var result = new StringBuilder();
         if (includeMargins && rows.Count > 0) result.Append(rows[0].DocumentPrefix);
@@ -82,7 +83,10 @@ internal static class AiRevisionText
                     separator = separator.Contains('\r') ? "\r\n\r\n" : "\n\n";
                 result.Append(separator);
             }
-            result.Append(Markup(row));
+            var markup = Markup(row);
+            if (showEmptyRows && markup.Length == 0) markup = "\u2063";
+            locateRow?.Invoke(row, result.Length, markup.Length);
+            result.Append(markup);
         }
         if (includeMargins && rows.Count > 0) result.Append(rows[^1].DocumentSuffix);
         return result.ToString();

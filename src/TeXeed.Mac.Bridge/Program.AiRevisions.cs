@@ -56,21 +56,25 @@ internal static partial class Program
         return new(book, conversation, turn, MacRevisionText.Begin(book, conversation, turn));
     }
 
-    private static object RevisionSnapshot(RevisionTarget target, IReadOnlyList<AiRelatedRevision>? related = null) => new
+    private static object RevisionSnapshot(RevisionTarget target, IReadOnlyList<AiRelatedRevision>? related = null,
+        bool includeNotebook = false) => new
     {
         TurnId = target.Turn.Id,
         Version = target.Baseline.Version,
-        Rows = target.Baseline.Rows.Select(row => MacRevisionText.Describe(row, RevisionMathScope.Inline)).ToArray(),
+        Rows = MacRevisionText.DescribeEditableRows(target.Baseline.Rows),
         UserDraft = target.Turn.UserRevisionDraft is { } draft ? new
         {
             draft.Version,
-            Rows = draft.Rows.Select(row => MacRevisionText.Describe(row, RevisionMathScope.Inline)).ToArray()
+            Rows = MacRevisionText.DescribeEditableRows(draft.Rows, showEmptyRows: true),
+            Segments = RenderAnswerSegments(target.Conversation, target.Turn,
+                RevisionAnswerSegments(draft.Rows, draft.Version, AiRevisionText.Segments(target.Turn).ToArray(), showEmptyRows: true))
         } : null,
         History = target.Turn.RevisionHistory?.Select(revision => new
         {
             revision.Id, revision.Author, revision.At, revision.Sources, revision.EquationPreviews,
             Source = string.Join("\n\n", revision.Sources.Values)
         }).ToArray(),
+        Notebook = includeNotebook ? NotebookSnapshot(target.Book, target.Conversation.Id) : null,
         target.Conversation.Permission,
         RequiresApproval = target.Conversation.Permission == AiPermission.AskBeforeShell,
         CanModelRevise = target.Conversation.Permission != AiPermission.ReadOnly,
@@ -166,7 +170,8 @@ internal static partial class Program
             CompleteRevisionReply(current, operationId!, clarificationReply, !ReferenceEquals(updated, current.Turn));
         token.ThrowIfCancellationRequested();
         if (!ReferenceEquals(updated, current.Turn) || hadDraft || clarificationReply is not null) AiStorage.Save(root, current.Book);
-        return RevisionSnapshot(current with { Turn = updated, Baseline = MacRevisionText.Begin(current.Book, current.Conversation, updated) }, related);
+        return RevisionSnapshot(current with { Turn = updated, Baseline = MacRevisionText.Begin(current.Book, current.Conversation, updated) },
+            related, includeNotebook: !model);
     }
 
     private static string? DraftToken(AiRevisionDraft? draft) => draft is null ? null : AiStorage.Hash(JsonSerializer.Serialize(draft, Json));

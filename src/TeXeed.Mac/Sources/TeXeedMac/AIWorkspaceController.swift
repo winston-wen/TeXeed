@@ -156,7 +156,7 @@ import AppKit
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
-        view.onEditAnswer = { [weak self] in self?.editRevision($0, paragraph: $1) }
+        view.onEditAnswer = { [weak self] in self?.editRevision($0, location: $1) }
         view.onAIRevise = { [weak self] in self?.askRevisionInstruction($0) }
         view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
         itemsPopover.behavior = .transient
@@ -1275,7 +1275,7 @@ import AppKit
         return try await Bridge.required(request)
     }
 
-    private func editRevision(_ turn: String, paragraph: String?) {
+    private func editRevision(_ turn: String, location: AIRevisionLocation?) {
         guard !renamingProjectFile, !openingRevision, let root, let id = selectedID, sendTask == nil else { return }
         openingRevision = true
         revisionTask = Task { [weak self] in
@@ -1285,20 +1285,21 @@ import AppKit
                 try await closeRevisionPanel()
                 let revision = try await getRevision(root: root, id: id, turn: turn)
                 guard self.root == root, selectedID == id else { return }
-                let panel = AIRevisionPanel(revision, paragraph: paragraph)
+                let panel = AIRevisionPanel(revision, location: location)
+                guard panel.hasEditableRow else {
+                    view.showNotice("这一段保留原有排版。")
+                    return
+                }
                 panel.onDraft = { [weak self] in self?.queueRevisionEdit($0) }
                 panel.onChangeStructure = { [weak self] changes, target in self?.writeRevisionStructure(changes, focus: target) }
                 panel.onMerge = { [weak self] row in self?.joinRevisionParagraph(row) }
                 panel.onDeleteRows = { [weak self] rows in self?.applyRevisionMenu(delete: rows) }
                 panel.onCancel = { [weak self] in self?.applyRevisionMenu(delete: nil) }
                 panel.onCommit = { [weak self] in self?.commitRevision() }
-                panel.onReturn = { [weak self] in
-                    Task {
-                        do { try await self?.closeRevisionPanel() }
-                        catch { self?.alert(error) }
-                    }
+                panel.onFlushDraft = { [weak self] in
+                    self?.revisionDraftDelay?.cancel()
+                    self?.scheduleRevisionDraft()
                 }
-                panel.onHistory = { [weak self] in self?.showRevisionHistory(turn) }
                 revisionPanel = panel
                 view.setRevisionPanel(panel)
             } catch { alert(error) }
@@ -1458,11 +1459,20 @@ import AppKit
             let staged = drainRevisionEdits(adding: panel.activeChange)
             do {
                 let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
-                _ = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: panel.revision, changes: staged, profile: profiles.active)
+                let saved = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: panel.revision, changes: staged, profile: profiles.active)
                 guard self.root == root, selectedID == id, revisionPanel === panel else { return }
+                let location = panel.visibleAnchor()
                 revisionPanel = nil
                 view.setRevisionPanel(nil)
-                await load(root: root)
+                if let snapshot = saved.notebook,
+                   snapshot.conversations.first(where: { $0.id == id })?.followUps?.items.isEmpty != false {
+                    apply(snapshot, selection: id, replaceDraft: draftEdit == nil)
+                } else {
+                    await load(root: root)
+                }
+                if self.root == root, selectedID == id, let location, let row = saved.rows.first(where: { $0.id == location.id }) {
+                    view.restoreRevisionReading(turn: saved.turnId, row: row, windowTop: location.top)
+                }
                 view.showNotice("已保存用户修订。")
             } catch { panel.setBusy(false, note: error.localizedDescription) }
         }

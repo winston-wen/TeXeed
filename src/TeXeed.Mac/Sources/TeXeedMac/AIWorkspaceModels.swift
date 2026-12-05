@@ -364,6 +364,12 @@ struct AIRevisionChange: Codable {
     let paragraphs: [AIRevisionParagraph]
 }
 
+struct AIRevisionLocation {
+    let segmentID: String
+    let sourceOffset: Int
+    let windowTop: CGFloat?
+}
+
 struct AIRevisionRow: Decodable {
     let id: String
     let segmentId: String
@@ -371,6 +377,13 @@ struct AIRevisionRow: Decodable {
     let level: Int
     let locked: Bool
     let parts: [AIRevisionPart]
+    let sourceStart: Int?
+    let sourceLength: Int?
+
+    var sourceRange: NSRange? {
+        guard let sourceStart, let sourceLength else { return nil }
+        return NSRange(location: sourceStart, length: sourceLength)
+    }
 }
 
 struct AIRevision: Decodable {
@@ -379,6 +392,7 @@ struct AIRevision: Decodable {
     let rows: [AIRevisionRow]
     let userDraft: AIRevisionDraftState?
     let history: [AIRevisionRecord]?
+    let notebook: AINotebook?
     let permission: AIConversationPermission
     let requiresApproval: Bool
     let canModelRevise: Bool
@@ -419,6 +433,7 @@ struct AIRevisionTarget: Decodable {
 struct AIRevisionDraftState: Decodable {
     let version: String
     let rows: [AIRevisionRow]
+    let segments: [AIAnswerSegment]?
 }
 
 struct AIAnnotationDetail: Decodable {

@@ -316,23 +316,27 @@ internal static partial class Program
         var segments = AiRevisionText.Segments(turn).ToArray();
         var version = AiRevisionText.SourceVersion(turn, segments);
         var revised = turn.RevisionHistory?.LastOrDefault()?.Rows;
-        if (revised is not null)
-            return revised.GroupBy(row => row.SegmentId).Select(group =>
-            {
-                var rows = group.ToArray();
-                var source = AiRevisionText.Source(rows);
-                var links = new Dictionary<string, int>(StringComparer.Ordinal);
-                foreach (var (row, start, end) in AiRevisionText.DisplayRanges(source, rows))
-                {
-                    var index = AiRevisionText.Markup(row).IndexOf(row.Text, StringComparison.Ordinal);
-                    foreach (var link in row.Links)
-                        links.TryAdd(link.Id, Math.Clamp(start + Math.Max(0, index) + link.Offset, start, end));
-                }
-                var kind = segments.FirstOrDefault(segment => segment.Id == group.Key)?.Kind ?? "final";
-                return new MacAnswerSegment(group.Key, source, version, links, IsRevision: true, Kind: kind);
-            }).ToArray();
-        return segments.Where(segment => segment.Kind is "text" or "final").Select(segment => new MacAnswerSegment(segment.Id, segment.Text, version, Kind: segment.Kind)).ToArray();
+        return revised is null
+            ? segments.Where(segment => segment.Kind is "text" or "final")
+                .Select(segment => new MacAnswerSegment(segment.Id, segment.Text, version, Kind: segment.Kind)).ToArray()
+            : RevisionAnswerSegments(revised, version, segments);
     }
+
+    private static MacAnswerSegment[] RevisionAnswerSegments(IReadOnlyList<AiRevisionRow> rows, string version,
+        IReadOnlyList<AiSegment> segments, bool showEmptyRows = false) => rows.GroupBy(row => row.SegmentId).Select(group =>
+    {
+        var segmentRows = group.ToArray();
+        var source = AiRevisionText.Source(segmentRows, showEmptyRows: showEmptyRows);
+        var links = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (row, start, end) in AiRevisionText.DisplayRanges(source, segmentRows))
+        {
+            var index = AiRevisionText.Markup(row).IndexOf(row.Text, StringComparison.Ordinal);
+            foreach (var link in row.Links)
+                links.TryAdd(link.Id, Math.Clamp(start + Math.Max(0, index) + link.Offset, start, end));
+        }
+        var kind = segments.FirstOrDefault(segment => segment.Id == group.Key)?.Kind ?? "final";
+        return new MacAnswerSegment(group.Key, source, version, links, IsRevision: true, Kind: kind);
+    }).ToArray();
 
     private static string CurrentAnswer(AiTurn turn) => turn.RevisionHistory is { Count: > 0 }
         ? string.Join("\n\n", AnswerSegments(turn).Select(segment => segment.Text)) : turn.Answer;

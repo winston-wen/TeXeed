@@ -69,6 +69,13 @@ async function checkEditedStrong(page){
  await page.locator('#bold-eq-1.equation-target').waitFor();
 }
 
+async function placeAtParagraphEnd(field){
+ await field.evaluate(node=>{
+   const range=document.createRange();range.selectNodeContents(node);range.collapse(false);
+   const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+ });
+}
+
 async function checkRevisionFinish(page){
  await page.evaluate(()=>{
    current().turns=[
@@ -79,13 +86,20 @@ async function checkRevisionFinish(page){
  });
  await page.waitForFunction(()=>!restoring);
  await page.locator('[data-revise="first-edit"]').click();
- await page.keyboard.press('End');await page.keyboard.insertText('尚未完成。');
+ await placeAtParagraphEnd(page.locator('#first-edit .words[contenteditable=true]'));
+ await page.keyboard.insertText('尚未完成。');
  const id='second-edit-p26',reading=page.locator('#'+id+' p');
- await reading.evaluate(p=>p.scrollIntoView({block:'center'}));
- await reading.click({button:'right'});await page.locator('#revise-here').click();
+ await reading.evaluate(node=>{
+   const reader=$('reader'),box=reader.getBoundingClientRect();
+   reader.scrollTop+=node.getBoundingClientRect().top-box.top-box.height/2;
+ });
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ await reading.click({button:'right',position:{x:8,y:10}});
+ await page.locator('#revise-here').click();
  const field=page.locator('[data-id="'+id+'"] .words'),editor=page.locator('#second-edit .revision-editor');
  assert.equal(await field.evaluate(el=>el===document.activeElement),true);
- await page.keyboard.press('End');await page.keyboard.insertText('已订正。');
+ await placeAtParagraphEnd(field);
+ await page.keyboard.insertText('已订正。');
  await page.keyboard.press('Escape');assert.equal(await editor.locator('[contenteditable=true]').count(),0);
  const y=await field.evaluate(node=>node.getBoundingClientRect().y);
  if(process.env.TEXEED_REVISION_ARTIFACTS)
@@ -103,6 +117,49 @@ async function checkRevisionFinish(page){
  console.log('Active paragraph displacement after finishing:',(after-y).toFixed(2),'px');
  await page.reload();assert.match(await reading.textContent(),/已订正/);
  assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>[t.readingRevisions?.length||0,!!t.readingRevisionDraft])),[[0,true],[1,false]]);
+}
+
+async function checkLongTurnViewport(page){
+ const size=page.viewportSize();
+ await page.setViewportSize({width:740,height:720});
+ await page.evaluate(()=>{
+   current().turns=Array.from({length:40},(_,i)=>({id:'long-'+i,question:'第 '+i+' 轮',
+     answer:'邻近的简短回答。',segments:[]}));
+   Object.assign(current().turns[17],{question:'这份整理有什么变化？',
+     answer:Array.from({length:70},(_,i)=>'第 '+(i+1)+' 段　这段话用来核对长回答编辑时的阅读位置。').join('\n\n')});
+   renderConversation();persist();
+ });
+ await page.waitForFunction(()=>!restoring);
+ const id='long-17-p43',reading=page.locator('#'+id+' p');
+ const top=await reading.evaluate(node=>{
+   const reader=$('reader');
+   reader.scrollTop+=node.getBoundingClientRect().top-reader.getBoundingClientRect().top-150;
+   return node.getBoundingClientRect().top;
+ });
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ await reading.click({button:'right',position:{x:8,y:10}});
+ await page.locator('#revise-here').click();
+ const turn=page.locator('#long-17');
+ const source=turn.locator('[data-id="'+id+'"] .words');
+ const previous=turn.locator('[data-id="long-17-p42"]');
+ assert.equal(await source.evaluate(node=>node===document.activeElement),true);
+ assert.equal(await turn.locator('[contenteditable=true]').count(),1);
+ assert.ok(Math.abs(await source.evaluate(node=>node.parentElement.getBoundingClientRect().top)-top)<=4);
+ const neighbor=await previous.elementHandle();
+ await source.evaluate(node=>getSelection().collapse(node.firstChild,4));
+ await page.keyboard.press('Enter');
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent.startsWith(' 段')),true);
+ await page.keyboard.press('Backspace');
+ assert.equal(await previous.evaluate((node,before)=>node===before,neighbor),true);
+ assert.equal(await turn.locator('[contenteditable=true]').count(),1);
+ await placeAtParagraphEnd(source);
+ await page.keyboard.insertText('已校对。');
+ await page.keyboard.press('Control+s');
+ await page.waitForTimeout(250);
+ assert.match(await reading.textContent(),/已校对。$/);
+ assert.ok(Math.abs(await reading.evaluate(node=>node.getBoundingClientRect().top)-top)<=4);
+ await page.setViewportSize(size);
+ console.log('PASS long 40-turn revision preserved the adjacent row and saved paragraph position');
 }
 
 async function checkCaretBlink(page,editor,dir){
@@ -172,11 +229,13 @@ async function checkCaretBlink(page,editor,dir){
   page.setDefaultTimeout(5500);
   const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
   await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1');
+  if(process.argv.includes("--long-viewport")){await checkLongTurnViewport(page);return;}
   await require('./annotation-revision-browser.cjs')(page);
   await require('./table-revision-browser.cjs')(page);
   await require('./turn-decision-browser.cjs')(page);
   await checkEditedStrong(page);
   await checkRevisionFinish(page);
+  await checkLongTurnViewport(page);
   const original='# 密钥恢复\n\n先算接收值，再核对。\n\n## 进一步计算\n\n复查结论。\n\n行内 $x+1$ 仍在。\n\n$$w=x+1$$\n\n| 输入 | 输出 |\n| --- | --- |\n| 1 | 2 |';
   await page.evaluate(original=>{
     const c=current();c.turns=[{id:'up',answer:original,question:'如何恢复密钥？',segments:[],reviewDraft:{blocks:{},comments:[],oldComments:{preserve:true}}},{id:'follow',question:'何时核对？',answer:'保留原注。',segments:[],annotations:[{id:'q1',block:'up-p1',quote:'接收值',endTextOffset:5}]}];

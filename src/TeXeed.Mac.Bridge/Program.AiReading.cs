@@ -21,10 +21,10 @@ internal static partial class Program
     private sealed record MacReadingTable(int Start, int Length, MacReadingCell[][] Rows);
     private sealed record MacReadingCell(int Start, int Length, string Text, string? Alignment);
 
-    private static MacAnswerSegment[] RenderAnswerSegments(AiConversation conversation, AiTurn turn)
+    private static MacAnswerSegment[] RenderAnswerSegments(AiConversation conversation, AiTurn turn,
+        MacAnswerSegment[]? displayed = null)
     {
-        var segments = AnswerSegments(turn);
-        var source = ReadingSegments(segments);
+        var source = ReadingSegments(displayed ?? AnswerSegments(turn));
         if (AiFormGrading.IsApplied(turn))
             source = source.Select(segment => AiFormGrading.HasCandidate(segment.Text)
                 ? segment with { Hidden = AiFormGrading.HiddenRanges(segment.Text).Select(range => new MacHiddenRange(range.Start, range.Length)).ToArray() }

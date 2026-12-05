@@ -146,7 +146,16 @@ internal static class MacRevisionText
         }
     }
 
-    internal static object Describe(AiRevisionRow row, RevisionMathScope scope)
+    internal static object[] DescribeEditableRows(IReadOnlyList<AiRevisionRow> rows, bool showEmptyRows = false)
+    {
+        var locations = new Dictionary<string, (int Start, int Length)>(StringComparer.Ordinal);
+        foreach (var segment in rows.GroupBy(row => row.SegmentId))
+            _ = AiRevisionText.Source(segment.ToArray(), locateRow: (row, start, length) => locations[row.Id] = (start, length),
+                showEmptyRows: showEmptyRows);
+        return rows.Select(row => Describe(row, RevisionMathScope.Inline, locations[row.Id])).ToArray();
+    }
+
+    internal static object Describe(AiRevisionRow row, RevisionMathScope scope, (int Start, int Length)? location = null)
     {
         var agentBlock = scope == RevisionMathScope.All && AiRevisionText.IsAgentEditableBlock(row.Text);
         var locked = row.Locked && !agentBlock;
@@ -165,7 +174,8 @@ internal static class MacRevisionText
             }
             if (buffer.Display.Length > start) parts.Add(new { kind = "text", value = buffer.Display[start..] });
         }
-        return new { row.Id, row.SegmentId, row.Text, row.Level, locked, kind, parts };
+        return new { row.Id, row.SegmentId, row.Text, row.Level, locked, kind, parts,
+            SourceStart = location?.Start, SourceLength = location?.Length };
     }
 
     internal static List<AiRevisionRow> ApplyChanges(AiRevisionDraft draft, JsonElement changes, RevisionMathScope scope)

@@ -4,19 +4,20 @@ import AppKit
     var onDraft: ((AIRevisionChange) -> Void)?
     var onChangeStructure: (([AIRevisionChange], String?) -> Void)?
     var onCommit: (() -> Void)?
-    var onReturn: (() -> Void)?
-    var onHistory: (() -> Void)?
     var onMerge: ((String) -> Void)?
     var onDeleteRows: (([String]) -> Void)?
     var onCancel: (() -> Void)?
+    var onReadingChange: (((id: String, top: CGFloat)?) -> Void)?
+    var onHeightChange: (() -> Void)?
+    var onDismissSource: ((String?) -> Void)?
+    var onFlushDraft: (() -> Void)?
+    var onNotice: ((String) -> Void)?
+    var readingTop: ((AIRevisionRow) -> CGFloat?)?
     private(set) var revision: AIRevision
     private var active: String?
     private var edits: [String: AIRevisionParagraph] = [:]
-    private let paragraphs = NSStackView()
-    private let scroller = NSScrollView()
     private let editor = AIRevisionTextView()
     private let editing = NSScrollView()
-    private let info = NSTextField(labelWithString: "")
     private var loading = false
     private var folded = false
     private var busy = false
@@ -25,20 +26,49 @@ import AppKit
     private var preservingAtoms = false
     private var selectedRows: Set<String>?
 
-    init(_ revision: AIRevision, paragraph: String?) {
+    private var pendingAnchor: (id: String, top: CGFloat)?
+
+    init(_ revision: AIRevision, location: AIRevisionLocation?) {
         self.revision = revision
         let rows = revision.userDraft?.rows ?? revision.rows
-        let hint = paragraph?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        active = rows.first { !$0.locked && !hint.isEmpty && ($0.text.contains(hint) || hint.contains($0.text)) }?.id
-            ?? rows.first { !$0.locked }?.id
-        super.init(frame: NSRect(x: 0, y: 0, width: 455, height: 520))
+        if let location, let target = revision.rows.first(where: {
+            $0.segmentId == location.segmentID && $0.sourceRange.map { NSLocationInRange(location.sourceOffset, $0) } == true
+        }) {
+            if !target.locked {
+                active = rows.first(where: { $0.id == target.id && !$0.locked })?.id
+                    ?? rows.first(where: { $0.segmentId == target.segmentId && !$0.locked })?.id
+            }
+        } else if location == nil {
+            active = rows.first { !$0.locked }?.id
+        }
+        if let active, let top = location?.windowTop { pendingAnchor = (active, top) }
+        super.init(frame: .zero)
         build()
-        rebuild(focus: true)
+        rebuild(focus: false)
     }
 
     required init?(coder: NSCoder) { nil }
 
-    private var rows: [AIRevisionRow] { revision.userDraft?.rows ?? revision.rows }
+    var rows: [AIRevisionRow] { revision.userDraft?.rows ?? revision.rows }
+    var hasEditableRow: Bool { active != nil }
+    var editingRow: AIRevisionRow? {
+        guard !folded, selectedRows == nil else { return nil }
+        return rows.first { $0.id == active && !$0.locked }
+    }
+    var selectingRows: Bool { selectedRows != nil }
+    var selected: Set<String> { selectedRows ?? [] }
+    private(set) var editorHeight = AIReadingTypography.lineHeight
+    private var palette = Palette(dark: true)
+
+    func applyTheme(_ palette: Palette) {
+        self.palette = palette
+        editor.insertionPointColor = palette.revisionCaret
+        editor.needsDisplay = true
+    }
+
+    func row(segment: String, offset: Int) -> AIRevisionRow? {
+        rows.first { row in row.segmentId == segment && row.sourceRange.map { NSLocationInRange(offset, $0) } == true }
+    }
 
     var activeChange: AIRevisionChange? {
         guard let id = active, rows.contains(where: { $0.id == id && !$0.locked }) else { return nil }
@@ -49,6 +79,7 @@ import AppKit
 
     func display(_ revision: AIRevision, selecting id: String? = nil, focus: Bool = false, keepEditing: Bool = false) {
         let wasEditing = self.revision.version == revision.version
+        let keepAnchor = folded ? visibleAnchor() : nil
         self.revision = revision
         if let id { active = id }
         if !keepEditing, let splitAfter, let index = rows.firstIndex(where: { $0.id == splitAfter }),
@@ -64,128 +95,90 @@ import AppKit
             if let seam { editor.setSelectedRange(NSRange(location: min(seam, (editor.string as NSString).length), length: 0)) }
             splitAfter = nil
             seam = nil
+        } else if folded {
+            onReadingChange?(keepAnchor)
         }
     }
 
     func setBusy(_ enabled: Bool, note: String = "") {
         busy = enabled
         editor.isEditable = !enabled
-        info.stringValue = note
+        editor.resetCaretPhase()
+        if !note.isEmpty { onNotice?(note) }
+        else if !enabled { onNotice?("") }
         if !enabled, !note.isEmpty { splitAfter = nil; seam = nil }
     }
 
     func focusEditor() {
-        if !folded { window?.makeFirstResponder(editor) }
+        guard editingRow != nil else { return }
+        window?.makeFirstResponder(editor)
+    }
+
+    func takeAnchor() -> (id: String, top: CGFloat)? {
+        defer { pendingAnchor = nil }
+        return pendingAnchor
+    }
+
+    func visibleAnchor() -> (id: String, top: CGFloat)? {
+        guard let active, let top = windowTop(of: active) else { return nil }
+        return (active, top)
+    }
+
+    private func windowTop(of id: String) -> CGFloat? {
+        if editingRow?.id == id, window != nil { return convert(bounds, to: nil).maxY }
+        return rows.first { $0.id == id }.flatMap { readingTop?($0) }
     }
 
     private func build() {
-        let stack = NSStackView()
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 0
-        addPinned(stack, to: self)
-        scroller.hasVerticalScroller = true
-        scroller.drawsBackground = false
-        paragraphs.orientation = .vertical
-        paragraphs.alignment = .leading
-        paragraphs.spacing = 12
-        paragraphs.edgeInsets = NSEdgeInsets(top: 13, left: 15, bottom: 15, right: 15)
-        let document = NSView()
-        scroller.documentView = document
-        document.translatesAutoresizingMaskIntoConstraints = false
-        document.widthAnchor.constraint(equalTo: scroller.contentView.widthAnchor).isActive = true
-        addPinned(paragraphs, to: document)
-        scroller.setContentHuggingPriority(.defaultLow, for: .vertical)
-        stack.addArrangedSubview(scroller)
-        scroller.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         editing.drawsBackground = false
-        editing.hasVerticalScroller = true
+        editing.hasVerticalScroller = false
+        editing.verticalScrollElasticity = .none
+        addPinned(editing, to: self)
         editor.isRichText = true
         editor.importsGraphics = false
         editor.allowsUndo = true
         editor.delegate = self
+        editor.drawsBackground = false
+        editor.insertionPointColor = palette.revisionCaret
         editor.autoresizingMask = [.width]
         editor.isVerticallyResizable = true
         editor.textContainer?.widthTracksTextView = true
-        editor.textContainerInset = NSSize(width: 5, height: 7)
+        editor.textContainer?.lineFragmentPadding = 0
+        editor.textContainerInset = NSSize(width: 0, height: 2)
         editor.setAccessibilityLabel("正在整理的回答段落")
         editor.onSave = { [weak self] in self?.onCommit?() }
-        editor.onEscape = { [weak self] in self?.leaveParagraph() }
+        editor.onEscape = { [weak self] in self?.leaveParagraph(returnFocus: true) }
         editor.onSplit = { [weak self] in self?.split() }
         editor.onJoin = { [weak self] backward in self?.join(backward: backward) ?? false }
         editing.documentView = editor
-
-        let save = ActionButton("完成整理") { [weak self] in self?.onCommit?() }
-        save.toolTip = "完成本轮整理 · ⌘S"
-        let history = ActionButton("编辑历史") { [weak self] in self?.onHistory?() }
-        let back = ActionButton("返回阅读") { [weak self] in self?.onReturn?() }
-        let status = NSStackView(views: [info, NSView(), history, back, save])
-        status.orientation = .horizontal
-        status.alignment = .centerY
-        status.spacing = 9
-        status.edgeInsets = NSEdgeInsets(top: 4, left: 10, bottom: 5, right: 8)
-        info.font = .systemFont(ofSize: 11)
-        info.textColor = .secondaryLabelColor
-        info.lineBreakMode = .byTruncatingTail
-        info.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        stack.addArrangedSubview(status)
-        status.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
     }
 
     private func rebuild(focus: Bool) {
-        let point = scroller.contentView.bounds.origin
         loading = true
-        defer { loading = false }
-        for child in paragraphs.arrangedSubviews { paragraphs.removeArrangedSubview(child); child.removeFromSuperview() }
-        var preferred: NSView?
-        for row in rows {
-            if row.id == active, !row.locked, !folded, selectedRows == nil {
-                loadEditor(row)
-                paragraphs.addArrangedSubview(editing)
-                editing.widthAnchor.constraint(equalTo: paragraphs.widthAnchor, constant: -30).isActive = true
-                if editingHeight == nil {
-                    editingHeight = editing.heightAnchor.constraint(equalToConstant: 75)
-                    editingHeight?.priority = .defaultHigh
-                }
-                editingHeight?.isActive = true
-                preferred = editing
-                continue
-            }
-            let raw = edits[row.id]?.parts.map { $0.kind == "text" ? $0.value : $0.source ?? "🗨️" }.joined() ?? row.text
-            let label = RevisionParagraphLabel(wrappingLabelWithString: raw.isEmpty ? " " : raw)
-            label.font = .systemFont(ofSize: 18)
-            label.textColor = .labelColor
-            label.lineBreakMode = .byWordWrapping
-            label.isSelectable = row.locked && selectedRows == nil
-            let item = RevisionParagraphView()
-            addPinned(label, to: item)
-            item.identifier = NSUserInterfaceItemIdentifier(row.id)
-            let context: () -> NSMenu? = { [weak self] in self?.paragraphMenu(row.id) }
-            item.context = context
-            label.context = context
-            if !row.locked {
-                let click = NSClickGestureRecognizer(target: self, action: #selector(selectRow(_:)))
-                item.addGestureRecognizer(click)
-                if selectedRows?.contains(row.id) == true { paintSelection(item, selected: true) }
-            }
-            paragraphs.addArrangedSubview(item)
-            item.widthAnchor.constraint(equalTo: paragraphs.widthAnchor, constant: -30).isActive = true
-            if row.id == active { preferred = item }
-        }
+        if let row = editingRow { loadEditor(row) }
+        loading = false
+        onReadingChange?(takeAnchor())
+        if focus { focusEditor() }
+    }
+
+    func place(in rect: NSRect) {
+        if frame != rect { frame = rect }
         layoutSubtreeIfNeeded()
-        if focus, let preferred {
-            preferred.scrollToVisible(preferred.bounds)
-            focusEditor()
-        } else {
-            scroller.contentView.scroll(to: point)
-            scroller.reflectScrolledClipView(scroller.contentView)
+        updateEditingHeight()
+    }
+
+    private func updateEditingHeight() {
+        guard bounds.width > 0, let manager = editor.layoutManager, let container = editor.textContainer else { return }
+        manager.ensureLayout(for: container)
+        let height = max(AIReadingTypography.lineHeight, ceil(manager.usedRect(for: container).height + editor.textContainerInset.height * 2))
+        if editorHeight != height {
+            editorHeight = height
+            onHeightChange?()
         }
     }
 
-    private var editingHeight: NSLayoutConstraint?
-
     private func plainAttributes() -> [NSAttributedString.Key: Any] {
-        [.font: NSFont.monospacedSystemFont(ofSize: 16, weight: .regular), .foregroundColor: NSColor.labelColor]
+        [.font: NSFont.monospacedSystemFont(ofSize: 16, weight: .regular), .foregroundColor: palette.ink]
     }
 
     private func loadEditor(_ row: AIRevisionRow) {
@@ -196,7 +189,7 @@ import AppKit
             if part.kind == "keep" {
                 var held = attributes
                 held[.texeedRevisionPart] = RevisionPartBox(part)
-                held[.foregroundColor] = NSColor.secondaryLabelColor
+                held[.foregroundColor] = palette.muted
                 let token = part.source?.isEmpty == false ? part.source! : "🗨️"
                 storage.append(NSAttributedString(string: token, attributes: held))
             } else {
@@ -209,28 +202,26 @@ import AppKit
         editor.context = { [weak self] in self?.paragraphMenu(row.id) }
     }
 
-    @objc private func selectRow(_ gesture: NSClickGestureRecognizer) {
-        guard !busy, let view = gesture.view, let id = view.identifier?.rawValue else { return }
+    func activate(_ row: AIRevisionRow, top: CGFloat?) {
+        guard !busy else { return }
         if var selected = selectedRows {
-            if !selected.insert(id).inserted { selected.remove(id) }
+            if !selected.insert(row.id).inserted { selected.remove(row.id) }
             selectedRows = selected
-            paintSelection(view, selected: selected.contains(id))
+            onReadingChange?(nil)
             return
         }
-        if !folded { cache() }
-        active = id
+        guard !row.locked else { return }
+        if !folded, active == row.id { focusEditor(); return }
+        if let change = activeChange { onDraft?(change) }
+        active = row.id
         folded = false
+        if let top { pendingAnchor = (row.id, top) }
         rebuild(focus: true)
-    }
-
-    private func paintSelection(_ view: NSView, selected: Bool) {
-        view.wantsLayer = true
-        view.layer?.backgroundColor = (selected ? NSColor.selectedContentBackgroundColor.withAlphaComponent(0.35) : .clear).cgColor
     }
 
     override func menu(for event: NSEvent) -> NSMenu? { paragraphMenu(active) }
 
-    private func paragraphMenu(_ id: String?) -> NSMenu? {
+    func paragraphMenu(_ id: String?) -> NSMenu? {
         guard !busy else { return nil }
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -287,15 +278,21 @@ import AppKit
         guard !busy, let id = sender.representedObject as? String,
               let row = rows.first(where: { $0.id == id && !$0.locked }) else { return }
         if id == active && !folded { cache() }
+        else { active = id }
         let changed = AIRevisionParagraph(level: sender.tag, parts: edits[id]?.parts ?? row.parts)
         edits[id] = changed
         onDraft?(.init(row: id, position: "replace", paragraphs: [changed]))
+        if !folded { rebuild(focus: true) }
     }
+
+    func textDidEndEditing(_ notification: Notification) { leaveParagraph() }
 
     func textDidChange(_ notification: Notification) {
         guard !loading, !busy, let active, let row = rows.first(where: { $0.id == active }) else { return }
         let changed = AIRevisionParagraph(level: edits[active]?.level ?? row.level, parts: export(range: NSRange(location: 0, length: editor.textStorage?.length ?? 0)))
         edits[active] = changed
+        editor.resetCaretPhase()
+        updateEditingHeight()
         onDraft?(.init(row: active, position: "replace", paragraphs: [changed]))
     }
 
@@ -347,22 +344,25 @@ import AppKit
         return false
     }
 
-    private func leaveParagraph() {
-        guard !folded else { return }
+    private func leaveParagraph(returnFocus: Bool = false) {
+        guard !loading, !busy, !folded else { return }
+        pendingAnchor = visibleAnchor()
         if let change = activeChange { onDraft?(change) }
         folded = true
         rebuild(focus: false)
+        onFlushDraft?()
+        if returnFocus { onDismissSource?(active) }
     }
 
     private func split() {
         guard !busy, let active, let row = rows.first(where: { $0.id == active && !$0.locked }),
               let storage = editor.textStorage else { return }
         let selected = editor.selectedRange()
-        let position = selected.location
         if selected.length > 0 {
             editor.insertText("", replacementRange: selected)
-            return
+            guard editor.selectedRange().length == 0 else { return }
         }
+        let position = editor.selectedRange().location
         if position < storage.length, position > 0,
            let marker = storage.attribute(.texeedRevisionPart, at: position, effectiveRange: nil) as? RevisionPartBox,
            let previous = storage.attribute(.texeedRevisionPart, at: position - 1, effectiveRange: nil) as? RevisionPartBox,
@@ -371,6 +371,7 @@ import AppKit
         let second = export(range: NSRange(location: position, length: storage.length - position))
         let paragraphs = [AIRevisionParagraph(level: edits[active]?.level ?? row.level, parts: first),
                           AIRevisionParagraph(level: 0, parts: second)]
+        pendingAnchor = visibleAnchor()
         splitAfter = active
         onChangeStructure?([.init(row: active, position: "replace", paragraphs: paragraphs)], active)
     }
@@ -382,6 +383,7 @@ import AppKit
         cache()
         let first = rows[min(index, otherIndex)]
         let second = rows[max(index, otherIndex)]
+        if let top = windowTop(of: first.id) { pendingAnchor = (first.id, top) }
         let left = edits[first.id] ?? AIRevisionParagraph(level: first.level, parts: first.parts)
         let right = edits[second.id] ?? AIRevisionParagraph(level: second.level, parts: second.parts)
         seam = left.parts.reduce(0) { result, part in
@@ -408,22 +410,107 @@ private final class RevisionPartBox: NSObject {
     init(_ part: AIRevisionPart) { self.part = part }
 }
 
-@MainActor private final class RevisionParagraphView: NSView {
-    var context: (() -> NSMenu?)?
-    override func menu(for event: NSEvent) -> NSMenu? { context?() }
-}
-
-@MainActor private final class RevisionParagraphLabel: NSTextField, TeXeedContextMenuProvider {
-    var context: (() -> NSMenu?)?
-    override func menu(for event: NSEvent) -> NSMenu? { context?() }
-}
-
 @MainActor private final class AIRevisionTextView: NSTextView {
     var context: (() -> NSMenu?)?
     var onSave: (() -> Void)?
     var onEscape: (() -> Void)?
     var onSplit: (() -> Void)?
     var onJoin: ((Bool) -> Bool)?
+
+    private var caretStart: TimeInterval = 0
+    private var caretBox = NSRect.zero
+    private var visibleCaret = false
+    private var caretTimer: Timer?
+    private static let halfPeriod = 0.25
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        let notifications = NotificationCenter.default
+        notifications.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: nil)
+        notifications.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
+        if let window {
+            notifications.addObserver(self, selector: #selector(keyStatusChanged(_:)), name: NSWindow.didBecomeKeyNotification, object: window)
+            notifications.addObserver(self, selector: #selector(keyStatusChanged(_:)), name: NSWindow.didResignKeyNotification, object: window)
+        }
+        resetCaretPhase()
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        let focused = super.becomeFirstResponder()
+        if focused { Task { [weak self] in self?.resetCaretPhase() } }
+        return focused
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        if resigned { stopCaret() }
+        return resigned
+    }
+
+    @objc private func keyStatusChanged(_ notification: Notification) { resetCaretPhase() }
+
+    func resetCaretPhase() {
+        caretStart = ProcessInfo.processInfo.systemUptime
+        updateCaret()
+    }
+
+    private func stopCaret() {
+        caretTimer?.invalidate()
+        caretTimer = nil
+        setNeedsDisplay(caretBox)
+        visibleCaret = false
+    }
+
+    private func updateCaret() {
+        stopCaret()
+        let selection = selectedRange()
+        guard let window, window.isKeyWindow, window.firstResponder === self,
+              isEditable, selection.length == 0, !hasMarkedText() else { return }
+        let ink = firstRect(forCharacterRange: selection, actualRange: nil)
+        caretBox = .zero
+        if ink.height > 0 {
+            let local = convert(window.convertFromScreen(ink), from: nil)
+            caretBox = NSRect(x: local.minX, y: local.minY, width: 3, height: local.height)
+        }
+        let elapsed = ProcessInfo.processInfo.systemUptime - caretStart
+        let phase = elapsed.truncatingRemainder(dividingBy: Self.halfPeriod * 2)
+        visibleCaret = phase < Self.halfPeriod
+        setNeedsDisplay(caretBox)
+        let delay = Self.halfPeriod - phase.truncatingRemainder(dividingBy: Self.halfPeriod)
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
+            Task { @MainActor in self?.updateCaret() }
+        }
+        caretTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    override func setSelectedRange(_ charRange: NSRange, affinity: NSSelectionAffinity, stillSelecting: Bool) {
+        let previous = selectedRange()
+        super.setSelectedRange(charRange, affinity: affinity, stillSelecting: stillSelecting)
+        if selectedRange() != previous { resetCaretPhase() }
+    }
+
+    override func setMarkedText(_ value: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange)
+        stopCaret()
+    }
+
+    override func unmarkText() {
+        super.unmarkText()
+        resetCaretPhase()
+    }
+
+    override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
+        if hasMarkedText() { super.drawInsertionPoint(in: rect, color: color, turnedOn: flag) }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        if visibleCaret && dirtyRect.intersects(caretBox) {
+            insertionPointColor.setFill()
+            caretBox.fill()
+        }
+    }
 
     override func menu(for event: NSEvent) -> NSMenu? { context?() }
 
@@ -442,6 +529,10 @@ private final class RevisionPartBox: NSObject {
 
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if !hasMarkedText(), modifiers == .control, event.charactersIgnoringModifiers == "s" {
+            onSave?()
+            return
+        }
         if !hasMarkedText(), modifiers.isEmpty {
             let range = selectedRange()
             let length = (string as NSString).length
@@ -459,7 +550,7 @@ private final class RevisionPartBox: NSObject {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+        if [NSEvent.ModifierFlags.command, .control].contains(event.modifierFlags.intersection(.deviceIndependentFlagsMask)),
            event.charactersIgnoringModifiers == "s", window?.firstResponder === self, !hasMarkedText() {
             onSave?()
             return true

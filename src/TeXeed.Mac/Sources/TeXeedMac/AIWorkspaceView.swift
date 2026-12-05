@@ -112,7 +112,7 @@ enum AIKeychain {
     var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
-    var onEditAnswer: ((String, String?) -> Void)?
+    var onEditAnswer: ((String, AIRevisionLocation?) -> Void)?
     var onAIRevise: ((String) -> Void)?
     var onRevisionHistory: ((String) -> Void)?
     private let transcript = AIReadingTextView()
@@ -126,6 +126,7 @@ enum AIKeychain {
     private var emptyIntro: NSStackView?
     private let foldOverlay = AITurnFoldOverlay()
     private weak var revisionSurface: AIRevisionPanel?
+    private var revisionResize: Task<Void, Never>?
     private let composer = AIComposer()
     private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
     private var composerHeight: NSLayoutConstraint?
@@ -290,6 +291,7 @@ enum AIKeychain {
         palette = Palette(dark: dark)
         paint(self, palette.editor)
         transcript.backgroundColor = palette.editor
+        revisionSurface?.applyTheme(palette)
         composer.backgroundColor = palette.sidebar
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
@@ -535,7 +537,17 @@ enum AIKeychain {
         transcript.isRichText = true
         transcript.delegate = self
         transcript.contextMenu = { [weak self] event in self?.answerMenu(event) }
-        transcript.foldClick = { [weak self] event in self?.clickTurnFold(event) == true }
+        transcript.onRevisionSave = { [weak self] in
+            guard let self, let panel = revisionSurface,
+                  answerSpans.contains(where: { $0.id == panel.revision.turnId &&
+                      NSLocationInRange(self.transcript.selectedRange().location, $0.range) }) else { return false }
+            panel.onCommit?()
+            return true
+        }
+        transcript.foldClick = { [weak self] event in
+            guard let self else { return false }
+            return clickRevisionRow(event) || clickTurnFold(event)
+        }
         transcript.foldKey = { [weak self] in self?.useFocusedTurnFold() == true }
         transcript.headingClick = { [weak self] point in self?.clickHeading(point) }
         transcript.headingKey = { [weak self] in self?.useFocusedHeading() == true }
@@ -701,14 +713,51 @@ enum AIKeychain {
     }
 
     func setRevisionPanel(_ panel: AIRevisionPanel?) {
-        revisionSurface?.removeFromSuperview()
+        if panel == nil, revisionSurface == nil { return }
+        let previous = revisionSurface
         revisionSurface = panel
-        if panel != nil { cancelAnnotation() }
-        reading.isHidden = panel != nil
-        updateFoldOverlay()
+        previous?.removeFromSuperview()
         if let panel {
-            addPinned(panel, to: readerSurface)
+            cancelAnnotation()
+            panel.applyTheme(palette)
+            followsLiveReply = false
+            panel.readingTop = { [weak self, weak panel] row in
+                guard let self, let panel, revisionSurface === panel else { return nil }
+                return revisionTop(turn: panel.revision.turnId, row: row)
+            }
+            panel.onReadingChange = { [weak self, weak panel] anchor in
+                guard let self, let panel, revisionSurface === panel else { return }
+                refreshRevision(panel, anchor: anchor)
+            }
+            panel.onHeightChange = { [weak self, weak panel] in
+                guard let self, revisionResize == nil else { return }
+                revisionResize = Task { [weak self, weak panel] in
+                    guard let self else { return }
+                    revisionResize = nil
+                    guard let panel, revisionSurface === panel else { return }
+                    refreshRevision(panel, anchor: panel.visibleAnchor())
+                }
+            }
+            panel.onNotice = { [weak self] in self?.showNotice($0) }
+            panel.onDismissSource = { [weak self, weak panel] id in
+                guard let self, let panel, let row = panel.rows.first(where: { $0.id == id }),
+                      let offset = revisionReadingOffset(turn: panel.revision.turnId, row: row) else { return }
+                window?.makeFirstResponder(transcript)
+                transcript.setSelectedRange(NSRange(location: offset, length: 0))
+            }
+            refreshRevision(panel, anchor: panel.takeAnchor())
             panel.focusEditor()
+        } else {
+            renderTranscript(scrollToEnd: false)
+        }
+    }
+
+    private func refreshRevision(_ panel: AIRevisionPanel, anchor: (id: String, top: CGFloat)?) {
+        renderTranscript(scrollToEnd: false)
+        placeReadingOverlays()
+        if let anchor, let row = panel.rows.first(where: { $0.id == anchor.id }) {
+            restoreRevisionReading(turn: panel.revision.turnId, row: row, windowTop: anchor.top)
+            placeReadingOverlays()
         }
     }
 
@@ -924,8 +973,10 @@ enum AIKeychain {
             }
             let practice = turn.form.map { practicePanel(turn: turn.id, state: $0) }
             var headingNumbers = [Int](repeating: 0, count: 6)
+            let editing = revisionSurface.flatMap { $0.revision.turnId == turn.id ? $0 : nil }
+            let segments = editing?.revision.userDraft?.segments ?? turn.segments
             let process = Dictionary(grouping: turn.activities ?? [], by: \.beforeSegmentId)
-            for segment in turn.segments {
+            for segment in segments {
                 for activity in process[segment.id] ?? [] { appendActivity(activity, turn: turn.id) }
                 if segment.kind != "text" { appendDivider() }
                 let branches = (current?.children ?? []).filter { $0.anchor.turnId == turn.id && ($0.anchor.segmentId == segment.id || segment.linkOffsets?[$0.id] != nil) }
@@ -935,10 +986,10 @@ enum AIKeychain {
                 }.sorted { $0.0 < $1.0 }
                 let fields = turn.form?.blocks.first(where: { $0.segmentId == segment.id })?.fields ?? []
                 appendAnswer(turn: turn, turnNumber: number + 1, headingNumbers: &headingNumbers, segment: segment,
-                             links: links, fields: fields, practice: practice, to: result, attributes: body)
+                             links: links, fields: fields, practice: practice, revision: editing, to: result, attributes: body)
                 if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10 { append("\n", body) }
             }
-            if turn.segments.isEmpty, !turn.answer.isEmpty {
+            if segments.isEmpty, editing?.revision.userDraft == nil, !turn.answer.isEmpty {
                 appendDivider()
                 append(turn.answer + "\n", body)
             }
@@ -1429,7 +1480,8 @@ enum AIKeychain {
             let size = placement.size
             let frame = NSRect(x: glyph.minX, y: glyph.midY - size.height / 2, width: size.width, height: size.height)
             if placement.view.superview !== parent { parent.addSubview(placement.view) }
-            if placement.view.frame != frame { placement.view.frame = frame }
+            if let revision = placement.view as? AIRevisionPanel { revision.place(in: frame) }
+            else if placement.view.frame != frame { placement.view.frame = frame }
         }
         if needsFormulaAssets { updateVisibleFormulas() }
     }
@@ -1454,7 +1506,7 @@ enum AIKeychain {
 
     private func appendAnswer(turn record: AITurn, turnNumber: Int, headingNumbers: inout [Int],
                               segment: AIAnswerSegment, links: [(Int, AIBranchLink)],
-                              fields: [AIPracticeField], practice: AIPracticePanel?,
+                              fields: [AIPracticeField], practice: AIPracticePanel?, revision: AIRevisionPanel?,
                               to result: NSMutableAttributedString, attributes: [NSAttributedString.Key: Any]) {
         let turn = record.id
         let source = segment.text as NSString
@@ -1469,6 +1521,11 @@ enum AIKeychain {
         var marker = 0
         var formulaIndex = 0
         var fieldIndex = 0
+        let editedRange = revision?.editingRow.flatMap { $0.segmentId == segment.id ? $0.sourceRange : nil }
+        let selectedRanges = revision.map { panel in
+            panel.rows.filter { $0.segmentId == segment.id && panel.selected.contains($0.id) }.compactMap(\.sourceRange)
+        } ?? []
+        var placedEditor = false
         var fieldOccurrences: [String: Int] = [:]
         let embedded: [(range: NSRange, field: AIPracticeField, occurrence: Int)] = fields.compactMap { field in
             let occurrence = fieldOccurrences[field.token, default: 0]
@@ -1482,7 +1539,20 @@ enum AIKeychain {
         func appendText(_ raw: NSRange, _ style: [NSAttributedString.Key: Any]) {
             guard raw.length > 0 else { return }
             bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: output.length, length: raw.length), source: raw, reader: nested))
-            output.append(NSAttributedString(string: source.substring(with: raw), attributes: style))
+            let kept = source.substring(with: raw)
+            if selectedRanges.isEmpty {
+                output.append(NSAttributedString(string: kept, attributes: style))
+                return
+            }
+            let text = NSMutableAttributedString(string: kept, attributes: style)
+            for range in selectedRanges {
+                let intersection = NSIntersectionRange(raw, range)
+                if intersection.length > 0 {
+                    text.addAttribute(.backgroundColor, value: NSColor.selectedContentBackgroundColor.withAlphaComponent(0.35),
+                                      range: NSRange(location: intersection.location - raw.location, length: intersection.length))
+                }
+            }
+            output.append(text)
         }
 
         func appendBranch(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) {
@@ -1492,7 +1562,29 @@ enum AIKeychain {
             output.append(NSAttributedString(string: branch.targetTurnId == nil ? " 🗨️" : " 🗨️ " + branch.title, attributes: linked))
         }
 
+        func appendEditor() {
+            guard let revision, !placedEditor else { return }
+            placedEditor = true
+            appendReadingSpacer(revision, size: NSSize(width: tableViewportWidth, height: revision.editorHeight),
+                                 to: result, attributes: attributes)
+        }
+
         func appendInline(_ raw: NSRange, _ style: [NSAttributedString.Key: Any], inTable: Bool = false) {
+            guard !inTable, let editedRange, NSIntersectionRange(editedRange, raw).length > 0 else {
+                appendUnedited(raw, style, inTable: inTable)
+                return
+            }
+            if raw.location < editedRange.location {
+                appendUnedited(NSRange(location: raw.location, length: editedRange.location - raw.location), style, inTable: false)
+            }
+            appendEditor()
+            let tail = NSMaxRange(editedRange)
+            if tail < NSMaxRange(raw) {
+                appendUnedited(NSRange(location: tail, length: NSMaxRange(raw) - tail), style, inTable: false)
+            }
+        }
+
+        func appendUnedited(_ raw: NSRange, _ style: [NSAttributedString.Key: Any], inTable: Bool) {
             var cursor = raw.location
             while marker < links.count, links[marker].0 < cursor { marker += 1 }
             while cursor <= NSMaxRange(raw) {
@@ -1697,6 +1789,12 @@ enum AIKeychain {
             for index in heading.level..<headingNumbers.count { headingNumbers[index] = 0 }
             guard heading.start >= cursor else { continue }
             appendBody(from: cursor, to: heading.start)
+            if let editedRange, NSIntersectionRange(editedRange, NSRange(location: heading.start, length: heading.end - heading.start)).length > 0 {
+                appendEditor()
+                result.append(NSAttributedString(string: "\n", attributes: attributes))
+                cursor = heading.end
+                continue
+            }
             let start = result.length
             let number = headingNumbers.prefix(heading.level).map(String.init).joined(separator: ".")
             var markerStyle = attributes
@@ -1997,6 +2095,10 @@ enum AIKeychain {
             : bodySpans.first { $0.reader === reader }?.turn
         guard let turnId = defaultTurn ?? selection?.turnId,
               let turn = current?.turns.first(where: { $0.id == turnId }) else { return nil }
+        if let panel = revisionSurface, panel.revision.turnId == turnId,
+           let row = revisionRow(at: offset, in: reader, panel: panel) {
+            return panel.paragraphMenu(row.id)
+        }
         menuReader = reader
         turnMenuAnchor = offset
         let menu = NSMenu()
@@ -2120,15 +2222,69 @@ enum AIKeychain {
     @objc private func editAnswer(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String else { return }
         let reader = menuReader ?? transcript
-        let hint = bodySpans.first {
+        let location = bodySpans.first {
             $0.turn == id && ($0.reader ?? transcript) === reader && NSLocationInRange(turnMenuAnchor, $0.range)
         }.map { span in
-            let local = min((span.segment.text as NSString).length, max(0, turnMenuAnchor - span.range.location + span.source.location))
+            let raw = span.rawRange(NSRange(location: turnMenuAnchor, length: 1))
             let source = span.segment.text as NSString
-            let line = source.lineRange(for: NSRange(location: local, length: 0))
-            return source.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines)
+            let paragraph = source.paragraphRange(for: NSRange(location: min(raw.location, source.length), length: 0))
+            let first = visibleAnswerRange(turn: id, segment: span.segment.id,
+                                           source: NSRange(location: paragraph.location, length: 1), in: reader)?.location
+            let screenTop = revisionReadingTop(at: first ?? turnMenuAnchor, in: reader)
+            return AIRevisionLocation(segmentID: span.segment.id, sourceOffset: raw.location, windowTop: screenTop)
         }
-        onEditAnswer?(id, hint)
+        onEditAnswer?(id, location)
+    }
+
+    private func revisionReadingTop(at position: Int, in reader: AIReadingTextView) -> CGFloat? {
+        guard let rectangle = placementRectangle(position, in: reader), !rectangle.isEmpty else { return nil }
+        return reader.convert(rectangle, to: nil).maxY
+    }
+
+    private func revisionRow(at offset: Int, in reader: AIReadingTextView, panel: AIRevisionPanel) -> AIRevisionRow? {
+        guard let span = bodySpans.first(where: {
+            $0.turn == panel.revision.turnId && ($0.reader ?? transcript) === reader && NSLocationInRange(offset, $0.range)
+        }) else { return nil }
+        return panel.row(segment: span.segment.id, offset: span.rawRange(NSRange(location: offset, length: 1)).location)
+    }
+
+    private func clickRevisionRow(_ event: NSEvent) -> Bool {
+        guard let panel = revisionSurface,
+              event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty else { return false }
+        let point = transcript.convert(event.locationInWindow, from: nil)
+        let offset = transcript.characterIndexForInsertion(at: point)
+        guard let row = revisionRow(at: offset, in: transcript, panel: panel), panel.selectingRows || !row.locked else { return false }
+        panel.activate(row, top: revisionTop(turn: panel.revision.turnId, row: row))
+        return true
+    }
+
+    private func revisionTop(turn: String, row: AIRevisionRow) -> CGFloat? {
+        if let panel = revisionSurface, panel.revision.turnId == turn, panel.editingRow?.id == row.id,
+           let placement = practicePlacements.first(where: { $0.view === panel }),
+           let box = placementRectangle(placement.offset, in: transcript) {
+            return transcript.convert(box, to: nil).midY + placement.size.height / 2
+        }
+        return revisionReadingOffset(turn: turn, row: row).flatMap { revisionReadingTop(at: $0, in: transcript) }
+    }
+
+    private func revisionReadingOffset(turn: String, row: AIRevisionRow) -> Int? {
+        guard let source = row.sourceRange, source.length > 0,
+              let span = bodySpans.first(where: {
+                  $0.turn == turn && $0.segment.id == row.segmentId && $0.reader == nil &&
+                      NSIntersectionRange($0.source, source).length > 0
+              }) else { return nil }
+        let intersection = NSIntersectionRange(span.source, source)
+        return span.visibleRange(intersection).location
+    }
+
+    func restoreRevisionReading(turn: String, row: AIRevisionRow, windowTop: CGFloat) {
+        guard let currentTop = revisionTop(turn: turn, row: row) else { return }
+        let clip = reading.contentView
+        let direction: CGFloat = clip.isFlipped ? -1 : 1
+        var bounds = clip.bounds
+        bounds.origin.y += (currentTop - windowTop) * direction
+        clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+        reading.reflectScrolledClipView(clip)
     }
 
     @objc private func reviseAnswer(_ sender: NSMenuItem) {
@@ -2565,6 +2721,7 @@ private extension NSAttributedString.Key {
     var foldKey: (() -> Bool)?
     var headingClick: ((NSPoint) -> Void)?
     var headingKey: (() -> Bool)?
+    var onRevisionSave: (() -> Bool)?
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldUse attributes: [NSAttributedString.Key: Any],
                        forDrawingToScreen drawingToScreen: Bool, atCharacterIndex character: Int,
@@ -2597,7 +2754,16 @@ private extension NSAttributedString.Key {
         if annotationMarking { addCursorRect(visibleRect, cursor: .crosshair) }
     }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self,
+           [.command, .control].contains(event.modifierFlags.intersection(.deviceIndependentFlagsMask)),
+           event.charactersIgnoringModifiers == "s", onRevisionSave?() == true { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
     override func keyDown(with event: NSEvent) {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
+           event.charactersIgnoringModifiers == "s", onRevisionSave?() == true { return }
         if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
