@@ -1,0 +1,297 @@
+import AppKit
+import CoreText
+
+@main @MainActor
+private enum Probe {
+    struct Failure: LocalizedError {
+        let errorDescription: String?
+        init(_ message: String) { errorDescription = message }
+    }
+
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do { try await run(); exit(0) }
+            catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
+        }
+        app.run()
+    }
+
+    private static func run() async throws {
+        let args = CommandLine.arguments
+        let mode = args[2]
+        let verify = mode == "--verify"
+        let directory = URL(fileURLWithPath: args[1])
+        let frame = NSRect(x: -2150, y: -1520, width: 800, height: 650)
+        let window = NSWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let editor = SourceEditor(frame: .zero)
+        window.contentView = editor
+        window.orderBack(nil)
+        let sourcePath = directory.appendingPathComponent("source.tex").path
+        let markdownPath = directory.appendingPathComponent("source.md").path
+
+        editor.darkTheme = false
+        editor.openDocument(path: sourcePath, text: "")
+        editor.focus()
+        var source = try sourceView(editor)
+        if mode == "--measure" {
+            let longBody = Array(repeating: "123 " + String(repeating: "Wi中🙂e\u{301}", count: 12), count: 120).joined(separator: "\r\n")
+            let before = heap()
+            let start = DispatchTime.now().uptimeNanoseconds
+            editor.text = longBody
+            window.setContentSize(NSSize(width: 310, height: 470))
+            editor.layoutSubtreeIfNeeded()
+            try source.layoutManager?.ensureLayout(for: require(source.textContainer, "No measurement container"))
+            let sync = elapsed(start)
+            try await Task.sleep(for: .milliseconds(110))
+            let ruler = try require(source.enclosingScrollView?.verticalRulerView, "No measurement ruler")
+            let image = try capture(ruler)
+            let data: [String: Any] = ["syncMilliseconds": sync, "settledMilliseconds": elapsed(start),
+                "liveHeapBytes": heap() - before, "rulerWidth": ruler.bounds.width,
+                "visibleNativeViews": views(editor).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
+                "paintedPixels": image.pixelsWide * image.pixelsHigh]
+            try printJSON(data)
+            return
+        }
+
+        for dark in [false, true] {
+            editor.darkTheme = dark
+            editor.text = ""
+            source.setSelectedRange(NSRange(location: 0, length: 0))
+            for name in ["empty", "one", "three", "second-selected"] {
+                func type(_ text: String) { source.insertText(text, replacementRange: source.selectedRange()) }
+                switch name {
+                case "one": "123".forEach { type(String($0)) }
+                case "three":
+                    for _ in 0..<2 {
+                        type("\r\n")
+                        "123".forEach { type(String($0)) }
+                    }
+                case "second-selected": source.moveUp(nil)
+                default: break
+                }
+                editor.layoutSubtreeIfNeeded()
+                try await Task.sleep(for: .milliseconds(35))
+                let data = try record(label: name, dark: dark, source: source, in: editor, directory: directory)
+                try printJSON(data)
+                if verify {
+                    try verifySource(data, dark: dark, lines: name == "empty" ? 0 : name == "one" ? 1 : 3)
+                    if name == "three" || name == "second-selected" {
+                        try printJSON(verifyInk(source: source, editor: editor, dark: dark, lines: data["lines"] as? [[String: Double]] ?? []))
+                    }
+                    if name == "second-selected" {
+                        try check((5...8).contains(source.selectedRange().location), "Native arrow movement did not reach logical row two")
+                        let theme = dark ? "dark" : "light"
+                        let inactive = try Data(contentsOf: directory.appendingPathComponent("\(theme)-three-ruler.png"))
+                        let active = try Data(contentsOf: directory.appendingPathComponent("\(theme)-second-selected-ruler.png"))
+                        try check(inactive == active, "The current line changed the painted gutter")
+                    }
+                }
+            }
+        }
+
+        editor.openDocument(path: markdownPath, text: "123\r\n123\r\n123")
+        source = try sourceView(editor)
+        editor.focus()
+        editor.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(135))
+        let live = try record(label: "markdown-live", dark: true, source: source, in: editor, directory: directory)
+        try printJSON(live)
+        editor.toggleMarkdownPresentation()
+        editor.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(28))
+        let markdown = try record(label: "markdown-source", dark: true, source: source, in: editor, directory: directory)
+        try printJSON(markdown)
+        editor.toggleMarkdownPresentation()
+        editor.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(28))
+        let liveAgain = try record(label: "markdown-live-again", dark: true, source: source, in: editor, directory: directory)
+        try printJSON(liveAgain)
+        guard verify else { return }
+        try verifySource(markdown, dark: true, lines: 3)
+        try check(live["hasRuler"] as? Bool == false && liveAgain["hasRuler"] as? Bool == false &&
+                  live["pointSize"] as? CGFloat == 15 && liveAgain["pointSize"] as? CGFloat == 15,
+                  "Changing source fonts changed live Markdown's body or added line numbers")
+
+        editor.darkTheme = false
+        let wrapped = String(repeating: "123 ", count: 95) + "\r\n123"
+        editor.openDocument(path: sourcePath, text: wrapped)
+        source = try sourceView(editor)
+        source.setSelectedRange(NSRange(location: 0, length: 0))
+        window.setContentSize(NSSize(width: 32 + 251.076923, height: 600))
+        editor.layoutSubtreeIfNeeded()
+        let wrap = try record(label: "wrap", dark: false, source: source, in: editor, directory: directory)
+        try printJSON(wrap)
+        let fragments = wrap["lines"] as? [[String: Double]] ?? []
+        try check(fragments.count == 13 && fragments.last?["position"] == 382, "The matched WPF width did not produce twelve wrapped rows then the second source line")
+        let ruler = try require(source.enclosingScrollView?.verticalRulerView, "Missing wrapped source ruler")
+        let painted = try capture(ruler)
+        let rows = try fragments.prefix(13).map { entry in
+            let y = try require(entry["baselineY"], "Missing wrapped baseline")
+            return ink(in: painted, area: NSRect(x: 12, y: y - 15, width: 15, height: 17)).isEmpty == false
+        }
+        try check(rows == [true] + Array(repeating: false, count: 11) + [true], "A wrap continuation acquired a gutter label or a subsequent logical line lost one")
+
+        editor.text = Array(repeating: "123", count: 100).joined(separator: "\n")
+        editor.layoutSubtreeIfNeeded()
+        try check(abs(ruler.ruleThickness - 39.5) < 0.05, "The number column did not grow by exactly one digit at line 100")
+
+        editor.text = "123\r\n123\r\n123"
+        let custom = try require(NSFont(name: "Menlo-Regular", size: 24), "Missing custom-test Menlo face")
+        source.font = custom
+        let width = 17 + ("99" as NSString).size(withAttributes: [.font: custom]).width
+        try check(abs(ruler.ruleThickness - width) < 0.1, "Selecting a custom font did not update the gutter immediately")
+        source.setSelectedRange(NSRange(location: 5, length: 2))
+        editor.darkTheme = true
+        editor.layoutSubtreeIfNeeded()
+        let changed = try record(label: "custom-source", dark: true, source: source, in: editor, directory: directory)
+        try printJSON(changed)
+        try check(source.font == custom && source.selectedRange() == NSRange(location: 5, length: 2) &&
+                  abs(ruler.ruleThickness - width) < 0.1,
+                  "Theme change lost the custom face, selection or actual glyph width")
+        source.insertText("45", replacementRange: source.selectedRange())
+        editor.darkTheme = false
+        try await Task.sleep(for: .milliseconds(8))
+        source.undoManager?.undo()
+        try check(source.font == custom && editor.text == "123\r\n123\r\n123", "Typography change damaged Undo or the custom source font")
+        print("PASS native default faces, matched WPF gutter geometry, actual ink, wrap, Markdown mode, custom font and undo")
+    }
+
+    private static func record(label: String, dark: Bool, source: NSTextView, in editor: SourceEditor,
+                               directory: URL) throws -> [String: Any] {
+        let ruler = try require(source.enclosingScrollView?.verticalRulerView, "Missing source ruler")
+        let hasRuler = source.enclosingScrollView?.rulersVisible == true
+        let manager = try require(source.layoutManager, "Missing TextKit layout")
+        let container = try require(source.textContainer, "Missing TextKit container")
+        manager.ensureLayout(for: container)
+        let origin = source.textContainerOrigin
+        let typeface = try require(source.font, "Missing real source font")
+        let digits = CTLineCreateWithAttributedString(NSAttributedString(string: "123", attributes: [.font: typeface]))
+        let runs = CTLineGetGlyphRuns(digits) as? [CTRun] ?? []
+        let resolved = runs.map { run -> String in
+            let attrs = CTRunGetAttributes(run) as NSDictionary
+            return CTFontCopyPostScriptName(attrs[kCTFontAttributeName] as! CTFont) as String
+        }
+        var lines: [[String: Double]] = []
+        manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: manager.numberOfGlyphs)) { fragment, _, _, range, _ in
+            guard range.length > 0 else { return }
+            let first = manager.location(forGlyphAt: range.location)
+            let baseline = NSPoint(x: fragment.minX + first.x + origin.x, y: fragment.minY + first.y + origin.y)
+            let physical = source.convert(baseline, to: editor)
+            lines.append(["position": Double(manager.characterIndexForGlyph(at: range.location)),
+                          "baselineY": Double(editor.bounds.maxY - physical.y), "x": Double(physical.x),
+                          "height": Double(fragment.height)])
+        }
+        var result: [String: Any] = ["case": label, "dark": dark, "fontName": typeface.fontName,
+            "pointSize": typeface.pointSize, "digitFaces": resolved, "digitsWidth": CTLineGetTypographicBounds(digits, nil, nil, nil),
+            "ruleThickness": hasRuler ? ruler.ruleThickness : 0, "rulerWidth": hasRuler ? ruler.bounds.width : 0,
+            "hasRuler": hasRuler, "lines": lines, "caret": source.selectedRange().location]
+        if hasRuler {
+            let bitmap = try capture(ruler)
+            let scale = Double(bitmap.pixelsWide) / ruler.bounds.width
+            result["actualRulePixels"] = bitmap.pixelsWide
+            result["scale"] = scale
+            try save(bitmap, directory.appendingPathComponent("\(dark ? "dark" : "light")-\(label)-ruler.png"))
+        }
+        try save(capture(editor), directory.appendingPathComponent("\(dark ? "dark" : "light")-\(label)-editor.png"))
+        return result
+    }
+
+    private static func capture(_ view: NSView) throws -> NSBitmapImageRep {
+        view.layoutSubtreeIfNeeded()
+        let image = try require(view.bitmapImageRepForCachingDisplay(in: view.bounds), "Could not allocate AppKit capture")
+        view.cacheDisplay(in: view.bounds, to: image)
+        return image
+    }
+
+    private static func save(_ image: NSBitmapImageRep, _ file: URL) throws {
+        let png = try require(image.representation(using: .png, properties: [:]), "AppKit returned no pixels")
+        try png.write(to: file)
+    }
+
+    private static func sourceView(_ editor: SourceEditor) throws -> NSTextView {
+        try require(views(editor).compactMap { $0 as? NSTextView }.first, "No source editor")
+    }
+
+    private static func verifySource(_ data: [String: Any], dark: Bool, lines expected: Int) throws {
+        let fontName = dark ? "Sarasa-Mono-SC-Light" : "Sarasa-Mono-SC-Regular"
+        try check(data["fontName"] as? String == fontName && data["pointSize"] as? CGFloat == 15 &&
+                  data["digitFaces"] as? [String] == [fontName], "Source did not use the real Windows-matched Sarasa face: \(data)")
+        try check(abs((data["rulerWidth"] as? CGFloat ?? 0) - 32) < 0.01 && data["hasRuler"] as? Bool == true,
+                  "The source gutter does not have 12 pt padding, two 7.5 pt digits and 5 pt separator")
+        let rows = data["lines"] as? [[String: Double]] ?? []
+        try check(rows.count == expected, "The source fixture has the wrong physical row count")
+        for (index, row) in rows.enumerated() {
+            try check(abs((row["baselineY"] ?? 0) - (28.4733333 + 18.75 * Double(index))) < 0.3 &&
+                      abs((row["height"] ?? 0) - 18.75) < 0.02 && abs((row["x"] ?? 0) - 32) < 0.02,
+                      "The real source glyph baseline or lane differs: \(row)")
+        }
+    }
+
+    private static func verifyInk(source: NSTextView, editor: SourceEditor, dark: Bool,
+                                  lines: [[String: Double]]) throws -> [String: Any] {
+        let ruler = try require(source.enclosingScrollView?.verticalRulerView, "No visible gutter")
+        let caretColor = source.insertionPointColor
+        source.insertionPointColor = .clear
+        defer { source.insertionPointColor = caretColor }
+        let gutter = try capture(ruler)
+        let body = try capture(editor)
+        var delta: [Double] = []
+        for (index, line) in lines.enumerated() {
+            let baseline = line["baselineY"] ?? 0
+            let y = baseline - 14
+            let label = ink(in: gutter, area: NSRect(x: 12, y: y, width: 15, height: 17))
+            let text = ink(in: body, area: NSRect(x: 32 + 7.5 * Double(index), y: y, width: 7.5, height: 17))
+            try check(!label.isEmpty && !text.isEmpty, "Expected painted digit in both ruler and source")
+            let offset = max(abs(label.minY - text.minY), abs(label.maxY - text.maxY))
+            try check(offset <= 0.5, "The same digit differs by more than one backing pixel: \(label), \(text)")
+            delta.append(offset)
+        }
+        let dots = (0..<8).map { tick in ink(in: gutter, area: NSRect(x: 29, y: 20 + CGFloat(tick) / 2, width: 1, height: 0.5)).isEmpty }
+        try check(dots.filter { $0 }.count == 4 && Array(dots.prefix(4)) == Array(dots.suffix(4)), "The divider is not a 1 pt dotted rule on a 2 pt cycle")
+        return ["case": "painted-ink", "dark": dark, "perDigitPixelBoundsDeltaPt": delta, "separatorCycleAt2x": dots.map { !$0 }]
+    }
+
+    private static func ink(in bitmap: NSBitmapImageRep, area: NSRect) -> NSRect {
+        let scale = CGFloat(bitmap.pixelsWide) / bitmap.size.width
+        guard let background = bitmap.colorAt(x: 0, y: 0)?.usingColorSpace(.sRGB) else { return .zero }
+        var result = NSRect.null
+        for y in Int(floor(area.minY * scale))..<Int(ceil(area.maxY * scale)) {
+            for x in Int(floor(area.minX * scale))..<Int(ceil(area.maxX * scale)) {
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                if abs(color.redComponent - background.redComponent) > 0.063 ||
+                   abs(color.greenComponent - background.greenComponent) > 0.063 ||
+                   abs(color.blueComponent - background.blueComponent) > 0.063 {
+                    result = result.union(NSRect(x: CGFloat(x) / scale, y: CGFloat(y) / scale, width: 1 / scale, height: 1 / scale))
+                }
+            }
+        }
+        return result.isNull ? .zero : result
+    }
+
+    private static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
+
+    private static func require<T>(_ value: T?, _ message: String) throws -> T {
+        guard let value else { throw Failure(message) }
+        return value
+    }
+
+    private static func check(_ condition: Bool, _ message: String) throws {
+        if !condition { throw Failure(message) }
+    }
+
+    private static func printJSON(_ value: [String: Any]) throws {
+        print(String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]), as: UTF8.self))
+    }
+
+    private static func heap() -> Int {
+        var value = malloc_statistics_t()
+        malloc_zone_statistics(nil, &value)
+        return Int(value.size_in_use)
+    }
+
+    private static func elapsed(_ start: UInt64) -> Double {
+        Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+    }
+}

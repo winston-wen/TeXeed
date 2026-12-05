@@ -1,8 +1,20 @@
 import AppKit
+import CoreText
 import CryptoKit
 
 private enum SourceContextCommand {
     case comment, indent, outdent, find, replace, format
+}
+
+private enum SourceTypography {
+    static let leftInset: CGFloat = 12
+    static let topInset: CGFloat = 14
+    static let markdownBaseSize: CGFloat = 14
+
+    static func defaultFont(dark: Bool) -> NSFont {
+        if dark, let light = NSFont(name: "Sarasa-Mono-SC-Light", size: 15) { return light }
+        return NSFont(name: "Sarasa-Mono-SC-Regular", size: 15) ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
+    }
 }
 
 @MainActor
@@ -316,7 +328,6 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     func textViewDidChangeSelection(_ notification: Notification) {
         guard !activeDocument.isLoading, notification.object as? NSTextView === activeDocument.textView else { return }
-        activeDocument.ruler.needsDisplay = true
         guard !activeDocument.textView.isProvisionalComposition else { return }
         activeDocument.updateMarkdownCaret()
         onSelectionChange?()
@@ -511,6 +522,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private let layoutManager = NSLayoutManager()
     private let container = NSTextContainer()
     private var palette = EditorPalette(dark: false)
+    private var customSourceFont: NSFont?
     private var didApplyPalette = false
     private var uncoloredRange: NSRange?
     private var wrapsLines: Bool?
@@ -532,7 +544,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.isVerticallyResizable = true
-        textView.textContainerInset = NSSize(width: 9, height: 12)
+        updateMarkdownInset(live: false)
         textView.isRichText = false
         textView.importsGraphics = false
         textView.allowsUndo = true
@@ -564,7 +576,8 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         ruler.clientView = textView
         ruler.clipsToBounds = true
         ruler.document = self
-        ruler.ruleThickness = 42
+        textView.sourceFontChanged = { [weak ruler] in ruler?.updateWidth() }
+        ruler.updateWidth()
         setWrap(true)
         if language == .markdown { setMarkdownPresentation(true) }
         textView.markdownFocusChanged = { [weak self] in self?.updateMarkdownCaret() }
@@ -576,12 +589,13 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
     func load(_ source: String) {
         guard textView.committedText != source else { return }
+        rememberSourceFont()
         isLoading = true
         textView.clearAdditionalCarets()
         let oldOffset = textView.selectedRange().location
         textView.breakUndoCoalescing()
         textView.string = source
-        textView.font = textView.sourceFont
+        if !isPresentingMarkdown, textView.font != textView.sourceFont { textView.font = textView.sourceFont }
         updateTypingStyle()
         recolorEditedText()
         textView.undoManager?.removeAllActions()
@@ -608,6 +622,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
     private func setMarkdownPresentation(_ enabled: Bool) {
         guard enabled != isPresentingMarkdown else { return }
+        rememberSourceFont()
         let anchor = MarkdownSourceViewport.capture(in: textView)
         let previous = previouslyPresentedMarkdown
         previouslyPresentedMarkdown = nil
@@ -616,7 +631,8 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         if enabled {
             let presentation = MarkdownTextPresentation(textView: textView, manager: layoutManager, storage: storage,
                                                         container: container, path: path,
-                                                        baseFontSize: textView.sourceFont.pointSize, math: markdownMath)
+                                                        baseFontSize: customSourceFont?.pointSize ?? SourceTypography.markdownBaseSize,
+                                                        math: markdownMath)
             markdownPresentation = presentation
             presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement in
                 let tableRange = NSRange(location: start, length: source.utf16.count)
@@ -635,6 +651,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
             recolor(NSRange(location: 0, length: storage.length))
         }
         updateTypingStyle()
+        ruler.updateWidth()
         setWrap(preferredWrap)
         anchor?.restore(in: textView)
     }
@@ -682,7 +699,11 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     func setPalette(_ colors: EditorPalette) {
         guard !didApplyPalette || palette.dark != colors.dark else { return }
         didApplyPalette = true
+        rememberSourceFont()
         palette = colors
+        let font = customSourceFont ?? SourceTypography.defaultFont(dark: colors.dark)
+        textView.sourceFont = font
+        if !isPresentingMarkdown, textView.font != font { textView.font = font }
         textView.backgroundColor = colors.background
         textView.textColor = colors.foreground
         textView.insertionPointColor = colors.foreground
@@ -690,13 +711,46 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         updateTypingStyle()
         scrollView.backgroundColor = colors.background
         ruler.palette = colors
+        ruler.updateWidth()
         if let markdownPresentation { markdownPresentation.updateColor(colors.foreground, dark: colors.dark) }
         else { recolor(NSRange(location: 0, length: storage.length)) }
         ruler.needsDisplay = true
     }
 
     private func updateTypingStyle() {
-        textView.typingAttributes = [.font: markdownPresentation?.readingFont ?? textView.sourceFont, .foregroundColor: palette.foreground]
+        if let markdownPresentation {
+            textView.defaultParagraphStyle = .default
+            textView.typingAttributes = [.font: markdownPresentation.readingFont, .foregroundColor: palette.foreground]
+            return
+        }
+
+        let font = textView.sourceFont
+        var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: palette.foreground]
+        let style: NSParagraphStyle?
+        if font.fontName.hasPrefix("Sarasa-Mono-SC-") {
+            let sarasa = NSMutableParagraphStyle()
+            sarasa.minimumLineHeight = font.ascender - font.descender
+            style = sarasa
+            attributes[.paragraphStyle] = sarasa
+        } else {
+            style = nil
+        }
+        textView.defaultParagraphStyle = style ?? .default
+        textView.typingAttributes = attributes
+
+        guard storage.length > 0, storage.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle != style else { return }
+        let content = NSRange(location: 0, length: storage.length)
+        if let style {
+            storage.addAttribute(.paragraphStyle, value: style, range: content)
+        } else {
+            storage.removeAttribute(.paragraphStyle, range: content)
+        }
+    }
+
+    private func rememberSourceFont() {
+        guard !isPresentingMarkdown, let font = textView.font, font != textView.sourceFont else { return }
+        customSourceFont = font
+        textView.sourceFont = font
     }
 
     func lineIndex(at offset: Int) -> Int {
@@ -758,8 +812,10 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
     private func updateMarkdownInset(live: Bool) {
         let margin = max(20, floor((scrollView.contentSize.width - 880) / 2))
-        let inset = live ? NSSize(width: margin, height: 22) : NSSize(width: 9, height: 12)
+        let inset = live ? NSSize(width: margin, height: 22) : NSSize(width: 0, height: SourceTypography.topInset)
         if textView.textContainerInset != inset { textView.textContainerInset = inset }
+        let padding: CGFloat = live ? 5 : 0
+        if container.lineFragmentPadding != padding { container.lineFragmentPadding = padding }
     }
 
     @objc private func userDidScroll(_ notification: Notification) {
@@ -788,7 +844,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         if let markdownPresentation {
             if !textView.hasMarkedText() { markdownPresentation.updateAfterEdit(in: range) }
         } else { recolor(range) }
-        ruler.ruleThickness = max(42, CGFloat(String(lineStarts.count).count) * 7 + 17)
+        ruler.updateWidth()
         ruler.needsDisplay = true
     }
 
@@ -837,7 +893,11 @@ private final class EditorTextView: NSTextView {
         didSet { window?.invalidateCursorRects(for: self) }
     }
     var usesTeXCompletion = false
-    let sourceFont = NSFont(name: "SarasaMonoSC-Regular", size: 14) ?? .monospacedSystemFont(ofSize: 14, weight: .regular)
+    var sourceFont = SourceTypography.defaultFont(dark: false)
+    var sourceFontChanged: (() -> Void)?
+    override var font: NSFont? {
+        didSet { if font != oldValue { sourceFontChanged?() } }
+    }
     private let documentUndo = UndoManager()
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
@@ -1805,48 +1865,79 @@ private struct TeXCompletion {
 
 @MainActor
 private final class SourceLineRuler: NSRulerView {
+    private static let separatorWidth: CGFloat = 5
     weak var document: EditorDocument?
     var palette = EditorPalette(dark: false)
+    private var measuredFont: NSFont?
+    private var measuredDigits = 0
+
+    func updateWidth() {
+        guard let document, !document.isPresentingMarkdown else { return }
+        let font = document.textView.font ?? document.textView.sourceFont
+        let digits = max(2, String(document.lineStarts.count).count)
+        guard font != measuredFont || digits != measuredDigits else { return }
+        measuredFont = font
+        measuredDigits = digits
+        let widest = CTLineCreateWithAttributedString(NSAttributedString(
+            string: String(repeating: "9", count: digits), attributes: [.font: font]))
+        ruleThickness = SourceTypography.leftInset + CTLineGetTypographicBounds(widest, nil, nil, nil) + Self.separatorWidth
+        needsDisplay = true
+    }
 
     override func drawHashMarksAndLabels(in rect: NSRect) {
         guard let document, let scrollView,
               let layout = document.textView.layoutManager,
-              let container = document.textView.textContainer else { return }
+              let container = document.textView.textContainer,
+              let context = NSGraphicsContext.current?.cgContext else { return }
         let view = document.textView
+        let font = view.font ?? view.sourceFont
         let origin = view.textContainerOrigin
         let visible = scrollView.contentView.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular),
-            .foregroundColor: palette.lineNumber,
-        ]
-        let activeLine = document.lineIndex(at: view.selectedRange().location)
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: palette.lineNumber]
+        let labelEdge = ruleThickness - Self.separatorWidth
         palette.background.setFill()
         rect.intersection(bounds).fill()
 
-        func draw(line: Int, at fragment: NSRect) {
-            let point = convert(NSPoint(x: 0, y: fragment.minY + origin.y), from: view)
-            let label = "\(line + 1)" as NSString
-            let size = label.size(withAttributes: attributes)
-            var style = attributes
-            if line == activeLine { style[.foregroundColor] = palette.foreground }
-            let y = isFlipped ? point.y + (fragment.height - size.height) / 2 : point.y - (fragment.height + size.height) / 2
-            label.draw(at: NSPoint(x: ruleThickness - size.width - 8, y: y), withAttributes: style)
+        let separator = NSBezierPath()
+        let separatorX = labelEdge + Self.separatorWidth / 2
+        separator.move(to: NSPoint(x: separatorX, y: bounds.minY))
+        separator.line(to: NSPoint(x: separatorX, y: bounds.maxY))
+        separator.lineWidth = 1
+        separator.lineCapStyle = .round
+        separator.setLineDash([0, 2], count: 2, phase: 0)
+        palette.lineNumber.setStroke()
+        separator.stroke()
+
+        func draw(line: Int, baseline: CGFloat) {
+            let point = convert(NSPoint(x: 0, y: baseline + origin.y), from: view)
+            let label = CTLineCreateWithAttributedString(NSAttributedString(string: "\(line + 1)", attributes: attributes))
+            let width = CTLineGetTypographicBounds(label, nil, nil, nil)
+            context.saveGState()
+            context.translateBy(x: labelEdge - width, y: point.y)
+            if isFlipped { context.scaleBy(x: 1, y: -1) }
+            context.textMatrix = .identity
+            context.textPosition = .zero
+            CTLineDraw(label, context)
+            context.restoreGState()
         }
 
         let visibleGlyphs = layout.glyphRange(forBoundingRect: visible, in: container)
         layout.enumerateLineFragments(forGlyphRange: visibleGlyphs) { fragment, _, _, glyphs, _ in
+            guard glyphs.length > 0 else { return }
             let character = layout.characterIndexForGlyph(at: glyphs.location)
             let line = document.lineIndex(at: character)
-            if document.lineStarts[line] == character { draw(line: line, at: fragment) }
+            if document.lineStarts[line] == character {
+                draw(line: line, baseline: fragment.minY + layout.location(forGlyphAt: glyphs.location).y)
+            }
         }
 
         let lastLine = document.lineStarts.count - 1
         if document.lineStarts[lastLine] == (view.string as NSString).length {
             let fragment = layout.extraLineFragmentRect
             if fragment.height > 0, visible.intersects(fragment) {
-                draw(line: lastLine, at: fragment)
+                draw(line: lastLine, baseline: fragment.minY + font.ascender)
             } else if view.string.isEmpty {
-                draw(line: 0, at: NSRect(x: 0, y: 0, width: 1, height: 18))
+                draw(line: 0, baseline: font.ascender)
             }
         }
     }
@@ -1911,7 +2002,7 @@ private struct EditorPalette {
     let dark: Bool
     var background: NSColor { color(dark ? 0x2C2525 : 0xFFFFFF) }
     var foreground: NSColor { color(dark ? 0xD8CCC8 : 0x1F2328) }
-    var lineNumber: NSColor { color(dark ? 0x938889 : 0x656D76) }
+    var lineNumber: NSColor { color(dark ? 0x72696A : 0x8C959F) }
     var selection: NSColor { color(dark ? 0xA8C7FA : 0x0969DA) }
     var selectionInk: NSColor { color(dark ? 0x17243A : 0xFFFFFF) }
 
