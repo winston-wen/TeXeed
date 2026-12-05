@@ -93,7 +93,13 @@ final class PDFPreview: NSView {
         secondaryMenu?.cancel()
     }
 
+    override func viewDidHide() {
+        super.viewDidHide()
+        if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
+    }
+
     override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         if let window {
             NotificationCenter.default.removeObserver(self, name: NSWindow.didChangeScreenNotification, object: window)
         }
@@ -112,7 +118,8 @@ final class PDFPreview: NSView {
                                                name: NSWindow.didChangeScreenNotification, object: window)
         pointerMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged,
                                                                     .leftMouseUp, .rightMouseDown,
-                                                                    .rightMouseUp, .scrollWheel, .keyDown, .cursorUpdate]) { [weak self] event in
+                                                                    .rightMouseUp, .otherMouseDown,
+                                                                    .scrollWheel, .keyDown, .cursorUpdate]) { [weak self] event in
             self?.handlePreviewEvent(event) == true ? nil : event
         }
     }
@@ -235,6 +242,7 @@ final class PDFPreview: NSView {
             return
         }
 
+        if key != displayedURL, let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         cancelAnnotation()
         clearHighlight()
         resetViewportPadding()
@@ -387,6 +395,7 @@ final class PDFPreview: NSView {
     }
 
     private func clear(message: String) {
+        if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         resetViewportPadding()
         cancelAnnotation()
         clearHighlight()
@@ -866,13 +875,20 @@ final class PDFPreview: NSView {
     // PDFKit's document view owns its own cursor menus. Resolve the preview under
     // the pointer before AppKit forwards the event to any of those subviews.
     func handlePreviewEvent(_ event: NSEvent) -> Bool {
+        if ReadingAutoScroll.consume(event) { return true }
         guard let window, !isHiddenOrHasHiddenAncestor else { return false }
         let windowPoint: NSPoint
         if event.window === window { windowPoint = event.locationInWindow }
-        else if event.type == .scrollWheel, event.window == nil, window.isKeyWindow {
+        else if (event.type == .scrollWheel || event.type == .otherMouseDown), event.window == nil, window.isKeyWindow {
             windowPoint = window.convertPoint(fromScreen: event.locationInWindow)
         } else { return false }
         switch event.type {
+        case .otherMouseDown:
+            guard eventHitsViewer(at: windowPoint), let scroll = viewer.documentView?.enclosingScrollView else { return false }
+            return ReadingAutoScroll.begin(event, in: scroll, onScrolled: { [weak self] in self?.noteUserNavigation() }) { [weak self] in
+                self?.onUserInteraction?()
+                self?.noteUserNavigation()
+            }
         case .cursorUpdate:
             guard marking, eventHitsViewer(event) else { return false }
             NSCursor.crosshair.set()

@@ -30,6 +30,9 @@ private struct PDFContextProbe {
                     try await measureSourceMenus()
                 } else if let crop = CommandLine.arguments.firstIndex(of: "--vertical-crop") {
                     try await runVerticalCrop(fixtures: URL(fileURLWithPath: CommandLine.arguments[crop + 1]))
+                } else if let index = CommandLine.arguments.firstIndex(of: "--autoscroll") {
+                    try await autoscroll(file: URL(fileURLWithPath: CommandLine.arguments[index + 1]),
+                                         before: CommandLine.arguments.contains("--before-autoscroll"))
                 } else if let zoom = CommandLine.arguments.firstIndex(of: "--zoom-pdf") {
                     try await runZoom(source: URL(fileURLWithPath: CommandLine.arguments[zoom + 1]))
                 } else {
@@ -44,6 +47,171 @@ private struct PDFContextProbe {
         }
         app.run()
         exit(2)
+    }
+
+    static func autoscroll(file: URL, before: Bool) async throws {
+        let size = NSSize(width: 520, height: 670)
+        let window = PDFAnchorProbeWindow(contentRect: NSRect(origin: CGPoint(x: -2500, y: 80), size: size),
+                                          styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let preview = PDFPreview(frame: NSRect(origin: .zero, size: size))
+        let host = try unwrap(window.contentView, "Missing PDF host")
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(preview)
+        NSLayoutConstraint.activate([
+            preview.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            preview.topAnchor.constraint(equalTo: host.topAnchor),
+            preview.widthAnchor.constraint(equalToConstant: size.width),
+            preview.heightAnchor.constraint(equalToConstant: size.height)
+        ])
+        window.orderBack(nil)
+        window.setContentSize(size)
+        host.layoutSubtreeIfNeeded()
+        defer { window.orderOut(nil) }
+        preview.applyAppearance(dark: false, invert: false, autoCrop: true, compress: true)
+        preview.display(file)
+        let viewer = try unwrap(preview.subviews.compactMap { $0 as? PDFView }.first, "Missing PDFKit preview")
+        try await until({ viewer.document?.pageCount == 60 && viewer.document?.page(at: 20)?.bounds(for: viewer.displayBox).height ?? 0 < 245 },
+                        "Could not load the shared 60-page cropped fixture")
+        preview.setPreviewZoom(automatic: false, ratio: 3.5)
+        let manualZoom = try unwrap(preview.readingState()?.zoom, "Missing manual PDF scale")
+        preview.restoreReadingState(.init(page: 20, zoom: manualZoom, fitWidth: false, x: nil, y: nil))
+        window.contentView?.layoutSubtreeIfNeeded()
+        let scroll = try unwrap(viewer.documentView?.enclosingScrollView, "Could not find the native PDF scroll view")
+        let clip = scroll.contentView
+        try require(clip.documentRect.width > clip.bounds.width + 10 && clip.documentRect.height > clip.bounds.height + 10,
+                    "The fixture must allow scrolling on both axes")
+        let display = CGDisplayBounds(CGMainDisplayID())
+        let center = clip.convert(NSPoint(x: clip.bounds.midX, y: clip.bounds.midY), to: nil)
+        var firstMovement = 0
+        var readingChanges = 0
+        preview.onUserInteraction = { firstMovement += 1 }
+        preview.onUserScroll = { readingChanges += 1 }
+        preview.onAnnotateSelection = { _, _ in }
+
+        func pointer(_ type: CGEventType, dx: CGFloat = 0, dy: CGFloat = 0, button: CGMouseButton = .center,
+                     origin: NSPoint = center) throws {
+            let point = window.convertPoint(toScreen: NSPoint(x: origin.x + dx, y: origin.y + dy))
+            let location = CGPoint(x: point.x, y: display.maxY - point.y)
+            let cg = try unwrap(CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: location, mouseButton: button),
+                                "Missing synthetic pointer event")
+            let event = try unwrap(NSEvent(cgEvent: cg), "Missing AppKit pointer event")
+            NSApp.sendEvent(event)
+        }
+        func escape() throws {
+            let event = try unwrap(NSEvent.keyEvent(with: .keyDown, location: center, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+                isARepeat: false, keyCode: 53), "Missing Escape event")
+            NSApp.sendEvent(event)
+        }
+        func marker() -> NSView? { scroll.subviews.first { String(describing: type(of: $0)) == "AutoScrollIndicator" } }
+        func paperPosition() -> NSPoint {
+            let point = viewer.convert(clip.bounds, from: clip)
+            return CGPoint(x: clip.bounds.minX * (point.width / clip.bounds.width),
+                           y: clip.bounds.minY * (point.height / clip.bounds.height) * (clip.isFlipped ? 1 : -1))
+        }
+        var memory = malloc_statistics_t()
+        malloc_zone_statistics(nil, &memory)
+        let bytes = memory.size_in_use
+        let started = DispatchTime.now().uptimeNanoseconds
+        let initial = paperPosition()
+        try pointer(.otherMouseDown)
+        let armed = marker() != nil
+        let armMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
+        try pointer(.otherMouseUp)
+        try pointer(.mouseMoved, dy: -8)
+        try await Task.sleep(for: .milliseconds(40))
+        let near = paperPosition()
+        if !before {
+            try require(armed && marker() != nil && near == initial && firstMovement == 0 && readingChanges == 0,
+                        "Middle tap ended early, moved in the dead zone or stole reading priority")
+        }
+        try pointer(.mouseMoved, dx: 100, dy: -100)
+        try await Task.sleep(for: .milliseconds(100))
+        let farther = paperPosition()
+        if !before {
+            try require(farther.x > near.x + 5 && farther.y > near.y + 5 && firstMovement == 1 && readingChanges > 0,
+                        "The same pointer move did not scroll both axes and claim reading priority: \(near)→\(farther)")
+        }
+        try pointer(.mouseMoved, dx: -100, dy: 100)
+        try await Task.sleep(for: .milliseconds(95))
+        let reversed = paperPosition()
+        if !before {
+            try require(reversed.x < farther.x - 5 && reversed.y < farther.y - 5 && firstMovement == 1,
+                        "Reversing pointer direction did not reverse both axes")
+        }
+        try pointer(.mouseMoved)
+        let atCenter = paperPosition()
+        try await Task.sleep(for: .milliseconds(80))
+        try require(paperPosition() == atCenter && (before || marker() != nil), "Returning to the anchor did not stop motion while staying armed")
+        try pointer(.otherMouseDown)
+        try pointer(.otherMouseUp)
+        let steady = paperPosition()
+        try await Task.sleep(for: .milliseconds(37))
+        try require(marker() == nil && paperPosition() == steady, "Repeating the middle click did not stop movement")
+        malloc_zone_statistics(nil, &memory)
+        let allocation = Int(memory.size_in_use) - Int(bytes)
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
+        func visibleControls(in view: NSView) -> Int {
+            guard !view.isHiddenOrHasHiddenAncestor && !view.visibleRect.isEmpty else { return 0 }
+            return (view is NSControl ? 1 : 0) + view.subviews.reduce(0) { $0 + visibleControls(in: $1) }
+        }
+        let controls = visibleControls(in: preview)
+        let measuredFirstMovements = firstMovement
+
+        if !before {
+            try pointer(.otherMouseDown)
+            try pointer(.otherMouseUp)
+            try pointer(.mouseMoved, dy: -12)
+            try await Task.sleep(for: .milliseconds(75))
+            try require(paperPosition() == steady && marker() != nil, "The 12-point dead zone shifted the page")
+            try pointer(.mouseMoved, dy: -13)
+            try await Task.sleep(for: .milliseconds(250))
+            try require(paperPosition().y > steady.y + 0.25, "Moving 13 points did not start scrolling")
+            try pointer(.otherMouseDown)
+            try pointer(.otherMouseUp)
+            try pointer(.otherMouseDown)
+            try require(marker() != nil, "Second reading session did not start")
+            try pointer(.otherMouseDragged, dx: 80, dy: -80)
+            try pointer(.otherMouseUp, dx: 80, dy: -80)
+            try require(marker() == nil, "Releasing a middle drag left autonomous movement active")
+            preview.beginAnnotation()
+            try pointer(.otherMouseDown)
+            try require(marker() != nil, "Middle scrolling could not start with marking armed")
+            try escape()
+            try require(marker() == nil && preview.contextMenu(at: center).items.last?.title == "结束 AI 圈点",
+                        "Escape did not stop scrolling before changing annotation mode")
+            preview.endAnnotationMode()
+            try pointer(.otherMouseDown)
+            let wheel = try unwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -20, wheel2: 0, wheel3: 0),
+                                   "Could not create a vertical wheel gesture")
+            let global = window.convertPoint(toScreen: center)
+            wheel.location = CGPoint(x: global.x, y: display.maxY - global.y)
+            NSApp.sendEvent(try unwrap(NSEvent(cgEvent: wheel), "Could not bridge the wheel gesture"))
+            try require(marker() == nil, "Ordinary PDF wheel did not dismiss the auto-scroll marker")
+            try await Task.sleep(for: .milliseconds(60))
+            let startingCornerPosition = paperPosition()
+            let rect = scroll.convert(clip.bounds, from: clip)
+            let corner = scroll.convert(NSPoint(x: rect.minX + 3, y: rect.maxY - 3), to: nil)
+            try pointer(.otherMouseDown, origin: corner)
+            let mark = try unwrap(marker(), "No anchor for the corner click")
+            try require(rect.contains(mark.frame), "The indicator clipped at the viewport edge: \(mark.frame), \(rect)")
+            try pointer(.otherMouseUp, origin: corner)
+            try pointer(.mouseMoved, dy: -8, origin: corner)
+            try await Task.sleep(for: .milliseconds(40))
+            try require(paperPosition() == startingCornerPosition, "Clamping the indicator changed the real cursor dead zone")
+            preview.isHidden = true
+            try require(marker() == nil, "Hiding the preview left autoscroll active")
+        }
+        let viewport = viewer.convert(clip.bounds, from: clip).size
+        let scrollingRange = [(clip.documentRect.width - clip.bounds.width) * viewport.width / clip.bounds.width,
+                              (clip.documentRect.height - clip.bounds.height) * viewport.height / clip.bounds.height]
+        let sample: [String: Any] = ["initial": [initial.x, initial.y], "near": [near.x, near.y],
+                                     "forward": [farther.x, farther.y], "reverse": [reversed.x, reversed.y],
+                                     "armed": armed, "firstMovement": measuredFirstMovements, "armMilliseconds": armMs,
+                                     "totalMilliseconds": elapsed, "heapBytes": allocation, "visibleControls": controls,
+                                     "viewport": [viewport.width, viewport.height], "range": scrollingRange, "uiZoom": preview.previewZoom]
+        print(String(decoding: try JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys]), as: UTF8.self))
+        print("PASS native PDF middle-button autoscroll")
     }
 
     static func runVerticalCrop(fixtures: URL) async throws {

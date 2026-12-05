@@ -18,6 +18,8 @@ def main():
     parser.add_argument("--measure-source-menus", action="store_true")
     parser.add_argument("--zoom-pdf", type=Path, help="Check PDF viewport anchors against this exact fixture")
     parser.add_argument("--vertical-crop", type=Path, help="Exercise the shared Windows crop fixtures")
+    parser.add_argument("--autoscroll", type=Path, help="Replay middle-button autoscroll against this 60-page fixture")
+    parser.add_argument("--before-autoscroll", action="store_true", help="Measure the same gestures before autoscroll support")
     parser.add_argument("--record-zoom", action="store_true", help="Record the old behavior before assertions")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/pdf-context-native")
     args = parser.parse_args()
@@ -39,6 +41,10 @@ def main():
         scenario += ["--zoom-pdf", str(args.zoom_pdf.resolve())]
     if args.vertical_crop:
         scenario += ["--vertical-crop", str(args.vertical_crop.resolve())]
+    if args.autoscroll:
+        scenario += ["--autoscroll", str(args.autoscroll.resolve())]
+    if args.before_autoscroll:
+        scenario.append("--before-autoscroll")
     if args.record_zoom:
         scenario.append("--record-zoom")
     result = subprocess.run([str(probe), str(evidence), *scenario], capture_output=True, text=True, timeout=45)
@@ -49,6 +55,8 @@ def main():
     success = "PASS native PDF toolbar, pointer wheel and resize anchors" if args.zoom_pdf else "PASS native PDF and text context dispatch"
     if args.vertical_crop:
         success = "PASS native PDF vertical compression, crop settings, anchors and annotations"
+    if args.autoscroll:
+        success = "PASS native PDF middle-button autoscroll"
     if not args.measure_source_menus and success not in result.stdout:
         raise RuntimeError("Native context-menu probe exited before its success check")
 
