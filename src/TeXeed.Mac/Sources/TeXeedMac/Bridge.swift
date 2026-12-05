@@ -98,6 +98,23 @@ struct SourceChange: Encodable {
     let content: String
 }
 
+struct SourceSearchOptions: Encodable, Equatable {
+    var caseSensitive = false
+    var wholeWords = false
+    var regex = false
+}
+
+struct SourceSearchMatch: Decodable {
+    let offset: Int
+    let length: Int
+    let replacement: String?
+}
+
+struct SourceSearchResult: Decodable {
+    let matches: [SourceSearchMatch]
+    let error: String?
+}
+
 struct BridgeSettings: Codable, Equatable {
     var engine = "auto"
     var enginePath = ""
@@ -122,6 +139,8 @@ struct BridgeRequest: Encodable {
     var tableKind: String?
     var mathSpecs: [AIMathSpec]?
     var query: String?
+    var sourceSearchOptions: SourceSearchOptions?
+    var sourceSearchReplacement: String?
     var pdfPath: String?
     var source: SourcePoint?
     var point: PDFPoint?

@@ -46,6 +46,7 @@ internal static partial class Program
     private static async Task<object?> ExecuteAsync(BridgeRequest request, BridgeOutput? output, CancellationToken ct)
     {
         if (request.Command == BridgeCommand.Detect) return CompileService.DetectTools();
+        if (request.Command == BridgeCommand.SourceMatches) return FindSourceMatches(request, ct);
         if (request.Command == BridgeCommand.Format) return new { text = LatexFormatter.Format(Required(request.Text, "text")) };
         if (request.Command == BridgeCommand.Markdown) return MarkdownPreview.Render(Required(request.Text, "text"));
         if (request.Command == BridgeCommand.MarkdownTableCell)
@@ -202,7 +203,7 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, Save, Index, Search, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
+        Open, Read, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh,
         AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
@@ -229,6 +230,8 @@ internal static partial class Program
         public Dictionary<string, string>? Contents { get; init; }
         public string? Query { get; init; }
         public string? Text { get; init; }
+        public SourceSearchOptions? SourceSearchOptions { get; init; }
+        public string? SourceSearchReplacement { get; init; }
         public int? TableRow { get; init; }
         public int? TableColumn { get; init; }
         public string? TableValue { get; init; }
