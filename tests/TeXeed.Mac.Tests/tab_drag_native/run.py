@@ -24,6 +24,8 @@ def main():
     parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
+    parser.add_argument("--pdf-marking", action="store_true", help="Exercise annotation mode across three real PDF panes")
+    parser.add_argument("--allow-old-pdf-marking", action="store_true", help="Measure a baseline that can fail the isolation checks")
     args = parser.parse_args()
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not args.overflow and not bridge.is_file():
@@ -40,7 +42,10 @@ def main():
             code = original.read_text()
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
-            (source / original.name).write_text(code[:start] + code[end:])
+            code = code[:start] + code[end:]
+            if args.pdf_marking:
+                code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
+            (source / original.name).write_text(code)
         else:
             shutil.copy2(original, source / original.name)
     binary = run / "TeXeedTabDragProbe"
@@ -69,6 +74,14 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     print("Evidence:", run, flush=True)
+    if args.pdf_marking:
+        extra = ["--pdf-marking"] + (["--allow-old-pdf-marking"] if args.allow_old_pdf_marking else [])
+        result = subprocess.run([binary, "--probe", project, *extra], env=env, capture_output=True, text=True, timeout=180)
+        (run / "pdf-marking.log").write_text(result.stdout + result.stderr)
+        print(result.stdout + result.stderr, end="")
+        result.check_returncode()
+        print((project / "pdf-marking.json").read_text())
+        return
     if args.measure_hover:
         subprocess.run([binary, "--probe", project, "--measure-hover"], env=env, check=True, timeout=180)
         print((project / "hover.json").read_text())

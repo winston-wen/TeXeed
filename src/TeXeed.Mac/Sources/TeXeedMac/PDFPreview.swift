@@ -140,14 +140,23 @@ final class PDFPreview: NSView {
         guard canMark, !marking else { return }
         annotationOverlay.clearSelection()
         marking = true
-        annotationOverlay.updateCursor(marking: true)
         window?.makeFirstResponder(annotationOverlay)
         onAnnotationModeChanged?(true)
+        annotationOverlay.updateCursor(marking: marking)
     }
 
     func cancelAnnotation() {
         annotationCapture?.cancel()
         annotationCapture = nil
+        clearAnnotationSelection()
+    }
+
+    func endAnnotationMode() {
+        guard marking else { return }
+        clearAnnotationSelection()
+    }
+
+    private func clearAnnotationSelection() {
         secondaryMenu?.cancel()
         secondaryMenu = nil
         annotationOverlay.clearSelection()
@@ -565,7 +574,7 @@ final class PDFPreview: NSView {
             guard event.keyCode == 53, marking || annotationOverlay.selectedRegion != nil,
                   let responder = window.firstResponder as? NSView,
                   responder === annotationOverlay || responder === viewer || responder.isDescendant(of: viewer) else { return false }
-            cancelAnnotation()
+            clearAnnotationSelection()
             return true
         case .rightMouseDown, .leftMouseDown:
             guard eventHitsViewer(event) else { return false }
@@ -573,7 +582,7 @@ final class PDFPreview: NSView {
                 secondaryMenu?.cancel()
                 let exitsMarking = marking && event.clickCount >= 2
                 secondaryPress = (event, viewer.document, !exitsMarking)
-                if exitsMarking { cancelAnnotation() }
+                if exitsMarking { endAnnotationMode() }
                 return true
             }
             if event.modifierFlags.contains(.command), let location = sourceLocation(at: event.locationInWindow), let onInverse {
@@ -678,7 +687,7 @@ final class PDFPreview: NSView {
         }
     }
 
-    @objc private func endMarkingFromContext() { cancelAnnotation() }
+    @objc private func endMarkingFromContext() { endAnnotationMode() }
 
     private func sourceLocation(at windowPoint: NSPoint) -> SourceLocation? {
         guard let document = viewer.document else { return nil }

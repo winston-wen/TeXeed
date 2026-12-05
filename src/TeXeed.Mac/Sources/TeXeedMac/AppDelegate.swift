@@ -706,8 +706,9 @@ import UniformTypeIdentifiers
     }
 
     private func cancelPDFMarking(except survivor: PDFPreview? = nil) {
+        let base = WorkspaceTabGroup.allCases.map { workspace.pdfPreview(in: $0) }
         let docked = workspace.additionalDocks.paths.compactMap { workspace.additionalDocks.preview(for: $0) }
-        for preview in [workspace.preview] + docked where preview !== survivor { preview.cancelAnnotation() }
+        for preview in base + docked where preview !== survivor { preview.endAnnotationMode() }
     }
 
     private func performAIProjectTool(_ request: AIProjectToolRequest) async throws -> AIProjectToolReply {

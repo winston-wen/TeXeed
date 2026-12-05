@@ -1,0 +1,106 @@
+{
+  "baselineCommit": "e525898",
+  "hardware": "Apple M6",
+  "macOS": "27.2.1",
+  "scenario": "Actual AppDelegate workspace with independently compiled one-, two-, and three-page PDFs in both base panes and the lower dock. Measure synchronous AI marking command dispatch from left to right, discard one warmup.",
+  "baseline": {
+    "afterDock": [
+      true,
+      false,
+      true
+    ],
+    "afterEscape": [
+      true,
+      false,
+      false
+    ],
+    "afterRight": [
+      true,
+      true,
+      false
+    ],
+    "retainedConfirmedCapture": false,
+    "retainedUnarmed": false,
+    "samples": [
+      {
+        "nanoseconds": 29625,
+        "netLiveMallocBytes": 2400
+      },
+      {
+        "nanoseconds": 28709,
+        "netLiveMallocBytes": 1856
+      },
+      {
+        "nanoseconds": 26875,
+        "netLiveMallocBytes": 2144
+      },
+      {
+        "nanoseconds": 27083,
+        "netLiveMallocBytes": 2112
+      },
+      {
+        "nanoseconds": 21292,
+        "netLiveMallocBytes": 2112
+      },
+      {
+        "nanoseconds": 26833,
+        "netLiveMallocBytes": 2064
+      },
+      {
+        "nanoseconds": 23792,
+        "netLiveMallocBytes": -8112
+      }
+    ],
+    "visibleControls": 27
+  },
+  "candidate": {
+    "afterDock": [
+      false,
+      false,
+      true
+    ],
+    "afterEscape": [
+      false,
+      false,
+      false
+    ],
+    "afterRight": [
+      false,
+      true,
+      false
+    ],
+    "retainedConfirmedCapture": true,
+    "retainedUnarmed": true,
+    "samples": [
+      {
+        "nanoseconds": 29792,
+        "netLiveMallocBytes": 2144
+      },
+      {
+        "nanoseconds": 33291,
+        "netLiveMallocBytes": 2096
+      },
+      {
+        "nanoseconds": 38166,
+        "netLiveMallocBytes": 1008
+      },
+      {
+        "nanoseconds": 31833,
+        "netLiveMallocBytes": 2064
+      },
+      {
+        "nanoseconds": 30875,
+        "netLiveMallocBytes": 2112
+      },
+      {
+        "nanoseconds": 33125,
+        "netLiveMallocBytes": 6160
+      },
+      {
+        "nanoseconds": 33875,
+        "netLiveMallocBytes": 1904
+      }
+    ],
+    "visibleControls": 27
+  }
+}

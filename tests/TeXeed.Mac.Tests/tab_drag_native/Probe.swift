@@ -1,4 +1,6 @@
 import AppKit
+import Darwin
+import PDFKit
 
 @main @MainActor
 private struct DockProbe {
@@ -28,7 +30,9 @@ private struct DockProbe {
         let delegate = AppDelegate()
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try need(app.windows.first { $0.title == "TeXeed" }, "The app did not open its window")
-        let project = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+        if CommandLine.arguments.contains("--pdf-marking") { window.setFrameOrigin(NSPoint(x: -3000, y: 40)) }
+        let projectURL = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+        let project = CommandLine.arguments.contains("--pdf-marking") ? projectURL.standardizedFileURL : projectURL
         let files = ["article-alpha", "article-beta", "article-gamma"].map { project.appendingPathComponent("\($0).tex").path }
         let a = files[0], b = files[1], c = files[2]
         delegate.application(app, open: [URL(fileURLWithPath: a)])
@@ -72,6 +76,10 @@ private struct DockProbe {
             workspace.onBuild?()
             try await until("Compiling a fresh \(index + 1)-page PDF") { workspace.preview.pageCount == index + 1 }
             log("Compiled \(index + 1)-page \(URL(fileURLWithPath: path).lastPathComponent)")
+        }
+        if CommandLine.arguments.contains("--pdf-marking") {
+            try await checkPDFMarking(workspace: workspace, window: window, project: project, paths: files)
+            return
         }
         try trigger("AI", "AI 设置")
         try await until("Opening AI Settings as a real preview tab") {
@@ -423,6 +431,124 @@ private struct DockProbe {
             return !parent.isHiddenOrHasHiddenAncestor && NSIntersectionRange(range, reader.selectedRange()) == range
         }
         log("PASS right-click formula opens a separate follow-up tab and returns to the original rendered selection")
+    }
+
+    private static func checkPDFMarking(workspace: WorkspaceView, window: NSWindow, project: URL, paths: [String]) async throws {
+        let docks = workspace.additionalDocks
+        let leftHost = try need(workspace.sourceEditor(in: .left).superview, "Missing left base tab area")
+        let leftTarget = leftHost.convert(NSPoint(x: leftHost.bounds.midX, y: leftHost.bounds.midY), to: nil)
+        try drop(paths[0], at: leftTarget, into: workspace)
+        try click(header(paths[1], workspace))
+        try drop(paths[2], at: edge(docks, x: 0.72, y: 0.004), into: workspace)
+        let left = workspace.pdfPreview(in: .left)
+        let right = workspace.pdfPreview(in: .right)
+        let dock = try need(docks.preview(for: paths[2]), "Missing third docked PDF")
+        let panes = [left, right, dock]
+        try await until("All three PDF previews are independently visible") {
+            zip(panes, [1, 2, 3]).allSatisfy { $0.pageCount == $1 && !$0.isHiddenOrHasHiddenAncestor && !$0.bounds.isEmpty }
+        }
+        for pane in panes { pane.applyAppearance(dark: false, invert: false, autoCrop: false) }
+        workspace.layoutSubtreeIfNeeded()
+
+        let visiblePages = try panes.map { pane in
+            let viewer = try need(walk(pane).compactMap { $0 as? PDFView }.first, "Missing native PDFKit view")
+            let page = try need(viewer.currentPage, "Missing visible PDF page")
+            let rect = viewer.convert(page.bounds(for: viewer.displayBox), from: page).intersection(viewer.bounds)
+            try check(rect.width > 75 && rect.height > 75, "The PDF page has too little visible area")
+            return viewer.convert(rect, to: nil)
+        }
+        let points = visiblePages.map { CGPoint(x: $0.midX, y: $0.midY) }
+        func menu(_ index: Int) -> NSMenu { panes[index].contextMenu(at: points[index]) }
+        func states() -> [Bool] { panes.indices.map { menu($0).items.last?.title == "结束 AI 圈点" } }
+        func begin(_ index: Int) throws {
+            let context = menu(index)
+            try check(context.items[1].title == "AI 圈点" && context.items[1].isEnabled, "Missing AI annotation command")
+            context.performActionForItem(at: 1)
+        }
+        func finish() {
+            for index in panes.indices {
+                let context = menu(index)
+                if context.items.last?.title == "结束 AI 圈点" { context.performActionForItem(at: context.items.count - 1) }
+            }
+        }
+        func drag(_ index: Int) throws {
+            let center = points[index]
+            for (type, point) in [(NSEvent.EventType.leftMouseDown, CGPoint(x: center.x - 24, y: center.y + 22)),
+                                  (.leftMouseDragged, center), (.leftMouseUp, CGPoint(x: center.x + 24, y: center.y - 22))] {
+                let event = try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1), "Missing region-selection gesture")
+                try check(panes[index].handlePreviewEvent(event), "The PDF preview lost the region gesture")
+            }
+        }
+        func liveBytes() -> Int {
+            var stats = malloc_statistics_t()
+            malloc_zone_statistics(nil, &stats)
+            return Int(stats.size_in_use)
+        }
+
+        try begin(0)
+        try check(states() == [true, false, false], "Opening a PDF context command armed multiple panes")
+        try begin(1)
+        let afterRight = states()
+        finish()
+        try begin(0)
+        try begin(2)
+        let afterDock = states()
+        let escape = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+            characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53), "Missing Escape event")
+        try check(dock.handlePreviewEvent(escape), "Escape did not leave the originating PDF mode")
+        let afterEscape = states()
+        finish()
+        let old = CommandLine.arguments.contains("--allow-old-pdf-marking")
+        if !old {
+            try check(afterRight == [false, true, false] && afterDock == [false, false, true] && afterEscape == [false, false, false],
+                      "Switching PDF marking left more than one cursor active: \(afterRight), \(afterDock)")
+        }
+
+        var rightCaptures: [[AIPDFQuote]] = []
+        right.onAnnotateSelection = { quotes, _ in rightCaptures.append(quotes) }
+        try drag(1)
+        try check(states() == [false, false, false], "An unarmed rectangle changed marking modes")
+        try begin(0)
+        try begin(1)
+        let keptUnarmed = states() == [true, false, false]
+        if !old || keptUnarmed {
+            try check(keptUnarmed, "Marking in another pane removed the unarmed rectangle")
+            try await until("Original preview confirmed its retained rectangle") { rightCaptures.count == 1 }
+        }
+        finish()
+
+        let priorCaptures = rightCaptures.count
+        try begin(1)
+        try drag(1)
+        try begin(0)
+        if old { try await Task.sleep(for: .milliseconds(400)) }
+        else { try await until("The accepted capture reaches its original PDF pane") { rightCaptures.count == priorCaptures + 1 } }
+        let keptCapture = rightCaptures.count == priorCaptures + 1
+        if !old {
+            try check(keptCapture && states() == [true, false, false], "Transferring marking canceled a confirmed reference")
+            try check(rightCaptures.allSatisfy { $0.count == 1 && $0.first?.page == 1 }, "The capture came from a different PDF page")
+        }
+        finish()
+
+        var timings: [[String: Int]] = []
+        for iteration in 0..<8 {
+            try begin(0)
+            let bytes = liveBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try begin(1)
+            let duration = DispatchTime.now().uptimeNanoseconds - start
+            let delta = liveBytes() - bytes
+            if iteration > 0 { timings.append(["nanoseconds": Int(duration), "netLiveMallocBytes": delta]) }
+            finish()
+        }
+        let controls = panes.flatMap { walk($0) }.filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let result: [String: Any] = ["afterRight": afterRight, "afterDock": afterDock, "afterEscape": afterEscape, "retainedUnarmed": keptUnarmed,
+                                     "retainedConfirmedCapture": keptCapture, "visibleControls": controls, "samples": timings]
+        try JSONSerialization.data(withJSONObject: result, options: .sortedKeys).write(to: project.appendingPathComponent("pdf-marking.json"))
+        log("PASS three-pane PDF context annotation check")
     }
 
     private static func header(_ path: String, _ workspace: WorkspaceView) throws -> PDFDockTab {

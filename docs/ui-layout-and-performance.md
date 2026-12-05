@@ -1485,6 +1485,10 @@ Apple M6、macOS 27.2.1 上用构建 12 `3a62c99` 与候选交错运行独立进
 
 单独将连接默认模型置空，候选从目录选定首项并保存到没有既定模型的会话。构建 13 能读取相同目录，新建会话仍没有模型。再从目录移除默认模型，候选给后续新建会话使用目录现有模型及兼容强度，已有会话保留已选模型且显示「当前不可用」。目录为空时保留原设置。 [复测脚本，使用 --check-defaults](../tests/TeXeed.Mac.Tests/ai_composer_models_native/run.py)
 
+### macOS 多预览 PDF 圈点（2026-12-05）
+
+原生工作区编译一、二、三页 PDF，放入左右主栏与下方分栏。与 `e525898` 对照，从左栏圈点切换到右栏，预热一次后各采七次。菜单命令同步耗时中位数为 26.88→33.13 μs，可见控件均为 27 个，同步命令前后原生在用净堆中位差为 2,112→2,096 B。切换时退出原来的圈点并保留已确认的异步截图。另用实际 AppKit 右键和 Control+点击采菜单，复测跳回源码坐标、框选及批注锚点。运行 `tab_drag_native/run.py --pdf-marking` 复测多栏。 [原生样本](../tests/performance-baselines/macos-pdf-marking-20261205/native.json)
+
 ### macOS 源码编辑器右键菜单（2026-12-05）
 
 源码菜单的末六项在 TeX、Markdown 源码和只读状态下均可选。TeX 源码的格式化与注释命令更新当前编辑缓冲区。Markdown 的这两项保留原文，只读缓冲区保留来源文字。用 Windows 0.6.20 `2235abb` 和 macOS 离屏原生窗口复核选区、菜单顺序和动作，另核对批注取得所选文字。 [原生复测脚本](../tests/TeXeed.Mac.Tests/pdf_context_native/run.py)
