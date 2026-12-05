@@ -139,6 +139,17 @@ async function snapshot(page, file) {
     await page.locator('#connection-new').click();
     assert.deepEqual(await page.locator('[data-type]').evaluateAll(buttons=>buttons.map(el=>el.dataset.type)),['oauth','magpie']);
     await snapshot(page,'wizard-narrow-light.png');
+    await page.locator('#connection-type-page .connection-back').click();
+    await toggle('个人账户').click();
+    await action('编辑','个人账户').click();
+    await page.locator('#playback-mode').evaluate(el=>{el.value='failure';});
+    await page.locator('#oauth-logout').click();
+    assert.match(await page.locator('#settings-status').innerText(),/正在模拟撤销/);
+    assert.equal((await saved()).activeId,null);
+    assert.equal((await saved()).connections.find(item=>item.id==='personal').identity,'');
+    await page.waitForFunction(()=>document.querySelector('#settings-status').textContent.includes('撤销未确认'));
+    assert.equal(await page.locator('#oauth-login').isEnabled(),true);
+    await page.locator('#playback-mode').evaluate(el=>{el.value='normal';});
     await page.reload();
     await page.locator('#send').click();
     assert.equal(await page.locator('#composer').inputValue(),'保留未发送的草稿');

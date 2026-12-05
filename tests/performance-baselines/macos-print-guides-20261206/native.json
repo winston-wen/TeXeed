@@ -1,0 +1,922 @@
+{
+  "dateLocal": "2026-12-06",
+  "platform": {
+    "macOS": "27.2.1",
+    "osBuild": "26B7131",
+    "architecture": "arm64",
+    "swift": "6.4.2"
+  },
+  "baseline": "c4a6d90",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "conditions": {
+    "pageAndLayout": "Page 1, first poster face, A4 with 18 pt printable inset, 180% scale and 5 mm overlap.",
+    "sample": "Optimized production renderer, first 110 dpi preview and first 150 dpi export per color mode. Validate rendered gray coordinates and rasterize the actual 150 dpi output PDF.",
+    "allocations": "Process net live malloc bytes during each measured render or PDF write.",
+    "nativeControlsChanged": 0,
+    "physicalJobs": 0,
+    "pairs": 7,
+    "order": "Alternating baseline-first and candidate-first, with one warmup per binary.",
+    "pixelChecks": "Compare positions that are white with guides disabled in both gray and monochrome mode. When disabled, each preview and export's raster SHA-256 matches across revisions."
+  },
+  "warmup": 1,
+  "before": [
+    {
+      "previewsOnWhite": {
+        "gray": 2340,
+        "color": 2356,
+        "monochrome": 0
+      },
+      "previewCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromePixelsAtGrayGuide": 0
+      },
+      "exportsOnWhite": {
+        "gray": 6298,
+        "color": 5294,
+        "monochrome": 0
+      },
+      "previewsWithoutGuidesSHA256": {
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955"
+      },
+      "exportsWithoutGuidesSHA256": {
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51"
+      },
+      "exportCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "monochromePixelsAtGrayGuide": 0
+      },
+      "timings": {
+        "color": {
+          "export": {
+            "netLiveMallocBytes": 18304,
+            "milliseconds": 22.061584
+          },
+          "preview": {
+            "netLiveMallocBytes": 232880,
+            "milliseconds": 2.575333
+          }
+        },
+        "gray": {
+          "export": {
+            "netLiveMallocBytes": 4320,
+            "milliseconds": 3.952375
+          },
+          "preview": {
+            "netLiveMallocBytes": 17648,
+            "milliseconds": 0.896208
+          }
+        },
+        "monochrome": {
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.961166
+          },
+          "preview": {
+            "netLiveMallocBytes": 4560,
+            "milliseconds": 1.052042
+          }
+        }
+      }
+    },
+    {
+      "exportsWithoutGuidesSHA256": {
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51"
+      },
+      "previewCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromePixelsAtGrayGuide": 0,
+        "monochromeGuidePixelsOnCommonWhite": 0
+      },
+      "timings": {
+        "monochrome": {
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.881333
+          },
+          "preview": {
+            "netLiveMallocBytes": 4560,
+            "milliseconds": 1.024375
+          }
+        },
+        "gray": {
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.71025
+          },
+          "preview": {
+            "netLiveMallocBytes": 20208,
+            "milliseconds": 0.931875
+          }
+        },
+        "color": {
+          "export": {
+            "netLiveMallocBytes": 18304,
+            "milliseconds": 22.777458
+          },
+          "preview": {
+            "netLiveMallocBytes": 233392,
+            "milliseconds": 2.42075
+          }
+        }
+      },
+      "previewsOnWhite": {
+        "gray": 2340,
+        "color": 2356,
+        "monochrome": 0
+      },
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromePixelsAtGrayGuide": 0
+      },
+      "previewsWithoutGuidesSHA256": {
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955"
+      },
+      "exportsOnWhite": {
+        "gray": 6298,
+        "color": 5294,
+        "monochrome": 0
+      }
+    },
+    {
+      "previewsWithoutGuidesSHA256": {
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1"
+      },
+      "timings": {
+        "gray": {
+          "export": {
+            "milliseconds": 3.785083,
+            "netLiveMallocBytes": 4320
+          },
+          "preview": {
+            "milliseconds": 0.825875,
+            "netLiveMallocBytes": 17648
+          }
+        },
+        "color": {
+          "export": {
+            "milliseconds": 21.868625,
+            "netLiveMallocBytes": 14720
+          },
+          "preview": {
+            "milliseconds": 2.524166,
+            "netLiveMallocBytes": 239536
+          }
+        },
+        "monochrome": {
+          "export": {
+            "milliseconds": 4.049417,
+            "netLiveMallocBytes": 1760
+          },
+          "preview": {
+            "milliseconds": 1.09625,
+            "netLiveMallocBytes": 4560
+          }
+        }
+      },
+      "exportsOnWhite": {
+        "color": 5294,
+        "monochrome": 0,
+        "gray": 6298
+      },
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "monochromePixelsAtGrayGuide": 0,
+        "grayGuidePixelsOnCommonWhite": 6298
+      },
+      "previewsOnWhite": {
+        "color": 2356,
+        "monochrome": 0,
+        "gray": 2340
+      },
+      "previewCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "monochromePixelsAtGrayGuide": 0
+      },
+      "exportsWithoutGuidesSHA256": {
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681"
+      }
+    },
+    {
+      "exportsWithoutGuidesSHA256": {
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec"
+      },
+      "previewCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "monochromePixelsAtGrayGuide": 0
+      },
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromePixelsAtGrayGuide": 0
+      },
+      "previewsWithoutGuidesSHA256": {
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279"
+      },
+      "exportsOnWhite": {
+        "monochrome": 0,
+        "gray": 6298,
+        "color": 5294
+      },
+      "previewsOnWhite": {
+        "monochrome": 0,
+        "gray": 2340,
+        "color": 2356
+      },
+      "timings": {
+        "gray": {
+          "preview": {
+            "netLiveMallocBytes": 20208,
+            "milliseconds": 0.921042
+          },
+          "export": {
+            "netLiveMallocBytes": 4320,
+            "milliseconds": 3.518417
+          }
+        },
+        "monochrome": {
+          "preview": {
+            "netLiveMallocBytes": 4560,
+            "milliseconds": 1.105792
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.956375
+          }
+        },
+        "color": {
+          "export": {
+            "netLiveMallocBytes": 18304,
+            "milliseconds": 23.394666
+          },
+          "preview": {
+            "netLiveMallocBytes": 235952,
+            "milliseconds": 2.387125
+          }
+        }
+      }
+    },
+    {
+      "previewsOnWhite": {
+        "color": 2356,
+        "monochrome": 0,
+        "gray": 2340
+      },
+      "previewCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "monochromePixelsAtGrayGuide": 0,
+        "grayGuidePixelsOnCommonWhite": 2340
+      },
+      "exportsWithoutGuidesSHA256": {
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681"
+      },
+      "exportsOnWhite": {
+        "color": 5294,
+        "monochrome": 0,
+        "gray": 6298
+      },
+      "exportCoordinates": {
+        "monochromePixelsAtGrayGuide": 0,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromeGuidePixelsOnCommonWhite": 0
+      },
+      "previewsWithoutGuidesSHA256": {
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1"
+      },
+      "timings": {
+        "gray": {
+          "export": {
+            "netLiveMallocBytes": 4320,
+            "milliseconds": 3.674709
+          },
+          "preview": {
+            "netLiveMallocBytes": 20208,
+            "milliseconds": 0.910167
+          }
+        },
+        "color": {
+          "export": {
+            "netLiveMallocBytes": 18304,
+            "milliseconds": 23.146958
+          },
+          "preview": {
+            "netLiveMallocBytes": 235440,
+            "milliseconds": 2.436625
+          }
+        },
+        "monochrome": {
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.989167
+          },
+          "preview": {
+            "netLiveMallocBytes": 4560,
+            "milliseconds": 1.026042
+          }
+        }
+      }
+    },
+    {
+      "exportsOnWhite": {
+        "monochrome": 0,
+        "gray": 6298,
+        "color": 5294
+      },
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromePixelsAtGrayGuide": 0
+      },
+      "previewCoordinates": {
+        "monochromePixelsAtGrayGuide": 0,
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromeGuidePixelsOnCommonWhite": 0
+      },
+      "previewsOnWhite": {
+        "monochrome": 0,
+        "gray": 2340,
+        "color": 2356
+      },
+      "timings": {
+        "color": {
+          "preview": {
+            "netLiveMallocBytes": 232880,
+            "milliseconds": 2.384666
+          },
+          "export": {
+            "netLiveMallocBytes": 18304,
+            "milliseconds": 22.557125
+          }
+        },
+        "monochrome": {
+          "preview": {
+            "netLiveMallocBytes": 4560,
+            "milliseconds": 1.030542
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 4.055667
+          }
+        },
+        "gray": {
+          "preview": {
+            "netLiveMallocBytes": 17648,
+            "milliseconds": 0.882167
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.628667
+          }
+        }
+      },
+      "previewsWithoutGuidesSHA256": {
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279"
+      },
+      "exportsWithoutGuidesSHA256": {
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec"
+      }
+    },
+    {
+      "exportsWithoutGuidesSHA256": {
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51"
+      },
+      "previewCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "monochromePixelsAtGrayGuide": 0,
+        "grayGuidePixelsOnCommonWhite": 2340
+      },
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 0,
+        "monochromePixelsAtGrayGuide": 0,
+        "grayGuidePixelsOnCommonWhite": 6298
+      },
+      "previewsWithoutGuidesSHA256": {
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955"
+      },
+      "previewsOnWhite": {
+        "gray": 2340,
+        "color": 2356,
+        "monochrome": 0
+      },
+      "exportsOnWhite": {
+        "gray": 6298,
+        "color": 5294,
+        "monochrome": 0
+      },
+      "timings": {
+        "color": {
+          "export": {
+            "milliseconds": 23.615667,
+            "netLiveMallocBytes": 18304
+          },
+          "preview": {
+            "milliseconds": 2.375542,
+            "netLiveMallocBytes": 238512
+          }
+        },
+        "gray": {
+          "export": {
+            "milliseconds": 3.513333,
+            "netLiveMallocBytes": 4320
+          },
+          "preview": {
+            "milliseconds": 1.008083,
+            "netLiveMallocBytes": 20208
+          }
+        },
+        "monochrome": {
+          "export": {
+            "milliseconds": 3.814208,
+            "netLiveMallocBytes": 1760
+          },
+          "preview": {
+            "milliseconds": 1.049459,
+            "netLiveMallocBytes": 4560
+          }
+        }
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "previewCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 2340,
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromePixelsAtGrayGuide": 2340
+      },
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 6314,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromePixelsAtGrayGuide": 6298
+      },
+      "previewsWithoutGuidesSHA256": {
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1"
+      },
+      "timings": {
+        "monochrome": {
+          "export": {
+            "milliseconds": 4.068292,
+            "netLiveMallocBytes": 1760
+          },
+          "preview": {
+            "milliseconds": 1.037,
+            "netLiveMallocBytes": 4560
+          }
+        },
+        "color": {
+          "export": {
+            "netLiveMallocBytes": 15760,
+            "milliseconds": 22.358292
+          },
+          "preview": {
+            "netLiveMallocBytes": 235984,
+            "milliseconds": 2.379833
+          }
+        },
+        "gray": {
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.654958
+          },
+          "preview": {
+            "netLiveMallocBytes": 17648,
+            "milliseconds": 0.835625
+          }
+        }
+      },
+      "exportsWithoutGuidesSHA256": {
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681"
+      },
+      "exportsOnWhite": {
+        "monochrome": 11693,
+        "color": 5294,
+        "gray": 6298
+      },
+      "previewsOnWhite": {
+        "monochrome": 6017,
+        "color": 2356,
+        "gray": 2340
+      }
+    },
+    {
+      "exportCoordinates": {
+        "monochromePixelsAtGrayGuide": 6298,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromeGuidePixelsOnCommonWhite": 6314
+      },
+      "previewCoordinates": {
+        "monochromePixelsAtGrayGuide": 2340,
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromeGuidePixelsOnCommonWhite": 2340
+      },
+      "previewsWithoutGuidesSHA256": {
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955"
+      },
+      "previewsOnWhite": {
+        "color": 2356,
+        "gray": 2340,
+        "monochrome": 6017
+      },
+      "exportsWithoutGuidesSHA256": {
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51"
+      },
+      "timings": {
+        "color": {
+          "export": {
+            "netLiveMallocBytes": 15760,
+            "milliseconds": 24.613792
+          },
+          "preview": {
+            "netLiveMallocBytes": 236496,
+            "milliseconds": 2.455416
+          }
+        },
+        "gray": {
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.561375
+          },
+          "preview": {
+            "netLiveMallocBytes": 17648,
+            "milliseconds": 0.918125
+          }
+        },
+        "monochrome": {
+          "export": {
+            "milliseconds": 3.936709,
+            "netLiveMallocBytes": 1760
+          },
+          "preview": {
+            "milliseconds": 1.090417,
+            "netLiveMallocBytes": 4560
+          }
+        }
+      },
+      "exportsOnWhite": {
+        "color": 5294,
+        "gray": 6298,
+        "monochrome": 11693
+      }
+    },
+    {
+      "previewsWithoutGuidesSHA256": {
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279"
+      },
+      "exportsOnWhite": {
+        "monochrome": 11693,
+        "gray": 6298,
+        "color": 5294
+      },
+      "timings": {
+        "monochrome": {
+          "preview": {
+            "netLiveMallocBytes": 4560,
+            "milliseconds": 1.046917
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 4.066125
+          }
+        },
+        "gray": {
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.7085
+          },
+          "preview": {
+            "netLiveMallocBytes": 17648,
+            "milliseconds": 0.898959
+          }
+        },
+        "color": {
+          "preview": {
+            "netLiveMallocBytes": 236496,
+            "milliseconds": 2.428
+          },
+          "export": {
+            "netLiveMallocBytes": 18320,
+            "milliseconds": 22.413458
+          }
+        }
+      },
+      "exportsWithoutGuidesSHA256": {
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec"
+      },
+      "previewsOnWhite": {
+        "monochrome": 6017,
+        "gray": 2340,
+        "color": 2356
+      },
+      "previewCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 2340,
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromePixelsAtGrayGuide": 2340
+      },
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 6314,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromePixelsAtGrayGuide": 6298
+      }
+    },
+    {
+      "previewsOnWhite": {
+        "monochrome": 6017,
+        "color": 2356,
+        "gray": 2340
+      },
+      "previewsWithoutGuidesSHA256": {
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1"
+      },
+      "exportCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromePixelsAtGrayGuide": 6298,
+        "monochromeGuidePixelsOnCommonWhite": 6314
+      },
+      "previewCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromePixelsAtGrayGuide": 2340,
+        "monochromeGuidePixelsOnCommonWhite": 2340
+      },
+      "exportsOnWhite": {
+        "monochrome": 11693,
+        "color": 5294,
+        "gray": 6298
+      },
+      "timings": {
+        "monochrome": {
+          "preview": {
+            "milliseconds": 1.046958,
+            "netLiveMallocBytes": 4560
+          },
+          "export": {
+            "milliseconds": 4.082833,
+            "netLiveMallocBytes": 1760
+          }
+        },
+        "color": {
+          "preview": {
+            "milliseconds": 2.392709,
+            "netLiveMallocBytes": 235920
+          },
+          "export": {
+            "milliseconds": 22.192291,
+            "netLiveMallocBytes": 18320
+          }
+        },
+        "gray": {
+          "preview": {
+            "netLiveMallocBytes": 20208,
+            "milliseconds": 0.851208
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.839917
+          }
+        }
+      },
+      "exportsWithoutGuidesSHA256": {
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681"
+      }
+    },
+    {
+      "previewCoordinates": {
+        "monochromePixelsAtGrayGuide": 2340,
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromeGuidePixelsOnCommonWhite": 2340
+      },
+      "exportsOnWhite": {
+        "color": 5294,
+        "monochrome": 11693,
+        "gray": 6298
+      },
+      "exportsWithoutGuidesSHA256": {
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681"
+      },
+      "previewsWithoutGuidesSHA256": {
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1"
+      },
+      "previewsOnWhite": {
+        "color": 2356,
+        "monochrome": 6017,
+        "gray": 2340
+      },
+      "exportCoordinates": {
+        "monochromePixelsAtGrayGuide": 6298,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromeGuidePixelsOnCommonWhite": 6314
+      },
+      "timings": {
+        "color": {
+          "preview": {
+            "netLiveMallocBytes": 235984,
+            "milliseconds": 2.367125
+          },
+          "export": {
+            "netLiveMallocBytes": 15760,
+            "milliseconds": 22.756917
+          }
+        },
+        "monochrome": {
+          "preview": {
+            "milliseconds": 1.081083,
+            "netLiveMallocBytes": 4560
+          },
+          "export": {
+            "milliseconds": 4.049625,
+            "netLiveMallocBytes": 1760
+          }
+        },
+        "gray": {
+          "preview": {
+            "netLiveMallocBytes": 17648,
+            "milliseconds": 0.882416
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.727792
+          }
+        }
+      }
+    },
+    {
+      "exportCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 6314,
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromePixelsAtGrayGuide": 6298
+      },
+      "previewsOnWhite": {
+        "gray": 2340,
+        "color": 2356,
+        "monochrome": 6017
+      },
+      "timings": {
+        "gray": {
+          "preview": {
+            "netLiveMallocBytes": 17648,
+            "milliseconds": 0.840416
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 3.850375
+          }
+        },
+        "color": {
+          "preview": {
+            "netLiveMallocBytes": 238544,
+            "milliseconds": 2.346834
+          },
+          "export": {
+            "netLiveMallocBytes": 18320,
+            "milliseconds": 21.37
+          }
+        },
+        "monochrome": {
+          "preview": {
+            "netLiveMallocBytes": 4560,
+            "milliseconds": 1.096458
+          },
+          "export": {
+            "netLiveMallocBytes": 1760,
+            "milliseconds": 4.255834
+          }
+        }
+      },
+      "previewsWithoutGuidesSHA256": {
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279",
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955"
+      },
+      "previewCoordinates": {
+        "monochromeGuidePixelsOnCommonWhite": 2340,
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromePixelsAtGrayGuide": 2340
+      },
+      "exportsOnWhite": {
+        "gray": 6298,
+        "color": 5294,
+        "monochrome": 11693
+      },
+      "exportsWithoutGuidesSHA256": {
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec",
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51"
+      }
+    },
+    {
+      "exportsWithoutGuidesSHA256": {
+        "monochrome": "0c3d70f7f23f784205cc3a80600776c91a0559997abe04638f4618e63f154f51",
+        "gray": "260aef5087c241ffe95c2a37a55beb9d3a4822793ae69dad4955dd1ed1b9a681",
+        "color": "340537296a2ec0a38b8e466f94eee008459a490faeb9952490b92f3145dc51ec"
+      },
+      "exportCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 6298,
+        "monochromeGuidePixelsOnCommonWhite": 6314,
+        "monochromePixelsAtGrayGuide": 6298
+      },
+      "previewsOnWhite": {
+        "monochrome": 6017,
+        "gray": 2340,
+        "color": 2356
+      },
+      "previewsWithoutGuidesSHA256": {
+        "monochrome": "cc8d29e222285725801e8f9c55aa20feb51109a2c471e701f481062f4e53f955",
+        "gray": "2567a40694d3f14511c26c48f828bbf0412b206640f81de24f9dd2770a12fdb1",
+        "color": "f094230d9b3626dd11cff8c75f0b79b741c42e0ab979ba2a052acff76fb2d279"
+      },
+      "exportsOnWhite": {
+        "monochrome": 11693,
+        "gray": 6298,
+        "color": 5294
+      },
+      "timings": {
+        "monochrome": {
+          "export": {
+            "milliseconds": 3.992791,
+            "netLiveMallocBytes": 1760
+          },
+          "preview": {
+            "milliseconds": 1.242417,
+            "netLiveMallocBytes": 4560
+          }
+        },
+        "gray": {
+          "export": {
+            "milliseconds": 3.414875,
+            "netLiveMallocBytes": 1760
+          },
+          "preview": {
+            "milliseconds": 0.912375,
+            "netLiveMallocBytes": 20208
+          }
+        },
+        "color": {
+          "export": {
+            "milliseconds": 23.640625,
+            "netLiveMallocBytes": 18320
+          },
+          "preview": {
+            "milliseconds": 2.373792,
+            "netLiveMallocBytes": 235984
+          }
+        }
+      },
+      "previewCoordinates": {
+        "grayGuidePixelsOnCommonWhite": 2340,
+        "monochromeGuidePixelsOnCommonWhite": 2340,
+        "monochromePixelsAtGrayGuide": 2340
+      }
+    }
+  ]
+}

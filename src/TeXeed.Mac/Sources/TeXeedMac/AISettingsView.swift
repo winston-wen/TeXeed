@@ -399,18 +399,26 @@ import AppKit
     private func logout(_ profile: AIProfile) {
         run { [self] in
             let wasActive = profiles.activeProfileId == profile.id
-            let saved: AIProfiles? = try await commitConnection {
+            let cleared: (account: AIOAuthAccount?, profiles: AIProfiles?) = try await commitConnection {
+                guard let account = try AIOAuth.account(for: profile) else { return (nil, nil) }
                 try AIOAuth.unlink(profile)
-                guard wasActive else { return nil }
+                guard wasActive else { return (account, nil) }
                 var request = BridgeRequest("aiActivate")
                 request.profileId = profile.id
                 request.activateProfile = false
                 let value: AIProfiles = try await Bridge.required(request)
-                return value
+                return (account, value)
             }
-            if let saved { profiles = saved }
+            if let saved = cleared.profiles { profiles = saved }
             refreshAuthorizationUI(nil)
-            status.stringValue = "已退出登录。"
+            guard let account = cleared.account else {
+                status.stringValue = "尚未登录 ChatGPT。"
+                return
+            }
+            status.stringValue = "已清除本机登录，正在撤销远端授权。"
+            let revoked = await AIOAuth.revoke(account, for: profile)
+            try Task.checkCancellation()
+            status.stringValue = revoked ? "已退出 ChatGPT。" : "已清除本机登录。远端撤销未确认，可在 ChatGPT 设置中断开 TeXeed。"
         }
     }
 

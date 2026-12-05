@@ -41,6 +41,16 @@ simulatedIssuer.NoScope = true;
 await RejectAsync<InvalidOperationException>(() => SignInAsync(null), "Missing service-use scope");
 simulatedIssuer.NoScope = false;
 
+simulatedIssuer.FailRevocation = true;
+Check(await MacChatGptOAuth.RevokeAsync(issuerClient, refreshed, deadline.Token) is false &&
+      simulatedIssuer.Revocations == 2, "Revocation did not retry once after a remote error");
+simulatedIssuer.FailRevocation = false;
+Check(await MacChatGptOAuth.RevokeAsync(issuerClient, refreshed, deadline.Token) &&
+      simulatedIssuer.Revocations == 3, "Revocation did not use the signed registration and current refresh token");
+simulatedIssuer.RevocationEndpoint = "https://auth.openai.com.example.invalid/revoke";
+Check(await MacChatGptOAuth.RevokeAsync(issuerClient, refreshed, deadline.Token) is false &&
+      simulatedIssuer.Revocations == 3, "Revocation transmitted a credential to an unrelated issuer");
+
 var cancelled = new TaskCompletionSource<Uri>(TaskCreationOptions.RunContinuationsAsynchronously);
 using (var stop = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token))
 {
@@ -52,7 +62,7 @@ using (var stop = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token
     await RejectAsync<OperationCanceledException>(() => stillWaiting, "Cancelled wait on a real loopback listener");
     Check(simulatedIssuer.Exchanges == attempted, "Cancellation made a token request");
 }
-Console.WriteLine("PASS: real loopback listener accepts correct state, binds code to PKCE, validates signed nonce and account, refreshes, rejects unsafe identities, and cancels without exchanging tokens.");
+Console.WriteLine("PASS: local callback, PKCE, signed identity, refresh, issuer-bound revocation with retry, and cancellation.");
 
 async Task<MacChatGptCredential> SignInAsync(MacChatGptCredential? previous, bool checkState = false)
 {
@@ -111,12 +121,26 @@ sealed class LocalIssuer : HttpMessageHandler
     internal bool BadNonce { get; set; }
     internal bool BadSignature { get; set; }
     internal bool NoScope { get; set; }
+    internal bool FailRevocation { get; set; }
+    internal string RevocationEndpoint { get; set; } = "https://auth.openai.com/test-revoke";
+    internal int Revocations { get; private set; }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var address = request.RequestUri!;
         if (address.Scheme != "https" || address.Host != "auth.openai.com" || !address.IsDefaultPort)
             throw new InvalidOperationException("Unexpected authentication origin");
+        if (request.Method == HttpMethod.Get && address.AbsolutePath == "/.well-known/openid-configuration")
+            return Json(new { revocation_endpoint = RevocationEndpoint });
+        if (request.Method == HttpMethod.Post && address.AbsolutePath == "/test-revoke")
+        {
+            var form = Values(await request.Content!.ReadAsStringAsync(ct));
+            if (form["client_id"] != Client || form["token"] != "rotated-refresh" ||
+                form["token_type_hint"] != "refresh_token" || form.Count != 3)
+                throw new InvalidOperationException("The revocation request did not bind the refresh token");
+            Revocations++;
+            return FailRevocation ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : Json(new { });
+        }
         if (request.Method == HttpMethod.Get && address.AbsolutePath == "/.well-known/jwks.json")
         {
             var rsa = signing.ExportParameters(false);

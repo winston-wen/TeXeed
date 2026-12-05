@@ -66,7 +66,7 @@ internal static partial class Program
         if (request.Command is BridgeCommand.AiHistory or BridgeCommand.AiHistoryRename or BridgeCommand.AiHistoryDelete or BridgeCommand.AiRelations)
             return await ExecuteAiHistoryAsync(request, ct);
         if (request.Command == BridgeCommand.AiMathAssets) return await RenderAiMathAsync(Required(request.MathSpecs, "mathSpecs"), ct);
-        if (request.Command is BridgeCommand.AiOAuthLogin or BridgeCommand.AiOAuthRefresh)
+        if (request.Command is BridgeCommand.AiOAuthLogin or BridgeCommand.AiOAuthRefresh or BridgeCommand.AiOAuthRevoke)
             return await ExecuteAiOAuthAsync(request, output, ct);
         if (request.Command == BridgeCommand.PdfCropBands)
         {
@@ -204,7 +204,7 @@ internal static partial class Program
     private enum BridgeCommand
     {
         Open, Read, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
-        AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh,
+        AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
         AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiEntriesSelectAll, AiEntriesClearDone,

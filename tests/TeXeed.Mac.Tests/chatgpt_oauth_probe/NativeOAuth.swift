@@ -4,8 +4,16 @@ import Security
 @main @MainActor
 struct OAuthUIProbe {
     private static let settingsBrowser = BrowserRelay()
+    private static var revocationAttempt: (credential: AIOAuthAccount, profile: String)?
+    private static var revocationResult: Bool?
 
     static func openMockBrowser(_ url: URL) -> Bool { settingsBrowser.open(url) }
+
+    static func mockRevoke(_ credential: AIOAuthAccount, for profile: AIProfile) async -> Bool {
+        revocationAttempt = (credential, profile.id)
+        try? await until("The controlled revocation did not finish") { revocationResult != nil }
+        return revocationResult ?? false
+    }
 
     static func main() {
         let app = NSApplication.shared
@@ -25,7 +33,11 @@ struct OAuthUIProbe {
     }
 
     private static func run() async throws {
-        if CommandLine.arguments.contains("--measure") {
+        if CommandLine.arguments.contains("--measure-logout") {
+            try await nativeSettings(measureLogout: true)
+            return
+        }
+        if CommandLine.arguments.contains("--measure-rename") {
             try await nativeSettings(measure: true)
             return
         }
@@ -93,7 +105,7 @@ struct OAuthUIProbe {
         log("PASS: unique temporary OAuth identity round-tripped in the actual native Keychain and supplied its current bearer.")
     }
 
-    private static func nativeSettings(measure: Bool = false) async throws {
+    private static func nativeSettings(measure: Bool = false, measureLogout: Bool = false) async throws {
         let window = OffscreenWindow(contentRect: CGRect(x: -2400, y: -900, width: 890, height: 680),
                                      styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: window)
@@ -105,6 +117,16 @@ struct OAuthUIProbe {
         let settings = try require(views(root).compactMap { $0 as? AISettingsView }.first { !$0.isHiddenOrHasHiddenAncestor })
         defer { settings.close() }
         try await until("AI connection list did not load") { settingsStatus(settings).contains("尚未添加连接。") }
+        if measureLogout {
+            let profile = AIProfile(id: UUID().uuidString, name: "Fixture OAuth", baseUrl: AIOAuth.endpoint,
+                                    model: "", reasoningEffort: "", kind: "chatgpt")
+            try await save(profile)
+            settings.close()
+            settings.open()
+            try await until("Native settings did not load the logout fixture") { settingsStatus(settings).contains(profile.name) }
+            try await sampleLogout(profile, settings: settings)
+            return
+        }
         try press("新建连接向导", in: settings)
         try press("ChatGPT OAuth", in: settings)
         let name = try require(views(settings).compactMap { $0 as? NSTextField }.first { $0.accessibilityIdentifier() == "TeXeed.AISettings.ConnectionName" })
@@ -217,6 +239,93 @@ struct OAuthUIProbe {
                   "A queued change survived cancellation during the account switch")
         try check(window.representedURL == nil && window.attachedSheet == nil, "OAuth unexpectedly opened a project or a modal session")
         log("PASS: no-project welcome navigation, actual callback cancellation/denial and retry, saved the latest unrelated edit during OAuth, and switched to the second saved connection.")
+        try await nativeLogout(oauth, withName: finalName, other: other, settings: settings)
+    }
+
+    private static func nativeLogout(_ oauth: AIProfile, withName name: String, other: AIProfile, settings: AISettingsView) async throws {
+        let fixture = logoutFixture()
+        defer { try? AIOAuth.unlink(oauth) }
+
+        for outcome in [false, true] {
+            try AIOAuth.store(fixture, for: oauth)
+            try await until("Connection list did not settle before logout") { button("新建连接向导", in: settings) != nil }
+            if outcome {
+                let toggle = try require(views(settings).compactMap { $0 as? NSSwitch }.first {
+                    $0.accessibilityLabel() == "激活「\(name)」" && !$0.isHiddenOrHasHiddenAncestor
+                })
+                if let action = toggle.action { toggle.sendAction(action, to: toggle.target) }
+                try await until("OAuth profile failed to activate") {
+                    settingsStatus(settings).contains("已激活「\(name)」。")
+                }
+            }
+
+            revocationAttempt = nil
+            revocationResult = nil
+            try edit(name, in: settings)
+            try press("退出登录", in: settings)
+            try await until("Native logout did not hand off to remote revocation") { revocationAttempt != nil }
+            let attempt = try require(revocationAttempt)
+            try check(attempt.profile == oauth.id && attempt.credential == fixture, "Logout attempted to revoke an unrelated account")
+            let remaining = try AIOAuth.account(for: oauth)
+            let saved = try await profiles()
+            try check(remaining == nil && saved.activeProfileId == (outcome ? nil : other.id),
+                      "Local logout was not durable before waiting or changed an unrelated active connection")
+            try check(button("登录 ChatGPT", in: settings)?.isEnabled == true &&
+                      button("退出登录", in: settings)?.isEnabled == false &&
+                      settingsStatus(settings).contains("已清除本机登录，正在撤销远端授权。"), "Waiting for revocation blocked the editor")
+            if outcome {
+                var activate = BridgeRequest("aiActivate")
+                activate.profileId = other.id
+                activate.activateProfile = true
+                let switched: AIProfiles = try await Bridge.required(activate)
+                try check(switched.activeProfileId == other.id, "Pending OAuth revocation blocked a separate connection update")
+            }
+
+            revocationResult = outcome
+            try await until("The remote result was not displayed in the editor") {
+                let status = settingsStatus(settings)
+                return outcome ? status.contains("已退出 ChatGPT。") : status.contains(where: { $0.contains("远端撤销未确认") })
+            }
+            let latest = try await profiles()
+            try check(latest.activeProfileId == other.id, "Finishing logout overwrote the unrelated active connection")
+            try press("取消", in: settings)
+        }
+        log("PASS: Native logout cleared only the selected credential before remote revocation, preserved an unrelated active connection, and showed both service results.")
+    }
+
+    private static func sampleLogout(_ profile: AIProfile, settings: AISettingsView) async throws {
+        try AIOAuth.store(logoutFixture(), for: profile)
+        defer { try? AIOAuth.unlink(profile) }
+        try edit(profile.name, in: settings)
+        revocationResult = true
+        let heapBefore = heapBytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        try press("退出登录", in: settings)
+        let dispatched = ProcessInfo.processInfo.systemUptime
+        try await until("The logout did not clear the local editor state", interval: 2) {
+            button("登录 ChatGPT", in: settings) != nil && button("退出登录", in: settings)?.isEnabled == false
+        }
+        let local = ProcessInfo.processInfo.systemUptime
+        try await until("The logout result did not settle", interval: 2) {
+            let status = settingsStatus(settings)
+            return status.contains("已退出登录。") || status.contains("已退出 ChatGPT。")
+        }
+        settings.layoutSubtreeIfNeeded()
+        let finished = ProcessInfo.processInfo.systemUptime
+        let visible = views(settings).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        let measurement: [String: Any] = [
+            "dispatchMs": (dispatched - start) * 1_000, "localMs": (local - start) * 1_000,
+            "settledMs": (finished - start) * 1_000, "liveHeapDeltaBytes": heapBytes() - heapBefore,
+            "visibleControls": visible.count, "mockRevocation": revocationAttempt != nil
+        ]
+        log(String(decoding: try JSONSerialization.data(withJSONObject: measurement, options: .sortedKeys), as: UTF8.self))
+    }
+
+    private static func logoutFixture() -> AIOAuthAccount {
+        AIOAuthAccount(clientId: "logout-probe-registration", subject: "logout-probe-subject",
+            email: "logout-probe@example.invalid", accessToken: "fixture-access", refreshToken: "fixture-refresh",
+            idToken: "fixture-id", scope: "chatgpt.tokens.use.direct",
+            expiresAt: Int64(Date().timeIntervalSince1970) + 3600)
     }
 
     private static func profiles() async throws -> AIProfiles { try await Bridge.required(BridgeRequest("aiProfiles")) }
@@ -260,11 +369,11 @@ struct OAuthUIProbe {
         try press("编辑", in: try require(label.superview?.superview))
     }
 
-    private static func until(_ message: String, _ predicate: @MainActor () async throws -> Bool) async throws {
+    private static func until(_ message: String, interval: Int = 30, _ predicate: @MainActor () async throws -> Bool) async throws {
         let limit = ContinuousClock.now + .seconds(6)
         while ContinuousClock.now < limit {
             if try await predicate() { return }
-            try await Task.sleep(for: .milliseconds(30))
+            try await Task.sleep(for: .milliseconds(interval))
         }
         throw ProbeError(message)
     }

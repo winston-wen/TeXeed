@@ -30,18 +30,21 @@ def compile_probe(workspace, sources):
             raise ValueError("Update the offscreen synthetic OAuth harness for this AppDelegate version")
         code = code.replace(original, probe, 1)
     delegate.write_text(code)
+    settings = swift / "AISettingsView.swift"
+    revoke = "AIOAuth.revoke(account, for: profile)"
+    settings.write_text(settings.read_text().replace(revoke, "OAuthUIProbe.mockRevoke(account, for: profile)"))
     binary = workspace / "probe"
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *sorted(swift.glob("*.swift")),
                     SOURCE / "NativeOAuth.swift", "-o", binary], check=True)
     return binary
 
 
-def run_probe(workspace, binary, bridge, measure=False):
+def run_probe(workspace, binary, bridge, measure=None):
     home = workspace / "home"
     home.mkdir(parents=True)
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(workspace / "ai-home"),
                TEXEED_MAC_BRIDGE=str(bridge))
-    arguments = [binary, "--probe"] + (["--measure"] if measure else [])
+    arguments = [binary, "--probe"] + ([f"--measure-{measure}"] if measure else [])
     result = subprocess.run(arguments, env=env, timeout=70, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(result.stdout, end="", flush=True)
     if result.returncode != 0 or "PASS completed native OAuth probe" not in result.stdout:
@@ -57,6 +60,7 @@ def main():
     parser.add_argument("--sources", type=Path, default=ROOT / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--baseline-sources", type=Path)
     parser.add_argument("--measure-output", type=Path)
+    parser.add_argument("--measure", choices=("rename", "logout"), default="rename")
     args = parser.parse_args()
     if args.measure_output and not args.baseline_sources:
         parser.error("--measure-output requires --baseline-sources")
@@ -68,9 +72,9 @@ def main():
         if args.measure_output:
             baseline = compile_probe(workspace / "baseline", args.baseline_sources)
             samples = []
-            for i in range(6):
+            for i in range(8 if args.measure == "logout" else 6):
                 variants = [("baseline", baseline), ("current", current)]
-                pair = {name: run_probe(workspace / f"sample-{i}-{name}", binary, bridge, measure=True)
+                pair = {name: run_probe(workspace / f"sample-{i}-{name}", binary, bridge, measure=args.measure)
                         for name, binary in variants[::(-1 if i % 2 else 1)]}
                 if i:
                     samples.append(pair)

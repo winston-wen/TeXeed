@@ -1,0 +1,38 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "remoteTurn": "01a24727-6b1d-72e0-a683-e32670420b66",
+  "privateRunRoot": "poster-guides-and-logout-win-2235abb",
+  "rawLog": "poster-guide-pixels.json",
+  "exitCode": 0,
+  "durationSeconds": 12.36,
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "sourcePage": 1,
+  "posterFace": 1,
+  "paper": "A4 portrait",
+  "posterScalePercent": 180,
+  "overlapMillimeters": 5,
+  "guideColor": "#808080",
+  "guideWidthDIP": 0.5,
+  "rightGuideXDIP": 774.8031,
+  "lowerGuideYDIP": 1103.622,
+  "rasterization": {
+    "sizePixels": [1588, 2246],
+    "dpi": 192,
+    "method": "Private-window bitmap was transparent. The actual WPF DrawingImage image, clips and guide parameters were rasterized at the original paper geometry.",
+    "rightSamplingRectPixels": [1545, 78, 9, 176],
+    "lowerSamplingRectPixels": [78, 2203, 176, 9],
+    "grayscaleEnabledPixels": [352, 352],
+    "grayscaleDisabledPixels": [0, 0],
+    "monochromeEnabledPixels": [352, 352],
+    "monochromeDisabledPixels": [0, 0],
+    "enabledDashSegmentsInEachSample": 44,
+    "grayscaleAndMonochromeGuidePositionsEqual": true,
+    "monochromePrintDrawingHasSamePixelCounts": true
+  },
+  "localXps": {
+    "greyDashedPathsWithGuides": 3,
+    "greyDashedPathsWithoutGuides": 0
+  },
+  "physicalPrintJobsSubmitted": 0
+}

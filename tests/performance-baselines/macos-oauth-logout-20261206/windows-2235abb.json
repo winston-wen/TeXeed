@@ -1,0 +1,44 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "remoteTurn": "01a24727-6b1d-72e0-a683-e32670420b66",
+  "privateRun": "poster-guides-and-logout-win-2235abb/native-1-logout",
+  "command": "dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --parity-native-synthetic-logout-only --offscreen --output <isolated-directory>",
+  "rawLog": "synthetic-logout-events.json",
+  "exitCode": 0,
+  "durationSeconds": 4.15,
+  "discovery": {
+    "method": "GET",
+    "path": "/.well-known/openid-configuration",
+    "localAccessRefreshAndIdentityTokensAlreadyCleared": true
+  },
+  "revocation": {
+    "method": "POST",
+    "path": "/test-revoke",
+    "expectedClientMatched": true,
+    "currentSyntheticRefreshTokenMatched": true
+  },
+  "cases": [
+    {
+      "initialOAuthActive": true,
+      "logoutControlClicked": true,
+      "oauthWasDeactivatedBeforeDiscoveryResponse": true,
+      "alternateActivatedWhileDiscoveryHeld": true,
+      "alternateHealthStatusWhileDiscoveryAndRevocationHeld": [200, 200],
+      "responseStatus": 200,
+      "attempts": 1,
+      "finalStatus": "已退出 ChatGPT",
+      "alternateHealthStatusAfterLogout": 200
+    },
+    {
+      "initialOAuthActive": false,
+      "logoutControlClicked": true,
+      "alternateRemainedActive": true,
+      "alternateHealthStatusWhileDiscoveryAndRevocationHeld": [200, 200],
+      "responseStatus": 503,
+      "attempts": 2,
+      "finalStatus": "已清除本机登录；远端撤销未确认，可在 ChatGPT 设置中断开 TeXeed。",
+      "alternateHealthStatusAfterLogout": 200
+    }
+  ]
+}

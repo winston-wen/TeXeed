@@ -119,13 +119,6 @@ enum PDFPrintDocument {
         }
         image.scaleBy(x: CGFloat(width) / paper.width, y: CGFloat(height) / paper.height)
         try draw(face: face, source: source, document: document, options: options, in: image)
-        if options.color == .monochrome, let bytes = image.data?.assumingMemoryBound(to: UInt8.self) {
-            for row in 0..<height {
-                if row % 128 == 0 { try Task.checkCancellation() }
-                let start = bytes.advanced(by: row * image.bytesPerRow)
-                for index in 0..<width { start[index] = start[index] >= 128 ? 255 : 0 }
-            }
-        }
         guard let rendered = image.makeImage() else { throw PDFPrintIssue(message: "无法生成这一打印面的图像。") }
         return rendered
     }
@@ -172,6 +165,16 @@ enum PDFPrintDocument {
                 context.stroke(target.insetBy(dx: 0.1875, dy: 0.1875))
             }
             context.restoreGState()
+        }
+        // Poster guides are added to the sheet after converting its contents to black and white.
+        if options.color == .monochrome, let bytes = context.data?.assumingMemoryBound(to: UInt8.self) {
+            let width = context.width
+            let stride = context.bytesPerRow
+            for row in 0..<context.height {
+                if row % 128 == 0 { try Task.checkCancellation() }
+                let start = bytes.advanced(by: row * stride)
+                for index in 0..<width { start[index] = start[index] >= 128 ? 255 : 0 }
+            }
         }
         if face.cutMarks {
             let guide = face.layout.printable.flipped(in: paper.height)

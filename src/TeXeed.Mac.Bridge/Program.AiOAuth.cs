@@ -27,6 +27,12 @@ internal static partial class Program
             var account = Required(request.OAuthAccount, "oauthAccount");
             using var competingRefresh = await MacAiProfiles.LockAsync(Path.Combine(AiStorage.Home,
                 "oauth-refresh-" + AiStorage.Hash(profile.Id) + ".lock"), token);
+            if (request.Command == BridgeCommand.AiOAuthRevoke)
+            {
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+                deadline.CancelAfter(TimeSpan.FromSeconds(12));
+                return await MacChatGptOAuth.RevokeAsync(client, account, deadline.Token);
+            }
             return await MacChatGptOAuth.RefreshAsync(client, account, token);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)

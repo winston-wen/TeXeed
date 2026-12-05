@@ -1,3 +1,4 @@
+using System.Text.Json;
 using TeXeed.App.AI;
 
 namespace TeXeed.Mac.Bridge;
@@ -56,5 +57,38 @@ internal static class MacChatGptOAuth
         var response = await new ChatGptLogin(client).RefreshTokensAsync(account, token);
         ChatGptLogin.ApplyTokens(account, response);
         return MacChatGptCredential.FromAccount(account);
+    }
+
+    internal static async Task<bool> RevokeAsync(HttpClient client, MacChatGptCredential credential, CancellationToken token)
+    {
+        var account = credential.ToAccount();
+        if (account.RefreshToken.Length == 0) return false;
+        try
+        {
+            using var metadata = JsonDocument.Parse(await client.GetStringAsync(
+                ChatGptLogin.Issuer + "/.well-known/openid-configuration", token));
+            if (!metadata.RootElement.TryGetProperty("revocation_endpoint", out var address) ||
+                address.ValueKind != JsonValueKind.String ||
+                !Uri.TryCreate(address.GetString(), UriKind.Absolute, out var endpoint) ||
+                endpoint.Scheme != Uri.UriSchemeHttps || endpoint.Host != "auth.openai.com" ||
+                !endpoint.IsDefaultPort || endpoint.UserInfo.Length > 0 || endpoint.Fragment.Length > 0)
+                return false;
+
+            for (var attempt = 0; attempt < 2; attempt++)
+            {
+                if (attempt > 0) await Task.Delay(500, token);
+                using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["token"] = account.RefreshToken,
+                    ["token_type_hint"] = "refresh_token",
+                    ["client_id"] = account.ClientId
+                });
+                using var result = await client.PostAsync(endpoint, form, token);
+                if (result.IsSuccessStatusCode) return true;
+            }
+        }
+        catch (Exception error) when (error is HttpRequestException or JsonException or InvalidOperationException or OperationCanceledException)
+        { }
+        return false;
     }
 }

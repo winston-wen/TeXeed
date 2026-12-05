@@ -165,7 +165,14 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     })) return;
     openEditor('oauth', data.connections.find(item => item.id === id));
     renderList();
-    status.textContent = '已退出模拟登录。';
+    const pending = '已清除模拟登录，正在模拟撤销远端授权。';
+    status.textContent = pending;
+    const logoutEditor = editing;
+    const failed = ['failure', 'program-failure'].includes(byId('playback-mode').value);
+    setTimeout(() => {
+      if (editing !== logoutEditor || status.textContent !== pending) return;
+      status.textContent = failed ? '已清除模拟登录。模拟远端撤销未确认。' : '已退出模拟登录。';
+    }, 400);
   };
   byId('oauth-login').onclick = () => {
     byId('oauth-login').disabled = true; byId('oauth-cancel').hidden = false;

@@ -1,0 +1,142 @@
+{
+  "beforeCommit": "ab6cca7",
+  "appRuntimeBuild": 49,
+  "system": "27.2.1",
+  "cpu": "Apple M6",
+  "method": "Seven alternating pairs after one warm-up, isolated native settings and real Keychain; fake revocation completes immediately, local state sampled every 2 ms.",
+  "pairedMedianChange": {
+    "dispatchMs": -0.00012500095181167126,
+    "liveHeapDeltaBytes": 19152,
+    "localMs": 2.0296250004321337,
+    "settledMs": 0.893124975846149,
+    "visibleControls": 0
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMs": 0.044833330321125686,
+        "liveHeapDeltaBytes": 372544,
+        "localMs": 33.959749998757616,
+        "mockRevocation": true,
+        "settledMs": 34.027624991722405,
+        "visibleControls": 10
+      },
+      "before": {
+        "dispatchMs": 0.046583329094573855,
+        "liveHeapDeltaBytes": 407104,
+        "localMs": 34.52258332981728,
+        "mockRevocation": false,
+        "settledMs": 35.64641666889656,
+        "visibleControls": 10
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.059250000049360096,
+        "liveHeapDeltaBytes": 438928,
+        "localMs": 38.664791674818844,
+        "mockRevocation": false,
+        "settledMs": 38.76433333789464,
+        "visibleControls": 10
+      },
+      "candidate": {
+        "dispatchMs": 0.04291666846256703,
+        "liveHeapDeltaBytes": 346624,
+        "localMs": 35.08329167379998,
+        "mockRevocation": true,
+        "settledMs": 35.14345834264532,
+        "visibleControls": 10
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.04616666410584003,
+        "liveHeapDeltaBytes": 411696,
+        "localMs": 35.979666659841314,
+        "mockRevocation": true,
+        "settledMs": 37.05025000090245,
+        "visibleControls": 10
+      },
+      "before": {
+        "dispatchMs": 0.046041677705943584,
+        "liveHeapDeltaBytes": 387360,
+        "localMs": 31.361125002149493,
+        "mockRevocation": false,
+        "settledMs": 32.307541667250916,
+        "visibleControls": 10
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.04641666600946337,
+        "liveHeapDeltaBytes": 416176,
+        "localMs": 37.24329166288953,
+        "mockRevocation": false,
+        "settledMs": 37.30350000842009,
+        "visibleControls": 10
+      },
+      "candidate": {
+        "dispatchMs": 0.04687500768341124,
+        "liveHeapDeltaBytes": 361744,
+        "localMs": 35.89270832890179,
+        "mockRevocation": true,
+        "settledMs": 37.00812500028405,
+        "visibleControls": 10
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.047375011490657926,
+        "liveHeapDeltaBytes": 411808,
+        "localMs": 35.496958342264406,
+        "mockRevocation": true,
+        "settledMs": 36.610625000321306,
+        "visibleControls": 10
+      },
+      "before": {
+        "dispatchMs": 0.04620834079105407,
+        "liveHeapDeltaBytes": 392656,
+        "localMs": 33.230750006623566,
+        "mockRevocation": false,
+        "settledMs": 34.36429167049937,
+        "visibleControls": 10
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.04708333290182054,
+        "liveHeapDeltaBytes": 399216,
+        "localMs": 34.36462499666959,
+        "mockRevocation": false,
+        "settledMs": 35.569166677305475,
+        "visibleControls": 10
+      },
+      "candidate": {
+        "dispatchMs": 0.046249988372437656,
+        "liveHeapDeltaBytes": 419776,
+        "localMs": 36.394249997101724,
+        "mockRevocation": true,
+        "settledMs": 36.462291653151624,
+        "visibleControls": 10
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.04708333290182054,
+        "liveHeapDeltaBytes": 427840,
+        "localMs": 40.18287498911377,
+        "mockRevocation": true,
+        "settledMs": 40.27062498789746,
+        "visibleControls": 10
+      },
+      "before": {
+        "dispatchMs": 0.04720833385363221,
+        "liveHeapDeltaBytes": 407904,
+        "localMs": 34.76595833490137,
+        "mockRevocation": false,
+        "settledMs": 34.83304166002199,
+        "visibleControls": 10
+      }
+    }
+  ]
+}

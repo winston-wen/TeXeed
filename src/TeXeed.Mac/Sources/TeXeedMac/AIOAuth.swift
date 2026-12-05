@@ -49,6 +49,13 @@ struct AIOAuthAccount: Codable, Equatable, Sendable {
         refreshes.removeValue(forKey: profile.id)?.cancel()
     }
 
+    static func revoke(_ account: AIOAuthAccount, for profile: AIProfile) async -> Bool {
+        var request = BridgeRequest("aiOAuthRevoke")
+        request.profileId = profile.id
+        request.oauthAccount = account
+        return (try? await Bridge.required(request)) ?? false
+    }
+
     static func bearer(for profile: AIProfile) async throws -> String? {
         guard profile.kind == "chatgpt" else { return try AIKeychain.read(profile: profile) }
         guard profile.baseUrl == endpoint, let stored = try account(for: profile) else {
