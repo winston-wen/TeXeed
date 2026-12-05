@@ -9,7 +9,6 @@ private enum SourceContextCommand {
 private enum SourceTypography {
     static let leftInset: CGFloat = 12
     static let topInset: CGFloat = 14
-    static let markdownBaseSize: CGFloat = 14
 }
 
 @MainActor
@@ -639,7 +638,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         if enabled {
             let presentation = MarkdownTextPresentation(textView: textView, manager: layoutManager, storage: storage,
                                                         container: container, path: path,
-                                                        baseFontSize: markdownBaseSize, math: markdownMath)
+                                                        sourceFontSize: textView.sourceFont.pointSize, math: markdownMath)
             markdownPresentation = presentation
             presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement in
                 let tableRange = NSRange(location: start, length: source.utf16.count)
@@ -730,16 +729,10 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         fontPreferences = preferences
         customSourceFont = nil
         updateSourceFont()
-        markdownPresentation?.updateBaseFontSize(markdownBaseSize)
+        markdownPresentation?.updateSourceFontSize(textView.sourceFont.pointSize)
         updateTypingStyle()
         ruler.updateWidth()
         anchor?.restore(in: textView)
-    }
-
-    private var markdownBaseSize: CGFloat {
-        if let customSourceFont { return max(11, customSourceFont.pointSize) }
-        return fontPreferences.pointSize == SourceFontPreferences.defaults.pointSize
-            ? SourceTypography.markdownBaseSize : max(11, fontPreferences.pointSize)
     }
 
     private func updateSourceFont() {

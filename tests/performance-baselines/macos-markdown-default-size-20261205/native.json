@@ -1,0 +1,1269 @@
+{
+  "baseline": "8001a5e",
+  "windowsOriginal": "2235abb",
+  "fixtureSHA256": "b3388e32d8c1b44305a1fdbd089eab9fb113ef8e04aa3fb0d7878a491e3c4435",
+  "warmupPairs": 1,
+  "settleMs": 36,
+  "samples": [
+    {
+      "candidate": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.1339166760444641,
+            "liveHeap": -1248,
+            "settledMs": 38.59691667556763
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.5002499967813492,
+            "liveHeap": 126032,
+            "settledMs": 36.81266666948795
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 13.153583332896233,
+            "liveHeap": 1024752,
+            "settledMs": 51.62358333170414
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 215.13829167187214,
+            "liveHeap": 2847200,
+            "settledMs": 253.51691667735577
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.4229583442211151,
+            "liveHeap": 56544,
+            "settledMs": 38.37662500143051
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.3143333345651627,
+            "liveHeap": 142096,
+            "settledMs": 39.79504166543484
+          }
+        }
+      },
+      "before": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.08954167366027832,
+            "liveHeap": -1248,
+            "settledMs": 38.26629166305065
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.593916654586792,
+            "liveHeap": 129872,
+            "settledMs": 39.06974999606609
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 13.250333338975906,
+            "liveHeap": 1016064,
+            "settledMs": 51.743750005960464
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 214.25370833277702,
+            "liveHeap": 2825616,
+            "settledMs": 252.77187499403954
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.710999995470047,
+            "liveHeap": 53680,
+            "settledMs": 39.19320832192898
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.3964583426713943,
+            "liveHeap": 146368,
+            "settledMs": 39.87658333778381
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.09070833027362823,
+            "liveHeap": 2848,
+            "settledMs": 38.57750000059605
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6437083333730698,
+            "liveHeap": 130128,
+            "settledMs": 39.120166659355164
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 21.858791664242744,
+            "liveHeap": 1002752,
+            "settledMs": 59.91029167175293
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 218.99849997460842,
+            "liveHeap": 2828416,
+            "settledMs": 257.5348333120346
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.830541655421257,
+            "liveHeap": 49584,
+            "settledMs": 37.20833332836628
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.4794999808073044,
+            "liveHeap": 147648,
+            "settledMs": 39.972874984145164
+          }
+        }
+      },
+      "candidate": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.08095833659172058,
+            "liveHeap": -1248,
+            "settledMs": 36.966958329081535
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.5927916616201401,
+            "liveHeap": 130128,
+            "settledMs": 37.10400000214577
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 15.996583342552185,
+            "liveHeap": 1019632,
+            "settledMs": 53.216083347797394
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 221.88362500071526,
+            "liveHeap": 2841040,
+            "settledMs": 260.35908333957195
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.6543750017881393,
+            "liveHeap": 56544,
+            "settledMs": 37.29162500798702
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.4904166609048843,
+            "liveHeap": 147648,
+            "settledMs": 39.970291659235954
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07316666841506958,
+            "liveHeap": 2848,
+            "settledMs": 37.365916669368744
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.7079583406448364,
+            "liveHeap": 126032,
+            "settledMs": 37.66454166173935
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 21.630083322525024,
+            "liveHeap": 1015536,
+            "settledMs": 58.56912499666214
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 216.2646666765213,
+            "liveHeap": 2836912,
+            "settledMs": 254.78466667234898
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.692916676402092,
+            "liveHeap": 60640,
+            "settledMs": 39.236166670918465
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.3781249970197678,
+            "liveHeap": 146368,
+            "settledMs": 39.63512501120567
+          }
+        }
+      },
+      "before": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07487501204013824,
+            "liveHeap": 3104,
+            "settledMs": 38.524708330631256
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6242916584014893,
+            "liveHeap": 139744,
+            "settledMs": 38.428874999284744
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 23.838458329439163,
+            "liveHeap": 1003776,
+            "settledMs": 60.72254167497158
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 215.59179167449474,
+            "liveHeap": 2829168,
+            "settledMs": 254.1313333362341
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.7985000014305115,
+            "liveHeap": 49584,
+            "settledMs": 39.33949999511242
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.4025416672229767,
+            "liveHeap": 151616,
+            "settledMs": 38.39391666650772
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07475000619888306,
+            "liveHeap": -1248,
+            "settledMs": 38.55541667342186
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6556666642427444,
+            "liveHeap": 130128,
+            "settledMs": 39.15699999034405
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 15.178625002503395,
+            "liveHeap": 1002432,
+            "settledMs": 53.65062500536442
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 216.0485833287239,
+            "liveHeap": 2834528,
+            "settledMs": 254.20308332145214
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.6978749781847,
+            "liveHeap": 49584,
+            "settledMs": 39.20424997806549
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.407333329319954,
+            "liveHeap": 146160,
+            "settledMs": 39.90341666340828
+          }
+        }
+      },
+      "candidate": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07899998128414154,
+            "liveHeap": 2848,
+            "settledMs": 38.55920833349228
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6627083122730255,
+            "liveHeap": 130128,
+            "settledMs": 39.14895832538605
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 25.869500011205673,
+            "liveHeap": 1019424,
+            "settledMs": 64.32775001227856
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 213.937041670084,
+            "liveHeap": 2843456,
+            "settledMs": 252.46133333444595
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.7605416625738144,
+            "liveHeap": 60640,
+            "settledMs": 39.302666679024696
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.4823333472013474,
+            "liveHeap": 146368,
+            "settledMs": 39.5132916867733
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07454165816307068,
+            "liveHeap": 2848,
+            "settledMs": 37.58608332276344
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.5879583358764648,
+            "liveHeap": 130128,
+            "settledMs": 39.07954166829586
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 22.848583325743675,
+            "liveHeap": 1023792,
+            "settledMs": 61.32458333671093
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 214.6022916585207,
+            "liveHeap": 2830944,
+            "settledMs": 253.11595831811428
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.729708343744278,
+            "liveHeap": 56336,
+            "settledMs": 39.29066666960716
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.436458334326744,
+            "liveHeap": 146368,
+            "settledMs": 39.71416665613651
+          }
+        }
+      },
+      "before": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07766667008399963,
+            "liveHeap": -1248,
+            "settledMs": 38.54212500154972
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6290833204984665,
+            "liveHeap": 130128,
+            "settledMs": 39.11204166710377
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 19.761708334088326,
+            "liveHeap": 998160,
+            "settledMs": 58.245416671037674
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 218.26025000214577,
+            "liveHeap": 2829920,
+            "settledMs": 256.71358332037926
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.69862499833107,
+            "liveHeap": 49376,
+            "settledMs": 39.18791665136814
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.3487916737794876,
+            "liveHeap": 146368,
+            "settledMs": 39.85349999368191
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07995833456516266,
+            "liveHeap": -1248,
+            "settledMs": 36.5534583479166
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6424166560173035,
+            "liveHeap": 130128,
+            "settledMs": 38.113541662693024
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 20.94320833683014,
+            "liveHeap": 1002192,
+            "settledMs": 59.42312499880791
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 218.9837083518505,
+            "liveHeap": 2848096,
+            "settledMs": 257.11833333969116
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.7349583208560944,
+            "liveHeap": 49792,
+            "settledMs": 38.084124997258186
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.4237916618585587,
+            "liveHeap": 146368,
+            "settledMs": 39.77241666615009
+          }
+        }
+      },
+      "candidate": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.07916666567325592,
+            "liveHeap": -1248,
+            "settledMs": 37.77012500166893
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6741250157356262,
+            "liveHeap": 130128,
+            "settledMs": 38.84941667318344
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 23.24004167318344,
+            "liveHeap": 1014256,
+            "settledMs": 60.224541664123535
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 219.27945832908154,
+            "liveHeap": 2830016,
+            "settledMs": 257.7647500038147
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.8171666711568832,
+            "liveHeap": 60640,
+            "settledMs": 39.34654165804386
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.5398333370685577,
+            "liveHeap": 151744,
+            "settledMs": 40.01020833849907
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.0754583328962326,
+            "liveHeap": -1248,
+            "settledMs": 37.58458334207535
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.559374988079071,
+            "liveHeap": 134224,
+            "settledMs": 37.486833333969116
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 23.038166657090187,
+            "liveHeap": 1014192,
+            "settledMs": 61.516708329319954
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 220.94666665792465,
+            "liveHeap": 2837392,
+            "settledMs": 257.3778333365917
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.6704583317041397,
+            "liveHeap": 56544,
+            "settledMs": 39.21525000035763
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.4628749936819077,
+            "liveHeap": 151744,
+            "settledMs": 39.94712498784065
+          }
+        }
+      },
+      "before": {
+        "anchorInset": 3,
+        "anchorUTF16": 17,
+        "fonts": [
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "default",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "small",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 12,
+            "stage": "floor",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 16.5,
+            "stage": "fraction",
+            "utf16Length": 95
+          },
+          {
+            "body": ".AppleSystemUIFont",
+            "cjk": ".PingFangUITextSC-Regular",
+            "emoji": ".AppleColorEmojiUI",
+            "latin": ".SFNS-Regular",
+            "size": 15,
+            "stage": "reset",
+            "utf16Length": 95
+          }
+        ],
+        "timings": {
+          "floor": {
+            "controls": 2,
+            "layoutMs": 0.11091667413711548,
+            "liveHeap": -1248,
+            "settledMs": 38.59350000321865
+          },
+          "fraction": {
+            "controls": 2,
+            "layoutMs": 0.6982083469629288,
+            "liveHeap": 126032,
+            "settledMs": 39.18912500143051
+          },
+          "mode": {
+            "controls": 2,
+            "layoutMs": 25.027041658759117,
+            "liveHeap": 1002432,
+            "settledMs": 63.49533332884312
+          },
+          "open": {
+            "controls": 2,
+            "layoutMs": 222.01749999821186,
+            "liveHeap": 2839024,
+            "settledMs": 258.37554167211056
+          },
+          "reset": {
+            "controls": 2,
+            "layoutMs": 0.7404166609048843,
+            "liveHeap": 49376,
+            "settledMs": 39.27791666984558
+          },
+          "small": {
+            "controls": 2,
+            "layoutMs": 1.476708322763443,
+            "liveHeap": 151744,
+            "settledMs": 39.09674999117851
+          }
+        }
+      }
+    }
+  ]
+}

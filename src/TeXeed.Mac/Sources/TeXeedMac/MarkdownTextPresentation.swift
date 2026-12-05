@@ -175,23 +175,25 @@ struct MarkdownEditorLayout: Decodable {
     private var revealed: IndexSet = []
     private var caret = -1
     private var color = NSColor.textColor
-    private var baseFontSize: CGFloat
+    private var readingPointSize: CGFloat
 
     init(textView: NSTextView, manager: NSLayoutManager, storage: NSTextStorage, container: NSTextContainer,
-         path: String, baseFontSize: CGFloat, math: AIReadingMath) {
+         path: String, sourceFontSize: CGFloat, math: AIReadingMath) {
         self.textView = textView
         self.manager = manager
         self.storage = storage
         self.container = container
         self.sourcePath = path
-        self.baseFontSize = baseFontSize
+        readingPointSize = Self.readingPointSize(forSourceSize: sourceFontSize)
         self.math = math
         super.init()
         manager.delegate = self
         math.onReady = { [weak self] _ in self?.refreshKeepingViewport() }
     }
 
-    var readingFont: NSFont { .systemFont(ofSize: baseFontSize + 1) }
+    var readingFont: NSFont { .systemFont(ofSize: readingPointSize) }
+
+    private static func readingPointSize(forSourceSize size: CGFloat) -> CGFloat { max(12, size + 1) }
 
     var verifiedLayout: MarkdownEditorLayout? { needsLayout ? nil : layout }
 
@@ -238,9 +240,10 @@ struct MarkdownEditorLayout: Decodable {
         refreshDecorations()
     }
 
-    func updateBaseFontSize(_ size: CGFloat) {
-        guard size != baseFontSize else { return }
-        baseFontSize = size
+    func updateSourceFontSize(_ size: CGFloat) {
+        let updated = Self.readingPointSize(forSourceSize: size)
+        guard updated != readingPointSize else { return }
+        readingPointSize = updated
         applyTypography()
         refreshDecorations()
     }

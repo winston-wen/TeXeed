@@ -1,5 +1,10 @@
 import AppKit
 
+@MainActor private final class MarkdownVerifierWindow: TeXeedWindow {
+    override func center() {}
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
 @main @MainActor struct MarkdownLiveProbe {
     struct Failure: LocalizedError {
         let errorDescription: String?
@@ -16,11 +21,21 @@ import AppKit
         app.run()
     }
 
+    private static var expectedPointSize: CGFloat? {
+        CommandLine.arguments.dropFirst(2).compactMap { Double($0).map { CGFloat($0) } }.first
+    }
+
     static func verify(_ app: NSApplication) async throws {
         UserDefaults.standard.set(false, forKey: "live")
         let file = URL(fileURLWithPath: CommandLine.arguments[1])
         let untouched = try Data(contentsOf: file)
-        let owner = AppDelegate()
+        let owner: AppDelegate
+        if CommandLine.arguments.contains("--offscreen") {
+            let window = MarkdownVerifierWindow(contentRect: NSRect(x: -2500, y: 110, width: 1150, height: 760),
+                                                styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
+                                                backing: .buffered, defer: false)
+            owner = AppDelegate(window: window)
+        } else { owner = AppDelegate() }
         owner.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         owner.application(app, open: [file])
         let name = file.lastPathComponent
@@ -62,6 +77,9 @@ import AppKit
         let paragraphSize = (storage.attribute(.font, at: plain.location, effectiveRange: nil) as? NSFont)?.pointSize ?? 0
         let headingSize = (storage.attribute(.font, at: heading.location, effectiveRange: nil) as? NSFont)?.pointSize ?? 0
         try check(headingSize > paragraphSize + 2, "The actual heading glyphs must be larger than paragraph glyphs")
+        if let expectedPointSize {
+            try check(paragraphSize == expectedPointSize, "Unexpected rendered point size: \(paragraphSize) vs \(expectedPointSize)")
+        }
         func projected(_ range: NSRange) -> Bool {
             layout.ensureLayout(forCharacterRange: range)
             return layout.propertyForGlyph(at: layout.glyphIndexForCharacter(at: range.location)).contains(.controlCharacter)
@@ -75,6 +93,21 @@ import AppKit
         }
         try await until("the TeX typeset display formula and local image are in the native editor") {
             hasTypesetFormula() && projected(graphic)
+        }
+        let inline = original.range(of: "$a+b$")
+        if inline.location != NSNotFound {
+            try await until("native inline formula is projected") { projected(inline) }
+            move(inline.location + 2)
+            try await until("inline formula reveal does not expose the independent display math") {
+                !projected(inline) && projected(formula)
+            }
+            move(plain.location)
+            try await until("leaving inline formula restores the two separate render boxes") { projected(inline) && projected(formula) }
+            let glyph = layout.glyphIndexForCharacter(at: inline.location)
+            let box = layout.delegate?.layoutManager?(layout, boundingBoxForControlGlyphAt: glyph, for: container,
+                                                        proposedLineFragment: .zero, glyphPosition: .zero, characterIndex: inline.location) ?? .zero
+            try check(box.width > 7 && box.height > 5, "Inline formula has no visible native layout box")
+            print("APPKIT_MARKDOWN_METRICS body=\(paragraphSize) heading=\(headingSize) inline=\(box.size)")
         }
         try capture(workspace, to: file.deletingLastPathComponent().appendingPathComponent("markdown-rendered.png"))
         try toggleMode()
@@ -189,6 +222,10 @@ import AppKit
         }
         let glyphs = layout.glyphRange(forCharacterRange: marker, actualCharacterRange: nil)
         let box = layout.boundingRect(forGlyphRange: glyphs, in: container)
+        if let expectedPointSize {
+            let font = tableText.textStorage?.attribute(.font, at: marker.location, effectiveRange: nil) as? NSFont
+            try check(font?.pointSize == expectedPointSize, "Rendered table does not use the Markdown body size")
+        }
         let origin = tableText.textContainerOrigin
         let point = tableText.convert(NSPoint(x: origin.x + box.maxX - 0.1, y: origin.y + box.midY), to: nil)
         tableText.mouseDown(with: click(at: point, in: window))
@@ -196,6 +233,9 @@ import AppKit
             (window.firstResponder as? NSTextView)?.string == "数量" && workspace.isEditingMarkdownTable
         }
         let cell = window.firstResponder as! NSTextView
+        if let expectedPointSize {
+            try check(cell.font?.pointSize == expectedPointSize, "The cell editor uses a different point size from the rendered table")
+        }
         try check(cell.selectedRange() == NSRange(location: 2, length: 0) && cell.alignment == .right,
                   "Header click should put the caret at cell end and keep right alignment")
         try capture(workspace, to: file.deletingLastPathComponent().appendingPathComponent("markdown-table-editing.png"))

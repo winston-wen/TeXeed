@@ -19,11 +19,14 @@ ROOT = HERE.parents[2]
 SWIFT_SOURCE = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 
 
-def build_probe(root, result, probe_name, flags=()):
+def build_probe(root, result, probe_name, flags=(), *, foreground=True):
     sources = result / "sources"
     shutil.copytree(root / SWIFT_SOURCE, sources)
     delegate = sources / "AppDelegate.swift"
-    delegate.write_text(delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1))
+    source = delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1)
+    if not foreground:
+        source = source.replace("        NSApp.activate(ignoringOtherApps: true)\n", "")
+    delegate.write_text(source)
     bundle = result / "MarkdownLiveProbe.app"
     executable = bundle / "Contents/MacOS/MarkdownLiveProbe"
     executable.parent.mkdir(parents=True)
