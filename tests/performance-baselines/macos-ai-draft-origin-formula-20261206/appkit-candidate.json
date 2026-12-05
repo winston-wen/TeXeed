@@ -1,0 +1,53 @@
+{
+  "geometry" : [
+    {
+      "afterX" : 150,
+      "beforeX" : 0,
+      "labelSameLine" : true,
+      "labelX" : 922.25,
+      "naturalWidth" : 2268.7229882000001,
+      "outerY" : 0,
+      "resizeAndScrollMs" : 76.641582999999997,
+      "viewport" : 905,
+      "visibleControls" : 30,
+      "wheelMs" : 0.092332999999999998,
+      "wheelNetLiveBytes" : 1760,
+      "width" : 970
+    },
+    {
+      "afterX" : 300,
+      "beforeX" : 150,
+      "labelSameLine" : true,
+      "labelX" : 572.25,
+      "naturalWidth" : 2268.7229882000001,
+      "outerY" : 0,
+      "resizeAndScrollMs" : 88.312749999999994,
+      "viewport" : 555,
+      "visibleControls" : 30,
+      "wheelMs" : 0.053792,
+      "wheelNetLiveBytes" : -21520,
+      "width" : 620
+    },
+    {
+      "afterX" : 450,
+      "beforeX" : 300,
+      "labelSameLine" : true,
+      "labelX" : 922.25,
+      "naturalWidth" : 2268.7229882000001,
+      "outerY" : 0,
+      "resizeAndScrollMs" : 89.818167000000003,
+      "viewport" : 905,
+      "visibleControls" : 30,
+      "wheelMs" : 0.046082999999999999,
+      "wheelNetLiveBytes" : 640,
+      "width" : 970
+    }
+  ],
+  "persisted" : {
+    "draft" : "这条长公式的首轮草稿",
+    "exactParentSelection" : true,
+    "legacySentPreviewUnaffected" : true,
+    "reopened" : true,
+    "source" : "19"
+  }
+}

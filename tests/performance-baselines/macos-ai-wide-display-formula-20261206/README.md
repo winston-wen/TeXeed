@@ -8,6 +8,6 @@ AppKit 窗口命中公式墨迹和编号时，将鼠标交给阅读区选择。�
 
 Chromium 使用原公式节点承载横滚，编号独立。浏览器实际横轮保留外层位置和待定位，普通纵轮移动外层。滚过的公式和编号分别验证全文批注、追问和回源。 [几何](chromium.json) · [浏览器复测](../../../prototypes/ai-chat-v02/display-formula-resize-browser.test.cjs)
 
-Windows `2235abb` 的 `MarkdownView.Math.cs:191–210` 将行间公式放入 `ChatFormulaRow`，右键选中整式。`ChatFormulaRow.cs:24–39` 从行宽扣除编号宽度、12 DIP 间隔及公式缩进，编号绘制在行右侧。`ChatFormulaHost.cs:14–33` 仅溢出时创建横向 `ScrollViewer`。本轮新增读数来自 Mac 和 Chromium，原版对照来自这些 WPF 源码。新分支中未发送的来源预览另由 `AiPanel.BranchOriginPreview.cs:49–55` 的 `MarkdownView` 排版，待同夹具复测它的独立横滚。
+Windows `2235abb` 的 `MarkdownView.Math.cs:191–210` 将行间公式放入 `ChatFormulaRow`，右键选中整式。`ChatFormulaRow.cs:24–39` 从行宽扣除编号宽度、12 DIP 间隔及公式缩进，编号绘制在行右侧。`ChatFormulaHost.cs:14–33` 仅溢出时创建横向 `ScrollViewer`。本轮新增读数来自 Mac 和 Chromium，原版对照来自这些 WPF 源码。新分支中未发送的来源预览沿用同一份公式另行验证。 [首稿出处复测](../macos-ai-draft-origin-formula-20261206/)
 
 使用 [原生复测入口](../../TeXeed.Mac.Tests/ai_display_formula_native/run.py)，传 `--wide --bridge <TeXeed.Mac.Bridge>`。基线加 `--before d71117d`，配对加 `--pairs 7`。 [七对原生样本](appkit-paired.json) · [测点与分配读数](../../../docs/ui-layout-and-performance.md#macos-行间长公式的独立横向滚动)

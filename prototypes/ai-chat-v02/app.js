@@ -626,7 +626,8 @@ function targetContext(target,event){
  const surrounding=media?.matches('img')?
   [p.previousElementSibling&&serialize(p.previousElementSibling).trim().slice(-32),
    p.nextElementSibling&&serialize(p.nextElementSibling).trim().slice(0,32)].filter(Boolean).join(' … '):undefined;
- const preview=media?.matches('.math')?{kind:'formula',tex:media.dataset.tex||'',display:media.dataset.display==='true'}:media?.matches('img')?{kind:'image',alt:media.alt||'',src:media.getAttribute('src')||'',surrounding}:media?.matches('table')?{kind:'table',rows:[...media.rows].map(row=>[...row.cells].map(cell=>cell.querySelector('input,textarea,select')?.value??cell.textContent))}:null;
+ const number=media?.matches('.math[data-display="true"]')?media.closest('.equation')?.querySelector(':scope > .equation-number')?.textContent:undefined;
+ const preview=media?.matches('.math')?{kind:'formula',tex:media.dataset.tex||'',display:media.dataset.display==='true',...(number?{number}:{})}:media?.matches('img')?{kind:'image',alt:media.alt||'',src:media.getAttribute('src')||'',surrounding}:media?.matches('table')?{kind:'table',rows:[...media.rows].map(row=>[...row.cells].map(cell=>cell.querySelector('input,textarea,select')?.value??cell.textContent))}:null;
  const child=target.closest('.passage-body > *'),index=Array.from(body.children).indexOf(child);
  const revisionBlock=index>0?p.id+'-sub'+index:p.id;
  const equationId=media&&(!selected||quote.trim()===serialize(media).trim())?media.closest('.equation')?.id:undefined;
@@ -643,7 +644,13 @@ function setAnswerMarking(active){
 }
 function branchOriginHtml(source){
  const preview=source.preview;let body;
- if(preview?.kind==='formula')body=renderRichText((preview.display?'$$':'$')+preview.tex+(preview.display?'$$':'$'),true);
+ if(preview?.kind==='formula'&&preview.display&&!current().lastSentAt){
+  const tag=/\\tag\*?\{([^{}]+)\}/.exec(preview.tex)?.[1];
+  const number=preview.number??(tag?'('+tag+')':'');
+  const math=renderRevisionFormula({tex:preview.tex,display:true,raw:'$$'+preview.tex+'$$'});
+  body='<div class="equation">'+math+(number?'<span class="equation-number">'+esc(number)+'</span>':'')+'</div>';
+ }
+ else if(preview?.kind==='formula')body=renderRichText((preview.display?'$$':'$')+preview.tex+(preview.display?'$$':'$'),true);
  else if(preview?.kind==='image'&&/^(?:https?:|data:image\/(?:png|jpeg|gif|webp);|[^a-zA-Z][^:]*|[a-zA-Z0-9_.-]+\/)/i.test(preview.src))body='<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" src="'+esc(preview.src)+'" alt="'+esc(preview.alt)+'">';
  else if(preview?.kind==='table'&&Array.isArray(preview.rows))body='<div class="table-wrap"><table>'+preview.rows.map((row,i)=>'<tr>'+row.map(cell=>'<'+(i?'td':'th')+'>'+esc(cell)+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>';
  else body=renderRichText(source.quote||'');

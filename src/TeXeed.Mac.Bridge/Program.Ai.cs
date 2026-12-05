@@ -421,7 +421,7 @@ internal static partial class Program
         Conversations = book.Conversations.Select(conversation => new
         {
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,
-            conversation.ModelPreferenceExplicit, conversation.Permission, conversation.ParentConversationId, conversation.BranchAnchor,
+            conversation.ModelPreferenceExplicit, conversation.Permission, conversation.ParentConversationId, conversation.BranchAnchor, conversation.LastSentAt,
             conversation.Bookmarks, conversation.BookmarkSort, conversation.BookmarkBallX, conversation.BookmarkBallY,
             ContextUsage = conversation.ContextUsage is { } usage ? ContextUsageSnapshot(usage) : null,
             PendingRevision = PendingRevisionClarification(conversation),

@@ -10,7 +10,9 @@ private enum Probe {
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        if let mode = CommandLine.arguments.dropFirst(2).first, mode.hasSuffix("empty-baseline") {
+            guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else { exit(2) }
+        } else { app.setActivationPolicy(.accessory) }
         Task {
             do { try await run(); exit(0) }
             catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
@@ -23,9 +25,11 @@ private enum Probe {
         let mode = args[2]
         let verifyHighlight = mode == "--verify-highlight"
         let verify = mode == "--verify" || verifyHighlight
+        let emptyBaseline = mode.hasSuffix("empty-baseline")
         let directory = URL(fileURLWithPath: args[1])
         let frame = NSRect(x: -2150, y: -1520, width: 800, height: 650)
         let window = NSWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        if emptyBaseline { window.alphaValue = 0 }
         let editor = SourceEditor(frame: .zero)
         window.contentView = editor
         window.orderBack(nil)
@@ -36,6 +40,10 @@ private enum Probe {
         editor.openDocument(path: sourcePath, text: "")
         editor.focus()
         var source = try sourceView(editor)
+        if emptyBaseline {
+            try await checkEmptyBaseline(in: editor, source: source, window: window, directory: directory, mode: mode)
+            return
+        }
         if mode == "--measure-highlight" || mode == "--measure-highlight-redraw" {
             editor.text = String(repeating: "123 ", count: 95) + "\r\n123"
             window.setContentSize(NSSize(width: 32 + 251.076923, height: 600))
@@ -242,6 +250,94 @@ private enum Probe {
         source.undoManager?.undo()
         try check(source.font == custom && editor.text == "123\r\n123\r\n123", "Typography change damaged Undo or the custom source font")
         print("PASS native default faces, matched WPF gutter geometry, actual ink, wrap, Markdown mode, custom font and undo")
+    }
+
+    private static func checkEmptyBaseline(in editor: SourceEditor, source: NSTextView, window: NSWindow,
+                                           directory: URL, mode: String) async throws {
+        let ruler = try require(source.enclosingScrollView?.verticalRulerView, "Missing source ruler")
+        let manager = try require(source.layoutManager, "Missing source layout")
+        let container = try require(source.textContainer, "Missing source text container")
+        let undo = try require(source.undoManager, "Missing document undo manager")
+        let comparing = mode == "--before-empty-baseline"
+        let measuring = mode == "--measure-empty-baseline"
+        let area = NSRect(x: 12, y: 14, width: 15, height: 18.75)
+        var results: [[String: Any]] = []
+        for dark in [false, true] {
+            editor.darkTheme = dark
+            let font = try require(source.font, "Missing source font")
+            source.setSelectedRange(NSRange(location: 0, length: 0))
+            guard window.makeFirstResponder(source) else { throw Failure("Could not focus the offscreen source") }
+            let theme = dark ? "dark" : "light"
+            func observe(_ stage: String) throws -> (geometry: [String: Any], pixels: Data) {
+                editor.layoutSubtreeIfNeeded()
+                manager.ensureLayout(for: container)
+                let bitmap = try capture(ruler)
+                let label = ink(in: bitmap, area: area)
+                try check(!label.isEmpty, "No painted number at \(stage)")
+                let screen = source.firstRect(forCharacterRange: source.selectedRange(), actualRange: nil)
+                let caret = editor.convert(window.convertFromScreen(screen), from: nil)
+                try check(caret.height > 0, "No actual AppKit caret geometry at \(stage)")
+                let fragment = manager.extraLineFragmentRect
+                var result: [String: Any] = ["stage": stage, "ink": [label.minX, label.minY, label.width, label.height],
+                    "caret": [caret.minX, editor.bounds.maxY - caret.maxY, caret.width, caret.height],
+                    "font": font.fontName, "fontAscent": font.ascender,
+                    "defaultBaseline": manager.defaultBaselineOffset(for: font),
+                    "defaultLineHeight": manager.defaultLineHeight(for: font),
+                    "extraFragment": [fragment.minY, fragment.height]]
+                if manager.numberOfGlyphs > 0 {
+                    result["bodyBaseline"] = manager.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil).minY
+                        + manager.location(forGlyphAt: 0).y + source.textContainerOrigin.y
+                }
+                let pixels = try require(bitmap.representation(using: .png, properties: [:]), "Missing ruler bitmap")
+                if !measuring { try pixels.write(to: directory.appendingPathComponent("\(theme)-\(stage)-ruler.png")) }
+                return (result, pixels)
+            }
+            let memory = heap()
+            let start = DispatchTime.now().uptimeNanoseconds
+            let empty = try observe("empty")
+            source.insertText("123", replacementRange: source.selectedRange())
+            source.breakUndoCoalescing()
+            try check(editor.text == "123", "Typing did not populate the formerly blank source")
+            let filled = try observe("typed")
+            undo.undo()
+            try check(editor.text.isEmpty && source.selectedRange().location == 0, "Undo did not restore the blank document")
+            let restored = try observe("undo")
+            let sync = elapsed(start)
+            let emptyCaret = try require(empty.geometry["caret"] as? [CGFloat], "Missing empty caret")
+            let filledCaret = try require(filled.geometry["caret"] as? [CGFloat], "Missing filled caret")
+            let restoredCaret = try require(restored.geometry["caret"] as? [CGFloat], "Missing restored caret")
+            try check(abs(filledCaret[0] - emptyCaret[0] - 3 * font.pointSize / 2) < 0.1 &&
+                      abs(filledCaret[1] - emptyCaret[1]) <= 0.5 && restoredCaret == emptyCaret,
+                      "Typing or undo changed the native source caret unexpectedly")
+            try await Task.sleep(for: .milliseconds(60))
+            var result: [String: Any] = ["theme": theme, "stages": [empty.geometry, filled.geometry, restored.geometry],
+                "emptyMatchesTypedPixels": empty.pixels == filled.pixels,
+                "emptyMatchesUndoPixels": empty.pixels == restored.pixels, "syncMilliseconds": sync,
+                "settledMilliseconds": elapsed(start), "liveHeapBytes": heap() - memory,
+                "visibleNativeViews": views(editor).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            if !measuring {
+                source.setMarkedText("中", selectedRange: NSRange(location: 1, length: 0), replacementRange: source.selectedRange())
+                try check(source.hasMarkedText(), "Native marked text did not enter the document")
+                let marked = try observe("ime-marked")
+                source.unmarkText()
+                try check(!source.hasMarkedText() && editor.text == "中", "Native marked text did not commit once")
+                let committed = try observe("ime-committed")
+                result["ime"] = [marked.geometry, committed.geometry]
+                result["markedMatchesCommittedPixels"] = marked.pixels == committed.pixels
+                let markedCaret = try require(marked.geometry["caret"] as? [CGFloat], "Missing marked caret")
+                let committedCaret = try require(committed.geometry["caret"] as? [CGFloat], "Missing committed caret")
+                try check(marked.pixels == committed.pixels && (comparing || marked.pixels == empty.pixels) &&
+                          abs(markedCaret[0] - emptyCaret[0] - font.pointSize) < 0.1 && markedCaret == committedCaret,
+                          "Native marked text changed the number or actual caret unexpectedly")
+                editor.text = ""
+            }
+            results.append(result)
+            if !measuring { try printJSON(result) }
+            try check(empty.pixels == restored.pixels && (measuring || (empty.pixels == filled.pixels) != comparing),
+                      "The empty, typed, and undo gutter raster had the wrong transition for \(theme)")
+        }
+        if measuring { try printJSON(["case": "empty-baseline-performance", "themes": results]) }
+        try check(!NSApp.isActive, "Offscreen source probe became active")
     }
 
     private static func record(label: String, dark: Bool, source: NSTextView, in editor: SourceEditor,

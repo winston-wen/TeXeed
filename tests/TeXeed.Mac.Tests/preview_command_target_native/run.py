@@ -143,7 +143,9 @@ def main():
     parser.add_argument("--before", help="Baseline revision to build for paired measurement")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-preview-command-targets")
     parser.add_argument("--pairs", type=int, default=7)
-    parser.add_argument("--wheel-only", action="store_true", help="Check only preview switching on trackpad-like PDF scroll events")
+    input_scope = parser.add_mutually_exclusive_group()
+    input_scope.add_argument("--wheel-only", action="store_true", help="Check only preview switching on trackpad-like PDF scroll events")
+    input_scope.add_argument("--inverse-only", action="store_true", help="Check PDF-to-source navigation from an inactive preview")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("Number of pairs must be positive")
@@ -160,14 +162,19 @@ def main():
         before = pool.submit(build, run, "before", args.before) if args.before else None
         selected = candidate.result()
         baseline = before.result() if before else None
-    scope = ["--wheel-only"] if args.wheel_only else []
+    scope = []
+    finished = "PDF context and output, main entry preview, and live compile after reenabling"
+    if args.wheel_only:
+        scope = ["--wheel-only"]
+        finished = "PDF scroll targets, clip view position, annotation mode, momentum and zoom"
+    elif args.inverse_only:
+        scope = ["--inverse-only"]
+        finished = "PDF inverse SyncTeX, source line and print target"
     functional = execute(selected, run, bridge, "functional", *scope)
-    if not args.wheel_only:
+    if not scope:
         functional = {"defaultProjectName": functional,
                       "configuredProjectName": execute(selected, run, bridge, "configured-name", project_name="Named project.pdf")}
     (run / "functional.json").write_text(json.dumps(functional, ensure_ascii=False, indent=2) + "\n")
-    finished = ("PDF scroll targets, clip view position, annotation mode, momentum and zoom" if args.wheel_only
-                else "PDF context and output, main entry preview, and live compile after reenabling")
     print(f"PASS {finished}", flush=True)
     if baseline is None:
         return
@@ -211,6 +218,10 @@ def main():
         evidence["conditions"]["output"] = ("Generated phased pixel scroll events stay in-process. "
                                            "PDFPreview handles routing and AppKit's original clip view performs scrolling. "
                                            "Capture the production print source before showing the panel.")
+        del evidence["conditions"]["live"]
+    if args.inverse_only:
+        evidence["conditions"]["output"] = ("Command-click and the inverse menu command use the same actual B.pdf text point. "
+                                           "Both resolve through the real SyncTeX bridge. Capture the subsequent print source before showing the panel.")
         del evidence["conditions"]["live"]
     (run / "native.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(differences, indent=2), flush=True)

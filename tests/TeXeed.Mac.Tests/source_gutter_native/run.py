@@ -17,10 +17,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", required=True, type=Path)
     parser.add_argument("--output", default=ROOT / "artifacts/source-gutter/native", type=Path)
-    parser.add_argument("--baseline", default="a867601")
+    parser.add_argument("--baseline")
+    parser.add_argument("--candidate-binary", type=Path)
+    parser.add_argument("--baseline-binary", type=Path)
     parser.add_argument("--measure", type=int, default=0)
     parser.add_argument("--verify", action="store_true", help="Assert the native Windows geometry and painted ink with Sarasa SC installed")
     parser.add_argument("--highlight", action="store_true", help="Also verify actual current-line fill and benchmark caret movement")
+    parser.add_argument("--empty-baseline", action="store_true", help="Verify the ruler while filling an empty document, undoing, and composing text")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
@@ -31,7 +34,8 @@ def main():
         preferences = root / "src/TeXeed.Mac/Sources/TeXeedMac/SourceFontPreferences.swift"
         return ("-D", "SOURCE_FONT_PREFERENCES") if preferences.is_file() else ()
 
-    candidate = build(ROOT, run / "candidate", "Probe.swift", source_flags(ROOT))
+    candidate = args.candidate_binary or build(ROOT, run / "candidate", "Probe.swift",
+                                               source_flags(ROOT), foreground=not args.empty_baseline)
 
     def sample(binary, directory, mode):
         directory.mkdir()
@@ -39,23 +43,32 @@ def main():
         home.mkdir()
         env = dict(os.environ, TEXEED_MAC_BRIDGE=str(args.bridge.resolve()),
                    TEXEED_HOME=str(directory / "state"), CFFIXED_USER_HOME=str(home))
-        result = subprocess.run([binary, directory, mode], env=env, text=True, stdout=subprocess.PIPE, timeout=25)
+        result = subprocess.run([binary.resolve(), directory, mode], env=env, text=True, stdout=subprocess.PIPE, timeout=25)
         print(result.stdout, end="", flush=True)
         result.check_returncode()
         return result.stdout
 
     mode = "--verify-highlight" if args.highlight else "--verify" if args.verify else "--geometry"
+    if args.empty_baseline:
+        mode = "--verify-empty-baseline"
     (run / "geometry.jsonl").write_text(sample(candidate, run / "geometry", mode), encoding="utf-8")
     if args.measure:
-        previous = run / "previous"
-        previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
-        subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
-        baseline = build(previous, run / "baseline", "Probe.swift", source_flags(previous))
+        baseline = args.baseline_binary
+        if baseline is None:
+            previous = run / "previous"
+            previous.mkdir()
+            revision = args.baseline or ("a055657" if args.empty_baseline else "a867601")
+            archive = subprocess.check_output(["git", "archive", revision, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
+            subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
+            baseline = build(previous, run / "baseline", "Probe.swift", source_flags(previous),
+                             foreground=not args.empty_baseline)
+        if args.empty_baseline:
+            baseline_geometry = sample(baseline, run / "baseline-geometry", "--before-empty-baseline")
+            (run / "baseline-geometry.jsonl").write_text(baseline_geometry, encoding="utf-8")
         pairs = []
-        mode = "--measure-highlight" if args.highlight else "--measure"
+        mode = "--measure-empty-baseline" if args.empty_baseline else "--measure-highlight" if args.highlight else "--measure"
         versions = [("baseline", baseline, mode), ("candidate", candidate, mode)]
-        if args.highlight:
+        if args.highlight and not args.empty_baseline:
             versions.append(("baselineRedraw", baseline, "--measure-highlight-redraw"))
         for index in range(args.measure + 1):
             pair = {}

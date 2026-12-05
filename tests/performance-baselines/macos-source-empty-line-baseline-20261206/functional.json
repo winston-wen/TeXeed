@@ -1,0 +1,526 @@
+{
+  "method": "AppKit 2× ruler bitmaps in a prohibited-activation window. The empty editor receives the native NSTextInputClient inserts for 123 and a separate marked Chinese character, and the editor undo manager restores the first empty state.",
+  "windows": "2235abb WPF private-desktop original accepted an empty source with one gutter digit, followed by three filled rows with matched glyph baselines. The locally retained log does not include the complete empty glyph coordinates.",
+  "builds": {
+    "B84 a055657": [
+      {
+        "emptyMatchesTypedPixels": false,
+        "emptyMatchesUndoPixels": true,
+        "ime": [
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-marked"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-committed"
+          }
+        ],
+        "markedMatchesCommittedPixels": true,
+        "stages": [
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17,
+              4.5,
+              11.5
+            ],
+            "stage": "empty"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              54.5,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "typed"
+          },
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17,
+              4.5,
+              11.5
+            ],
+            "stage": "undo"
+          }
+        ],
+        "theme": "light",
+        "visibleNativeViews": 11
+      },
+      {
+        "emptyMatchesTypedPixels": false,
+        "emptyMatchesUndoPixels": true,
+        "ime": [
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-marked"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-committed"
+          }
+        ],
+        "markedMatchesCommittedPixels": true,
+        "stages": [
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17,
+              4.5,
+              11.5
+            ],
+            "stage": "empty"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              54.5,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "typed"
+          },
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17,
+              4.5,
+              11.5
+            ],
+            "stage": "undo"
+          }
+        ],
+        "theme": "dark",
+        "visibleNativeViews": 11
+      }
+    ],
+    "candidate": [
+      {
+        "emptyMatchesTypedPixels": true,
+        "emptyMatchesUndoPixels": true,
+        "ime": [
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-marked"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-committed"
+          }
+        ],
+        "markedMatchesCommittedPixels": true,
+        "stages": [
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "empty"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              54.5,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "typed"
+          },
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Regular",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "undo"
+          }
+        ],
+        "theme": "light",
+        "visibleNativeViews": 11
+      },
+      {
+        "emptyMatchesTypedPixels": true,
+        "emptyMatchesUndoPixels": true,
+        "ime": [
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-marked"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              47,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "ime-committed"
+          }
+        ],
+        "markedMatchesCommittedPixels": true,
+        "stages": [
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "empty"
+          },
+          {
+            "bodyBaseline": 28.69989013671875,
+            "caret": [
+              54.5,
+              14,
+              0,
+              18.75
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              4.75,
+              0
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "typed"
+          },
+          {
+            "caret": [
+              32,
+              14,
+              0,
+              18.69989013671875
+            ],
+            "defaultBaseline": 14,
+            "defaultLineHeight": 18,
+            "extraFragment": [
+              0,
+              18.69989013671875
+            ],
+            "font": "Sarasa-Mono-SC-Light",
+            "fontAscent": 14.474945068359375,
+            "ink": [
+              20,
+              17.5,
+              4.5,
+              11.5
+            ],
+            "stage": "undo"
+          }
+        ],
+        "theme": "dark",
+        "visibleNativeViews": 11
+      }
+    ]
+  }
+}

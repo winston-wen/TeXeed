@@ -1,0 +1,24 @@
+{
+  "commandClick": {
+    "elapsedMS": 511.335625,
+    "line": 8,
+    "liveBytesChanged": 132448,
+    "printPage": 2,
+    "printPages": 3,
+    "printURL": "B.pdf",
+    "settledMS": 511.33575,
+    "source": "B.tex",
+    "visibleControls": 53
+  },
+  "contextCommand": {
+    "elapsedMS": 299.297458,
+    "line": 8,
+    "liveBytesChanged": 63216,
+    "printPage": 2,
+    "printPages": 3,
+    "printURL": "B.pdf",
+    "settledMS": 299.297583,
+    "source": "B.tex",
+    "visibleControls": 53
+  }
+}

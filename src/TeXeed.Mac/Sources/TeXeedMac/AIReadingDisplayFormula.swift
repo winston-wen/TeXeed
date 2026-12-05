@@ -26,7 +26,8 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
               let paragraph = storage.attribute(.paragraphStyle, at: characterIndex, effectiveRange: nil) as? NSParagraphStyle
         else { return bounds }
         let inset = max(paragraph.headIndent, paragraph.firstLineHeadIndent)
-        let edge = row.numberWidth == nil ? line.maxX : min(line.maxX, paragraph.tabStops.first?.location ?? line.maxX)
+        let rightTab = paragraph.tabStops.first { $0.alignment == .right }?.location
+        let edge = row.numberWidth == nil ? line.maxX : min(line.maxX, rightTab ?? line.maxX)
         let separator = row.numberWidth.map { $0 + 12 } ?? 0
         let width = max(1, floor(edge - inset - separator - row.linkWidth))
         guard overflows(width) else { return bounds }

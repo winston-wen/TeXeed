@@ -499,7 +499,8 @@ enum AIKeychain {
         let next = selected.flatMap { id in conversations.first { $0.id == id } } ?? conversations.first
         let replacingConversation = next?.id != current?.id
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
-            next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
+            next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
+            next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
             formulaWidthAnchor = nil
             ReadingAutoScroll.stop(in: reading)
@@ -717,7 +718,8 @@ enum AIKeychain {
         guard isSending, id != acceptedTurnID else { return }
         acceptedTurnID = id
         acceptedQuestion = question
-        if current?.turns.contains(where: { $0.id == id }) == true {
+        if current?.turns.contains(where: { $0.id == id }) == true ||
+            (current?.showsUnsentBranchOrigin == true && hasDisplayFormulaRows) {
             renderTranscript(scrollToEnd: followsLiveReply)
         } else if let question, let sent = question.sentQuestion, pendingQuestion != nil {
             if !insertLiveCitations(sent, for: question, turn: id) {
@@ -1384,7 +1386,8 @@ enum AIKeychain {
             var link = metadata
             link[.link] = "texeed-origin"
             append("追问出处  →\n", link)
-            appendQuotedPreview(anchor, to: result, attributes: body)
+            appendQuotedPreview(anchor, to: result, attributes: body,
+                                scrollDisplay: current?.showsUnsentBranchOrigin == true && acceptedTurnID == nil)
             append("\n\n", body)
         }
         var renderedAcceptedTurn = false
@@ -2773,18 +2776,25 @@ enum AIKeychain {
     }
 
     private func appendQuotedPreview(_ anchor: AIAnswerAnchor, to result: NSMutableAttributedString,
-                                     attributes: [NSAttributedString.Key: Any]) {
+                                     attributes: [NSAttributedString.Key: Any], scrollDisplay: Bool = false) {
         if anchor.previewKind == "image",
            let url = AIReadingPicture.url(for: anchor.previewImageUri, in: projectRoot) {
             appendPicture(AIReadingPicture(url: url, alternative: anchor.previewSource ?? ""), to: result, attributes: attributes)
             return
         }
         if anchor.previewKind == "formula", let tex = anchor.previewSource, !tex.isEmpty {
-            appendFormula(.init(source: tex, display: anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\[")),
-                          copy: anchor.quote, to: result, attributes: attributes)
-            if let number = anchor.previewNumber {
-                result.append(NSAttributedString(string: " (" + number + ")", attributes: attributes))
+            let display = anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\[")
+            let scrolls = scrollDisplay && display
+            var numberAttributes = attributes
+            if scrolls {
+                numberAttributes[.font] = AIReadingTypography.displayEquationNumber
+                numberAttributes[.texeedBranchMarker] = true
+                hasDisplayFormulaRows = true
             }
+            let number = anchor.previewNumber.map { NSAttributedString(string: " (" + $0 + ")", attributes: numberAttributes) }
+            let row: AIFormulaGroup.DisplayRow? = scrolls ? .init(numberWidth: number?.size().width, linkWidth: 0) : nil
+            appendFormula(.init(source: tex, display: display), copy: anchor.quote, to: result, attributes: attributes, displayRow: row)
+            if let number { result.append(number) }
         } else if let parts = anchor.previewParts, !parts.isEmpty {
             for part in parts {
                 if part.kind == "formula" {

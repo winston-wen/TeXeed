@@ -57,6 +57,7 @@ import PDFKit
         defaults.setVolatileDomain(["live": false, "crop": false], forName: UserDefaults.argumentDomain)
         let initial = NSRect(x: 0, y: 0, width: 1270, height: 810)
         let wheelOnly = CommandLine.arguments.contains("--wheel-only")
+        let inverseOnly = CommandLine.arguments.contains("--inverse-only")
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         let window: TeXeedWindow = wheelOnly
             ? PreviewProbeWindow(contentRect: initial, styleMask: style, backing: .buffered, defer: false)
@@ -165,6 +166,65 @@ import PDFKit
         let pdfB = try viewer(previewB)
         let documentB = try require(pdfB.document, "The alternate PDF has no document")
         let selectionB = try require(documentB.findString("Bravo second page.", withOptions: []).first, "B page text missing")
+        if inverseOnly {
+            let page = try require(documentB.page(at: 1), "Missing second page in B")
+            let textBox = selectionB.bounds(for: page)
+            for method in ["commandClick", "contextCommand"] {
+                try chooseTab(a.path)
+                try check(delegate.probeEntry == a.path, "A must be active before using B's inverse shortcut")
+                let previousSource = workspace.editor.documentPath
+                let previousLocation = workspace.editor.location
+                previewB.restoreReadingState(.init(page: 2, zoom: 1.18, fitWidth: false, x: textBox.midX, y: textBox.midY))
+                pdfB.go(to: textBox.insetBy(dx: -12, dy: -12), on: page)
+                pdfB.setCurrentSelection(selectionB, animate: false)
+                try await Task.sleep(for: .milliseconds(80))
+                await delegate.probeSettleDeferredWork()
+                root.layoutSubtreeIfNeeded()
+                let textPoint = pdfB.convert(NSPoint(x: textBox.midX, y: textBox.midY), from: page)
+                let windowPoint = pdfB.convert(textPoint, to: nil)
+                try check(previewB.probeWheelHit(windowPoint),
+                          "B's second page text is not visible: page text \(textBox), window point \(windowPoint), view \(pdfB.convert(pdfB.bounds, to: nil)), reading \(String(describing: previewB.readingState()))")
+                let reading = previewB.readingState()
+                let before = heap()
+                let started = DispatchTime.now().uptimeNanoseconds
+                if method == "commandClick" {
+                    let click = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: windowPoint,
+                                                               modifierFlags: .command, timestamp: 0,
+                                                               windowNumber: window.windowNumber, context: nil,
+                                                               eventNumber: 41, clickCount: 1, pressure: 1),
+                                            "Cannot build local inverse PDF event")
+                    try check(previewB.handlePreviewEvent(click), "PDF preview ignored Command-click on a real page")
+                } else {
+                    let menu = previewB.contextMenu(at: windowPoint)
+                    let item = try require(menu.item(withTitle: "跳转到源码"), "Missing inverse menu command")
+                    try check(item.isEnabled && item.action.map { app.sendAction($0, to: item.target, from: item) } == true,
+                              "Inverse menu command was unavailable on the same PDF point")
+                }
+                try await wait("Inverse SyncTeX did not move to B's second page source") {
+                    workspace.editor.documentPath == b.path && workspace.editor.location.line == 8
+                }
+                try check(previousSource != b.path || previousLocation.line != 8, "The inverse target was already selected before the input")
+                try check(pdfB.document === documentB && pdfB.currentSelection?.string == selectionB.string
+                          && matchesReading(previewB.readingState(), reading),
+                          "Inverse SyncTeX reloaded or moved B's PDF")
+                PreviewProbeCapture.printSource = nil
+                try runMenu("文件", "打印与预览…")
+                let printSource = try require(PreviewProbeCapture.printSource, "Print lost the active source after inverse search")
+                let name = printSource.originalURL?.lastPathComponent ?? ""
+                if !allowBaseline || method == "contextCommand" {
+                    try check(delegate.probeEntry == b.path && name == "B.pdf" && printSource.readingPage == 1,
+                              "Reverse navigation selected B.tex:8 but printing still used \(name)")
+                }
+                await record(method, from: started, heapBefore: before,
+                             extra: ["source": b.lastPathComponent, "line": workspace.editor.location.line,
+                                     "printURL": name, "printPage": printSource.readingPage + 1,
+                                     "printPages": printSource.sizes.count])
+                try chooseTab(WorkspaceView.sourceTabKey(a.path))
+                try await wait("Could not reset the source before the next method") { workspace.editor.documentPath == a.path }
+            }
+            try check(!window.isVisible && !app.isActive, "Inverse test activated a foreground window")
+            return samples
+        }
         pdfB.setCurrentSelection(selectionB, animate: false)
         previewB.restoreReadingState(PDFReadingState(page: 2, zoom: 1.18, fitWidth: false, x: 120, y: 360))
         root.layoutSubtreeIfNeeded()

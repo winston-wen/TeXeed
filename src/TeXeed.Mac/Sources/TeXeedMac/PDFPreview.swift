@@ -1073,6 +1073,7 @@ final class PDFPreview: NSView {
                 return true
             }
             if event.modifierFlags.contains(.command), let location = sourceLocation(at: event.locationInWindow), let onInverse {
+                onActivate?(.pointer)
                 onInverse(location.page, location.x, location.y)
                 return true
             }

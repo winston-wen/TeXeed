@@ -2741,10 +2741,13 @@ private final class SourceLineRuler: NSRulerView {
         let lastLine = document.lineStarts.count - 1
         if document.lineStarts[lastLine] == (view.string as NSString).length {
             let fragment = layout.extraLineFragmentRect
+            let defaultBaseline = layout.defaultBaselineOffset(for: font)
             if fragment.height > 0, visible.intersects(fragment) {
-                draw(line: lastLine, baseline: fragment.minY + font.ascender)
+                // The empty fragment has no glyph. Keep the typesetter's space below the baseline.
+                let belowBaseline = layout.defaultLineHeight(for: font) - defaultBaseline
+                draw(line: lastLine, baseline: fragment.maxY - belowBaseline)
             } else if view.string.isEmpty {
-                draw(line: 0, baseline: font.ascender)
+                draw(line: 0, baseline: defaultBaseline)
             }
         }
     }

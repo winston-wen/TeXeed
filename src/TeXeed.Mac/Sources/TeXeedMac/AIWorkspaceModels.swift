@@ -405,6 +405,7 @@ struct AIConversation: Decodable {
     let permission: AIConversationPermission
     let parentConversationId: String?
     let branchAnchor: AIAnswerAnchor?
+    let lastSentAt: String?
     let references: [AIReference]
     let attachments: [AIAttachment]
     let children: [AIBranchLink]
@@ -414,6 +415,8 @@ struct AIConversation: Decodable {
     var bookmarkBallY: Double?
     let pendingRevision: AIRevisionClarification?
     let followUps: AIFollowUpState?
+
+    var showsUnsentBranchOrigin: Bool { parentConversationId != nil && turns.isEmpty && lastSentAt == nil }
 }
 
 struct AIFollowUpState: Decodable, Equatable {
