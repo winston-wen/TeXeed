@@ -1,7 +1,7 @@
 import Foundation
 
 struct AIProjectToolRequest: Decodable, Sendable {
-    enum Action: String, Decodable, Sendable { case list, read, replace, create, save, compile }
+    enum Action: String, Decodable, Sendable { case list, directory, search, read, replace, create, save, compile }
 
     let name: Action
     let root: String
@@ -12,15 +12,27 @@ struct AIProjectToolRequest: Decodable, Sendable {
     let length: Int?
     let replacement: String?
     let content: String?
+    let query: String?
+    let depth: Int?
+    let pageOffset: Int?
+}
+
+struct AIProjectInventory: Encodable, Sendable {
+    let mainFile: String
+    let engine: String
+    let warnings: [String]
+    let knownFiles: [String]
 }
 
 struct AIProjectToolReply: Encodable, Sendable {
     let ok: Bool
     let text: String?
     let error: String?
+    let projectInventory: AIProjectInventory?
 
-    static func success(_ text: String? = nil) -> Self { .init(ok: true, text: text, error: nil) }
-    static func failure(_ message: String) -> Self { .init(ok: false, text: nil, error: message) }
+    static func success(_ text: String? = nil) -> Self { .init(ok: true, text: text, error: nil, projectInventory: nil) }
+    static func inventory(_ value: AIProjectInventory) -> Self { .init(ok: true, text: nil, error: nil, projectInventory: value) }
+    static func failure(_ message: String) -> Self { .init(ok: false, text: nil, error: message, projectInventory: nil) }
 }
 
 @MainActor final class AIProjectToolMailbox {

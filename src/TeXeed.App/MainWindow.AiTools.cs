@@ -274,26 +274,6 @@ public partial class MainWindow
         return async (name, arguments, token) => await Dispatcher.InvokeAsync(() => Execute(name, arguments, token)).Task.Unwrap();
     }
 
-    internal static string ValidateAiPath(string root, string relative, bool allowBuildMetadataRead = false)
-    {
-        var components = relative.Replace('\\', '/').Split('/');
-        var metadata = allowBuildMetadataRead && (AiWorkspaceFiles.IsBuildMetadataFile(relative) || AiWorkspaceFiles.IsBuildMetadataDirectory(relative));
-        if (Path.IsPathRooted(relative) || components.Any(c => c is "" or "." or ".." || c.StartsWith('.') && !metadata || c.Contains(':') || c.EndsWith(' ') || c.EndsWith('.')))
-            throw new UnauthorizedAccessException("路径必须是项目内的普通相对源码路径。");
-        var path = Path.GetFullPath(Path.Combine(root, relative));
-        var inside = Path.GetRelativePath(root, path);
-        if (Path.IsPathRooted(inside) || inside.StartsWith(".." + Path.DirectorySeparatorChar)) throw new UnauthorizedAccessException("不能操作项目外的文件。");
-        var current = root;
-        foreach (var component in components)
-        {
-            var stem = component.Split('.')[0].ToUpperInvariant();
-            if (component.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || stem is "CON" or "PRN" or "AUX" or "NUL" ||
-                stem.Length == 4 && (stem.StartsWith("COM") || stem.StartsWith("LPT")) && char.IsDigit(stem[3]))
-                throw new UnauthorizedAccessException("文件名无效或是系统保留名称。");
-            current = Path.Combine(current, component);
-            if ((File.Exists(current) || Directory.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                throw new UnauthorizedAccessException("不能通过符号链接读取或写入文件。");
-        }
-        return path;
-    }
+    internal static string ValidateAiPath(string root, string relative, bool allowBuildMetadataRead = false) =>
+        AiWorkspaceFiles.ValidatePath(root, relative, allowBuildMetadataRead);
 }

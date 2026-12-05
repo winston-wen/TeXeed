@@ -8,7 +8,7 @@
     <PackageReference Include="Markdig" Version="1.1.1" />
     <ProjectReference Include="../TeXeed.Core/TeXeed.Core.csproj" />
     <Compile Include="../TeXeed.App/AI/*.cs"
-             Exclude="../TeXeed.App/AI/AiConnection*.cs;../TeXeed.App/AI/AiCredentials*.cs;../TeXeed.App/AI/AiShell*.cs;../TeXeed.App/AI/AiWorkspaceFiles.cs;../TeXeed.App/AI/AssemblyInfo.cs" />
+             Exclude="../TeXeed.App/AI/AiConnection*.cs;../TeXeed.App/AI/AiCredentials*.cs;../TeXeed.App/AI/AiShell*.cs;../TeXeed.App/AI/AssemblyInfo.cs" />
     <Compile Include="../TeXeed.App/Controls/ChatMath.cs;../TeXeed.App/Controls/ChatMarkdown.cs;../TeXeed.App/Controls/AiReferencePresentation.cs;../TeXeed.App/Controls/RevisionBuffer.cs;../TeXeed.App/Controls/ChatTexInput.cs" />
     <Compile Include="../TeXeed.App/Controls/ChatTexRenderer.cs;../TeXeed.App/Controls/ChatInlineBreaks.cs" />
     <Compile Include="../TeXeed.App/Controls/MarkdownTableLayout.cs;../TeXeed.App/Controls/MarkdownDocumentLayout.cs" />

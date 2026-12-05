@@ -58,6 +58,7 @@ internal static partial class Program
         }
         if (request.Command == BridgeCommand.MarkdownLayout)
             return ReadMarkdownLayout(Required(request.Text, "text"));
+        if (request.Command == BridgeCommand.AiProjectInspect) return await InspectAiProjectAsync(request, ct);
         if (request.Command == BridgeCommand.AiProjectCreate)
             return await MacProjectToolSession.CreateSourceAsync(Required(request.Root, "root"), Required(request.Path, "path"),
                 Required(request.Text, "text"), ct);
@@ -196,7 +197,7 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, Save, Index, Search, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, RenameProjectFile,
+        Open, Read, Save, Index, Search, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh,
         AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold,
         AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
@@ -275,5 +276,8 @@ internal static partial class Program
         public string[]? RevisionDeleteRowIds { get; init; }
         public string? ProjectToolMailbox { get; init; }
         public string? AiCompileEntry { get; init; }
+        public string? ProjectToolOperation { get; init; }
+        public int ProjectToolDepth { get; init; }
+        public int ProjectToolOffset { get; init; }
     }
 }

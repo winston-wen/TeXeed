@@ -10,7 +10,7 @@ internal sealed class MacProjectToolSession
     private const int MaximumSourceLength = 8 * 1024 * 1024;
     private const int MaximumReplyBytes = 48 * 1024 * 1024;
     private static readonly JsonSerializerOptions Protocol = new(JsonSerializerDefaults.Web);
-    private static readonly string[] ReadTools = ["list_files", "read_source"];
+    private static readonly string[] ReadTools = ["list_files", "list_directory", "search_source", "read_source"];
     private static readonly string[] WriteTools = ["replace_source", "create_source", "save_project", "compile_project"];
     private static readonly HashSet<string> SourceExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -30,8 +30,10 @@ internal sealed class MacProjectToolSession
         + "-" + Guid.NewGuid().ToString("N")[..8];
 
     private sealed record HostRequest(string Name, string Root, string? Path = null, string? Relative = null,
-        string? Expected = null, int? Offset = null, int? Length = null, string? Replacement = null, string? Content = null);
-    private sealed record HostReply(bool Ok, string? Text, string? Error);
+        string? Expected = null, int? Offset = null, int? Length = null, string? Replacement = null, string? Content = null,
+        string? Query = null, int? Depth = null, int? PageOffset = null);
+    internal sealed record Inventory(string MainFile, string Engine, string[] Warnings, string[] KnownFiles);
+    private sealed record HostReply(bool Ok, string? Text, string? Error, Inventory? ProjectInventory = null);
 
     internal IEnumerable<string> Names => permission == AiPermission.ReadOnly ? ReadTools : ReadTools.Concat(WriteTools);
     internal AiPermission Permission => permission;
@@ -70,7 +72,26 @@ internal sealed class MacProjectToolSession
         using var json = JsonDocument.Parse(arguments);
         var args = json.RootElement;
         if (name == "list_files")
-            return (await HostAsync(new("list", root), token)).Text ?? "当前工作区没有可编辑的源码。";
+        {
+            var reply = await HostAsync(new("list", root), token);
+            return reply.ProjectInventory is { } inventory ? Program.FormatAiProjectInventory(root, inventory, token)
+                : reply.Text ?? "当前工作区没有可编辑的源码。";
+        }
+        if (name == "list_directory")
+        {
+            var directory = args.GetProperty("path").GetString() ?? ".";
+            if (!string.IsNullOrWhiteSpace(directory) && directory != ".")
+                AiWorkspaceFiles.ValidatePath(root, directory, allowBuildMetadataRead: AiWorkspaceFiles.IsBuildMetadataDirectory(directory));
+            var depth = Math.Clamp(args.GetProperty("depth").GetInt32(), 1, AiWorkspaceFiles.MaximumDepth);
+            var page = Math.Max(0, args.GetProperty("offset").GetInt32());
+            return (await HostAsync(new("directory", root, Relative: directory, Depth: depth, PageOffset: page), token)).Text ?? "";
+        }
+        if (name == "search_source")
+        {
+            var query = args.GetProperty("query").GetString() ?? "";
+            if (query.Length is < 2 or > 500) return "搜索词长度应为 2–500。";
+            return (await HostAsync(new("search", root, Query: query), token)).Text ?? "";
+        }
         if (name == "save_project")
             return (await HostAsync(new("save", root), token)).Text ?? "已保存项目修改。";
         if (name == "compile_project")
@@ -79,7 +100,10 @@ internal sealed class MacProjectToolSession
             var target = string.IsNullOrWhiteSpace(requested) ? null : ValidateCompileEntry(root, requested).Relative;
             return (await HostAsync(new("compile", root, Relative: target), token)).Text ?? "编辑器未返回编译结果。";
         }
-        var (path, relative) = ValidatePath(root, args.GetProperty("file").GetString() ?? "");
+        var requestedFile = args.GetProperty("file").GetString() ?? "";
+        var (path, relative) = name == "read_source"
+            ? (AiWorkspaceFiles.ValidatePath(root, requestedFile, allowBuildMetadataRead: true), requestedFile.Replace('\\', '/'))
+            : ValidatePath(root, requestedFile);
         if (name == "create_source")
         {
             var content = args.GetProperty("content").GetString() ?? "";
@@ -88,7 +112,7 @@ internal sealed class MacProjectToolSession
             return $"已创建 {relative}。可按文稿用途单独编译。\nSHA256={AiStorage.Hash(content)}";
         }
 
-        var live = await ReadAsync(path, relative, token);
+        var live = await ReadAsync(path, relative, name == "read_source", token);
         var hash = AiStorage.Hash(live.Content);
         if (name == "read_source")
         {
@@ -128,12 +152,14 @@ internal sealed class MacProjectToolSession
     private static string NormalizeNewlines(string value, string newline) =>
         value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", newline, StringComparison.Ordinal);
 
-    private async Task<ProjectFile> ReadAsync(string path, string relative, CancellationToken token)
+    private async Task<ProjectFile> ReadAsync(string path, string relative, bool inspection, CancellationToken token)
     {
         var response = await HostAsync(new("read", root, path, relative), token);
-        ValidatePath(root, relative);
+        if (inspection) AiWorkspaceFiles.ValidatePath(root, relative, allowBuildMetadataRead: true);
+        else ValidatePath(root, relative);
         if (response.Text is not { } editing)
-            return await new ProjectService().ReadEditableFileAsync(root, path, token);
+            return inspection ? await AiWorkspaceFiles.ReadAsync(root, relative, token)
+                : await new ProjectService().ReadEditableFileAsync(root, path, token);
         if (editing.Contains('\0') || Encoding.UTF8.GetByteCount(editing) > MaximumSourceLength)
             throw new InvalidDataException("当前源码含二进制字符或超过 8 MB。");
         return new(path, relative, Kind(path), editing);

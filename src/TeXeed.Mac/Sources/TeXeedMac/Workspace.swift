@@ -375,6 +375,59 @@ import AppKit
         } else { onState?() }
     }
 
+    func aiProjectInventory(root: String) throws -> AIProjectInventory {
+        guard !opening, let project = entry?.project,
+              AIProjectToolMailbox.canonicalPath(project.root) == root else {
+            throw BridgeError(message: "项目已切换，操作已停止。")
+        }
+        let prefix = root.hasSuffix("/") ? root : root + "/"
+        let main = AIProjectToolMailbox.canonicalPath(project.mainPath)
+        guard main.hasPrefix(prefix) else { throw BridgeError(message: "主文件已不属于当前项目。") }
+        return .init(mainFile: String(main.dropFirst(prefix.count)), engine: settings.engine,
+                     warnings: Array(project.warnings.prefix(40)), knownFiles: knownAIProjectFiles(in: project, prefix: prefix))
+    }
+
+    private func knownAIProjectFiles(in project: Project, prefix: String) -> [String] {
+        var seen: Set<String> = []
+        let loaded = project.files + tabs.compactMap { files[$0] }
+        return loaded.compactMap { file in
+            guard file.isEditable, AIProjectToolMailbox.canonicalPath(file.path).hasPrefix(prefix),
+                  seen.insert(file.relativePath).inserted else { return nil }
+            return file.relativePath
+        }
+    }
+
+    func inspectAIProject(_ operation: AIProjectToolRequest, root: String) async throws -> String {
+        guard !opening, let project = entry?.project,
+              AIProjectToolMailbox.canonicalPath(project.root) == root else {
+            throw BridgeError(message: "项目已切换，操作已停止。")
+        }
+        let prefix = root.hasSuffix("/") ? root : root + "/"
+        var request = BridgeRequest("aiProjectInspect", project: project)
+        request.projectToolOperation = operation.name.rawValue
+        request.retainedPaths = knownAIProjectFiles(in: project, prefix: prefix)
+        switch operation.name {
+        case .directory:
+            request.path = operation.relative
+            request.projectToolDepth = operation.depth
+            request.projectToolOffset = operation.pageOffset
+        case .search:
+            request.query = operation.query
+            request.contents = [:]
+            for (path, content) in dirty where AIProjectToolMailbox.canonicalPath(path).hasPrefix(prefix) {
+                if let file = files[path] { request.contents?[file.relativePath] = content }
+            }
+        default:
+            throw BridgeError(message: "未知的项目检查操作。")
+        }
+        let result: String = try await Bridge.required(request)
+        try Task.checkCancellation()
+        guard !opening, entry?.project.mainPath == project.mainPath else {
+            throw BridgeError(message: "项目已切换，操作已停止。")
+        }
+        return result
+    }
+
     func saveAIProject(from expectedRoot: String) async throws -> String {
         let startingEntry = mainPath
         func current() -> Project? {

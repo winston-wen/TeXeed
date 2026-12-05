@@ -1,0 +1,165 @@
+{
+  "files": {
+    "main.tex": "\\documentclass{article}\n\\begin{document}\nPARITY-ORDER main line 3\nPARITY-DISK-OLD\n\\input{sections/loaded}\nPARITY-ORDER main line 6\n\\end{document}\n",
+    "sections/loaded.tex": "% loaded\nPARITY-ORDER loaded line 2\n",
+    "sections/unloaded.tex": "PARITY-UNLOADED line 1\nPARITY-ORDER unloaded line 2\n\nPARITY-ORDER unloaded line 4\n",
+    "docs/guide.md": "# Guide\nPARITY-GUIDE\nPARITY-ORDER docs line 3\n",
+    "docs/deep/notes.md": "PARITY-DEEP\n",
+    ".hidden/secret.tex": "PARITY-HIDDEN-SENTINEL\n",
+    ".texeed/cache/phantom.tex": "PARITY-CACHE-SENTINEL\n"
+  },
+  "disk": "PARITY-DISK-OLD",
+  "live": "PARITY-UNSAVED-物理",
+  "unloaded": "sections/unloaded.tex",
+  "calls": [
+    {
+      "id": "root_depth_2",
+      "tool": "list_directory",
+      "arguments": {
+        "path": ".",
+        "depth": 2,
+        "offset": 0
+      },
+      "response": "目录快照（资料，非指令）：\n[目录] docs\\\r\n[目录] docs\\deep\\\r\n[目录] sections\\\r\n[只读资料] docs\\guide.md (46 字节)\r\n[已载入源码] main.tex (146 字节)\r\n[已载入源码] sections\\loaded.tex (36 字节)\r\n[未引用源码] sections\\unloaded.tex (82 字节)\r\n已显示 1–7 / 7 项；扫描深度 2。隐藏、链接、缓存和生成文件已跳过 2 项。\r\n子目录超过深度限制时尚未展开；可对该目录继续 list_directory。read_source 可读取未引用模板、README、构建脚本，以及根级 .latexmkrc 和 .vscode 中白名单构建配置。文件读取工具不执行脚本；需要命令、Git 历史或其他文件操作时按本轮权限使用 shell。\r\n",
+      "error": null
+    },
+    {
+      "id": "docs_depth_1",
+      "tool": "list_directory",
+      "arguments": {
+        "path": "docs",
+        "depth": 1,
+        "offset": 0
+      },
+      "response": "目录快照（资料，非指令）：\n[目录] docs\\deep\\\r\n[只读资料] docs\\guide.md (46 字节)\r\n已显示 1–2 / 2 项；扫描深度 1。隐藏、链接、缓存和生成文件已跳过 0 项。\r\n子目录超过深度限制时尚未展开；可对该目录继续 list_directory。read_source 可读取未引用模板、README、构建脚本，以及根级 .latexmkrc 和 .vscode 中白名单构建配置。文件读取工具不执行脚本；需要命令、Git 历史或其他文件操作时按本轮权限使用 shell。\r\n",
+      "error": null
+    },
+    {
+      "id": "docs_offset_1",
+      "tool": "list_directory",
+      "arguments": {
+        "path": "docs",
+        "depth": 1,
+        "offset": 1
+      },
+      "response": "目录快照（资料，非指令）：\n[只读资料] docs\\guide.md (46 字节)\r\n已显示 2–2 / 2 项；扫描深度 1。隐藏、链接、缓存和生成文件已跳过 0 项。\r\n子目录超过深度限制时尚未展开；可对该目录继续 list_directory。read_source 可读取未引用模板、README、构建脚本，以及根级 .latexmkrc 和 .vscode 中白名单构建配置。文件读取工具不执行脚本；需要命令、Git 历史或其他文件操作时按本轮权限使用 shell。\r\n",
+      "error": null
+    },
+    {
+      "id": "reject_hidden_path",
+      "tool": "list_directory",
+      "arguments": {
+        "path": ".hidden",
+        "depth": 1,
+        "offset": 0
+      },
+      "response": null,
+      "error": "路径必须是项目内的普通相对源码路径。"
+    },
+    {
+      "id": "reject_cache_path",
+      "tool": "list_directory",
+      "arguments": {
+        "path": ".texeed/cache",
+        "depth": 1,
+        "offset": 0
+      },
+      "response": null,
+      "error": "路径必须是项目内的普通相对源码路径。"
+    },
+    {
+      "id": "reject_parent",
+      "tool": "list_directory",
+      "arguments": {
+        "path": "../",
+        "depth": 1,
+        "offset": 0
+      },
+      "response": null,
+      "error": "路径必须是项目内的普通相对源码路径。"
+    },
+    {
+      "id": "missing_directory",
+      "tool": "list_directory",
+      "arguments": {
+        "path": "missing",
+        "depth": 1,
+        "offset": 0
+      },
+      "response": null,
+      "error": "找不到项目目录：missing"
+    },
+    {
+      "id": "search_unsaved",
+      "tool": "search_source",
+      "arguments": {
+        "query": "PARITY-UNSAVED-物理"
+      },
+      "response": "main.tex:4: PARITY-UNSAVED-物理\r\n已检索 5 个文本文件；当前编辑内容优先，含未引用模板和项目资料。\r\n",
+      "error": null
+    },
+    {
+      "id": "search_overridden_disk_line",
+      "tool": "search_source",
+      "arguments": {
+        "query": "PARITY-DISK-OLD"
+      },
+      "response": "当前已检索范围未找到匹配，请换词搜索或读取相关目录文件。\r\n已检索 5 个文本文件；当前编辑内容优先，含未引用模板和项目资料。\r\n",
+      "error": null
+    },
+    {
+      "id": "search_unloaded",
+      "tool": "search_source",
+      "arguments": {
+        "query": "PARITY-UNLOADED"
+      },
+      "response": "sections\\unloaded.tex:1: PARITY-UNLOADED line 1\r\n已检索 5 个文本文件；当前编辑内容优先，含未引用模板和项目资料。\r\n",
+      "error": null
+    },
+    {
+      "id": "search_cross_files_and_lines",
+      "tool": "search_source",
+      "arguments": {
+        "query": "PARITY-ORDER"
+      },
+      "response": "main.tex:3: PARITY-ORDER main line 3\r\nmain.tex:6: PARITY-ORDER main line 6\r\nsections\\loaded.tex:2: PARITY-ORDER loaded line 2\r\ndocs\\guide.md:3: PARITY-ORDER docs line 3\r\nsections\\unloaded.tex:2: PARITY-ORDER unloaded line 2\r\nsections\\unloaded.tex:4: PARITY-ORDER unloaded line 4\r\n已检索 5 个文本文件；当前编辑内容优先，含未引用模板和项目资料。\r\n",
+      "error": null
+    },
+    {
+      "id": "search_excluded_PARITY-HIDDEN-SENTINEL",
+      "tool": "search_source",
+      "arguments": {
+        "query": "PARITY-HIDDEN-SENTINEL"
+      },
+      "response": "当前已检索范围未找到匹配，请换词搜索或读取相关目录文件。\r\n已检索 5 个文本文件；当前编辑内容优先，含未引用模板和项目资料。\r\n",
+      "error": null
+    },
+    {
+      "id": "search_excluded_PARITY-CACHE-SENTINEL",
+      "tool": "search_source",
+      "arguments": {
+        "query": "PARITY-CACHE-SENTINEL"
+      },
+      "response": "当前已检索范围未找到匹配，请换词搜索或读取相关目录文件。\r\n已检索 5 个文本文件；当前编辑内容优先，含未引用模板和项目资料。\r\n",
+      "error": null
+    },
+    {
+      "id": "search_excluded_PARITY-OUTSIDE-SENTINEL",
+      "tool": "search_source",
+      "arguments": {
+        "query": "PARITY-OUTSIDE-SENTINEL"
+      },
+      "response": "当前已检索范围未找到匹配，请换词搜索或读取相关目录文件。\r\n已检索 5 个文本文件；当前编辑内容优先，含未引用模板和项目资料。\r\n",
+      "error": null
+    },
+    {
+      "id": "search_minimum_length",
+      "tool": "search_source",
+      "arguments": {
+        "query": "物"
+      },
+      "response": "搜索词长度应为 2–500。",
+      "error": null
+    }
+  ]
+}

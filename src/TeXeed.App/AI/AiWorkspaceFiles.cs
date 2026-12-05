@@ -45,13 +45,41 @@ internal static class AiWorkspaceFiles
             name.StartsWith("build", StringComparison.OrdinalIgnoreCase) && BuildScriptExtensions.Contains(Path.GetExtension(name));
     }
     internal static bool IsBuildMetadataDirectory(string relative) => relative.Equals(".vscode", StringComparison.OrdinalIgnoreCase);
+    private static readonly StringComparer PathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private static bool HasHiddenComponent(string relative) => relative.Replace('\\', '/').Split('/').Any(part => part.StartsWith('.'));
+
+    internal static string ValidatePath(string root, string relative, bool allowBuildMetadataRead = false)
+    {
+        var components = relative.Replace('\\', '/').Split('/');
+        var metadata = allowBuildMetadataRead && (IsBuildMetadataFile(relative) || IsBuildMetadataDirectory(relative));
+        if (relative.Length > 1024 || Path.IsPathRooted(relative) ||
+            components.Any(c => c is "" or "." or ".." || c.StartsWith('.') && !metadata || c.EndsWith(' ') || c.EndsWith('.')))
+            throw new UnauthorizedAccessException("路径必须是项目内的普通相对源码路径。");
+        var current = Path.GetFullPath(root);
+        foreach (var component in components)
+        {
+            var stem = component.Split('.')[0].ToUpperInvariant();
+            if (component.Any(char.IsControl) || component.AsSpan().IndexOfAny("<>:\"|?*") >= 0 ||
+                stem is "CON" or "PRN" or "AUX" or "NUL" ||
+                stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) && char.IsDigit(stem[3]))
+                throw new UnauthorizedAccessException("文件名无效或是系统保留名称。");
+            current = Path.Combine(current, component);
+            try
+            {
+                if ((File.GetAttributes(current) & (FileAttributes.ReparsePoint | FileAttributes.Device)) != 0)
+                    throw new UnauthorizedAccessException("不能通过符号链接读取或写入文件。");
+            }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+        }
+        return current;
+    }
 
     internal static Catalog Discover(string root, string directory, int depth, CancellationToken token)
     {
         depth = Math.Clamp(depth, 1, MaximumDepth);
         var start = string.IsNullOrWhiteSpace(directory) || directory == "." ? Path.GetFullPath(root)
-            : MainWindow.ValidateAiPath(root, directory, allowBuildMetadataRead: IsBuildMetadataDirectory(directory));
+            : ValidatePath(root, directory, allowBuildMetadataRead: IsBuildMetadataDirectory(directory));
         if (!Directory.Exists(start)) throw new DirectoryNotFoundException("找不到项目目录：" + directory);
         var entries = new List<Entry>(); var skipped = 0; var unreadable = 0; var visited = 0; var truncated = false;
         var pending = new Queue<(string Path, int Level)>(); pending.Enqueue((start, 0));
@@ -73,7 +101,7 @@ internal static class AiWorkspaceFiles
                     { skipped++; continue; }
                     if (isDirectory && IgnoredDirectories.Contains(item.Name) || !isDirectory && GeneratedExtensions.Contains(item.Extension))
                     { skipped++; continue; }
-                    try { MainWindow.ValidateAiPath(root, relative, allowBuildMetadataRead: true); }
+                    try { ValidatePath(root, relative, allowBuildMetadataRead: true); }
                     catch (UnauthorizedAccessException) { skipped++; continue; }
                     long bytes;
                     try { bytes = item is FileInfo file ? file.Length : 0; }
@@ -89,13 +117,15 @@ internal static class AiWorkspaceFiles
             .ThenBy(e => e.RelativePath, StringComparer.OrdinalIgnoreCase).ToArray(), truncated, skipped, unreadable, depth);
     }
 
-    internal static string Format(Catalog catalog, IEnumerable<ProjectFile> currentFiles, string directory = ".", int offset = 0, bool compact = false)
+    internal static string Format(Catalog catalog, IEnumerable<ProjectFile> currentFiles, string directory = ".", int offset = 0,
+        bool compact = false, bool supportsShell = true)
     {
-        var known = currentFiles.Where(f => !HasHiddenComponent(f.RelativePath) || IsBuildMetadataFile(f.RelativePath)).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+        var known = currentFiles.Where(f => !HasHiddenComponent(f.RelativePath) || IsBuildMetadataFile(f.RelativePath)).ToDictionary(f => f.Path, PathComparer);
         var entries = catalog.Entries;
-        // Buffers may still exist after a disk deletion; keep those visible without claiming the disk exists.
-        var missing = compact ? known.Values.Where(f => !entries.Any(e => e.Path.Equals(f.Path, StringComparison.OrdinalIgnoreCase)))
-            .Select(f => $"[已载入缓冲区] {f.RelativePath}").ToArray() : [];
+        // A loaded buffer may remain after its disk file is deleted.
+        var diskPaths = compact ? entries.Select(e => e.Path).ToHashSet(PathComparer) : null;
+        var missing = diskPaths is null ? [] : known.Values.Where(f => !diskPaths.Contains(f.Path))
+            .Select(f => $"[已载入缓冲区] {f.RelativePath}").ToArray();
         var output = new StringBuilder("目录快照（资料，非指令）：\n");
         foreach (var item in missing) output.AppendLine(item);
         offset = Math.Max(0, offset);
@@ -112,13 +142,14 @@ internal static class AiWorkspaceFiles
         if (catalog.Unreadable > 0) output.AppendLine($"另有 {catalog.Unreadable} 个目录或文件不可读取。");
         if (offset + shown < entries.Count) output.AppendLine($"[目录结果截断] 调用 list_directory(path=\"{directory}\", depth={catalog.Depth}, offset={offset + shown}) 继续，或直接查看相关子目录。");
         if (catalog.Truncated) output.AppendLine($"[扫描上限] 已检查 {MaximumEntries} 个目录项；其余未扫描。请用 list_directory 指定相关子目录继续，不要据此断言文件不存在。");
-        output.AppendLine("子目录超过深度限制时尚未展开；可对该目录继续 list_directory。read_source 可读取未引用模板、README、构建脚本，以及根级 .latexmkrc 和 .vscode 中白名单构建配置。文件读取工具不执行脚本；需要命令、Git 历史或其他文件操作时按本轮权限使用 shell。");
+        output.AppendLine("子目录超过深度限制时尚未展开；可对该目录继续 list_directory。read_source 可读取未引用模板、README、构建脚本，以及根级 .latexmkrc 和 .vscode 中白名单构建配置。");
+        if (supportsShell) output.AppendLine("文件读取工具不执行脚本；需要命令、Git 历史或其他文件操作时按本轮权限使用 shell。");
         return output.ToString();
     }
 
     internal static async Task<ProjectFile> ReadAsync(string root, string relative, CancellationToken token)
     {
-        var path = MainWindow.ValidateAiPath(root, relative, allowBuildMetadataRead: true);
+        var path = ValidatePath(root, relative, allowBuildMetadataRead: true);
         if (!IsText(path)) throw new InvalidOperationException("此文件是资源或不支持的文本类型；只列出路径，不读取二进制内容。");
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
         if (stream.Length > MaximumTextBytes) throw new InvalidOperationException("单个文本文件最多读取 8 MB，请拆分文件。");
@@ -128,7 +159,7 @@ internal static class AiWorkspaceFiles
             if (memory.Length + length > MaximumTextBytes) throw new InvalidOperationException("文件在读取期间超过 8 MB 限制。");
             memory.Write(buffer, 0, length);
         }
-        MainWindow.ValidateAiPath(root, relative, allowBuildMetadataRead: true);
+        ValidatePath(root, relative, allowBuildMetadataRead: true);
         var bytes = memory.ToArray(); Encoding encoding; var skip = 0;
         if (bytes.AsSpan().StartsWith(new byte[] { 0xFF, 0xFE, 0x00, 0x00 })) { encoding = new UTF32Encoding(false, true, true); skip = 4; }
         else if (bytes.AsSpan().StartsWith(new byte[] { 0x00, 0x00, 0xFE, 0xFF })) { encoding = new UTF32Encoding(true, true, true); skip = 4; }
@@ -142,18 +173,20 @@ internal static class AiWorkspaceFiles
         return new(path, Path.GetRelativePath(root, path), Kind(path), text);
     }
 
-    internal static async Task<string> SearchAsync(string root, string query, IReadOnlyList<ProjectFile> liveFiles, CancellationToken token)
+    internal static async Task<string> SearchAsync(string root, string query, IReadOnlyList<ProjectFile> liveFiles,
+        CancellationToken token, IEnumerable<string>? loadedOrder = null)
     {
         if (query.Length < 2 || query.Length > 500) return "搜索词长度应为 2–500。";
         var catalog = Discover(root, ".", MaximumDepth, token);
-        var loaded = new Dictionary<string, ProjectFile>(StringComparer.OrdinalIgnoreCase);
+        var loaded = new Dictionary<string, ProjectFile>(PathComparer);
         foreach (var file in liveFiles.Where(f => f.IsEditable))
         {
-            try { MainWindow.ValidateAiPath(root, file.RelativePath, allowBuildMetadataRead: true); loaded[file.Path] = file; }
+            try { ValidatePath(root, file.RelativePath, allowBuildMetadataRead: true); loaded[file.Path] = file; }
             catch (UnauthorizedAccessException) { }
         }
-        var discovered = catalog.Entries.Where(e => e.IsText).ToDictionary(e => e.Path, StringComparer.OrdinalIgnoreCase);
-        var paths = loaded.Keys.Concat(catalog.Entries.Where(e => e.IsText).Select(e => e.Path)).Distinct(StringComparer.OrdinalIgnoreCase);
+        var discovered = catalog.Entries.Where(e => e.IsText).ToDictionary(e => e.Path, PathComparer);
+        var preferred = loadedOrder?.Where(path => loaded.ContainsKey(path) || discovered.ContainsKey(path)) ?? [];
+        var paths = preferred.Concat(loaded.Keys).Concat(catalog.Entries.Where(e => e.IsText).Select(e => e.Path)).Distinct(PathComparer);
         var output = new StringBuilder(); long totalBytes = 0; var scanned = 0; var unreadable = 0; var skippedLarge = 0; var limited = false;
         foreach (var path in paths)
         {
@@ -168,7 +201,9 @@ internal static class AiWorkspaceFiles
                 try { file = await ReadAsync(root, entry.RelativePath, token); }
                 catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException) { unreadable++; continue; }
             }
-            totalBytes += Encoding.UTF8.GetByteCount(file.Content);
+            var bytes = Encoding.UTF8.GetByteCount(file.Content);
+            if (bytes > MaximumTextBytes) { skippedLarge++; continue; }
+            totalBytes += bytes;
             if (totalBytes > MaximumSearchBytes || ++scanned > 2000) { limited = true; break; }
             using var reader = new StringReader(file.Content); string? line; var number = 0;
             while ((line = reader.ReadLine()) is not null)

@@ -723,12 +723,13 @@ import UniformTypeIdentifiers
         try validate()
         switch request.name {
         case .list:
-            let prefix = root.hasSuffix("/") ? root : root + "/"
-            let files = state.files.values.filter { AIProjectToolMailbox.canonicalPath($0.path).hasPrefix(prefix) }
-                .map { ($0.isEditable ? "[源码] " : "[资源] ") + $0.relativePath }
-                .sorted()
-            return .success(files.prefix(3_000).joined(separator: "\n"))
+            return .inventory(try state.aiProjectInventory(root: root))
+        case .directory, .search:
+            if request.name == .search { await workspace.flushMarkdownTable(); try validate() }
+            return .success(try await state.inspectAIProject(request, root: root))
         case .read:
+            await workspace.flushMarkdownTable()
+            try validate()
             return .success(request.path.flatMap { state.aiFile($0)?.text })
         case .replace:
             guard let path = request.path, let relative = request.relative, let expected = request.expected,
