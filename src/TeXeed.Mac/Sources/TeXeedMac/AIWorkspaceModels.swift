@@ -100,6 +100,7 @@ struct AIAnswerLink: Decodable, Equatable {
     let labelLength: Int
     let destination: String?
     let target: AIFormulaTarget?
+    let imageAlternative: String?
 
     var range: NSRange { NSRange(location: start, length: length) }
     var label: NSRange { NSRange(location: labelStart, length: labelLength) }
@@ -190,7 +191,15 @@ struct AIAnswerAnchor: Decodable, Equatable {
     let previewSource: String?
     let previewNumber: String?
     let previewTableMarkdown: String?
+    let previewImageUri: String?
     let previewParts: [AIAnswerSelectionPart]?
+
+    var imageSummary: String {
+        if let previewSource, !previewSource.isEmpty { return previewSource }
+        let context = [previewBefore, previewAfter].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }.joined(separator: " … ")
+        return context.isEmpty ? "图片（无文字说明）" : context
+    }
 }
 
 struct AIAttachmentInput: Encodable {
@@ -259,7 +268,7 @@ struct AIReference: Decodable, Equatable {
     let citationHistory: AICitationHistory?
 
     var summary: String {
-        if let answerAnchor { return answerAnchor.quote }
+        if let answerAnchor { return answerAnchor.previewKind == "image" ? answerAnchor.imageSummary : answerAnchor.quote }
         if let content = sources.first { return content.text }
         if let page = pdfBlocks.first?.page { return "PDF 第 \(page) 页" }
         return ""
@@ -277,6 +286,8 @@ struct AIBookmark: Decodable {
     let id: String
     let label: String
     let anchor: AIAnswerAnchor?
+    let contextBefore: String?
+    let contextAfter: String?
 }
 
 struct AIActivityRecord: Decodable, Equatable {

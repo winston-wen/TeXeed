@@ -51,7 +51,9 @@
   };
   const renderImage=md.renderer.rules.image;
   md.renderer.rules.image=(tokens,i,options,env,self)=>{
-   const token=tokens[i];token.attrJoin('class','zoomable-image');token.attrSet('tabindex','0');token.attrSet('role','button');token.attrSet('aria-haspopup','dialog');token.attrSet('loading','lazy');token.attrSet('decoding','async');token.attrSet('referrerpolicy','no-referrer');
+   const token=tokens[i];
+   if(/^data:/i.test(token.attrGet('src')||''))return '[图片] '+escape(self.renderInlineAsText(token.children||[],options,env));
+   token.attrJoin('class','zoomable-image');token.attrSet('tabindex','0');token.attrSet('role','button');token.attrSet('aria-haspopup','dialog');token.attrSet('loading','lazy');token.attrSet('decoding','async');token.attrSet('referrerpolicy','no-referrer');
    return renderImage(tokens,i,options,env,self);
   };
   md.renderer.rules.table_open=()=>'<div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>\n';

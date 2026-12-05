@@ -153,7 +153,7 @@ import AppKit
             createAnnotation(.init(kind: "answer", answer: selection), root: root, anchor: view, position: position)
         }
         view.onFollowUp = { [weak self] in self?.branch($0) }
-        view.onAddBookmark = { [weak self] in self?.nameBookmark($0) }
+        view.onAddBookmark = { [weak self] selection, label in self?.nameBookmark(selection, label: label) }
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
@@ -173,7 +173,7 @@ import AppKit
         if root != nil { retireActiveWork() }
         queuedReveal = nil
         root = newRoot
-        view.setMentionRoot(newRoot)
+        view.setProjectRoot(newRoot)
         selectedID = id
         notebook = nil
         if let snapshot {
@@ -197,7 +197,7 @@ import AppKit
         for history in Array(revisionHistories.values) { history.close() }
         retireActiveWork()
         root = nil
-        view.setMentionRoot(nil)
+        view.setProjectRoot(nil)
         selectedID = nil
         queuedReveal = nil
         notebook = nil
@@ -892,13 +892,13 @@ import AppKit
         }
     }
 
-    private func nameBookmark(_ selection: AIAnswerSelection) {
+    private func nameBookmark(_ selection: AIAnswerSelection, label: String?) {
         guard let root, let id = selectedID, let window = view.window else { return }
         let dialog = NSAlert()
         dialog.messageText = "添加标签"
         dialog.addButton(withTitle: "添加")
         dialog.addButton(withTitle: "取消")
-        let input = NSTextField(string: String(selection.quote.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))
+        let input = NSTextField(string: String((label ?? selection.quote).trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))
         input.setAccessibilityLabel("标签名称")
         input.placeholderString = "标签名称"
         input.frame.size.width = 280

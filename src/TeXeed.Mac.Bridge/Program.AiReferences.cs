@@ -1,4 +1,5 @@
 using TeXeed.App.AI;
+using TeXeed.App.Controls;
 using TeXeed.Core;
 
 namespace TeXeed.Mac.Bridge;
@@ -31,7 +32,7 @@ internal static partial class Program
                     PdfPreviewImage = entry.PdfBlocks.FirstOrDefault()?.ImageBase64 };
             }
             case BridgeCommand.AiBranch:
-                conversation = CreateAiBranch(book, conversation, Required(request.AnswerSelection, "answerSelection"));
+                conversation = CreateAiBranch(root, book, conversation, Required(request.AnswerSelection, "answerSelection"));
                 break;
             case BridgeCommand.AiBookmarkAdd:
             {
@@ -40,7 +41,7 @@ internal static partial class Program
                 var selection = Required(request.AnswerSelection, "answerSelection");
                 var (_, anchor, before, after) = selection.SegmentId.StartsWith("@question:", StringComparison.Ordinal)
                     ? ResolveQuestionBookmark(conversation, selection)
-                    : ResolveAnswerSelection(conversation, selection);
+                    : ResolveAnswerSelection(root, conversation, selection, includeImagePreview: false);
                 conversation.Bookmarks.Add(new() { Label = label, Anchor = anchor, ContextBefore = before, ContextAfter = after });
                 break;
             }
@@ -105,9 +106,9 @@ internal static partial class Program
         conversation.Entries.FirstOrDefault(entry => entry.Id == id && entry.HasReference)
         ?? throw new InvalidOperationException("找不到该批注。");
 
-    private static AiConversation CreateAiBranch(AiNotebook book, AiConversation parent, MacAnswerSelection selection)
+    private static AiConversation CreateAiBranch(string root, AiNotebook book, AiConversation parent, MacAnswerSelection selection)
     {
-        var (turn, anchor, before, after) = ResolveAnswerSelection(parent, selection);
+        var (turn, anchor, before, after) = ResolveAnswerSelection(root, parent, selection);
         var position = parent.Turns.IndexOf(turn);
         var branch = new AiConversation
         {
@@ -138,7 +139,7 @@ internal static partial class Program
                 break;
             case "answer":
             {
-                var (_, anchor, before, after) = ResolveAnswerSelection(conversation, Required(input.Answer, "annotation.answer"));
+                var (_, anchor, before, after) = ResolveAnswerSelection(root, conversation, Required(input.Answer, "annotation.answer"));
                 entry = AiSessionExcerptReferences.Create(conversation.Id, anchor, before, after);
                 entry.Title = "AI 回答批注";
                 break;
@@ -240,8 +241,8 @@ internal static partial class Program
         return (turn, anchor, source[Math.Max(0, start - 48)..start], source[end..Math.Min(source.Length, end + 48)]);
     }
 
-    private static (AiTurn Turn, AiAnswerAnchor Anchor, string Before, string After) ResolveAnswerSelection(AiConversation conversation,
-        MacAnswerSelection selection)
+    private static (AiTurn Turn, AiAnswerAnchor Anchor, string Before, string After) ResolveAnswerSelection(string root, AiConversation conversation,
+        MacAnswerSelection selection, bool includeImagePreview = true)
     {
         // A turn waiting for input already has citable answer segments.
         var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId && !item.IsIncomplete)
@@ -257,7 +258,28 @@ internal static partial class Program
         var (semanticText, starts, ends) = AiRevisionText.SelectionText(part.Text);
         var rawStart = selection.Offset;
         var rawEnd = selection.Offset + selection.Length;
-        var tokens = ReadingMath(part.Text);
+        var linkDocument = part.Text.AsSpan(rawStart, selection.Length).StartsWith("![", StringComparison.Ordinal)
+            ? Markdig.Markdown.Parse(part.Text, ChatMarkdown.ReadingPipeline) : null;
+        var image = linkDocument is null ? null : ReadingLinks(part.Text, linkDocument)?.FirstOrDefault(link =>
+            link.ImageAlternative is not null && link.Start == rawStart && link.Length == selection.Length);
+        if (image is not null && ReadingImageUri(root, image.Destination) is { } uri)
+        {
+            var imageBefore = part.Text[Math.Max(0, rawStart - 32)..rawStart];
+            var imageAfter = part.Text[rawEnd..Math.Min(part.Text.Length, rawEnd + 32)];
+            var imageAnchor = new AiAnswerAnchor(turn.Id, part.Id, rawStart, selection.Length,
+                ("[图片] " + image.ImageAlternative).Trim(), part.Revision)
+            {
+                TextOffset = ends.FindIndex(end => end > rawStart),
+                CapturedRevisionId = includeImagePreview ? turn.RevisionHistory?.LastOrDefault()?.Id ?? "original" : null,
+                PreviewBefore = includeImagePreview ? imageBefore : null,
+                PreviewAfter = includeImagePreview ? imageAfter : null,
+                PreviewKind = includeImagePreview ? "image" : null,
+                PreviewSource = includeImagePreview ? image.ImageAlternative?.Trim() : null,
+                PreviewImageUri = includeImagePreview ? uri.AbsoluteUri : null
+            };
+            return (turn, imageAnchor, imageBefore, imageAfter);
+        }
+        var tokens = ReadingMath(part.Text, linkDocument);
         var formulas = tokens.Where(token => token.Reference is null &&
             token.OriginalOffset < rawEnd && token.OriginalOffset + token.OriginalLength > rawStart).ToArray();
         foreach (var formula in formulas)

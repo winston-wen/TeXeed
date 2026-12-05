@@ -108,7 +108,7 @@ enum AIKeychain {
     var onAnswerAnnotation: ((AIAnswerSelection, NSRect) -> Void)?
     var onAnnotationModeChanged: (() -> Void)?
     var onFollowUp: ((AIAnswerSelection) -> Void)?
-    var onAddBookmark: ((AIAnswerSelection) -> Void)?
+    var onAddBookmark: ((AIAnswerSelection, String?) -> Void)?
     var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
@@ -142,7 +142,7 @@ enum AIKeychain {
     private var steerDispatches: Set<String> = []
     private var steerReceipts: Set<String> = []
     private let mentions = AIMentionPicker()
-    private var mentionRoot: String?
+    private var projectRoot: String?
     private var mentionContents: [AIMentionCandidate]?
     private var mentionScan: Task<[AIMentionCandidate], Never>?
     private var mentionLookup: Task<Void, Never>?
@@ -171,6 +171,8 @@ enum AIKeychain {
     private var visibleReferences: [String: AIReference] = [:]
     private var bodySpans: [BodySpan] = []
     private let formulaAssets = AIReadingMath()
+    private let pictureAssets = AIReadingPictures()
+    private var hasPictures = false
     private let equationPopover = NSPopover()
     private weak var equationImage: NSImageView?
     private var equationDestinations: [String: AIFormulaTarget] = [:]
@@ -308,6 +310,7 @@ enum AIKeychain {
         super.init(frame: frame)
         build()
         formulaAssets.onReady = { [weak self] specs in self?.refreshFormulaAttachments(specs) }
+        pictureAssets.onReady = { [weak self] url, asset in self?.refreshPictureAttachments(url, asset: asset) }
         equationPopover.behavior = .transient
         applyTheme(dark: true)
     }
@@ -1001,6 +1004,7 @@ enum AIKeychain {
     func displayHistory(_ page: AIRevisionHistoryPage) {
         ReadingAutoScroll.stop(in: reading)
         historyPage = page
+        hasPictures = false
         bodySpans.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
         equationDestinations.removeAll(keepingCapacity: true)
@@ -1028,6 +1032,7 @@ enum AIKeychain {
     var darkReadingTheme: Bool { palette.dark }
 
     func displayHistoricalQuote(_ anchor: AIAnswerAnchor) {
+        hasPictures = false
         let quote = NSMutableAttributedString()
         let paragraph = NSMutableParagraphStyle()
         paragraph.minimumLineHeight = AIReadingTypography.lineHeight
@@ -1057,6 +1062,7 @@ enum AIKeychain {
             activityRows[key].flatMap { foldTextRect($0.range, line: true)?.minY }
         }
         let result = NSMutableAttributedString()
+        hasPictures = false
         visibleReferences.removeAll(keepingCapacity: true)
         bodySpans.removeAll(keepingCapacity: true)
         equationDestinations.removeAll(keepingCapacity: true)
@@ -1940,6 +1946,20 @@ enum AIKeychain {
                 } else if let link, linkOffset < Int.max, linkOffset <= min(formula?.start ?? Int.max, fieldOffset) {
                     appendText(NSRange(location: cursor, length: linkOffset - cursor), style)
                     markdownLinkIndex += 1
+                    if let alternative = link.imageAlternative {
+                        let beginning = output.length
+                        let url = AIReadingPicture.url(for: link.destination, in: projectRoot)
+                        if let url {
+                            appendPicture(AIReadingPicture(url: url, alternative: alternative), to: output, attributes: style)
+                        } else {
+                            output.append(AIReadingTypography.chatText("[图片] " + alternative, attributes: style))
+                        }
+                        bodySpans.append(.init(turn: turn, segment: segment,
+                                               range: NSRange(location: beginning, length: output.length - beginning),
+                                               source: link.range, atom: true, reader: nested))
+                        cursor = NSMaxRange(link.range)
+                        continue
+                    }
                     var linked = style
                     if let destination = link.destination {
                         linked[.foregroundColor] = palette.accent
@@ -2160,6 +2180,11 @@ enum AIKeychain {
 
     private func appendQuotedPreview(_ anchor: AIAnswerAnchor, to result: NSMutableAttributedString,
                                      attributes: [NSAttributedString.Key: Any]) {
+        if anchor.previewKind == "image",
+           let url = AIReadingPicture.url(for: anchor.previewImageUri, in: projectRoot) {
+            appendPicture(AIReadingPicture(url: url, alternative: anchor.previewSource ?? ""), to: result, attributes: attributes)
+            return
+        }
         if anchor.previewKind == "formula", let tex = anchor.previewSource, !tex.isEmpty {
             appendFormula(.init(source: tex, display: anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\[")),
                           copy: anchor.quote, to: result, attributes: attributes)
@@ -2224,6 +2249,48 @@ enum AIKeychain {
                                    pieces: pieces))
     }
 
+    private func appendPicture(_ picture: AIReadingPicture, to result: NSMutableAttributedString,
+                               attributes: [NSAttributedString.Key: Any]) {
+        hasPictures = true
+        let atom = NSMutableAttributedString(attachment: pictureAssets.attachment(for: picture, attributes: attributes))
+        let range = NSRange(location: 0, length: atom.length)
+        atom.addAttributes(attributes, range: range)
+        atom.addAttributes([.texeedReadingPicture: picture, .texeedPictureText: picture.copyText,
+                            .toolTip: picture.alternative], range: range)
+        result.append(atom)
+    }
+
+    private func refreshPictureAttachments(_ url: URL, asset: AIReadingPictures.Asset) {
+        var anchor: (range: NSRange, screenY: CGFloat)?
+        var changed = false
+        for reader in formulaReaders {
+            guard let storage = reader.textStorage else { continue }
+            var pending: [(AIReadingPicture, NSRange)] = []
+            storage.enumerateAttribute(.texeedReadingPicture, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+                if let picture = value as? AIReadingPicture, picture.url == url, !picture.resolved {
+                    pending.append((picture, range))
+                }
+            }
+            guard !pending.isEmpty else { continue }
+            if !changed { anchor = practiceReadingAnchor() }
+            changed = true
+            storage.beginEditing()
+            for (picture, range) in pending {
+                let attributes = storage.attributes(at: range.location, effectiveRange: nil)
+                let attachment = pictureAssets.attachment(for: picture, attributes: attributes, resolved: asset)
+                storage.addAttribute(.attachment, value: attachment, range: range)
+            }
+            storage.endEditing()
+            if reader !== transcript {
+                tablePlacements.first { $0.view.textView === reader }?.view.refreshMetrics()
+            }
+        }
+        guard changed else { return }
+        if followsLiveReply { scrollToReadingTail() }
+        else if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
+        schedulePracticeLayout()
+    }
+
     @objc private func updateVisibleFormulas() {
         updateFoldOverlay()
         schedulePracticeLayout()
@@ -2233,6 +2300,7 @@ enum AIKeychain {
             guard let self else { return }
             var specs: [AIMathSpec] = []
             var cached = Set<AIMathSpec>()
+            var pictures = Set<URL>()
             for reader in formulaReaders {
                 guard let manager = reader.layoutManager, let container = reader.textContainer,
                       let storage = reader.textStorage, storage.length > 0 else { continue }
@@ -2248,7 +2316,13 @@ enum AIKeychain {
                     if self.formulaAssets.hasResolved(spec) { cached.insert(spec) }
                     else { specs.append(spec) }
                 }
+                if hasPictures {
+                    storage.enumerateAttribute(.texeedReadingPicture, in: range) { value, _, _ in
+                        if let picture = value as? AIReadingPicture, !picture.resolved { pictures.insert(picture.url) }
+                    }
+                }
             }
+            for url in pictures { pictureAssets.request(url) }
             if !cached.isEmpty { refreshFormulaAttachments(cached) }
             formulaAssets.request(specs)
         }
@@ -2307,9 +2381,44 @@ enum AIKeychain {
         }
     }
 
-    private func anchorRange(_ anchor: AIAnswerAnchor, in segment: AIAnswerSegment) -> NSRange? {
+    private func imageAnchorRange(_ anchor: AIAnswerAnchor, in segment: AIAnswerSegment,
+                                  known: NSRange, owner: String?, context: (String?, String?)?) -> NSRange? {
+        guard anchor.previewKind == "image" || anchor.quote.hasPrefix("[图片]") else { return nil }
+        let source = segment.text as NSString
+        let selected = segment.presentation?.links?.filter {
+            guard let name = $0.imageAlternative,
+                  AIReadingPicture.url(for: $0.destination, in: projectRoot) != nil else { return false }
+            return ("[图片] " + name).trimmingCharacters(in: .whitespacesAndNewlines) == anchor.quote
+        } ?? []
+        if anchor.segmentId == segment.id, anchor.revision == segment.revision,
+           selected.contains(where: { $0.range == known }) { return known }
+        if let owner, let end = segment.linkOffsets?[owner], let linked = selected.first(where: { NSMaxRange($0.range) == end }) {
+            return linked.range
+        }
+        func normalized(_ text: String?) -> String {
+            (text ?? "").replacingOccurrences(of: "\r\n", with: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let before = normalized(context?.0 ?? anchor.previewBefore)
+        let after = normalized(context?.1 ?? anchor.previewAfter)
+        let ranked = selected.map { image in
+            let left = normalized(source.substring(to: image.start))
+            let right = normalized(source.substring(from: NSMaxRange(image.range)))
+            let matchesURL = anchor.previewImageUri.flatMap { AIReadingPicture.url(for: $0, in: projectRoot) }
+                .map { $0 == AIReadingPicture.url(for: image.destination, in: projectRoot) } == true
+            let score = (matchesURL ? 2 : 0) + (!before.isEmpty && left.hasSuffix(before) ? 1 : 0) +
+                (!after.isEmpty && right.hasPrefix(after) ? 1 : 0)
+            return (image.range, score, -abs(image.start - max(0, anchor.offset)))
+        }.sorted { ($0.1, $0.2) > ($1.1, $1.2) }
+        if ranked.count > 1, (ranked[0].1, ranked[0].2) == (ranked[1].1, ranked[1].2) { return nil }
+        return ranked.first?.0
+    }
+
+    private func anchorRange(_ anchor: AIAnswerAnchor, in segment: AIAnswerSegment,
+                             owner: String? = nil, context: (String?, String?)? = nil) -> NSRange? {
         let source = segment.text as NSString
         let known = NSRange(location: max(0, anchor.offset), length: max(0, anchor.length))
+        if let image = imageAnchorRange(anchor, in: segment, known: known, owner: owner, context: context) { return image }
+        if anchor.previewKind == "image" { return nil }
         if anchor.segmentId == segment.id, anchor.revision == segment.revision,
            known.length > 0, NSMaxRange(known) <= source.length { return known }
         guard !anchor.quote.isEmpty else { return nil }
@@ -2332,13 +2441,13 @@ enum AIKeychain {
         return ranked.first?.0
     }
 
-    func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil) {
+    func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil, context: (String?, String?)? = nil) {
         let segments = current?.turns.first(where: { $0.id == anchor.turnId })?.segments ?? []
         let linked = owner.flatMap { owner in segments.first { $0.linkOffsets?[owner] != nil } }
         let original = segments.first { $0.id == anchor.segmentId && $0.id != linked?.id }
         for segment in [linked, original].compactMap({ $0 }) {
             let sourcePoint = owner.flatMap { segment.linkOffsets?[$0] }
-            var resolved = anchorRange(anchor, in: segment)
+            var resolved = anchorRange(anchor, in: segment, owner: owner, context: context)
             if anchor.previewKind == "formula", resolved == nil {
                 let formulas = segment.presentation?.formulas.filter { $0.reference == nil } ?? []
                 let identical = formulas.filter { $0.source == anchor.previewSource }
@@ -2352,7 +2461,11 @@ enum AIKeychain {
                 revealHeadingPath(turnID: anchor.turnId, segment: segment, offset: resolved.location)
                 let target = readerForSource(turn: anchor.turnId, segment: segment.id, source: resolved)
                 if let displayed = visibleAnswerRange(turn: anchor.turnId, segment: segment.id, source: resolved, in: target) {
-                    revealReadingRange(displayed, in: target)
+                    let isPicture = anchor.previewKind == "image" ||
+                        (anchor.quote.hasPrefix("[图片]") && displayed.length == 1 &&
+                         target.textStorage?.attribute(.texeedReadingPicture, at: displayed.location, effectiveRange: nil) != nil)
+                    if isPicture { target.setSelectedRange(NSRange(location: displayed.location, length: 0)) }
+                    revealReadingRange(displayed, in: target, select: !isPicture)
                     return
                 }
             }
@@ -2453,9 +2566,12 @@ enum AIKeychain {
         }
         if reader === transcript, let menu = questionMenu(at: localPoint) { return menu }
         let formula = reader.contextFormula(at: localPoint)
-        let offset = formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
+        let picture = reader.pictureIndex(at: localPoint)
+        let offset = picture ?? formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
         let selected = reader.selectedRange()
-        if let formula, formula.display {
+        if let picture {
+            reader.setSelectedRange(NSRange(location: picture, length: 1))
+        } else if let formula, formula.display {
             reader.setSelectedRange(formula.range)
         } else if selected.length > 0, !(selected.location...NSMaxRange(selected)).contains(offset),
                   formula.map({ NSIntersectionRange($0.range, selected).length > 0 }) != true {
@@ -2465,7 +2581,7 @@ enum AIKeychain {
             let atom = formula.range
             let selection = reader.selectedRange()
             if selection.location > atom.location || NSMaxRange(selection) < NSMaxRange(atom) { reader.setSelectedRange(atom) }
-        } else if reader !== transcript, reader.selectedRange().length == 0 {
+        } else if picture == nil, reader !== transcript, reader.selectedRange().length == 0 {
             reader.setSelectedRange(NSRange(location: 0, length: (reader.string as NSString).length))
         }
         let selection = readSelection(in: reader)
@@ -2489,7 +2605,9 @@ enum AIKeychain {
                     enabled: !turn.incomplete && !isSending && selection != nil)
         addMenuItem(menu, "添加标签", #selector(bookmarkAnswer), target: self,
                     enabled: !turn.incomplete && selection != nil)
-        addMenuItem(menu, "复制所选", #selector(NSText.copy(_:)), target: reader, enabled: reader.selectedRange().length > 0)
+        let copy = addMenuItem(menu, "复制所选", #selector(NSText.copy(_:)), target: reader, enabled: reader.selectedRange().length > 0)
+        copy.keyEquivalent = "c"
+        copy.keyEquivalentModifierMask = .control
         let paragraph = reader.contextParagraph(at: offset)
         addMenuItem(menu, "复制所在段落", #selector(AIReadingTextView.copyContextRange(_:)), target: reader, enabled: paragraph != nil)
             .representedObject = paragraph.map(NSValue.init(range:))
@@ -2655,11 +2773,17 @@ enum AIKeychain {
     }
 
     @objc private func bookmarkAnswer() {
-        if let selection = readSelection(in: menuReader ?? transcript) { onAddBookmark?(selection) }
+        let reader = menuReader ?? transcript
+        guard let selection = readSelection(in: reader) else { return }
+        let range = reader.selectedRange()
+        let name = range.length == 1
+            ? reader.textStorage?.attribute(.texeedPictureText, at: range.location, effectiveRange: nil) as? String
+            : nil
+        onAddBookmark?(selection, name)
     }
 
     @objc private func bookmarkQuestion(_ item: NSMenuItem) {
-        if let selection = item.representedObject as? AIAnswerSelection { onAddBookmark?(selection) }
+        if let selection = item.representedObject as? AIAnswerSelection { onAddBookmark?(selection, nil) }
     }
 
     private func showBookmarks() {
@@ -2673,7 +2797,8 @@ enum AIKeychain {
 
     @objc private func openBookmark(_ item: NSMenuItem) {
         guard let id = item.representedObject as? String,
-              let anchor = current?.bookmarks?.first(where: { $0.id == id })?.anchor else { return }
+              let bookmark = current?.bookmarks?.first(where: { $0.id == id }),
+              let anchor = bookmark.anchor else { return }
         if anchor.segmentId.hasPrefix("@question:") {
             if current?.turns.first(where: { $0.id == anchor.turnId })?.foldState.collapsed == true {
                 changeTurnFold(.reveal, id: anchor.turnId)
@@ -2705,7 +2830,7 @@ enum AIKeychain {
                 revealReadingRange(NSRange(location: question.range.location + local.location, length: local.length))
             } else { showNotice("无法定位标签，原内容可能已改变。") }
         } else {
-            reveal(anchor, owner: "bookmark:" + id)
+            reveal(anchor, owner: "bookmark:" + id, context: (bookmark.contextBefore, bookmark.contextAfter))
         }
     }
 
@@ -3125,13 +3250,13 @@ enum AIKeychain {
         refreshMentions()
     }
 
-    func setMentionRoot(_ root: String?) {
-        guard root != mentionRoot else { return }
+    func setProjectRoot(_ root: String?) {
+        guard root != projectRoot else { return }
         mentionScan?.cancel()
         mentionScan = nil
         mentionLookup?.cancel()
         mentionContents = nil
-        mentionRoot = root
+        projectRoot = root
         mentions.dismiss()
     }
 
@@ -3156,7 +3281,7 @@ enum AIKeychain {
     private func refreshMentions() {
         mentionLookup?.cancel()
         guard !loadingDraft, current != nil, window?.firstResponder === composer, stopButton.isHidden,
-              let root = mentionRoot, let (_, query) = mentionQuery else { mentions.dismiss(); return }
+              let root = projectRoot, let (_, query) = mentionQuery else { mentions.dismiss(); return }
         if let catalog = mentionContents {
             showMentions(catalog, matching: query)
             return
@@ -3164,7 +3289,7 @@ enum AIKeychain {
         if mentionScan == nil { mentionScan = Task.detached(priority: .utility) { AIMentionCandidate.list(root: root) } }
         let scan = mentionScan
         mentionLookup = Task { [weak self] in
-            guard let catalog = await scan?.value, let self, !Task.isCancelled, mentionRoot == root else { return }
+            guard let catalog = await scan?.value, let self, !Task.isCancelled, projectRoot == root else { return }
             mentionContents = catalog
             if window?.firstResponder === composer, mentionQuery?.1 == query { showMentions(catalog, matching: query) }
         }
@@ -3284,6 +3409,11 @@ private extension NSAttributedString.Key {
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
            let command = event.charactersIgnoringModifiers, ["s", "z"].contains(command),
            onRevisionCommand?(command) == true { return }
+        if event.modifierFlags.intersection([.control, .shift, .command, .option]) == .control,
+           event.charactersIgnoringModifiers?.lowercased() == "c", selectedRange().length > 0 {
+            copy(nil)
+            return
+        }
         if !annotationMarking, [36, 76].contains(event.keyCode), !event.isARepeat {
             let modifiers = event.modifierFlags.intersection([.control, .shift, .command, .option])
             if (modifiers.isEmpty || modifiers == .shift), onRevisionLockedInsert?(modifiers == .shift) == true { return }
@@ -3291,7 +3421,7 @@ private extension NSAttributedString.Key {
         if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
-           (foldKey?() == true || headingKey?() == true) { return }
+           (openPicture(at: selectedRange().location) || foldKey?() == true || headingKey?() == true) { return }
         let page = [115, 116, 119, 121].contains(event.keyCode)
         let documentEdge = event.modifierFlags.contains(.command) && [125, 126].contains(event.keyCode)
         if page || documentEdge { onVerticalNavigation?(false) }
@@ -3314,6 +3444,21 @@ private extension NSAttributedString.Key {
     func hasLink(at localPoint: NSPoint) -> Bool {
         guard let character = characterIndex(at: localPoint) else { return false }
         return textStorage?.attribute(.link, at: character, effectiveRange: nil) != nil
+    }
+
+    func pictureIndex(at localPoint: NSPoint) -> Int? {
+        guard let index = characterIndex(at: localPoint),
+              textStorage?.attribute(.texeedReadingPicture, at: index, effectiveRange: nil) != nil else { return nil }
+        return index
+    }
+
+    private func openPicture(at index: Int) -> Bool {
+        guard let storage = textStorage, index < storage.length,
+              let picture = storage.attribute(.texeedReadingPicture, at: index, effectiveRange: nil) as? AIReadingPicture,
+              let attachment = storage.attribute(.attachment, at: index, effectiveRange: nil) as? AIReadingPictureAttachment,
+              let image = attachment.image else { return false }
+        AIImagePreview.present(image: image, alternative: picture.alternative, from: self)
+        return true
     }
 
     private func formulaIndex(at localPoint: NSPoint) -> Int? {
@@ -3380,12 +3525,24 @@ private extension NSAttributedString.Key {
 
     override func mouseDown(with event: NSEvent) {
         if !annotationMarking, foldClick?(event) == true { return }
+        let point = convert(event.locationInWindow, from: nil)
+        let picture = pictureIndex(at: point)
+        if annotationMarking, let picture {
+            setSelectedRange(NSRange(location: picture, length: 1))
+            annotationSelected?()
+            return
+        }
         if annotationMarking, let atom = formulaRange(at: convert(event.locationInWindow, from: nil)) {
             setSelectedRange(atom)
             annotationSelected?()
             return
         }
         super.mouseDown(with: event)
+        if !annotationMarking, let picture, event.clickCount == 1, selectedRange().length == 0,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty {
+            setSelectedRange(NSRange(location: picture, length: 0))
+            if openPicture(at: picture) { return }
+        }
         if selectedRange().length > 0 {
             let selection = atomicSelection(selectedRange())
             if selection != selectedRange() { setSelectedRange(selection) }
@@ -3427,6 +3584,9 @@ private extension NSAttributedString.Key {
                       values[.texeedSentCitation] == nil || coversSentCitation(selection, at: selection.location + range.location, in: storage) {
                 customized = true
                 if copiedReferences.insert(link).inserted { output.appendText(copy) }
+            } else if let picture = values[.texeedPictureText] as? String {
+                customized = true
+                output.appendText(picture)
             } else if let formula = values[.texeedFormulaGroup] as? AIFormulaGroup {
                 customized = true
                 if included.insert(ObjectIdentifier(formula)).inserted {

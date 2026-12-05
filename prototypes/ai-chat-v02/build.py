@@ -93,6 +93,8 @@ def render(source, prefix):
         def take_image(match):
             alt, source, title = match.group(1), match.group(2).strip('<>').strip(), match.group(3)
             scheme = re.match(r'^([a-z][a-z0-9+.-]*):', re.sub(r'[\x00-\x20\x7f]', '', source), re.I)
+            if scheme and scheme.group(1).lower() == 'data':
+                return '[图片] ' + alt
             if scheme and scheme.group(1).lower() not in ('http', 'https'):
                 return match.group(0)
             return keep('<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + html.escape(source, quote=True) + '" alt="' + html.escape(alt, quote=True) + '"' + (' title="' + html.escape(title, quote=True) + '"' if title else '') + '>')

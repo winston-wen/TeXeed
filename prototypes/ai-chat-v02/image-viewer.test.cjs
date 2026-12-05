@@ -17,6 +17,8 @@ assert.equal(click.prevented,true);assert.equal(dialog.open,true);assert.equal(p
 clickButton('image-actual');assert.equal(preview.style.width,'1600px');assert.equal(node('image-scale').textContent,'100%');
 clickButton('image-zoom-in');assert.equal(preview.style.width,'2000px');
 clickButton('image-zoom-out');assert.equal(preview.style.width,'1600px');
+const zoomKey=event(dialog,'+');dialog.listeners.keydown(zoomKey);assert.equal(zoomKey.prevented,true);assert.equal(preview.style.width,'2000px');
+dialog.listeners.keydown(event(dialog,'-'));assert.equal(preview.style.width,'1600px');
 viewport.clientWidth=400;viewport.clientHeight=225;listeners.window.resize[0]();assert.equal(preview.style.width,'1600px');
 clickButton('image-fit');assert.equal(preview.style.width,'400px');assert.equal(node('image-scale').textContent,'25%');
 viewport.clientWidth=800;viewport.clientHeight=450;listeners.window.resize[0]();assert.equal(preview.style.width,'800px');

@@ -13,7 +13,7 @@ internal static partial class Program
     private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables, MacReadingHeading[] Headings,
         MacReadingLink[]? Links = null);
     private sealed record MacReadingLink(int Start, int Length, int LabelStart, int LabelLength, string? Destination,
-        MacFormulaTarget? Target = null);
+        MacFormulaTarget? Target = null, string? ImageAlternative = null);
     private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength);
     private sealed record MacReadingFormula(int Start, int Length, string Source, string CopyTex, bool Display,
         string? Number, string? Reference, bool Parenthesize, string? Label, MacFormulaTarget? Target = null);
@@ -39,7 +39,7 @@ internal static partial class Program
                     ResolveReference(segment.Id, reference) is { } resolved
                     ? formula with { Number = resolved.Number, Target = resolved.Target } : formula).ToArray()
                 : presentation.Formulas;
-            var links = presentation.Links?.Select(link => link.Destination is { } destination &&
+            var links = presentation.Links?.Select(link => link.ImageAlternative is null && link.Destination is { } destination &&
                 destination.StartsWith('#') && ResolveReference(segment.Id, Uri.UnescapeDataString(destination[1..])) is { } resolved
                 ? link with { Target = resolved.Target } : link).ToArray();
             return segment with { Presentation = presentation with { Formulas = formulas, Links = links } };
@@ -111,7 +111,14 @@ internal static partial class Program
         var result = new List<MacReadingLink>();
         foreach (var node in document.Descendants())
         {
-            if (node is LinkInline { IsImage: false, FirstChild: { } first, LastChild: { } last } link)
+            if (node is LinkInline { IsImage: true } image)
+            {
+                var start = image.Span.Start;
+                var end = image.Span.End + 1;
+                if (start < 0 || end <= start || end > source.Length) continue;
+                result.Add(new(start, end - start, start, 0, image.Url, ImageAlternative: ImageText(image)));
+            }
+            else if (node is LinkInline { FirstChild: { } first, LastChild: { } last } link)
                 Add(link.Span.Start, link.Span.End + 1, first.Span.Start, last.Span.End + 1, link.Url);
             else if (node is AutolinkInline automatic)
             {
@@ -133,6 +140,24 @@ internal static partial class Program
                 destination = null;
             result.Add(new(start, end - start, labelStart, labelEnd - labelStart, destination));
         }
+    }
+
+    private static string ImageText(Markdig.Syntax.Inlines.Inline inline) => inline switch
+    {
+        LiteralInline literal => literal.Content.ToString(),
+        CodeInline code => code.Content,
+        AutolinkInline link => link.Url,
+        ContainerInline container => string.Concat(container.Select(ImageText)),
+        _ => ""
+    };
+
+    private static Uri? ReadingImageUri(string root, string? destination)
+    {
+        if (string.IsNullOrWhiteSpace(destination)) return null;
+        if (Uri.TryCreate(destination, UriKind.Absolute, out var absolute))
+            return absolute.Scheme is "file" or "http" or "https" ? absolute : null;
+        try { return new Uri(Path.GetFullPath(Path.Combine(root, Uri.UnescapeDataString(destination)))); }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or UriFormatException) { return null; }
     }
 
     private static MacReadingHeading[] ReadingHeadings(MacAnswerSegment segment)

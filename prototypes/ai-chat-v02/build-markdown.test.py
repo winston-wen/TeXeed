@@ -23,6 +23,7 @@ class BuildMarkdownTests(unittest.TestCase):
     def test_code_and_unsafe_sources(self):
         self.assertNotIn('<img ', render('`![source](assets/image.svg)`', 'code'))
         self.assertNotIn('<img ', render('![source](javascript:run)', 'unsafe'))
+        self.assertIn('[图片] brief', render('![brief](data:image/png;base64,AA==)', 'inline-data'))
         self.assertIn('@@INLINE0@@', render('Literal @@INLINE0@@ and ![source](assets/image.svg)', 'literal'))
 
     def test_table_scroll_container(self):
