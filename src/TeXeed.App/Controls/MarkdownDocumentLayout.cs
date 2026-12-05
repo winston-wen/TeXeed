@@ -46,9 +46,9 @@ internal sealed class MarkdownDocumentLayout
         Blocks = blocks;
     }
 
-    internal static MarkdownDocumentLayout Parse(string source)
+    internal static MarkdownDocumentLayout Parse(string source, Action<int, string>? recordImageAlternativeText = null)
     {
-        var builder = new Builder(source);
+        var builder = new Builder(source, recordImageAlternativeText);
         foreach (var block in Markdig.Markdown.Parse(source, Pipeline))
             builder.Add(block, topLevel: true);
         return builder.Build();
@@ -63,7 +63,7 @@ internal sealed class MarkdownDocumentLayout
         {
             if (heading.Inline is not { } inline) continue;
             var content = new StringBuilder();
-            AppendHeadingText(content, inline, source);
+            AppendInlineText(content, inline, source);
             var title = string.Join(' ', content.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
             if (title.Length == 0) continue;
             // Setext headings report the underline's line. Their source span
@@ -74,7 +74,7 @@ internal sealed class MarkdownDocumentLayout
         return headings;
     }
 
-    private static void AppendHeadingText(StringBuilder text, ContainerInline inlines, string source)
+    private static void AppendInlineText(StringBuilder text, ContainerInline inlines, string source)
     {
         foreach (var inline in inlines)
             switch (inline)
@@ -85,7 +85,7 @@ internal sealed class MarkdownDocumentLayout
                 case MathInline math: text.Append(math.Content.AsSpan()); break;
                 case AutolinkInline link: text.Append(link.Url); break;
                 case LineBreakInline: text.Append(' '); break;
-                case ContainerInline container: AppendHeadingText(text, container, source); break;
+                case ContainerInline container: AppendInlineText(text, container, source); break;
                 default:
                     var span = inline.Span;
                     if (span.Start >= 0 && span.End >= span.Start && span.End < source.Length)
@@ -94,7 +94,7 @@ internal sealed class MarkdownDocumentLayout
             }
     }
 
-    private sealed class Builder(string source)
+    private sealed class Builder(string source, Action<int, string>? recordImageAlternativeText)
     {
         private readonly List<MarkdownInlineDecoration> _inlines = [];
         private readonly List<MarkdownBlockDecoration> _blocks = [];
@@ -164,6 +164,7 @@ internal sealed class MarkdownDocumentLayout
             {
                 case LinkInline { IsImage: true, Reference: null } image when !string.IsNullOrEmpty(image.Url):
                     AddBlock(lineStart, lineEnd, MarkdownBlockKind.Image, value: image.Url);
+                    RecordImageAlternativeText(lineStart, image);
                     return true;
                 case MathInline { DelimiterCount: 2 } math:
                     AddBlock(lineStart, lineEnd, MarkdownBlockKind.Math, value: math.Content.ToString());
@@ -325,6 +326,7 @@ internal sealed class MarkdownDocumentLayout
             if (link.IsImage)
             {
                 AddInline(start, end, MarkdownInlineKind.Image, link.Url, start, end);
+                RecordImageAlternativeText(start, link);
                 return;
             }
             if (link.IsAutoLink)
@@ -339,6 +341,14 @@ internal sealed class MarkdownDocumentLayout
             AddInline(start + 1, textEnd, MarkdownInlineKind.Link, link.Url);
             AddInline(textEnd, end, MarkdownInlineKind.Hidden, revealStart: start, revealEnd: end);
             AddChildren(link);
+        }
+
+        private void RecordImageAlternativeText(int start, LinkInline image)
+        {
+            if (recordImageAlternativeText is null) return;
+            var text = new StringBuilder();
+            AppendInlineText(text, image, source);
+            recordImageAlternativeText(start, text.ToString());
         }
 
         private void AddDelimited(int start, int end, int delimiter, MarkdownInlineKind kind, string? value = null)

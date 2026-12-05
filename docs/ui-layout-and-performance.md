@@ -1266,6 +1266,8 @@ Apple M6、macOS 27.2.1 同机比较历史提交 `1cf4980` 和候选版。使用
 
 在 [Mac 原生回归](../tests/TeXeed.Mac.Tests/markdown_live_native/run.py) 中指定 `--bridge` 指向 Mac 桥接程序。`--table-focus` 加测缩放、图像、快速换格及转义；`--benchmark 3bc6224 --rounds 5` 与历史版本交错复测并写出原始样本。
 
+在同一份文档追加缺失的本地行内和段落图片及一张远程图片，用 `--benchmark-native ca1e5bd --rounds 7` 交错测量。两版各预热两次。打开至公式、表格和图片就绪的中位数为 864.57 和 835.81 ms，配对差的中位数为 +3.51 ms。表格单元格激活为 1.17 和 1.15 ms，延迟排版结束为 98.38 和 88.44 ms。打开后的可见控件均为 27 个，编辑单元格时均为 28 个。新增三个占位段由原文的 TextKit 绘制层呈现，打开后的配对进程净堆增加中位数为 51,568 B，包含占位文字排版和字体缓存。 [原生配对样本](../tests/performance-baselines/macos-markdown-20261205/image-fallback-native.json)
+
 ### macOS PDF 重复发布（2026-12-05）
 
 用同一份 TeX 生成的三页 PDF，在 900×720 点的深色 AppKit 阅读窗内向相同 URL 重复发布 40 次。关闭自动裁边，预热后交错测五对独立进程。与构建 5 的提交 `3bc6224` 比较，PDFKit 文档替换次数由 40 降至 0，同步布局中位数由 54.67 ms 降至 1.41 ms。加上两次各 18 ms 的延迟布局检查，耗时中位数由 100.43 ms 降至 39.99 ms。每次采样的可见视图均为 33 个，控件均为 9 个。原生 `malloc` 的配对净堆增量中位数减少 481,280 B，范围 −2.18 MB 至 +0.33 MB。 [逐次原生样本](../tests/performance-baselines/macos-pdf-publication-20261205/native.json)

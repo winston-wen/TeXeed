@@ -87,11 +87,13 @@ struct MarkdownEditorLayout: Decodable {
     let blocks: [Block]
     let inlines: [Inline]
     let tables: [Table]?
+    let imageAlternativeText: [Int: String]?
 
     func retainingTable(_ table: Table) -> MarkdownEditorLayout {
         let current = tables ?? []
         return MarkdownEditorLayout(blocks: blocks, inlines: inlines,
-                                    tables: (current.filter { $0.start != table.start } + [table]).sorted { $0.start < $1.start })
+                                    tables: (current.filter { $0.start != table.start } + [table]).sorted { $0.start < $1.start },
+                                    imageAlternativeText: imageAlternativeText)
     }
 
     func afterEdit(_ edited: NSRange, delta: Int) -> MarkdownEditorLayout {
@@ -120,7 +122,17 @@ struct MarkdownEditorLayout: Decodable {
             guard let range = adjust(table.range, keepOverlaps: false) else { return nil }
             return Table(start: range.location, source: table.source, columns: table.columns, rows: table.rows)
         }
-        return MarkdownEditorLayout(blocks: adjustedBlocks, inlines: adjustedInlines, tables: adjustedTables)
+        let adjustedAlternatives = imageAlternativeText.map { alternatives in
+            var adjusted: [Int: String] = [:]
+            for (start, alternative) in alternatives {
+                if let range = adjust(NSRange(location: start, length: 1), keepOverlaps: false) {
+                    adjusted[range.location] = alternative
+                }
+            }
+            return adjusted
+        }
+        return MarkdownEditorLayout(blocks: adjustedBlocks, inlines: adjustedInlines, tables: adjustedTables,
+                                    imageAlternativeText: adjustedAlternatives)
     }
 }
 
@@ -132,7 +144,7 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     private struct Object {
-        enum Content { case label(NSAttributedString), image(NSImage), table(MarkdownNativeTable), rule }
+        enum Content { case label(NSAttributedString), image(NSImage), imageCaption(NSAttributedString), table(MarkdownNativeTable), rule }
         let content: Content
         let bounds: NSRect
     }
@@ -373,7 +385,7 @@ struct MarkdownEditorLayout: Decodable {
                 let spec = AIMathSpec(source: block.value ?? "", display: true)
                 specs.append(spec)
                 object = formula(spec, width: width)
-            case .image: object = image(block.value, width: width)
+            case .image: object = image(block.value, alternative: layout.imageAlternativeText?[block.start], width: width)
             case .thematicBreak: object = Object(content: .rule, bounds: NSRect(x: 0, y: -3, width: width, height: 13))
             default: object = nil
             }
@@ -400,7 +412,7 @@ struct MarkdownEditorLayout: Decodable {
                 let spec = AIMathSpec(source: item.value ?? "", display: false)
                 specs.append(spec)
                 object = formula(spec, width: width)
-            case .image: object = image(item.value, width: min(320, width))
+            case .image: object = image(item.value, alternative: layout.imageAlternativeText?[item.start], width: min(320, width))
             default: object = nil
             }
             if item.kind == .hidden || object != nil { next.append(Decoration(range: item.range, reveal: reveal, object: object)) }
@@ -455,15 +467,32 @@ struct MarkdownEditorLayout: Decodable {
         return result
     }
 
-    private func image(_ path: String?, width: CGFloat) -> Object? {
-        guard let path, let loaded = localImage(path) else { return nil }
-        let ratio = min(1, width / loaded.size.width)
-        let size = NSSize(width: loaded.size.width * ratio, height: loaded.size.height * ratio)
-        return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -3, width: size.width, height: size.height))
+    private func image(_ path: String?, alternative: String?, width: CGFloat) -> Object? {
+        guard let path else { return nil }
+        let url = localImageURL(path)
+        if let url, let loaded = loadLocalImage(url) {
+            let ratio = min(1, width / loaded.size.width)
+            let size = NSSize(width: loaded.size.width * ratio, height: loaded.size.height * ratio)
+            return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -3, width: size.width, height: size.height))
+        }
+        var caption = "[图片] " + (alternative ?? "")
+        if url != nil { caption += " · 无法读取此图片格式或地址" }
+        let text = NSAttributedString(string: caption, attributes: [.font: readingFont, .foregroundColor: color])
+        let size = text.boundingRect(with: NSSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin]).size
+        return Object(content: .imageCaption(text), bounds: NSRect(x: 0, y: -3, width: min(width, ceil(size.width)), height: ceil(size.height)))
     }
 
     private func localImage(_ path: String) -> NSImage? {
-        guard !path.isEmpty, let url = URL(string: path, relativeTo: URL(fileURLWithPath: sourcePath)), url.isFileURL else { return nil }
+        localImageURL(path).flatMap(loadLocalImage)
+    }
+
+    private func localImageURL(_ path: String) -> URL? {
+        guard !path.isEmpty, let url = URL(string: path, relativeTo: URL(fileURLWithPath: sourcePath)), url.isFileURL,
+              url.host?.isEmpty != false || url.host == "localhost" else { return nil }
+        return url
+    }
+
+    private func loadLocalImage(_ url: URL) -> NSImage? {
         let key = url.standardizedFileURL.path as NSString
         guard let loaded = images.object(forKey: key) ?? NSImage(contentsOf: url),
               loaded.size.width > 0, loaded.size.height > 0 else { return nil }
@@ -547,6 +576,7 @@ struct MarkdownEditorLayout: Decodable {
             switch object.content {
             case let .image(image): image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
             case let .label(text): text.draw(in: frame)
+            case let .imageCaption(text): text.draw(with: frame, options: [.usesLineFragmentOrigin])
             case .table: break
             case .rule:
                 color.withAlphaComponent(0.25).setFill()
@@ -601,7 +631,7 @@ struct MarkdownEditorLayout: Decodable {
         let index = manager.characterIndexForGlyph(at: glyph)
         guard let object = objects[index], objectFrame(from: index, bounds: object.bounds).contains(point) else { return false }
         switch object.content {
-        case .image, .rule:
+        case .image, .imageCaption, .rule:
             textView.window?.makeFirstResponder(textView)
             textView.setSelectedRange(NSRange(location: index, length: 0))
             updateCaret()

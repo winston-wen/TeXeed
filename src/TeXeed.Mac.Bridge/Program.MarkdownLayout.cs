@@ -18,7 +18,9 @@ internal static partial class Program
 
     private static object ReadMarkdownLayout(string text)
     {
-        var layout = MarkdownDocumentLayout.Parse(text);
+        Dictionary<int, string>? imageAlternativeText = null;
+        var layout = MarkdownDocumentLayout.Parse(text, (offset, alternative) =>
+            (imageAlternativeText ??= new())[offset] = alternative);
         var tables = new List<object>();
         foreach (var block in layout.Blocks.Where(block => block.Kind == MarkdownBlockKind.Table))
         {
@@ -31,6 +33,6 @@ internal static partial class Program
                 Rows = table.Rows.Select(row => row.Cells.Select(MarkdownPreview.BuildLiveCell).ToArray()).ToArray()
             });
         }
-        return new { layout.Blocks, Inlines = layout.Inlines.ToArray(), Tables = tables };
+        return new { layout.Blocks, Inlines = layout.Inlines.ToArray(), Tables = tables, ImageAlternativeText = imageAlternativeText };
     }
 }
