@@ -52,7 +52,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private var awaitingUndo = false
     private var pendingSizeNotification = false
     private var retryDrafts: [Address: String] = [:]
-    private var waitingForReturn = false
     private var flushed: [CheckedContinuation<Void, Never>] = []
 
     override init(frame frameRect: NSRect) {
@@ -103,7 +102,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         if active != nil { input.removeFromSuperview() }
         active = nil
         math.onReady = nil
-        waitingForReturn = false
         awaitingUndo = false
         queued.removeAll()
         work?.cancel()
@@ -224,7 +222,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private func activate(_ address: Address, selectAll: Bool, pointer: NSPoint? = nil) -> Bool {
         guard let cell = cell(at: address), address != active else { return false }
         stageInput()
-        waitingForReturn = false
         active = address
         reservedHeight = 0
         let value = draft(at: address) ?? retryDrafts[address] ?? cell.text
@@ -268,8 +265,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         active = nil
         reservedHeight = 0
         input.removeFromSuperview()
-        waitingForReturn = returning
         render()
+        // The exit key returns focus immediately. A queued edit only changes the document text.
+        if returning, let model { onReturn?(NSMaxRange(model.range)) }
         finishWhenSettled()
     }
 
@@ -380,10 +378,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let waiters = flushed
         flushed.removeAll()
         for waiter in waiters { waiter.resume() }
-        if waitingForReturn, !awaitingUndo, let model {
-            waitingForReturn = false
-            onReturn?(NSMaxRange(model.range))
-        }
     }
 
     private func render() {

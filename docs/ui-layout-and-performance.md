@@ -1253,6 +1253,12 @@ Apple M6、macOS 27.2.1 同机比较历史提交 `1cf4980` 和候选版。使用
 
 从仓库根目录执行 `python3 tests/performance-baselines/macos-markdown-20261205/run.py artifacts/macos-markdown-perf.json`。允许用 `--dotnet` 指定本地 SDK。夹具同时检查原位表头编辑后的其他内容逐字一致。 [复测脚本](../tests/performance-baselines/macos-markdown-20261205/run.py)
 
+### macOS Markdown 单元格退出后的焦点
+
+同一台 Apple M6、macOS 27.2.1 上，与构建 47 `a433aca` 在隐藏 AppKit 窗口交错测七对。使用同一份双表 Markdown，键入第一张表的 `A11-edited` 后分别按 Esc 点击第二张表、按 Enter 点击末段，以及只按 Esc。候选保留新输入框或末段所点的字符，单独 Esc 则立刻返回第一张表下方。两版都保留草稿，磁盘字节保持原样。 [共用夹具与原生复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)
+
+三项分发耗时的配对中位差分别为 +0.07、−0.29、+0.08 ms，计入桥接及 300 ms 排版等待为 −1.46、+3.21、−2.08 ms。净在用堆配对中位差分别为 −5,792、−6,096、+12,496 B，单独 Esc 的各次差为 −99,216 至 +150,224 B。新焦点留在第二张表时，可见控件由 3 增至 4，其他两项仍为 3。 [逐次性能样本](../tests/performance-baselines/macos-markdown-cell-focus-20261206/native.json)
+
 ### macOS Markdown 表格右键（2026-12-05）
 
 Windows 原版在 `对照.MARKDOWN` 的六个表格位置实测右键。Mac 用同一份 216 字节文件，在每个位置分别发右键和 Control 点击，并检查实际菜单、文稿或输入框焦点、选区及草稿。活动输入框内的两个位置均保留光标和选区，使用独立命名剪贴板核对词组复制与粘贴。活动格外的留白及其他单元格进入文稿菜单。文稿菜单「全选」选中 111 个 UTF-16 单元，Ctrl+A 选中当前格的四个字。 [原生复测脚本](../tests/TeXeed.Mac.Tests/markdown_table_context_native/run.py)

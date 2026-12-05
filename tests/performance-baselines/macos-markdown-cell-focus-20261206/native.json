@@ -1,0 +1,578 @@
+{
+  "beforeCommit": "a433aca",
+  "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6"
+  },
+  "conditions": "Never-ordered AppKit window, optimized Swift, actual Markdown bridge; the same 300 ms wait covers reflow",
+  "pairs": [
+    {
+      "candidate": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.28566665947437286,
+          "draft": "A11-edited",
+          "liveBytesChanged": -28240,
+          "newDestinationKept": true,
+          "settledMS": 378.22270834445953,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.886000007390976,
+          "draft": "A11-edited",
+          "liveBytesChanged": 215488,
+          "newDestinationKept": true,
+          "settledMS": 389.230208337307,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 4,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 150,
+          "diskUntouched": true,
+          "dispatchMS": 0.7668333202600479,
+          "draft": "A11-edited",
+          "liveBytesChanged": -6560,
+          "newDestinationKept": true,
+          "settledMS": 396.12404166162014,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      },
+      "before": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.314874991774559,
+          "draft": "A11-edited",
+          "liveBytesChanged": -33840,
+          "newDestinationKept": true,
+          "settledMS": 380.4663333296776,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.8942916840314865,
+          "draft": "A11-edited",
+          "liveBytesChanged": 343872,
+          "newDestinationKept": false,
+          "settledMS": 390.69183334708214,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.1576666682958603,
+          "draft": "A11-edited",
+          "liveBytesChanged": -52832,
+          "newDestinationKept": false,
+          "settledMS": 379.8427083492279,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      }
+    },
+    {
+      "before": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.33404166996479034,
+          "draft": "A11-edited",
+          "liveBytesChanged": -19552,
+          "newDestinationKept": true,
+          "settledMS": 383.6149166673422,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.5186666548252106,
+          "draft": "A11-edited",
+          "liveBytesChanged": 336000,
+          "newDestinationKept": false,
+          "settledMS": 399.44045831263065,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 6.998875007033348,
+          "draft": "A11-edited",
+          "liveBytesChanged": 13040,
+          "newDestinationKept": false,
+          "settledMS": 393.3965416699648,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      },
+      "candidate": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.28854168951511383,
+          "draft": "A11-edited",
+          "liveBytesChanged": 3152,
+          "newDestinationKept": true,
+          "settledMS": 381.53266666829586,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.7730833292007446,
+          "draft": "A11-edited",
+          "liveBytesChanged": 324624,
+          "newDestinationKept": true,
+          "settledMS": 388.59366665780544,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 4,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 150,
+          "diskUntouched": true,
+          "dispatchMS": 4.024666652083397,
+          "draft": "A11-edited",
+          "liveBytesChanged": -55808,
+          "newDestinationKept": true,
+          "settledMS": 392.633499994874,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      }
+    },
+    {
+      "candidate": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.28724999725818634,
+          "draft": "A11-edited",
+          "liveBytesChanged": -19024,
+          "newDestinationKept": true,
+          "settledMS": 390.43729166686535,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.994874984025955,
+          "draft": "A11-edited",
+          "liveBytesChanged": 216304,
+          "newDestinationKept": true,
+          "settledMS": 394.1407083272934,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 4,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 150,
+          "diskUntouched": true,
+          "dispatchMS": 4.105874985456467,
+          "draft": "A11-edited",
+          "liveBytesChanged": -47408,
+          "newDestinationKept": true,
+          "settledMS": 388.21437498927116,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      },
+      "before": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.21583333611488342,
+          "draft": "A11-edited",
+          "liveBytesChanged": -169248,
+          "newDestinationKept": true,
+          "settledMS": 394.1747916787863,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 5.543708339333534,
+          "draft": "A11-edited",
+          "liveBytesChanged": 213440,
+          "newDestinationKept": false,
+          "settledMS": 472.1179166585207,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 4.0976250022649765,
+          "draft": "A11-edited",
+          "liveBytesChanged": 8576,
+          "newDestinationKept": false,
+          "settledMS": 391.5583750009537,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      }
+    },
+    {
+      "before": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.21050000190734863,
+          "draft": "A11-edited",
+          "liveBytesChanged": -65200,
+          "newDestinationKept": true,
+          "settledMS": 387.2305416762829,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.6879166662693024,
+          "draft": "A11-edited",
+          "liveBytesChanged": 214832,
+          "newDestinationKept": false,
+          "settledMS": 396.5175416767597,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.7758333384990692,
+          "draft": "A11-edited",
+          "liveBytesChanged": -46784,
+          "newDestinationKept": false,
+          "settledMS": 380.2795416712761,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      },
+      "candidate": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.28837499022483826,
+          "draft": "A11-edited",
+          "liveBytesChanged": -52704,
+          "newDestinationKept": true,
+          "settledMS": 375.1567916572094,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 4.143291682004929,
+          "draft": "A11-edited",
+          "liveBytesChanged": 209040,
+          "newDestinationKept": true,
+          "settledMS": 392.0455416738987,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 4,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 150,
+          "diskUntouched": true,
+          "dispatchMS": 0.8537916541099548,
+          "draft": "A11-edited",
+          "liveBytesChanged": -52880,
+          "newDestinationKept": true,
+          "settledMS": 385.469666659832,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      }
+    },
+    {
+      "candidate": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.31424999237060547,
+          "draft": "A11-edited",
+          "liveBytesChanged": -164320,
+          "newDestinationKept": true,
+          "settledMS": 391.05620834231377,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.647250011563301,
+          "draft": "A11-edited",
+          "liveBytesChanged": 214032,
+          "newDestinationKept": true,
+          "settledMS": 402.38033333420753,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 4,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 150,
+          "diskUntouched": true,
+          "dispatchMS": 0.8025833368301392,
+          "draft": "A11-edited",
+          "liveBytesChanged": 54656,
+          "newDestinationKept": true,
+          "settledMS": 392.93254166841507,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      },
+      "before": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.2122083455324173,
+          "draft": "A11-edited",
+          "liveBytesChanged": -65104,
+          "newDestinationKept": true,
+          "settledMS": 387.17804166674614,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.5741666704416275,
+          "draft": "A11-edited",
+          "liveBytesChanged": 336960,
+          "newDestinationKept": false,
+          "settledMS": 399.0954166650772,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.7469166666269302,
+          "draft": "A11-edited",
+          "liveBytesChanged": 6880,
+          "newDestinationKept": false,
+          "settledMS": 381.62241666018963,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      }
+    },
+    {
+      "before": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.20750001072883606,
+          "draft": "A11-edited",
+          "liveBytesChanged": -78976,
+          "newDestinationKept": true,
+          "settledMS": 374.71204167604446,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.7686666697263718,
+          "draft": "A11-edited",
+          "liveBytesChanged": 213504,
+          "newDestinationKept": false,
+          "settledMS": 386.8859999924898,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 5.371124982833862,
+          "draft": "A11-edited",
+          "liveBytesChanged": -48496,
+          "newDestinationKept": false,
+          "settledMS": 385.27612498402596,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      },
+      "candidate": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.5309583395719528,
+          "draft": "A11-edited",
+          "liveBytesChanged": -14160,
+          "newDestinationKept": true,
+          "settledMS": 385.4976249933243,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.9849583208560944,
+          "draft": "A11-edited",
+          "liveBytesChanged": 208528,
+          "newDestinationKept": true,
+          "settledMS": 392.47650000452995,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 4,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 150,
+          "diskUntouched": true,
+          "dispatchMS": 0.8089166581630707,
+          "draft": "A11-edited",
+          "liveBytesChanged": -47792,
+          "newDestinationKept": true,
+          "settledMS": 386.1381666660309,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      }
+    },
+    {
+      "candidate": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.325791671872139,
+          "draft": "A11-edited",
+          "liveBytesChanged": -124304,
+          "newDestinationKept": true,
+          "settledMS": 402.091874986887,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.7459166646003723,
+          "draft": "A11-edited",
+          "liveBytesChanged": 219760,
+          "newDestinationKept": true,
+          "settledMS": 396.7862499952316,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 4,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 150,
+          "diskUntouched": true,
+          "dispatchMS": 4.161041676998138,
+          "draft": "A11-edited",
+          "liveBytesChanged": -47184,
+          "newDestinationKept": true,
+          "settledMS": 386.70525000989437,
+          "sourceFocusedImmediately": true,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      },
+      "before": {
+        "escapeAlone": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 0.23649999499320984,
+          "draft": "A11-edited",
+          "liveBytesChanged": -72752,
+          "newDestinationKept": true,
+          "settledMS": 380.27908332645893,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "escapeThenSecondTable": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 3.813541665673256,
+          "draft": "A11-edited",
+          "liveBytesChanged": 209520,
+          "newDestinationKept": false,
+          "settledMS": 387.61150000989437,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        },
+        "returnThenParagraph": {
+          "caretUTF16": 69,
+          "diskUntouched": true,
+          "dispatchMS": 4.455166652798653,
+          "draft": "A11-edited",
+          "liveBytesChanged": -12016,
+          "newDestinationKept": false,
+          "settledMS": 383.4983749985695,
+          "sourceFocusedImmediately": false,
+          "visibleControls": 3,
+          "visibleControlsBefore": 4
+        }
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "escapeAlone": {
+      "dispatchMS": 0.07787498831748962,
+      "settledMS": -2.0822499990463257,
+      "liveBytesChanged": 12496,
+      "visibleControls": 0
+    },
+    "escapeThenSecondTable": {
+      "dispatchMS": 0.07308334112167358,
+      "settledMS": -1.4616250097751617,
+      "liveBytesChanged": -5792,
+      "visibleControls": 1
+    },
+    "returnThenParagraph": {
+      "dispatchMS": -0.2941249758005142,
+      "settledMS": 3.2068750113248825,
+      "liveBytesChanged": -6096,
+      "visibleControls": 0
+    }
+  }
+}

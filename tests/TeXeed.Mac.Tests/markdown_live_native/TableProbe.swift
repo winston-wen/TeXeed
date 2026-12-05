@@ -10,7 +10,7 @@ private struct Failure: LocalizedError {
 struct Probe {
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        guard app.setActivationPolicy(.prohibited), !app.isActive else { exit(2) }
         Task {
             do {
                 try await run()
@@ -48,7 +48,6 @@ struct Probe {
                               styleMask: [.titled], backing: .buffered, defer: false)
         let native = MarkdownNativeTable(frame: NSRect(x: 16, y: 20, width: 260, height: 400))
         window.contentView!.addSubview(native)
-        window.orderFront(nil)
         let sample = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent().appendingPathComponent("sample.png")
         native.loadImage = { $0 == "sample.png" ? NSImage(contentsOf: sample) : nil }
         native.display(model, width: 260, palette: palette, font: font)
@@ -68,7 +67,7 @@ struct Probe {
         }
         try check(abs((imageWidth() ?? 0) - 112) < 0.5, "local Markdown image did not fit inside the 130-point column")
         var edits: [String] = []
-        var returnedLocation: Int?
+        var returnedLocations: [Int] = []
         var errors: [String] = []
         native.onApplyEdit = { start, previous, patch, replacement, new in
             let rawRange = NSRange(location: start, length: previous.utf16.count)
@@ -82,7 +81,7 @@ struct Probe {
             edits.append(replacement)
             return true
         }
-        native.onReturn = { returnedLocation = $0 }
+        native.onReturn = { returnedLocations.append($0) }
         native.onError = { errors.append($0) }
         func clickCell(_ marker: String) throws {
             let surface = table.textView
@@ -117,18 +116,18 @@ struct Probe {
                   "Tab did not immediately select the neighboring cell before any bridge write")
         input.insertText("**甲**|乙", replacementRange: input.selectedRange())
         input.keyDown(with: key(53, "\u{1b}", in: window))
+        let originalTableEnd = NSMaxRange((original as NSString).range(of: imageRow))
         try check(!native.isEditing && native.hasPendingEdit && edits.isEmpty,
                   "Escape should return from the active cell but leave both edits queued")
+        try check(returnedLocations == [originalTableEnd], "Escape did not return focus against the current document immediately")
         await native.flush()
         let expected = original.replacingOccurrences(of: "| 纸笔 | 空格 |", with: "| \(grown) | **甲**\\|乙 |")
         try check(errors.isEmpty && edits.count == 2 && document == expected,
                   "rapid adjacent edits did not preserve exact table, CRLF and neighboring source; errors=\(errors) patches=\(edits.count)")
         try check(table.textView.string.contains("甲|乙"), "rendering exposed the table's escaped pipe or Markdown emphasis markers")
-        let afterRows = (expected as NSString).range(of: imageRow)
-        try check(returnedLocation == NSMaxRange(afterRows),
-                  "Escape return used stale table source offset: \(returnedLocation as Any) vs \(NSMaxRange(afterRows))")
+        try check(returnedLocations == [originalTableEnd], "A pending cell write returned focus again")
+        try check(!window.isVisible && !NSApp.isActive, "Native table fixture activated its host window")
         print("rows: initial \(heightBefore) pt, active at 260 \(heightAt260) pt, active at 510 \(heightAt510) pt")
-        print("queued patches: \(edits.count); CRLF count: \(document.components(separatedBy: "\r\n").count - 1), return UTF-16 offset: \(returnedLocation!)")
-        window.orderOut(nil)
+        print("queued patches: \(edits.count); CRLF count: \(document.components(separatedBy: "\r\n").count - 1), immediate return UTF-16 offset: \(originalTableEnd)")
     }
 }
