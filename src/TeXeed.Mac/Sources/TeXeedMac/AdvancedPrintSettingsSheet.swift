@@ -134,7 +134,7 @@ struct PDFPrintPageSettings {
         cancel.keyEquivalentModifierMask = []
         let accept = NSButton(title: "确定", target: nil, action: nil)
         observe(accept) { [weak self] in
-            guard let self, window.makeFirstResponder(nil) else { return }
+            guard let self else { return }
             do {
                 try apply()
                 window.sheetParent?.endSheet(window, returnCode: .OK)
@@ -194,7 +194,8 @@ struct PDFPrintPageSettings {
     }
 
     private static func number(_ field: NSTextField, bounds: ClosedRange<Double>, label: String) throws -> Double {
-        let text = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+        let input = (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
+        let text = input.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
         guard let value = Double(text), bounds.contains(value) else {
             throw PDFPrintIssue(message: "\(label)应为 \(bounds.lowerBound.formatted(.number.grouping(.never)))–\(bounds.upperBound.formatted(.number.grouping(.never))) mm。")
         }

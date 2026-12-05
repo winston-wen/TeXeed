@@ -1,0 +1,76 @@
+{
+  "baselineRevision": null,
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "macOS": "27.2.1",
+  "macOSBuild": "26B7131",
+  "cpu": "Apple M6",
+  "scenario": "Open a native Page Setup sheet with no printer, set Custom Width to 24 mm, select the last digit, and dispatch native Return. Compare validation, text focus and correction with the next key. Net live malloc counts the sheet's validation layout and later settlement after 115 ms.",
+  "function": {
+    "candidate": {
+      "dispatchMilliseconds": 3.860417,
+      "editorRetained": true,
+      "focusedResponderAfterValidation": "NSTextView",
+      "focusedResponderOnOpen": "TeXeedWindow",
+      "netLiveMallocBytes": -95536,
+      "paperGeometry": {
+        "afterCorrectedWidth": {
+          "label": "PDF · 215.9 × 279.4 mm    纸张 · 25 × 297 mm  ·  当前缩放 5.7%",
+          "paperPoints": [
+            70.86614173228347,
+            841.8897637795276
+          ],
+          "previewPixels": [
+            108,
+            1286
+          ]
+        },
+        "afterRejectedWidth": {
+          "label": "PDF · 215.9 × 279.4 mm    纸张 · 210 × 297 mm  ·  当前缩放 91.38%",
+          "paperPoints": [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          "previewPixels": [
+            909,
+            1286
+          ]
+        },
+        "exportMediaBoxesPoints": [
+          [
+            70.86614,
+            841.8898
+          ],
+          [
+            841.8898,
+            70.86614
+          ],
+          [
+            70.86614,
+            841.8898
+          ]
+        ],
+        "initialPaper": {
+          "label": "PDF · 215.9 × 279.4 mm    纸张 · 210 × 297 mm  ·  当前缩放 91.38%",
+          "paperPoints": [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          "previewPixels": [
+            909,
+            1286
+          ]
+        }
+      },
+      "retainedSelection": [
+        1,
+        1
+      ],
+      "validationError": "纸张宽度应为 25–2000 mm。",
+      "visibleControls": [
+        20,
+        21
+      ],
+      "widthAcceptedAfterKeyWithoutRefocus": 25
+    }
+  }
+}

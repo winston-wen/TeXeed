@@ -1,0 +1,111 @@
+{
+  "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+  "uninterrupted": {
+    "bridgeGateUsed": false,
+    "completeDraft": "# Two tables\n\n| First | V-new |\n| --- | --- |\n| A11-edited | Alpha-done |\n\nBetween the tables.\n\n| Second | Value |\n| --- | --- |\n| B11 | Bravo |\n\nFinal paragraph.\n",
+    "diskUntouched": true,
+    "dispatchMS": 13.443124994635582,
+    "finalCaretUTF16": 74,
+    "focusedSourceImmediately": true,
+    "immediateCaretUTF16": 62,
+    "liveBytesChanged": 229744,
+    "settledMS": 573.5527499914169,
+    "tabs": [
+      {
+        "cell": "Value",
+        "selectionUTF16": [
+          0,
+          5
+        ],
+        "visibleSelectionRect": [
+          428.5,
+          542.5,
+          41.69638633728027,
+          18
+        ]
+      },
+      {
+        "cell": "A11",
+        "selectionUTF16": [
+          0,
+          3
+        ],
+        "visibleSelectionRect": [
+          34.5,
+          507,
+          24.140625,
+          18
+        ]
+      },
+      {
+        "cell": "Alpha",
+        "selectionUTF16": [
+          0,
+          5
+        ],
+        "visibleSelectionRect": [
+          428.5,
+          507,
+          41.2734375,
+          18
+        ]
+      }
+    ],
+    "visibleControls": 3,
+    "visibleControlsBefore": 4
+  },
+  "pendingProductionBridge": {
+    "bridgeGateUsed": true,
+    "completeDraft": "# Two tables\n\n| First | V-new |\n| --- | --- |\n| A11-edited | Alpha-done |\n\nBetween the tables.\n\n| Second | Value |\n| --- | --- |\n| B11 | Bravo |\n\nFinal paragraph.\n",
+    "diskUntouched": true,
+    "dispatchMS": 46.39691665768623,
+    "finalCaretUTF16": 74,
+    "focusedSourceImmediately": true,
+    "immediateCaretUTF16": 62,
+    "liveBytesChanged": 309344,
+    "settledMS": 644.9039166718721,
+    "tabs": [
+      {
+        "cell": "Value",
+        "selectionUTF16": [
+          0,
+          5
+        ],
+        "visibleSelectionRect": [
+          428.5,
+          542.5,
+          41.69638633728027,
+          18
+        ]
+      },
+      {
+        "cell": "A11",
+        "selectionUTF16": [
+          0,
+          3
+        ],
+        "visibleSelectionRect": [
+          34.5,
+          507,
+          24.140625,
+          18
+        ]
+      },
+      {
+        "cell": "Alpha",
+        "selectionUTF16": [
+          0,
+          5
+        ],
+        "visibleSelectionRect": [
+          428.5,
+          507,
+          41.2734375,
+          18
+        ]
+      }
+    ],
+    "visibleControls": 3,
+    "visibleControlsBefore": 4
+  }
+}

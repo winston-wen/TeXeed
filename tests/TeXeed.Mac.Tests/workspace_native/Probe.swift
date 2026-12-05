@@ -15,7 +15,8 @@ struct WorkspaceMenuProbe {
     static func main() {
         let app = NSApplication.shared
         let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
-        app.setActivationPolicy(fileFilter == nil ? .accessory : .prohibited)
+        let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
+        app.setActivationPolicy(fileFilter == nil && filenameOrdinal == nil ? .accessory : .prohibited)
         Task { @MainActor in
             do {
                 try await run(app)
@@ -35,24 +36,30 @@ struct WorkspaceMenuProbe {
         let renameOnly = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_RENAME"] == "1"
         let catalogueMode = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_CATALOGUE"]
         let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
+        let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
+        let projectCatalogue = catalogueMode != nil || fileFilter != nil || filenameOrdinal != nil
         let historyTarget = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"]
-        if renameOnly || catalogueMode != nil || fileFilter != nil || historyTarget != nil { UserDefaults.standard.set(false, forKey: "live") }
+        if renameOnly || projectCatalogue || historyTarget != nil { UserDefaults.standard.set(false, forKey: "live") }
         let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
                                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: workspaceWindow)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try require(app.windows.first { $0.title == "TeXeed" }, "Welcome window missing")
-        if !renameOnly && catalogueMode == nil && fileFilter == nil && historyTarget == nil {
+        if !renameOnly && !projectCatalogue && historyTarget == nil {
             try await layoutSettings(window)
             try await aiSettings(window, workspace: nil)
         }
         guard let configuredFile = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE"] else { return }
-        let file = catalogueMode == nil && fileFilter == nil ? configuredFile : URL(fileURLWithPath: configuredFile).standardizedFileURL.path
+        let file = projectCatalogue ? URL(fileURLWithPath: configuredFile).standardizedFileURL.path : configuredFile
         delegate.application(app, open: [URL(fileURLWithPath: file)])
         try await until("Workspace fixture did not open") { window.representedURL?.path == file }
         let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "No workspace view")
         if let historyTarget {
             try await dividerHistory(app, delegate: delegate, window: window, workspace: workspace, first: file, second: historyTarget)
+            return
+        }
+        if let filenameOrdinal {
+            try await filenameOrdinalWorkflow(window, workspace: workspace, mode: filenameOrdinal, file: file)
             return
         }
         if let comparison = catalogueMode ?? fileFilter {
@@ -172,6 +179,106 @@ struct WorkspaceMenuProbe {
                   abs(workspace.baseSplitLeftFraction - secondFraction) < 0.001,
                   "Second project did not restore its own saved divider layout")
         print("PASS new projects inherit current dividers and saved projects restore their own widths")
+    }
+
+    static func filenameOrdinalWorkflow(_ window: NSWindow, workspace: WorkspaceView, mode: String, file: String) async throws {
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let panel = try identified("TeXeed.SidebarPanel", in: workspace)
+        func rows() -> [SidebarRow] {
+            Mirror(reflecting: workspace).children.first { $0.label == "rows" }?.value as? [SidebarRow] ?? []
+        }
+        func titles() -> [String] { rows().map(\.title) }
+        func filter(_ query: String) throws {
+            let search = try require(views(panel).compactMap { $0 as? NSTextField }.first { $0.placeholderString == "搜索文件名…" },
+                                     "Missing project file search")
+            search.stringValue = query
+            workspace.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: search))
+            workspace.layoutSubtreeIfNeeded()
+        }
+        func visible(_ text: String) -> Bool {
+            views(panel).compactMap { $0 as? NSTextField }.contains {
+                !$0.isHiddenOrHasHiddenAncestor && $0.stringValue == text
+            }
+        }
+        func heap() -> Int {
+            var stats = malloc_statistics_t()
+            malloc_zone_statistics(nil, &stats)
+            return Int(stats.size_in_use)
+        }
+        func measure(_ action: () throws -> Void) async throws -> [String: Any] {
+            let bytes = heap()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try action()
+            workspace.layoutSubtreeIfNeeded()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            try await Task.sleep(for: .milliseconds(70))
+            workspace.layoutSubtreeIfNeeded()
+            let liveHeap = heap() - bytes
+            let controls = views(panel).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            return ["milliseconds": elapsed, "netLiveHeap": liveHeap, "visibleControls": controls, "rows": rows().count]
+        }
+        var evidence: [String: Any]
+        if mode == "measure" {
+            let enter = try await measure { workspace.changeMode(.files) }
+            let folder = try require(rows().first { $0.title == "names" && $0.group != nil }, "Missing fixture directory")
+            workspace.onRow?(folder)
+            try check(rows().filter { $0.path != nil }.count == 1800, "Catalog must contain 1,800 actual file rows")
+            workspace.onRow?(folder)
+            let hit = try await measure { try filter("method") }
+            try check(rows().count == 451, "The ASCII query did not find the 450 fixture files")
+            let miss = try await measure { try filter("missing") }
+            try check(rows().isEmpty && visible("没有匹配的文件"), "The no-matches state disappeared")
+            let clear = try await measure { try filter("") }
+            try check(titles() == ["names", "main.tex · 主文件"], "Clearing did not restore the collapsed directory")
+            evidence = ["files": 1800, "enter": enter, "hit": hit, "miss": miss, "clear": clear]
+        } else {
+            workspace.changeMode(.files)
+            let checks: [(String, String?)] = [
+                ("STRASSE", nil),
+                ("STRAẞE ESSAY", nil),
+                ("CAFÉ DRAFT", nil),
+                ("CAFE", "Cafe\u{0301} draft.txt"),
+                ("cafe\u{0301} draft", "Cafe\u{0301} draft.txt"),
+                ("ID", "id plain.txt"),
+                ("  ID PLAIN\u{3000}", "id plain.txt"),
+                ("SCOPE", nil),
+                ("Kelvin meter", nil),
+                ("𐐀 notes", "𐐨 notes.txt"),
+                ("Μ symbol", "µ symbol.txt"),
+                ("\u{200B}", "\u{200B}Marker.txt"),
+                ("\u{1C89} tangent", nil),
+                ("\u{1C8A} tangent", "\u{1C8A} tangent.txt"),
+            ]
+            var actual: [[String: Any]] = []
+            for (query, name) in checks {
+                try filter(query)
+                let result = titles()
+                if mode == "check" {
+                    let expected = name.map { ["names", $0] } ?? []
+                    try check(result == expected, "File query \(query.debugDescription) produced \(result), expected \(expected)")
+                    if let name {
+                        try check(result[1].unicodeScalars.elementsEqual(name.unicodeScalars), "The actual filename scalar sequence changed")
+                    }
+                }
+                actual.append(["query": query, "rows": result])
+            }
+            try filter("")
+            let root = URL(fileURLWithPath: file).deletingLastPathComponent()
+            try FileManager.default.removeItem(at: root.appendingPathComponent("names"))
+            let remaining = try FileManager.default.contentsOfDirectory(atPath: root.path).filter { !$0.hasPrefix(".") }
+            try check(remaining == ["main.tex"] && window.representedURL?.path == file,
+                      "The empty-directory anchor must have a loaded main as the sole visible project file")
+            try FileManager.default.removeItem(at: URL(fileURLWithPath: file))
+            try await Task.sleep(for: .milliseconds(4150))
+            try filter("")
+            let emptyLabel = mode == "check" ? "目录为空" : "暂无条目"
+            try check(rows().isEmpty && visible(emptyLabel) && window.representedURL?.path == file,
+                      "An empty unfiltered directory lost its message or its loaded project")
+            evidence = ["queries": actual, "emptyDirectoryLabel": emptyLabel, "loadedMainStillOpen": true]
+        }
+        try check(!window.isVisible && NSApp.activationPolicy() == .prohibited &&
+                  front == NSWorkspace.shared.frontmostApplication?.processIdentifier, "The native directory probe changed the foreground")
+        print("FILENAME_ORDINAL " + String(decoding: try JSONSerialization.data(withJSONObject: evidence, options: .sortedKeys), as: UTF8.self))
     }
 
     static func catalogueWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool, file: String,

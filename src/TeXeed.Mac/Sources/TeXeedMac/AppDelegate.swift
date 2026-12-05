@@ -415,7 +415,7 @@ import UniformTypeIdentifiers
             guard let self else { return }
             switch workspace.mode {
             case .files:
-                if workspace.filterText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if FilenameOrdinalSearch.query(workspace.filterText).isEmpty {
                     expandedFileDirectories = expanded ? currentFileCatalog().directories : []
                 } else {
                     collapsedSearchDirectories = expanded ? [] : currentFileCatalog().directories
@@ -1255,7 +1255,9 @@ import UniformTypeIdentifiers
 
     private func updateRows() {
         guard let project = state.entry?.project else { return }
-        let query = workspace.filterText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = workspace.mode == .files
+            ? FilenameOrdinalSearch.query(workspace.filterText)
+            : workspace.filterText.trimmingCharacters(in: .whitespacesAndNewlines)
         if workspace.mode == .search, !query.isEmpty, let scope = state.searchScope {
             refreshSidebarSearch(SidebarSearch(query: workspace.filterText, scope: scope))
         } else if sidebarSearch != nil { cancelSidebarSearch() }
@@ -1288,7 +1290,7 @@ import UniformTypeIdentifiers
         }
         var empty = "暂无条目"
         if workspace.mode == .search && query.isEmpty { empty = "输入文字，在整个项目中查找" }
-        if workspace.mode == .files && !query.isEmpty { empty = "没有匹配的文件" }
+        if workspace.mode == .files { empty = query.isEmpty ? "目录为空" : "没有匹配的文件" }
         workspace.setRows(rows, empty: empty)
     }
 
@@ -1408,10 +1410,16 @@ import UniformTypeIdentifiers
             }
             return result
         }
-        let files = filtering ? catalog.files.filter { path in
-            let nameStart = path.lastIndex(of: "/").map { path.index(after: $0) } ?? path.startIndex
-            return path[nameStart...].localizedCaseInsensitiveContains(query)
-        } : catalog.files
+        let files: [String]
+        if filtering {
+            let key = FilenameOrdinalSearch.key(query)
+            files = catalog.files.filter { path in
+                let nameStart = path.lastIndex(of: "/").map { path.index(after: $0) } ?? path.startIndex
+                return FilenameOrdinalSearch.matches(path[nameStart...], key: key)
+            }
+        } else {
+            files = catalog.files
+        }
         let directories: [Entry] = filtering ? [] : catalog.directories.map { ($0[...], true) }
         return collect(directories + files.map { ($0[...], false) }, prefix: "", depth: 0)
     }
@@ -1419,7 +1427,7 @@ import UniformTypeIdentifiers
     private func choose(_ row: SidebarRow) {
         if let group = row.group {
             if workspace.mode == .files {
-                if workspace.filterText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if FilenameOrdinalSearch.query(workspace.filterText).isEmpty {
                     if expandedFileDirectories.remove(group) == nil { expandedFileDirectories.insert(group) }
                 } else if collapsedSearchDirectories.remove(group) == nil {
                     collapsedSearchDirectories.insert(group)

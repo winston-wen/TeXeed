@@ -1,0 +1,35 @@
+{
+  "reference": "2235abb",
+  "rawJob": "markdown-tab-handoff-win-2235abb-1796499031422",
+  "rawEvents": "native-v4/markdown-tab-handoff.jsonl",
+  "durationSeconds": 4.52,
+  "exitCode": 0,
+  "continuousTab": {
+    "keysAndReplacementCharactersInOneNativeBatch": true,
+    "tabs": [
+      {"cell": "Value", "selectionUTF16": [0, 5], "replacement": "V-new"},
+      {"cell": "A11", "selectionUTF16": [0, 3], "replacement": "A11-edited"},
+      {"cell": "Alpha", "selectionUTF16": [0, 5], "replacement": "Alpha-done"}
+    ],
+    "visibleLinesPendingRefreshAtLastTwoCells": true,
+    "pendingAsynchronousMarkdownLayoutObserved": false,
+    "focusAfterFinalTab": "AvalonEdit TextArea",
+    "sourceLineAfterFinalTab": 6,
+    "immediateCaretUTF16": 74
+  },
+  "leavingFirstCell": {
+    "cell": "First",
+    "key": "Shift+Tab",
+    "focus": "AvalonEdit TextArea",
+    "sourceLine": 6,
+    "caretUTF16": 62
+  },
+  "crossingRowAndBack": {
+    "clickedCell": "Value",
+    "forward": {"cell": "A11", "selectionUTF16": [0, 3], "caretUTF16": 0},
+    "backward": {"cell": "Value", "selectionUTF16": [0, 5], "caretUTF16": 0}
+  },
+  "draftMatchedInEachCase": true,
+  "secondTablePreserved": true,
+  "originalDiskBytesAndMtimePreserved": true
+}

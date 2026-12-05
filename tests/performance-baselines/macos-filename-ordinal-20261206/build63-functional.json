@@ -1,0 +1,87 @@
+{
+  "emptyDirectoryLabel": "目录为空",
+  "loadedMainStillOpen": true,
+  "queries": [
+    {
+      "query": "STRASSE",
+      "rows": []
+    },
+    {
+      "query": "STRAẞE ESSAY",
+      "rows": []
+    },
+    {
+      "query": "CAFÉ DRAFT",
+      "rows": []
+    },
+    {
+      "query": "CAFE",
+      "rows": [
+        "names",
+        "Café draft.txt"
+      ]
+    },
+    {
+      "query": "café draft",
+      "rows": [
+        "names",
+        "Café draft.txt"
+      ]
+    },
+    {
+      "query": "ID",
+      "rows": [
+        "names",
+        "id plain.txt"
+      ]
+    },
+    {
+      "query": "  ID PLAIN　",
+      "rows": [
+        "names",
+        "id plain.txt"
+      ]
+    },
+    {
+      "query": "SCOPE",
+      "rows": []
+    },
+    {
+      "query": "Kelvin meter",
+      "rows": []
+    },
+    {
+      "query": "𐐀 notes",
+      "rows": [
+        "names",
+        "𐐨 notes.txt"
+      ]
+    },
+    {
+      "query": "Μ symbol",
+      "rows": [
+        "names",
+        "µ symbol.txt"
+      ]
+    },
+    {
+      "query": "​",
+      "rows": [
+        "names",
+        "​Marker.txt"
+      ]
+    },
+    {
+      "query": "Ᲊ tangent",
+      "rows": []
+    },
+    {
+      "query": "ᲊ tangent",
+      "rows": [
+        "names",
+        "ᲊ tangent.txt"
+      ]
+    }
+  ],
+  "macBuild": 63
+}

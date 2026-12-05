@@ -127,7 +127,7 @@ Win 0.6.20（`2235abb`）与 Mac 在 520 × 640 的阅读区打开 SHA-256 一�
 
 项目树右键或 Control+点击文件行时，菜单命令作用于鼠标所在文件，原有选中项保持。TeX 文件提供「作为主文件打开」「重命名」「优先显示」。已置顶的文件可取消优先显示。单击文件夹可展开或收起，右键菜单只用于文件行。 [项目树原生复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
 
-「项目文件」的搜索忽略大小写，按文件名筛选并展开匹配文件的父目录。清空后恢复原有的目录展开状态，保留活动源码和光标位置。同一项目切换主文件时，当前筛选和目录展开状态随项目保留。 [文件名筛选复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)
+「项目文件」按 Windows 的文件名规则忽略大小写，区分预组字符和组合字符序列，并展开命中文件的父目录。清空后恢复原目录展开状态，保留活动源码和光标位置。空项目目录显示「目录为空」。同一项目切换主文件时，当前筛选和目录展开状态随项目保留。 [文件名筛选复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)
 
 TeX 项目树显示空文件夹及指向文件夹的符号链接。展开链接只显示链接所在行。文件夹首次显示时收起。搜索期间打开命中文件的上级文件夹，清空搜索后恢复手动展开位置。 [目录与搜索原生复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)
 
@@ -320,6 +320,8 @@ TeX 和 Markdown 源码默认使用 15 点等距更纱黑体 SC，深色优先 L
 
 Markdown 在同一个源码标签内就地排版。右键「格式化文档」在 Markdown 中保留当前内容；TeX 标签从原菜单执行格式化。光标进入粗体、斜体或公式时，当前范围显示原始写法，移开后恢复排版。用「编辑 → 切换到 Markdown 源码」或 ⌘/ 查看全篇源码，菜单随后显示「切换到就地编辑」。独立 Markdown 项目隐藏编译输出入口，「文件」菜单显示「保存」。切换保留文档草稿、撤销记录、光标和顶部可见行。文档大纲使用 Markdown 标题，修改后跟随草稿更新。
 
+原位排版的链接随主题使用强调色并保留下划线。行内代码使用等宽字体，底色沿用主题面板色。深浅主题切换保持原有光标和源码内容。 [原生颜色与切换记录](../tests/performance-baselines/macos-markdown-inline-theme-20261206/)
+
 在原位排版和 Markdown 源码中，Return 沿用物理行的空格和 Tab 缩进。拆分文本或替换选区后，光标停在新一行的缩进末尾。换行沿用所在行的分隔符，未以换行结尾的末行沿用上一行。同一次撤销恢复换行、缩进和原选区。原位表格沿用单元格内的 Enter 操作。两端用两份 UTF-8 BOM 和 CRLF 夹具实测了嵌套列表里新增同级子项，以及源码中用 Shift+Return 替换选区并保留 Tab、空格和剩余文字。两份文件保存后的 SHA-256 均一致。重做选区换行时，两端都选中新插入的换行。Mac 实测 CRLF 夹具仅选中两个 UTF-16 单元，按向右键将光标放在新行开头的偏移 9。LF 夹具仅选中一个单元。 [Windows 事件记录](../tests/performance-baselines/macos-markdown-newline-20261206/windows-2235abb.json) · [Mac 重做与文件字节](../tests/performance-baselines/macos-markdown-newline-20261206/matching-fixtures-redo-appkit.json)
 
 七对样本中，从 Return 到异步排版完成的用时中位数为 225.65 → 224.58 ms，净存活堆内存的配对差中位数为 −174,352 字节，可见源码控件数未变。 [原生回归](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) · [原始字节与配对样本](../tests/performance-baselines/macos-markdown-newline-20261206/)
@@ -327,6 +329,8 @@ Markdown 在同一个源码标签内就地排版。右键「格式化文档」�
 CRLF 夹具的七对源码重做样本中，从重做到完成源码布局的用时中位数为 1.14 → 1.42 ms。重做时额外绘制换行选区，可见源码控件数未变，净存活堆内存的配对差中位数为 −704 字节。 [重做配对样本](../tests/performance-baselines/macos-markdown-newline-20261206/redo-paired.json)
 
 单击表格进入单元格。Tab 和 Shift+Tab 移动并选中相邻单元格的内容，Enter 或 Esc 立即返回表格后的正文并保留输入。接着点击另一张表或正文时，焦点和光标留在新位置，先前的单元格内容继续写入草稿。表格沿用整篇文档的撤销、重做和保存。缩窄窗口时，单元格中的长输入换行，其他单元格保持排版。 [双表焦点复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)
+
+末格的 Tab 和首格的 Shift+Tab 都返回表格后的正文。两端在同一份双表文档中连续输入和跨行选格，正向和反向操作均保留输入、另一张表和原文件。 [双端连续 Tab 记录](../tests/performance-baselines/macos-markdown-cell-tab-20261206/)
 
 单元格读态按 Markdown 解析显示转义后的标点，输入时保留作者写入的转义。引用内的分隔线随引用标记显示为行内横线，光标进入本行后同时显示引用和分隔线源码，离开后恢复排版。两端用同一份无 BOM 的 UTF-8 夹具验证进格、Esc、跳到文首、返回末行及文件字节。[实测与夹具](../tests/performance-baselines/macos-markdown-inline-boundaries-20261206/README.md)
 
@@ -359,6 +363,10 @@ Mac 的「文件 → 打印与预览」支持阅读当前页、视口裁切、�
 同夹具的七对 Mac 样本中，切到第 3 页重开并显示首帧的中位数从 188 ms 增至 436 ms，可见控件从 48 个增至 49 个，新增为「取消」。该阶段每对净存活内存增量的中位数为 0.33 MB。打开空白 AppKit 模态窗口本身耗时约 270 ms，改用窗口动画选项或零时长动画上下文后耗时相近。 [耗时和分配样本](../tests/performance-baselines/macos-print-owner-20261206/native.json)
 
 范围、奇偶页及「单页」「每张多页」「小册子」「海报」均可直接点击。输入「指定页」会启用该范围，切换范围及版式后保留所填的页码。 [高级打印原生复测](../tests/TeXeed.Mac.Tests/print_entry_native/run.py)
+
+页面设置校验纸张尺寸或边距失败时，保留当前输入框的焦点和选区。修正后可直接按 Return 重新确认，按 Esc 放弃尚未应用的设置。 [页面设置焦点复测](../tests/TeXeed.Mac.Tests/print_page_setup_focus_native/run.py)
+
+两端实测输入 24 mm 后提交，错误提示出现时仍选中数字 `4`。直接输入 `5` 并确认，重开设置都保留 25 mm。Windows 本次使用 Microsoft Print to PDF，实际预览纸张为 A4。Mac 在无打印队列条件下，实际预览和本地导出首面均为 25 × 297 mm。 [Windows 原版](../tests/performance-baselines/macos-print-page-setup-focus-20261206/windows-2235abb.json) · [Mac 预览及导出尺寸](../tests/performance-baselines/macos-print-page-setup-focus-20261206/paper-geometry-native.json)
 
 高级打印窗口内，⌘P 和 Control+P 与「打印」按钮走同一提交步骤。光标留在「指定页」输入框时，提交使用正在编辑的页码。无效页码留在窗口中提示。长按快捷键只提交一单。页面设置等浮窗打开时，打印窗口等待浮窗关闭。
 

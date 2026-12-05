@@ -1364,6 +1364,14 @@ Apple M6、macOS 27.2.1。使用 Windows WPF `2235abb` 的同一份三页 PDF，
 
 用同一份三页 PDF 复测页面设置重开，构建 15 `abbff8c` 和候选交错预热一对，采样七对。首次打印栅格中位耗时为 131.65→134.09 ms，配对差中位数 +1.42 ms。页面设置从点击至面板布局完成为 281.64→287.18 ms，配对差中位数 +0.23 ms。预览窗口和设置面板分别均为 47 和 20 个可见控件。设置面板在用净堆的配对差中位数为 +392,352 B，范围 −9.13 至 +8.48 MB，含 AppKit 缓存及预览图像。用 `print_entry_native/run.py --compare-settings abbff8c --samples 8` 配合相同的桥接程序与 PDF 复测。 [逐次样本](../tests/performance-baselines/macos-print-controls-20261205/paper-settings-native.json)
 
+### macOS 页面设置校验焦点（2026-12-06）
+
+在不连接打印队列的高级打印窗口，用同一三页彩色 PDF 打开页面设置。把自定义纸张宽度填为 24 mm，保留数字 `4` 的选区并按 Return。构建 61 的错误提示出现后，焦点移到窗口。候选保留原输入框和选区，下一个数字键 `5` 把宽度修正为 25 mm，再按 Return 应用。重开确认宽度后，再输入 24 并按 Esc，重开仍是 25 mm。 [页面设置原生复测](../tests/TeXeed.Mac.Tests/print_page_setup_focus_native/run.py)
+
+Windows 原版同样在校验失败后保留宽度框和 `[1,1]` 选区。直接键入 `5` 后光标移到偏移 2，按 Enter 成功确认，焦点回到「页面设置…」按钮。重开宽度为 25 mm，再输入 24 后按 Esc，保留刚确认的值。Windows 的 Microsoft Print to PDF 仍以 A4 排版。Mac 无队列时拒绝 24 mm 后保留 A4 预览，确认 25 mm 后首面纸张为 25 × 297 mm、预览栅格为 108 × 1286。用 `--geometry` 复测并执行原生「保存排版 PDF」，导出的首、末面为 70.86614 × 841.8898 点，自动横向的第二面为 841.8898 × 70.86614 点。 [Windows 原版焦点和纸型](../tests/performance-baselines/macos-print-page-setup-focus-20261206/windows-2235abb.json) · [Mac 实际纸面与 MediaBox](../tests/performance-baselines/macos-print-page-setup-focus-20261206/paper-geometry-native.json)
+
+在 Apple M6、macOS 27.2.1 上与构建 61 `1467706` 预热一对后交错采七对。计时从 Return 分发到校验提示出现，同步耗时中位数 7.36 → 6.13 ms，配对差为 −1.83 ms。等待 115 ms 的校验布局结束后，净在用堆配对中位差 −5,808 B，范围 −104,256 至 +103,360 B。两版错误提示出现前均有 19 个可见控件，出现后均为 20 个。 [逐次焦点与性能样本](../tests/performance-baselines/macos-print-page-setup-focus-20261206/native.json)
+
 ### macOS 高级打印直接选择（2026-12-05）
 
 Apple M6、macOS 27.2.1、构建 20 `efb33bc` 和候选共用一份三页混合 PDF 及 Release 桥接。离屏优化构建预热一对后交错采五对。四个范围、三个奇偶筛选和四个版式可在默认及最小窗口直接操作，共 11 个选项。Mac 原生测试输入 `3, 1-3，2`，依次得到 3、1、2，奇数页得到 3、1，偶数页得到 2。四合一、小册子和自动方向的 180% 海报分别生成 1、2、9 个输出面。当前页与视图区域均使用第 2 页，裁切另生成一面可重新打开的 PDF。 [原生复测，使用 --direct-choices](../tests/TeXeed.Mac.Tests/print_entry_native/run.py) · [逐次原生样本](../tests/performance-baselines/macos-print-direct-choices-20261205/native.json)
@@ -1680,6 +1688,23 @@ Windows 原版 `2235abb` 的真实项目树显示空目录和 NTFS 目录联接�
 | 清空 | 4.25→4.75 ms | 418,976→435,360 B | 23→23 |
 
 输入文件名时，候选从空结果布局两行，基准从已有三行移除一行。此阶段在用净堆的配对中位差为 +234,000 B。合计两个筛选阶段后，配对中位差为 +50,544 B，各对为 +13,664 至 +80,448 B。将清空也计入后，同步耗时总和的配对中位差为 −1.39 ms，净堆变化之和仍有 +58,736 B 的中位差。采样包含原生行布局和 AppKit 缓存，未按调用栈拆分剩余净堆差。
+
+### macOS 项目文件名 Unicode 匹配（2026-12-06）
+
+文件名筛选按 .NET 的 `OrdinalIgnoreCase` 等价类生成一个标量键，查询只生成一次键，再对文件名键做字面子串比较。查询两端按原版 `String.Trim()` 的字符集合处理。Swift 数据来自 Windows 原版 `2235abb` 使用的 .NET 10.0.15 和系统 ICU，包含 1,470 个等价项和 25 个首尾空白字符。同版本的 Mac .NET 多出八个等价项，原生夹具覆盖了其中的西里尔 Tje 差异。在临时目录用 `dotnet run --file OrdinalFilenameOracle.cs -- hash` 读取版本和数据摘要，省去 `-- hash` 可输出原始表。用 `dotnet run --file OrdinalFilenameOracle.cs -- swift ordinal.tsv` 生成 Swift 数据。独立 Swift 验证器读同一原始表，逐一核对所有合法 Unicode 标量的匹配键和查询首尾处理。 [参考实现与生成器](../tests/TeXeed.Mac.Tests/workspace_native/OrdinalFilenameOracle.cs) · [逐标量验证](../tests/TeXeed.Mac.Tests/workspace_native/VerifyFilenameOrdinal.swift) · [Windows 原生样本及摘要](../tests/performance-baselines/macos-filename-ordinal-20261206/windows-2235abb.json) · [Windows 原始表](../tests/performance-baselines/macos-filename-ordinal-20261206/windows-ordinal.tsv)
+
+使用真实文件名在 AppKit 复测 sharp S（ß、ẞ）、带点与不带点的 I、Kelvin 符号、Deseret、大写希腊字母与微符号、预组与组合重音，以及零宽空格。查询 `CAFE` 可匹配 `Cafe` 后跟组合重音的文件名，带重音的预组查询保留独立字符序列。移走已打开项目的最后一个文件 `main.tex`，在目录缓存刷新后，空查询显示「目录为空」，项目和原源码仍在当前窗口。 [原生功能样本](../tests/performance-baselines/macos-filename-ordinal-20261206/native-functional.json)
+
+在 Apple M6、macOS 27.2.1 上，用同一个 Release 桥接和 1260 × 767 点离屏 AppKit 窗口对照构建 62（`10a4983`），交错测七对新进程。夹具含 1,800 个真实文件，命中 450 个文件及一个父目录。计时覆盖搜索框变更和同步布局，等 70 ms 再布局并读取在用净堆及侧栏可见控件。 [原生复测，使用 --filename-ordinal measure](../tests/TeXeed.Mac.Tests/workspace_native/run.py) · [逐次样本](../tests/performance-baselines/macos-filename-ordinal-20261206/native.json)
+
+| 操作 | 同步耗时中位数 | 在用净堆中位数 | 可见控件 |
+| --- | ---: | ---: | ---: |
+| 首次进入目录 | 55.79→57.23 ms | 619,152→637,120 B | 13→13 |
+| 筛选命中文件 | 11.05→10.59 ms | 2,129,808→2,113,152 B | 56→56 |
+| 筛选无匹配 | 3.91→3.48 ms | −2,023,584→−2,020,544 B | 11→11 |
+| 清空 | 3.55→3.42 ms | 145,360→145,216 B | 13→13 |
+
+首次进入目录的同步耗时配对中位差为 +1.80 ms，各对为 −7.49 至 +5.76 ms。净堆配对中位差为 +16,320 B，各对为 −1,250,208 至 +1,271,328 B，包含首次初始化查询空白字符集、目录枚举和 AppKit 缓存。命中、无匹配和清空的同步耗时配对中位差分别为 −0.43、−0.77 和 +0.26 ms，净堆配对中位差分别为 −18,720、−192 和 −1,888 B。
 
 ### macOS 源码编辑器右键菜单（2026-12-05）
 
@@ -2009,3 +2034,7 @@ Windows 原版和 Mac 使用同一份带 UTF-8 BOM 和 CRLF 的 `notes.md`，在
 ### AI 实时提问的引用和标签
 
 在相同回环 Responses 夹具中，Windows 和 Mac 的实时提问右键均可选中问题和已送出的批注。Mac 存盘回执只更新提问末尾，八轮旧答复的夹具中，原有选区的实际字形在延迟布局后移动 0 点。与构建 58 比较七对，纯文字和带引文的存盘用时配对中位差分别为 −0.53 和 −15.20 ms，可见控件均为 26 个。带引文的净在用堆增量中位为 67,584 B，包含新增可选链接及相关布局缓存。 [双端记录、分配量对照及原生复测](../tests/performance-baselines/macos-ai-live-question-menu-20261206/)
+
+### Markdown 链接和行内代码主题
+
+使用同一个不外发网络请求的 Markdown 夹具，切换深色和浅色，测量实际应用到 TextKit 排版区的链接和代码属性，同时核对源码光标。与构建 62 交错采样七对。首次切换的同步和延迟布局用时配对中位差分别为 +0.074 和 −0.060 ms，净在用堆增加 389,856 B，其中属性更新阶段增加 377,360 B。在同进程预先切过两种主题后，属性更新阶段仍有接近的瞬时增量，70 ms 后的净在用堆配对中位差为 +15,568 B。两种采样的可见控件数都相同。每次排版为同类链接和代码复用颜色对象。 [同场景逐对样本](../tests/performance-baselines/macos-markdown-inline-theme-20261206/)

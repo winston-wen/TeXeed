@@ -1,0 +1,207 @@
+{
+  "baseline": {
+    "emptyDirectoryLabel": "暂无条目",
+    "loadedMainStillOpen": true,
+    "queries": [
+      {
+        "query": "STRASSE",
+        "rows": [
+          "names",
+          "Straße essay.txt",
+          "Straẞe review.txt"
+        ]
+      },
+      {
+        "query": "STRAẞE ESSAY",
+        "rows": [
+          "names",
+          "Straße essay.txt"
+        ]
+      },
+      {
+        "query": "CAFÉ DRAFT",
+        "rows": [
+          "names",
+          "Café draft.txt"
+        ]
+      },
+      {
+        "query": "CAFE",
+        "rows": []
+      },
+      {
+        "query": "café draft",
+        "rows": [
+          "names",
+          "Café draft.txt"
+        ]
+      },
+      {
+        "query": "ID",
+        "rows": [
+          "names",
+          "id plain.txt"
+        ]
+      },
+      {
+        "query": "  ID PLAIN　",
+        "rows": [
+          "names",
+          "id plain.txt"
+        ]
+      },
+      {
+        "query": "SCOPE",
+        "rows": [
+          "names",
+          "ſcope page.txt"
+        ]
+      },
+      {
+        "query": "Kelvin meter",
+        "rows": [
+          "names",
+          "Kelvin meter.txt"
+        ]
+      },
+      {
+        "query": "𐐀 notes",
+        "rows": []
+      },
+      {
+        "query": "Μ symbol",
+        "rows": [
+          "names",
+          "µ symbol.txt"
+        ]
+      },
+      {
+        "query": "​",
+        "rows": [
+          "names",
+          "main.tex · 主文件"
+        ]
+      },
+      {
+        "query": "Ᲊ tangent",
+        "rows": [
+          "names",
+          "ᲊ tangent.txt"
+        ]
+      },
+      {
+        "query": "ᲊ tangent",
+        "rows": [
+          "names",
+          "ᲊ tangent.txt"
+        ]
+      }
+    ]
+  },
+  "baselineVersion": "0.6.20 macOS build 62 (10a4983)",
+  "candidate": {
+    "emptyDirectoryLabel": "目录为空",
+    "loadedMainStillOpen": true,
+    "queries": [
+      {
+        "query": "STRASSE",
+        "rows": []
+      },
+      {
+        "query": "STRAẞE ESSAY",
+        "rows": []
+      },
+      {
+        "query": "CAFÉ DRAFT",
+        "rows": []
+      },
+      {
+        "query": "CAFE",
+        "rows": [
+          "names",
+          "Café draft.txt"
+        ]
+      },
+      {
+        "query": "café draft",
+        "rows": [
+          "names",
+          "Café draft.txt"
+        ]
+      },
+      {
+        "query": "ID",
+        "rows": [
+          "names",
+          "id plain.txt"
+        ]
+      },
+      {
+        "query": "  ID PLAIN　",
+        "rows": [
+          "names",
+          "id plain.txt"
+        ]
+      },
+      {
+        "query": "SCOPE",
+        "rows": []
+      },
+      {
+        "query": "Kelvin meter",
+        "rows": []
+      },
+      {
+        "query": "𐐀 notes",
+        "rows": [
+          "names",
+          "𐐨 notes.txt"
+        ]
+      },
+      {
+        "query": "Μ symbol",
+        "rows": [
+          "names",
+          "µ symbol.txt"
+        ]
+      },
+      {
+        "query": "​",
+        "rows": [
+          "names",
+          "​Marker.txt"
+        ]
+      },
+      {
+        "query": "Ᲊ tangent",
+        "rows": []
+      },
+      {
+        "query": "ᲊ tangent",
+        "rows": [
+          "names",
+          "ᲊ tangent.txt"
+        ]
+      }
+    ]
+  },
+  "fixture": "Real Unicode filenames in a temporary project; last main.tex removed while the project remained open",
+  "method": "Unshown native AppKit fields and project rows; actual filename scalar sequences asserted",
+  "oracle": {
+    "aliases": 1470,
+    "darwinOracleHadExtraAliases": [
+      "U+1C8A",
+      "U+A7CB",
+      "U+A7CD",
+      "U+A7CF",
+      "U+A7D3",
+      "U+A7D5",
+      "U+A7DB",
+      "U+A7DC"
+    ],
+    "runtime": "Windows .NET 10.0.15 used with TeXeed 2235abb",
+    "scalarsExhaustivelyVerified": true,
+    "sha256": "FE4F9B2D362F9F3E5F08DA23DDCB9353228F7CA90877E1BD535A5D6450921DE6",
+    "trimScalars": 25
+  }
+}

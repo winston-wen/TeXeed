@@ -1,0 +1,51 @@
+{
+  "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+  "leavingFirstCell": {
+    "activeCellEditor": false,
+    "caretRect": [
+      25,
+      474,
+      0,
+      18
+    ],
+    "clickedCell": "First",
+    "diskUntouched": true,
+    "draftUntouched": true,
+    "immediateCaretUTF16": 62,
+    "settledCaretUTF16": 62,
+    "sourceFocusedImmediately": true
+  },
+  "crossingRowAndBack": {
+    "activeCellEditor": true,
+    "backward": {
+      "cell": "Value",
+      "selectionUTF16": [
+        0,
+        5
+      ],
+      "visibleSelectionRect": [
+        428.5,
+        542.5,
+        41.69638633728027,
+        18
+      ]
+    },
+    "clickedCell": "Value",
+    "diskUntouched": true,
+    "draftUntouched": true,
+    "forward": {
+      "cell": "A11",
+      "selectionUTF16": [
+        0,
+        3
+      ],
+      "visibleSelectionRect": [
+        34.5,
+        507,
+        24.140625,
+        18
+      ]
+    },
+    "returnedCellFocusAndSelectionRetained": true
+  }
+}

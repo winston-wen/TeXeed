@@ -346,6 +346,10 @@ struct MarkdownEditorLayout: Decodable {
         storage.removeAttribute(.backgroundColor, range: extent)
         manager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: extent)
         if let layout {
+            let palette = Palette(dark: dark)
+            let codeBackground = palette.panel
+            let linkStyle: [NSAttributedString.Key: Any] = [.foregroundColor: palette.accent,
+                .underlineStyle: NSUnderlineStyle.single.rawValue]
             let headingFactors: [CGFloat] = [1, 1.85, 1.48, 1.23, 1.10, 1, 1]
             for block in layout.blocks where NSMaxRange(block.range) <= all.length {
                 if block.kind == .heading, headingFactors.indices.contains(block.level) {
@@ -370,9 +374,9 @@ struct MarkdownEditorLayout: Decodable {
                     storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
                 case .code:
                     storage.addAttribute(.font, value: NSFont.monospacedSystemFont(ofSize: textFont.pointSize, weight: .regular), range: range)
-                    storage.addAttribute(.backgroundColor, value: color.withAlphaComponent(0.08), range: range)
+                    storage.addAttribute(.backgroundColor, value: codeBackground, range: range)
                 case .link:
-                    storage.addAttributes([.foregroundColor: NSColor.linkColor, .underlineStyle: NSUnderlineStyle.single.rawValue], range: range)
+                    storage.addAttributes(linkStyle, range: range)
                 default: break
                 }
             }

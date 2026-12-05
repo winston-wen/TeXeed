@@ -1,0 +1,51 @@
+{
+  "build": 62,
+  "sourceCommit": "10a4983",
+  "macOS": "27.2.1",
+  "outsideApplication": [
+    true,
+    true,
+    true
+  ],
+  "originalForegroundProcessRestored": true,
+  "distinctProcesses": true,
+  "source": "AppKit NSURL dragging session",
+  "copyOperations": [
+    1,
+    1,
+    1
+  ],
+  "modifierBeforeDrag": [
+    true,
+    true,
+    true
+  ],
+  "destination": [
+    {
+      "shift": true,
+      "modifierFlags": 131072,
+      "kind": "reference",
+      "path": "project/parts/notes.txt"
+    },
+    {
+      "shift": true,
+      "modifierFlags": 131072,
+      "kind": "upload",
+      "path": "outside/notes.txt"
+    },
+    {
+      "shift": true,
+      "modifierFlags": 131072,
+      "kind": "reference",
+      "path": "outside/live-dir"
+    }
+  ],
+  "durableEntries": 3,
+  "draftPreserved": true,
+  "loopback": {
+    "requests": 4,
+    "projectReference": "DROP-PROJECT-A2",
+    "outsideSnapshot": "DROP-OUTSIDE-B1",
+    "outsideDirectory": "OUTSIDE-DIR-NEW"
+  }
+}

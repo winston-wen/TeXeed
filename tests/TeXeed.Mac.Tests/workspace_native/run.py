@@ -34,6 +34,26 @@ def catalogue_fixture(run):
     return main_file
 
 
+def filename_ordinal_fixture(run, measure):
+    project = run / "FilenameOrdinal"
+    names = project / "names"
+    names.mkdir(parents=True)
+    main = project / "main.tex"
+    main.write_text("\\documentclass{article}\n\\begin{document}\nFile names.\n\\end{document}\n", encoding="utf-8")
+    if measure:
+        filenames = [
+            f"{index:04d} {'METHOD' if index % 4 == 0 else 'chapter'} {'方法' if index % 2 else 'notes'}.txt"
+            for index in range(1799)
+        ]
+    else:
+        filenames = ["Straße essay.txt", "Straẞe review.txt", "Cafe\u0301 draft.txt", "Café final.txt",
+                     "ıd lower.txt", "İd dotted.txt", "id plain.txt", "ſcope page.txt",
+                     "Kelvin meter.txt", "𐐨 notes.txt", "µ symbol.txt", "\u200bMarker.txt", "\u1c8a tangent.txt"]
+    for filename in filenames:
+        (names / filename).touch()
+    return main
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
@@ -46,6 +66,9 @@ def main():
     parser.add_argument("--catalogue-only", action="store_true", help="Check the native project tree with empty and linked directories")
     parser.add_argument("--catalogue-before", action="store_true", help="Measure the catalogue before directory rows were supported")
     parser.add_argument("--file-filter", choices=("before", "check"), help="Compare project file filtering on a ResearchNote copy")
+    parser.add_argument("--filename-ordinal", choices=("before", "check", "measure"),
+                        help="Verify Unicode filename filtering or measure a 1,800-file project")
+    parser.add_argument("--binary", type=Path, help="Use a compiled native probe")
     args = parser.parse_args()
     if args.catalogue_before and not args.catalogue_only:
         parser.error("--catalogue-before requires --catalogue-only")
@@ -55,27 +78,31 @@ def main():
 
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
-    source = run / "source"
-    source.mkdir()
-    for original in sorted(args.sources.glob("*.swift")):
-        if original.name == "AppDelegate.swift":
-            code = original.read_text()
-            start = code.index("@main struct TeXeedMain")
-            end = code.index("@MainActor final class AppDelegate")
-            code = code[:start] + code[end:]
-            if args.catalogue_only or args.divider_history or args.file_filter:
-                code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
-            if args.file_filter:
-                code = code.replace("        window.makeKeyAndOrderFront(nil)\n", "", 1)
-            (source / original.name).write_text(code)
-        else:
-            shutil.copy2(original, source / original.name)
-    binary = run / "TeXeedWorkspaceProbe"
-    probe = run / "Probe.swift"
-    shutil.copy2(HERE / "Probe.swift", probe)
-    optimization = ["-O"] if args.catalogue_only or args.file_filter else []
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *map(str, source.glob("*.swift")),
-                    str(probe), "-o", str(binary)], check=True)
+    if args.binary:
+        binary = args.binary.resolve()
+    else:
+        source = run / "source"
+        source.mkdir()
+        for original in sorted(args.sources.glob("*.swift")):
+            if original.name == "AppDelegate.swift":
+                code = original.read_text()
+                start = code.index("@main struct TeXeedMain")
+                end = code.index("@MainActor final class AppDelegate")
+                code = code[:start] + code[end:]
+                offscreen = args.file_filter or args.filename_ordinal
+                if args.catalogue_only or args.divider_history or offscreen:
+                    code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
+                if offscreen:
+                    code = code.replace("        window.makeKeyAndOrderFront(nil)\n", "", 1)
+                (source / original.name).write_text(code)
+            else:
+                shutil.copy2(original, source / original.name)
+        binary = run / "TeXeedWorkspaceProbe"
+        probe = run / "Probe.swift"
+        shutil.copy2(HERE / "Probe.swift", probe)
+        optimization = ["-O"] if args.catalogue_only or args.file_filter or args.filename_ordinal else []
+        subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *map(str, source.glob("*.swift")),
+                        str(probe), "-o", str(binary)], check=True)
 
     home = run / "home"
     home.mkdir()
@@ -86,7 +113,10 @@ def main():
         other = run / "SecondNote"
         shutil.copytree(REPO / "examples/ResearchNote", other, ignore=shutil.ignore_patterns(".texeed"))
         env["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"] = str(other / "main.tex")
-    if args.catalogue_only:
+    if args.filename_ordinal:
+        env["TEXEED_WORKSPACE_PROBE"] = str(filename_ordinal_fixture(run, args.filename_ordinal == "measure"))
+        env["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"] = args.filename_ordinal
+    elif args.catalogue_only:
         env["TEXEED_WORKSPACE_PROBE"] = str(catalogue_fixture(run))
         env["TEXEED_WORKSPACE_PROBE_CATALOGUE"] = "before" if args.catalogue_before else "check"
     elif not args.settings_only:
