@@ -41,8 +41,8 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
 
-    override func setFrameSize(_ newSize: NSSize) {
-        super.setFrameSize(newSize)
+    override func layout() {
+        super.layout()
         refreshSize()
     }
 
