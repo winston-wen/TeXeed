@@ -1342,6 +1342,8 @@ Apple M6、macOS 27.2.1。使用 Windows WPF `2235abb` 的同一份三页 PDF，
 
 首开时 AppKit 进程的配对净在用分配中位减少 1,078,176 B。设置控件随面板打开创建。手动短边切换的配对中位增量为 3,920 B，个别样本波动约 ±9.4 MB，采样未拆分预览栅格和系统缓存。Windows 与 Mac 另逐项核对 91.38% 适合倍率、倍率焦点和滚轮、子窗口页码与回传时机、混合/逆序指定页、份数顺序、页面设置取消及 25 × 540 mm 纸张和 500 mm 边距。Windows 每格滚轮移动 48 DIP，Mac 移动等物理距离 36 点，Shift 保持纵向。 [原生交互结果](../tests/performance-baselines/macos-print-controls-20261205/interaction.json)
 
+用同一份三页 PDF 复测页面设置重开，构建 15 `abbff8c` 和候选交错预热一对，采样七对。首次打印栅格中位耗时为 131.65→134.09 ms，配对差中位数 +1.42 ms。页面设置从点击至面板布局完成为 281.64→287.18 ms，配对差中位数 +0.23 ms。预览窗口和设置面板分别均为 47 和 20 个可见控件。设置面板在用净堆的配对差中位数为 +392,352 B，范围 −9.13 至 +8.48 MB，含 AppKit 缓存及预览图像。用 `print_entry_native/run.py --compare-settings abbff8c --samples 8` 配合相同的桥接程序与 PDF 复测。 [逐次样本](../tests/performance-baselines/macos-print-controls-20261205/paper-settings-native.json)
+
 ### macOS 打印入口和初始输出面（2026-12-05）
 
 在同一台 Mac 上使用 Hyper-V 专项中 SHA-256 校验一致的三页 PDF，以 180% 缩放停在阅读第 2 页。针对 `3daf8d1` 和候选版交错运行五对独立进程。跟随当前阅读页后，三个打印入口均以「全部」打开在第 2／3 面。双击纸面可打开文件名相同的大图预览。「当前视图区域」各自使用当时的阅读裁切区，Mac 为 265.0 × 354.4 点，Windows 为 217.0 × 266.7 点，两端阅读窗格的实际大小不同。

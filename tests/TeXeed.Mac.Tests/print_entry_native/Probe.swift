@@ -94,6 +94,7 @@ private enum Probe {
                                    "Missing scope options")
             let snapshot: PDFPrintSource = try unwrap(value("source", on: controller), "Missing PDF snapshot")
             let planned: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing print plan")
+            try verifyTaskDefaults(controller, pages: 3)
             try require(planned.count == 3 && number.integerValue == (baseline ? 1 : 2) && scope.indexOfSelectedItem == 0,
                         "Opening from \(route) changed range or face (actual \(number.integerValue))")
             try require(scope.itemTitles == (baseline ? ["全部页面", "阅读当前页", "指定范围", "当前视图区域"]
@@ -106,6 +107,22 @@ private enum Probe {
                         "The reading viewport should capture a partial page")
             samples[route] = ["rasterMilliseconds": elapsed, "netLiveMallocBytes": bytes, "visibleNativeControls": visible,
                               "initialFace": number.integerValue, "title": window.title, "scope": scope.titleOfSelectedItem ?? ""]
+            if route == "fileMenu", CommandLine.arguments.contains("--measure-settings") {
+                let setup = try unwrap(controls.compactMap { $0 as? NSButton }.first { $0.title == "页面设置…" }, "Missing Page Setup")
+                let setupBeforeBytes = liveMallocBytes()
+                let setupStart = DispatchTime.now().uptimeNanoseconds
+                setup.performClick(nil)
+                let sheet = try unwrap(window.attachedSheet, "Missing Page Setup window")
+                sheet.contentView?.layoutSubtreeIfNeeded()
+                let setupElapsed = Double(DispatchTime.now().uptimeNanoseconds - setupStart) / 1_000_000
+                let setupBytes = liveMallocBytes() - setupBeforeBytes
+                let setupControls = views(in: sheet.contentView).compactMap { $0 as? NSControl }
+                samples["pageSetup"] = ["openMilliseconds": setupElapsed, "netLiveMallocBytes": setupBytes,
+                                        "visibleNativeControls": setupControls.filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+                let cancel = try unwrap(setupControls.compactMap { $0 as? NSButton }.first { $0.title == "取消" }, "Missing Page Setup cancel")
+                cancel.performClick(nil)
+                try await wait("closing Page Setup without changing settings") { window.attachedSheet == nil }
+            }
 
             if route == "commandShiftP" {
                 let before: CGImage? = value("image", on: surface)
@@ -130,8 +147,39 @@ private enum Probe {
             window.close()
             try require(viewer.currentPage === viewer.document?.page(at: 1), "Closing print changed the PDF reading page")
         }
+        if CommandLine.arguments.contains("--controls") {
+            fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
+            let reopened = try unwrap(app.windows.first { $0.title == expectedMainTitle && $0.isVisible }, "Missing reopened print task")
+            try verifyTaskDefaults(try unwrap(reopened.windowController as? AdvancedPrintWindow, "Missing reopened print controller"), pages: 3)
+            reopened.close()
+
+            let other = project.appendingPathComponent("second.pdf")
+            let twoPages = try unwrap(PDFDocument(url: pdf), "Missing source PDF for the second task")
+            twoPages.removePage(at: 2)
+            try require(twoPages.write(to: other), "Could not write the separate two-page PDF fixture")
+            workspace.preview.display(other)
+            try await wait("displaying the second print fixture") { workspace.preview.pageCount == 2 }
+            workspace.preview.restoreReadingState(reference)
+            try await wait("choosing page two of the second fixture") { workspace.preview.readingState()?.page == 2 }
+            fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
+            let changed = try unwrap(app.windows.first { $0.title == "打印：second.pdf" && $0.isVisible }, "Missing print task for the second PDF")
+            let second = try unwrap(changed.windowController as? AdvancedPrintWindow, "Missing controller for the second PDF")
+            try verifyTaskDefaults(second, pages: 2)
+            let source: PDFPrintSource = try unwrap(value("source", on: second), "Missing print source for the second PDF")
+            try require(source.readingPage == 1 && source.fileName == "second.pdf", "The second print task reused the first PDF snapshot")
+            changed.close()
+            controlsAudit["newTaskRanges"] = ["1-3", "1-2"]
+        }
         return ["routes": samples, "viewCrop": [viewRegion.minX, viewRegion.minY, viewRegion.width, viewRegion.height],
                 "zoom": reference.zoom, "detailTitle": expectedDetailTitle, "advancedControls": controlsAudit]
+    }
+
+    private static func verifyTaskDefaults(_ controller: AdvancedPrintWindow, pages: Int) throws {
+        let settings: PDFPrintOptions = try unwrap(value("options", on: controller), "Missing initial print settings")
+        try require(settings.mode == .single && settings.scaleMode == .fit && settings.scope == .all && settings.range == "1-\(pages)" &&
+                    settings.paper == .a4 && settings.margins == nil && settings.orientation == .automatic &&
+                    settings.dpi == 300 && settings.color == .color && settings.copies == 1 && settings.duplex == .single,
+                    "Print task inherited paper, range, mode or advanced output from a prior task")
     }
 
     private static func auditControls(parent: NSWindow, detail: NSWindow, controller: AdvancedPrintWindow,
@@ -289,6 +337,54 @@ private enum Probe {
         try await wait("applying advanced output settings") { parent.attachedSheet == nil }
         let applied = try settings()
         try require(applied.dpi == 600 && applied.color == .monochrome, "Advanced settings did not reach print")
+        func setupPaper() throws -> (NSWindow, NSPopUpButton, NSTextField, NSTextField) {
+            try button("页面设置…", in: parent).performClick(nil)
+            let sheet = try unwrap(parent.attachedSheet, "Could not reopen Page Setup")
+            return (sheet, try popup("自定义", in: sheet), try field("纸张宽度 mm", in: sheet), try field("纸张高度 mm", in: sheet))
+        }
+        let (paperDraft, _, firstWidth, firstHeight) = try setupPaper()
+        try button("使用打印机最小页边距", in: paperDraft).performClick(nil)
+        try edit(firstWidth, to: "420", in: paperDraft)
+        try edit(firstHeight, to: "297", in: paperDraft)
+        try button("确定", in: paperDraft).performClick(nil)
+        try await wait("transposed A3 I/O dimensions applied") { parent.attachedSheet == nil }
+        let (standard, standardPreset, standardWidth, standardHeight) = try setupPaper()
+        try require(standardPreset.titleOfSelectedItem?.hasPrefix("A3") == true && standardWidth.doubleValue == 297 &&
+                    standardHeight.doubleValue == 420 && !standardWidth.isEnabled && !standardHeight.isEnabled,
+                    "Reopening transposed A3 should infer A3 and restore physical portrait dimensions")
+        try select("自定义", in: standardPreset)
+        try edit(standardWidth, to: "210.50", in: standard)
+        try edit(standardHeight, to: "297.40", in: standard)
+        try button("确定", in: standard).performClick(nil)
+        try await wait("near-standard size applied") { parent.attachedSheet == nil }
+        let (near, nearPreset, nearWidth, nearHeight) = try setupPaper()
+        try require(nearPreset.titleOfSelectedItem?.hasPrefix("A4") == true && nearWidth.doubleValue == 210.5 &&
+                    nearHeight.doubleValue == 297.4 && !nearWidth.isEnabled && !nearHeight.isEnabled,
+                    "Reopening near-A4 should select its name while retaining the accepted physical dimensions")
+        try button("确定", in: near).performClick(nil)
+        try await wait("near-standard size confirmed without editing") { parent.attachedSheet == nil }
+
+        let mode = try popup("每张多页", in: parent)
+        for (title, value) in [("每张多页", PDFPrintMode.multiple), ("小册子", .booklet), ("海报拼接", .poster), ("单页", .single)] {
+            try select(title, in: mode)
+            try await wait("restoring all settings in \(title)") {
+                guard let restored = try? settings() else { return false }
+                return restored.mode == value && restored.paper == .custom && restored.customPaper == CGSize(width: 210.5, height: 297.4) &&
+                    restored.dpi == 600 && restored.color == .monochrome && restored.orientation == .portrait
+            }
+        }
+        let nearPlan: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing near-A4 print plan")
+        let nearPaper = try unwrap(nearPlan.first?.layout.paper, "Missing near-A4 output paper")
+        try require(abs(nearPaper.width - PDFPrintPlan.points(210.5)) < 0.01 && abs(nearPaper.height - PDFPrintPlan.points(297.4)) < 0.01,
+                    "The output plan replaced the actual dimensions with standard A4")
+        try button("高级打印设置…", in: parent).performClick(nil)
+        let reopened = try unwrap(parent.attachedSheet, "Missing reopened Advanced Print Settings")
+        let reopenedDPI = try popup("600 dpi", in: reopened)
+        let reopenedColor = try popup("黑白", in: reopened)
+        try require(reopenedDPI.titleOfSelectedItem == "600 dpi" && reopenedColor.titleOfSelectedItem == "黑白",
+                    "Changing layout modes lost the accepted output settings")
+        try button("取消", in: reopened).performClick(nil)
+        try await wait("closing reused advanced settings") { parent.attachedSheet == nil }
         let range = try field("指定页码范围", in: parent)
         func selectedPages() -> [Int] {
             let faces: [PDFPrintFace] = value("faces", on: controller) ?? []
@@ -310,6 +406,8 @@ private enum Probe {
         return ["childFace": 3, "invalidPageReset": 3, "validBlurFace": 1, "customScale": 150,
                 "wheel": [151, 151.1], "paperMinimum": 25, "marginMaximum": 500,
                 "advancedDPI": 600, "advancedColor": "monochrome", "physicalJobs": 0,
+                "paperPresetA3": [297, 420], "nearA4": [210.5, 297.4], "nearA4PaperPoints": [nearPaper.width, nearPaper.height],
+                "retainedModes": ["multiple", "booklet", "poster", "single"],
                 "mixedRange": [3, 1, 2], "descendingRange": selectedPages(), "collated": pages(collated), "uncollated": pages(uncollated),
                 "pageDownPoints": abs(pageDown.y - startingPoint.y), "wheelPoints": wheelPoints]
     }

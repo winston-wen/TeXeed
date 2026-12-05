@@ -1,28 +1,24 @@
 import AppKit
 
 struct PDFPrintPageSettings {
-    var paper = PDFPrintPaper.a4
-    var customPaper = CGSize(width: 210, height: 297)
-    var margins: PDFPrintMargins?
+    let dimensions: CGSize
+    let margins: PDFPrintMargins?
+
+    init(dimensions: CGSize = PDFPrintPaper.a4Dimensions, margins: PDFPrintMargins? = nil) {
+        self.dimensions = CGSize(width: min(dimensions.width, dimensions.height), height: max(dimensions.width, dimensions.height))
+        self.margins = margins
+    }
+
+    var paper: PDFPrintPaper {
+        [PDFPrintPaper.a4, .a3, .letter].first { preset in
+            guard let size = preset.presetDimensions else { return false }
+            return abs(size.width - dimensions.width) < 1 && abs(size.height - dimensions.height) < 1
+        } ?? .custom
+    }
 
     mutating func useDriverPaper(_ points: CGSize) {
         guard points.width.isFinite, points.height.isFinite, points.width > 0, points.height > 0 else { return }
-        let mm = CGSize(width: min(points.width, points.height) * 25.4 / 72,
-                        height: max(points.width, points.height) * 25.4 / 72)
-        if let standard = [PDFPrintPaper.a4, .a3, .letter].first(where: {
-            let size = PDFPrintPageSettings(paper: $0).dimensions
-            return abs(size.width - mm.width) < 1 && abs(size.height - mm.height) < 1
-        }) { paper = standard }
-        else { paper = .custom; customPaper = mm }
-    }
-
-    var dimensions: CGSize {
-        switch paper {
-        case .a4: CGSize(width: 210, height: 297)
-        case .a3: CGSize(width: 297, height: 420)
-        case .letter: CGSize(width: 215.9, height: 279.4)
-        case .custom: customPaper
-        }
+        self = PDFPrintPageSettings(dimensions: CGSize(width: points.width * 25.4 / 72, height: points.height * 25.4 / 72), margins: margins)
     }
 }
 
@@ -73,7 +69,7 @@ struct PDFPrintPageSettings {
         }
         sheet.observe(paper) {
             let selected = PDFPrintPaper(rawValue: paper.indexOfSelectedItem) ?? .a4
-            let dimensions = selected == .custom ? settings.dimensions : PDFPrintPageSettings(paper: selected).dimensions
+            let dimensions = selected.presetDimensions ?? settings.dimensions
             width.stringValue = display(dimensions.width)
             height.stringValue = display(dimensions.height)
             enableDimensions()
@@ -108,8 +104,7 @@ struct PDFPrintPageSettings {
                 margins = .init(left: PDFPrintPlan.points(values[0]), top: PDFPrintPlan.points(values[1]),
                                 right: PDFPrintPlan.points(values[2]), bottom: PDFPrintPlan.points(values[3]))
             }
-            let selected = PDFPrintPaper(rawValue: paper.indexOfSelectedItem) ?? .a4
-            let updated = PDFPrintPageSettings(paper: selected, customPaper: selected == .custom ? size : settings.customPaper, margins: margins)
+            let updated = PDFPrintPageSettings(dimensions: size, margins: margins)
             apply(updated, PDFPrintOrientation(rawValue: direction.indexOfSelectedItem) ?? .automatic)
         }
     }

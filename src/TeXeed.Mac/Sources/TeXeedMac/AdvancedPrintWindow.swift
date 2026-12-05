@@ -503,8 +503,10 @@ import UniformTypeIdentifiers
         settings.scaleMode = PDFPrintScale(rawValue: scaleMode.indexOfSelectedItem) ?? .fit
         if settings.mode == .single, settings.scaleMode == .custom { settings.scale = try number(scale, range: 1...1000, label: "打印倍率 (%)") }
         settings.orientation = PDFPrintOrientation(rawValue: orientation.indexOfSelectedItem) ?? .automatic
-        settings.paper = pageSettings.paper
-        settings.customPaper = pageSettings.customPaper
+        let preset = pageSettings.paper
+        // A near-standard size can display the preset name while retaining its accepted print geometry.
+        settings.paper = preset.presetDimensions == pageSettings.dimensions ? preset : .custom
+        settings.customPaper = pageSettings.dimensions
         settings.margins = pageSettings.margins
         settings.sourcePaper = sourcePaper.state == .on
         settings.nUp = [2, 4, 6, 9, 16][max(0, nUp.indexOfSelectedItem)]

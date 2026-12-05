@@ -4,7 +4,20 @@ import CoreGraphics
 enum PDFPrintMode: Int, Sendable { case single, multiple, booklet, poster }
 enum PDFPrintScale: Int, Sendable { case fit, actual, shrink, custom }
 enum PDFPrintOrientation: Int, Sendable { case automatic, portrait, landscape }
-enum PDFPrintPaper: Int, Sendable { case a4, a3, letter, custom }
+enum PDFPrintPaper: Int, Sendable {
+    case a4, a3, letter, custom
+
+    static let a4Dimensions = CGSize(width: 210, height: 297)
+
+    var presetDimensions: CGSize? {
+        switch self {
+        case .a4: Self.a4Dimensions
+        case .a3: CGSize(width: 297, height: 420)
+        case .letter: CGSize(width: 215.9, height: 279.4)
+        case .custom: nil
+        }
+    }
+}
 enum PDFPrintBookletSide: Int, Sendable { case both, front, back }
 enum PDFPrintContent: Int, Sendable { case documentAndAnnotations, document, annotations }
 enum PDFPrintColor: Int, Sendable { case color, gray, monochrome }
@@ -29,7 +42,7 @@ struct PDFPrintOptions: Sendable {
     var scale = 100.0
     var orientation = PDFPrintOrientation.automatic
     var paper = PDFPrintPaper.a4
-    var customPaper = CGSize(width: 210, height: 297) // millimeters
+    var customPaper = PDFPrintPaper.a4Dimensions // millimeters
     var margins: PDFPrintMargins? // points
     var sourcePaper = false
     var nUp = 4
@@ -104,12 +117,8 @@ enum PDFPrintPlan {
         if options.mode == .single, options.sourcePaper {
             paper = source
         } else {
-            switch options.paper {
-            case .a4: paper = CGSize(width: points(210), height: points(297))
-            case .a3: paper = CGSize(width: points(297), height: points(420))
-            case .letter: paper = CGSize(width: 612, height: 792)
-            case .custom: paper = CGSize(width: points(options.customPaper.width), height: points(options.customPaper.height))
-            }
+            let dimensions = options.paper.presetDimensions ?? options.customPaper
+            paper = CGSize(width: points(dimensions.width), height: points(dimensions.height))
         }
         let automaticLandscape = options.mode == .booklet ||
             (options.mode == .multiple && [2, 6].contains(options.nUp)) || source.width > source.height
