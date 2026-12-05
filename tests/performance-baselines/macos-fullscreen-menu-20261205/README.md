@@ -8,4 +8,4 @@ python3 tests/TeXeed.Mac.Tests/fullscreen_menu_native/run.py --pairs 7 --output 
 
 阶段从派发原生窗口事件开始计时，同步耗时包含窗口布局。稳定耗时包含 36 ms 的等待及随后布局。堆数据是进程分配器的净在用字节变化，包含 AppKit 缓存；控件数按可见 `NSControl` 子视图统计。构建 28 的相同 Option 输入无法打开 TeXeed 菜单。离屏窗口可验证窗口事件和键盘焦点，不能验证 WindowServer 的系统菜单栏动画。
 
-[逐次原始样本](native.json)
+[逐次原始样本](native.json) · [Windows 原版窗口事件](windows-2235abb.json)

@@ -113,7 +113,11 @@ def main():
         return
     executable = build_probe(ROOT, result, "TableProbe.swift" if args.table_focus else "Probe.swift")
     document, environment = prepare_sample(result, args.bridge, image_fallback=not args.table_focus)
-    subprocess.run([executable, document], env=environment, check=True, timeout=45)
+    flags = []
+    if not args.table_focus:
+        shutil.copytree(ROOT / "examples/ResearchNote", result / "ResearchNote", ignore=shutil.ignore_patterns(".texeed"))
+        flags.append("--command-state")
+    subprocess.run([executable, document, *flags], env=environment, check=True, timeout=45)
 
 
 if __name__ == "__main__":

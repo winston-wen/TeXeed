@@ -1773,6 +1773,12 @@ Mac 构建 28 在裁边后的三页都能放入视口时，PDFKit 页码显示 3
 
 ### macOS 全屏菜单键盘操作
 
-用 800 × 580 点的离屏 TeXeed 窗口验证单独松开左右 Option、Option+V、原菜单命令及可用状态、逐层 Esc、退出后还原焦点及选区、点击正文和 Option 组合键。顶边 8 点与 1 点的窗口事件均没有生成额外菜单条。实际屏幕边缘显示由 WindowServer 管理，离屏夹具无法观测其动画或可见区域。 [原生复测](../tests/TeXeed.Mac.Tests/fullscreen_menu_native/run.py)
+用 800 × 580 点的离屏 TeXeed 窗口验证单独松开左右 Option、Option+V、原菜单命令及可用状态、逐层 Esc、退出后还原焦点及选区、点击正文和 Option 组合键。顶边 8 点与 1 点的窗口事件均没有生成额外菜单条。实际屏幕顶边由 WindowServer 管理。本机锁屏，尚无 Mac 前台顶边读数。Windows 原版在距顶边 1 DIP 时展开，8 DIP 时保持隐藏，测试覆盖三级 Esc 和点击正文后的焦点恢复。 [Windows 原版窗口读数](../tests/performance-baselines/macos-fullscreen-menu-20261205/windows-2235abb.json) [原生复测](../tests/TeXeed.Mac.Tests/fullscreen_menu_native/run.py)
 
 Apple M6、macOS 27.2.1 上与构建 28（9017907）交错测七对，进入全屏时安装监听器的同步耗时配对中位差为 +0.003 ms，净在用堆增加 4,720 B，两个版本均无额外可见控件。首次松开 Option 时按需创建一条菜单，候选同步中位数 5.36 ms，计入 36 ms 后的布局时为 43.34 ms，净在用堆配对增加 893,024 B，包含 AppKit 控件及首次布局缓存。Esc 后窗口中不再显示菜单控件，净在用堆配对减少 377,472 B。 [逐次样本与方法](../tests/performance-baselines/macos-fullscreen-menu-20261205/)
+
+### macOS Markdown 菜单与编译区
+
+Windows 原版和 Mac 用同一份带 UTF-8 BOM 及 CRLF 的 Markdown 文稿，通过「编辑」切换源码并返回。菜单分别显示两种切换命令。两种模式都显示「保存」并禁用「格式化文档」。独立 Markdown 的编译输出入口收起，打开 ResearchNote 后恢复「保存并编译」「切换注释」和编译输出。窗口保留文稿选区及未保存内容，保存后另比较原文件编码和换行。 [两端复测入口和样本](../tests/performance-baselines/macos-markdown-command-state-20261205/README.md)
+
+与构建 29（8e997e9）在同一台 Mac 上交错采七对。刷新三个菜单的同步耗时配对中位差为 +0.003 ms，净在用堆为 +64 B。切换源码的同步耗时配对中位差为 +0.023 ms，包含 65 ms 等待时为 −0.72 ms，净在用堆为 +2,112 B。可见控件由 23 个减至 21 个。 [逐次 Mac 读数](../tests/performance-baselines/macos-markdown-command-state-20261205/native.json)
