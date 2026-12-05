@@ -7,3 +7,5 @@ AppKit 探针带正式应用的 IBM Plex Sans 字体资源，中文采用系统 
 同一 Apple M6、macOS 27.2.1，预热一组后交错采七对独立进程。同步耗时从鼠标事件到 NSMenu 开始跟踪，净堆在菜单跟踪结束时读取。历史版本同一命中处无菜单。候选首次打开的中位数为 30.54 ms、2.42 MB；后续打开约 0.38–1.37 ms、0.70–0.88 MB。首次执行全选后的下一次菜单包含 TextKit 的延迟工作，进程净堆为 2.48 MB。两版均显示 67 个可见视图，各菜单动作未移动阅读视口。逐对数值依 native.json 中 fields 的顺序读。
 
 复测命令为 python3 -B tests/TeXeed.Mac.Tests/ai_footer_context_native/run.py --bridge "$BRIDGE" --output artifacts/ai-citation --citation --before ab1e4bb --pairs 7。浏览器复测运行 prototypes/ai-chat-v02/sent-citation-context-browser.test.cjs。AppKit 测试使用独立命名剪贴板。
+
+Windows 在隔离窗口保存了带提问和仅引文的两个标签，分别冷重开并调用原版定位入口。 [原版标签持久化与回源](windows-2235abb.json) [原版折行与右键事件](../macos-ai-footer-context-20261205/windows-2235abb.json)

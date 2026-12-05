@@ -1,0 +1,396 @@
+{
+  "product": {
+    "app": "TeXeed",
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "fixture": "windows-2235abb-ai-footer-citation-fixture/fixture.json",
+  "native": {
+    "exit": 0,
+    "wallSeconds": 5.85,
+    "host": [
+      430,
+      850
+    ],
+    "method": "private HWND right click and modal Win32 add confirmation; WPF native RoutedCommand all-select and original bookmark navigation/store",
+    "positionOrigins": "WPF document pointers, ScrollContentPresenter coordinates where viewport, native Win32 position in host where marked",
+    "turns": [
+      {
+        "turn": "context-citing",
+        "view": {
+          "turn": "context-citing",
+          "Prompt": "请复核这段引文。",
+          "questions": 2,
+          "questionIndex": 1,
+          "snapshotId": "context-citation",
+          "Markdown": "1. [TEXEED_REFERENCE_1](#snapshot-1)",
+          "RevisionSourceOverride": "1. [北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。](#snapshot-1)",
+          "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+          "block": {
+            "x": 43,
+            "y": 190.79,
+            "w": 331,
+            "h": 112.49
+          },
+          "viewport": {
+            "x": 8,
+            "y": 39.29,
+            "w": 386,
+            "h": 645.08
+          },
+          "document": [
+            0,
+            76
+          ],
+          "hyperlink": [
+            4,
+            72
+          ],
+          "prefix": [
+            5,
+            8
+          ],
+          "quotedRun": [
+            10,
+            71
+          ],
+          "numberCell": {
+            "x": 5,
+            "y": 0,
+            "w": 10.8,
+            "h": 23.4
+          },
+          "visibleText": "1. 北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。",
+          "lines": [
+            16,
+            17,
+            17,
+            11
+          ]
+        },
+        "number": {
+          "routed": {
+            "type": "Run",
+            "text": "1. ",
+            "hyperlink": "SnapshotReference",
+            "positionHost": {
+              "x": 61,
+              "y": 241
+            }
+          },
+          "local": {
+            "x": 10.18,
+            "y": 11.23
+          },
+          "viewport": {
+            "x": 53.18,
+            "y": 202.03
+          },
+          "menu": [
+            {
+              "Label": "为所选内容添加标签",
+              "Enabled": false,
+              "Shortcut": ""
+            },
+            {
+              "Label": "复制",
+              "Enabled": false,
+              "Shortcut": "Ctrl+C"
+            },
+            {
+              "Label": "全选",
+              "Enabled": true,
+              "Shortcut": "Ctrl+A"
+            }
+          ]
+        },
+        "all": {
+          "range": [
+            3,
+            76
+          ],
+          "empty": false,
+          "textRange": "\t1. 北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\r\n",
+          "copy": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\n",
+          "canonical": "1. 北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\r\n",
+          "focused": true
+        },
+        "selected": {
+          "range": [
+            18,
+            22
+          ],
+          "empty": false,
+          "textRange": "清晨开始",
+          "copy": "清晨开始",
+          "canonical": "清晨开始",
+          "focused": true
+        },
+        "diagnosis": {
+          "routes": [
+            {
+              "type": "Run",
+              "text": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。",
+              "hyperlink": "SnapshotReference",
+              "positionHost": {
+                "x": 246.5,
+                "y": 241
+              }
+            }
+          ],
+          "viewport": {
+            "x": 238.58,
+            "y": 202.03
+          },
+          "menuOpen": true,
+          "predicted": "Run"
+        },
+        "modality": "Win32 left click",
+        "saved": {
+          "Id": "99798592fd854040bbcb8a22cb8a4e4f",
+          "Label": "带提问的引文标签",
+          "Anchor": {
+            "TurnId": "context-citing",
+            "SegmentId": "@question:1",
+            "Offset": 18,
+            "Length": 4,
+            "Quote": "清晨开始",
+            "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+            "TextOffset": 11
+          },
+          "FoldKeys": [],
+          "ContextBefore": "1. 北岸的观察记录从",
+          "ContextAfter": "，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结"
+        },
+        "nav": {
+          "method": "original WPF NavigateBookmarkAsync, after notebook reload",
+          "success": true,
+          "target": "context-citing",
+          "SegmentId": "@question:1",
+          "readRange": [
+            18,
+            22
+          ],
+          "readText": "清晨开始",
+          "viewportPoint": {
+            "x": 211.94,
+            "y": 71.59
+          },
+          "viewportHeight": 645.0799999999999,
+          "beforeScroll": 0,
+          "afterScroll": 331.8233333333334,
+          "actualSelection": {
+            "range": [
+              3,
+              3
+            ],
+            "empty": true,
+            "textRange": "\t",
+            "copy": "",
+            "canonical": "",
+            "focused": false
+          }
+        }
+      },
+      {
+        "turn": "context-citing-only",
+        "view": {
+          "turn": "context-citing-only",
+          "Prompt": "",
+          "questions": 1,
+          "questionIndex": 0,
+          "snapshotId": "context-citation-only",
+          "Markdown": "1. [TEXEED_REFERENCE_1](#snapshot-1)",
+          "RevisionSourceOverride": "1. [北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。](#snapshot-1)",
+          "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+          "block": {
+            "x": 43,
+            "y": 362.33,
+            "w": 331,
+            "h": 112.49
+          },
+          "viewport": {
+            "x": 8,
+            "y": 39.29,
+            "w": 386,
+            "h": 645.08
+          },
+          "document": [
+            0,
+            76
+          ],
+          "hyperlink": [
+            4,
+            72
+          ],
+          "prefix": [
+            5,
+            8
+          ],
+          "quotedRun": [
+            10,
+            71
+          ],
+          "numberCell": {
+            "x": 5,
+            "y": 0,
+            "w": 10.8,
+            "h": 23.4
+          },
+          "visibleText": "1. 北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。",
+          "lines": [
+            16,
+            17,
+            17,
+            11
+          ]
+        },
+        "number": {
+          "routed": {
+            "type": "Run",
+            "text": "1. ",
+            "hyperlink": "SnapshotReference",
+            "positionHost": {
+              "x": 61,
+              "y": 412.5
+            }
+          },
+          "local": {
+            "x": 10.18,
+            "y": 11.23
+          },
+          "viewport": {
+            "x": 53.18,
+            "y": 373.57
+          },
+          "menu": [
+            {
+              "Label": "为所选内容添加标签",
+              "Enabled": false,
+              "Shortcut": ""
+            },
+            {
+              "Label": "复制",
+              "Enabled": false,
+              "Shortcut": "Ctrl+C"
+            },
+            {
+              "Label": "全选",
+              "Enabled": true,
+              "Shortcut": "Ctrl+A"
+            }
+          ]
+        },
+        "all": {
+          "range": [
+            3,
+            76
+          ],
+          "empty": false,
+          "textRange": "\t1. 北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\r\n",
+          "copy": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\n",
+          "canonical": "1. 北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\r\n",
+          "focused": true
+        },
+        "selected": {
+          "range": [
+            18,
+            22
+          ],
+          "empty": false,
+          "textRange": "清晨开始",
+          "copy": "清晨开始",
+          "canonical": "清晨开始",
+          "focused": true
+        },
+        "diagnosis": {
+          "routes": [
+            {
+              "type": "Run",
+              "text": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。",
+              "hyperlink": "SnapshotReference",
+              "positionHost": {
+                "x": 246.5,
+                "y": 412.5
+              }
+            }
+          ],
+          "viewport": {
+            "x": 238.58,
+            "y": 373.57
+          },
+          "menuOpen": true,
+          "predicted": "Run"
+        },
+        "modality": "Win32 left click",
+        "saved": {
+          "Id": "e5a5e4071b464de98e867324391ff49e",
+          "Label": "纯引文标签",
+          "Anchor": {
+            "TurnId": "context-citing-only",
+            "SegmentId": "@question:0",
+            "Offset": 18,
+            "Length": 4,
+            "Quote": "清晨开始",
+            "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+            "TextOffset": 11
+          },
+          "FoldKeys": [],
+          "ContextBefore": "1. 北岸的观察记录从",
+          "ContextAfter": "，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结"
+        },
+        "nav": {
+          "method": "original WPF NavigateBookmarkAsync, after notebook reload",
+          "success": true,
+          "target": "context-citing-only",
+          "SegmentId": "@question:0",
+          "readRange": [
+            18,
+            22
+          ],
+          "readText": "清晨开始",
+          "viewportPoint": {
+            "x": 211.94,
+            "y": 362.33
+          },
+          "viewportHeight": 645.0799999999999,
+          "beforeScroll": 0,
+          "afterScroll": 331.8233333333334,
+          "actualSelection": {
+            "range": [
+              3,
+              3
+            ],
+            "empty": true,
+            "textRange": "\t",
+            "copy": "",
+            "canonical": "",
+            "focused": false
+          }
+        }
+      }
+    ],
+    "sourceIntegrity": {
+      "originBefore": "3C2A511017FB38F2719CCE4C21230389441D6ACC33F0738E741D7821697F18E5",
+      "originAfter": "3C2A511017FB38F2719CCE4C21230389441D6ACC33F0738E741D7821697F18E5",
+      "texBefore": "CA183CDB21FE997879BB180C24151686748521FD98001CC1715B13888300A50D",
+      "texAfter": "CA183CDB21FE997879BB180C24151686748521FD98001CC1715B13888300A50D",
+      "originalReferences": [
+        {
+          "Id": "context-citing",
+          "Prompt": "请复核这段引文。",
+          "entry": "context-citation",
+          "Quote": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。"
+        },
+        {
+          "Id": "context-citing-only",
+          "Prompt": "",
+          "entry": "context-citation-only",
+          "Quote": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。"
+        }
+      ]
+    },
+    "selectionOnReturn": "empty native selection; saved anchor resolves selected text at target after notebook reload"
+  }
+}
