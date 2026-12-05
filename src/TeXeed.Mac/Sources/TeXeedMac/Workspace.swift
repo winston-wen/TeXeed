@@ -40,7 +40,14 @@ import AppKit
     }
     var livePreview = true {
         didSet {
-            if !livePreview { liveTask?.cancel(); liveTask = nil }
+            guard livePreview != oldValue else { return }
+            if livePreview {
+                scheduleLiveBuild()
+            } else {
+                liveTask?.cancel()
+                liveTask = nil
+                if queuedBuild == .automatic { queuedBuild = nil }
+            }
         }
     }
     var followMode = 2
@@ -57,7 +64,8 @@ import AppKit
     private var openingTask: Task<Void, Never>?
     private var entryRestoreTask: Task<Void, Never>?
     private var syncRevision = 0
-    private var queuedBuild = false
+    private enum BuildRequest { case automatic, explicit }
+    private var queuedBuild: BuildRequest?
     private var queuedMarkdownSaves: Set<String> = []
 
     var entry: Entry? { mainPath.flatMap { entries[$0] } }
@@ -215,7 +223,7 @@ import AppKit
         }
     }
 
-    func selectEntry(_ path: String, source: Bool = true) {
+    func selectEntry(_ path: String, source: Bool = true, refreshPreview: Bool = true) {
         guard let target = entries[path], !opening, !building else { return }
         mainPath = path
         loggedEntry = nil
@@ -223,7 +231,7 @@ import AppKit
         if source {
             selectSource(path)
         }
-        onPreview?(target.pdfPath)
+        if refreshPreview { onPreview?(target.pdfPath) }
         updateStatus(target.compilation.map(compilationStatus) ?? "就绪")
         scheduleIndex()
     }
@@ -551,20 +559,18 @@ import AppKit
         for key in entryOrder { entries[key]?.current = false }
         onState?()
         scheduleIndex()
-        if livePreview, !isMarkdown(path), entry?.project.isMarkdown == false {
-            liveTask?.cancel()
-            liveTask = Task { [weak self] in
-                guard let self else { return }
-                do {
-                    try await Task.sleep(for: .milliseconds(debounceMs))
-                    liveTask = nil
-                    runBuild(compile: true)
-                } catch is CancellationError {
-                    return
-                } catch {
-                    onError?(error)
-                }
-            }
+        if !isMarkdown(path) { scheduleLiveBuild() }
+    }
+
+    private func scheduleLiveBuild() {
+        guard livePreview, !opening, entry?.project.isMarkdown == false else { return }
+        liveTask?.cancel()
+        liveTask = Task { [weak self, debounceMs] in
+            do { try await Task.sleep(for: .milliseconds(debounceMs)) }
+            catch { return }
+            guard let self, !Task.isCancelled else { return }
+            liveTask = nil
+            runBuild(compile: true, automatic: true)
         }
     }
 
@@ -585,7 +591,7 @@ import AppKit
     }
 
     func cancelBuild() {
-        queuedBuild = false
+        queuedBuild = nil
         liveTask?.cancel()
         liveTask = nil
         buildTask?.cancel()
@@ -663,11 +669,14 @@ import AppKit
         return syncRevision == revision && entries[key]?.pdfPath == pdfPath ? source : nil
     }
 
-    private func runBuild(compile: Bool, markdown: Set<String> = []) {
-        guard !opening, let project = entry?.project else { return }
+    private func runBuild(compile: Bool, markdown: Set<String> = [], automatic: Bool = false) {
+        guard !opening, let project = entry?.project, !automatic || livePreview else { return }
         if building {
-            if compile { queuedBuild = true }
-            else { queuedMarkdownSaves.formUnion(markdown) }
+            if compile {
+                if queuedBuild != .explicit { queuedBuild = automatic ? .automatic : .explicit }
+            } else {
+                queuedMarkdownSaves.formUnion(markdown)
+            }
             return
         }
         let path = project.mainPath
@@ -709,9 +718,9 @@ import AppKit
             queuedMarkdownSaves.removeAll()
             runBuild(compile: false, markdown: paths)
         }
-        if !building, queuedBuild {
-            queuedBuild = false
-            runBuild(compile: true)
+        if !building, let queuedBuild {
+            self.queuedBuild = nil
+            runBuild(compile: true, automatic: queuedBuild == .automatic)
         }
     }
 
@@ -828,7 +837,7 @@ import AppKit
         liveTask?.cancel()
         indexTask?.cancel()
         entryRestoreTask?.cancel()
-        queuedBuild = false
+        queuedBuild = nil
         queuedMarkdownSaves.removeAll()
         entries.removeAll()
         loggedEntry = nil

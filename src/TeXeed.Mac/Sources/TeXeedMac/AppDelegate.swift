@@ -280,7 +280,12 @@ import UniformTypeIdentifiers
         window.onCancelPointerGesture = { [weak self] in self?.workspace.cancelSidebarReorder() ?? false }
         window.onPrimaryPointer = { [weak self] point in
             guard let self, let root = state.entry?.project.root,
-                  let key = workspace.activeTab(atWindowPoint: point), key != focusedBaseTab else { return }
+                  let key = workspace.activeTab(atWindowPoint: point) else { return }
+            if state.entries[key] != nil, let preview = previewForEntry(key) {
+                activateVisiblePreview(preview, entry: key)
+                return
+            }
+            guard key != focusedBaseTab else { return }
             requestBaseSelection(key)
             if let id = Self.conversationID(for: key) { rememberConversationFocus(id, root: root) }
             queueViewPersistence()
@@ -786,6 +791,10 @@ import UniformTypeIdentifiers
             guard let preview else { return }
             self?.cancelPDFMarking(except: preview)
         }
+        preview.onActivate = { [weak self, weak preview] in
+            guard let preview, let mainPath else { return }
+            self?.activateVisiblePreview(preview, entry: mainPath)
+        }
         preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
             guard let self, let preview else { return }
             if enabled {
@@ -805,6 +814,25 @@ import UniformTypeIdentifiers
                                 position: preview.annotationAnchor ?? NSRect(x: preview.bounds.midX, y: preview.bounds.midY, width: 60, height: 20),
                                 preferredEdge: .minY)
         }
+    }
+
+    private func activateVisiblePreview(_ preview: PDFPreview, entry: String) {
+        guard !state.opening, !state.building, preview.window === window, !preview.isHiddenOrHasHiddenAncestor,
+              previewForEntry(entry) === preview else { return }
+        let dock = workspace.additionalDocks
+        let isDocked = dock.preview(for: entry) === preview
+        let changesFocus = isDocked ? dock.selectedPath != entry : focusedBaseTab != entry
+        guard changesFocus || state.mainPath != entry else { return }
+        if changesFocus {
+            if isDocked { dock.select(entry) }
+            else { requestBaseSelection(entry) }
+        }
+        if state.mainPath != entry {
+            syncTask?.cancel()
+            // The pointer reached an already-mounted preview. Keep its document and viewport.
+            state.selectEntry(entry, source: false, refreshPreview: false)
+        }
+        queueViewPersistence()
     }
 
     private func cancelPDFMarking(except survivor: PDFPreview? = nil) {
@@ -1337,7 +1365,19 @@ import UniformTypeIdentifiers
         showPreview()
     }
 
-    @objc private func showPreview() {
+    @objc private func showProjectPreview() {
+        if waitForMarkdownEdit({ $0.showProjectPreview() }) { return }
+        guard let path = state.projectPath, state.entries[path]?.project.isMarkdown == false, !state.opening else { return }
+        guard !state.building || path == state.mainPath else {
+            state.updateStatus("正在编译，请等待完成或取消后切换预览。")
+            return
+        }
+        hiddenPreviews.remove(path)
+        selectPreview(path)
+        queueViewPersistence()
+    }
+
+    private func showPreview() {
         guard let main = state.mainPath else { return }
         guard state.entry?.project.isMarkdown != true else {
             state.updateStatus("Markdown 文档在编辑区实时排版。"); return
@@ -2074,15 +2114,18 @@ import UniformTypeIdentifiers
     }
 
     private var outputEntry: String? {
+        if let main = state.mainPath, workspace.additionalDocks.selectedPath == main { return main }
         if let tab = focusedBaseTab, state.entries[tab]?.pdfPath != nil { return tab }
         return state.mainPath
     }
 
     @objc private func export() {
         guard let entry = outputEntry, let path = state.entries[entry]?.pdfPath else { return }
+        let projectName = state.projectPath.flatMap { state.entries[$0]?.project.name }
+        let name = projectName ?? URL(fileURLWithPath: entry).deletingPathExtension().lastPathComponent
         let panel = NSSavePanel()
         panel.title = "导出 PDF"
-        panel.nameFieldStringValue = URL(fileURLWithPath: entry).deletingPathExtension().lastPathComponent + ".pdf"
+        panel.nameFieldStringValue = name + ".pdf"
         panel.allowedContentTypes = [.pdf]
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let destination = panel.url else { return }
@@ -2132,8 +2175,8 @@ import UniformTypeIdentifiers
             guard let self else { return }
             state.settings = choice.settings
             state.followMode = choice.follow
-            state.livePreview = choice.live
             state.debounceMs = choice.debounce
+            state.livePreview = choice.live
             invert = choice.invert
             crop = choice.crop
             compressWhitespace = choice.compress
@@ -2225,7 +2268,7 @@ import UniformTypeIdentifiers
         let buildMenu = menu("排版", mnemonic: "b")
         add(buildMenu, "编译文档", #selector(build), "\r")
         add(buildMenu, "停止编译", #selector(stop), ".", [.command])
-        add(buildMenu, "显示项目主文件预览", #selector(showPreview))
+        add(buildMenu, "显示项目主文件预览", #selector(showProjectPreview))
         add(buildMenu, "定位到 PDF", #selector(sync), "j")
         buildMenu.addItem(.separator())
         add(buildMenu, "实时预览", #selector(toggleLive))
@@ -2262,7 +2305,7 @@ import UniformTypeIdentifiers
             item.title = language == "Markdown" ? workspace.editor.markdownModeActionTitle : "切换注释"
             return state.activePath != nil
         case #selector(stop): return state.building
-        case #selector(build), #selector(sync), #selector(showPreview): return project?.isMarkdown == false && !state.opening
+        case #selector(build), #selector(sync), #selector(showProjectPreview): return project?.isMarkdown == false && !state.opening
         case #selector(printPDF), #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
         case #selector(closeTab): return welcomeAISettingsOpen || focusedBaseTab != nil
         case #selector(find): return AIWorkspaceView.focused(in: window) != nil || state.activePath != nil

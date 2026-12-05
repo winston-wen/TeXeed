@@ -20,6 +20,7 @@ final class PDFPreview: NSView {
     var onInverse: ((Int, Double, Double) -> Void)?
     var onUserScroll: (() -> Void)?
     var onUserInteraction: (() -> Void)?
+    var onActivate: (() -> Void)?
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
@@ -1007,6 +1008,7 @@ final class PDFPreview: NSView {
             guard eventHitsViewer(event) else { return false }
             onUserInteraction?()
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
+                onActivate?()
                 secondaryMenu?.cancel()
                 let exitsMarking = marking && event.clickCount >= 2
                 secondaryPress = (event, viewer.document, !exitsMarking)
@@ -1018,7 +1020,9 @@ final class PDFPreview: NSView {
                 return true
             }
             let modifiers = event.modifierFlags.intersection([.option, .command, .shift])
-            guard modifiers.isEmpty, canMark else { return false }
+            guard modifiers.isEmpty else { return false }
+            onActivate?()
+            guard canMark else { return false }
             viewer.clearSelection()
             window.makeFirstResponder(marking ? annotationOverlay : viewer)
             return annotationOverlay.startSelection(at: event.locationInWindow)
@@ -1074,6 +1078,7 @@ final class PDFPreview: NSView {
     }
 
     func contextMenu(at windowPoint: NSPoint) -> NSMenu {
+        onActivate?()
         if let documentView = viewer.documentView, let region = annotationOverlay.selectedRegion,
            !region.contains(documentView.convert(windowPoint, from: nil)) {
             annotationOverlay.clearSelection()
