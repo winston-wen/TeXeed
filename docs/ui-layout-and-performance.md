@@ -1501,6 +1501,12 @@ Apple M6、macOS 27.2.1，比较构建 8 `c27ea44` 与候选。两版使用同�
 
 候选在按下约 750 ms 时移动 16.7 点，松开恢复 0。Windows 实测按住约 800 ms 时移动 18.3 DIP，并保持原有选中和展开状态。首次大纲按下包含 AppKit 初始化，后续书签按下的配对净堆增加包含临时裁剪视图、图层动画和松开事件监视。候选书签在松开后净堆中位数为 5,088 B，窗口中没有新增控件。 [复测脚本](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py) · [逐次样本](../tests/performance-baselines/macos-sidebar-context-20261205/native.json)
 
+### AI 阅读区书签旗
+
+Windows 原版与 Mac 用同一份含八条用户标签的会话，在 820 和 620 点宽度均看到两枚提问旗和四枚回答旗。两组同行标签各共用一枚旗。原版按正文左缘补查相对位置后，Mac 在正文 x=56 处校准普通旗路径原点为 x=35、提问首行旗为 x=19。按实际字形位置核对行间公式、表格格和折叠后剩余正文。书签旗不参与指针命中，滚离时随视口裁切，保留选区和主草稿。Windows 数量和相对位置来自 WPF 数据，Mac 补验了实际着色像素。 [两端证据与夹具](../tests/performance-baselines/macos-ai-bookmark-flags-20261206/)
+
+横向位置校准前与构建 55（`9d00eda`）交错测七对。打开、滚动及缩窗的耗时配对中位差分别为 +0.096、−0.616 和 −0.145 ms，均有波动。等待公式完成排版后，滚动同步净在用堆两版均增加 3,824 B，延迟读数的配对差为 −6,224 B。缩窗同步读数配对差为 −35,872 B，延迟读数配对差为 +112,656 B。同一候选关闭旗的位置处理和绘制后重测，两种行为的延迟缩窗净在用堆配对差为 +143,696 B，包含旗位置、字形窗口与 Core Graphics 绘制缓存。三组均有 26 个可见控件。未等公式排版的首轮滚动堆读数在两版均出现约 0.2 MB 和 2.5 MB 两档，等待公式完成后消失。 [暖公式样本](../tests/performance-baselines/macos-ai-bookmark-flags-20261206/performance.json) · [早期样本](../tests/performance-baselines/macos-ai-bookmark-flags-20261206/early.json)
+
 ### macOS AI 轮次折叠与收纳（2026-12-05）
 
 Apple M6、macOS 27.2.1，使用 620 × 850 点原生窗口、随应用打包的 IBM Plex Sans、同一个 .NET Release 桥接和未经优化的 Swift 测试程序。夹具包含 72 轮，其中 44 轮保存为折叠。构建 7 `b21dee9` 与候选各预热一次，再交错测七对独立进程。首开展示计到会话正文和草稿可用，稳定阶段再观察 250 ms，净堆为原生 `malloc` 区在用字节差。 [逐次样本](../tests/performance-baselines/macos-ai-turn-fold-20261205/native.json)
@@ -1746,6 +1752,10 @@ Chromium 159 在原型中启动已有连接的模拟授权并点击「保存连�
 Windows 原版 `--ai-revision-source-only --offscreen` 和 AppKit 用同样的 16 轮内容。第 9 轮公式前有 200 次重复句，第 16 轮引用这道公式。只改后文时两端都不显示「原文已更新」。改写公式后显示独立入口，点击预选第三项「原答 · AI」，旧公式可见，宽度均为 110.17 个逻辑单位。Mac 历史正文视口为 462 点，旧公式在视口内 y=391.63。Windows 为 459.21 DIP，旧公式 y=393.04。切换历史选择至最新稿会回到顶部，点原引文仍跳到原轮最新版。两边复制的内容都是旧公式与批注。Mac 通过实际字形位置分发原生链接动作，直接检查 TextKit 的剪贴板文本。 [Mac 复测脚本](../tests/TeXeed.Mac.Tests/ai_citation_history_native/run.py) · [Windows 原版专项](../tests/TeXeed.AppTests/AiSnapshotHistoryTests.cs)
 
 在 M6、macOS 27.2.1 上将更改前的历史和答案先装入 840 × 800 点离屏窗口，再读入同一夹具的已保存新稿。与 macOS 构建 20 的 `efb33bc` 交错采七对独立进程，另有一对预热。读取和重排用时中位数为 285.63→288.88 ms，等待 180 ms 并计入延迟工作后的中位数为 472.21→469.42 ms。可见控件都是 25 个，更新入口由 0 个增至 1 个。AppKit 活跃堆净增的配对中位数为 397,712 B，采样包含布局和系统缓存。采用同一桥接且暂时把引文公式换回文字后，额外在用堆量级相同。构建 20 缺少历史入口，无法用同一点击测量旧版打开窗口。 [原始样本和复测方法](../tests/performance-baselines/macos-ai-citation-history-20261205/README.md)
+
+### macOS 编辑历史的项目插图（2026-12-06）
+
+在同一轮依次查看 AI 稿、用户稿、原答和 AI 稿。Mac 原生四次实测的图片高度为 80、64、48、80 点，均在历史正文首屏，纵向偏移为 0。旧版图片延迟返回时，快速切换到新版后仍停在新版。构建 55 和候选共用生产桥接，交错采七对独立进程。首开配对中位差 +6.21 ms，四次选择完全稳定的配对中位差 +157.59 ms。首次三幅图解码后再切回缓存图时，从文字出现到稳定仅相差 +4.79 ms。净在用堆的配对中位差 +334,800 B，可见控件 2→2。 [夹具、原始读数和复测](../tests/performance-baselines/macos-ai-revision-history-pictures-20261206/)
 
 ### macOS 公式编号和等待答题的右键菜单
 

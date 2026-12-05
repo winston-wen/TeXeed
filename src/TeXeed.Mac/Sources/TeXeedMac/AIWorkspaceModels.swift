@@ -304,12 +304,21 @@ struct AIBranchLink: Decodable, Equatable {
     let targetTurnId: String?
 }
 
-struct AIBookmark: Decodable {
+struct AIBookmark: Decodable, Equatable {
     let id: String
     let label: String
     let anchor: AIAnswerAnchor?
     let contextBefore: String?
     let contextAfter: String?
+}
+
+struct AIBookmarkPosition: Encodable {
+    let x: CGFloat
+    let y: CGFloat
+}
+
+enum AIBookmarkAction {
+    case remove(String), sort(String), move(AIBookmarkPosition)
 }
 
 struct AIActivityRecord: Decodable, Equatable {
@@ -392,7 +401,10 @@ struct AIConversation: Decodable {
     let references: [AIReference]
     let attachments: [AIAttachment]
     let children: [AIBranchLink]
-    let bookmarks: [AIBookmark]?
+    var bookmarks: [AIBookmark]?
+    var bookmarkSort: String?
+    var bookmarkBallX: Double?
+    var bookmarkBallY: Double?
     let pendingRevision: AIRevisionClarification?
     let followUps: AIFollowUpState?
 }

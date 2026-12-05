@@ -1,0 +1,55 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true,
+    ...(process.env.TEXEED_BROWSER_PATH ? { executablePath: process.env.TEXEED_BROWSER_PATH } : {}) });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+    await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href);
+    await page.evaluate(() => {
+      const c = current();
+      const asset = '![原图](assets/flight-comparison.svg)';
+      const turn = { id: 'history-picture', question: '三次保存用了哪张图？',
+        answer: '原答。\n\n' + asset + '\n\n图后标记。', segments: [] };
+      const revision = (id, author, marker) => ({ id, author, at: '2026-12-06T00:00:00Z', rows: [
+        { id: 'history-picture-p0', level: 0, parts: [marker] },
+        { id: 'history-picture-p1', level: 0, parts: [{ ref: 'media:history-picture-p1:0' }] },
+        { id: 'history-picture-p2', level: 0, parts: ['图后标记。'] }
+      ] });
+      turn.readingRevisions = [revision('user', '用户', '用户稿。'), revision('ai', 'AI', 'AI稿。')];
+      c.turns = [turn];
+      c.draft = '保留历史夹具草稿';
+      c.reviewDraft = { legacy: '保留旧稿' };
+      renderConversation();
+      persist();
+    });
+    await page.reload();
+    const footer = page.locator('#history-picture .turn-footer');
+    await footer.click({ button: 'right' });
+    await page.getByRole('button', { name: '编辑历史', exact: true }).click();
+    const history = page.getByRole('dialog', { name: '本轮版本历史' });
+    const select = history.getByLabel('选择本轮版本');
+    assert.equal(await select.inputValue(), '2');
+    const image = history.getByAltText('原图');
+    for (const [index, marker] of [['2', 'AI稿。'], ['1', '用户稿。'], ['0', '原答。'], ['2', 'AI稿。']]) {
+      await select.selectOption(index);
+      await image.evaluate(img => img.decode());
+      const imageBounds = await image.boundingBox();
+      const before = await history.getByText(marker, { exact: true }).boundingBox();
+      const after = await history.getByText('图后标记。', { exact: true }).boundingBox();
+      assert.equal(await image.getAttribute('src'), 'assets/flight-comparison.svg');
+      assert.ok(imageBounds.width > 0 && imageBounds.y >= before.y && after.y > imageBounds.y);
+    }
+    await history.getByRole('button', { name: '关闭' }).click();
+    assert.equal(await page.locator('#composer').inputValue(), '保留历史夹具草稿');
+    assert.equal(await page.evaluate(() => current().reviewDraft.legacy), '保留旧稿');
+    console.log('PASS relative picture in original, user and AI revision history.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

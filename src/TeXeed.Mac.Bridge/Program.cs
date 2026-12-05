@@ -79,7 +79,7 @@ internal static partial class Program
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiPendingDocumentAnnotations or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiQueue or BridgeCommand.AiDispatchQueued
             or BridgeCommand.AiTurnFold or BridgeCommand.AiHeadingFold or BridgeCommand.AiActivityRead or BridgeCommand.AiBranch or BridgeCommand.AiPermission
-            or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
+            or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiBookmarkUpdate or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove or BridgeCommand.AiAttachmentThumbnails
             or BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel
@@ -206,7 +206,7 @@ internal static partial class Program
         Open, Read, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
         AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
-        AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
+        AiBranch, AiPermission, AiBookmarkAdd, AiBookmarkUpdate, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove, AiAttachmentThumbnails,
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
@@ -265,6 +265,9 @@ internal static partial class Program
         public MacAnswerSelection? AnswerSelection { get; init; }
         public MacAnnotation? Annotation { get; init; }
         public string? ReferenceId { get; init; }
+        public string? BookmarkId { get; init; }
+        public string? BookmarkSort { get; init; }
+        public MacBookmarkPosition? BookmarkPosition { get; init; }
         public bool? ReferenceSelected { get; init; }
         public MacAiAttachmentRequest[]? Attachments { get; init; }
         public string? AttachmentId { get; init; }

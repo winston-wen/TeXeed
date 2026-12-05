@@ -169,6 +169,9 @@ struct BridgeRequest: Encodable {
     var answerSelection: AIAnswerSelection?
     var annotation: AIAnnotationInput?
     var referenceId: String?
+    var bookmarkId: String?
+    var bookmarkSort: String?
+    var bookmarkPosition: AIBookmarkPosition?
     var referenceSelected: Bool?
     var attachments: [AIAttachmentInput]?
     var attachmentId: String?

@@ -10,6 +10,15 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  await page.locator('#bookmark-search').fill('旧用户标签');await page.keyboard.press('Enter');await page.waitForTimeout(80);assert.equal(await page.locator('#bookmark-panel').isHidden(),true,'旧用户标签可用键盘定位');
  await page.locator('.heading-toggle').first().click();await ball.click();await page.locator('#bookmark-search').fill('旧用户标签');await page.locator('.bookmark-target').click();await page.waitForTimeout(80);assert.equal(await page.locator('#bookmark-fixture-p1').isVisible(),true,'定位标签应展开所在章节');
  await page.keyboard.press('Control+g');assert.equal(await page.locator('.review-search-panel').isVisible(),true);assert.equal(await page.locator('#bookmark-panel').isVisible(),false);await page.keyboard.press('Escape');
+ await page.keyboard.press('Meta+g');
+ const search=page.locator('#bookmark-search');
+ assert.equal(await search.evaluate(node=>document.activeElement===node),true,'⌘G focuses the bookmark search');
+ await search.fill('第一处选择');
+ assert.equal(await page.locator('.bookmark-target:visible').count(),1,'search uses the actual excerpt');
+ await page.keyboard.press('ArrowDown');await page.keyboard.press('Tab');
+ assert.equal(await search.inputValue(),'旧用户标签','Tab completes the selected label');
+ await page.keyboard.press('Enter');
+ assert.equal(await page.locator('#bookmark-panel').isHidden(),true);
  if(before.other){await page.evaluate(id=>openConversation(id),before.other);assert.equal(await page.evaluate(()=>current().bookmarks?.length||0),0);await page.evaluate(id=>openConversation(id),before.id);}await page.reload();assert.deepEqual(await page.evaluate(()=>current().bookmarks),before.bookmarks,'Legacy data survives conversation switch and reload');assert.equal(await page.locator('#composer').inputValue(),'保留已有草稿');await page.waitForSelector('.user-bookmark-marker:visible');
  await page.setViewportSize({width:420,height:820});await ball.click();await page.screenshot({path:path.join(__dirname,'../../artifacts/bookmark-panel-narrow.png')});assert.equal(await page.locator('#bookmark-panel').isVisible(),true);await page.keyboard.press('Escape');assert.deepEqual(errors,[]);console.log('PASS bookmark floating navigation, bounded drag, prefix and keyboard navigation, folding, legacy data preservation and new Ctrl+G');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

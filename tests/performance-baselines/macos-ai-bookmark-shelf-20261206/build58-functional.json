@@ -1,0 +1,54 @@
+{
+  "alphabeticalOrder": [
+    "表格",
+    "第2问",
+    "公式",
+    "末节",
+    "Alpha",
+    "B 书签",
+    "Gamma",
+    "Zulu"
+  ],
+  "ball": [
+    768.3199999999999,
+    298.8,
+    36,
+    36
+  ],
+  "baseline": false,
+  "coldBall": [
+    668.3199999999999,
+    343.8,
+    36,
+    36
+  ],
+  "documentOrder": [
+    "Zulu",
+    "B 书签",
+    "第2问",
+    "Gamma",
+    "Alpha",
+    "公式",
+    "表格",
+    "末节"
+  ],
+  "draftPreserved": true,
+  "draggedBall": [
+    668.3199999999999,
+    343.8,
+    36,
+    36
+  ],
+  "panel": [
+    400.31999999999994,
+    298.79999999999995,
+    360,
+    244
+  ],
+  "panelControls": 46,
+  "restControls": 26,
+  "targetTopInset": 24,
+  "newFormulaQuote": "$$a+b\\tag{1}$$",
+  "macBuild": 58,
+  "input": "AppKit window key events, real pointer tracking in an alpha-zero window, AppKit removal action"
+}

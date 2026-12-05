@@ -86,14 +86,14 @@ details[open]>summary:before { transform:rotate(90deg) }
 .app-tab button svg { width:14px; height:14px }
 .chat { --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; padding-top:10px; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto }
 .chat > .search, .chat > .status { width:min(1100px,calc(100% - 40px)); margin-left:auto; margin-right:auto }
-.bookmark-ball { position:absolute; z-index:20; width:38px; height:38px; padding:0; display:grid; place-items:center; border:1px solid var(--guide); border-radius:50%; background:var(--question); color:var(--accent); box-shadow:0 3px 12px #0005; cursor:grab; touch-action:none }
+.bookmark-ball { position:absolute; z-index:20; width:36px; height:36px; padding:0; display:grid; place-items:center; border:1px solid var(--guide); border-radius:50%; background:var(--question); color:var(--accent); box-shadow:0 3px 12px #0005; cursor:grab; touch-action:none }
 .bookmark-ball:active { cursor:grabbing }
 .bookmark-ball svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
-.bookmark-panel { position:absolute; z-index:21; width:min(340px,calc(100% - 12px)); max-height:min(440px,calc(100% - 12px)); display:flex; flex-direction:column; padding:10px; border:1px solid var(--guide); border-radius:9px; background:var(--question); box-shadow:0 8px 24px #0007 }
+.bookmark-panel { position:absolute; z-index:21; width:min(360px,calc(100% - 8px)); max-height:calc(100% - 8px); display:flex; flex-direction:column; padding:10px; border:1px solid var(--guide); border-radius:9px; background:var(--question); box-shadow:0 8px 24px #0007 }
 .bookmark-panel[hidden] { display:none }
 .bookmark-panel input { width:100%; min-width:0; margin-bottom:8px }
 .bookmark-panel-list { overflow:auto; min-height:0 }
-.bookmark-section-head { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font:12px/24px var(--sans); padding:2px 5px }
+.bookmark-section-head { display:flex; align-items:center; justify-content:flex-end; color:var(--muted); font:12px/24px var(--sans); padding:2px 5px }
 .bookmark-section-head select { width:auto; padding:2px 5px; font-size:12px }
 .bookmark-row { display:flex; align-items:center; min-width:0 }
 .bookmark-row .bookmark-target { flex:1; min-width:0; text-align:left; padding:5px; border:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
@@ -456,8 +456,8 @@ dialog textarea { width:100%; height:220px }
     <button class="icon-button send" id="send" aria-label="发送问题" title="发送 · Ctrl+Enter"><svg class="icon" viewBox="0 0 16 16"><path d="M8,15 V1 M2,7 L8,1 14,7"/></svg></button><button class="icon-button send stop" id="stop" aria-label="停止回答" title="停止回答" hidden><svg class="icon" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg></button>
    </div>
   </div>
-  <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签 · Ctrl+G；按住左键移动" aria-label="书签" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15l-5-3-5 3z"/></svg></button>
-  <section id="bookmark-panel" class="bookmark-panel" aria-label="书签" hidden><input id="bookmark-search" autocomplete="off" placeholder="跳转到书签 · Ctrl+G" aria-label="搜索书签"><div class="bookmark-panel-list" id="bookmark-list"></div></section>
+  <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签与跳转 · ⌘G；按住左键移动" aria-label="书签与跳转" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15l-5-3-5 3z"/></svg></button>
+  <section id="bookmark-panel" class="bookmark-panel" aria-label="书签" hidden><input id="bookmark-search" autocomplete="off" placeholder="跳转到书签 · ⌘G" aria-label="搜索书签"><div class="bookmark-panel-list" id="bookmark-list"></div></section>
  </section>
  <section class="settings" id="settings" hidden aria-label="AI 设置">
   <div id="connection-overview">
@@ -1144,7 +1144,7 @@ if(PDF_PIN_PREVIEW){
   preview.append(pane);
  }
 }
-function renderConversation(){setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';renderComposerModelChoices();const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
+function renderConversation(){window.refreshBookmarkShelf?.();setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';renderComposerModelChoices();const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
 
 function protectedAnnotation(e){return !!(e.sourceLocked||e.isBranchOrigin||e.state==='提交中');}
 function removeEntry(id){const e=current().entries.find(e=>e.id===id);if(!e||protectedAnnotation(e))return;current().entries=current().entries.filter(e=>e.id!==id);if(editing===id){editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}renderEntries();record('remove-entry',{number:e.number});}

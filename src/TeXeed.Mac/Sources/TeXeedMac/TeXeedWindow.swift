@@ -184,6 +184,7 @@ class TeXeedWindow: NSWindow {
 
     override func sendEvent(_ event: NSEvent) {
         if captionMenu?.handle(event) == true { return }
+        if AIWorkspaceView.handleBookmarkShortcut(event, in: self) { return }
         if event.type == .keyDown, event.keyCode == 53, onCancelPointerGesture?() == true { return }
         if event.type == .leftMouseDown, !event.modifierFlags.contains(.control) {
             onPrimaryPointer?(event.locationInWindow)

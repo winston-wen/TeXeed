@@ -48,7 +48,8 @@ internal static partial class Program
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException("找不到 TeXeed 项目目录。");
         if (request.Command is BridgeCommand.AiSend or BridgeCommand.AiDispatchQueued) return await AiSendAsync(root, request, output, ct);
         if (request.Command == BridgeCommand.AiQueue) return await ExecuteAiQueueAsync(root, request, ct);
-        if (request.Command is BridgeCommand.AiBranch or BridgeCommand.AiPermission or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiAnnotationAdd or
+        if (request.Command is BridgeCommand.AiBranch or BridgeCommand.AiPermission or BridgeCommand.AiBookmarkAdd or
+            BridgeCommand.AiBookmarkUpdate or BridgeCommand.AiAnnotationAdd or
             BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail or
             BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone)
             return await ExecuteAiReferenceAsync(root, request, ct);
@@ -412,7 +413,7 @@ internal static partial class Program
         {
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,
             conversation.ModelPreferenceExplicit, conversation.Permission, conversation.ParentConversationId, conversation.BranchAnchor,
-            conversation.Bookmarks,
+            conversation.Bookmarks, conversation.BookmarkSort, conversation.BookmarkBallX, conversation.BookmarkBallY,
             ContextUsage = conversation.ContextUsage is { } usage ? ContextUsageSnapshot(usage) : null,
             PendingRevision = PendingRevisionClarification(conversation),
             Children = BranchLinks(book, conversation),

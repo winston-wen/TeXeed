@@ -111,6 +111,7 @@ enum AIKeychain {
     var onAnnotationModeChanged: (() -> Void)?
     var onFollowUp: ((AIAnswerSelection) -> Void)?
     var onAddBookmark: ((AIAnswerSelection, String?) -> Void)?
+    var onBookmarkAction: ((AIBookmarkAction) -> Void)?
     var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
@@ -164,7 +165,7 @@ enum AIKeychain {
     private let addAttachment = ActionButton("添加附件", fire: {})
     private let attachmentsButton = ActionButton("附件", fire: {})
     private let referencesButton = ActionButton("引用", fire: {})
-    private let bookmarksButton = ActionButton("标签", symbol: "bookmark", fire: {})
+    private lazy var bookmarkShelf = historyOnly ? nil : AIBookmarkShelf()
     private let relationButton = ActionButton("会话关系", fire: {})
     private let sourceButton = ActionButton("↑ 上游会话", fire: {})
     private let downstreamButton = ActionButton("↓ 下游会话", fire: {})
@@ -175,6 +176,8 @@ enum AIKeychain {
     private var answerAnnotationTargets: [AnswerAnnotationTarget] = []
     private var answerAnnotationLocations: [AnswerAnnotationLocation] = []
     private var answerAnnotationButtons: [String: ActionButton] = [:]
+    private var bookmarkFlagTargets: [BookmarkFlagTarget] = []
+    private var bookmarkFlagLocations: [BookmarkFlagLocation] = []
     private let formulaAssets = AIReadingMath()
     private let pictureAssets = AIReadingPictures()
     private var hasPictures = false
@@ -292,6 +295,19 @@ enum AIKeychain {
         let reader: AIReadingTextView
         let offset: Int
     }
+
+    private struct BookmarkFlagTarget: Equatable {
+        let id: String
+        let anchor: AIAnswerAnchor
+        let before: String?
+        let after: String?
+    }
+
+    private struct BookmarkFlagLocation {
+        let reader: AIReadingTextView
+        let offset: Int
+        var questionStart: Int?
+    }
     private var current: AIConversation?
     private var loadingDraft = false
     private var pendingQuestion: String?
@@ -358,6 +374,7 @@ enum AIKeychain {
         super.viewDidHide()
         stopReadingAutoScroll()
         cancelPracticeUnlock()
+        bookmarkShelf?.dismiss()
     }
 
     override func viewDidUnhide() {
@@ -437,6 +454,7 @@ enum AIKeychain {
             return
         }
         revisionSurface?.applyTheme(palette)
+        bookmarkShelf?.applyTheme(palette)
         composer.backgroundColor = palette.sidebar
         if let composerEditorArea { paint(composerEditorArea, palette.sidebar) }
         composer.textColor = palette.ink
@@ -455,7 +473,7 @@ enum AIKeychain {
         composerLines.paper = palette.sidebar
         composerLines.needsDisplay = true
         for label in [status, contextUsage, connectionName] { label.textColor = palette.muted }
-        for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
+        for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton || button === stopButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
@@ -492,6 +510,12 @@ enum AIKeychain {
         } ?? []
         let annotationsChanged = annotationTargets != answerAnnotationTargets
         answerAnnotationTargets = annotationTargets
+        let bookmarkTargets = next?.bookmarks?.compactMap { bookmark -> BookmarkFlagTarget? in
+            guard !bookmark.label.isEmpty, let anchor = bookmark.anchor else { return nil }
+            return .init(id: bookmark.id, anchor: anchor, before: bookmark.contextBefore, after: bookmark.contextAfter)
+        } ?? []
+        let bookmarkFlagsChanged = bookmarkTargets != bookmarkFlagTargets
+        bookmarkFlagTargets = bookmarkTargets
         if replacingConversation {
             steerDispatches.removeAll()
             steerReceipts.removeAll()
@@ -509,15 +533,16 @@ enum AIKeychain {
         referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
         let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
         attachmentsButton.title = attachmentCount == 0 ? "附件" : "附件 · \(attachmentCount)"
-        bookmarksButton.isHidden = next?.bookmarks?.isEmpty != false
+        bookmarkShelf?.update(next)
         permissionButton.title = next?.permission.label ?? "只读"
         permissionButton.toolTip = next?.permission.description
         updateBranchNavigation(conversations.map(AIConversationRelation.init))
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
         if transcriptChanged { renderTranscript(scrollToEnd: followsLiveReply) }
-        else if annotationsChanged {
-            resolveAnswerAnnotations()
+        else if annotationsChanged || bookmarkFlagsChanged {
+            if annotationsChanged { resolveAnswerAnnotations() }
+            if bookmarkFlagsChanged { resolveBookmarkFlags() }
             updateFoldOverlay()
         }
         if replacingConversation {
@@ -687,14 +712,14 @@ enum AIKeychain {
         addPinned(root, to: self)
         readingStack = root
         if !historyOnly {
-            bookmarksButton.isHidden = true
-            let bar = NSStackView(views: [sourceButton, downstreamButton, NSView(), bookmarksButton, relationButton])
+            let bar = NSStackView(views: [sourceButton, downstreamButton, NSView(), relationButton])
             bar.edgeInsets = NSEdgeInsets(top: 7, left: 20, bottom: 3, right: 14)
             bar.orientation = .horizontal
             bar.heightAnchor.constraint(equalToConstant: 38).isActive = true
             bar.alignment = .centerY
             bar.setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
             attach(bar, to: root)
+            if let bookmarkShelf { addPinned(bookmarkShelf, to: self) }
         }
 
         transcript.isEditable = false
@@ -852,7 +877,8 @@ enum AIKeychain {
                                       right: [contextUsage, connectionName, modelButton, effortButton, stopButton, sendButton])
         composerFooter = footer
         attach(footer, to: root)
-        bookmarksButton.fire = { [weak self] in self?.showBookmarks() }
+        bookmarkShelf?.onOpen = { [weak self] bookmark in self?.openBookmark(bookmark) }
+        bookmarkShelf?.onEdit = { [weak self] action in self?.onBookmarkAction?(action) }
         modelButton.setAccessibilityLabel("AI 对话模型")
         effortButton.setAccessibilityLabel("AI 推理强度")
         permissionButton.setAccessibilityLabel("会话权限")
@@ -1400,6 +1426,7 @@ enum AIKeychain {
             reading.reflectScrolledClipView(clip)
         }
         resolveAnswerAnnotations()
+        resolveBookmarkFlags()
         updateVisibleFormulas()
     }
 
@@ -1514,7 +1541,7 @@ enum AIKeychain {
     }
 
     private func drawTurnFoldLines(in dirty: NSRect) {
-        guard !turnOrdinals.isEmpty || !foldedRows.isEmpty || !answerDividers.isEmpty else { return }
+        guard !turnOrdinals.isEmpty || !foldedRows.isEmpty || !answerDividers.isEmpty || !bookmarkFlagLocations.isEmpty else { return }
         let visible = visibleCharacters(of: transcript)
         let viewport = reading.documentVisibleRect
         let dirtyInTranscript = dirty.offsetBy(dx: viewport.minX, dy: viewport.minY)
@@ -1560,11 +1587,15 @@ enum AIKeychain {
             CTLineDraw(line, graphics)
             graphics.restoreGState()
         }
+        if !bookmarkFlagLocations.isEmpty {
+            AIBookmarkFlagGeometry.draw(bookmarkFlagOrigins(leading: leading, visible: visible),
+                                        color: palette.accent, in: dirty, context: graphics)
+        }
     }
 
     private func updateFoldOverlay() {
         let hidden = (turnOrdinals.isEmpty && foldedRows.isEmpty && answerDividers.isEmpty &&
-                      answerAnnotationLocations.isEmpty) || reading.isHidden
+                      answerAnnotationLocations.isEmpty && bookmarkFlagLocations.isEmpty) || reading.isHidden
         if foldOverlay.isHidden != hidden { foldOverlay.isHidden = hidden }
         guard !hidden else { return }
         let clip = reading.contentView
@@ -1572,6 +1603,118 @@ enum AIKeychain {
         if foldOverlay.frame != frame { foldOverlay.frame = frame }
         if !answerAnnotationLocations.isEmpty || !answerAnnotationButtons.isEmpty { placeAnswerAnnotations() }
         foldOverlay.needsDisplay = true
+    }
+
+    private func resolveBookmarkFlags() {
+        bookmarkFlagLocations.removeAll(keepingCapacity: true)
+        guard !bookmarkFlagTargets.isEmpty else { return }
+        let answerTurns = Set(bookmarkFlagTargets.lazy.filter { !$0.anchor.segmentId.hasPrefix("@question:") }.map { $0.anchor.turnId })
+        let spans = Dictionary(grouping: bodySpans.lazy.filter { answerTurns.contains($0.turn) }, by: \.turn)
+        var hashes: [String: String] = [:]
+        for target in bookmarkFlagTargets {
+            let anchor = target.anchor
+            if anchor.segmentId.hasPrefix("@question:") {
+                guard let offset = questionFlagOffset(target, hashes: &hashes) else { continue }
+                let questionStart = turnOrdinals.first { NSLocationInRange(offset, $0.sample) }?.sample.location
+                bookmarkFlagLocations.append(.init(reader: transcript, offset: offset, questionStart: questionStart))
+                continue
+            }
+            guard let turnSpans = spans[anchor.turnId] else { continue }
+            let owner = "bookmark:" + target.id
+            let linked = turnSpans.first { $0.segment.linkOffsets?[owner] != nil }?.segment
+            guard let segment = linked ?? turnSpans.first(where: { $0.segment.id == anchor.segmentId })?.segment else { continue }
+            let raw: NSRange?
+            if let end = linked?.linkOffsets?[owner] {
+                let exact = anchorRange(anchor, in: segment, owner: owner, context: (target.before, target.after))
+                if let exact, NSMaxRange(exact) == end { raw = exact }
+                else {
+                    let length = segment.text.utf16.count
+                    raw = length > 0 && end >= 0 && end <= length
+                        ? NSRange(location: min(max(0, end - 1), length - 1), length: 1) : nil
+                }
+            } else if anchor.revision == segment.revision {
+                raw = anchorRange(anchor, in: segment, owner: owner, context: (target.before, target.after))
+            } else if bookmarkSourceMatches(anchor.revision, text: segment.text,
+                                            key: anchor.turnId + "/" + segment.id, hashes: &hashes) {
+                raw = legacyBookmarkFlagRange(target, in: segment)
+            } else { raw = nil }
+            guard let raw, let span = turnSpans.first(where: {
+                $0.segment.id == segment.id && NSLocationInRange(raw.location, $0.source)
+            }) else { continue }
+            let offset = span.visibleRange(NSIntersectionRange(raw, span.source)).location
+            bookmarkFlagLocations.append(.init(reader: span.reader ?? transcript, offset: offset))
+        }
+    }
+
+    private func questionFlagOffset(_ target: BookmarkFlagTarget, hashes: inout [String: String]) -> Int? {
+        let anchor = target.anchor
+        let offset = anchor.textOffset ?? anchor.offset
+        let citation = citationSpans.first {
+            $0.turn == anchor.turnId && $0.model.segmentId == anchor.segmentId &&
+                $0.model.revision.caseInsensitiveCompare(anchor.revision) == .orderedSame
+        }
+        if let citation {
+            let source = citation.model.text as NSString
+            guard let range = AIBookmarkFlagGeometry.quoteRange(anchor.quote, in: source, preferred: offset,
+                                                                before: target.before, after: target.after) else { return nil }
+            return citation.map(range, toSource: false)?.location
+        }
+        guard anchor.segmentId == "@question:0",
+              let scope = questionSpans.first(where: { $0.turn == anchor.turnId })?.range,
+              let text = transcript.textStorage?.attributedSubstring(from: scope).string,
+              bookmarkSourceMatches(anchor.revision, text: text, key: anchor.turnId + "/@question:0", hashes: &hashes),
+              let range = AIBookmarkFlagGeometry.quoteRange(anchor.quote, in: text as NSString, preferred: offset,
+                                                           before: target.before, after: target.after) else { return nil }
+        return scope.location + range.location
+    }
+
+    private func bookmarkSourceMatches(_ revision: String, text: String, key: String, hashes: inout [String: String]) -> Bool {
+        let hash = hashes[key] ?? SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        hashes[key] = hash
+        return revision.caseInsensitiveCompare(hash) == .orderedSame
+    }
+
+    private func legacyBookmarkFlagRange(_ target: BookmarkFlagTarget, in segment: AIAnswerSegment) -> NSRange? {
+        let anchor = target.anchor
+        let source = segment.text as NSString
+        let quote = anchor.quote.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let range = AIBookmarkFlagGeometry.quoteRange(quote, in: source, preferred: nil,
+                                                       before: target.before, after: target.after) { return range }
+        if anchor.previewKind == "image" || quote.hasPrefix("[图片]") {
+            return anchorRange(anchor, in: segment, context: (target.before, target.after))
+        }
+        let formulas = segment.presentation?.formulas.filter { formula in
+            if formula.display, let number = formula.number,
+               quote == "$$" + formula.copyTex + "\\tag{" + number + "}$$" { return true }
+            let delimiter = formula.display ? "$$" : "$"
+            return quote == "$" + formula.source + "$" || quote == delimiter + formula.copyTex + delimiter ||
+                quote == (formula.display ? "\\[" + formula.copyTex + "\\]" : "\\(" + formula.copyTex + "\\)")
+        } ?? []
+        return formulas.count == 1 ? formulas[0].range : nil
+    }
+
+    private func bookmarkFlagOrigins(leading: CGFloat, visible: NSRange) -> [CGPoint] {
+        var positions: [CGPoint] = []
+        for item in bookmarkFlagLocations {
+            let reader = item.reader
+            if reader === transcript {
+                guard NSLocationInRange(item.offset, visible) else { continue }
+            } else if reader.window == nil { continue }
+            guard let glyph = placementRectangle(item.offset, in: reader), !glyph.isEmpty else { continue }
+            let rectangle = reader.convert(glyph, to: foldOverlay)
+            let besideOrdinal: Bool
+            if let questionStart = item.questionStart,
+               let first = foldTextRect(NSRange(location: questionStart, length: 1), line: true),
+               let row = foldTextRect(NSRange(location: item.offset, length: 1), line: true) {
+                besideOrdinal = abs(first.minY - row.minY) < 0.5
+            } else { besideOrdinal = false }
+            let position = AIBookmarkFlagGeometry.origin(textLeading: leading, glyphTop: rectangle.minY,
+                                                        besideOrdinal: besideOrdinal)
+            if position.y + 14 > foldOverlay.bounds.minY && position.y < foldOverlay.bounds.maxY {
+                positions.append(position)
+            }
+        }
+        return AIBookmarkFlagGeometry.unique(positions)
     }
 
     private func resolveAnswerAnnotations() {
@@ -1920,6 +2063,7 @@ enum AIKeychain {
             refreshTableSpacer(placement, width: tableViewportWidth)
         }
         if !answerAnnotationTargets.isEmpty { resolveAnswerAnnotations() }
+        if !bookmarkFlagTargets.isEmpty { resolveBookmarkFlags() }
         schedulePracticeLayout()
     }
 
@@ -2034,7 +2178,7 @@ enum AIKeychain {
             else if placement.view.frame != frame { placement.view.frame = frame }
         }
         if needsFormulaAssets { updateVisibleFormulas() }
-        else if !answerAnnotationLocations.isEmpty { updateFoldOverlay() }
+        else if !answerAnnotationLocations.isEmpty || !bookmarkFlagLocations.isEmpty { updateFoldOverlay() }
         if let anchor = practiceWidthAnchor {
             practiceWidthAnchor = nil
             if window?.firstResponder === anchor.editor, current?.id == anchor.conversation {
@@ -2711,7 +2855,7 @@ enum AIKeychain {
         return ranked.first?.0
     }
 
-    func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil, context: (String?, String?)? = nil) {
+    func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil, context: (String?, String?)? = nil, bookmark: Bool = false) {
         let segments = current?.turns.first(where: { $0.id == anchor.turnId })?.segments ?? []
         let linked = owner.flatMap { owner in segments.first { $0.linkOffsets?[owner] != nil } }
         let original = segments.first { $0.id == anchor.segmentId && $0.id != linked?.id }
@@ -2735,7 +2879,7 @@ enum AIKeychain {
                         (anchor.quote.hasPrefix("[图片]") && displayed.length == 1 &&
                          target.textStorage?.attribute(.texeedReadingPicture, at: displayed.location, effectiveRange: nil) != nil)
                     if isPicture { target.setSelectedRange(NSRange(location: displayed.location, length: 0)) }
-                    revealReadingRange(displayed, in: target, select: !isPicture)
+                    revealReadingRange(displayed, in: target, select: !bookmark && !isPicture, topInset: bookmark ? 24 : nil)
                     return
                 }
             }
@@ -2746,13 +2890,13 @@ enum AIKeychain {
                         $0.source.location <= sourcePoint && sourcePoint <= NSMaxRange($0.source)
                 }) {
                     let at = span.atom ? NSMaxRange(span.range) : span.range.location + sourcePoint - span.source.location
-                    revealReadingRange(NSRange(location: at, length: 0), in: span.reader)
+                    revealReadingRange(NSRange(location: at, length: 0), in: span.reader, select: !bookmark, topInset: bookmark ? 24 : nil)
                     return
                 }
             }
         }
         changeTurnFold(.reveal, id: anchor.turnId)
-        showNotice("无法定位引用出处，原回答可能已改变。")
+        showNotice(bookmark ? "未能定位书签，原内容可能已变化。" : "无法定位引用出处，原回答可能已改变。")
     }
 
     private func revealHeadingPath(turnID: String, segment: AIAnswerSegment, offset: Int) {
@@ -2785,7 +2929,7 @@ enum AIKeychain {
         return display
     }
 
-    private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true) {
+    private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true, topInset: CGFloat? = nil) {
         practiceWidthAnchor = nil
         let reader = target ?? transcript
         guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
@@ -2801,11 +2945,12 @@ enum AIKeychain {
         let rectangle = reader.firstRect(forCharacterRange: range, actualRange: nil)
         if let window, !rectangle.isEmpty {
             let local = transcript.convert(window.convertFromScreen(rectangle), from: nil)
-            let y = max(0, min(local.midY - reading.contentSize.height / 2, transcript.bounds.height - reading.contentSize.height))
+            let top = topInset.map { local.minY - $0 } ?? (local.midY - reading.contentSize.height / 2)
+            let y = max(0, min(top, transcript.bounds.height - reading.contentSize.height))
             reading.contentView.scroll(to: NSPoint(x: 0, y: y))
             reading.reflectScrolledClipView(reading.contentView)
         }
-        if select { window?.makeFirstResponder(reader) }
+        if select || topInset != nil { window?.makeFirstResponder(reader) }
     }
 
     private func readSelection(in reader: AIReadingTextView) -> AIAnswerSelection? {
@@ -3063,19 +3208,10 @@ enum AIKeychain {
         if let selection = item.representedObject as? AIAnswerSelection { onAddBookmark?(selection, nil) }
     }
 
-    private func showBookmarks() {
-        let menu = NSMenu()
-        for bookmark in current?.bookmarks ?? [] where bookmark.anchor != nil {
-            let item = addMenuItem(menu, bookmark.label, #selector(openBookmark(_:)), target: self, value: bookmark.id)
-            item.toolTip = bookmark.anchor?.quote
-        }
-        menu.popUp(positioning: nil, at: .zero, in: bookmarksButton)
-    }
+    private func showBookmarks() { bookmarkShelf?.open(focus: true) }
 
-    @objc private func openBookmark(_ item: NSMenuItem) {
-        guard let id = item.representedObject as? String,
-              let bookmark = current?.bookmarks?.first(where: { $0.id == id }),
-              let anchor = bookmark.anchor else { return }
+    private func openBookmark(_ bookmark: AIBookmark) {
+        guard let anchor = bookmark.anchor else { return }
         if anchor.segmentId.hasPrefix("@question:") {
             if current?.turns.first(where: { $0.id == anchor.turnId })?.foldState.collapsed == true {
                 changeTurnFold(.reveal, id: anchor.turnId)
@@ -3095,19 +3231,27 @@ enum AIKeychain {
                         return
                     }
                 }
-                if let range = citation.map(match, toSource: false) { revealReadingRange(range, select: false) }
+                if let range = citation.map(match, toSource: false) { revealReadingRange(range, select: false, topInset: 24) }
                 return
             }
             guard anchor.segmentId == "@question:0" else { return }
             guard let question = questionSpans.first(where: { $0.turn == anchor.turnId }) else { return }
             let text = (transcript.string as NSString).substring(with: question.range) as NSString
             let saved = NSRange(location: max(0, anchor.textOffset ?? anchor.offset), length: anchor.length)
-            let local = NSMaxRange(saved) <= text.length && text.substring(with: saved) == anchor.quote ? saved : text.range(of: anchor.quote)
+            let local: NSRange
+            if NSMaxRange(saved) <= text.length, text.substring(with: saved) == anchor.quote { local = saved }
+            else {
+                local = text.range(of: anchor.quote)
+                guard local == text.range(of: anchor.quote, options: .backwards) else {
+                    showNotice("未能定位书签，原内容可能已变化。")
+                    return
+                }
+            }
             if local.location != NSNotFound {
-                revealReadingRange(NSRange(location: question.range.location + local.location, length: local.length))
+                revealReadingRange(NSRange(location: question.range.location + local.location, length: local.length), select: false, topInset: 24)
             } else { showNotice("无法定位标签，原内容可能已改变。") }
         } else {
-            reveal(anchor, owner: "bookmark:" + id, context: (bookmark.contextBefore, bookmark.contextAfter))
+            reveal(anchor, owner: "bookmark:" + bookmark.id, context: (bookmark.contextBefore, bookmark.contextAfter), bookmark: true)
         }
     }
 
@@ -3416,6 +3560,15 @@ enum AIKeychain {
             candidate = view.superview
         }
         return nil
+    }
+
+    static func handleBookmarkShortcut(_ event: NSEvent, in window: NSWindow) -> Bool {
+        guard event.type == .keyDown, event.charactersIgnoringModifiers?.lowercased() == "g",
+              let pane = focused(in: window) else { return false }
+        let modifiers = event.modifierFlags.intersection([.shift, .control, .option, .command])
+        guard modifiers == .command || modifiers == .control else { return false }
+        pane.showBookmarks()
+        return true
     }
 
     func showSearch() {

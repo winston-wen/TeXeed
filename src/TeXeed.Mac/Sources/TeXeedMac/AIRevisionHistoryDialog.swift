@@ -10,21 +10,22 @@ import AppKit
     private var selection: Task<Void, Never>?
     var onClose: (() -> Void)?
 
-    init(page: AIRevisionHistoryPage, dark: Bool, load: @escaping @MainActor (String) async throws -> AIRevisionHistoryPage) {
+    init(page: AIRevisionHistoryPage, projectRoot: String, dark: Bool,
+         load: @escaping @MainActor (String) async throws -> AIRevisionHistoryPage) {
         self.versions = page.versions
         self.load = load
         window = Self.makeWindow(title: "第 \(page.turnNumber) 轮 · 编辑历史", size: NSSize(width: 720, height: 560))
         super.init()
-        arrange(dark: dark)
+        arrange(projectRoot: projectRoot, dark: dark)
         install(page)
     }
 
-    init(quote: AIAnswerAnchor, turnNumber: Int, dark: Bool) {
+    init(quote: AIAnswerAnchor, turnNumber: Int, projectRoot: String?, dark: Bool) {
         versions = []
         load = nil
         window = Self.makeWindow(title: "第 \(turnNumber) 轮 · 批注时的原文", size: NSSize(width: 680, height: 400))
         super.init()
-        arrange(dark: dark)
+        arrange(projectRoot: projectRoot, dark: dark)
         reader.displayHistoricalQuote(quote)
     }
 
@@ -53,12 +54,13 @@ import AppKit
         return window
     }
 
-    private func arrange(dark: Bool) {
+    private func arrange(projectRoot: String?, dark: Bool) {
         window.delegate = self
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let content = NSView()
         paint(content, Palette(dark: dark).editor)
         window.contentView = content
+        reader.setProjectRoot(projectRoot)
         reader.applyTheme(dark: dark)
         var views: [NSView] = []
         if !versions.isEmpty {

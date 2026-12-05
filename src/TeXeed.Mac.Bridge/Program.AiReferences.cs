@@ -11,6 +11,7 @@ internal static partial class Program
 
     private sealed record MacAnswerSelection(string TurnId, string SegmentId, int Offset, int Length, string Quote, string Revision);
     private sealed record MacSourceQuote(string File, int StartLine, int EndLine, int Offset, string Text, string Revision);
+    private sealed record MacBookmarkPosition(double X, double Y);
     private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
         string? PdfRevision, AiPastedImage[]? Images, string? PdfPath);
     private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
@@ -43,6 +44,22 @@ internal static partial class Program
                     ? ResolveQuestionBookmark(conversation, selection)
                     : ResolveAnswerSelection(root, conversation, selection, includeImagePreview: false);
                 conversation.Bookmarks.Add(new() { Label = label, Anchor = anchor, ContextBefore = before, ContextAfter = after });
+                break;
+            }
+            case BridgeCommand.AiBookmarkUpdate:
+            {
+                if (request.BookmarkSort is { } sort)
+                {
+                    if (sort is not ("document" or "alphabetical")) throw new ArgumentException("请选择有效的书签排序。");
+                    conversation.BookmarkSort = sort;
+                }
+                if (request.BookmarkPosition is { } position)
+                {
+                    if (!double.IsFinite(position.X) || !double.IsFinite(position.Y)) throw new ArgumentException("书签按钮位置无效。");
+                    conversation.BookmarkBallX = Math.Clamp(position.X, 0, 1);
+                    conversation.BookmarkBallY = Math.Clamp(position.Y, 0, 1);
+                }
+                if (request.BookmarkId is { } id) conversation.Bookmarks.RemoveAll(bookmark => bookmark.Id == id);
                 break;
             }
             case BridgeCommand.AiEntriesSelectAll:
@@ -297,11 +314,16 @@ internal static partial class Program
             return semanticText[first..(last < 0 ? semanticText.Length : Math.Max(first, last))];
         }
 
-        var quote = Visible(rawStart, rawEnd);
+        var soleFormula = formulas.Length == 1 && formulas[0].OriginalLength == rawEnd - rawStart ? formulas[0] : null;
+        var quote = soleFormula switch
+        {
+            { Display: true } display => "$$" + display.Source + (display.Label is null ? "" : @"\label{" + display.Label + "}") + @"\tag{" + display.Number + "}$$",
+            { } inline => "$" + inline.Source + "$",
+            _ => Visible(rawStart, rawEnd)
+        };
         if (string.IsNullOrWhiteSpace(quote)) quote = part.Text[rawStart..rawEnd];
         var before = part.Text[Math.Max(0, rawStart - 48)..rawStart];
         var after = part.Text[rawEnd..Math.Min(part.Text.Length, rawEnd + 48)];
-        var soleFormula = formulas.Length == 1 && formulas[0].OriginalLength == rawEnd - rawStart ? formulas[0] : null;
         var table = soleFormula is null
             ? ReadingTables(part.Text, tokens).FirstOrDefault(item => IsWholeTableSelection(item, rawStart, rawEnd))
             : null;

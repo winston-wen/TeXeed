@@ -38,6 +38,7 @@ import AppKit
     private var foldEdits: [String: AITurnFoldState] = [:]
     private var headingEdits: [String: (revision: String, folds: [String: Bool])] = [:]
     private var foldWrite: (token: UUID, task: Task<Void, Never>)?
+    private var bookmarkWrite: Task<Void, Never>?
     private var foldFailure: String?
     private var foldGeneration = UUID()
     private let itemsPopover = NSPopover()
@@ -209,6 +210,7 @@ import AppKit
         }
         view.onFollowUp = { [weak self] in self?.branch($0) }
         view.onAddBookmark = { [weak self] selection, label in self?.nameBookmark(selection, label: label) }
+        view.onBookmarkAction = { [weak self] action in self?.updateBookmark(action) }
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
@@ -269,6 +271,8 @@ import AppKit
 
     private func retireActiveWork() {
         if let foldWrite { cleanupTasks.append(foldWrite.task) }
+        if let bookmarkWrite { cleanupTasks.append(bookmarkWrite) }
+        bookmarkWrite = nil
         foldWrite = nil
         foldEdits.removeAll(keepingCapacity: true)
         headingEdits.removeAll(keepingCapacity: true)
@@ -991,18 +995,44 @@ import AppKit
                 view.showNotice("请输入有效的标签名称。")
                 return
             }
-            Task { [weak self] in
-                guard let self, self.root == root, selectedID == id else { return }
-                do {
-                    var request = BridgeRequest("aiBookmarkAdd")
-                    request.root = root
-                    request.conversationId = id
-                    request.preserveActiveConversation = onOpenConversation != nil
-                    request.answerSelection = selection
-                    request.text = label
-                    let result: AINotebook = try await Bridge.required(request)
-                    if self.root == root, selectedID == id { apply(result, selection: id, replaceDraft: false) }
-                } catch { alert(error) }
+            var request = BridgeRequest("aiBookmarkAdd")
+            request.answerSelection = selection
+            request.text = label
+            writeBookmark(request, root: root, id: id)
+        }
+    }
+
+    private func updateBookmark(_ action: AIBookmarkAction) {
+        guard let root, let id = selectedID else { return }
+        var request = BridgeRequest("aiBookmarkUpdate")
+        switch action {
+        case .remove(let bookmark): request.bookmarkId = bookmark
+        case .sort(let order): request.bookmarkSort = order
+        case .move(let position): request.bookmarkPosition = position
+        }
+        writeBookmark(request, root: root, id: id)
+    }
+
+    private func writeBookmark(_ request: BridgeRequest, root: String, id: String) {
+        var request = request
+        request.root = root
+        request.conversationId = id
+        request.preserveActiveConversation = onOpenConversation != nil
+        let previous = bookmarkWrite
+        bookmarkWrite = Task { [weak self] in
+            await previous?.value
+            do {
+                let result: AINotebook = try await Bridge.required(request)
+                guard let self, self.root == root, var value = notebook,
+                      let index = value.conversations.firstIndex(where: { $0.id == id }),
+                      let stored = result.conversations.first(where: { $0.id == id }) else { return }
+                value.conversations[index].bookmarks = stored.bookmarks
+                value.conversations[index].bookmarkSort = stored.bookmarkSort
+                value.conversations[index].bookmarkBallX = stored.bookmarkBallX
+                value.conversations[index].bookmarkBallY = stored.bookmarkBallY
+                apply(value, selection: selectedID, replaceDraft: false)
+            } catch {
+                if self?.root == root, self?.selectedID == id { self?.alert(error) }
             }
         }
     }
@@ -1648,7 +1678,8 @@ import AppKit
         if let version = history.versionId {
             openRevisionHistory(source: source, turn: history.turnId, version: version, row: history.rowId)
         } else if let anchor = reference.answerAnchor {
-            presentRevisionHistory(.init(quote: anchor, turnNumber: history.turnNumber, dark: view.darkReadingTheme))
+            presentRevisionHistory(.init(quote: anchor, turnNumber: history.turnNumber,
+                                         projectRoot: root, dark: view.darkReadingTheme))
         }
     }
 
@@ -1668,7 +1699,8 @@ import AppKit
             do {
                 let page = try await load(version, row)
                 guard self.root == root, self.selectedID == active else { return }
-                presentRevisionHistory(.init(page: page, dark: view.darkReadingTheme, load: { try await load($0, nil) }))
+                presentRevisionHistory(.init(page: page, projectRoot: root, dark: view.darkReadingTheme,
+                                             load: { try await load($0, nil) }))
             } catch {
                 if self.root == root, self.selectedID == active { alert(error) }
             }
