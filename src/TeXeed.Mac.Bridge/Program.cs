@@ -63,14 +63,17 @@ internal static partial class Program
         if (request.Command is BridgeCommand.AiOAuthLogin or BridgeCommand.AiOAuthRefresh)
             return await ExecuteAiOAuthAsync(request, output, ct);
         if (request.Command == BridgeCommand.PageLayouts) return TexPageLayout.Read(Required(request.PdfPath, "pdfPath"));
-        if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate
+        if (request.Command == BridgeCommand.RenameProjectFile) return await RenameProjectFileAsync(request, ct);
+        if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiBranch or BridgeCommand.AiPermission
+            or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove
             or BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel
             or BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
-            or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin)
+            or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin
+            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel)
             return await ExecuteAiAsync(request, output, ct);
 
         var projectService = new ProjectService();
@@ -180,12 +183,14 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, Save, Index, Search, Format, Markdown, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate,
-        AiProfiles, AiConfigure, AiActivate, AiModels, AiOAuthLogin, AiOAuthRefresh, AiNotebook, AiDraft, AiNew, AiPreference, AiSend,
-        AiBranch, AiPermission, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
+        Open, Read, Save, Index, Search, Format, Markdown, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, RenameProjectFile,
+        AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiNotebook, AiDraft, AiNew, AiPreference, AiSend,
+        AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
+        AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove,
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
-        AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin
+        AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin,
+        AiRevisionDelete, AiRevisionCancel
     }
     private sealed record DraftChange(string Original, string Content);
     private sealed record BridgeResponse(bool Ok, object? Result, string? Error);
@@ -237,6 +242,7 @@ internal static partial class Program
         public string? RevisionOperationId { get; init; }
         public string? RevisionTaskId { get; init; }
         public string? RevisionJoinRowId { get; init; }
+        public string[]? RevisionDeleteRowIds { get; init; }
         public string? ProjectToolMailbox { get; init; }
     }
 }

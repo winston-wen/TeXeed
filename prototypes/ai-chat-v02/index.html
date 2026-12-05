@@ -158,7 +158,7 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .passage pre,.rich-text pre { font:16px/25px var(--code-font); white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; background:var(--question); padding:12px 14px; margin:10px 0 16px; border-radius:5px }
 .passage pre code,.rich-text pre code { font:inherit; white-space:inherit; background:none; padding:0; border-radius:0; box-decoration-break:slice; -webkit-box-decoration-break:slice }
 .passage code .file-link { font:inherit; background:none; padding:0; border:0 }
-.table-wrap { max-width:100%; overflow-x:auto; margin:12px 0 18px }
+.table-wrap { max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; margin:12px 0 18px }
 .table-wrap:focus-visible { outline:1px solid var(--focus); outline-offset:2px }
 table { border-collapse:collapse; width:max-content; min-width:100%; margin:0; font:var(--reading-font)/1.6 var(--sans); overflow-wrap:normal }
 th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:left }
@@ -477,7 +477,7 @@ dialog textarea { width:100%; height:220px }
 </dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
 <div class="menu" id="options" hidden><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
-<div class="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button><button id="bookmark-selection">添加标签</button><span id="bookmark-unavailable" class="menu-note" hidden></span><button id="copy-selection">复制所选</button><button id="copy-answer">复制所在段落</button></div>
+<div class="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><span id="bookmark-unavailable" class="menu-note" hidden></span><button id="copy-selection">复制所选</button><button id="copy-answer">复制所在段落</button><hr><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
 <dialog id="bookmark-dialog" aria-label="添加标签"><form id="bookmark-form"><label for="bookmark-name">标签名称</label><input id="bookmark-name" maxlength="120" autocomplete="off"><div class="row"><button type="button" id="bookmark-cancel">取消</button><button type="submit" id="bookmark-save">添加</button></div></form></dialog>
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea></section>
 
@@ -961,14 +961,27 @@ function renderConversation(){setAnswerMarking(false);running=requests.get(state
 function protectedAnnotation(e){return !!(e.sourceLocked||e.isBranchOrigin||e.state==='提交中');}
 function removeEntry(id){const e=current().entries.find(e=>e.id===id);if(!e||protectedAnnotation(e))return;current().entries=current().entries.filter(e=>e.id!==id);if(editing===id){editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}renderEntries();record('remove-entry',{number:e.number});}
 function serialize(node){if(node.nodeType===3)return node.nodeValue;if(node.nodeType!==1&&node.nodeType!==11)return '';if(node.nodeType===1){if(node.matches('.margin-notes,.equation-number,.heading-marker,.same-turn-link'))return '';if(node.matches('.math'))return node.dataset.display==='true'?'$$\n'+node.dataset.tex+'$$\n':' $'+node.dataset.tex+'$ ';if(node.matches('svg'))return '';}let text=Array.from(node.childNodes).map(serialize).join('');if(node.nodeType===1&&node.matches('p,li,h1,h2,h3,h4,h5,h6,blockquote,.equation,.passage'))text+='\n';return text;}
-function serializeReadingSelection(range){
+function wholeReadingFormulaRange(range){
  const formula=node=>(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('.math');
  const from=formula(range.startContainer),to=formula(range.endContainer);
- if(!from&&!to)return serialize(range.cloneContents());
+ if(!from&&!to)return range;
  const expanded=range.cloneRange();
  if(from)expanded.setStartBefore(from);
  if(to)expanded.setEndAfter(to);
- return serialize(expanded.cloneContents());
+ return expanded;
+}
+function serializeReadingSelection(range){return serialize(wholeReadingFormulaRange(range).cloneContents());}
+function showWholeFormulaSelection(target,selectObject=false){
+ const selection=window.getSelection();
+ if(!selection)return;
+ if(selection.rangeCount&&!selection.isCollapsed){
+  const selected=selection.getRangeAt(0);
+  const expanded=wholeReadingFormulaRange(selected);
+  if(expanded!==selected){selection.removeAllRanges();selection.addRange(expanded);}
+ }else if(selectObject){
+  const formula=target.closest('.answer .math');
+  if(formula){const range=document.createRange();range.selectNode(formula);selection.removeAllRanges();selection.addRange(range);}
+ }
 }
 function targetContext(target,event){
  const p=target.closest('.passage'),answer=target.closest('.answer');if(!p||!answer)return null;
@@ -1177,16 +1190,20 @@ let deleteKeyboardAt=0;
 $('delete-annotation').onclick=event=>{const e=current().entries.find(entry=>entry.id===editing);if(!e||protectedAnnotation(e))return;if(annotationCanDrag){if(annotationDeleteArmed)removeEntry(editing);else{annotationDeleteArmed=true;$('annotation-delete-hint').hidden=false;}return;}if(event.detail!==0){deleteKeyboardAt=0;return;}const now=Date.now();if(now-deleteKeyboardAt<=500){deleteKeyboardAt=0;removeEntry(editing);}else deleteKeyboardAt=now;};
 $('delete-annotation').onblur=()=>{deleteKeyboardAt=0;};
 $('delete-annotation').ondblclick=()=>{if(annotationCanDrag)return;deleteKeyboardAt=0;removeEntry(editing);};
-$('thread').addEventListener('contextmenu',e=>{const ctx=targetContext(e.target,e);if(!ctx)return;e.preventDefault();context=ctx;closePopups();const menu=$('answer-menu');$('stop-answer-marking').hidden=!answerMarking;menu.hidden=false;menu.style.left=Math.min(e.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(e.clientY,innerHeight-menu.offsetHeight-6)+'px';$('copy-selection').disabled=!ctx.selected;});
+$('thread').addEventListener('contextmenu',e=>{const ctx=targetContext(e.target,e);if(!ctx)return;e.preventDefault();context=ctx;if(ctx.preview?.kind==='formula')showWholeFormulaSelection(e.target,true);closePopups();const menu=$('answer-menu');$('stop-answer-marking').hidden=!answerMarking;menu.hidden=false;menu.style.left=Math.min(e.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(e.clientY,innerHeight-menu.offsetHeight-6)+'px';$('copy-selection').disabled=!ctx.selected;});
 $('thread').addEventListener('click',e=>{const b=e.target.closest('[data-bubble]');if(b)openEditor(b.dataset.bubble);});
 $('annotate').onclick=()=>{const ctx=context;closePopups();if(ctx?.selected)addAnnotation(ctx);else setAnswerMarking(true);};
 $('stop-answer-marking').onclick=()=>{closePopups();setAnswerMarking(false);};
-$('thread').addEventListener('pointerup',e=>{if(!answerMarking||e.button!==0||e.target.closest('input,textarea,button,a,img'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const ctx=targetContext(e.target);if(ctx?.selected)addAnnotation(ctx);});
+$('thread').addEventListener('pointerup',e=>{if(e.button!==0||e.target.closest('input,textarea,button,a,img'))return;showWholeFormulaSelection(e.target,answerMarking);if(!answerMarking)return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const ctx=targetContext(e.target);if(ctx?.selected)addAnnotation(ctx);});
 $('branch-conversation').onclick=()=>{const ctx=context;closePopups();openBranchFrom(ctx);};
 $('copy-selection').onclick=()=>{if(context)copy(context.quote);closePopups();};
 $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();};
 const stopReaderAutoScroll=installReaderAutoScroll($('reader'));
-$('reader').addEventListener('wheel',cancelReadingRestore,{passive:true});
+$('reader').addEventListener('wheel',event=>{
+ const table=event.target.closest('.table-wrap');
+ if(table&&table.scrollWidth>table.clientWidth&&Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+ cancelReadingRestore();
+},{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted)cancelReadingRestore();},{passive:true});
 $('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelReadingRestore();});
 $('reader').onscroll=()=>{

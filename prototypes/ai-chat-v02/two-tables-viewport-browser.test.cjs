@@ -25,7 +25,7 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   await page.mouse.move(rect.x+0.5,rect.y+rect.height/2);await page.mouse.down();await page.mouse.move(rect.right+1,rect.y+rect.height/2,{steps:8});await page.mouse.up();await stable(before,cell,'拖选普通文字');
   assert.equal(await page.evaluate(()=>getSelection().toString()),expected);
   await page.evaluate(()=>{window.__copyResult=null;document.addEventListener('copy',function once(event){window.__copyResult=event.clipboardData?.getData('text/plain')},{once:true})});
-  await page.keyboard.press('Control+c');await page.waitForFunction(()=>window.__copyResult!==null);assert.equal((await page.evaluate(()=>window.__copyResult)).trim(),expected);
+  await page.keyboard.press('ControlOrMeta+c');await page.waitForFunction(()=>window.__copyResult!==null);assert.equal((await page.evaluate(()=>window.__copyResult)).trim(),expected);
   await stable(before,cell,'复制');
  };
  const first=tables.nth(0).locator('tbody td').first(),second=tables.nth(1).locator('tbody td').first();

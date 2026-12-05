@@ -25,16 +25,31 @@ internal static partial class Program
         if (request.Command == BridgeCommand.AiActivate)
             return await MacAiProfiles.ChangeAsync(saved =>
             {
-                if (request.ProfileId is { } id) _ = saved.Get(id, onlyActive: false);
+                if (request.ProfileId is { } id)
+                {
+                    _ = saved.Get(id, onlyActive: false);
+                    if (request.ActivateProfile == false)
+                        return saved.ActiveProfileId == id ? saved with { ActiveProfileId = null } : saved;
+                }
                 return saved with { ActiveProfileId = request.ProfileId };
             }, ct);
+        if (request.Command == BridgeCommand.AiDeleteProfile)
+        {
+            var id = Required(request.ProfileId, "profileId");
+            return await MacAiProfiles.ChangeAsync(saved =>
+            {
+                saved.Profiles.RemoveAll(profile => profile.Id == id);
+                return saved.ActiveProfileId == id ? saved with { ActiveProfileId = null } : saved;
+            }, ct);
+        }
         if (request.Command == BridgeCommand.AiModels) return await AiModelsAsync(request, ct);
 
         var root = Path.GetFullPath(Required(request.Root, "root"));
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException("找不到 TeXeed 项目目录。");
         if (request.Command == BridgeCommand.AiSend) return await AiSendAsync(root, request, output, ct);
-        if (request.Command is BridgeCommand.AiBranch or BridgeCommand.AiPermission or BridgeCommand.AiAnnotationAdd or
-            BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail)
+        if (request.Command is BridgeCommand.AiBranch or BridgeCommand.AiPermission or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiAnnotationAdd or
+            BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail or
+            BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone)
             return await ExecuteAiReferenceAsync(root, request, ct);
         if (request.Command is BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove)
             return await ExecuteAiAttachmentAsync(request, ct);
@@ -42,7 +57,8 @@ internal static partial class Program
             BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel)
             return await ExecuteAiFormAsync(root, request, output, ct);
         if (request.Command is BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
-            or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin)
+            or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin
+            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel)
             return await ExecuteRevisionAsync(root, request, ct);
 
         using var access = await OpenNotebookLockAsync(root, ct);
@@ -262,6 +278,7 @@ internal static partial class Program
         {
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,
             conversation.ModelPreferenceExplicit, conversation.Permission, conversation.ParentConversationId, conversation.BranchAnchor,
+            conversation.Bookmarks,
             PendingRevision = PendingRevisionClarification(conversation),
             Children = BranchLinks(book, conversation),
             References = conversation.Entries.Where(entry => entry.HasReference).Select(entry => ReferenceSnapshot(book, conversation, entry)),

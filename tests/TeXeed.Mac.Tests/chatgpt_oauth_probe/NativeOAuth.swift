@@ -3,16 +3,24 @@ import Security
 
 @main @MainActor
 private struct OAuthUIProbe {
-    static func main() async {
-        do { try await run() }
-        catch {
-            FileHandle.standardError.write(Data(("FAIL: " + error.localizedDescription + "\n").utf8))
-            Darwin.exit(1)
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task { @MainActor in
+            do {
+                try await run()
+                log("PASS completed native OAuth probe")
+                Darwin.exit(0)
+            } catch {
+                FileHandle.standardError.write(Data(("FAIL: " + error.localizedDescription + "\n").utf8))
+                Darwin.exit(1)
+            }
         }
+        app.run()
+        Darwin.exit(1)
     }
 
     private static func run() async throws {
-        NSApplication.shared.setActivationPolicy(.accessory)
         let candidate = URL(string: "https://auth.openai.com/api/accounts/authorize?response_type=code")!
         try check(AIOAuth.authorizationURL(candidate.absoluteString) == candidate, "Valid issuer URL was dropped")
         for invalid in [
@@ -89,30 +97,28 @@ private struct OAuthUIProbe {
         window.isReleasedWhenClosed = false
         window.orderFrontRegardless()
         let browser = BrowserRelay()
-        let settings = AIProfileDialog(state: AIProfiles(profiles: [], activeProfileId: nil), openAuthorization: browser.open)
-        var saved = false
-        settings.begin(for: window) { _, _, _, _ in saved = true }
-        let sheet = try require(window.attachedSheet)
-        let root = try require(sheet.contentView)
-        let options = try require(views(root).compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles.contains("ChatGPT OAuth") })
-        options.selectItem(withTitle: "ChatGPT OAuth")
-        NSApp.sendAction(try require(options.action), to: options.target, from: options)
-        let login = try require(views(root).compactMap { $0 as? NSButton }.first { $0.title == "登录 ChatGPT…" })
-        let commit = try require(views(root).compactMap { $0 as? NSButton }.first { $0.title == "保存" })
-        NSApp.sendAction(try require(login.action), to: login.target, from: login)
+        let settings = AISettingsView(openAuthorization: browser.open)
+        window.contentView = settings
+        try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "新建连接向导" }).performClick(nil)
+        try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "ChatGPT OAuth" }).performClick(nil)
+        let name = try require(views(settings).compactMap { $0 as? NSTextField }.first { $0.accessibilityIdentifier() == "TeXeed.AISettings.ConnectionName" })
+        name.stringValue = "Synthetic OAuth settings"
+        let login = try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "登录并保存" })
+        let back = try require(views(settings).compactMap { $0 as? NSButton }.first { $0.title == "上一步" })
+        login.performClick(nil)
         let authorized = try await waitURL(browser)
         try check(AIOAuth.authorizationURL(authorized.absoluteString) == authorized, "AI settings offered an invalid browser URL")
-        try check(login.title == "取消登录" && login.isEnabled && !commit.isEnabled &&
-                  settingsStatus(root).contains("请在默认浏览器中完成授权。"), "Settings did not show the pending native login state")
-        try check(options.isEnabled, "The settings window disabled unrelated controls during login")
-        NSApp.sendAction(try require(login.action), to: login.target, from: login)
-        try check(window.attachedSheet === sheet && login.title == "登录 ChatGPT…" && login.isEnabled &&
-                  commit.isEnabled && options.isEnabled && settingsStatus(root).contains("已取消登录。"),
-                  "Cancelling native OAuth did not restore the settings window")
-        try check(!saved, "Cancelling authorization wrote a setting")
-        window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
+        try check(login.title == "取消登录" && login.isEnabled && back.isEnabled &&
+                  settingsStatus(settings).contains("请在系统浏览器中完成授权。"), "Settings did not show the pending native login state")
+        login.performClick(nil)
+        try check(window.attachedSheet == nil && login.title == "登录并保存" && login.isEnabled &&
+                  back.isEnabled && settingsStatus(settings).contains("已取消登录。"),
+                  "Cancelling native OAuth did not restore the settings tab")
+        let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+        try check(profiles.profiles.isEmpty, "Cancelling authorization wrote a setting")
+        settings.close()
         window.orderOut(nil)
-        log("PASS: selected ChatGPT OAuth in native AI Settings, clicked Login then Cancel, and left the original settings sheet usable.")
+        log("PASS: selected ChatGPT OAuth in native AI Settings, clicked Login then Cancel, and left the settings tab usable.")
     }
 
     private static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }

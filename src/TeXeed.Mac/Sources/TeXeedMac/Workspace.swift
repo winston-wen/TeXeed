@@ -49,7 +49,9 @@ import AppKit
 
     var entry: Entry? { mainPath.flatMap { entries[$0] } }
     var activeFile: ProjectFile? { activePath.flatMap { files[$0] } }
-    var activeText: String { activePath.flatMap { dirty[$0] ?? files[$0]?.content } ?? "" }
+    var activeText: String { activePath.map(text(for:)) ?? "" }
+
+    func text(for path: String) -> String { dirty[path] ?? files[path]?.content ?? "" }
 
     func updateStatus(_ text: String) {
         status = text
@@ -161,9 +163,9 @@ import AppKit
         }
     }
 
-    func restoreOtherEntries(_ paths: [String]) {
+    func restoreOtherEntries(_ paths: [String], onComplete: (() -> Void)? = nil) {
         entryRestoreTask?.cancel()
-        guard let main = entry?.project, !main.isMarkdown else { return }
+        guard let main = entry?.project, !main.isMarkdown else { onComplete?(); return }
         let prefix = main.root.hasSuffix("/") ? main.root : main.root + "/"
         let wanted = paths.prefix(16).map(cleaned)
             .filter { $0.hasPrefix(prefix) && $0 != main.mainPath && URL(fileURLWithPath: $0).pathExtension.lowercased() == "tex" }
@@ -192,6 +194,7 @@ import AppKit
                 } catch is CancellationError { return }
                 catch { continue }
             }
+            if !Task.isCancelled, entry?.project.root == main.root { onComplete?() }
         }
     }
 
@@ -245,8 +248,97 @@ import AppKit
         onState?()
     }
 
+    func renameProjectFile(_ path: String, name: String, migratingUI: (String, String) -> Void) async throws {
+        guard let project = entry?.project, !opening, !building else {
+            throw BridgeError(message: "当前项目正在切换或编译，请稍后重命名。")
+        }
+        let previous = cleaned(path)
+        opening = true
+        liveTask?.cancel()
+        liveTask = nil
+        indexTask?.cancel()
+        entryRestoreTask?.cancel()
+        updateStatus("正在重命名文件…")
+        defer { opening = false; onState?() }
+
+        var request = BridgeRequest("renameProjectFile", project: project)
+        request.path = previous
+        request.text = name
+        request.retainedPaths = entryOrder
+        struct Rename: Decodable { let path: String }
+        do {
+            let result: Rename = try await Bridge.required(request)
+            let next = cleaned(result.path)
+            if next != previous {
+                migrateRenamedFile(previous, to: next, root: project.root)
+                migratingUI(previous, next)
+            }
+            status = "已重命名：" + URL(fileURLWithPath: next).lastPathComponent
+        } catch {
+            status = "重命名失败"
+            throw error
+        }
+        scheduleIndex()
+    }
+
+    private func migrateRenamedFile(_ previous: String, to next: String, root: String) {
+        let name = URL(fileURLWithPath: next).lastPathComponent
+        let prefix = root.hasSuffix("/") ? root : root + "/"
+        let relative = String(next.dropFirst(prefix.count))
+        func path(_ value: String) -> String { value == previous ? next : value }
+        func file(_ value: ProjectFile) -> ProjectFile {
+            guard value.path == previous else { return value }
+            let kind: String
+            if value.kind == "markdown" || isMarkdown(next) {
+                switch URL(fileURLWithPath: next).pathExtension.lowercased() {
+                case "md", "markdown": kind = "markdown"
+                case "tex", "ltx": kind = "tex"
+                case "bib": kind = "bibliography"
+                default: kind = "style"
+                }
+            } else { kind = value.kind }
+            return ProjectFile(path: next, relativePath: relative, kind: kind, content: value.content, name: name, isEditable: kind != "asset")
+        }
+        func items(_ values: [IndexEntry]) -> [IndexEntry] {
+            values.map { value in
+                guard value.path == previous else { return value }
+                return IndexEntry(title: value.title, path: next, line: value.line, detail: value.detail,
+                                  level: value.level, location: "\(name):\(value.line)")
+            }
+        }
+        func renamedIndex(_ value: ProjectIndex) -> ProjectIndex {
+            ProjectIndex(outline: items(value.outline), labels: items(value.labels), citations: items(value.citations),
+                         todos: items(value.todos), bookmarks: items(value.bookmarks))
+        }
+
+        syncRevision += 1
+        for key in entryOrder {
+            guard var value = entries.removeValue(forKey: key) else { continue }
+            let old = value.project
+            value.project = Project(root: old.root, mainPath: path(old.mainPath),
+                                    name: old.isMarkdown && old.mainPath == previous ? name : old.name,
+                                    documentTitle: old.documentTitle, isMarkdown: old.isMarkdown, isolateEntryOutputs: old.isolateEntryOutputs,
+                                    warnings: old.warnings, files: old.files.map(file), index: renamedIndex(old.index))
+            value.current = false
+            entries[path(key)] = value
+        }
+        if let saved = files.removeValue(forKey: previous) { files[next] = file(saved) }
+        if let draft = dirty.removeValue(forKey: previous) { dirty[next] = draft }
+        if queuedMarkdownSaves.remove(previous) != nil { queuedMarkdownSaves.insert(next) }
+        mainPath = mainPath.map(path)
+        activePath = activePath.map(path)
+        entryOrder = entryOrder.map(path)
+        tabs = tabs.map(path)
+        index = renamedIndex(index)
+    }
+
     func edit(_ content: String) {
         guard let path = activePath else { return }
+        applyEdit(content, at: path)
+    }
+
+    func edit(_ content: String, for path: String) {
+        guard tabs.contains(path) else { return }
         applyEdit(content, at: path)
     }
 

@@ -123,6 +123,7 @@ def main():
     parser.add_argument("--bridge", type=Path)
     parser.add_argument("--skip-reopen", action="store_true")
     parser.add_argument("--require-rich-source", action="store_true")
+    parser.add_argument("--require-context-menu", action="store_true")
     parser.add_argument("--probe-binary", type=Path)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/native-ai-rich-parity")
     parser.add_argument("--first-render-only", action="store_true")
@@ -165,7 +166,8 @@ def main():
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     env = dict(os.environ, TEXEED_MAC_BRIDGE=str(bridge), TEXEED_HOME=str(workspace / "core-home"),
-               TEXEED_TEST_RICH_SOURCE="1" if args.require_rich_source else "0")
+               TEXEED_TEST_RICH_SOURCE="1" if args.require_rich_source else "0",
+               TEXEED_TEST_CONTEXT_MENU="1" if args.require_context_menu else "0")
     def request(**payload):
         result = json.loads(subprocess.check_output([bridge], input=json.dumps(payload).encode(), env=env))
         assert result["ok"], result

@@ -6,6 +6,28 @@ namespace TeXeed.App.Controls;
 internal static class ChatInlineBreaks
 {
     internal const double MinimumWidthBp = 60 * 72d / 72.27;
+
+    internal static List<double> SafeEdges(double left, double end, IEnumerable<double> positions,
+        IEnumerable<(double Left, double Right)> outlines)
+    {
+        var byX = outlines.OrderBy(bounds => bounds.Left).ToArray();
+        var edges = new List<double> { left };
+        var right = left;
+        var index = 0;
+        foreach (var x in positions)
+        {
+            if (!double.IsFinite(x) || x <= edges[^1] || x >= end) continue;
+            while (index < byX.Length && byX[index].Left < x)
+                right = Math.Max(right, byX[index++].Right);
+            // Move the boundary past an overhanging glyph only when there is a safe gap.
+            var boundary = Math.Max(x, right);
+            if (boundary < end && (index == byX.Length || boundary <= byX[index].Left))
+                edges.Add(boundary);
+        }
+        if (edges.Count > 1) edges.Add(end);
+        return edges;
+    }
+
     private static readonly HashSet<string> Operators = new(("""
         le leq leqslant ge geq geqslant ne neq equiv approx sim simeq cong propto asymp doteq ll gg prec succ
         preceq succeq subset supset subseteq supseteq subsetneq supsetneq in notin ni owns parallel nparallel

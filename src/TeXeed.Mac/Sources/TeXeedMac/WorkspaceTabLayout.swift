@@ -1,0 +1,74 @@
+enum WorkspaceTabGroup: String, CaseIterable, Codable {
+    case left, right
+}
+
+struct WorkspaceTabLayout: Codable, Equatable {
+    struct Group: Codable, Equatable {
+        var tabs: [String] = []
+        var active: String?
+
+        mutating func remove(_ key: String) {
+            guard let index = tabs.firstIndex(of: key) else { return }
+            tabs.remove(at: index)
+            if active == key { active = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)] }
+        }
+
+        mutating func retain(_ keys: Set<String>, seen: inout Set<String>) {
+            tabs = tabs.filter { keys.contains($0) && seen.insert($0).inserted }
+            if active.map(tabs.contains) != true { active = tabs.first }
+        }
+    }
+
+    var left = Group()
+    var right = Group()
+    var focused: WorkspaceTabGroup = .left
+
+    subscript(area: WorkspaceTabGroup) -> Group {
+        get { area == .left ? left : right }
+        set {
+            switch area {
+            case .left: left = newValue
+            case .right: right = newValue
+            }
+        }
+    }
+
+    func group(owning key: String) -> WorkspaceTabGroup? {
+        if left.tabs.contains(key) { return .left }
+        if right.tabs.contains(key) { return .right }
+        return nil
+    }
+
+    mutating func reconcile(sources: [String], previews: [String], preferredSource: String?, preferredPreview: String?) {
+        let allowed = Set(sources + previews)
+        var seen = Set<String>()
+        left.retain(allowed, seen: &seen)
+        right.retain(allowed, seen: &seen)
+        for (area, list, preferred) in [(WorkspaceTabGroup.left, sources, preferredSource), (.right, previews, preferredPreview)] {
+            for key in list where seen.insert(key).inserted { self[area].tabs.append(key) }
+            if self[area].active == nil { self[area].active = preferred.flatMap { self[area].tabs.contains($0) ? $0 : nil } ?? self[area].tabs.first }
+        }
+        if self[focused].active == nil, let visible = WorkspaceTabGroup.allCases.first(where: { self[$0].active != nil }) {
+            focused = visible
+        }
+    }
+
+    @discardableResult
+    mutating func activate(_ key: String) -> WorkspaceTabGroup? {
+        guard let area = group(owning: key) else { return nil }
+        self[area].active = key
+        focused = area
+        return area
+    }
+
+    mutating func move(_ key: String, to destination: WorkspaceTabGroup, index: Int?) {
+        let previous = group(owning: key)
+        let oldIndex = previous == destination ? self[destination].tabs.firstIndex(of: key) : nil
+        if let previous { self[previous].remove(key) }
+        let proposed = index ?? self[destination].tabs.count
+        let adjusted = oldIndex.map { $0 < proposed && index != nil ? proposed - 1 : proposed } ?? proposed
+        self[destination].tabs.insert(key, at: min(max(adjusted, 0), self[destination].tabs.count))
+        self[destination].active = key
+        focused = destination
+    }
+}

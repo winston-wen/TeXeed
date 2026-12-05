@@ -43,6 +43,12 @@ struct AIOAuthAccount: Codable, Equatable, Sendable {
         } else { try check(status) }
     }
 
+    static func unlink(_ profile: AIProfile) throws {
+        let status = SecItemDelete(identity(profile) as CFDictionary)
+        if status != errSecItemNotFound { try check(status) }
+        refreshes.removeValue(forKey: profile.id)?.cancel()
+    }
+
     static func bearer(for profile: AIProfile) async throws -> String? {
         guard profile.kind == "chatgpt" else { return try AIKeychain.read(profile: profile) }
         guard profile.baseUrl == endpoint, let stored = try account(for: profile) else {

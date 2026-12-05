@@ -262,6 +262,7 @@ struct AIPracticeState: Decodable, Equatable {
             control = button
         default:
             let button = ActionButton(field.label ?? "添加附件") { [weak self] in self?.showPicker() }
+            button.menu = pickerMenu()
             let list = NSTextField(labelWithString: "")
             list.textColor = .secondaryLabelColor
             list.lineBreakMode = .byTruncatingMiddle
@@ -370,18 +371,22 @@ struct AIPracticeState: Decodable, Equatable {
 
     private func showPicker() {
         guard enabled, !field.locked, let picker else { return }
+        pickerMenu().popUp(positioning: nil, at: .zero, in: picker)
+    }
+
+    private func pickerMenu() -> NSMenu {
         let menu = NSMenu()
-        for (title, kind) in [("上传文件…", "upload"), ("引用文件…", "file"), ("引用文件夹…", "directory")] {
+        for (title, kind) in [("上传文件", "upload"), ("引用文件", "file"), ("引用文件夹", "directory")] {
             let item = NSMenuItem(title: title, action: #selector(chooseFile(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = kind
             menu.addItem(item)
         }
-        menu.popUp(positioning: nil, at: .zero, in: picker)
+        return menu
     }
 
     @objc private func chooseFile(_ item: NSMenuItem) {
-        if let kind = item.representedObject as? String { onAttachment?(kind) }
+        if enabled, !field.locked, let kind = item.representedObject as? String { onAttachment?(kind) }
     }
 }
 

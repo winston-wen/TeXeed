@@ -35,9 +35,9 @@ import AppKit
         precondition(initial?.conversations.first?.draft == "保留下一条问题草稿")
         let answer = textField("answer", in: view)!
         let transcript = views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 回答阅读区" }!
-        precondition(answer.isDescendant(of: transcript))
-        precondition(!transcript.string.contains("{{text:answer}}"))
-        let storage = transcript.textStorage!
+        let table = views(transcript).compactMap { $0 as? AIReadingTable }.first { answer.isDescendant(of: $0.textView) }!
+        precondition(!transcript.string.contains("{{text:answer}}") && !table.textView.string.contains("{{text:answer}}"))
+        let storage = table.textView.textStorage!
         let range = (storage.string as NSString).range(of: "回答")
         let style = storage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle
         precondition(style?.textBlocks.contains(where: { $0 is NSTextTableBlock }) == true)

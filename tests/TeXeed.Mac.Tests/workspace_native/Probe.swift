@@ -1,0 +1,323 @@
+import AppKit
+
+@MainActor private final class WorkspaceTestWindow: TeXeedWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor
+struct WorkspaceMenuProbe {
+    struct Failure: LocalizedError {
+        let errorDescription: String?
+        init(_ message: String) { errorDescription = message }
+    }
+
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task { @MainActor in
+            do {
+                try await run(app)
+                print("PASS workspace native probe complete")
+                exit(0)
+            } catch {
+                FileHandle.standardError.write(Data("FAIL: \(error.localizedDescription)\n".utf8))
+                exit(1)
+            }
+        }
+        app.run()
+        FileHandle.standardError.write(Data("FAIL: AppKit left the event loop before verification completed\n".utf8))
+        exit(1)
+    }
+
+    static func run(_ app: NSApplication) async throws {
+        let renameOnly = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_RENAME"] == "1"
+        if renameOnly { UserDefaults.standard.set(false, forKey: "live") }
+        let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
+                                                  styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        let delegate = AppDelegate(window: workspaceWindow)
+        delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
+        let window = try require(app.windows.first { $0.title == "TeXeed" }, "Welcome window missing")
+        if !renameOnly {
+            try await layoutSettings(window)
+            try await aiSettings(window, workspace: nil)
+        }
+        guard let file = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE"] else { return }
+        delegate.application(app, open: [URL(fileURLWithPath: file)])
+        try await until("ResearchNote did not open") { window.representedURL?.path == file }
+        let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "No workspace view")
+        if renameOnly {
+            workspace.changeMode(.files)
+            try await renameWorkflow(window, workspace: workspace, main: file)
+            return
+        }
+        window.setFrameAutosaveName("")
+        window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: 1260, height: 795)), display: true)
+        let rail = try identified("TeXeed.SidebarRail", in: workspace)
+        let panel = try identified("TeXeed.SidebarPanel", in: workspace)
+        let divider = try identified("TeXeed.SidebarDivider", in: workspace)
+        let outline = try require(try identified("TeXeed.Sidebar.outline", in: workspace) as? NSButton, "Outline button missing")
+        let files = try require(try identified("TeXeed.Sidebar.files", in: workspace) as? NSButton, "Files button missing")
+        try await until("Sidebar did not reach its initial expanded width") {
+            window.contentView?.layoutSubtreeIfNeeded()
+            return abs(workspace.sidebarWidth() - 294) < 1
+        }
+        let initial = workspace.sidebarWidth()
+        try check(!panel.isHidden && abs(rail.frame.width - 42) < 0.5, "Expanded workspace lost its fixed rail")
+
+        try await until("Sidebar outline has not been populated") { (try? outlineCell(in: panel)) != nil }
+        let originalCell = try outlineCell(in: panel)
+        let originalLabel = try require(views(originalCell).compactMap { $0 as? NSTextField }.first, "Outline cell has no label")
+        let before = originalLabel.frame.width
+        print("Sidebar before widening: \(sidebarGeometry(panel: panel, cell: originalCell, label: originalLabel))")
+        window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: 1440, height: 828)), display: true)
+        workspace.layoutSubtreeIfNeeded()
+        try check(abs(workspace.sidebarWidth() - initial) < 1, "Window widening grew the sidebar")
+        let edge = divider.convert(NSPoint(x: 0, y: divider.bounds.midY), to: nil)
+        divider.mouseDown(with: try mouse(.leftMouseDown, at: edge, in: window))
+        divider.mouseDragged(with: try mouse(.leftMouseDragged, at: NSPoint(x: edge.x + 80, y: edge.y), in: window))
+        workspace.layoutSubtreeIfNeeded()
+        if let cell = try? outlineCell(in: panel), let label = views(cell).compactMap({ $0 as? NSTextField }).first {
+            print("Sidebar after widening: \(sidebarGeometry(panel: panel, cell: cell, label: label))")
+        }
+        try await until("Sidebar row did not use the added width") {
+            workspace.layoutSubtreeIfNeeded()
+            guard let cell = try? outlineCell(in: panel), let label = views(cell).compactMap({ $0 as? NSTextField }).first else { return false }
+            return label.frame.width >= before + 65
+        }
+
+        let expanded = workspace.sidebarWidth()
+        outline.performClick(nil)
+        try await until("Active icon did not collapse the workspace to the rail width") {
+            window.contentView?.layoutSubtreeIfNeeded()
+            let sourceOrigin = workspace.editor.convert(NSPoint.zero, to: workspace)
+            return panel.isHidden && !workspace.sidebarVisible && abs(sourceOrigin.x - 42) <= 2
+        }
+        files.performClick(nil)
+        try await until("Another icon did not reopen its panel") { workspace.sidebarVisible && workspace.mode == .files }
+        try check(abs(workspace.sidebarWidth() - expanded) < 1, "Reopen forgot the expanded width")
+        try trigger("视图", "工作区")
+        try await until("View menu did not collapse sidebar") { !workspace.sidebarVisible }
+        let mouse = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: rail.convert(NSPoint(x: 10, y: 8), to: nil),
+                                                   modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                                                   context: nil, eventNumber: 1, clickCount: 2, pressure: 1), "Cannot make rail event")
+        rail.mouseDown(with: mouse)
+        try await until("Double-clicking blank rail did not restore sidebar") { workspace.sidebarVisible }
+        try await layoutSettings(window)
+        try await aiSettings(window, workspace: workspace)
+        try sourceMenus(window, workspace: workspace)
+        print("PASS ResearchNote: rail toggles, preserved 42pt rail, flexible sidebar rows, layout settings, AI settings tab and source menus")
+        try await renameWorkflow(window, workspace: workspace, main: file)
+    }
+
+    static func layoutSettings(_ window: NSWindow) async throws {
+        for menu in ["TeXeed", "排版"] {
+            try trigger(menu, "设置…")
+            try await until("\(menu) menu did not present 排版设置") {
+                views(window.attachedSheet?.contentView).compactMap { $0 as? NSTextField }.contains { $0.stringValue == "排版设置" }
+            }
+            let cancel = try require(views(window.attachedSheet?.contentView).compactMap { $0 as? NSButton }.first { $0.title == "取消" },
+                                     "Layout settings missing cancel")
+            cancel.performClick(nil)
+            try await until("Layout settings did not close") { window.attachedSheet == nil }
+        }
+        print("PASS TeXeed and 排版 menus opened the layout settings and closed cleanly")
+    }
+
+    static func aiSettings(_ window: NSWindow, workspace: WorkspaceView?) async throws {
+        try trigger("AI", "AI 设置")
+        var view: AISettingsView?
+        try await until("AI menu did not present a settings tab") {
+            view = views(window.contentView).compactMap { $0 as? AISettingsView }.first { !$0.isHiddenOrHasHiddenAncestor }
+            return view != nil
+        }
+        let settings = try require(view, "Settings view missing")
+        try check(window.attachedSheet == nil, "AI settings presented a sheet")
+        try await until("AI settings controls did not lay out inside their tab") {
+            window.contentView?.layoutSubtreeIfNeeded()
+            return views(settings).compactMap { $0 as? NSButton }.contains {
+                $0.title == "新建连接向导" && $0.frame.width > 70 && !$0.visibleRect.isEmpty
+            }
+        }
+        if let workspace {
+            try check(settings.isDescendant(of: workspace), "AI settings is outside the project workspace")
+            try check(views(workspace).contains { ($0 as? NSButton)?.title == "AI 设置" && !$0.isHiddenOrHasHiddenAncestor },
+                      "No AI settings tab in the workspace tab strip")
+            try check(workspace.aiPane.isHidden, "Settings did not replace the active contents")
+        }
+        try press("新建连接向导", in: settings)
+        try press("Magpie", in: settings)
+        let name = try require(try identified("TeXeed.AISettings.ConnectionName", in: settings) as? NSTextField,
+                               "Settings form has no connection name")
+        name.stringValue = "Probe connection"
+        try press("保存", in: settings)
+        try await until("Settings could not save an inactive connection") {
+            views(settings).compactMap { $0 as? NSTextField }.contains { $0.stringValue == "Probe connection" }
+                && views(settings).contains { $0.accessibilityLabel() == "激活「Probe connection」" }
+        }
+        try press("删除", in: settings)
+        try await until("Connection deletion did not ask for confirmation") { window.attachedSheet != nil }
+        let confirm = try require(window.attachedSheet?.contentView, "Deletion sheet has no content")
+        try press("删除", in: confirm)
+        try await until("Confirmed deletion did not clear the connection list") {
+            window.attachedSheet == nil && views(settings).compactMap { $0 as? NSTextField }.contains { $0.stringValue == "尚未添加连接。" }
+        }
+        try trigger("文件", "关闭当前标签")
+        try await until("Closing AI settings did not return to the document or home page") {
+            settings.isHiddenOrHasHiddenAncestor
+        }
+        print("PASS AI settings opened as a tab; inactive connection saved, deletion confirmed, and close restored the workspace")
+    }
+
+    static func sourceMenus(_ window: NSWindow, workspace: WorkspaceView) throws {
+        let editor = try require(views(workspace.editor).compactMap { $0 as? NSTextView }.first { $0.string.contains("documentclass") },
+                                 "No loaded TeX source editor")
+        let click = try require(NSEvent.mouseEvent(with: .rightMouseDown, location: editor.convert(NSPoint(x: 30, y: 15), to: nil),
+                                                   modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                                                   context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Cannot make right click")
+        let menu = try require(editor.menu(for: click), "No source context menu")
+        let labels = menu.items.filter { !$0.isSeparatorItem }.map(\.title)
+        try check(labels == ["批注到当前会话", "撤销", "重做", "剪切", "复制", "粘贴", "全选", "切换注释", "增加缩进", "减少缩进", "查找", "替换", "格式化文档"],
+                  "Source context menu differs from Windows: \(labels)")
+        let tab = try require(views(workspace).compactMap { $0 as? NSButton }.first { $0.title == "main.tex" }, "Source tab missing")
+        let tabMenu = try require(tab.menu, "Source tab context menu missing")
+        try check(tabMenu.items.map(\.title) == ["全部关闭", "关闭其他标签", "关闭左侧标签", "关闭右侧标签"],
+                  "Source tab context menu differs from Windows")
+        try check(tabMenu.items.map(\.isEnabled) == [true, false, false, false], "Source tab close scopes disagree with a one-tab strip")
+    }
+
+    static func renameWorkflow(_ window: NSWindow, workspace: WorkspaceView, main: String) async throws {
+        let root = URL(fileURLWithPath: main).deletingLastPathComponent()
+        let original = root.appendingPathComponent("sections/method.tex")
+        let renamed = root.appendingPathComponent("sections/method-renamed.tex")
+        let originalText = try String(contentsOf: original, encoding: .utf8)
+        let marker = "% 未保存的重命名验证草稿\n"
+        let buildMenu = NSApp.mainMenu?.item(withTitle: "排版")?.submenu
+        buildMenu?.update()
+        if buildMenu?.item(withTitle: "实时预览")?.state == .on {
+            try trigger("排版", "实时预览")
+        }
+        var read = BridgeRequest("aiNotebook")
+        read.root = root.path
+        let notebook: AINotebook = try await Bridge.required(read)
+        var quote = BridgeRequest("aiAnnotationAdd")
+        quote.root = root.path
+        quote.conversationId = notebook.activeConversationId
+        quote.annotation = .init(kind: "source", sources: [.init(file: "sections/method.tex", startLine: 1, endLine: 1,
+                                    offset: 0, text: String(originalText.prefix(12)), revision: String(repeating: "A", count: 64))])
+        let _: AINotebook = try await Bridge.required(quote)
+
+        workspace.onPriority?(original.path, true)
+        let favorite = try require(views(workspace).compactMap { $0 as? NSButton }.first { $0.title == "method.tex" && $0.menu?.item(withTitle: "重命名") != nil },
+                                   "Prioritized path has no rename menu")
+        favorite.performClick(nil)
+        try await until("Renamed file fixture did not open in the editor") { workspace.editor.text == originalText }
+        let editor = try require(views(workspace.editor).compactMap { $0 as? NSTextView }.first { $0.string == originalText }, "Source session missing")
+        editor.insertText(marker, replacementRange: NSRange(location: 0, length: 0))
+        try await until("Project did not become idle for rename") { workspace.canRenameFile?() == true }
+        let menu = try require(favorite.menu, "Missing favorite file menu")
+        workspace.menuNeedsUpdate(menu)
+        let item = try require(menu.item(withTitle: "重命名"), "Rename command missing")
+        try check(item.isEnabled, "Rename command unavailable for an idle project")
+        try check(NSApp.sendAction(try require(item.action, "Rename command has no action"), to: item.target, from: item), "Rename command did not dispatch")
+        let incumbent = root.appendingPathComponent("sections/introduction.tex")
+        let incumbentBytes = try Data(contentsOf: incumbent)
+        try await enterRename(incumbent.lastPathComponent, in: window)
+        let sheet = try require(window.attachedSheet, "Conflicting name closed the rename sheet")
+        try await until("Conflicting name did not produce the inline Windows message") {
+            views(sheet.contentView).compactMap { $0 as? NSTextField }.contains {
+                $0.accessibilityIdentifier() == "TeXeed.RenameError" && $0.stringValue == "同名文件或文件夹已存在。"
+            }
+        }
+        let unchanged = try Data(contentsOf: incumbent) == incumbentBytes
+        let collisionInput = views(sheet.contentView).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "文件名" }
+        try check(window.attachedSheet === sheet && unchanged && collisionInput?.stringValue == incumbent.lastPathComponent
+                  && workspace.editor.text == marker + originalText, "Collision changed file bytes or discarded the edit state")
+        try await enterRename(renamed.lastPathComponent, in: window)
+        try await until("Native rename did not move the file and retarget the open tab") {
+            FileManager.default.fileExists(atPath: renamed.path) && !FileManager.default.fileExists(atPath: original.path)
+                && views(workspace).compactMap { $0 as? NSButton }.contains { $0.title.contains(renamed.lastPathComponent) }
+        }
+        try check(workspace.editor.text == marker + originalText && views(workspace.editor).contains { $0 === editor },
+                  "Rename lost the active source session or unpublished draft")
+        let renamedBytes = try String(contentsOf: renamed, encoding: .utf8)
+        try check(renamedBytes == originalText, "Rename implicitly saved the source draft")
+        let preferences = ExplorerPreferences(root: root)
+        try check(preferences.loadPriority() == [renamed.path], "Priority preference did not follow file rename")
+        let after: AINotebook = try await Bridge.required(read)
+        let sources = after.conversations.first { $0.id == notebook.activeConversationId }?.references.flatMap(\.sources) ?? []
+        try check(sources.contains { $0.file == "sections/method-renamed.tex" }, "Saved AI source quote did not follow rename")
+
+        let renamedMain = root.appendingPathComponent("renamed-main.tex")
+        try await until("Project did not become idle for active-entry rename") { workspace.canRenameFile?() == true }
+        workspace.onRenameFile?(main)
+        try await enterRename(renamedMain.lastPathComponent, in: window)
+        try await until("Active main entry did not follow rename") { window.representedURL?.path == renamedMain.path }
+        try check(workspace.editor.text == marker + originalText, "Renaming the main entry lost an unrelated open draft")
+        print("PASS native rename: inline collision correction and successful move, current and child entries, file bytes, live draft/editor, priority and AI reference")
+    }
+
+    static func enterRename(_ name: String, in window: NSWindow) async throws {
+        try await until("Rename naming sheet did not open") { window.attachedSheet?.contentView != nil }
+        let content = try require(window.attachedSheet?.contentView, "Rename naming sheet missing content")
+        let input = try require(views(content).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "文件名" },
+                                "Rename naming sheet missing field")
+        input.stringValue = name
+        try press("确定", in: content)
+    }
+
+    static func press(_ title: String, in view: NSView) throws {
+        try require(views(view).compactMap { $0 as? NSButton }.first { $0.title == title }, "Missing button \(title)").performClick(nil)
+    }
+
+    static func mouse(_ type: NSEvent.EventType, at point: NSPoint, in window: NSWindow) throws -> NSEvent {
+        try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                                       windowNumber: window.windowNumber, context: nil, eventNumber: 1,
+                                       clickCount: 1, pressure: 1), "Cannot create \(type) event")
+    }
+
+    static func trigger(_ menu: String, _ title: String) throws {
+        let item = try require(NSApp.mainMenu?.item(withTitle: menu)?.submenu?.item(withTitle: title), "Missing menu \(menu) / \(title)")
+        let action = try require(item.action, "\(title) has no action")
+        try check(NSApp.sendAction(action, to: item.target, from: item), "\(title) did not dispatch")
+    }
+
+    static func outlineCell(in panel: NSView) throws -> NSView {
+        let table = try require(views(panel).compactMap { $0 as? NSTableView }.first, "Sidebar has no list")
+        if table.numberOfRows < 2 { throw Failure("Sidebar outline has not been populated") }
+        return try require(table.view(atColumn: 0, row: 1, makeIfNecessary: true), "Sidebar row not attached")
+    }
+
+    static func sidebarGeometry(panel: NSView, cell: NSView, label: NSTextField) -> String {
+        let table = views(panel).compactMap { $0 as? NSTableView }.first
+        let split = panel.superview as? NSSplitView
+        let panes = split?.arrangedSubviews.map(\.frame.width) ?? []
+        let divider = "\(split?.minPossiblePositionOfDivider(at: 0) ?? -1)...\(split?.maxPossiblePositionOfDivider(at: 0) ?? -1)"
+        return "panes=\(panes), divider=\(divider), panel=\(panel.frame.width), clip=\(table?.enclosingScrollView?.contentSize.width ?? 0), table=\(table?.frame.width ?? 0), column=\(table?.tableColumns.first?.width ?? 0), cell=\(cell.frame.width), label=\(label.frame.width)"
+    }
+
+    static func identified(_ id: String, in root: NSView) throws -> NSView {
+        try require(views(root).first { $0.accessibilityIdentifier() == id }, "Could not find \(id)")
+    }
+
+    static func views(_ root: NSView?) -> [NSView] {
+        guard let root else { return [] }
+        return [root] + root.subviews.flatMap { views($0) }
+    }
+
+    static func require<T>(_ value: T?, _ message: String) throws -> T {
+        guard let value else { throw Failure(message) }
+        return value
+    }
+
+    static func check(_ condition: Bool, _ message: String) throws {
+        if !condition { throw Failure(message) }
+    }
+
+    static func until(_ message: String, _ condition: () -> Bool) async throws {
+        for _ in 0..<350 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        throw Failure(message)
+    }
+}

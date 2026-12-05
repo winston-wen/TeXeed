@@ -39,6 +39,7 @@ private struct MarkdownCellEdit: Decodable {
     private var editTask: Task<Void, Never>?
     private var isUpdating = false
     private var needsRefresh = false
+    private var contextSelection: String?
     var onError: ((String) -> Void)?
     var onRefresh: (() -> Void)?
     var isEditing: Bool { active != nil }
@@ -108,8 +109,9 @@ private struct MarkdownCellEdit: Decodable {
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any],
-              let kind = body["kind"] as? String, let table = body["table"] as? String,
+        guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any], let kind = body["kind"] as? String else { return }
+        if kind == "contextSelection" { showCopyMenu(body); return }
+        guard let table = body["table"] as? String,
               let row = body["row"] as? Int, let column = body["column"] as? Int,
               let rect = coordinates(body), cells(Address(table: table, row: row, column: column)) != nil else { return }
         let address = Address(table: table, row: row, column: column)
@@ -236,6 +238,31 @@ private struct MarkdownCellEdit: Decodable {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
+    private func showCopyMenu(_ message: [String: Any]) {
+        guard let web, web.window != nil, !web.isHiddenOrHasHiddenAncestor,
+              let text = message["text"] as? String, !text.isEmpty,
+              let x = message["x"] as? Double, let y = message["y"] as? Double, x.isFinite, y.isFinite else { return }
+        let point = CGPoint(x: x, y: web.isFlipped ? y : web.bounds.height - y)
+        guard web.bounds.contains(point) else { return }
+        contextSelection = text
+        defer { contextSelection = nil }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for title in ["剪切", "复制", "粘贴"] {
+            let item = NSMenuItem(title: title, action: title == "复制" ? #selector(copyFromPreview) : nil, keyEquivalent: "")
+            item.target = self
+            item.isEnabled = title == "复制"
+            menu.addItem(item)
+        }
+        menu.popUp(positioning: nil, at: point, in: web)
+    }
+
+    @objc private func copyFromPreview() {
+        guard let contextSelection else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(contextSelection, forType: .string)
+    }
+
     private func position(_ rect: CGRect) {
         guard let web, let overlay else { return }
         let origin = web.isFlipped ? rect.minY : web.bounds.height - rect.maxY
@@ -269,6 +296,15 @@ private struct MarkdownCellEdit: Decodable {
         active = cell;
         post('click', cell);
       });
+      document.addEventListener('contextmenu', event => {
+        event.preventDefault();
+        const selected = window.getSelection();
+        if (!selected || selected.isCollapsed || !selected.rangeCount) return;
+        const inside = Array.from(selected.getRangeAt(0).getClientRects()).some(rect =>
+          event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
+        if (inside) window.webkit.messageHandlers.texeedMarkdownTable.postMessage({kind:'contextSelection',
+          text:selected.toString(), x:event.clientX, y:event.clientY});
+      });
       const reposition = () => post('place', active);
       document.addEventListener('scroll', reposition, true);
       window.addEventListener('resize', reposition);
@@ -285,6 +321,8 @@ private struct MarkdownCellEdit: Decodable {
     var navigate: ((Int) -> Void)?
     var leave: (() -> Void)?
     var undoSource: ((Bool) -> Void)?
+
+    override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.editing(self) }
 
     override func keyDown(with event: NSEvent) {
         if !hasMarkedText() {

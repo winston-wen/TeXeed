@@ -54,6 +54,123 @@ private final class ChromeSplitView: NSSplitView {
     override var dividerColor: NSColor { line }
 }
 
+@MainActor private final class ProjectFileContextMenu: NSMenu {
+    let path: String
+
+    init(path: String) {
+        self.path = path
+        super.init(title: "")
+    }
+
+    required init(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+@MainActor private final class SidebarRail: NSView {
+    var onDoubleClick: (() -> Void)?
+
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 { onDoubleClick?() }
+        else { super.mouseDown(with: event) }
+    }
+}
+
+@MainActor private final class SidebarDivider: NSView {
+    var onDrag: ((CGFloat) -> Void)?
+
+    override var acceptsFirstResponder: Bool { true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeLeftRight) }
+
+    override func mouseDown(with event: NSEvent) { window?.makeFirstResponder(self) }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let superview else { return }
+        onDrag?(superview.convert(event.locationInWindow, from: nil).x)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        switch event.keyCode {
+        case 123: onDrag?(frame.minX - 8)
+        case 124: onDrag?(frame.minX + 8)
+        default: super.keyDown(with: event)
+        }
+    }
+}
+
+@MainActor private final class WorkspaceBaseView: NSView {
+    var layoutDidChange: (() -> Void)?
+
+    override func setFrameSize(_ newSize: NSSize) {
+        let changed = abs(frame.width - newSize.width) > 0.5
+        super.setFrameSize(newSize)
+        if changed { layoutDidChange?() }
+    }
+
+    override func layout() {
+        super.layout()
+        layoutDidChange?()
+    }
+}
+
+@MainActor private final class SidebarListScroll: NSScrollView {
+    override func tile() {
+        super.tile()
+        guard let table = documentView as? NSTableView, let column = table.tableColumns.first,
+              contentSize.width > 24 else { return }
+        let width = contentSize.width
+        if abs(table.frame.width - width) > 0.5 {
+            table.setFrameSize(NSSize(width: width, height: table.frame.height))
+        }
+        if abs(column.width - width) > 0.5 { column.width = width }
+    }
+}
+
+@MainActor private final class SidebarCell: NSTableCellView {
+    private let indent: CGFloat
+    private let title: NSTextField
+    private let note: NSTextField?
+    private let icon: NSImageView?
+
+    init(row: SidebarRow, color: NSColor) {
+        indent = CGFloat(row.indent * 11 + 4)
+        title = NSTextField(labelWithString: row.title)
+        note = row.subtitle.map(NSTextField.init(labelWithString:))
+        let symbol = row.group == nil ? row.symbol : row.expanded ? "chevron.down" : "chevron.right"
+        icon = symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }.map(NSImageView.init(image:))
+        super.init(frame: .zero)
+        toolTip = row.title
+        title.font = .systemFont(ofSize: 13, weight: row.group == nil ? .regular : .semibold)
+        title.lineBreakMode = .byTruncatingTail
+        title.textColor = color
+        addSubview(title)
+        if let note {
+            note.font = .systemFont(ofSize: 10)
+            note.lineBreakMode = .byTruncatingTail
+            note.textColor = color.withAlphaComponent(0.8)
+            addSubview(note)
+        }
+        if let icon {
+            icon.contentTintColor = color
+            addSubview(icon)
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layout() {
+        super.layout()
+        let left = indent + (icon == nil ? 0 : 18)
+        let width = max(0, bounds.width - left - 3)
+        let titleHeight = ceil(title.intrinsicContentSize.height)
+        let noteHeight = note.map { ceil($0.intrinsicContentSize.height) } ?? 0
+        let bottom = floor((bounds.height - titleHeight - noteHeight) / 2)
+        title.frame = NSRect(x: left, y: bottom + noteHeight, width: width, height: titleHeight)
+        note?.frame = NSRect(x: left, y: bottom, width: width, height: noteHeight)
+        icon?.frame = NSRect(x: indent, y: floor((bounds.height - 13) / 2), width: 13, height: 13)
+    }
+}
+
 struct SidebarRow: Equatable {
     let title: String
     var subtitle: String? = nil
@@ -105,22 +222,30 @@ enum SidebarMode: Int, CaseIterable {
 }
 
 @MainActor final class WorkspaceView: NSView, NSTableViewDelegate, NSTableViewDataSource, NSSearchFieldDelegate, NSSplitViewDelegate, WKNavigationDelegate {
-    let editor = SourceEditor(frame: .zero)
+    private let leftEditor = SourceEditor(frame: .zero)
+    private let rightEditor = SourceEditor(frame: .zero)
+    private let leftPreview = PDFPreview(frame: .zero)
+    private var lastSourceGroup: WorkspaceTabGroup = .left
+    var editor: SourceEditor { sourceEditor(in: lastSourceGroup) }
     let preview = PDFPreview(frame: .zero)
     let aiPane = AIWorkspaceView(frame: .zero)
     let additionalDocks = AdditionalPDFDocks(frame: NSRect(x: 0, y: 0, width: 380, height: 570))
-    private let previewSplit = ChromeSplitView(frame: NSRect(x: 0, y: 0, width: 477, height: 767))
-    private let primaryPreviewPane = PreviewDropView(frame: NSRect(x: 0, y: 0, width: 477, height: 767))
-    private(set) var previewDockEdge: AdditionalPDFDocks.Edge = .right
+    private let baseWorkspace = WorkspaceBaseView()
+    private let primaryPreviewPane = NSView(frame: NSRect(x: 0, y: 0, width: 477, height: 767))
     let search = NSSearchField()
     private(set) var mode = SidebarMode.outline
     private var palette = Palette(dark: true)
     private var rows: [SidebarRow] = []
     private var localFilter: [SidebarMode: String] = [:]
     private let split = ChromeSplitView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
+    private static let railWidth: CGFloat = 42
+    private static let sidebarMinimum: CGFloat = 242
+    private let railHost = SidebarRail()
+    private let sidebarDivider = SidebarDivider()
+    private var sidebarWidthConstraint: NSLayoutConstraint!
+    private var sidebarDividerWidth: NSLayoutConstraint!
     private let rail = NSStackView()
-    private let sidebar = NSView()
-    private let sidebarPane = NSView(frame: NSRect(x: 0, y: 0, width: 294, height: 767))
+    private let sidebarPane = NSView(frame: NSRect(x: 42, y: 0, width: 252, height: 767))
     private let sidebarTitle = NSTextField(labelWithString: "文档大纲")
     private let priorityZone = PriorityDropZone(frame: NSRect(x: 0, y: 0, width: 245, height: 55))
     private let priorityList = NSStackView()
@@ -143,6 +268,11 @@ enum SidebarMode: Int, CaseIterable {
     private let previewPane = NSView(frame: NSRect(x: 783, y: 0, width: 477, height: 767))
     private let editorBody = NSView()
     private let previewBody = NSView()
+    private let aiSettingsHost = NSView()
+    private weak var previewFooter: NSView?
+    private weak var sourceFooter: NSView?
+    private weak var leftPreviewFooter: NSView?
+    private weak var rightSourceFooter: NSView?
     private let noTab = NSTextField(labelWithString: "从左侧选择文件继续编辑")
     private let status = NSTextField(labelWithString: "就绪")
     private let cursor = NSTextField(labelWithString: "")
@@ -151,6 +281,8 @@ enum SidebarMode: Int, CaseIterable {
     private let stopButton = ActionButton("停止编译", symbol: "stop.fill", fire: {})
     private let compileButton = ActionButton("编译文档", symbol: "play.fill", fire: {})
     private let previewStatus = NSTextField(labelWithString: "等待首次编译")
+    private let leftPreviewStatus = NSTextField(labelWithString: "等待首次编译")
+    private let rightCursor = NSTextField(labelWithString: "")
     private let logs = NSTabView()
     private let logText = NSTextView()
     private let diagnosticStack = NSStackView(frame: NSRect(x: 0, y: 0, width: 390, height: 150))
@@ -164,20 +296,32 @@ enum SidebarMode: Int, CaseIterable {
     private var markdownLoad: WKNavigation?
     private var bars: [NSView] = []
     private var railButtons: [ActionButton] = []
-    private var tabDefinitions: [TabDefinition] = []
-    private var previewDefinitions: [TabDefinition] = []
-    private var didSizeSplit = false
+    private var sourceCatalog: [TabDefinition] = []
+    private var previewCatalog: [TabDefinition] = []
+    private var leftTabDefinitions: [TabDefinition] = []
+    private var rightTabDefinitions: [TabDefinition] = []
+    private var selectSourceTab: ((String) -> Void)?
+    private var selectPreviewTab: ((String) -> Void)?
+    private var closeSourceTab: ((String) -> Void)?
+    private var closePreviewTab: ((String) -> Void)?
+    private var showSourceTabPreview: ((String) -> Void)?
+    private(set) var baseTabLayout = WorkspaceTabLayout()
+    private(set) var primaryPreviewOrder: [String] = []
     private var editorPath: String?
     private var editorContent: String?
     private var showingMarkdown = false
     private var showsPreview = true
     private var isShowingAI = false
+    private var isShowingAISettings = false
     private var showsSidebar = true
+    private var expandedSidebarWidth: CGFloat = 294
 
     var onMode: ((SidebarMode) -> Void)?
     var onRow: ((SidebarRow) -> Void)?
+    var onCloseSourceTabs: (([String]) -> Void)?
     var onOpenAsEntry: ((String) -> Void)?
-    var onOpenIndependent: ((String) -> Void)?
+    var onRenameFile: ((String) -> Void)?
+    var canRenameFile: (() -> Bool)?
     var onSearch: ((String) -> Void)?
     var onShowMarkdown: (() -> Void)?
     var onMarkdownTableRefresh: (() -> Void)?
@@ -188,7 +332,8 @@ enum SidebarMode: Int, CaseIterable {
     var onExpandGroups: ((Bool) -> Void)?
     var onPriority: ((String, Bool) -> Void)?
     var onSidebarOrder: (([SidebarMode]) -> Void)?
-    var onPreviewDock: ((String, AdditionalPDFDocks.Edge?) -> Bool)?
+    var onSidebarVisibility: (() -> Void)?
+    var onPreviewDock: ((String, AdditionalPDFDocks.Destination) -> Bool)?
     var filterText: String { search.stringValue }
 
     struct TabDefinition: Equatable {
@@ -198,6 +343,16 @@ enum SidebarMode: Int, CaseIterable {
         var changed = false
         var tooltip: String? = nil
         var showsPreview: Bool? = nil
+        var isSource = false
+
+        var key: String { isSource ? "texeed://source:" + path : path }
+    }
+
+    static func sourceTabKey(_ path: String) -> String { "texeed://source:" + path }
+
+    static func sourcePath(forTabKey key: String) -> String? {
+        let prefix = "texeed://source:"
+        return key.hasPrefix(prefix) ? String(key.dropFirst(prefix.count)) : nil
     }
 
     override init(frame: NSRect) {
@@ -206,11 +361,54 @@ enum SidebarMode: Int, CaseIterable {
         split.isVertical = true
         split.dividerStyle = .thin
         split.delegate = self
-        addPinned(split, to: self)
-        split.addArrangedSubview(sidebarPane)
+        railHost.setAccessibilityIdentifier("TeXeed.SidebarRail")
+        sidebarPane.setAccessibilityIdentifier("TeXeed.SidebarPanel")
+        railHost.translatesAutoresizingMaskIntoConstraints = false
+        sidebarPane.translatesAutoresizingMaskIntoConstraints = false
+        sidebarDivider.translatesAutoresizingMaskIntoConstraints = false
+        split.translatesAutoresizingMaskIntoConstraints = false
+        addPinned(additionalDocks, to: self)
+        additionalDocks.setBaseWorkspace(baseWorkspace)
+        additionalDocks.onDrop = { [weak self] path, target in self?.onPreviewDock?(path, target) ?? false }
+        additionalDocks.canDrag = { [weak self] path in
+            guard let self else { return false }
+            return path.hasPrefix("/") && (additionalDocks.paths.contains(path) || previewCatalog.contains { $0.path == path })
+        }
+        additionalDocks.baseTarget = { [weak self] location in self?.baseTabTarget(at: location) }
+        additionalDocks.baseOwner = { [weak self] path in self?.baseTabLayout.group(owning: path) }
+        additionalDocks.canSplitBase = { [weak self] in
+            guard let self else { return false }
+            return baseTabLayout.left.tabs.isEmpty || baseTabLayout.right.tabs.isEmpty
+        }
+        baseWorkspace.addSubview(railHost)
+        baseWorkspace.addSubview(sidebarPane)
+        baseWorkspace.addSubview(sidebarDivider)
+        baseWorkspace.addSubview(split)
+        sidebarWidthConstraint = sidebarPane.widthAnchor.constraint(equalToConstant: expandedSidebarWidth - Self.railWidth)
+        sidebarDividerWidth = sidebarDivider.widthAnchor.constraint(equalToConstant: 2)
+        NSLayoutConstraint.activate([
+            railHost.leadingAnchor.constraint(equalTo: baseWorkspace.leadingAnchor),
+            railHost.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
+            railHost.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
+            railHost.widthAnchor.constraint(equalToConstant: Self.railWidth),
+            sidebarPane.leadingAnchor.constraint(equalTo: railHost.trailingAnchor),
+            sidebarPane.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
+            sidebarPane.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
+            sidebarWidthConstraint,
+            sidebarDivider.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor),
+            sidebarDivider.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
+            sidebarDivider.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
+            sidebarDividerWidth,
+            split.leadingAnchor.constraint(equalTo: sidebarDivider.trailingAnchor),
+            split.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
+            split.trailingAnchor.constraint(equalTo: baseWorkspace.trailingAnchor),
+            split.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor)
+        ])
         split.addArrangedSubview(editorPane)
         split.addArrangedSubview(previewPane)
-        sidebarPane.widthAnchor.constraint(greaterThanOrEqualToConstant: 175).priorityActivate(.defaultHigh)
+        sidebarDivider.setAccessibilityIdentifier("TeXeed.SidebarDivider")
+        sidebarDivider.onDrag = { [weak self] width in self?.resizeSidebar(to: width) }
+        baseWorkspace.layoutDidChange = { [weak self] in self?.applySidebarWidth() }
         editorPane.widthAnchor.constraint(greaterThanOrEqualToConstant: 250).priorityActivate(.defaultHigh)
         previewPane.widthAnchor.constraint(greaterThanOrEqualToConstant: 240).priorityActivate(.defaultHigh)
         buildSidebar()
@@ -221,38 +419,26 @@ enum SidebarMode: Int, CaseIterable {
 
     required init?(coder: NSCoder) { nil }
 
-    override func layout() {
-        super.layout()
-        if let column = table.tableColumns.first, table.enclosingScrollView?.contentSize.width ?? 0 > 24 {
-            column.width = table.enclosingScrollView?.contentSize.width ?? column.width
-        }
-        guard !didSizeSplit, split.bounds.width > 650 else { return }
-        didSizeSplit = true
-        let sash = min(294, split.bounds.width * 0.24)
-        split.setPosition(sash, ofDividerAt: 0)
-        split.setPosition(sash + (split.bounds.width - sash) * 0.51, ofDividerAt: 1)
-    }
-
     func applyTheme(dark: Bool) {
         palette = Palette(dark: dark)
         appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         split.line = palette.line
-        previewSplit.line = palette.line
-        previewSplit.needsDisplay = true
-        primaryPreviewPane.accent = palette.accent
         split.needsDisplay = true
-        for view in [sidebarPane, sidebar] + bars { paint(view, palette.sidebar) }
+        paint(sidebarDivider, palette.line)
+        for view in [sidebarPane, railHost] + bars { paint(view, palette.sidebar) }
         paint(editorPane, palette.editor)
         paint(previewBody, palette.preview)
-        for label in [status, cursor, noTab, previewStatus, emptyRows, sidebarTitle, priorityHeading, priorityHint] { label.textColor = palette.muted }
+        for label in [status, cursor, rightCursor, noTab, previewStatus, leftPreviewStatus, emptyRows, sidebarTitle, priorityHeading, priorityHint] { label.textColor = palette.muted }
         for button in [outputButton, markdownButton, stopButton, compileButton] { button.contentTintColor = palette.muted }
         table.backgroundColor = palette.sidebar
         logText.backgroundColor = palette.editor
         logText.textColor = palette.muted
-        editor.darkTheme = dark
+        leftEditor.darkTheme = dark
+        rightEditor.darkTheme = dark
         aiPane.applyTheme(dark: dark)
-        tabDefinitions = []
-        previewDefinitions = []
+        leftTabDefinitions = []
+        rightTabDefinitions = []
+        renderBaseTabHeaders()
         refreshRail()
         table.reloadData()
         rebuildPriority()
@@ -300,7 +486,7 @@ enum SidebarMode: Int, CaseIterable {
         if !isMarkdown {
             showingMarkdown = false
             markdown.isHidden = true
-            preview.isHidden = isShowingAI
+            preview.isHidden = isShowingAI || isShowingAISettings
         }
         if let path, editorPath != path || editorContent != text {
             editor.openDocument(path: path, text: text)
@@ -316,18 +502,20 @@ enum SidebarMode: Int, CaseIterable {
 
     func updateCursor(language: String) {
         let location = editor.location
-        cursor.stringValue = editorPath == nil ? "" : "行 \(location.line)，列 \(location.column)  ·  \(language)"
+        let target = lastSourceGroup == .left ? cursor : rightCursor
+        target.stringValue = editor.documentPath == nil ? "" : "行 \(location.line)，列 \(location.column)  ·  \(language)"
     }
 
     var isEditingMarkdownTable: Bool { markdownTable.isEditing }
+    var markdownPresentation: NSView { markdown }
     var hasPendingMarkdownEdit: Bool { markdownTable.hasPendingEdit }
     func flushMarkdownTable() async { await markdownTable.flush() }
 
     func displayMarkdown(html: String?, formulas: [MarkdownFormula] = [], tables: [MarkdownTable] = [], source: URL) {
         showingMarkdown = html != nil
-        markdown.isHidden = html == nil || isShowingAI
+        markdown.isHidden = html == nil || isShowingAI || isShowingAISettings
         markdownButton.title = showingMarkdown ? "返回 PDF" : "查看排版"
-        preview.isHidden = showingMarkdown || isShowingAI
+        preview.isHidden = showingMarkdown || isShowingAI || isShowingAISettings
         markdownTable.onRefresh = { [weak self] in self?.onMarkdownTableRefresh?() }
         markdownTable.onError = { [weak self] in self?.onMarkdownTableError?($0) }
         markdownTable.load(tables)
@@ -353,74 +541,217 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     func setTabs(_ tabs: [TabDefinition], selection: @escaping (String) -> Void, close: @escaping (String) -> Void, show: @escaping (String) -> Void) {
-        guard tabDefinitions != tabs else { return }
-        tabDefinitions = tabs
-        renderTabs(tabs, in: leftTabs, selection: selection, close: close, show: show)
+        sourceCatalog = tabs.map { tab in
+            var source = tab
+            source.isSource = true
+            return source
+        }
+        selectSourceTab = selection
+        closeSourceTab = close
+        showSourceTabPreview = show
     }
 
     func setPreviewTabs(_ tabs: [TabDefinition], selection: @escaping (String) -> Void, close: @escaping (String) -> Void) {
-        guard previewDefinitions != tabs else { return }
-        previewDefinitions = tabs
-        renderTabs(tabs, in: rightTabs, selection: selection, close: close, show: nil)
+        let ordered = primaryPreviewOrder.compactMap { order in tabs.first { $0.path == order } }
+        let ranked = Set(primaryPreviewOrder)
+        previewCatalog = ordered + tabs.filter { !ranked.contains($0.path) }
+        selectPreviewTab = selection
+        closePreviewTab = close
+        reconcileBaseTabs()
     }
 
-    func showAI(_ showing: Bool) {
-        isShowingAI = showing
-        if showing { markdownTable.dismiss() }
-        aiPane.isHidden = !showing
-        preview.isHidden = showing || showingMarkdown
-        markdown.isHidden = showing || !showingMarkdown
-        previewStatus.isHidden = showing
+    func restorePrimaryPreviewOrder(_ paths: [String]) {
+        var seen = Set<String>()
+        primaryPreviewOrder = paths.filter { !$0.isEmpty && seen.insert($0).inserted }
     }
 
-    func setPreviewStatus(_ text: String) { previewStatus.stringValue = text }
-
-    func setDockGroup(placement: AdditionalPDFDocks.Edge, show: Bool) {
-        let layoutChanged = previewSplit.arrangedSubviews.count < 2 || placement != previewDockEdge
-        if layoutChanged {
-            previewDockEdge = placement
-            for child in previewSplit.arrangedSubviews {
-                previewSplit.removeArrangedSubview(child)
-                child.removeFromSuperview()
+    func restoreBaseTabLayout(_ saved: WorkspaceTabLayout) {
+        for group in WorkspaceTabGroup.allCases {
+            for key in saved[group].tabs {
+                if let path = Self.sourcePath(forTabKey: key), let old = baseTabLayout.group(owning: key), old != group {
+                    sourceEditor(in: old).moveDocument(path, to: sourceEditor(in: group))
+                }
             }
-            let columns = placement == .left || placement == .right
-            previewSplit.isVertical = columns
-            let ordered = placement == .left || placement == .top
-                ? [additionalDocks as NSView, primaryPreviewPane]
-                : [primaryPreviewPane as NSView, additionalDocks]
-            for child in ordered { previewSplit.addArrangedSubview(child) }
         }
-        let changed = additionalDocks.isHidden == show
-        additionalDocks.isHidden = !show
-        if layoutChanged || changed {
-            previewSplit.adjustSubviews()
+        baseTabLayout = saved
+        if let active = saved[saved.focused].active, Self.sourcePath(forTabKey: active) != nil {
+            lastSourceGroup = saved.focused
         }
+        renderBaseTabHeaders()
+    }
+
+    func activeBaseTab(in group: WorkspaceTabGroup) -> String? { baseTabLayout[group].active }
+
+    @discardableResult
+    func activateBaseTab(_ path: String) -> WorkspaceTabGroup? {
+        guard let group = baseTabLayout.activate(path) else { return nil }
+        if Self.sourcePath(forTabKey: path) != nil { lastSourceGroup = group }
+        renderBaseTabHeaders()
+        return group
+    }
+
+    func placeBaseTab(_ path: String, in group: WorkspaceTabGroup, at index: Int?, split: Bool = false) {
+        let other: WorkspaceTabGroup = group == .left ? .right : .left
+        let sourceWasHere = split && baseTabLayout.group(owning: path) == group && baseTabLayout[other].tabs.isEmpty
+        if sourceWasHere {
+            for key in baseTabLayout[group].tabs where key != path {
+                if let file = Self.sourcePath(forTabKey: key) { sourceEditor(in: group).moveDocument(file, to: sourceEditor(in: other)) }
+            }
+            baseTabLayout[other] = baseTabLayout[group]
+            baseTabLayout[group] = .init()
+        }
+        if !sourceWasHere, let old = baseTabLayout.group(owning: path), old != group,
+           let file = Self.sourcePath(forTabKey: path) {
+            sourceEditor(in: old).moveDocument(file, to: sourceEditor(in: group))
+        }
+        baseTabLayout.move(path, to: group, index: index)
+        primaryPreviewOrder = baseTabLayout.right.tabs
+        if Self.sourcePath(forTabKey: path) != nil { lastSourceGroup = group }
+        renderBaseTabHeaders()
+    }
+
+    func renameBaseTab(_ old: String, to next: String) {
+        for (previous, replacement) in [(old, next), (Self.sourceTabKey(old), Self.sourceTabKey(next))] {
+            if let group = baseTabLayout.group(owning: previous),
+               let offset = baseTabLayout[group].tabs.firstIndex(of: previous) {
+                baseTabLayout[group].tabs[offset] = replacement
+                if baseTabLayout[group].active == previous { baseTabLayout[group].active = replacement }
+            }
+            primaryPreviewOrder = primaryPreviewOrder.map { $0 == previous ? replacement : $0 }
+        }
+    }
+
+    func sourceEditor(in group: WorkspaceTabGroup) -> SourceEditor { group == .left ? leftEditor : rightEditor }
+
+    func pdfPreview(in group: WorkspaceTabGroup) -> PDFPreview { group == .left ? leftPreview : preview }
+
+    func showBaseTab(in group: WorkspaceTabGroup, view: NSView?) {
+        let host = group == .left ? editorBody : previewBody
+        for child in host.subviews where child !== view && child !== noTab { child.isHidden = true }
+        if let view {
+            if view.superview !== host {
+                view.removeFromSuperview()
+                addPinned(view, to: host)
+            }
+            view.isHidden = false
+        }
+        let source = view is SourceEditor
+        let pdf = view is PDFPreview
+        if group == .left {
+            noTab.isHidden = view != nil
+            sourceFooter?.isHidden = !source
+            leftPreviewFooter?.isHidden = !pdf
+            if !source { logs.isHidden = true }
+        } else {
+            previewFooter?.isHidden = !pdf && view !== markdown
+            rightSourceFooter?.isHidden = !source
+        }
+    }
+
+    func updateBaseVisibility() {
+        let hasRight = !baseTabLayout.right.tabs.isEmpty || showingMarkdown
+        let hasLeft = !baseTabLayout.left.tabs.isEmpty || !hasRight
+        if editorPane.isHidden == hasLeft || previewPane.isHidden == hasRight {
+            editorPane.isHidden = !hasLeft
+            previewPane.isHidden = !hasRight
+            primaryPreviewPane.isHidden = !hasRight
+            showsPreview = hasRight
+            split.adjustSubviews()
+            applySidebarWidth()
+        }
+    }
+
+    func showSourceTab(in group: WorkspaceTabGroup, path: String, text: String, wrap: Bool, editable: Bool) {
+        let source = sourceEditor(in: group)
+        source.wordWrap = wrap
+        source.isEditable = editable
+        if source.documentPath != path || source.text != text { source.openDocument(path: path, text: text) }
+        showBaseTab(in: group, view: source)
+    }
+
+    private func reconcileBaseTabs() {
+        baseTabLayout.reconcile(sources: sourceCatalog.map(\.key), previews: previewCatalog.map(\.key),
+                                preferredSource: sourceCatalog.first(where: { $0.selected })?.key,
+                                preferredPreview: previewCatalog.first(where: { $0.selected })?.key)
+        renderBaseTabHeaders()
+    }
+
+    private func renderBaseTabHeaders() {
+        let catalog = Dictionary((sourceCatalog + previewCatalog).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        for group in WorkspaceTabGroup.allCases {
+            let next = baseTabLayout[group].tabs.compactMap { key -> TabDefinition? in
+                guard var tab = catalog[key] else { return nil }
+                tab.selected = baseTabLayout[group].active == key
+                return tab
+            }
+            let previous = group == .left ? leftTabDefinitions : rightTabDefinitions
+            guard previous != next else { continue }
+            if group == .left { leftTabDefinitions = next } else { rightTabDefinitions = next }
+            renderTabs(next, in: group == .left ? leftTabs : rightTabs, selection: { [weak self] path in
+                guard let self else { return }
+                activateBaseTab(path)
+                if let source = Self.sourcePath(forTabKey: path) { selectSourceTab?(source) }
+                else { selectPreviewTab?(path) }
+            }, close: { [weak self] path in
+                guard let self else { return }
+                if let source = Self.sourcePath(forTabKey: path) { closeSourceTab?(source) }
+                else { closePreviewTab?(path) }
+            }, show: { [weak self] path in self?.showSourceTabPreview?(path) })
+        }
+    }
+
+    private func baseTabTarget(at location: CGPoint) -> (group: WorkspaceTabGroup, index: Int?, frame: CGRect)? {
+        for group in WorkspaceTabGroup.allCases where !baseTabLayout[group].tabs.isEmpty {
+            let view = group == .left ? editorPane : primaryPreviewPane
+            guard !view.isHiddenOrHasHiddenAncestor, view.bounds.contains(view.convert(location, from: nil)) else { continue }
+            let scroll = group == .left ? leftTabsScroll : rightTabsScroll
+            let strip = group == .left ? leftTabs : rightTabs
+            let inHeader = scroll.bounds.contains(scroll.convert(location, from: nil))
+            let point = strip.convert(location, from: nil)
+            let slot = inHeader ? strip.arrangedSubviews.firstIndex { point.x < $0.frame.midX } ?? strip.arrangedSubviews.count : nil
+            return (group, slot, view.convert(view.bounds, to: additionalDocks))
+        }
+        return nil
+    }
+
+    func showAI(_ showing: Bool, settings: Bool = false) {
+        isShowingAI = showing
+        isShowingAISettings = settings
+        let hasAlternative = showing || settings
+        if hasAlternative { markdownTable.dismiss() }
+        aiPane.isHidden = !showing
+        aiSettingsHost.isHidden = !settings
+        preview.isHidden = hasAlternative || showingMarkdown
+        markdown.isHidden = hasAlternative || !showingMarkdown
+        previewFooter?.isHidden = hasAlternative
+    }
+
+    func hostAISettings(_ settings: AISettingsView) {
+        guard settings.superview !== aiSettingsHost else { return }
+        settings.removeFromSuperview()
+        addPinned(settings, to: aiSettingsHost)
+    }
+
+    func setPreviewStatus(_ text: String, in group: WorkspaceTabGroup = .right) {
+        (group == .left ? leftPreviewStatus : previewStatus).stringValue = text
     }
 
     func setPrimaryPreviewVisible(_ visible: Bool) {
-        guard primaryPreviewPane.isHidden == visible else { return }
         primaryPreviewPane.isHidden = !visible
-        previewSplit.adjustSubviews()
     }
 
     func dockFraction() -> Double? {
-        guard !additionalDocks.isHidden, let first = previewSplit.arrangedSubviews.first else { return nil }
-        let extent = previewSplit.isVertical ? previewSplit.bounds.width : previewSplit.bounds.height
-        let firstExtent = previewSplit.isVertical ? first.frame.width : first.frame.height
-        return extent > 0 ? Double(firstExtent / extent) : nil
+        additionalDocks.layoutState?.outerRatio
     }
 
-    func restoreDockFraction(_ ratio: Double) {
-        guard ratio.isFinite, !additionalDocks.isHidden, previewSplit.arrangedSubviews.count == 2 else { return }
-        let extent = previewSplit.isVertical ? previewSplit.bounds.width : previewSplit.bounds.height
-        previewSplit.setPosition(extent * min(0.82, max(0.18, ratio)), ofDividerAt: 0)
+    func sidebarWidth() -> Double {
+        showsSidebar ? Double(Self.railWidth + sidebarWidthConstraint.constant) : Double(expandedSidebarWidth)
     }
-
-    func sidebarWidth() -> Double? { sidebarPane.isHidden ? nil : Double(sidebarPane.frame.width) }
 
     func restoreSidebar(visible: Bool, width: Double?) {
-        if showsSidebar != visible { toggleSidebar() }
-        if visible, let width, width.isFinite { split.setPosition(min(400, max(175, width)), ofDividerAt: 0) }
+        if showsSidebar != visible { setSidebar(visible, notify: false) }
+        expandedSidebarWidth = width.flatMap { $0.isFinite ? max(Self.sidebarMinimum, $0) : nil } ?? 294
+        applySidebarWidth()
     }
 
     var sidebarVisible: Bool { showsSidebar }
@@ -445,10 +776,35 @@ enum SidebarMode: Int, CaseIterable {
         }
     }
 
-    func toggleSidebar() {
-        showsSidebar.toggle()
-        sidebarPane.isHidden = !showsSidebar
-        split.adjustSubviews()
+    private func applySidebarWidth() {
+        let contentWidth = max(0, baseWorkspace.bounds.width - Self.railWidth - 2)
+        let minimum = min(Self.sidebarMinimum - Self.railWidth, contentWidth)
+        let tabGroups = editorPane.isHidden || previewPane.isHidden ? 1 : 2
+        let tabMinimum = min(240, contentWidth * 0.2)
+        let available = max(minimum, contentWidth - CGFloat(tabGroups) * tabMinimum - split.dividerThickness)
+        let width = showsSidebar ? min(expandedSidebarWidth - Self.railWidth, available) : 0
+        if abs(sidebarWidthConstraint.constant - width) > 0.5 { sidebarWidthConstraint.constant = width }
+    }
+
+    private func resizeSidebar(to width: CGFloat) {
+        expandedSidebarWidth = max(Self.sidebarMinimum, width)
+        applySidebarWidth()
+        onSidebarVisibility?()
+    }
+
+    func toggleSidebar() { setSidebar(!showsSidebar, notify: true) }
+
+    private func setSidebar(_ visible: Bool, notify: Bool) {
+        if !visible { expandedSidebarWidth = sidebarWidth() }
+        let focusWasInPanel = (window?.firstResponder as? NSView)?.isDescendant(of: sidebarPane) == true
+        showsSidebar = visible
+        sidebarPane.isHidden = !visible
+        sidebarDivider.isHidden = !visible
+        sidebarDividerWidth.constant = visible ? 2 : 0
+        applySidebarWidth()
+        if !visible, focusWasInPanel { editor.focus() }
+        refreshRail()
+        if notify { onSidebarVisibility?() }
     }
 
     func setPreviewVisible(_ show: Bool) {
@@ -479,22 +835,27 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     private func buildSidebar() {
-        let stack = NSStackView()
-        stack.orientation = .horizontal
-        stack.spacing = 0
-        stack.alignment = .top
-        addPinned(stack, to: sidebarPane)
+        railHost.onDoubleClick = { [weak self] in self?.toggleSidebar() }
         rail.orientation = .vertical
         rail.alignment = .centerX
         rail.edgeInsets = NSEdgeInsets(top: 7, left: 3, bottom: 0, right: 3)
         rail.spacing = 4
-        rail.widthAnchor.constraint(equalToConstant: 42).isActive = true
+        rail.translatesAutoresizingMaskIntoConstraints = false
+        railHost.addSubview(rail)
+        NSLayoutConstraint.activate([
+            rail.leadingAnchor.constraint(equalTo: railHost.leadingAnchor),
+            rail.trailingAnchor.constraint(equalTo: railHost.trailingAnchor),
+            rail.topAnchor.constraint(equalTo: railHost.topAnchor)
+        ])
         for item in SidebarMode.allCases {
             let button = ActionButton(item.title, symbol: item.glyph) { [weak self] in
                 guard let self, !railPanSuppressClicks else { return }
+                if showsSidebar, mode == item { toggleSidebar(); return }
+                if !showsSidebar { toggleSidebar() }
                 changeMode(item)
             }
             button.tag = item.rawValue
+            button.setAccessibilityIdentifier("TeXeed.Sidebar.\(item.key)")
             let move = NSPanGestureRecognizer(target: self, action: #selector(moveRailButton(_:)))
             button.addGestureRecognizer(move)
             button.widthAnchor.constraint(equalToConstant: 32).isActive = true
@@ -502,15 +863,12 @@ enum SidebarMode: Int, CaseIterable {
             railButtons.append(button)
             rail.addArrangedSubview(button)
         }
-        stack.addArrangedSubview(rail)
-        stack.addArrangedSubview(sidebar)
-        sidebar.heightAnchor.constraint(equalTo: stack.heightAnchor).isActive = true
         let list = NSStackView()
         list.orientation = .vertical
         list.alignment = .leading
         list.spacing = 6
         list.edgeInsets = NSEdgeInsets(top: 9, left: 9, bottom: 6, right: 8)
-        addPinned(list, to: sidebar)
+        addPinned(list, to: sidebarPane)
         let heading = NSStackView()
         heading.orientation = .horizontal
         sidebarTitle.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -532,12 +890,13 @@ enum SidebarMode: Int, CaseIterable {
         listBody.widthAnchor.constraint(equalTo: heading.widthAnchor).isActive = true
         listBody.setContentHuggingPriority(.defaultLow, for: .vertical)
 
-        let scroll = NSScrollView()
+        let scroll = SidebarListScroll()
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("project"))
         column.minWidth = 20
         column.width = 230
         column.resizingMask = .autoresizingMask
         table.addTableColumn(column)
+        table.autoresizingMask = [.width]
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         table.headerView = nil
         table.selectionHighlightStyle = .regular
@@ -614,12 +973,7 @@ enum SidebarMode: Int, CaseIterable {
             button.contentTintColor = palette.muted
             button.toolTip = path
             button.heightAnchor.constraint(equalToConstant: 20).isActive = true
-            let menu = NSMenu()
-            let action = NSMenuItem(title: "取消优先显示", action: #selector(changePriority(_:)), keyEquivalent: "")
-            action.target = self
-            action.representedObject = path
-            menu.addItem(action)
-            button.menu = menu
+            button.menu = fileContextMenu(path)
             priorityList.addArrangedSubview(button)
         }
     }
@@ -676,6 +1030,7 @@ enum SidebarMode: Int, CaseIterable {
         logs.isHidden = true
 
         let footer = bar(in: stack, height: 29)
+        sourceFooter = footer
         footer.addArrangedSubview(status)
         footer.addArrangedSubview(outputButton)
         footer.addArrangedSubview(compileButton)
@@ -693,12 +1048,16 @@ enum SidebarMode: Int, CaseIterable {
         compileButton.fire = { [weak self] in self?.onBuild?() }
         compileButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
         stopButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
+        let pdfFooter = bar(in: stack, height: 29)
+        leftPreviewFooter = pdfFooter
+        pdfFooter.addArrangedSubview(leftPreviewStatus)
+        pdfFooter.addArrangedSubview(NSView())
+        pdfFooter.isHidden = true
+        leftPreviewStatus.font = .systemFont(ofSize: 11)
     }
 
     private func buildPreview() {
-        addPinned(previewSplit, to: previewPane)
-        setDockGroup(placement: .right, show: false)
-        primaryPreviewPane.onDrop = { [weak self] path, edge in self?.onPreviewDock?(path, edge) ?? false }
+        addPinned(primaryPreviewPane, to: previewPane)
         let stack = paneStack(in: primaryPreviewPane)
         appendTabBar(rightTabsScroll, tabs: rightTabs, to: stack)
         append(previewBody, to: stack)
@@ -706,13 +1065,22 @@ enum SidebarMode: Int, CaseIterable {
         addPinned(preview, to: previewBody)
         addPinned(markdown, to: previewBody)
         addPinned(aiPane, to: previewBody)
+        addPinned(aiSettingsHost, to: previewBody)
         aiPane.isHidden = true
+        aiSettingsHost.isHidden = true
         markdown.isHidden = true
         markdown.navigationDelegate = self
         let footer = bar(in: stack, height: 29)
+        previewFooter = footer
         footer.addArrangedSubview(previewStatus)
         footer.addArrangedSubview(NSView())
         previewStatus.font = .systemFont(ofSize: 11)
+        let source = bar(in: stack, height: 29)
+        rightSourceFooter = source
+        source.addArrangedSubview(NSView())
+        source.addArrangedSubview(rightCursor)
+        source.isHidden = true
+        rightCursor.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
     }
 
     private func configureLogs() {
@@ -792,7 +1160,7 @@ enum SidebarMode: Int, CaseIterable {
 
     private func renderTabs(_ tabs: [TabDefinition], in stack: NSStackView, selection: @escaping (String) -> Void, close: @escaping (String) -> Void, show: ((String) -> Void)?) {
         for view in stack.arrangedSubviews { stack.removeArrangedSubview(view); view.removeFromSuperview() }
-        for item in tabs {
+        for (position, item) in tabs.enumerated() {
             let chip = NSStackView()
             chip.orientation = .horizontal
             chip.alignment = .centerY
@@ -801,56 +1169,78 @@ enum SidebarMode: Int, CaseIterable {
             chip.heightAnchor.constraint(equalToConstant: 31).isActive = true
             paint(chip, item.selected ? palette.panel : palette.sidebar)
             chip.layer?.cornerRadius = 4
-            if show == nil && item.path.hasPrefix("/") {
-                let tab = PDFDockTab(path: item.path)
-                tab.setTitleColor(item.selected ? palette.accent : palette.muted)
-                tab.activate = { selection(item.path) }
-                tab.toolTip = item.tooltip ?? item.path
-                tab.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
-                let layout = NSMenu()
-                for (name, edge) in [("拆分到左侧", AdditionalPDFDocks.Edge.left), ("拆分到右侧", .right),
-                                     ("拆分到上方", .top), ("拆分到下方", .bottom)] {
-                    let menuItem = NSMenuItem(title: name, action: #selector(dockPreview(_:)), keyEquivalent: "")
-                    menuItem.target = self
-                    menuItem.representedObject = DockAction(path: item.path, edge: edge)
-                    layout.addItem(menuItem)
-                }
-                tab.menu = layout
-                chip.addArrangedSubview(tab)
-            } else {
-                let select = ActionButton(item.changed ? "●  " + item.title : item.title) { selection(item.path) }
-                select.contentTintColor = item.selected ? palette.accent : palette.muted
-                select.toolTip = item.tooltip ?? item.path
-                chip.addArrangedSubview(select)
-            }
+            let tab = PDFDockTab(path: item.key, title: item.changed ? "●  " + item.title : item.title)
+            tab.setTitleColor(item.selected ? palette.accent : palette.muted)
+            tab.activate = { selection(item.key) }
+            tab.toolTip = item.tooltip ?? item.path
+            tab.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+            chip.addArrangedSubview(tab)
             if let show, let open = item.showsPreview {
                 let showButton = ActionButton("显示对应预览", symbol: open ? "eye" : "eye.slash") { show(item.path) }
                 showButton.contentTintColor = palette.muted
                 showButton.widthAnchor.constraint(equalToConstant: 21).isActive = true
                 chip.addArrangedSubview(showButton)
             }
-            let closeButton = ActionButton("关闭 \(item.title)", symbol: "xmark") { close(item.path) }
+            let closeButton = ActionButton("关闭 \(item.title)", symbol: "xmark") { close(item.key) }
             closeButton.imageScaling = .scaleProportionallyDown
             closeButton.contentTintColor = palette.muted
             closeButton.widthAnchor.constraint(equalToConstant: 20).isActive = true
             chip.addArrangedSubview(closeButton)
+            let menu = baseTabMenu(keys: tabs.map(\.key), position: position, close: close)
+            chip.menu = menu
+            for view in chip.arrangedSubviews { view.menu = menu }
             stack.addArrangedSubview(chip)
         }
     }
 
-    private struct DockAction {
-        let path: String
-        let edge: AdditionalPDFDocks.Edge
+    private enum TabCloseRange {
+        case all, others, left, right
+
+        var title: String {
+            switch self {
+            case .all: "全部关闭"
+            case .others: "关闭其他标签"
+            case .left: "关闭左侧标签"
+            case .right: "关闭右侧标签"
+            }
+        }
     }
 
-    @objc private func dockPreview(_ sender: NSMenuItem) {
-        if let action = sender.representedObject as? DockAction { _ = onPreviewDock?(action.path, action.edge) }
+
+    private func baseTabMenu(keys: [String], position: Int, close: @escaping (String) -> Void) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for (scope, members) in [(TabCloseRange.all, keys),
+                                 (.others, keys.enumerated().compactMap { $0.offset == position ? nil : $0.element }),
+                                 (.left, Array(keys.prefix(position))), (.right, Array(keys.dropFirst(position + 1)))] {
+            let item = NSMenuItem(title: scope.title, action: #selector(closeBaseTabs(_:)), keyEquivalent: "")
+            item.target = self
+            item.isEnabled = !members.isEmpty
+            item.representedObject = TabClose(keys: members, close: close)
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    private struct TabClose {
+        let keys: [String]
+        let close: (String) -> Void
+    }
+
+    @objc private func closeBaseTabs(_ sender: NSMenuItem) {
+        if let action = sender.representedObject as? TabClose {
+            let sources = action.keys.compactMap(Self.sourcePath(forTabKey:))
+            if !sources.isEmpty { onCloseSourceTabs?(sources) }
+            if sources.contains(where: { path in sourceCatalog.contains(where: { $0.path == path }) }) { return }
+            for key in action.keys where Self.sourcePath(forTabKey: key) == nil { action.close(key) }
+        }
     }
 
     private func refreshRail() {
         for (item, button) in zip(SidebarMode.allCases, railButtons) {
-            button.contentTintColor = item == mode ? palette.accent : palette.muted
-            paint(button, item == mode ? palette.panel : palette.sidebar)
+            let selected = showsSidebar && item == mode
+            button.contentTintColor = selected ? palette.accent : palette.muted
+            paint(button, selected ? palette.panel : palette.sidebar)
             button.layer?.cornerRadius = 4
         }
     }
@@ -890,46 +1280,15 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        let model = rows[row]
-        let label = NSTextField(labelWithString: model.title)
-        label.lineBreakMode = .byTruncatingTail
-        label.toolTip = model.title
-        label.textColor = palette.muted
-        label.font = .systemFont(ofSize: 13, weight: model.group == nil ? .regular : .semibold)
-        let line = NSStackView()
-        line.orientation = .horizontal
-        line.spacing = 5
-        line.alignment = .centerY
-        line.edgeInsets = NSEdgeInsets(top: 2, left: CGFloat(model.indent * 11 + 4), bottom: 2, right: 3)
-        let symbol = model.group == nil ? model.symbol : (model.expanded ? "chevron.down" : "chevron.right")
-        if let symbol, let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
-            let imageView = NSImageView(image: image)
-            imageView.contentTintColor = palette.muted
-            imageView.widthAnchor.constraint(equalToConstant: 13).isActive = true
-            line.addArrangedSubview(imageView)
-        }
-        let labels = NSStackView()
-        labels.orientation = .vertical
-        labels.alignment = .leading
-        labels.spacing = 0
-        labels.addArrangedSubview(label)
-        if let subtitle = model.subtitle {
-            let note = NSTextField(labelWithString: subtitle)
-            note.textColor = palette.muted.withAlphaComponent(0.80)
-            note.font = .systemFont(ofSize: 10)
-            note.lineBreakMode = .byTruncatingTail
-            labels.addArrangedSubview(note)
-        }
-        line.addArrangedSubview(labels)
-        return line
+        SidebarCell(row: rows[row], color: palette.muted)
     }
 
     func splitView(_ splitView: NSSplitView, constrainMinCoordinate value: CGFloat, ofSubviewAt index: Int) -> CGFloat {
-        index == 0 ? 170 : value + 205
+        min(value + 250, split.bounds.width / 2)
     }
 
     func splitView(_ splitView: NSSplitView, constrainMaxCoordinate value: CGFloat, ofSubviewAt index: Int) -> CGFloat {
-        index == 0 ? min(value, 400) : value - 205
+        max(value - 240, split.bounds.width / 2)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
@@ -950,20 +1309,36 @@ enum SidebarMode: Int, CaseIterable {
 extension WorkspaceView: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        guard mode == .files, rows.indices.contains(table.clickedRow), let path = rows[table.clickedRow].path else { return }
-        if URL(fileURLWithPath: path).pathExtension.lowercased() == "tex" {
-            let entry = NSMenuItem(title: "作为主文件打开", action: #selector(openAsEntry(_:)), keyEquivalent: "")
-            let independent = NSMenuItem(title: "作为独立项目打开", action: #selector(openIndependent(_:)), keyEquivalent: "")
-            for item in [entry, independent] {
-                item.target = self
-                item.representedObject = path
-                menu.addItem(item)
-            }
+        if let file = menu as? ProjectFileContextMenu {
+            populateFileMenu(file, path: file.path)
+            return
         }
-        let item = NSMenuItem(title: favorites.contains(path) ? "取消优先显示" : "优先显示", action: #selector(changePriority(_:)), keyEquivalent: "")
-        item.target = self
-        item.representedObject = path
-        menu.addItem(item)
+        guard mode == .files, rows.indices.contains(table.clickedRow), let path = rows[table.clickedRow].path else { return }
+        populateFileMenu(menu, path: path)
+    }
+
+    private func fileContextMenu(_ path: String) -> NSMenu {
+        let menu = ProjectFileContextMenu(path: path)
+        menu.delegate = self
+        populateFileMenu(menu, path: path)
+        return menu
+    }
+
+    private func populateFileMenu(_ menu: NSMenu, path: String) {
+        menu.autoenablesItems = false
+        func add(_ title: String, _ command: Selector, enabled: Bool = true) {
+            let item = NSMenuItem(title: title, action: command, keyEquivalent: "")
+            item.target = self
+            item.representedObject = path
+            item.isEnabled = enabled
+            menu.addItem(item)
+        }
+        let exists = FileManager.default.fileExists(atPath: path)
+        if URL(fileURLWithPath: path).pathExtension.lowercased() == "tex" {
+            add("作为主文件打开", #selector(openAsEntry(_:)), enabled: exists && onOpenAsEntry != nil)
+        }
+        if onRenameFile != nil { add("重命名", #selector(renameFile(_:)), enabled: exists && canRenameFile?() == true) }
+        add(favorites.contains(path) ? "取消优先显示" : "优先显示", #selector(changePriority(_:)), enabled: exists && onPriority != nil)
     }
 
     @objc private func changePriority(_ sender: NSMenuItem) {
@@ -974,68 +1349,8 @@ extension WorkspaceView: NSMenuDelegate {
         if let path = sender.representedObject as? String { onOpenAsEntry?(path) }
     }
 
-    @objc private func openIndependent(_ sender: NSMenuItem) {
-        if let path = sender.representedObject as? String { onOpenIndependent?(path) }
-    }
-}
-
-@MainActor private final class PreviewDropView: NSView {
-    var onDrop: ((String, AdditionalPDFDocks.Edge?) -> Bool)?
-    var accent = NSColor.controlAccentColor
-    private let cue = NSView()
-
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        registerForDraggedTypes([AdditionalPDFDocks.dragType])
-        cue.isHidden = true
-        addSubview(cue)
-    }
-
-    required init?(coder: NSCoder) { nil }
-
-    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
-
-    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
-        guard draggedPath(sender) != nil else { return [] }
-        let scope = NSRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
-        let w = scope.width * 0.28
-        let h = scope.height * 0.28
-        switch edge(sender) {
-        case .left: cue.frame = NSRect(x: 0, y: 0, width: w, height: scope.height)
-        case .right: cue.frame = NSRect(x: scope.width - w, y: 0, width: w, height: scope.height)
-        case .top: cue.frame = NSRect(x: 0, y: scope.height - h, width: scope.width, height: h)
-        case .bottom: cue.frame = NSRect(x: 0, y: 0, width: scope.width, height: h)
-        case nil: cue.frame = NSRect(x: 1, y: max(0, scope.height - 39), width: max(0, scope.width - 2), height: 37)
-        }
-        paint(cue, accent.withAlphaComponent(0.20))
-        cue.layer?.borderColor = accent.cgColor
-        cue.layer?.borderWidth = 1
-        addSubview(cue, positioned: .above, relativeTo: nil)
-        cue.isHidden = false
-        return .move
-    }
-
-    override func draggingExited(_ sender: NSDraggingInfo?) { cue.isHidden = true }
-
-    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-        cue.isHidden = true
-        guard let path = draggedPath(sender) else { return false }
-        return onDrop?(path, edge(sender)) == true
-    }
-
-    private func draggedPath(_ sender: NSDraggingInfo) -> String? {
-        guard sender.draggingSource != nil else { return nil }
-        return sender.draggingPasteboard.string(forType: AdditionalPDFDocks.dragType)
-    }
-
-    private func edge(_ sender: NSDraggingInfo) -> AdditionalPDFDocks.Edge? {
-        let point = convert(sender.draggingLocation, from: nil)
-        guard bounds.contains(point), bounds.width > 0, bounds.height > 0 else { return nil }
-        let x = point.x / bounds.width
-        let y = point.y / bounds.height
-        let distances: [(AdditionalPDFDocks.Edge, CGFloat)] = [(.left, x), (.right, 1 - x), (.top, 1 - y), (.bottom, y)]
-        guard let target = distances.min(by: { $0.1 < $1.1 }), target.1 < 0.28 else { return nil }
-        return target.0
+    @objc private func renameFile(_ sender: NSMenuItem) {
+        if let path = sender.representedObject as? String { onRenameFile?(path) }
     }
 }
 

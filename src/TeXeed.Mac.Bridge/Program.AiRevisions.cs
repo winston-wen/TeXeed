@@ -21,12 +21,14 @@ internal static partial class Program
 
             using var access = await OpenNotebookLockAsync(root, token);
             var target = ReadRevisionTarget(root, request);
-            if (request.Command is BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionJoin)
+            if (request.Command is BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionJoin or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel)
             {
                 RequireRevisionVersion(target, request.RevisionVersion);
-                var rows = UserRows(target, request.RevisionChanges);
+                var rows = request.Command == BridgeCommand.AiRevisionCancel ? target.Baseline.Rows : UserRows(target, request.RevisionChanges);
                 if (request.Command == BridgeCommand.AiRevisionJoin)
                     rows = MacRevisionText.Join(target.Baseline, rows, Required(request.RevisionJoinRowId, "revisionJoinRowId"));
+                if (request.Command == BridgeCommand.AiRevisionDelete)
+                    rows = MacRevisionText.Delete(target.Baseline, rows, Required(request.RevisionDeleteRowIds, "revisionDeleteRowIds"));
                 AiRevisionDraft? next = MacRevisionText.SameRows(rows, target.Baseline.Rows) ? null : new(target.Turn.Id, target.Baseline.Version, rows);
                 if (DraftToken(next) != DraftToken(target.Turn.UserRevisionDraft))
                 {

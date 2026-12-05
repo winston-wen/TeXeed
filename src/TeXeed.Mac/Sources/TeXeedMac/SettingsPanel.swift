@@ -48,7 +48,7 @@ import AppKit
     }
 
     func begin(for window: NSWindow, complete: @escaping (Choice) -> Void) {
-        alert.beginSheetModal(for: window) { [self] result in
+        alert.beginTeXeedSheetModal(for: window) { [self] result in
             guard result == .alertFirstButtonReturn else { return }
             settings.engine = Self.engines[max(0, engine.indexOfSelectedItem)].1
             settings.enginePath = enginePath.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -88,10 +88,10 @@ import AppKit
         detected.maximumNumberOfLines = 3
         stack.addArrangedSubview(grid)
         stack.addArrangedSubview(detected)
-        detected.widthAnchor.constraint(equalTo: accessory.widthAnchor).isActive = true
         stack.translatesAutoresizingMaskIntoConstraints = false
         accessory.addSubview(stack)
         NSLayoutConstraint.activate([
+            detected.widthAnchor.constraint(equalTo: accessory.widthAnchor),
             stack.leadingAnchor.constraint(equalTo: accessory.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: accessory.trailingAnchor),
             stack.topAnchor.constraint(equalTo: accessory.topAnchor, constant: 8)

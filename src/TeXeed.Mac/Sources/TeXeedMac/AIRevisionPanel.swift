@@ -7,6 +7,8 @@ import AppKit
     var onReturn: (() -> Void)?
     var onHistory: (() -> Void)?
     var onMerge: ((String) -> Void)?
+    var onDeleteRows: (([String]) -> Void)?
+    var onCancel: (() -> Void)?
     private(set) var revision: AIRevision
     private var active: String?
     private var edits: [String: AIRevisionParagraph] = [:]
@@ -21,6 +23,7 @@ import AppKit
     private var splitAfter: String?
     private var seam: Int?
     private var preservingAtoms = false
+    private var selectedRows: Set<String>?
 
     init(_ revision: AIRevision, paragraph: String?) {
         self.revision = revision
@@ -136,7 +139,7 @@ import AppKit
         for child in paragraphs.arrangedSubviews { paragraphs.removeArrangedSubview(child); child.removeFromSuperview() }
         var preferred: NSView?
         for row in rows {
-            if row.id == active, !row.locked, !folded {
+            if row.id == active, !row.locked, !folded, selectedRows == nil {
                 loadEditor(row)
                 paragraphs.addArrangedSubview(editing)
                 editing.widthAnchor.constraint(equalTo: paragraphs.widthAnchor, constant: -30).isActive = true
@@ -149,18 +152,21 @@ import AppKit
                 continue
             }
             let raw = edits[row.id]?.parts.map { $0.kind == "text" ? $0.value : $0.source ?? "🗨️" }.joined() ?? row.text
-            let label = NSTextField(wrappingLabelWithString: raw.isEmpty ? " " : raw)
+            let label = RevisionParagraphLabel(wrappingLabelWithString: raw.isEmpty ? " " : raw)
             label.font = .systemFont(ofSize: 18)
             label.textColor = .labelColor
             label.lineBreakMode = .byWordWrapping
-            label.isSelectable = row.locked
-            let item = NSView()
+            label.isSelectable = row.locked && selectedRows == nil
+            let item = RevisionParagraphView()
             addPinned(label, to: item)
             item.identifier = NSUserInterfaceItemIdentifier(row.id)
+            let context: () -> NSMenu? = { [weak self] in self?.paragraphMenu(row.id) }
+            item.context = context
+            label.context = context
             if !row.locked {
                 let click = NSClickGestureRecognizer(target: self, action: #selector(selectRow(_:)))
                 item.addGestureRecognizer(click)
-                item.menu = paragraphMenu(row.id)
+                if selectedRows?.contains(row.id) == true { paintSelection(item, selected: true) }
             }
             paragraphs.addArrangedSubview(item)
             item.widthAnchor.constraint(equalTo: paragraphs.widthAnchor, constant: -30).isActive = true
@@ -200,33 +206,82 @@ import AppKit
         editor.textStorage?.setAttributedString(storage)
         editor.typingAttributes = attributes
         editor.setSelectedRange(NSRange(location: 0, length: 0))
-        editor.menu = paragraphMenu(row.id)
+        editor.context = { [weak self] in self?.paragraphMenu(row.id) }
     }
 
     @objc private func selectRow(_ gesture: NSClickGestureRecognizer) {
-        guard !busy, let id = gesture.view?.identifier?.rawValue else { return }
+        guard !busy, let view = gesture.view, let id = view.identifier?.rawValue else { return }
+        if var selected = selectedRows {
+            if !selected.insert(id).inserted { selected.remove(id) }
+            selectedRows = selected
+            paintSelection(view, selected: selected.contains(id))
+            return
+        }
         if !folded { cache() }
         active = id
         folded = false
         rebuild(focus: true)
     }
 
-    private func paragraphMenu(_ id: String) -> NSMenu {
+    private func paintSelection(_ view: NSView, selected: Bool) {
+        view.wantsLayer = true
+        view.layer?.backgroundColor = (selected ? NSColor.selectedContentBackgroundColor.withAlphaComponent(0.35) : .clear).cgColor
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? { paragraphMenu(active) }
+
+    private func paragraphMenu(_ id: String?) -> NSMenu? {
+        guard !busy else { return nil }
         let menu = NSMenu()
-        for level in 0...6 {
-            let item = NSMenuItem(title: level == 0 ? "正文" : "标题 \(level)", action: #selector(changeLevel(_:)), keyEquivalent: "")
-            item.tag = level
+        menu.autoenablesItems = false
+        if selectedRows == nil, let id, let row = rows.first(where: { $0.id == id && !$0.locked }) {
+            let types = NSMenu()
+            for level in 0...6 {
+                let item = NSMenuItem(title: level == 0 ? "正文" : "\(level) 级标题", action: #selector(changeLevel(_:)), keyEquivalent: "")
+                item.tag = level
+                item.target = self
+                item.representedObject = id
+                item.state = (edits[id]?.level ?? row.level) == level ? .on : .off
+                types.addItem(item)
+            }
+            let heading = NSMenuItem(title: "段落类型", action: nil, keyEquivalent: "")
+            heading.submenu = types
+            menu.addItem(heading)
+        }
+        func item(_ title: String, _ action: Selector, enabled: Bool = true) {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
             item.target = self
-            item.representedObject = id
+            item.isEnabled = enabled
             menu.addItem(item)
         }
-        menu.addItem(.separator())
-        let delete = NSMenuItem(title: "删除这一段", action: #selector(deleteParagraph(_:)), keyEquivalent: "")
-        delete.target = self
-        delete.representedObject = id
-        menu.addItem(delete)
+        item(selectedRows == nil ? "选择段落" : "取消选择", #selector(toggleRowSelection))
+        if let selectedRows {
+            item("删除所选 \(selectedRows.count) 段", #selector(deleteSelectedRows), enabled: !selectedRows.isEmpty)
+        }
+        item("取消整理", #selector(cancelRevision))
         return menu
     }
+
+    @objc private func toggleRowSelection() {
+        if selectedRows == nil {
+            if let change = activeChange { onDraft?(change) }
+            selectedRows = []
+            folded = true
+        } else { selectedRows = nil }
+        rebuild(focus: false)
+    }
+
+    @objc private func deleteSelectedRows() {
+        guard let selectedRows, !selectedRows.isEmpty else { return }
+        onDeleteRows?(rows.filter { selectedRows.contains($0.id) }.map(\.id))
+    }
+
+    func finishRowDeletion(_ revision: AIRevision) {
+        selectedRows = nil
+        display(revision, focus: false)
+    }
+
+    @objc private func cancelRevision() { onCancel?() }
 
     @objc private func changeLevel(_ sender: NSMenuItem) {
         guard !busy, let id = sender.representedObject as? String,
@@ -235,15 +290,6 @@ import AppKit
         let changed = AIRevisionParagraph(level: sender.tag, parts: edits[id]?.parts ?? row.parts)
         edits[id] = changed
         onDraft?(.init(row: id, position: "replace", paragraphs: [changed]))
-    }
-
-    @objc private func deleteParagraph(_ sender: NSMenuItem) {
-        guard !busy, let id = sender.representedObject as? String,
-              let row = rows.first(where: { $0.id == id && !$0.locked }) else { return }
-        if !folded { cache() }
-        let kept = (edits[id]?.parts ?? row.parts).filter { $0.kind == "keep" }
-        let replacement = kept.isEmpty ? [] : [AIRevisionParagraph(level: 0, parts: kept)]
-        onChangeStructure?([.init(row: id, position: "replace", paragraphs: replacement)], nil)
     }
 
     func textDidChange(_ notification: Notification) {
@@ -362,11 +408,24 @@ private final class RevisionPartBox: NSObject {
     init(_ part: AIRevisionPart) { self.part = part }
 }
 
+@MainActor private final class RevisionParagraphView: NSView {
+    var context: (() -> NSMenu?)?
+    override func menu(for event: NSEvent) -> NSMenu? { context?() }
+}
+
+@MainActor private final class RevisionParagraphLabel: NSTextField, TeXeedContextMenuProvider {
+    var context: (() -> NSMenu?)?
+    override func menu(for event: NSEvent) -> NSMenu? { context?() }
+}
+
 @MainActor private final class AIRevisionTextView: NSTextView {
+    var context: (() -> NSMenu?)?
     var onSave: (() -> Void)?
     var onEscape: (() -> Void)?
     var onSplit: (() -> Void)?
     var onJoin: ((Bool) -> Bool)?
+
+    override func menu(for event: NSEvent) -> NSMenu? { context?() }
 
     func replaceWithUndo(_ range: NSRange, _ inserted: NSAttributedString, caret: Int, selection: NSRange? = nil) {
         guard let storage = textStorage, NSMaxRange(range) <= storage.length else { return }

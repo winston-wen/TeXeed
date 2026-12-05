@@ -1,6 +1,11 @@
 import AppKit
 
 @MainActor
+private final class TutorialTextView: NSTextView {
+    override func menu(for event: NSEvent) -> NSMenu? { nil }
+}
+
+@MainActor
 final class WelcomeView: NSView {
     var onOpen: (() -> Void)?
     var onNew: (() -> Void)?
@@ -20,7 +25,7 @@ final class WelcomeView: NSView {
     private let recentsDocument = WelcomeSection()
     private let recentsScroll = NSScrollView()
     private let tutorialScroll = NSScrollView()
-    private let tutorialText = NSTextView(frame: .zero)
+    private let tutorialText = TutorialTextView(frame: .zero)
     private let icon = NSImageView()
     private let title = NSTextField(labelWithString: "TeXeed")
     private let recentsTitle = NSTextField(labelWithString: "最近打开")

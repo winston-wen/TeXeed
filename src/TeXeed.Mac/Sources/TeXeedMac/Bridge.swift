@@ -151,6 +151,7 @@ struct BridgeRequest: Encodable {
     var revisionOperationId: String?
     var revisionTaskId: String?
     var revisionJoinRowId: String?
+    var revisionDeleteRowIds: [String]?
     var projectToolMailbox: String?
 
     init(_ command: String, project: Project? = nil) {

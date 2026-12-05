@@ -2,7 +2,20 @@ import AppKit
 
 extension NSAttributedString.Key {
     static let texeedFormulaSource = Self("TeXeed.FormulaSource")
-    static let texeedFormulaSpec = Self("TeXeed.FormulaSpec")
+    static let texeedFormulaGroup = Self("TeXeed.FormulaGroup")
+}
+
+@MainActor final class AIFormulaGroup: NSObject {
+    let specification: AIMathSpec
+    let source: String
+    let wraps: Bool
+    fileprivate(set) var isResolved = false
+
+    init(_ specification: AIMathSpec, source: String, wraps: Bool) {
+        self.specification = specification
+        self.source = source
+        self.wraps = wraps && !specification.display
+    }
 }
 
 @MainActor final class AIReadingMath {
@@ -10,11 +23,21 @@ extension NSAttributedString.Key {
         let svg: NSImage?
         let size: NSSize
         let baseline: CGFloat
+        let slices: [AIMathSlice]
 
         init(_ result: AIMathResult) {
             svg = result.asset.flatMap { NSImage(data: Data($0.utf8)) }
             size = NSSize(width: result.width, height: result.height)
             baseline = result.baseline
+            let proposed = result.slices ?? []
+            var end: Double = 0
+            var contiguous = true
+            for slice in proposed {
+                contiguous = contiguous && slice.left.isFinite && slice.width.isFinite && slice.width > 0 &&
+                    abs(slice.left - end) < 0.001 && slice.left + slice.width <= result.width + 0.001
+                end = slice.left + slice.width
+            }
+            slices = contiguous && proposed.count > 1 && abs(end - result.width) < 0.001 ? proposed : []
         }
     }
 
@@ -28,6 +51,8 @@ extension NSAttributedString.Key {
     init() { cache.countLimit = 512 }
 
     private func key(_ spec: AIMathSpec) -> NSString { ((spec.display ? "D:" : "I:") + spec.source) as NSString }
+
+    func hasResolved(_ spec: AIMathSpec) -> Bool { cache.object(forKey: key(spec)) != nil }
 
     func request(_ specs: [AIMathSpec]) {
         let additions = specs.filter {
@@ -79,24 +104,63 @@ extension NSAttributedString.Key {
         } else { ready(nil) }
     }
 
-    func attachment(_ spec: AIMathSpec, color: NSColor, maximumWidth: CGFloat = 2_000) -> NSTextAttachment {
+    func attributedFormula(_ group: AIFormulaGroup, color: NSColor,
+                           attributes: [NSAttributedString.Key: Any]) -> NSAttributedString {
+        let spec = group.specification
+        let asset = cache.object(forKey: key(spec))
+        group.isResolved = asset != nil
+        let slices = group.wraps ? asset?.slices ?? [] : []
+        let result = NSMutableAttributedString()
+        for index in 0..<max(1, slices.count) {
+            if index > 0 {
+                var boundary = attributes
+                boundary[.texeedFormulaGroup] = group
+                // An ordinary Unicode break opportunity lets TextKit use the
+                // remaining space on the prose line before moving a whole piece.
+                result.append(NSAttributedString(string: "\u{200B}", attributes: boundary))
+            }
+            let piece = attachment(spec, color: color, slice: slices.isEmpty ? nil : index)
+            let atom = NSMutableAttributedString(attributedString: NSAttributedString(attachment: piece))
+            let range = NSRange(location: 0, length: atom.length)
+            atom.addAttributes(attributes, range: range)
+            atom.addAttribute(.texeedFormulaGroup, value: group, range: range)
+            atom.addAttribute(.texeedFormulaSource, value: group.source, range: range)
+            result.append(atom)
+        }
+        return result
+    }
+
+    func attachment(_ spec: AIMathSpec, color: NSColor, maximumWidth: CGFloat = 2_000,
+                    slice index: Int? = nil) -> NSTextAttachment {
         let attachment = NSTextAttachment()
         if let asset = cache.object(forKey: key(spec)), let svg = asset.svg, asset.size.width > 0, asset.size.height > 0 {
-            let factor = min(1.8, maximumWidth / asset.size.width)
-            let size = NSSize(width: asset.size.width * factor, height: asset.size.height * factor)
+            let slice = index.flatMap { asset.slices.indices.contains($0) ? asset.slices[$0] : nil }
+            let nativeScale = AIReadingTypography.bodySize / (10 * 72.0 / 72.27) * (spec.display ? 1.15 : 1)
+            let advance = slice?.width ?? asset.size.width
+            let leftInset: CGFloat = index == nil || index == 0 ? 1 : 0
+            let rightInset: CGFloat = index == nil || index == asset.slices.count - 1 ? 1 : 0
+            let factor = min(nativeScale, index == nil ? max(1, maximumWidth - leftInset - rightInset) / advance : nativeScale)
+            let size = NSSize(width: max(1, advance * factor) + leftInset + rightInset, height: asset.size.height * factor + 2)
+            let drawWidth = max(1, advance * factor)
             let image = NSImage(size: size, flipped: false) { rect in
-                svg.draw(in: rect)
-                if let context = NSGraphicsContext.current?.cgContext {
-                    context.saveGState()
-                    context.setBlendMode(.sourceAtop)
-                    context.setFillColor(color.cgColor)
-                    context.fill(rect)
-                    context.restoreGState()
-                }
+                guard let context = NSGraphicsContext.current?.cgContext else { return false }
+                context.saveGState()
+                let inkRect = NSRect(x: rect.minX + leftInset, y: rect.minY + 1,
+                                     width: drawWidth, height: size.height - 2)
+                context.clip(to: inkRect)
+                context.saveGState()
+                // Keep the full SVG in one coordinate system across fractional seams.
+                context.translateBy(x: inkRect.minX - (slice?.left ?? 0) * factor, y: inkRect.minY)
+                svg.draw(in: NSRect(x: 0, y: 0, width: asset.size.width * factor, height: inkRect.height))
+                context.restoreGState()
+                context.setBlendMode(.sourceAtop)
+                context.setFillColor(color.cgColor)
+                context.fill(inkRect)
+                context.restoreGState()
                 return true
             }
             attachment.image = image
-            attachment.bounds = NSRect(x: 0, y: (asset.baseline - asset.size.height) * factor,
+            attachment.bounds = NSRect(x: 0, y: (asset.baseline - asset.size.height) * factor - 1,
                                        width: size.width, height: size.height)
         } else {
             let source = String(spec.source.prefix(140))
@@ -112,5 +176,46 @@ extension NSAttributedString.Key {
             attachment.bounds = NSRect(x: 0, y: -4, width: size.width, height: size.height)
         }
         return attachment
+    }
+}
+
+// Replacing a placeholder with fragments changes display indices only. Source
+// ranges and identities never need to be recreated from the painted layout.
+struct AIReadingRangeMap {
+    struct Change {
+        let range: NSRange
+        let length: Int
+    }
+
+    private let changes: [Change]
+    private let deltas: [Int]
+
+    init(_ changes: [Change]) {
+        self.changes = changes
+        var offsets = [0]
+        for change in changes {
+            offsets.append(offsets[offsets.count - 1] + change.length - change.range.length)
+        }
+        deltas = offsets
+    }
+
+    func offset(_ offset: Int) -> Int {
+        var lower = 0
+        var upper = changes.count
+        while lower < upper {
+            let middle = (lower + upper) / 2
+            if NSMaxRange(changes[middle].range) <= offset { lower = middle + 1 }
+            else { upper = middle }
+        }
+        if lower < changes.count, changes[lower].range.location < offset {
+            let change = changes[lower]
+            return change.range.location + deltas[lower] + min(offset - change.range.location, change.length)
+        }
+        return offset + deltas[lower]
+    }
+
+    func range(_ range: NSRange) -> NSRange {
+        let start = offset(range.location)
+        return NSRange(location: start, length: offset(NSMaxRange(range)) - start)
     }
 }

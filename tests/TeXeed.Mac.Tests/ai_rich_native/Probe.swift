@@ -7,6 +7,19 @@ private struct NativeAIRichProbe {
     private static let childAnswer = "分母 b 不能为零。"
     private static let instruction = "请改写第 1 轮：把公式右边改为 d，表格中「比例」改为「比值」，保留公式标签和原有引用。"
     private static let comment = "为什么？"
+    private static let formulaBookmark = "分式验证标签"
+
+    private struct Bookmarks: Decodable {
+        struct Conversation: Decodable {
+            struct Bookmark: Decodable {
+                let label: String
+                let anchor: AIAnswerAnchor?
+            }
+            let id: String
+            let bookmarks: [Bookmark]
+        }
+        let conversations: [Conversation]
+    }
 
     private struct Formula {
         let range: NSRange
@@ -28,6 +41,7 @@ private struct NativeAIRichProbe {
         let parentID = CommandLine.arguments[2]
         let reopened = CommandLine.arguments.contains("--reopen")
         let requireRichSource = ProcessInfo.processInfo.environment["TEXEED_TEST_RICH_SOURCE"] == "1"
+        let requireContext = ProcessInfo.processInfo.environment["TEXEED_TEST_CONTEXT_MENU"] == "1"
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let window = NSWindow(contentRect: NSRect(x: -2500, y: 80, width: 940, height: 710),
@@ -44,16 +58,25 @@ private struct NativeAIRichProbe {
         try await until("AI workspace initialized") { try button("发送", in: pane) != nil }
 
         if reopened {
-            try await until("child reopens after new process") { reader.string.contains(childAnswer) }
+            try await until("child reopens after new process") {
+                reader.string.contains(childAnswer) && readerLink(prefix: "texeed-reference:", in: reader) != nil
+            }
             let state = try await notebook(root)
             let child = try conversation(state, state.activeConversationId)
             try check(child.parentConversationId == parentID, "The saved child points to the wrong parent")
             try check(child.branchAnchor?.quote.contains("=c") == true, "The saved original quote changed")
             try clickLink(prefix: "texeed-reference:", reader: reader, pane: pane)
             try await until("reopened return link reaches revised parent") {
-                reader.string.contains("比值") && formulas(in: reader).count >= 3
+                renderedText(in: reader).contains("比值") && formulas(in: reader).count >= 3
             }
             try check(glyphInViewport(formulas(in: reader)[1], reader: reader), "Latest formula was not revealed after new process")
+            if requireContext {
+                let marks = try await bookmarks(root, conversation: parentID)
+                try check(marks.contains { $0.label == formulaBookmark && $0.anchor?.quote.contains("=c") == true },
+                          "The saved original formula bookmark did not survive process restart")
+                let tags = try button("标签", in: pane)
+                try check(tags != nil, "The saved bookmarks toolbar action was not restored")
+            }
             log("PASS: fresh application restores revised formula, original c quote and return navigation")
             window.orderOut(nil)
             return
@@ -73,7 +96,7 @@ private struct NativeAIRichProbe {
             }
         } else {
             try await until("rich reader showing actual formula images and table geometry") {
-                reader.string.contains("比例") && formulas(in: reader).count == 3 && tableCells(in: reader).count >= 4
+                renderedText(in: reader).contains("比例") && formulas(in: reader).count == 3 && tableCells(in: reader).count >= 4
             }
         }
         pane.layoutSubtreeIfNeeded()
@@ -106,6 +129,39 @@ private struct NativeAIRichProbe {
         pane.applyTheme(dark: true)
         log("PASS: native reader rendered three distinct images and a two-column, two-row table without displaying raw TeX")
 
+        if requireContext {
+            let answer = contextMenu(for: original[1], in: reader, window: window)
+            try menuTitles(answer, ["批注到当前会话", "开辟新会话", "添加标签", "复制所选", "复制所在段落",
+                                    "整理这一段", "请 AI 改这一轮", "编辑历史"])
+            try choose("复制所在段落", menu: answer)
+            try check(NSPasteboard.general.string(forType: .string)?.contains(#"\frac{a}{b}=c"#) == true,
+                      "Paragraph copy lost the original TeX formula")
+            try menuTitles(composer.menu(for: mouse(.rightMouseDown, .zero, window)), ["剪切", "复制", "粘贴"])
+            let options = try button("添加附件", in: pane)?.menu
+            try menuTitles(options, ["上传文件", "引用文件", "引用文件夹", "添加圈点说明", "全选圈点", "清理已完成圈点", "刷新模型", "AI 设置"])
+            try choose("添加标签", menu: answer)
+            try await nameBookmark(formulaBookmark, window: window)
+            try await until("named native formula bookmark was saved") {
+                try await bookmarks(root, conversation: parentID).contains {
+                    $0.label == formulaBookmark && $0.anchor?.quote.contains("=c") == true
+                }
+            }
+            let question = (reader.string as NSString).range(of: rootPrompt)
+            try check(question.location != NSNotFound, "Cannot locate source question for context validation")
+            reader.scrollRangeToVisible(question)
+            reader.setSelectedRange(question)
+            let questionMenu = reader.menu(for: mouse(.rightMouseDown, point(of: question, in: reader), window))
+            try menuTitles(questionMenu, ["为所选内容添加标签", "复制", "全选"])
+            try choose("为所选内容添加标签", menu: questionMenu)
+            try await nameBookmark("提问验证标签", window: window)
+            try await until("named native question bookmark was saved") {
+                try await bookmarks(root, conversation: parentID).contains {
+                    $0.label == "提问验证标签" && $0.anchor?.segmentId == "@question:0" && $0.anchor?.quote == rootPrompt
+                }
+            }
+            log("PASS: Win answer, composer and option menu commands, source paragraph copy and persisted formula/question bookmarks")
+        }
+
         replaceComposerDraft("主输入框草稿", composer: composer, window: window)
         reader.setSelectedRange(NSRange(location: 0, length: 0))
         try choose("批注到当前会话", menu: contextMenu(for: original[1], in: reader, window: window))
@@ -129,7 +185,7 @@ private struct NativeAIRichProbe {
 
         let display = try require(formulas(in: reader).dropFirst().first, "Formula disappeared after annotating")
         reader.setSelectedRange(NSRange(location: 0, length: 0))
-        try choose("从所选内容追问", menu: contextMenu(for: display, in: reader, window: window))
+        try choose("开辟新会话", menu: contextMenu(for: display, in: reader, window: window))
         try await until("selected formula's branch appears") {
             let state = try await notebook(root)
             let child = try conversation(state, state.activeConversationId)
@@ -148,18 +204,20 @@ private struct NativeAIRichProbe {
         }
         try await send(childPrompt, composer: composer, pane: pane, window: window)
         try await until("actual child answer appears in the UI") {
-            reader.string.contains(childAnswer)
+            reader.string.contains(childAnswer) && readerLink(prefix: "texeed-reference:", in: reader) != nil
         }
         try clickLink(prefix: "texeed-reference:", reader: reader, pane: pane)
         try await until("child's native source link reveals original parent") {
             let state = try await notebook(root)
-            return state.activeConversationId == parentID && reader.string.contains("比例")
+            return state.activeConversationId == parentID && renderedText(in: reader).contains("比例")
                 && formulas(in: reader).count >= 3
         }
         let returned = formulas(in: reader)
         try check(glyphInViewport(returned[1], reader: reader), "Initial return did not reveal the displayed formula")
         try clickLink(prefix: "texeed-branch:", reader: reader, pane: pane)
-        try await until("parent links to child") { reader.string.contains(childAnswer) }
+        try await until("parent links to child") {
+            reader.string.contains(childAnswer) && readerLink(prefix: "texeed-reference:", in: reader) != nil
+        }
         try clickLink(prefix: "texeed-reference:", reader: reader, pane: pane)
         try await until("child links back to original parent") {
             let state = try await notebook(root)
@@ -175,6 +233,12 @@ private struct NativeAIRichProbe {
             try? textView("正在整理的回答段落", in: pane).string.contains("x^2")
         }
         let editor = try textView("正在整理的回答段落", in: pane)
+        if requireContext {
+            let revisionMenu = editor.menu(for: mouse(.rightMouseDown, .zero, window))
+            try menuTitles(revisionMenu, ["段落类型", "选择段落", "取消整理"])
+            try menuTitles(revisionMenu?.items.first?.submenu, ["正文"] + (1...6).map { "\($0) 级标题" })
+            try check(revisionMenu?.items.first?.submenu?.items.first?.state == .on, "Current revision paragraph level is not checked")
+        }
         let edit = (editor.string as NSString).range(of: "x^2")
         try check(edit.location != NSNotFound, "The requested inline formula was not editable as source")
         editor.insertText("x^3", replacementRange: edit)
@@ -195,7 +259,7 @@ private struct NativeAIRichProbe {
             return data.history?.last?.source?.contains(#"\frac{a}{b}=d"#) == true
                 && data.history?.last?.source?.contains("| 比值 | $a/b$ |") == true
                 && data.history?.last?.source?.contains(#"\eqref{eq:ratio}"#) == true
-                && data.history?.last?.author == "ai" && reader.string.contains("比值")
+                && data.history?.last?.author == "ai" && renderedText(in: reader).contains("比值")
                 && formulas(in: reader).count >= 3 && formulas(in: reader)[1].png != original[1].png
         }
         let revised = try await revision(root, conversation: parentID, turn: originalTurn.id)
@@ -209,11 +273,12 @@ private struct NativeAIRichProbe {
             let restoredBranch = try conversation(state, childID)
             return state.activeConversationId == childID && reader.string.contains(childAnswer)
                 && restoredBranch.branchAnchor?.quote.contains("=c") == true
+                && readerLink(prefix: "texeed-reference:", in: reader) != nil
         }
         try clickLink(prefix: "texeed-reference:", reader: reader, pane: pane)
         try await until("old c quote reaches latest d formula and edited table") {
             let state = try await notebook(root)
-            return state.activeConversationId == parentID && reader.string.contains("比值") && formulas(in: reader).count >= 3
+            return state.activeConversationId == parentID && renderedText(in: reader).contains("比值") && formulas(in: reader).count >= 3
         }
         try check(glyphInViewport(formulas(in: reader)[1], reader: reader), "Old c quote did not reveal latest d glyph")
         try check(formulas(in: reader)[1].png != original[1].png, "Return landed on stale c glyph")
@@ -271,7 +336,15 @@ private struct NativeAIRichProbe {
     }
 
     private static func clickLink(prefix: String, reader: NSTextView, pane: AIWorkspaceView) throws {
-        guard let storage = reader.textStorage else { throw ProbeError("Missing reader storage") }
+        guard let link = readerLink(prefix: prefix, in: reader) else { throw ProbeError("Missing reader link \(prefix)") }
+        reader.scrollRangeToVisible(link.1)
+        let success = pane.textView(reader, clickedOnLink: link.0, at: link.1.location)
+        try check(success, "TextKit could not invoke navigation role for \(prefix) at \(link.1.location)")
+        log("TRACE: native TextKit clickedOnLink invoked for \(prefix) at \(link.1.location)")
+    }
+
+    private static func readerLink(prefix: String, in reader: NSTextView) -> (String, NSRange)? {
+        guard let storage = reader.textStorage else { return nil }
         var link: (String, NSRange)?
         storage.enumerateAttribute(.link, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
             if let value = value as? String, value.hasPrefix(prefix) {
@@ -279,11 +352,7 @@ private struct NativeAIRichProbe {
                 stop.pointee = true
             }
         }
-        guard let link else { throw ProbeError("Missing reader link \(prefix)") }
-        reader.scrollRangeToVisible(link.1)
-        let success = pane.textView(reader, clickedOnLink: link.0, at: link.1.location)
-        try check(success, "TextKit could not invoke navigation role for \(prefix) at \(link.1.location)")
-        log("TRACE: native TextKit clickedOnLink invoked for \(prefix) at \(link.1.location)")
+        return link
     }
 
     private static func contextMenu(for formula: Formula, in reader: NSTextView, window: NSWindow) -> NSMenu? {
@@ -296,6 +365,27 @@ private struct NativeAIRichProbe {
             throw ProbeError("Context menu did not offer '\(title)' (offered \(menu?.items.map(\.title) ?? []))")
         }
         NSApp.sendAction(selector, to: item.target, from: item)
+    }
+
+    private static func menuTitles(_ menu: NSMenu?, _ expected: [String]) throws {
+        let actual = menu?.items.filter { !$0.isSeparatorItem }.map(\.title) ?? []
+        try check(actual == expected, "Expected local menu \(expected), observed \(actual)")
+    }
+
+    private static func nameBookmark(_ label: String, window: NSWindow) async throws {
+        try await until("bookmark naming sheet opened") { window.attachedSheet?.contentView != nil }
+        let sheet = try require(window.attachedSheet?.contentView, "Missing bookmark naming sheet")
+        let input = try require(walk(sheet).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "标签名称" },
+                                "Missing local bookmark label field")
+        input.stringValue = label
+        try require(button("添加", in: sheet), "Missing bookmark confirmation button").performClick(nil)
+    }
+
+    private static func bookmarks(_ root: String, conversation: String) async throws -> [Bookmarks.Conversation.Bookmark] {
+        var request = BridgeRequest("aiNotebook")
+        request.root = root
+        let value: Bookmarks = try await Bridge.required(request)
+        return value.conversations.first(where: { $0.id == conversation })?.bookmarks ?? []
     }
 
     private static func point(of range: NSRange, in view: NSTextView) -> CGPoint {
@@ -317,29 +407,46 @@ private struct NativeAIRichProbe {
                            windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1)!
     }
 
-    private static func formulas(in reader: NSTextView) -> [Formula] {
-        guard let source = reader.textStorage else { return [] }
-        var result: [Formula] = []
-        source.enumerateAttribute(.attachment, in: NSRange(location: 0, length: source.length)) { value, range, _ in
-            guard let value = value as? NSTextAttachment,
-                  value.bounds.height != 19 || value.bounds.minY != -4,
-                  let image = value.image ?? (value.attachmentCell as? NSTextAttachmentCell)?.image,
-                  image.isValid, image.size.width >= 4, image.size.height >= 4,
-                  let rendered = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
-                  let png = NSBitmapImageRep(cgImage: rendered).representation(using: .png, properties: [:])
-            else { return }
-            result.append(.init(range: range, image: image, png: png))
+    private static func tableReaders(in reader: NSTextView) -> [NSTextView] {
+        walk(reader).compactMap { view in
+            guard let scroll = view as? NSScrollView,
+                  scroll.accessibilityIdentifier() == "TeXeed.AIReadingTable" else { return nil }
+            return scroll.documentView as? NSTextView
         }
-        return result
+    }
+
+    private static func renderedText(in reader: NSTextView) -> String {
+        ([reader] + tableReaders(in: reader)).map(\.string).joined(separator: "\n")
+    }
+
+    private static func formulas(in reader: NSTextView) -> [Formula] {
+        ([reader] + tableReaders(in: reader)).flatMap { view in
+            guard let source = view.textStorage else { return [Formula]() }
+            var result: [Formula] = []
+            source.enumerateAttribute(.attachment, in: NSRange(location: 0, length: source.length)) { value, range, _ in
+                guard source.attribute(NSAttributedString.Key("TeXeed.FormulaSource"), at: range.location, effectiveRange: nil) != nil,
+                      let value = value as? NSTextAttachment,
+                      value.bounds.height != 19 || value.bounds.minY != -4,
+                      let image = value.image ?? (value.attachmentCell as? NSTextAttachmentCell)?.image,
+                      image.isValid, image.size.width >= 4, image.size.height >= 4,
+                      let rendered = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+                      let png = NSBitmapImageRep(cgImage: rendered).representation(using: .png, properties: [:])
+                else { return }
+                result.append(.init(range: range, image: image, png: png))
+            }
+            return result
+        }
     }
 
     private static func tableCells(in reader: NSTextView) -> Set<String> {
-        guard let source = reader.textStorage else { return [] }
         var result: Set<String> = []
-        source.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: source.length)) { value, _, _ in
-            guard let style = value as? NSParagraphStyle else { return }
-            for case let cell as NSTextTableBlock in style.textBlocks {
-                result.insert("\(cell.startingRow),\(cell.startingColumn),\(cell.table.numberOfColumns)")
+        for view in [reader] + tableReaders(in: reader) {
+            guard let source = view.textStorage else { continue }
+            source.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: source.length)) { value, _, _ in
+                guard let style = value as? NSParagraphStyle else { return }
+                for case let cell as NSTextTableBlock in style.textBlocks {
+                    result.insert("\(cell.startingRow),\(cell.startingColumn),\(cell.table.numberOfColumns)")
+                }
             }
         }
         return result

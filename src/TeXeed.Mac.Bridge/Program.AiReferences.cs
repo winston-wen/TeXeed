@@ -32,6 +32,28 @@ internal static partial class Program
             case BridgeCommand.AiBranch:
                 conversation = CreateAiBranch(book, conversation, Required(request.AnswerSelection, "answerSelection"));
                 break;
+            case BridgeCommand.AiBookmarkAdd:
+            {
+                var label = request.Text?.Trim();
+                if (string.IsNullOrEmpty(label) || label.Length > 120) throw new ArgumentException("请输入有效的标签名称。");
+                var selection = Required(request.AnswerSelection, "answerSelection");
+                var (_, anchor, before, after) = selection.SegmentId == "@question:0"
+                    ? ResolveQuestionBookmark(conversation, selection)
+                    : ResolveAnswerSelection(conversation, selection);
+                conversation.Bookmarks.Add(new() { Label = label, Anchor = anchor, ContextBefore = before, ContextAfter = after });
+                break;
+            }
+            case BridgeCommand.AiEntriesSelectAll:
+                foreach (var entry in conversation.Entries)
+                {
+                    entry.Selected = true;
+                    entry.ReferenceSelected = true;
+                    entry.AttachmentSelected = true;
+                }
+                break;
+            case BridgeCommand.AiEntriesClearDone:
+                conversation.Entries.RemoveAll(entry => entry.State == "已完成" && !AiSessionExcerptReferences.IsBranchOrigin(conversation, entry));
+                break;
             case BridgeCommand.AiAnnotationAdd:
             {
                 if (conversation.Entries.Count >= 100) throw new ArgumentException("请先提交或整理待发送条目。");
@@ -105,6 +127,9 @@ internal static partial class Program
         AiEntry entry;
         switch (input.Kind)
         {
+            case "note":
+                entry = new AiEntry();
+                break;
             case "answer":
             {
                 var (_, anchor, before, after) = ResolveAnswerSelection(conversation, Required(input.Answer, "annotation.answer"));
@@ -183,6 +208,24 @@ internal static partial class Program
     }
 
     private static bool IsHash(string? hash) => hash?.Length == 64 && hash.All(Uri.IsHexDigit);
+
+    private static (AiTurn Turn, AiAnswerAnchor Anchor, string Before, string After) ResolveQuestionBookmark(
+        AiConversation conversation, MacAnswerSelection selection)
+    {
+        var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId)
+            ?? throw new InvalidOperationException("找不到该提问。");
+        var source = turn.Prompt ?? turn.Question;
+        var revision = AiStorage.Hash(source);
+        var start = selection.Offset;
+        if (selection.Revision != revision || start < 0 || selection.Length is < 1 or > MaximumQuoteLength ||
+            start > source.Length - selection.Length || string.IsNullOrWhiteSpace(selection.Quote) ||
+            !source.AsSpan(start, selection.Length).SequenceEqual(selection.Quote.AsSpan()))
+            throw new ArgumentException("提问选区已改变，请重新选择。");
+        var end = start + selection.Length;
+        var anchor = new AiAnswerAnchor(turn.Id, selection.SegmentId, start, selection.Length, selection.Quote, revision)
+            { TextOffset = start };
+        return (turn, anchor, source[Math.Max(0, start - 48)..start], source[end..Math.Min(source.Length, end + 48)]);
+    }
 
     private static (AiTurn Turn, AiAnswerAnchor Anchor, string Before, string After) ResolveAnswerSelection(AiConversation conversation,
         MacAnswerSelection selection)

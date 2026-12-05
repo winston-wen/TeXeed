@@ -15,6 +15,8 @@ async function checkOpeningFocus(page) {
     session.draft='继续写主草稿';
     renderConversation();
   });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => !restoring);
   const paragraph=page.locator('#focus-check-p26 p');
   await paragraph.evaluate(p=>p.scrollIntoView({block:'center'}));
   const anchorY=()=>paragraph.evaluate(p=>p.getBoundingClientRect().top);

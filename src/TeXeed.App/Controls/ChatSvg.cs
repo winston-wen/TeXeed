@@ -97,23 +97,9 @@ internal sealed record ChatSvg(Geometry Geometry, Rect Bounds, double Baseline, 
             else if (!node.Bounds.IsEmpty) glyphs.Add(node);
         }
         Collect(source);
-        var byX = glyphs.Select(g => g.Bounds).OrderBy(b => b.Left).ToArray();
-        var edges = new List<double> { bounds.Left };
-        var right = bounds.Left;
-        var index = 0;
-        foreach (var x in positions)
-        {
-            if (!double.IsFinite(x) || x <= edges[^1] || x >= bounds.Right) continue;
-            while (index < byX.Length && byX[index].Left < x)
-                right = Math.Max(right, byX[index++].Right);
-            // Italic glyphs can protrude past the TeX advance. Move the boundary into
-            // the adjacent gap, or keep this group whole when there is no safe gap.
-            var boundary = Math.Max(x, right);
-            if (boundary < bounds.Right && (index == byX.Length || boundary <= byX[index].Left))
-                edges.Add(boundary);
-        }
+        var edges = ChatInlineBreaks.SafeEdges(bounds.Left, bounds.Right, positions,
+            glyphs.Select(g => (g.Bounds.Left, g.Bounds.Right)));
         if (edges.Count == 1) return [];
-        edges.Add(bounds.Right);
         var pieces = Enumerable.Range(1, edges.Count - 1).Select(_ => new GeometryGroup { FillRule = FillRule.Nonzero }).ToArray();
         foreach (var glyph in glyphs)
         {

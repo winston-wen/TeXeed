@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import Security
 
 struct AIProfile: Codable {
@@ -50,6 +51,11 @@ enum AIKeychain {
         } else { try checked(status) }
     }
 
+    static func remove(profile: AIProfile) throws {
+        let status = SecItemDelete(identity(profile) as CFDictionary)
+        if status != errSecItemNotFound { try checked(status) }
+    }
+
     private static func identity(_ profile: AIProfile) -> [String: Any] {
         let origin = URLComponents(string: profile.baseUrl).map {
             let scheme = $0.scheme?.lowercased() ?? ""
@@ -90,6 +96,8 @@ enum AIKeychain {
     var onAnswerAnnotation: ((AIAnswerSelection, NSRect) -> Void)?
     var onAnnotationModeChanged: (() -> Void)?
     var onFollowUp: ((AIAnswerSelection) -> Void)?
+    var onAddBookmark: ((AIAnswerSelection) -> Void)?
+    var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
     var onEditAnswer: ((String, String?) -> Void)?
@@ -115,6 +123,7 @@ enum AIKeychain {
     private let addAttachment = ActionButton("添加附件", symbol: "plus.circle", fire: {})
     private let attachmentsButton = ActionButton("附件", fire: {})
     private let referencesButton = ActionButton("引用", fire: {})
+    private let bookmarksButton = ActionButton("标签", symbol: "bookmark", fire: {})
     private let relationButton = ActionButton("会话关系", symbol: "point.3.connected.trianglepath.dotted", fire: {})
     private let sourceButton = ActionButton("返回追问出处", symbol: "arrow.up.left", fire: {})
     private let permissionButton = ActionButton("会话权限", symbol: "lock", fire: {})
@@ -126,18 +135,43 @@ enum AIKeychain {
     private var equationDestinations: [String: AIFormulaTarget] = [:]
     private var formulaRun: Task<Void, Never>?
     private var practicePanels: [String: AIPracticePanel] = [:]
-    private var practicePlacements: [(Int, NSView, NSSize)] = []
+    private var practicePlacements: [PracticePlacement] = []
+    private var tablePlacements: [TablePlacement] = []
+    private var tableViews: [TableIdentity: AIReadingTable] = [:]
+    private weak var menuReader: AIReadingTextView?
     private var practiceLayout: Task<Void, Never>?
     private var answerSpans: [(id: String, range: NSRange)] = []
     private var viewportByConversation: [String: NSPoint] = [:]
     private var turnMenuAnchor = 0
+    private var questionSpans: [(turn: String, range: NSRange)] = []
+
+    private struct TableIdentity: Hashable {
+        let conversation: String
+        let turn: String
+        let segment: String
+        let sourceOffset: Int
+    }
+
+    private struct TablePlacement {
+        var offset: Int
+        let key: TableIdentity
+        let view: AIReadingTable
+    }
+
+    private struct PracticePlacement {
+        var offset: Int
+        let view: NSView
+        let size: NSSize
+        let reader: AIReadingTextView?
+    }
 
     private struct BodySpan {
         let turn: String
         let segment: AIAnswerSegment
-        let range: NSRange
+        var range: NSRange
         let source: NSRange
         var atom = false
+        var reader: AIReadingTextView? = nil
 
         func rawRange(_ visible: NSRange) -> NSRange {
             atom ? source : NSRange(location: source.location + visible.location - range.location, length: visible.length)
@@ -177,7 +211,7 @@ enum AIKeychain {
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
         status.textColor = palette.muted
-        for button in [newButton, settingsButton, modelButton, sendButton, stopButton, addAttachment, attachmentsButton, referencesButton, relationButton, sourceButton, permissionButton] {
+        for button in [newButton, settingsButton, modelButton, sendButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, permissionButton] {
             button.contentTintColor = button === sendButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
@@ -216,6 +250,7 @@ enum AIKeychain {
         composer.isEditable = next != nil
         referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
         attachmentsButton.title = "附件" + (next?.attachments.isEmpty == false ? " · \(next!.attachments.count)" : "")
+        bookmarksButton.isHidden = next?.bookmarks?.isEmpty != false
         permissionButton.toolTip = next?.permission.label ?? "会话权限"
         sourceButton.isHidden = next?.branchAnchor == nil
         for control in [referencesButton, attachmentsButton, addAttachment, relationButton, permissionButton] { control.isEnabled = next != nil }
@@ -305,7 +340,8 @@ enum AIKeychain {
         root.alignment = .leading
         root.spacing = 0
         addPinned(root, to: self)
-        let bar = NSStackView(views: [conversationMenu, NSView(), sourceButton, relationButton, newButton, settingsButton])
+        bookmarksButton.isHidden = true
+        let bar = NSStackView(views: [conversationMenu, NSView(), sourceButton, bookmarksButton, relationButton, newButton, settingsButton])
         bar.edgeInsets = NSEdgeInsets(top: 4, left: 12, bottom: 4, right: 10)
         bar.orientation = .horizontal
         bar.heightAnchor.constraint(equalToConstant: 38).isActive = true
@@ -316,12 +352,18 @@ enum AIKeychain {
         transcript.isRichText = true
         transcript.delegate = self
         transcript.contextMenu = { [weak self] event in self?.answerMenu(event) }
-        transcript.annotationSelected = { [weak self] in self?.annotateAnswer() }
+        transcript.annotationSelected = { [weak self] in
+            guard let self else { return }
+            menuReader = transcript
+            annotateAnswer()
+        }
         transcript.annotationCancelled = { [weak self] in self?.cancelAnnotation() }
         transcript.onLayout = { [weak self] in self?.schedulePracticeLayout() }
         transcript.setAccessibilityLabel("AI 回答阅读区")
         transcript.textContainerInset = NSSize(width: 14, height: 14)
+        transcript.textContainer?.lineFragmentPadding = 0
         transcript.textContainer?.widthTracksTextView = true
+        transcript.layoutManager?.usesFontLeading = false
         transcript.isVerticallyResizable = true
         transcript.autoresizingMask = [.width]
         reading.hasVerticalScroller = true
@@ -375,12 +417,14 @@ enum AIKeychain {
         conversationMenu.action = #selector(selectConversation)
         newButton.fire = { [weak self] in self?.onNew?() }
         settingsButton.fire = { [weak self] in self?.onSettings?() }
+        bookmarksButton.fire = { [weak self] in self?.showBookmarks() }
         modelButton.fire = { [weak self] in self?.onModel?() }
         stopButton.fire = { [weak self] in self?.onStop?() }
         sendButton.fire = { [weak self] in self?.send() }
         composer.submit = { [weak self] in self?.send() }
         composer.addAttachments = { [weak self] in self?.onPasteAttachments?($0) }
         addAttachment.fire = { [weak self] in self?.showAttachmentMenu() }
+        addAttachment.menu = composerOptionsMenu()
         attachmentsButton.fire = { [weak self] in if let self { onAttachments?(attachmentsButton) } }
         referencesButton.fire = { [weak self] in if let self { onReferences?(referencesButton) } }
         relationButton.fire = { [weak self] in self?.onRelationships?() }
@@ -412,14 +456,16 @@ enum AIKeychain {
         visibleReferences.removeAll(keepingCapacity: true)
         bodySpans.removeAll(keepingCapacity: true)
         equationDestinations.removeAll(keepingCapacity: true)
-        let previousPractice = practicePlacements.map { $0.1 }
+        let previousPractice = practicePlacements.map(\.view)
         practicePlacements.removeAll(keepingCapacity: true)
+        tablePlacements.removeAll(keepingCapacity: true)
         let activePractice = Set((current?.turns ?? []).filter { $0.form != nil }.map(\.id))
         practicePanels = practicePanels.filter { activePractice.contains($0.key) }
         answerSpans.removeAll(keepingCapacity: true)
-        let bodyFont = NSFont(name: "IBMPlexSans", size: 18) ?? .systemFont(ofSize: 18)
+        questionSpans.removeAll(keepingCapacity: true)
+        let bodyFont = AIReadingTypography.body
         let style = NSMutableParagraphStyle()
-        style.minimumLineHeight = 28.125
+        style.minimumLineHeight = AIReadingTypography.lineHeight
         let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.ink, .paragraphStyle: style]
         let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 12.8), .foregroundColor: palette.muted]
         let question: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.accent, .paragraphStyle: style]
@@ -437,7 +483,10 @@ enum AIKeychain {
             append("[\(number + 1)]  ", question)
             append(turn.sentTime + "\n", metadata)
             let userText = turn.prompt ?? turn.question
-            if !userText.isEmpty { append(userText + "\n", body) }
+            if !userText.isEmpty {
+                questionSpans.append((turn.id, NSRange(location: result.length, length: (userText as NSString).length)))
+                append(userText + "\n", body)
+            }
             for (idx, reference) in turn.references.enumerated() {
                 let key = "\(turn.id):\(idx)"
                 visibleReferences[key] = reference
@@ -493,8 +542,14 @@ enum AIKeychain {
             append(pendingOrder.compactMap { pendingSegments[$0] }.joined() + "\n", body)
         }
         transcript.textStorage?.setAttributedString(result)
-        let mounted = Set(practicePlacements.map { ObjectIdentifier($0.1) })
+        let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
         for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) { view.removeFromSuperview() }
+        let visibleTables = Set(tablePlacements.map(\.key))
+        tableViews = tableViews.filter { key, view in
+            if visibleTables.contains(key) { return true }
+            view.removeFromSuperview()
+            return false
+        }
         schedulePracticeLayout()
         if scrollToEnd {
             transcript.scrollRangeToVisible(NSRange(location: result.length, length: 0))
@@ -531,48 +586,162 @@ enum AIKeychain {
     }
 
     private func appendPracticeSpacer(_ view: NSView, size: NSSize, to result: NSMutableAttributedString,
-                                      attributes: [NSAttributedString.Key: Any]) {
-        let attachment = NSTextAttachment()
-        attachment.image = NSImage(size: size)
-        attachment.bounds = NSRect(x: 0, y: -4, width: size.width, height: size.height)
-        let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: attachment))
+                                      attributes: [NSAttributedString.Key: Any], reader: AIReadingTextView? = nil) {
+        practicePlacements.append(.init(offset: result.length, view: view, size: size, reader: reader))
+        let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(size)))
         placeholder.addAttributes(attributes, range: NSRange(location: 0, length: placeholder.length))
         placeholder.addAttribute(.texeedBranchMarker, value: true, range: NSRange(location: 0, length: placeholder.length))
-        practicePlacements.append((result.length, view, size))
         result.append(placeholder)
     }
 
+    private func spacer(_ size: NSSize) -> NSTextAttachment {
+        let attachment = NSTextAttachment()
+        attachment.image = NSImage(size: size)
+        attachment.bounds = NSRect(x: 0, y: -4, width: size.width, height: size.height)
+        return attachment
+    }
+
+    private var tableViewportWidth: CGFloat {
+        max(10, reading.contentSize.width - transcript.textContainerInset.width * 2 -
+            (transcript.textContainer?.lineFragmentPadding ?? 0) * 2 - 1)
+    }
+
+    private func readingTable(key: TableIdentity) -> AIReadingTable {
+        if let existing = tableViews[key] { return existing }
+        let reader = AIReadingTextView()
+        reader.layoutManager?.usesFontLeading = false
+        reader.delegate = self
+        reader.annotationMarking = transcript.annotationMarking
+        reader.contextMenu = { [weak self, weak reader] event in
+            guard let reader else { return nil }
+            return self?.answerMenu(event, in: reader)
+        }
+        reader.annotationSelected = { [weak self, weak reader] in
+            guard let reader else { return }
+            self?.menuReader = reader
+            self?.annotateAnswer()
+        }
+        reader.annotationCancelled = { [weak self] in self?.cancelAnnotation() }
+        let table = AIReadingTable(textView: reader)
+        table.onVisibleColumnsChanged = { [weak self] in self?.updateVisibleFormulas() }
+        tableViews[key] = table
+        return table
+    }
+
+    private var formulaReaders: [AIReadingTextView] {
+        [transcript] + tablePlacements.compactMap { placement in
+            placement.view.superview != nil ? placement.view.textView as? AIReadingTextView : nil
+        }
+    }
+
+    private func refreshTableSpacer(_ placement: TablePlacement, width: CGFloat) {
+        guard let storage = transcript.textStorage, placement.offset < storage.length else { return }
+        let range = NSRange(location: placement.offset, length: 1)
+        let size = NSSize(width: width, height: placement.view.preferredHeight)
+        let baseline = storage.attribute(.attachment, at: placement.offset, effectiveRange: nil) as? NSTextAttachment
+        if baseline?.bounds.size != size {
+            storage.addAttribute(.attachment, value: spacer(size), range: range)
+        }
+    }
+
+    private func remapReaderOffsets(_ reader: AIReadingTextView, using transform: (NSRange) -> NSRange) {
+        for index in bodySpans.indices where (bodySpans[index].reader ?? transcript) === reader {
+            bodySpans[index].range = transform(bodySpans[index].range)
+        }
+        for index in practicePlacements.indices where (practicePlacements[index].reader ?? transcript) === reader {
+            practicePlacements[index].offset = transform(NSRange(location: practicePlacements[index].offset, length: 1)).location
+        }
+        if reader === transcript {
+            for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
+            for index in answerSpans.indices { answerSpans[index].range = transform(answerSpans[index].range) }
+            for index in tablePlacements.indices {
+                tablePlacements[index].offset = transform(NSRange(location: tablePlacements[index].offset, length: 1)).location
+            }
+        } else if let placement = tablePlacements.first(where: { $0.view.textView === reader }) {
+            placement.view.remapCells(using: transform)
+            placement.view.refreshMetrics()
+            refreshTableSpacer(placement, width: tableViewportWidth)
+        }
+        schedulePracticeLayout()
+    }
+
     private func schedulePracticeLayout() {
-        guard !practicePlacements.isEmpty, practiceLayout == nil else { return }
+        guard (!practicePlacements.isEmpty || !tablePlacements.isEmpty), practiceLayout == nil else { return }
         practiceLayout = Task { [weak self] in
             guard let self else { return }
             practiceLayout = nil
-            guard let manager = transcript.layoutManager, let container = transcript.textContainer else { return }
-            let origin = transcript.textContainerOrigin
-            let visible = reading.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: 0, dy: -180)
-            let glyphs = manager.glyphRange(forBoundingRect: visible, in: container)
-            let characters = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
-            let responder = window?.firstResponder as? NSView
-            for (offset, field, size) in practicePlacements {
-                if !NSLocationInRange(offset, characters), responder?.isDescendant(of: field) != true {
-                    if field.superview != nil { field.removeFromSuperview() }
-                    continue
+            placeReadingOverlays()
+        }
+    }
+
+    private func placeReadingOverlays() {
+        let width = tableViewportWidth
+        for placement in tablePlacements {
+            placement.view.resize(to: width)
+            refreshTableSpacer(placement, width: width)
+        }
+        let outer = visibleCharacters(of: transcript)
+        let responder = window?.firstResponder as? NSView
+        var needsFormulaAssets = false
+        for placement in tablePlacements {
+            let table = placement.view
+            if !NSLocationInRange(placement.offset, outer), responder?.isDescendant(of: table) != true {
+                if table.superview != nil { table.removeFromSuperview() }
+                continue
+            }
+            if let glyph = placementRectangle(placement.offset, in: transcript) {
+                let frame = NSRect(x: glyph.minX, y: glyph.midY - table.preferredHeight / 2,
+                                   width: width, height: table.preferredHeight)
+                if table.superview !== transcript {
+                    transcript.addSubview(table)
+                    needsFormulaAssets = true
                 }
-                manager.ensureLayout(forCharacterRange: NSRange(location: offset, length: 1))
-                let glyph = manager.glyphIndexForCharacter(at: offset)
-                let box = manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
-                let frame = NSRect(x: box.minX + origin.x, y: box.midY + origin.y - size.height / 2,
-                                   width: size.width, height: size.height)
-                if field.superview !== transcript { transcript.addSubview(field) }
-                if field.frame != frame { field.frame = frame }
+                table.place(in: frame)
             }
         }
+        var visible: [ObjectIdentifier: NSRange] = [ObjectIdentifier(transcript): outer]
+        for placement in practicePlacements {
+            let parent = placement.reader ?? transcript
+            let key = ObjectIdentifier(parent)
+            if visible[key] == nil, parent.window != nil { visible[key] = visibleCharacters(of: parent) }
+            if visible[key].map({ NSLocationInRange(placement.offset, $0) }) != true,
+               responder?.isDescendant(of: placement.view) != true {
+                if placement.view.superview != nil { placement.view.removeFromSuperview() }
+                continue
+            }
+            guard let glyph = placementRectangle(placement.offset, in: parent) else { continue }
+            let size = placement.size
+            let frame = NSRect(x: glyph.minX, y: glyph.midY - size.height / 2, width: size.width, height: size.height)
+            if placement.view.superview !== parent { parent.addSubview(placement.view) }
+            if placement.view.frame != frame { placement.view.frame = frame }
+        }
+        if needsFormulaAssets { updateVisibleFormulas() }
+    }
+
+    private func visibleCharacters(of reader: AIReadingTextView) -> NSRange {
+        guard let manager = reader.layoutManager, let container = reader.textContainer,
+              let scroller = reader.enclosingScrollView else { return NSRange() }
+        let origin = reader.textContainerOrigin
+        let visible = scroller.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: 0, dy: -180)
+        let glyphs = manager.glyphRange(forBoundingRect: visible, in: container)
+        return manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+    }
+
+    private func placementRectangle(_ offset: Int, in reader: AIReadingTextView) -> NSRect? {
+        guard let manager = reader.layoutManager, let container = reader.textContainer,
+              offset < (reader.string as NSString).length else { return nil }
+        manager.ensureLayout(forCharacterRange: NSRange(location: offset, length: 1))
+        let glyph = manager.glyphIndexForCharacter(at: offset)
+        let box = manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
+        return box.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
     }
 
     private func appendAnswer(turn: String, segment: AIAnswerSegment, links: [(Int, AIBranchLink)],
                               fields: [AIPracticeField], practice: AIPracticePanel?,
                               to result: NSMutableAttributedString, attributes: [NSAttributedString.Key: Any]) {
         let source = segment.text as NSString
+        var output = result
+        var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
         let tables = segment.presentation?.tables ?? []
         let hidden = segment.hidden ?? []
@@ -592,15 +761,15 @@ enum AIKeychain {
 
         func appendText(_ raw: NSRange, _ style: [NSAttributedString.Key: Any]) {
             guard raw.length > 0 else { return }
-            bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: result.length, length: raw.length), source: raw))
-            result.append(NSAttributedString(string: source.substring(with: raw), attributes: style))
+            bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: output.length, length: raw.length), source: raw, reader: nested))
+            output.append(NSAttributedString(string: source.substring(with: raw), attributes: style))
         }
 
         func appendBranch(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) {
             var linked = style
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
             linked[.texeedBranchMarker] = true
-            result.append(NSAttributedString(string: branch.targetTurnId == nil ? " 🗨️" : " 🗨️ " + branch.title, attributes: linked))
+            output.append(NSAttributedString(string: branch.targetTurnId == nil ? " 🗨️" : " 🗨️ " + branch.title, attributes: linked))
         }
 
         func appendInline(_ raw: NSRange, _ style: [NSAttributedString.Key: Any], inTable: Bool = false) {
@@ -634,19 +803,19 @@ enum AIKeychain {
                     let available = max(230, reading.contentSize.width - 40)
                     let width: CGFloat = inTable ? (candidate.field.type == "textarea" ? 140 : 115) :
                         (ownLine || candidate.field.type == "textarea" ? available : 165)
-                    let start = result.length
-                    appendPracticeSpacer(control, size: NSSize(width: width, height: control.preferredHeight), to: result, attributes: style)
+                    let start = output.length
+                    appendPracticeSpacer(control, size: NSSize(width: width, height: control.preferredHeight), to: output, attributes: style, reader: nested)
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: 1),
-                                           source: candidate.range, atom: true))
+                                           source: candidate.range, atom: true, reader: nested))
                     cursor = NSMaxRange(candidate.range)
                     fieldIndex += 1
                 } else if let formula {
                     appendText(NSRange(location: cursor, length: formula.start - cursor), style)
                     var renderedStyle = style
                     if formula.display, !inTable {
-                        if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10,
-                           (result.string as NSString).character(at: result.length - 1) != 13 {
-                            result.append(NSAttributedString(string: "\n", attributes: style))
+                        if output.length > 0, (result.string as NSString).character(at: output.length - 1) != 10,
+                           (result.string as NSString).character(at: output.length - 1) != 13 {
+                            output.append(NSAttributedString(string: "\n", attributes: style))
                         }
                         let paragraph = (style[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
                             ?? NSMutableParagraphStyle()
@@ -655,7 +824,7 @@ enum AIKeychain {
                         paragraph.tabStops = [NSTextTab(textAlignment: .right, location: max(130, reading.contentSize.width - 38))]
                         renderedStyle[.paragraphStyle] = paragraph
                     }
-                    let start = result.length
+                    let start = output.length
                     if let reference = formula.reference {
                         var linked = renderedStyle
                         let targetID = "\(turn)/\(segment.id)/\(formula.start)"
@@ -666,13 +835,13 @@ enum AIKeychain {
                         linked[.font] = NSFont(name: "Times New Roman", size: 18) ?? NSFont.systemFont(ofSize: 18)
                         let title = formula.number ?? reference
                         let visible = formula.parenthesize == true ? "(" + title + ")" : title
-                        result.append(NSAttributedString(string: visible, attributes: linked))
+                        output.append(NSAttributedString(string: visible, attributes: linked))
                     } else {
-                        appendFormula(formula.specification, copy: source.substring(with: formula.range), to: result,
-                                      attributes: renderedStyle)
+                        appendFormula(formula.specification, copy: source.substring(with: formula.range), to: output,
+                                      attributes: renderedStyle, wraps: !inTable)
                     }
-                    bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: result.length - start),
-                                           source: formula.range, atom: true))
+                    bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: output.length - start),
+                                           source: formula.range, atom: true, reader: nested))
                     cursor = NSMaxRange(formula.range)
                     formulaIndex += 1
                     while marker < links.count, links[marker].0 <= cursor {
@@ -683,11 +852,11 @@ enum AIKeychain {
                         var tagStyle = renderedStyle
                         tagStyle[.font] = NSFont(name: "Times New Roman", size: 18) ?? NSFont.systemFont(ofSize: 18)
                         tagStyle[.texeedBranchMarker] = true
-                        result.append(NSAttributedString(string: (inTable ? " " : "\t") + "(" + number + ")", attributes: tagStyle))
+                        output.append(NSAttributedString(string: (inTable ? " " : "\t") + "(" + number + ")", attributes: tagStyle))
                     }
                     if formula.display, !inTable, cursor < NSMaxRange(raw),
                        ![10, 13].contains(source.character(at: cursor)) {
-                        result.append(NSAttributedString(string: "\n", attributes: renderedStyle))
+                        output.append(NSAttributedString(string: "\n", attributes: renderedStyle))
                     }
                 } else {
                     appendText(NSRange(location: cursor, length: NSMaxRange(raw) - cursor), style)
@@ -696,55 +865,82 @@ enum AIKeychain {
             }
         }
 
+        func lineBreakEnd(at start: Int) -> Int {
+            var end = start
+            if end < source.length, source.character(at: end) == 13 { end += 1 }
+            if end < source.length, source.character(at: end) == 10 { end += 1 }
+            return end
+        }
+
         var cursor = 0
         for table in tables where table.start >= cursor && NSMaxRange(table.range) <= source.length && !table.rows.isEmpty {
-            appendInline(NSRange(location: cursor, length: table.start - cursor), attributes)
-            let columns = table.rows.map(\.count).max() ?? 0
-            guard columns > 0 else { cursor = table.start; continue }
-            let layout = NSTextTable()
-            layout.numberOfColumns = columns
-            layout.layoutAlgorithm = .automaticLayoutAlgorithm
-            layout.collapsesBorders = true
+            guard table.rows.contains(where: { !$0.isEmpty }) else { continue }
+            var previousLine = table.start
+            if previousLine > cursor, source.character(at: previousLine - 1) == 10 { previousLine -= 1 }
+            if previousLine > cursor, source.character(at: previousLine - 1) == 13 { previousLine -= 1 }
+            while previousLine > cursor, [9, 32].contains(source.character(at: previousLine - 1)) { previousLine -= 1 }
+            let prefixEnd = previousLine > cursor && [10, 13].contains(source.character(at: previousLine - 1))
+                ? previousLine : table.start
+            appendInline(NSRange(location: cursor, length: prefixEnd - cursor), attributes)
+
+            let key = TableIdentity(conversation: current?.id ?? "", turn: turn, segment: segment.id, sourceOffset: table.start)
+            let view = readingTable(key: key)
+            let buffer = NSMutableAttributedString()
+            output = buffer
+            nested = view.textView as? AIReadingTextView
+            var cellRanges: [[AIReadingTable.Cell]] = []
             for (row, cells) in table.rows.enumerated() {
+                var rowRanges: [AIReadingTable.Cell] = []
                 for (column, cell) in cells.enumerated() {
-                    let block = NSTextTableBlock(table: layout, startingRow: row, rowSpan: 1, startingColumn: column, columnSpan: 1)
-                    block.setWidth(0.5, type: .absoluteValueType, for: .border)
-                    block.setWidth(6, type: .absoluteValueType, for: .padding)
-                    block.setBorderColor(palette.line)
-                    if row == 0 { block.backgroundColor = palette.sidebar }
-                    let style = (attributes[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
-                        ?? NSMutableParagraphStyle()
-                    style.textBlocks = [block]
-                    switch cell.alignment {
-                    case "center": style.alignment = .center
-                    case "right": style.alignment = .right
-                    default: style.alignment = .left
-                    }
+                    let start = buffer.length
                     var cellAttributes = attributes
-                    cellAttributes[.paragraphStyle] = style
                     if row == 0 { cellAttributes[.font] = NSFont.systemFont(ofSize: 18, weight: .semibold) }
                     if cell.start >= table.start, NSMaxRange(cell.range) <= NSMaxRange(table.range) {
                         appendInline(cell.range, cellAttributes, inTable: true)
                     }
-                    result.append(NSAttributedString(string: "\n", attributes: cellAttributes))
+                    cellAttributes[.texeedTableBoundary] = column + 1 == cells.count ? "\n" : "\t"
+                    buffer.append(NSAttributedString(string: "\n", attributes: cellAttributes))
+                    rowRanges.append(.init(range: NSRange(location: start, length: buffer.length - start), alignment: cell.alignment))
                 }
+                cellRanges.append(rowRanges)
             }
-            cursor = NSMaxRange(table.range)
-            if cursor < source.length, source.character(at: cursor) == 13 { cursor += 1 }
-            if cursor < source.length, source.character(at: cursor) == 10 { cursor += 1 }
+            output = result
+            nested = nil
+            let original = source.substring(with: table.range)
+            view.install(content: buffer, rows: cellRanges, originalSource: original, viewportWidth: tableViewportWidth, palette: palette)
+
+            if result.length > 0, ![10, 13].contains((result.string as NSString).character(at: result.length - 1)) {
+                result.append(NSAttributedString(string: "\n", attributes: attributes))
+            }
+            let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(
+                NSSize(width: tableViewportWidth, height: view.preferredHeight))))
+            var tableAttributes = attributes
+            let paragraph = (attributes[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
+                ?? NSMutableParagraphStyle()
+            paragraph.paragraphSpacingBefore = 6
+            paragraph.paragraphSpacing = 16
+            tableAttributes[.paragraphStyle] = paragraph
+            placeholder.addAttributes(tableAttributes, range: NSRange(location: 0, length: placeholder.length))
+            placeholder.addAttribute(.texeedTableSource, value: original, range: NSRange(location: 0, length: placeholder.length))
+            placeholder.append(NSAttributedString(string: "\n", attributes: tableAttributes))
+            tablePlacements.append(.init(offset: result.length, key: key, view: view))
+            bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: result.length, length: 1),
+                                   source: table.range, atom: true))
+            result.append(placeholder)
+
+            cursor = lineBreakEnd(at: NSMaxRange(table.range))
+            var nextLine = cursor
+            while nextLine < source.length, [9, 32].contains(source.character(at: nextLine)) { nextLine += 1 }
+            let separatorEnd = lineBreakEnd(at: nextLine)
+            if separatorEnd > nextLine { cursor = separatorEnd }
         }
         appendInline(NSRange(location: cursor, length: source.length - cursor), attributes)
     }
 
     private func appendFormula(_ spec: AIMathSpec, copy: String, to result: NSMutableAttributedString,
-                               attributes: [NSAttributedString.Key: Any]) {
-        let attachment = formulaAssets.attachment(spec, color: palette.ink)
-        let text = NSMutableAttributedString(attributedString: NSAttributedString(attachment: attachment))
-        let range = NSRange(location: 0, length: text.length)
-        text.addAttributes(attributes, range: range)
-        text.addAttribute(.texeedFormulaSource, value: copy, range: range)
-        text.addAttribute(.texeedFormulaSpec, value: spec, range: range)
-        result.append(text)
+                               attributes: [NSAttributedString.Key: Any], wraps: Bool = true) {
+        let group = AIFormulaGroup(spec, source: copy, wraps: wraps)
+        result.append(formulaAssets.attributedFormula(group, color: palette.ink, attributes: attributes))
     }
 
     private func appendQuotedPreview(_ anchor: AIAnswerAnchor, to result: NSMutableAttributedString,
@@ -772,45 +968,77 @@ enum AIKeychain {
         formulaRun?.cancel()
         formulaRun = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(35)) } catch { return }
-            guard let self, let manager = transcript.layoutManager, let container = transcript.textContainer,
-                  let storage = transcript.textStorage, storage.length > 0 else { return }
-            let visible = reading.documentVisibleRect.insetBy(dx: 0, dy: -260)
-            let glyphs = manager.glyphRange(forBoundingRect: visible, in: container)
-            let range = NSIntersectionRange(manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil),
-                                            NSRange(location: 0, length: storage.length))
+            guard let self else { return }
             var specs: [AIMathSpec] = []
-            storage.enumerateAttribute(.texeedFormulaSpec, in: range) { value, _, _ in
-                if let spec = value as? AIMathSpec { specs.append(spec) }
+            var cached = Set<AIMathSpec>()
+            for reader in formulaReaders {
+                guard let manager = reader.layoutManager, let container = reader.textContainer,
+                      let storage = reader.textStorage, storage.length > 0 else { continue }
+                let origin = reader.textContainerOrigin
+                let visible = reader.visibleRect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: -50, dy: -260)
+                guard !visible.isEmpty else { continue }
+                let glyphs = manager.glyphRange(forBoundingRect: visible, in: container)
+                let range = NSIntersectionRange(manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil),
+                                                NSRange(location: 0, length: storage.length))
+                storage.enumerateAttribute(.texeedFormulaGroup, in: range) { value, _, _ in
+                    guard let group = value as? AIFormulaGroup, !group.isResolved else { return }
+                    let spec = group.specification
+                    if self.formulaAssets.hasResolved(spec) { cached.insert(spec) }
+                    else { specs.append(spec) }
+                }
             }
+            if !cached.isEmpty { refreshFormulaAttachments(cached) }
             formulaAssets.request(specs)
         }
     }
 
     private func refreshFormulaAttachments(_ specs: Set<AIMathSpec>) {
-        guard let storage = transcript.textStorage, storage.length > 0, let manager = transcript.layoutManager else { return }
-        var changed: [(NSRange, AIMathSpec)] = []
-        storage.enumerateAttribute(.texeedFormulaSpec, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
-            if let key = value as? AIMathSpec, specs.contains(key) { changed.append((range, key)) }
-        }
-        guard !changed.isEmpty else { return }
-        let origin = reading.contentView.bounds.origin
-        guard let container = transcript.textContainer, manager.numberOfGlyphs > 0 else { return }
-        let visibleGlyph = min(manager.glyphIndex(for: origin, in: container), manager.numberOfGlyphs - 1)
-        let character = manager.characterIndexForGlyph(at: visibleGlyph)
-        let offset = manager.lineFragmentRect(forGlyphAt: visibleGlyph, effectiveRange: nil).minY
-        storage.beginEditing()
-        for (range, spec) in changed {
-            storage.addAttribute(.attachment, value: formulaAssets.attachment(spec, color: palette.ink), range: range)
-        }
-        storage.endEditing()
-        if character < storage.length, reading.contentView.bounds.origin == origin,
-           manager.numberOfGlyphs > 0 {
-            manager.ensureLayout(forCharacterRange: NSRange(location: character, length: 1))
-            let nextGlyph = manager.glyphIndexForCharacter(at: character)
-            let newOffset = manager.lineFragmentRect(forGlyphAt: nextGlyph, effectiveRange: nil).minY
-            if newOffset != offset {
-                reading.contentView.scroll(to: NSPoint(x: origin.x, y: max(0, origin.y + newOffset - offset)))
-                reading.reflectScrolledClipView(reading.contentView)
+        for reader in formulaReaders {
+            guard let storage = reader.textStorage, storage.length > 0, let manager = reader.layoutManager,
+                  let container = reader.textContainer else { continue }
+            var changed: [(NSRange, NSAttributedString)] = []
+            let whole = NSRange(location: 0, length: storage.length)
+            storage.enumerateAttribute(.texeedFormulaGroup, in: whole,
+                                       options: [.longestEffectiveRangeNotRequired]) { value, range, _ in
+                guard let group = value as? AIFormulaGroup, !group.isResolved,
+                      specs.contains(group.specification) else { return }
+                // Storage can split attributes at every glyph or break character.
+                // Replace the complete group exactly once.
+                var extent = NSRange()
+                _ = storage.attribute(.texeedFormulaGroup, at: range.location, longestEffectiveRange: &extent, in: whole)
+                guard range.location == extent.location else { return }
+                var base = storage.attributes(at: extent.location, effectiveRange: nil)
+                for key: NSAttributedString.Key in [.attachment, .texeedFormulaGroup, .texeedFormulaSource] {
+                    base.removeValue(forKey: key)
+                }
+                changed.append((extent, formulaAssets.attributedFormula(group, color: palette.ink, attributes: base)))
+            }
+            guard !changed.isEmpty else { continue }
+            let mapper = AIReadingRangeMap(changed.map { .init(range: $0.0, length: $0.1.length) })
+            let selection = reader.selectedRange()
+            let origin = reader === transcript ? reading.contentView.bounds.origin : nil
+            let viewport: (Int, CGFloat)? = origin.flatMap { point in
+                guard manager.numberOfGlyphs > 0 else { return nil }
+                let textOrigin = reader.textContainerOrigin
+                let line = NSPoint(x: max(0, point.x - textOrigin.x), y: max(0, point.y - textOrigin.y))
+                let glyph = min(manager.glyphIndex(for: line, in: container), manager.numberOfGlyphs - 1)
+                return (manager.characterIndexForGlyph(at: glyph), manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY)
+            }
+            storage.beginEditing()
+            for (range, replacement) in changed.reversed() { storage.replaceCharacters(in: range, with: replacement) }
+            storage.endEditing()
+            remapReaderOffsets(reader, using: mapper.range)
+            if selection.location != NSNotFound { reader.setSelectedRange(mapper.range(selection)) }
+            if let origin, let (previous, offset) = viewport, reading.contentView.bounds.origin == origin,
+               mapper.offset(previous) < storage.length {
+                let next = mapper.offset(previous)
+                manager.ensureLayout(forCharacterRange: NSRange(location: next, length: 1))
+                let glyph = manager.glyphIndexForCharacter(at: next)
+                let newOffset = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY
+                if newOffset != offset {
+                    reading.contentView.scroll(to: NSPoint(x: origin.x, y: max(0, origin.y + newOffset - offset)))
+                    reading.reflectScrolledClipView(reading.contentView)
+                }
             }
         }
     }
@@ -841,7 +1069,9 @@ enum AIKeychain {
 
     func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil) {
         let spans = bodySpans.filter { $0.turn == anchor.turnId }
-        for segment in spans.map(\.segment) where segment.id == anchor.segmentId || owner.flatMap({ segment.linkOffsets?[$0] }) != nil {
+        var visited: Set<String> = []
+        for segment in spans.lazy.map(\.segment) where segment.id == anchor.segmentId || owner.flatMap({ segment.linkOffsets?[$0] }) != nil {
+            guard visited.insert(segment.id).inserted else { continue }
             let sourcePoint = owner.flatMap { segment.linkOffsets?[$0] }
             var resolved = anchorRange(anchor, in: segment)
             if anchor.previewKind == "formula", resolved == nil {
@@ -853,23 +1083,36 @@ enum AIKeychain {
                     resolved = formulas.first(where: { $0.start < sourcePoint && NSMaxRange($0.range) >= sourcePoint })?.range
                 }
             }
-            if let resolved, let displayed = visibleAnswerRange(turn: anchor.turnId, segment: segment.id, source: resolved) {
-                revealReadingRange(displayed)
-                return
+            if let resolved {
+                let target = readerForSource(turn: anchor.turnId, segment: segment.id, source: resolved)
+                if let displayed = visibleAnswerRange(turn: anchor.turnId, segment: segment.id, source: resolved, in: target) {
+                    revealReadingRange(displayed, in: target)
+                    return
+                }
             }
             if let sourcePoint, let span = spans.last(where: { $0.segment.id == segment.id && $0.source.location <= sourcePoint }),
                sourcePoint <= NSMaxRange(span.source) {
                 let at = span.atom ? NSMaxRange(span.range) : span.range.location + sourcePoint - span.source.location
-                revealReadingRange(NSRange(location: at, length: 0))
+                revealReadingRange(NSRange(location: at, length: 0), in: span.reader)
                 return
             }
         }
         showNotice("无法定位引用出处，原回答可能已改变。")
     }
 
-    private func visibleAnswerRange(turn: String, segment: String, source: NSRange) -> NSRange? {
+    private func readerForSource(turn: String, segment: String, source: NSRange) -> AIReadingTextView {
+        guard let span = bodySpans.first(where: {
+            $0.turn == turn && $0.segment.id == segment && $0.reader == nil && $0.atom &&
+                source.location >= $0.source.location && NSMaxRange(source) <= NSMaxRange($0.source)
+        }), let table = tablePlacements.first(where: { $0.offset == span.range.location }),
+              let reader = table.view.textView as? AIReadingTextView else { return transcript }
+        return reader
+    }
+
+    private func visibleAnswerRange(turn: String, segment: String, source: NSRange,
+                                    in reader: AIReadingTextView) -> NSRange? {
         var display: NSRange?
-        for span in bodySpans where span.turn == turn && span.segment.id == segment {
+        for span in bodySpans where span.turn == turn && span.segment.id == segment && (span.reader ?? transcript) === reader {
             let piece = NSIntersectionRange(span.source, source)
             if piece.length > 0 {
                 let visible = span.visibleRange(piece)
@@ -879,23 +1122,37 @@ enum AIKeychain {
         return display
     }
 
-    private func revealReadingRange(_ range: NSRange) {
-        transcript.setSelectedRange(range)
-        transcript.scrollRangeToVisible(range)
-        let rectangle = transcript.firstRect(forCharacterRange: range, actualRange: nil)
+    private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil) {
+        let reader = target ?? transcript
+        guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
+        reader.setSelectedRange(range)
+        if reader === transcript {
+            transcript.scrollRangeToVisible(range)
+        } else if let table = tablePlacements.first(where: { $0.view.textView === reader }) {
+            transcript.scrollRangeToVisible(NSRange(location: table.offset, length: 1))
+            placeReadingOverlays()
+            table.view.reveal(range)
+        }
+        let rectangle = reader.firstRect(forCharacterRange: range, actualRange: nil)
         if let window, !rectangle.isEmpty {
             let local = transcript.convert(window.convertFromScreen(rectangle), from: nil)
             let y = max(0, min(local.midY - reading.contentSize.height / 2, transcript.bounds.height - reading.contentSize.height))
             reading.contentView.scroll(to: NSPoint(x: 0, y: y))
             reading.reflectScrolledClipView(reading.contentView)
         }
-        window?.makeFirstResponder(transcript)
+        window?.makeFirstResponder(reader)
     }
 
-    private func readSelection() -> AIAnswerSelection? {
-        let selection = transcript.selectedRange()
+    private func readSelection(in reader: AIReadingTextView) -> AIAnswerSelection? {
+        let selection = reader.selectedRange()
         guard selection.length > 0 else { return nil }
-        let touched = bodySpans.filter { NSIntersectionRange($0.range, selection).length > 0 }
+        if selection.location == 0, selection.length == (reader.string as NSString).length,
+           let placement = tablePlacements.first(where: { $0.view.textView === reader }),
+           let table = bodySpans.first(where: { $0.reader == nil && $0.range.location == placement.offset && $0.atom }) {
+            return AIAnswerSelection(turnId: table.turn, segmentId: table.segment.id, offset: table.source.location,
+                                     length: table.source.length, quote: placement.view.originalSource, revision: table.segment.revision)
+        }
+        let touched = bodySpans.filter { ($0.reader ?? transcript) === reader && NSIntersectionRange($0.range, selection).length > 0 }
         guard let first = touched.first, touched.allSatisfy({ $0.turn == first.turn && $0.segment.id == first.segment.id }) else { return nil }
         let offsets = touched.map { span -> NSRange in
             let visible = NSIntersectionRange(span.range, selection)
@@ -906,51 +1163,79 @@ enum AIKeychain {
         return AIAnswerSelection(turnId: first.turn, segmentId: first.segment.id, offset: low, length: high - low, quote: raw, revision: first.segment.revision)
     }
 
-    private func answerMenu(_ event: NSEvent) -> NSMenu? {
-        let localPoint = transcript.convert(event.locationInWindow, from: nil)
-        let offset = transcript.characterIndexForInsertion(at: localPoint)
-        if let atom = transcript.formula(at: localPoint),
-           !NSLocationInRange(atom, transcript.selectedRange()) {
-            transcript.setSelectedRange(NSRange(location: atom, length: 1))
+    private func answerMenu(_ event: NSEvent, in target: AIReadingTextView? = nil) -> NSMenu? {
+        let reader = target ?? transcript
+        let localPoint = reader.convert(event.locationInWindow, from: nil)
+        let offset = reader.characterIndexForInsertion(at: localPoint)
+        let selected = reader.selectedRange()
+        if selected.length > 0, !(selected.location...NSMaxRange(selected)).contains(offset),
+           reader.formulaRange(at: localPoint).map({ NSIntersectionRange($0, selected).length > 0 }) != true {
+            reader.setSelectedRange(NSRange(location: selected.location, length: 0))
         }
-        let selection = readSelection()
-        let turnId = selection?.turnId ?? answerSpans.first { NSLocationInRange(offset, $0.range) }?.id
-        guard let turnId, current?.turns.first(where: { $0.id == turnId })?.incomplete == false else { return nil }
+        if reader === transcript, let question = questionSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
+            let menu = NSMenu()
+            menu.autoenablesItems = false
+            let selection = NSIntersectionRange(reader.selectedRange(), question.range)
+            addMenuItem(menu, "为所选内容添加标签", #selector(bookmarkQuestion(_:)), target: self, value: question.turn,
+                        enabled: selection.length > 0)
+            addMenuItem(menu, "复制", #selector(NSText.copy(_:)), target: reader,
+                        enabled: selection.length > 0)
+            addMenuItem(menu, "全选", #selector(AIReadingTextView.selectContextRange(_:)), target: reader)
+                .representedObject = NSValue(range: question.range)
+            return menu
+        }
+        if let atom = reader.formulaRange(at: localPoint) {
+            let selection = reader.selectedRange()
+            if selection.location > atom.location || NSMaxRange(selection) < NSMaxRange(atom) { reader.setSelectedRange(atom) }
+        } else if reader !== transcript, reader.selectedRange().length == 0 {
+            reader.setSelectedRange(NSRange(location: 0, length: (reader.string as NSString).length))
+        }
+        let selection = readSelection(in: reader)
+        let defaultTurn = reader === transcript ? answerSpans.first { NSLocationInRange(offset, $0.range) }?.id
+            : bodySpans.first { $0.reader === reader }?.turn
+        guard let turnId = defaultTurn ?? selection?.turnId,
+              let turn = current?.turns.first(where: { $0.id == turnId }) else { return nil }
+        menuReader = reader
         turnMenuAnchor = offset
         let menu = NSMenu()
-        if transcript.annotationMarking {
-            addMenuItem(menu, "结束回答批注", #selector(stopAnswerAnnotation), target: self)
-            menu.addItem(.separator())
-        } else if selection == nil {
-            addMenuItem(menu, "进入回答批注模式", #selector(startAnswerAnnotation), target: self)
-            menu.addItem(.separator())
+        menu.autoenablesItems = false
+        addMenuItem(menu, "批注到当前会话", #selector(contextAnnotateAnswer), target: self, enabled: !turn.incomplete)
+        if reader.annotationMarking {
+            addMenuItem(menu, "退出批注模式", #selector(stopAnswerAnnotation), target: self)
         }
-        if selection != nil {
-            addMenuItem(menu, "复制", #selector(NSText.copy(_:)), target: transcript)
-            addMenuItem(menu, "批注到当前会话", #selector(annotateAnswer), target: self)
-            addMenuItem(menu, "从所选内容追问", #selector(followUpAnswer), target: self)
+        addMenuItem(menu, "开辟新会话", #selector(followUpAnswer), target: self,
+                    enabled: !turn.incomplete && !isSending && selection != nil)
+        addMenuItem(menu, "添加标签", #selector(bookmarkAnswer), target: self,
+                    enabled: !turn.incomplete && selection != nil)
+        addMenuItem(menu, "复制所选", #selector(NSText.copy(_:)), target: reader, enabled: reader.selectedRange().length > 0)
+        let paragraph = reader.contextParagraph(at: offset)
+        addMenuItem(menu, "复制所在段落", #selector(AIReadingTextView.copyContextRange(_:)), target: reader, enabled: paragraph != nil)
+            .representedObject = paragraph.map(NSValue.init(range:))
+        if !turn.incomplete, !turn.segments.isEmpty {
             menu.addItem(.separator())
-        }
-        addMenuItem(menu, "整理这一段", #selector(editAnswer(_:)), target: self, value: turnId)
-        addMenuItem(menu, "请 AI 改这一轮", #selector(reviseAnswer(_:)), target: self, value: turnId)
-        if current?.turns.first(where: { $0.id == turnId })?.hasRevisions == true {
+            addMenuItem(menu, "整理这一段", #selector(editAnswer(_:)), target: self, value: turnId)
+            addMenuItem(menu, "请 AI 改这一轮", #selector(reviseAnswer(_:)), target: self, value: turnId)
             addMenuItem(menu, "编辑历史", #selector(revisionHistory(_:)), target: self, value: turnId)
         }
         return menu
     }
 
+    @discardableResult
     private func addMenuItem(_ menu: NSMenu, _ title: String, _ action: Selector,
-                             target: AnyObject, value: String? = nil) {
+                             target: AnyObject, value: String? = nil, enabled: Bool = true) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
         item.target = target
         item.representedObject = value
+        item.isEnabled = enabled
         menu.addItem(item)
+        return item
     }
 
     func beginAnnotation() {
         guard current != nil, revisionSurface == nil,
               current?.turns.contains(where: { !$0.incomplete && !$0.segments.isEmpty }) == true else { return }
         transcript.annotationMarking = true
+        for table in tableViews.values { (table.textView as? AIReadingTextView)?.annotationMarking = true }
         onAnnotationModeChanged?()
         window?.makeFirstResponder(transcript)
         showNotice("拖动选择回答中的文字，按 Esc 退出批注模式。")
@@ -959,26 +1244,83 @@ enum AIKeychain {
     func cancelAnnotation() {
         guard transcript.annotationMarking else { return }
         transcript.annotationMarking = false
+        for table in tableViews.values { (table.textView as? AIReadingTextView)?.annotationMarking = false }
         if status.stringValue == "拖动选择回答中的文字，按 Esc 退出批注模式。" {
             showNotice("")
         }
     }
 
-    @objc private func startAnswerAnnotation() { beginAnnotation() }
     @objc private func stopAnswerAnnotation() { cancelAnnotation() }
 
+    @objc private func contextAnnotateAnswer() {
+        if readSelection(in: menuReader ?? transcript) == nil { beginAnnotation() }
+        else { annotateAnswer() }
+    }
+
     @objc private func annotateAnswer() {
-        guard let selection = readSelection() else { return }
-        let screen = transcript.firstRect(forCharacterRange: transcript.selectedRange(), actualRange: nil)
-        let position = window.map { convert($0.convertFromScreen(screen), from: nil) } ?? bounds
+        let reader = menuReader ?? transcript
+        guard let selection = readSelection(in: reader) else { return }
+        let screen = reader.firstRect(forCharacterRange: reader.selectedRange(), actualRange: nil)
+        var position = window.map { convert($0.convertFromScreen(screen), from: nil) } ?? bounds
+        let visible = reader.convert(reader.visibleRect, to: self)
+        if !visible.isEmpty, !visible.intersects(position) {
+            position = NSRect(x: min(max(position.minX, visible.minX), visible.maxX - 1),
+                              y: min(max(position.minY, visible.minY), visible.maxY - 1), width: 1, height: 1)
+        }
         onAnswerAnnotation?(selection, position)
     }
 
-    @objc private func followUpAnswer() { if let selected = readSelection() { onFollowUp?(selected) } }
+    @objc private func followUpAnswer() {
+        if let selection = readSelection(in: menuReader ?? transcript) { onFollowUp?(selection) }
+    }
+
+    @objc private func bookmarkAnswer() {
+        if let selection = readSelection(in: menuReader ?? transcript) { onAddBookmark?(selection) }
+    }
+
+    @objc private func bookmarkQuestion(_ item: NSMenuItem) {
+        guard let turn = item.representedObject as? String,
+              let question = questionSpans.first(where: { $0.turn == turn }) else { return }
+        let selection = NSIntersectionRange(transcript.selectedRange(), question.range)
+        guard selection.length > 0 else { return }
+        let content = transcript.string as NSString
+        let text = content.substring(with: question.range)
+        let revision = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02X", $0) }.joined()
+        onAddBookmark?(.init(turnId: turn, segmentId: "@question:0", offset: selection.location - question.range.location,
+                            length: selection.length, quote: content.substring(with: selection), revision: revision))
+    }
+
+    private func showBookmarks() {
+        let menu = NSMenu()
+        for bookmark in current?.bookmarks ?? [] where bookmark.anchor != nil {
+            let item = addMenuItem(menu, bookmark.label, #selector(openBookmark(_:)), target: self, value: bookmark.id)
+            item.toolTip = bookmark.anchor?.quote
+        }
+        menu.popUp(positioning: nil, at: .zero, in: bookmarksButton)
+    }
+
+    @objc private func openBookmark(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String,
+              let anchor = current?.bookmarks?.first(where: { $0.id == id })?.anchor else { return }
+        if anchor.segmentId.hasPrefix("@question:") {
+            guard let question = questionSpans.first(where: { $0.turn == anchor.turnId }) else { return }
+            let text = (transcript.string as NSString).substring(with: question.range) as NSString
+            let saved = NSRange(location: max(0, anchor.textOffset ?? anchor.offset), length: anchor.length)
+            let local = NSMaxRange(saved) <= text.length && text.substring(with: saved) == anchor.quote ? saved : text.range(of: anchor.quote)
+            if local.location != NSNotFound {
+                revealReadingRange(NSRange(location: question.range.location + local.location, length: local.length))
+            } else { showNotice("无法定位标签，原内容可能已改变。") }
+        } else {
+            reveal(anchor, owner: "bookmark:" + id)
+        }
+    }
 
     @objc private func editAnswer(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String else { return }
-        let hint = bodySpans.first { $0.turn == id && NSLocationInRange(turnMenuAnchor, $0.range) }.map { span in
+        let reader = menuReader ?? transcript
+        let hint = bodySpans.first {
+            $0.turn == id && ($0.reader ?? transcript) === reader && NSLocationInRange(turnMenuAnchor, $0.range)
+        }.map { span in
             let local = min((span.segment.text as NSString).length, max(0, turnMenuAnchor - span.range.location + span.source.location))
             let source = span.segment.text as NSString
             let line = source.lineRange(for: NSRange(location: local, length: 0))
@@ -996,23 +1338,38 @@ enum AIKeychain {
     }
 
     private func showAttachmentMenu() {
+        composerOptionsMenu().popUp(positioning: nil, at: .zero, in: addAttachment)
+    }
+
+    private func composerOptionsMenu() -> NSMenu {
         let menu = NSMenu()
-        addMenuItem(menu, "上传文件…", #selector(chooseAttachment(_:)), target: self, value: "upload")
-        addMenuItem(menu, "引用文件…", #selector(chooseAttachment(_:)), target: self, value: "reference")
-        addMenuItem(menu, "引用文件夹…", #selector(chooseAttachment(_:)), target: self, value: "directory")
-        menu.popUp(positioning: nil, at: .zero, in: addAttachment)
+        addMenuItem(menu, "上传文件", #selector(chooseAttachment(_:)), target: self, value: "upload")
+        addMenuItem(menu, "引用文件", #selector(chooseAttachment(_:)), target: self, value: "reference")
+        addMenuItem(menu, "引用文件夹", #selector(chooseAttachment(_:)), target: self, value: "directory")
+        menu.addItem(.separator())
+        addMenuItem(menu, "添加圈点说明", #selector(runComposerCommand(_:)), target: self, value: "note")
+        addMenuItem(menu, "全选圈点", #selector(runComposerCommand(_:)), target: self, value: "aiEntriesSelectAll")
+        addMenuItem(menu, "清理已完成圈点", #selector(runComposerCommand(_:)), target: self, value: "aiEntriesClearDone")
+        menu.addItem(.separator())
+        addMenuItem(menu, "刷新模型", #selector(runComposerCommand(_:)), target: self, value: "refresh")
+        addMenuItem(menu, "AI 设置", #selector(runComposerCommand(_:)), target: self, value: "settings")
+        return menu
     }
 
     @objc private func chooseAttachment(_ sender: NSMenuItem) {
         if let action = sender.representedObject as? String { onAddAttachment?(action) }
     }
 
+    @objc private func runComposerCommand(_ sender: NSMenuItem) {
+        if let action = sender.representedObject as? String { onComposerCommand?(action) }
+    }
+
     func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
-        guard textView === transcript, let key = link as? String else { return false }
+        guard let reader = textView as? AIReadingTextView, let key = link as? String else { return false }
         if key == "texeed-origin" { onBranchOrigin?(); return true }
         if key.hasPrefix("texeed-equation:"),
            let target = equationDestinations[String(key.dropFirst("texeed-equation:".count))] {
-            openEquation(target, from: charIndex, jump: (NSApp.currentEvent?.clickCount ?? 0) > 1)
+            openEquation(target, from: charIndex, in: reader, jump: (NSApp.currentEvent?.clickCount ?? 0) > 1)
             return true
         }
         if key.hasPrefix("texeed-retry:") { onRetry?(String(key.dropFirst("texeed-retry:".count))); return true }
@@ -1042,14 +1399,15 @@ enum AIKeychain {
         }
     }
 
-    private func openEquation(_ target: AIFormulaTarget, from character: Int, jump: Bool) {
+    private func openEquation(_ target: AIFormulaTarget, from character: Int, in reader: AIReadingTextView, jump: Bool) {
         let source = NSRange(location: target.offset, length: target.length)
-        guard let range = visibleAnswerRange(turn: target.turnId, segment: target.segmentId, source: source),
+        let destination = readerForSource(turn: target.turnId, segment: target.segmentId, source: source)
+        guard let range = visibleAnswerRange(turn: target.turnId, segment: target.segmentId, source: source, in: destination),
               let formula = current?.turns.first(where: { $0.id == target.turnId })?.segments.first(where: { $0.id == target.segmentId })?
                 .presentation?.formulas.first(where: { $0.start == target.offset }) else { return }
         if jump {
             equationPopover.close()
-            revealReadingRange(range)
+            revealReadingRange(range, in: destination)
             return
         }
         let box = NSView(frame: NSRect(x: 0, y: 0, width: 360, height: 108))
@@ -1071,9 +1429,9 @@ enum AIKeychain {
         let controller = NSViewController()
         controller.view = box
         equationPopover.contentViewController = controller
-        let screen = transcript.firstRect(forCharacterRange: NSRange(location: character, length: 1), actualRange: nil)
+        let screen = reader.firstRect(forCharacterRange: NSRange(location: character, length: 1), actualRange: nil)
         if let window, !screen.isEmpty {
-            equationPopover.show(relativeTo: transcript.convert(window.convertFromScreen(screen), from: nil), of: transcript, preferredEdge: .maxY)
+            equationPopover.show(relativeTo: reader.convert(window.convertFromScreen(screen), from: nil), of: reader, preferredEdge: .maxY)
         }
     }
 
@@ -1185,7 +1543,7 @@ private extension NSAttributedString.Key {
     static let texeedBranchMarker = Self("TeXeed.AIBranchMarker")
 }
 
-@MainActor private final class AIReadingTextView: NSTextView {
+@MainActor final class AIReadingTextView: NSTextView {
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var annotationSelected: (() -> Void)?
     var annotationCancelled: (() -> Void)?
@@ -1199,7 +1557,7 @@ private extension NSAttributedString.Key {
         didSet { window?.invalidateCursorRects(for: self) }
     }
 
-    override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) ?? super.menu(for: event) }
+    override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
 
     override func resetCursorRects() {
         super.resetCursorRects()
@@ -1211,7 +1569,7 @@ private extension NSAttributedString.Key {
         super.keyDown(with: event)
     }
 
-    func formula(at localPoint: NSPoint) -> Int? {
+    private func formulaIndex(at localPoint: NSPoint) -> Int? {
         guard let layoutManager, let textContainer, let storage = textStorage, storage.length > 0 else { return nil }
         let origin = textContainerOrigin
         let point = NSPoint(x: localPoint.x - origin.x, y: localPoint.y - origin.y)
@@ -1223,32 +1581,119 @@ private extension NSAttributedString.Key {
         return character < storage.length && storage.attribute(.texeedFormulaSource, at: character, effectiveRange: nil) != nil ? character : nil
     }
 
+    func formula(at localPoint: NSPoint) -> Int? { formulaIndex(at: localPoint) }
+
+    func formulaRange(at localPoint: NSPoint) -> NSRange? {
+        guard let character = formulaIndex(at: localPoint), let storage = textStorage else { return nil }
+        var extent = NSRange()
+        if storage.attribute(.texeedFormulaGroup, at: character, longestEffectiveRange: &extent,
+                             in: NSRange(location: 0, length: storage.length)) is AIFormulaGroup {
+            return extent
+        }
+        return NSRange(location: character, length: 1)
+    }
+
+    private func atomicSelection(_ range: NSRange) -> NSRange {
+        guard range.length > 0, let storage = textStorage, range.location != NSNotFound,
+              NSMaxRange(range) <= storage.length else { return range }
+        let whole = NSRange(location: 0, length: storage.length)
+        var result = range
+        for endpoint in [range.location, NSMaxRange(range) - 1] {
+            var extent = NSRange()
+            if storage.attribute(.texeedFormulaGroup, at: endpoint, longestEffectiveRange: &extent, in: whole) is AIFormulaGroup {
+                result = NSUnionRange(result, extent)
+            }
+        }
+        return result
+    }
+
+    override func setSelectedRange(_ charRange: NSRange) {
+        super.setSelectedRange(atomicSelection(charRange))
+    }
+
+    override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting flag: Bool) {
+        super.setSelectedRanges(ranges.map { NSValue(range: atomicSelection($0.rangeValue)) },
+                                affinity: affinity, stillSelecting: flag)
+    }
+
     override func mouseDown(with event: NSEvent) {
-        if annotationMarking, let atom = formula(at: convert(event.locationInWindow, from: nil)) {
-            setSelectedRange(NSRange(location: atom, length: 1))
+        if annotationMarking, let atom = formulaRange(at: convert(event.locationInWindow, from: nil)) {
+            setSelectedRange(atom)
             annotationSelected?()
             return
         }
         super.mouseDown(with: event)
-        if annotationMarking, selectedRange().length > 0 { annotationSelected?() }
+        if selectedRange().length > 0 {
+            let selection = atomicSelection(selectedRange())
+            if selection != selectedRange() { setSelectedRange(selection) }
+            if annotationMarking { annotationSelected?() }
+        }
+    }
+
+    func formattedSelectionForClipboard() -> String? {
+        formattedTextForClipboard(in: selectedRange())
+    }
+
+    private func formattedTextForClipboard(in range: NSRange) -> String? {
+        guard let storage = textStorage, range.length > 0, NSMaxRange(range) <= storage.length else { return nil }
+        let selection = atomicSelection(range)
+        if let table = enclosingScrollView as? AIReadingTable,
+           selection.location == 0, NSMaxRange(selection) >= storage.length - 1 {
+            return table.originalSource
+        }
+        let source = storage.attributedSubstring(from: selection)
+        var output = ""
+        var customized = false
+        var included: Set<ObjectIdentifier> = []
+        let characters = source.string as NSString
+        source.enumerateAttributes(in: NSRange(location: 0, length: source.length)) { values, range, _ in
+            if let table = values[.texeedTableSource] as? String {
+                customized = true
+                output += table
+            } else if let delimiter = values[.texeedTableBoundary] as? String {
+                customized = true
+                output += delimiter
+            } else if values[.texeedBranchMarker] != nil {
+                customized = true
+            } else if let formula = values[.texeedFormulaGroup] as? AIFormulaGroup {
+                customized = true
+                if included.insert(ObjectIdentifier(formula)).inserted { output += formula.source }
+            } else if let formula = values[.texeedFormulaSource] as? String {
+                customized = true
+                output += formula
+            } else { output += characters.substring(with: range) }
+        }
+        return customized ? output : nil
+    }
+
+    func contextParagraph(at offset: Int) -> NSRange? {
+        let content = string as NSString
+        guard content.length > 0, offset <= content.length else { return nil }
+        var start = 0
+        var end = 0
+        content.getParagraphStart(&start, end: nil, contentsEnd: &end,
+                                  for: NSRange(location: min(offset, content.length - 1), length: 0))
+        return end > start ? NSRange(location: start, length: end - start) : nil
+    }
+
+    @objc func copyContextRange(_ item: NSMenuItem) {
+        guard let range = (item.representedObject as? NSValue)?.rangeValue,
+              NSMaxRange(range) <= (string as NSString).length else { return }
+        let text = formattedTextForClipboard(in: range) ?? (string as NSString).substring(with: range)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    @objc func selectContextRange(_ item: NSMenuItem) {
+        if let range = (item.representedObject as? NSValue)?.rangeValue { setSelectedRange(range) }
     }
 
     override func copy(_ sender: Any?) {
-        guard let storage = textStorage, selectedRange().length > 0 else { super.copy(sender); return }
-        let source = storage.attributedSubstring(from: selectedRange())
-        var output = ""
-        var customized = false
-        let characters = source.string as NSString
-        source.enumerateAttributes(in: NSRange(location: 0, length: source.length)) { values, range, _ in
-            if values[.texeedBranchMarker] != nil { customized = true }
-            else if let formula = values[.texeedFormulaSource] as? String { customized = true; output += formula }
-            else { output += characters.substring(with: range) }
-        }
-        guard customized else { super.copy(sender); return }
+        guard let output = formattedSelectionForClipboard() else { super.copy(sender); return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(output, forType: .string)
-
     }
+
 }
 
 @MainActor private final class AIComposer: NSTextView {
@@ -1256,6 +1701,14 @@ private extension NSAttributedString.Key {
     var addAttachments: (([AIAttachmentInput]) -> Void)?
     var mentionKey: ((NSEvent) -> Bool)?
     var endMentions: (() -> Void)?
+
+    override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(paste(_:)), isEditable,
+           NSPasteboard.general.availableType(from: [.fileURL, .png, .tiff]) != nil { return true }
+        return super.validateUserInterfaceItem(item)
+    }
 
     override func keyDown(with event: NSEvent) {
         if !hasMarkedText(), mentionKey?(event) == true { return }

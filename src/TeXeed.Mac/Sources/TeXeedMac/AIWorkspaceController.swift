@@ -38,8 +38,13 @@ import AppKit
     private var revisionDraftDelay: Task<Void, Never>?
     private var revisionWrites: Task<Void, Never>?
     private var pendingRevisionEdits: [String: AIRevisionChange] = [:]
+    private var refreshedModels: (profile: String, models: [AIModelChoice])?
+    private var renamingProjectFile = false
+    private var openingRevision = false
     var onExternalReference: ((AIReference) -> Void)?
     var onProjectTool: ((AIProjectToolRequest) async throws -> AIProjectToolReply)?
+    var onSettingsRequested: (() -> Void)?
+    var onRelationshipRequested: ((AINotebook, String) -> Void)?
 
     private struct AnnotationDraft: Equatable {
         let root: String
@@ -50,6 +55,21 @@ import AppKit
     }
 
     var hasCleanup: Bool { !cleanupTasks.isEmpty }
+    var canRenameProjectFile: Bool {
+        !renamingProjectFile && sendTask == nil && !openingRevision && revisionPanel == nil
+    }
+
+    func withProjectFileRename(root projectRoot: String, operation: () async throws -> Void) async throws {
+        guard canRenameProjectFile else { throw BridgeError(message: "请先完成当前 AI 请求或回答整理。") }
+        renamingProjectFile = true
+        defer { renamingProjectFile = false }
+        if root == projectRoot {
+            try await flushDraft()
+            try await flushAnnotation()
+        }
+        try await operation()
+        if root == projectRoot { await load(root: projectRoot) }
+    }
 
     private struct DraftEdit: Equatable {
         let root: String
@@ -86,6 +106,8 @@ import AppKit
             createAnnotation(.init(kind: "answer", answer: selection), root: root, anchor: view, position: position)
         }
         view.onFollowUp = { [weak self] in self?.branch($0) }
+        view.onAddBookmark = { [weak self] in self?.nameBookmark($0) }
+        view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
         view.onEditAnswer = { [weak self] in self?.editRevision($0, paragraph: $1) }
@@ -109,19 +131,7 @@ import AppKit
         loadTask = Task { [weak self] in await self?.load(root: newRoot) }
     }
 
-    func settings() {
-        guard let window else { return }
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                let state: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
-                let dialog = AIProfileDialog(state: state)
-                dialog.begin(for: window) { [weak self] profile, token, account, active in
-                    self?.saveProfile(profile, token: token, account: account, active: active)
-                }
-            } catch { alert(error) }
-        }
-    }
+    private func settings() { onSettingsRequested?() }
 
     func close() {
         guard root != nil else { return }
@@ -364,7 +374,7 @@ import AppKit
     }
 
     private func performPractice(turn: String, action: AIPracticePanel.Action) {
-        guard let root, let id = selectedID, sendTask == nil else { return }
+        guard !renamingProjectFile, let root, let id = selectedID, sendTask == nil else { return }
         let command: String
         switch action {
         case .confirm: command = "aiFormConfirm"
@@ -462,7 +472,7 @@ import AppKit
     }
 
     private func send(_ text: String, retryID: String? = nil) {
-        guard sendTask == nil, let root, let conversation = selectedID else { return }
+        guard !renamingProjectFile, sendTask == nil, let root, let conversation = selectedID else { return }
         view.setActivity("正在连接…", sending: true, pending: text, retrying: retryID)
         sendTask = Task { [weak self] in
             guard let self else { return }
@@ -545,6 +555,40 @@ import AppKit
                 apply(result)
                 view.focusComposer()
             } catch { alert(error) }
+        }
+    }
+
+    private func nameBookmark(_ selection: AIAnswerSelection) {
+        guard let root, let id = selectedID, let window = view.window else { return }
+        let dialog = NSAlert()
+        dialog.messageText = "添加标签"
+        dialog.addButton(withTitle: "添加")
+        dialog.addButton(withTitle: "取消")
+        let input = NSTextField(string: String(selection.quote.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))
+        input.setAccessibilityLabel("标签名称")
+        input.placeholderString = "标签名称"
+        input.frame.size.width = 280
+        dialog.accessoryView = input
+        dialog.window.initialFirstResponder = input
+        dialog.beginTeXeedSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self, self.root == root, selectedID == id else { return }
+            let label = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !label.isEmpty, label.utf16.count <= 120 else {
+                view.showNotice("请输入有效的标签名称。")
+                return
+            }
+            Task { [weak self] in
+                guard let self, self.root == root, selectedID == id else { return }
+                do {
+                    var request = BridgeRequest("aiBookmarkAdd")
+                    request.root = root
+                    request.conversationId = id
+                    request.answerSelection = selection
+                    request.text = label
+                    let result: AINotebook = try await Bridge.required(request)
+                    if self.root == root, selectedID == id { apply(result, selection: id, replaceDraft: false) }
+                } catch { alert(error) }
+            }
         }
     }
 
@@ -662,7 +706,40 @@ import AppKit
         }
     }
 
-    func createAnnotation(_ input: AIAnnotationInput, root projectRoot: String, anchor: NSView, position: NSRect) {
+    private func composerCommand(_ command: String) {
+        switch command {
+        case "note":
+            if let root {
+                createAnnotation(.init(kind: "note"), root: root, anchor: view,
+                                 position: NSRect(x: 20, y: view.bounds.maxY - 32, width: 14, height: 14))
+            }
+        case "aiEntriesSelectAll", "aiEntriesClearDone": changeEntries(command) { _ in }
+        case "refresh": refreshComposerModels()
+        case "settings": settings()
+        default: break
+        }
+    }
+
+    private func refreshComposerModels() {
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+                guard let profile = profiles.active else { settings(); return }
+                view.showNotice("正在读取模型列表…")
+                var request = BridgeRequest("aiModels")
+                request.profileId = profile.id
+                request.bearer = try await AIOAuth.bearer(for: profile)
+                let choices: [AIModelChoice] = try await Bridge.required(request)
+                refreshedModels = (profile.id, choices)
+                view.showNotice(choices.isEmpty ? "连接未提供模型列表。" : "已刷新模型列表。")
+            } catch { view.showNotice(error.localizedDescription) }
+        }
+    }
+
+    func createAnnotation(_ input: AIAnnotationInput, root projectRoot: String, anchor: NSView,
+                          position: NSRect, preferredEdge: NSRectEdge = .maxY) {
+        guard !renamingProjectFile else { return }
         show(root: projectRoot)
         Task { [weak self, weak anchor] in
             guard let self, let anchor else { return }
@@ -679,13 +756,14 @@ import AppKit
                 guard root == projectRoot, selectedID == id else { return }
                 apply(result, selection: id, replaceDraft: false)
                 if let added = conversation?.references.last(where: { !prior.contains($0.id) }) {
-                    editAnnotation(added, anchor: anchor, position: position)
+                    editAnnotation(added, anchor: anchor, position: position, preferredEdge: preferredEdge)
                 }
             } catch { alert(error) }
         }
     }
 
-    private func editAnnotation(_ reference: AIReference, anchor: NSView, position: NSRect) {
+    private func editAnnotation(_ reference: AIReference, anchor: NSView, position: NSRect,
+                                preferredEdge: NSRectEdge = .maxY) {
         guard let root, let id = selectedID else { return }
         Task { [weak self, weak anchor] in
             guard let self, let anchor else { return }
@@ -714,7 +792,7 @@ import AppKit
                 annotationEditor = editor
                 annotationPopover.contentViewController = editor
                 annotationPopover.contentSize = editor.view.frame.size
-                annotationPopover.show(relativeTo: position, of: anchor, preferredEdge: .maxY)
+                annotationPopover.show(relativeTo: position, of: anchor, preferredEdge: preferredEdge)
                 if let source = detail.reference.answerAnchor, source.previewKind == "formula" {
                     view.previewFormula(source) { [weak editor] image in
                         if let image { editor?.displayFormula(image) }
@@ -814,10 +892,11 @@ import AppKit
     }
 
     private func showRelationships() {
-        guard let notebook, let current = conversation, let window else { return }
-        let graph = AIConversationGraph(notebook: notebook, current: current.id)
-        graph.begin(for: window) { [weak self] in self?.select($0) }
+        guard let notebook, let current = conversation else { return }
+        onRelationshipRequested?(notebook, current.id)
     }
+
+    func chooseConversation(_ id: String) { select(id) }
 
 
     var isEditingAnswer: Bool { revisionPanel != nil }
@@ -844,9 +923,11 @@ import AppKit
     }
 
     private func editRevision(_ turn: String, paragraph: String?) {
-        guard let root, let id = selectedID, sendTask == nil else { return }
+        guard !renamingProjectFile, !openingRevision, let root, let id = selectedID, sendTask == nil else { return }
+        openingRevision = true
         revisionTask = Task { [weak self] in
             guard let self else { return }
+            defer { openingRevision = false }
             do {
                 try await closeRevisionPanel()
                 let revision = try await getRevision(root: root, id: id, turn: turn)
@@ -855,6 +936,8 @@ import AppKit
                 panel.onDraft = { [weak self] in self?.queueRevisionEdit($0) }
                 panel.onChangeStructure = { [weak self] changes, target in self?.writeRevisionStructure(changes, focus: target) }
                 panel.onMerge = { [weak self] row in self?.joinRevisionParagraph(row) }
+                panel.onDeleteRows = { [weak self] rows in self?.applyRevisionMenu(delete: rows) }
+                panel.onCancel = { [weak self] in self?.applyRevisionMenu(delete: nil) }
                 panel.onCommit = { [weak self] in self?.commitRevision() }
                 panel.onReturn = { [weak self] in
                     Task {
@@ -950,6 +1033,41 @@ import AppKit
         }
     }
 
+    private func applyRevisionMenu(delete rows: [String]?) {
+        guard let panel = revisionPanel, let root, let id = selectedID else { return }
+        revisionDraftDelay?.cancel()
+        let priorWrite = revisionWrites
+        let staged = rows == nil ? [] : drainRevisionEdits(adding: panel.activeChange)
+        panel.setBusy(true)
+        revisionWrites = Task { [weak self, weak panel] in
+            await priorWrite?.value
+            guard let self, let panel, revisionPanel === panel else { return }
+            do {
+                var request = BridgeRequest(rows == nil ? "aiRevisionCancel" : "aiRevisionDelete")
+                request.root = root
+                request.conversationId = id
+                request.turnId = panel.revision.turnId
+                request.revisionVersion = panel.revision.version
+                request.revisionChanges = staged.isEmpty ? nil : staged
+                request.revisionDeleteRowIds = rows
+                let value: AIRevision = try await Bridge.required(request)
+                guard revisionPanel === panel else { return }
+                if rows == nil {
+                    pendingRevisionEdits.removeAll()
+                    revisionPanel = nil
+                    view.setRevisionPanel(nil)
+                    await load(root: root)
+                } else {
+                    panel.finishRowDeletion(value)
+                    panel.setBusy(false)
+                }
+            } catch {
+                for edit in staged where pendingRevisionEdits[edit.row] == nil { pendingRevisionEdits[edit.row] = edit }
+                panel.setBusy(false, note: error.localizedDescription)
+            }
+        }
+    }
+
     private func revisionRequest(_ command: String, root: String, id: String, revision: AIRevision,
                                  changes: [AIRevisionChange]? = nil, profile: AIProfile? = nil) async throws -> AIRevision {
         var request = BridgeRequest(command)
@@ -1009,7 +1127,7 @@ import AppKit
     }
 
     private func askRevisionInstruction(_ turn: String) {
-        guard let root, let id = selectedID, let window, sendTask == nil else { return }
+        guard !renamingProjectFile, let root, let id = selectedID, let window, sendTask == nil else { return }
         let ask = NSAlert()
         ask.messageText = "请 AI 改这一轮"
         ask.informativeText = "写下要改的位置和要保留的内容。"
@@ -1018,8 +1136,8 @@ import AppKit
         let instruction = NSTextField(frame: NSRect(x: 0, y: 0, width: 420, height: 28))
         ask.accessoryView = instruction
         ask.window.initialFirstResponder = instruction
-        ask.beginSheetModal(for: window) { [weak self] answer in
-            guard answer == .alertFirstButtonReturn, let self else { return }
+        ask.beginTeXeedSheetModal(for: window) { [weak self] answer in
+            guard answer == .alertFirstButtonReturn, let self, !renamingProjectFile else { return }
             let message = instruction.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !message.isEmpty else { view.showNotice("请输入改稿指令。"); return }
             view.setActivity("正在准备改稿…", sending: true, pending: message)
@@ -1122,7 +1240,7 @@ import AppKit
         scroll.documentView = text
         review.accessoryView = scroll
         return await withCheckedContinuation { continuation in
-            review.beginSheetModal(for: window) { answer in continuation.resume(returning: answer == .alertFirstButtonReturn) }
+            review.beginTeXeedSheetModal(for: window) { answer in continuation.resume(returning: answer == .alertFirstButtonReturn) }
         }
     }
 
@@ -1134,7 +1252,8 @@ import AppKit
             do {
                 let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                 guard let profile = profiles.active else { settings(); return }
-                let sheet = AIModelDialog(profile: profile, conversation: conversation)
+                let choices = refreshedModels?.profile == profile.id ? refreshedModels?.models ?? [] : []
+                let sheet = AIModelDialog(profile: profile, conversation: conversation, choices: choices)
                 sheet.begin(for: window) { [weak self] model, effort in
                     self?.saveModel(model, effort, root: root, conversation: id)
                 }
@@ -1159,241 +1278,9 @@ import AppKit
         }
     }
 
-    private func saveProfile(_ profile: AIProfile?, token: String, account: AIOAuthAccount?, active: Bool) {
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                if let profile {
-                    if let account { try AIOAuth.store(account, for: profile) }
-                    else if profile.kind != "chatgpt", !token.isEmpty { try AIKeychain.write(token, profile: profile) }
-                    var configure = BridgeRequest("aiConfigure")
-                    configure.aiProfile = profile
-                    configure.activateProfile = active
-                    let profiles: AIProfiles = try await Bridge.required(configure)
-                    if !active, profiles.activeProfileId == profile.id {
-                        let _: AIProfiles = try await Bridge.required(BridgeRequest("aiActivate"))
-                    }
-                } else if !active {
-                    let _: AIProfiles = try await Bridge.required(BridgeRequest("aiActivate"))
-                }
-                view.setActivity("", sending: false)
-            } catch { alert(error) }
-        }
-    }
-
     private func alert(_ error: Error) {
         guard let window else { return }
         NSAlert(error: error).beginSheetModal(for: window)
-    }
-}
-
-@MainActor final class AIProfileDialog: NSObject {
-    private let state: AIProfiles
-    private let openAuthorization: (URL) -> Bool
-    private let alert = NSAlert()
-    private let selection = NSPopUpButton()
-    private let kind = NSPopUpButton()
-    private let name = NSTextField()
-    private let address = NSTextField()
-    private let model = NSTextField()
-    private let effort = NSTextField()
-    private let secret = NSSecureTextField()
-    private let signInButton = NSButton()
-    private let modelCheck = NSButton()
-    private var oauthAccount: AIOAuthAccount?
-    private var signInTask: Task<Void, Never>?
-    private var signInGeneration = UUID()
-    private let info = NSTextField(wrappingLabelWithString: "")
-    private let activate = NSButton(checkboxWithTitle: "启用此连接", target: nil, action: nil)
-
-    init(state: AIProfiles, openAuthorization: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
-        self.state = state
-        self.openAuthorization = openAuthorization
-        super.init()
-        alert.messageText = "AI 设置"
-        alert.addButton(withTitle: "保存")
-        alert.addButton(withTitle: "取消")
-        alert.addButton(withTitle: "停用全部")
-        alert.accessoryView = form()
-        selection.selectItem(at: state.profiles.firstIndex(where: { $0.id == state.activeProfileId }) ?? 0)
-        loadSelection()
-    }
-
-    func begin(for window: NSWindow, complete: @escaping (AIProfile?, String, AIOAuthAccount?, Bool) -> Void) {
-        alert.beginSheetModal(for: window) { [self] response in
-            signInTask?.cancel()
-            if response == .alertThirdButtonReturn { complete(nil, "", nil, false); return }
-            guard response == .alertFirstButtonReturn else { return }
-            let endpoint = selectedKind == "chatgpt" ? AIOAuth.endpoint : address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let components = URLComponents(string: endpoint),
-                  let scheme = components.scheme?.lowercased(), let host = components.host, !host.isEmpty,
-                  components.user == nil, components.password == nil, components.query == nil, components.fragment == nil,
-                  scheme == "https" || (scheme == "http" && ["localhost", "127.0.0.1", "::1", "[::1]"].contains(host.lowercased()))
-            else {
-                NSAlert(error: BridgeError(message: "请输入 HTTPS 服务地址。HTTP 仅用于本机连接。")).beginSheetModal(for: window)
-                return
-            }
-            let title = name.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !title.isEmpty else {
-                NSAlert(error: BridgeError(message: "请输入连接名称。")).beginSheetModal(for: window)
-                return
-            }
-            if selectedKind == "chatgpt", oauthAccount == nil,
-               !(represented?.kind == "chatgpt" && (try? represented.flatMap { try AIOAuth.account(for: $0) }) != nil) {
-                NSAlert(error: BridgeError(message: "请先登录 ChatGPT，再保存此连接。")).beginSheetModal(for: window)
-                return
-            }
-            let profile = AIProfile(id: represented?.id ?? UUID().uuidString, name: title, baseUrl: endpoint,
-                                    model: model.stringValue.trimmingCharacters(in: .whitespacesAndNewlines),
-                                    reasoningEffort: effort.stringValue.trimmingCharacters(in: .whitespacesAndNewlines),
-                                    kind: selectedKind)
-            complete(profile, secret.stringValue.trimmingCharacters(in: .whitespacesAndNewlines),
-                     selectedKind == "chatgpt" ? oauthAccount : nil, activate.state == .on)
-        }
-    }
-
-    private var represented: AIProfile? {
-        let index = selection.indexOfSelectedItem
-        return state.profiles.indices.contains(index) ? state.profiles[index] : nil
-    }
-
-    private let connectionKinds = ["responses", "magpie", "chatgpt"]
-    private var selectedKind: String { connectionKinds[max(0, min(connectionKinds.count - 1, kind.indexOfSelectedItem))] }
-
-    @objc private func loadSelection() {
-        cancelSignIn()
-        oauthAccount = nil
-        let profile = represented
-        kind.selectItem(at: profile.flatMap { connectionKinds.firstIndex(of: $0.kind) } ?? 0)
-        name.stringValue = profile?.name ?? ""
-        address.stringValue = profile?.baseUrl ?? ""
-        model.stringValue = profile?.model ?? ""
-        effort.stringValue = profile?.reasoningEffort ?? ""
-        secret.stringValue = ""
-        activate.state = profile == nil || profile?.id == state.activeProfileId ? .on : .off
-        applyKind()
-    }
-
-    @objc private func changeKind() {
-        cancelSignIn()
-        oauthAccount = nil
-        address.stringValue = represented?.kind == selectedKind ? represented?.baseUrl ?? "" : ""
-        applyKind()
-    }
-
-    private func applyKind() {
-        let web = selectedKind == "chatgpt"
-        address.isEnabled = !web
-        secret.isEnabled = !web
-        signInButton.isHidden = !web
-        modelCheck.isEnabled = represented?.kind == selectedKind
-        if web { address.stringValue = AIOAuth.endpoint }
-        if web, let profile = represented, profile.kind == "chatgpt", let stored = try? AIOAuth.account(for: profile) {
-            info.stringValue = stored.email.isEmpty ? "已授权" : "已授权 · " + stored.email
-        } else { info.stringValue = "" }
-        signInButton.title = "登录 ChatGPT…"
-    }
-
-    private func cancelSignIn() {
-        signInGeneration = UUID()
-        signInTask?.cancel()
-        signInTask = nil
-        alert.buttons.first?.isEnabled = true
-    }
-
-    @objc private func signIn() {
-        if signInTask != nil {
-            cancelSignIn()
-            applyKind()
-            info.stringValue = "已取消登录。"
-            return
-        }
-        guard selectedKind == "chatgpt" else { return }
-        let generation = UUID()
-        signInGeneration = generation
-        info.stringValue = "请在默认浏览器中完成授权。"
-        signInButton.title = "取消登录"
-        alert.buttons.first?.isEnabled = false
-        signInTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                let prior = try represented.flatMap { $0.kind == "chatgpt" ? try AIOAuth.account(for: $0) : nil }
-                let account = try await AIOAuth.signIn(prior: prior, open: openAuthorization)
-                guard signInGeneration == generation else { return }
-                oauthAccount = account
-                info.stringValue = account.email.isEmpty ? "已授权" : "已授权 · " + account.email
-            } catch {
-                guard signInGeneration == generation else { return }
-                info.stringValue = error.localizedDescription
-            }
-            signInTask = nil
-            signInButton.title = "登录 ChatGPT…"
-            alert.buttons.first?.isEnabled = true
-        }
-    }
-
-    @objc private func detectModels() {
-        guard let profile = represented else { info.stringValue = "请先保存新连接。"; return }
-        info.stringValue = "正在检测模型…"
-        Task {
-            do {
-                var request = BridgeRequest("aiModels")
-                request.profileId = profile.id
-                request.bearer = try await AIOAuth.bearer(for: profile)
-                struct Model: Decodable { let id: String }
-                let models: [Model] = try await Bridge.required(request)
-                info.stringValue = models.isEmpty ? "连接未提供模型列表" : models.prefix(8).map(\.id).joined(separator: "、")
-            } catch { info.stringValue = error.localizedDescription }
-        }
-    }
-
-    private func form() -> NSView {
-        selection.addItems(withTitles: state.profiles.map(\.name) + ["新建连接"])
-        selection.target = self
-        selection.action = #selector(loadSelection)
-        kind.addItems(withTitles: ["Responses API", "Magpie", "ChatGPT OAuth"])
-        kind.target = self
-        kind.action = #selector(changeKind)
-        signInButton.title = "登录 ChatGPT…"
-        signInButton.bezelStyle = .rounded
-        signInButton.target = self
-        signInButton.action = #selector(signIn)
-        address.placeholderString = "https://服务地址/v1"
-        secret.placeholderString = "密钥保存在 macOS 钥匙串"
-        model.placeholderString = "模型 ID"
-        effort.placeholderString = "low、medium、high 等"
-        modelCheck.title = "检测模型"
-        modelCheck.bezelStyle = .rounded
-        modelCheck.target = self
-        modelCheck.action = #selector(detectModels)
-        let pickerRow = NSStackView(views: [selection, modelCheck, signInButton])
-        pickerRow.spacing = 8
-        let labels: [(String, NSView)] = [
-            ("连接", pickerRow), ("名称", name), ("接口", kind), ("地址", address),
-            ("默认模型", model), ("默认推理强度", effort), ("密钥", secret), ("", activate)
-        ]
-        let grid = NSGridView(views: labels.map { [NSTextField(labelWithString: $0.0), $0.1] })
-        grid.column(at: 1).xPlacement = .fill
-        grid.columnSpacing = 10
-        grid.rowSpacing = 5
-        address.widthAnchor.constraint(greaterThanOrEqualToConstant: 330).isActive = true
-        info.font = .systemFont(ofSize: 11)
-        info.textColor = .secondaryLabelColor
-        info.maximumNumberOfLines = 2
-        let stack = NSStackView(views: [grid, info])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 7
-        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 286))
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        accessory.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: accessory.topAnchor, constant: 7),
-            stack.leadingAnchor.constraint(equalTo: accessory.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: accessory.trailingAnchor),
-            info.widthAnchor.constraint(equalTo: accessory.widthAnchor)
-        ])
-        return accessory
     }
 }
 
@@ -1407,7 +1294,7 @@ import AppKit
     private let message = NSTextField(wrappingLabelWithString: "")
     private var choices: [AIModelChoice] = []
 
-    init(profile: AIProfile, conversation: AIConversation) {
+    init(profile: AIProfile, conversation: AIConversation, choices: [AIModelChoice]) {
         self.profile = profile
         super.init()
         alert.messageText = "会话模型"
@@ -1426,6 +1313,7 @@ import AppKit
         picker.target = self
         picker.action = #selector(pickModel)
         picker.isEnabled = false
+        updateModels(choices)
         let refresh = NSButton(title: "刷新模型列表", target: self, action: #selector(refreshModels))
         let row = NSStackView(views: [picker, refresh])
         row.spacing = 6
@@ -1459,7 +1347,7 @@ import AppKit
     }
 
     func begin(for window: NSWindow, complete: @escaping (String?, String?) -> Void) {
-        alert.beginSheetModal(for: window) { [self] response in
+        alert.beginTeXeedSheetModal(for: window) { [self] response in
             guard response == .alertFirstButtonReturn else { return }
             let modelID = model.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             let selectedEffort = inheritEffort.state == .on ? nil : effort.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1476,17 +1364,19 @@ import AppKit
                 var request = BridgeRequest("aiModels")
                 request.profileId = profile.id
                 request.bearer = try await AIOAuth.bearer(for: profile)
-                choices = try await Bridge.required(request)
-                picker.removeAllItems()
-                picker.addItem(withTitle: "沿用默认模型")
-                for model in choices { picker.addItem(withTitle: model.name + " · " + model.id) }
-                picker.isEnabled = !choices.isEmpty
-                if let index = choices.firstIndex(where: { $0.id == model.stringValue }) {
-                    picker.selectItem(at: index + 1)
-                }
+                updateModels(try await Bridge.required(request))
                 message.stringValue = choices.isEmpty ? "连接未提供模型列表。" : ""
             } catch { message.stringValue = error.localizedDescription }
         }
+    }
+
+    private func updateModels(_ choices: [AIModelChoice]) {
+        self.choices = choices
+        picker.removeAllItems()
+        picker.addItem(withTitle: "沿用默认模型")
+        for choice in choices { picker.addItem(withTitle: choice.name + " · " + choice.id) }
+        picker.isEnabled = !choices.isEmpty
+        if let index = choices.firstIndex(where: { $0.id == model.stringValue }) { picker.selectItem(at: index + 1) }
     }
 
     @objc private func pickModel() {

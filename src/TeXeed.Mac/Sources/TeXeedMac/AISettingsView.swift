@@ -1,0 +1,445 @@
+import AppKit
+
+@MainActor final class AISettingsView: NSView {
+    private enum Page: Equatable { case connections, connectionTypes, editor }
+
+    private let scroll = NSScrollView()
+    private let document = AISettingsDocument()
+    private let content = NSStackView()
+    private var formWidth: NSLayoutConstraint!
+    private let status = NSTextField(wrappingLabelWithString: "")
+    private let name = NSTextField()
+    private let address = NSTextField()
+    private let secret = NSSecureTextField()
+    private let clearSecret = NSButton(checkboxWithTitle: "清除已保存的网关密钥", target: nil, action: nil)
+    private let accountLabel = NSTextField(wrappingLabelWithString: "")
+    private let model = NSComboBox()
+    private let effort = NSPopUpButton()
+    private let openAuthorization: (URL) -> Bool
+    private var profiles = AIProfiles(profiles: [], activeProfileId: nil)
+    private var page: Page = .connections
+    private var operation: Task<Void, Never>?
+    private var operationId = UUID()
+    private var editorId: String?
+    private var editorKind = ""
+    private var selectedConnection: AIProfile? { profiles.profiles.first { $0.id == editorId } }
+    private var modelOptions: [AIModelChoice] = []
+    private var wizardDraft: [String: (name: String, address: String, secret: String)] = [:]
+    private weak var authorizationButton: NSButton?
+
+    init(openAuthorization: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
+        self.openAuthorization = openAuthorization
+        super.init(frame: .zero)
+        setAccessibilityIdentifier("TeXeed.AISettings")
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        addPinned(scroll, to: self)
+        scroll.documentView = document
+        content.orientation = .vertical
+        content.alignment = .leading
+        content.spacing = 12
+        document.addSubview(content)
+        content.translatesAutoresizingMaskIntoConstraints = false
+        formWidth = content.widthAnchor.constraint(equalToConstant: 300)
+        formWidth.isActive = true
+        status.textColor = .secondaryLabelColor
+        status.setAccessibilityIdentifier("TeXeed.AISettings.Status")
+        name.setAccessibilityIdentifier("TeXeed.AISettings.ConnectionName")
+        name.setAccessibilityLabel("连接名称")
+        address.setAccessibilityLabel("服务地址")
+        secret.setAccessibilityLabel("密钥")
+        model.setAccessibilityLabel("默认模型")
+        effort.setAccessibilityLabel("推理强度")
+        model.target = self
+        model.action = #selector(selectedModelChanged)
+        clearSecret.target = self
+        clearSecret.action = #selector(clearSecretChanged)
+        showConnections()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layout() {
+        super.layout()
+        let viewport = scroll.contentSize
+        guard viewport.width > 36 else { return }
+        let width = min(640, viewport.width - 36)
+        if formWidth.constant != width { formWidth.constant = width }
+        let height = ceil(content.fittingSize.height)
+        let size = NSSize(width: viewport.width, height: max(viewport.height, height + 36))
+        if document.frame.size != size { document.setFrameSize(size) }
+        let frame = NSRect(x: (size.width - width) / 2, y: 18, width: width, height: height)
+        if content.frame != frame { content.frame = frame }
+    }
+
+    func open() {
+        guard page == .connections, operation == nil else { return }
+        run { [self] in
+            profiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+            try Task.checkCancellation()
+            if page == .connections { showConnections() }
+        }
+    }
+
+    func close() {
+        cancelOperation()
+        showConnections()
+    }
+
+    private func startPage(_ next: Page, title: String) {
+        page = next
+        authorizationButton = nil
+        content.arrangedSubviews.forEach { content.removeArrangedSubview($0); $0.removeFromSuperview() }
+        let heading = NSTextField(labelWithString: title)
+        heading.font = .systemFont(ofSize: 22, weight: .semibold)
+        add(heading)
+        status.stringValue = ""
+        scroll.contentView.scroll(to: .zero)
+    }
+
+    private func add(_ view: NSView, fill: Bool = false) {
+        content.addArrangedSubview(view)
+        if fill { view.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true }
+        needsLayout = true
+    }
+
+    private func button(_ title: String, _ action: @escaping () -> Void) -> NSButton {
+        let button = ActionButton(title, fire: action)
+        button.isBordered = true
+        button.bezelStyle = .rounded
+        return button
+    }
+
+    private func row(_ controls: [NSView]) -> NSStackView {
+        let stack = NSStackView(views: controls)
+        stack.orientation = .horizontal
+        stack.alignment = .centerY
+        stack.spacing = 8
+        return stack
+    }
+
+    private func showConnections(_ message: String = "") {
+        editorId = nil
+        editorKind = ""
+        wizardDraft.removeAll()
+        startPage(.connections, title: "AI 设置")
+        add(button("新建连接向导") { [weak self] in self?.showConnectionTypes() })
+        for profile in profiles.profiles {
+            let active = profiles.activeProfileId == profile.id
+            let title = NSTextField(labelWithString: profile.name)
+            title.lineBreakMode = .byTruncatingTail
+            title.toolTip = profile.name
+            let provider = NSTextField(labelWithString: providerName(profile.kind))
+            provider.font = .systemFont(ofSize: 12)
+            provider.textColor = .secondaryLabelColor
+            let labels = NSStackView(views: [title, provider])
+            labels.orientation = .vertical
+            labels.alignment = .leading
+            labels.spacing = 2
+            labels.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            let switchLabel = (active ? "停用「" : "激活「") + profile.name + "」"
+            let toggle = AIConnectionSwitch(title: switchLabel, enabled: active) { [weak self] in
+                self?.changeActive(profile, activate: !active)
+            }
+            let actions = row([toggle, labels, NSView(),
+                               button("编辑") { [weak self] in self?.showEditor(profile.kind, profile) },
+                               button("删除") { [weak self] in self?.confirmDelete(profile) }])
+            add(actions, fill: true)
+            let divider = NSBox()
+            divider.boxType = .separator
+            add(divider, fill: true)
+        }
+        if profiles.profiles.isEmpty { add(NSTextField(labelWithString: "尚未添加连接。")) }
+        add(status, fill: true)
+        status.stringValue = message
+    }
+
+    private func showConnectionTypes() {
+        startPage(.connectionTypes, title: "新建连接向导")
+        add(NSTextField(labelWithString: "选择连接类型"))
+        add(button("ChatGPT OAuth") { [weak self] in self?.showEditor("chatgpt", nil) })
+        add(button("Magpie") { [weak self] in self?.showEditor("magpie", nil) })
+        add(button("返回连接列表") { [weak self] in self?.showConnections() })
+    }
+
+    private func showEditor(_ kind: String, _ profile: AIProfile?) {
+        cancelOperation()
+        editorId = profile?.id
+        editorKind = kind
+        let creating = profile == nil
+        let draft = creating ? wizardDraft[kind] : nil
+        startPage(.editor, title: creating ? "新建连接" : "编辑连接")
+        add(NSTextField(labelWithString: providerName(kind)))
+        name.stringValue = draft?.name ?? profile?.name ?? ""
+        add(NSTextField(labelWithString: "连接名称"))
+        add(name, fill: true)
+        if kind == "chatgpt" {
+            let account = profile.flatMap { try? AIOAuth.account(for: $0) }
+            accountLabel.stringValue = creating ? "在系统浏览器中选择 ChatGPT 账号和工作区。" : accountText(account)
+            add(accountLabel, fill: true)
+            if let profile {
+                let signIn = button(account == nil ? "登录 ChatGPT" : "重新授权") { [weak self] in self?.authorize(profile) }
+                authorizationButton = signIn
+                let signOut = button("退出登录") { [weak self] in self?.logout(profile) }
+                signOut.isEnabled = account != nil
+                add(row([signIn, signOut]))
+            }
+        } else {
+            address.stringValue = draft?.address ?? profile?.baseUrl ?? "http://127.0.0.1:3425/v1"
+            add(NSTextField(labelWithString: "服务地址"))
+            add(address, fill: true)
+            add(NSTextField(labelWithString: kind == "magpie" ? "网关密钥（可选）" : "替换 API Key"))
+            secret.stringValue = draft?.secret ?? ""
+            secret.isEnabled = true
+            add(secret, fill: true)
+            if kind == "magpie", let profile, (try? AIKeychain.read(profile: profile)) != nil {
+                clearSecret.state = .off
+                add(clearSecret)
+            }
+        }
+        if let profile, profiles.activeProfileId == profile.id {
+            modelOptions = []
+            model.removeAllItems()
+            model.stringValue = profile.model
+            add(NSTextField(labelWithString: "默认模型"))
+            model.setContentHuggingPriority(.defaultLow, for: .horizontal)
+            add(row([model, button("刷新模型") { [weak self] in self?.refreshModels(profile) }]), fill: true)
+            setEfforts(profile.reasoningEffort)
+            add(row([NSTextField(labelWithString: "推理强度"), effort]))
+        }
+        let save = button(creating && kind == "chatgpt" ? "登录并保存" : "保存") { [weak self] in self?.saveConnection() }
+        if creating && kind == "chatgpt" { authorizationButton = save }
+        add(row([save, button(creating ? "上一步" : "取消") { [weak self] in self?.backFromEditor() }]))
+        add(status, fill: true)
+        window?.makeFirstResponder(name)
+    }
+
+    private func providerName(_ kind: String) -> String {
+        switch kind {
+        case "chatgpt": "ChatGPT OAuth"
+        case "magpie": "Magpie"
+        default: "Responses API"
+        }
+    }
+
+    private func accountText(_ account: AIOAuthAccount?) -> String {
+        guard let account else { return "尚未登录 ChatGPT。" }
+        return account.email.isEmpty ? "已登录 ChatGPT。" : "已登录 " + account.email
+    }
+
+    private func backFromEditor() {
+        cancelOperation()
+        guard editorId == nil else { showConnections(); return }
+        wizardDraft[editorKind] = (name.stringValue, address.stringValue, secret.stringValue)
+        showConnectionTypes()
+    }
+
+    private func run(_ action: @escaping @MainActor () async throws -> Void) {
+        guard operation == nil else { return }
+        let id = UUID()
+        operationId = id
+        operation = Task { [weak self] in
+            guard let self else { return }
+            defer { if operationId == id { operation = nil } }
+            do { try await action() }
+            catch where !Task.isCancelled && operationId == id { status.stringValue = error.localizedDescription }
+            catch {}
+        }
+    }
+
+    private func cancelOperation() {
+        operationId = UUID()
+        operation?.cancel()
+        operation = nil
+    }
+
+    private func changeActive(_ profile: AIProfile, activate: Bool) {
+        guard page == .connections else { return }
+        run { [self] in
+            var request = BridgeRequest("aiActivate")
+            request.profileId = profile.id
+            request.activateProfile = activate
+            let saved: AIProfiles = try await Bridge.required(request)
+            try Task.checkCancellation()
+            profiles = saved
+            if page == .connections { showConnections((activate ? "已激活「" : "已停用「") + profile.name + "」。") }
+        }
+    }
+
+    private func confirmDelete(_ profile: AIProfile) {
+        guard let window else { return }
+        let confirm = NSAlert()
+        confirm.messageText = "删除「\(profile.name)」？"
+        confirm.informativeText = "将移除本机保存的连接配置与凭据。"
+        confirm.addButton(withTitle: "取消")
+        confirm.addButton(withTitle: "删除")
+        confirm.beginTeXeedSheetModal(for: window) { [weak self] result in
+            if result == .alertSecondButtonReturn { self?.delete(profile) }
+        }
+    }
+
+    private func delete(_ profile: AIProfile) {
+        run { [self] in
+            var request = BridgeRequest("aiDeleteProfile")
+            request.profileId = profile.id
+            profiles = try await Bridge.required(request)
+            try Task.checkCancellation()
+            if page == .connections { showConnections("已删除「\(profile.name)」。") }
+            if profile.kind == "chatgpt" { try AIOAuth.unlink(profile) }
+            else { try AIKeychain.remove(profile: profile) }
+        }
+    }
+
+    private func saveConnection() {
+        let previous = selectedConnection
+        let creatingOAuth = editorKind == "chatgpt" && previous == nil
+        if creatingOAuth && authorizationButton?.title == "取消登录" {
+            cancelAuthorization(new: true)
+            return
+        }
+        let title = name.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, title.count <= 200 else {
+            status.stringValue = "请填写 1–200 字的连接名称。"
+            window?.makeFirstResponder(name)
+            return
+        }
+        let editedDefaults = previous?.id != nil && previous?.id == profiles.activeProfileId
+        let endpoint = editorKind == "chatgpt" ? AIOAuth.endpoint : address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let profile = AIProfile(id: previous?.id ?? UUID().uuidString, name: title, baseUrl: endpoint,
+                                model: editedDefaults ? model.stringValue : previous?.model ?? "",
+                                reasoningEffort: editedDefaults ? (effort.selectedItem?.representedObject as? String ?? "") : previous?.reasoningEffort ?? "",
+                                kind: editorKind)
+        let token = secret.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let removeSecret = clearSecret.superview != nil && clearSecret.state == .on
+        run { [self] in
+            let account = creatingOAuth ? try await signIn(initialLabel: "登录并保存", prior: nil) : nil
+            try Task.checkCancellation()
+            var request = BridgeRequest("aiConfigure")
+            request.aiProfile = profile
+            request.activateProfile = false
+            let saved: AIProfiles = try await Bridge.required(request)
+            try Task.checkCancellation()
+            profiles = saved
+            let normalized = saved.profiles.first { $0.id == profile.id } ?? profile
+            if let account { try AIOAuth.store(account, for: normalized) }
+            else if normalized.kind != "chatgpt" {
+                if removeSecret { try AIKeychain.remove(profile: normalized) }
+                else if !token.isEmpty { try AIKeychain.write(token, profile: normalized) }
+            }
+            showConnections(previous == nil ? "已添加「\(title)」。可在列表中激活。" : "已保存「\(title)」。")
+        }
+    }
+
+    private func authorize(_ profile: AIProfile) {
+        if authorizationButton?.title == "取消登录" { cancelAuthorization(new: false); return }
+        run { [self] in
+            let prior = try AIOAuth.account(for: profile)
+            let account = try await signIn(initialLabel: prior == nil ? "登录 ChatGPT" : "重新授权", prior: prior)
+            try Task.checkCancellation()
+            try AIOAuth.store(account, for: profile)
+            refreshAuthorizationUI(account)
+            status.stringValue = "已完成授权。"
+        }
+    }
+
+    private func signIn(initialLabel: String, prior: AIOAuthAccount?) async throws -> AIOAuthAccount {
+        let id = operationId
+        status.stringValue = "请在系统浏览器中完成授权。"
+        authorizationButton?.title = "取消登录"
+        defer { if operationId == id { authorizationButton?.title = initialLabel } }
+        return try await AIOAuth.signIn(prior: prior, open: openAuthorization)
+    }
+
+    private func cancelAuthorization(new: Bool) {
+        cancelOperation()
+        let account = selectedConnection.flatMap { try? AIOAuth.account(for: $0) }
+        authorizationButton?.title = new ? "登录并保存" : account == nil ? "登录 ChatGPT" : "重新授权"
+        status.stringValue = "已取消登录。"
+    }
+
+    private func logout(_ profile: AIProfile) {
+        cancelOperation()
+        run { [self] in
+            try AIOAuth.unlink(profile)
+            if profiles.activeProfileId == profile.id {
+                var request = BridgeRequest("aiActivate")
+                request.profileId = profile.id
+                request.activateProfile = false
+                let saved: AIProfiles = try await Bridge.required(request)
+                try Task.checkCancellation()
+                profiles = saved
+            }
+            refreshAuthorizationUI(nil)
+            status.stringValue = "已退出登录。"
+        }
+    }
+
+    private func refreshAuthorizationUI(_ account: AIOAuthAccount?) {
+        accountLabel.stringValue = accountText(account)
+        authorizationButton?.title = account == nil ? "登录 ChatGPT" : "重新授权"
+        (authorizationButton?.superview as? NSStackView)?.arrangedSubviews
+            .compactMap { $0 as? NSButton }.first { $0.title == "退出登录" }?.isEnabled = account != nil
+    }
+
+    private func refreshModels(_ profile: AIProfile) {
+        run { [self] in
+            status.stringValue = "正在刷新模型…"
+            var request = BridgeRequest("aiModels")
+            request.profileId = profile.id
+            request.bearer = try await AIOAuth.bearer(for: profile)
+            let choices: [AIModelChoice] = try await Bridge.required(request)
+            try Task.checkCancellation()
+            guard editorId == profile.id else { return }
+            let previous = model.stringValue
+            modelOptions = choices
+            model.removeAllItems()
+            model.addItems(withObjectValues: choices.map(\.id))
+            model.stringValue = previous
+            selectedModelChanged()
+            status.stringValue = choices.isEmpty ? "连接未提供模型列表。" : ""
+        }
+    }
+
+    @objc private func selectedModelChanged() {
+        setEfforts(effort.selectedItem?.representedObject as? String ?? "")
+    }
+
+    @objc private func clearSecretChanged() { secret.isEnabled = clearSecret.state == .off }
+
+    private func setEfforts(_ selected: String) {
+        let modelEfforts = modelOptions.first { $0.id == model.stringValue }?.reasoningEfforts ?? []
+        var choices = modelEfforts.isEmpty ? ["low", "medium", "high", "xhigh"] : modelEfforts.filter { !$0.isEmpty }
+        if !selected.isEmpty && !choices.contains(selected) { choices.append(selected) }
+        effort.removeAllItems()
+        for value in [""] + choices {
+            effort.addItem(withTitle: value.isEmpty ? "默认" : value)
+            effort.lastItem?.representedObject = value
+        }
+        effort.selectItem(at: (([""] + choices).firstIndex(of: selected) ?? 0))
+    }
+}
+
+@MainActor private final class AISettingsDocument: NSView {
+    override var isFlipped: Bool { true }
+}
+
+@MainActor private final class AIConnectionSwitch: NSSwitch {
+    private let change: () -> Void
+    private let active: Bool
+    init(title: String, enabled: Bool, change: @escaping () -> Void) {
+        self.change = change
+        active = enabled
+        super.init(frame: .zero)
+        setAccessibilityLabel(title)
+        toolTip = title
+        state = enabled ? .on : .off
+        target = self
+        action = #selector(toggle)
+    }
+    required init?(coder: NSCoder) { nil }
+    @objc private func toggle() {
+        state = active ? .on : .off
+        change()
+    }
+}

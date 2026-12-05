@@ -277,8 +277,15 @@ import AppKit
 }
 
 @MainActor private final class AICommentTextView: NSTextView {
+    override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
     var done: (() -> Void)?
     var pasteImage: ((Data) -> Void)?
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(paste(_:)), isEditable,
+           NSPasteboard.general.availableType(from: [.png, .tiff]) != nil { return true }
+        return super.validateUserInterfaceItem(item)
+    }
 
     override func paste(_ sender: Any?) {
         if let data = aiPNG(from: .general) { pasteImage?(data) }
@@ -292,79 +299,6 @@ import AppKit
             return true
         }
         return super.performKeyEquivalent(with: event)
-    }
-}
-
-@MainActor final class AIConversationGraph: NSObject, NSTableViewDataSource, NSTableViewDelegate {
-    private struct Item {
-        let conversation: AIConversation
-        let depth: Int
-    }
-
-    private let alert = NSAlert()
-    private let table = NSTableView()
-    private let entries: [Item]
-    private let current: String
-
-    init(notebook: AINotebook, current: String) {
-        self.current = current
-        let byID = Dictionary(notebook.conversations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        var top = current
-        var climbed: Set<String> = [top]
-        while let parent = byID[top]?.parentConversationId, byID[parent] != nil, climbed.insert(parent).inserted { top = parent }
-        var included: Set<String> = []
-        var rows: [Item] = []
-        func add(_ id: String, _ depth: Int) {
-            guard depth < 100, included.insert(id).inserted, let item = byID[id] else { return }
-            rows.append(.init(conversation: item, depth: depth))
-            for child in notebook.conversations where child.parentConversationId == id { add(child.id, depth + 1) }
-        }
-        add(top, 0)
-        entries = rows
-        super.init()
-        alert.messageText = "会话关系"
-        alert.addButton(withTitle: "打开会话")
-        alert.addButton(withTitle: "关闭")
-        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 450, height: 240))
-        scroll.hasVerticalScroller = true
-        table.headerView = nil
-        table.rowHeight = 28
-        table.allowsEmptySelection = false
-        table.delegate = self
-        table.dataSource = self
-        let column = NSTableColumn(identifier: .init("conversation"))
-        column.width = 425
-        table.addTableColumn(column)
-        table.target = self
-        table.doubleAction = #selector(openSelected)
-        scroll.documentView = table
-        alert.accessoryView = scroll
-    }
-
-    func begin(for window: NSWindow, open: @escaping (String) -> Void) {
-        if let row = entries.firstIndex(where: { $0.conversation.id == current }) {
-            table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
-        }
-        alert.beginSheetModal(for: window) { [self] response in
-            if response == .alertFirstButtonReturn, entries.indices.contains(table.selectedRow) {
-                open(entries[table.selectedRow].conversation.id)
-            }
-        }
-    }
-
-    @objc private func openSelected() {
-        if entries.indices.contains(table.selectedRow) { alert.window.sheetParent?.endSheet(alert.window, returnCode: .alertFirstButtonReturn) }
-    }
-
-    func numberOfRows(in tableView: NSTableView) -> Int { entries.count }
-
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        let item = entries[row]
-        let prefix = item.depth == 0 ? "●  " : String(repeating: "│   ", count: min(item.depth - 1, 12)) + "└→  "
-        let label = NSTextField(labelWithString: prefix + item.conversation.title)
-        label.font = .systemFont(ofSize: 13, weight: item.conversation.id == current ? .semibold : .regular)
-        label.lineBreakMode = .byTruncatingTail
-        return label
     }
 }
 

@@ -26,7 +26,7 @@ mkdir -p "$destination"
 staging="$(mktemp -d "$destination/.texeed-build.XXXXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 bundle="$staging/TeXeed.app"
-mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources/"{Runtime,Licenses}
+mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources/"{Runtime,Licenses,Assets/Fonts}
 
 swift build --package-path src/TeXeed.Mac --scratch-path "$swift_cache" --configuration release
 swift_output="$(swift build --package-path src/TeXeed.Mac --scratch-path "$swift_cache" --configuration release --show-bin-path)"
@@ -37,6 +37,7 @@ cp "$swift_output/TeXeedMac" "$bundle/Contents/MacOS/"
 cp src/TeXeed.Mac/Info.plist "$bundle/Contents/Info.plist"
 cp THIRD-PARTY-NOTICES.md licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.txt,Markdig-LICENSE.txt,GitHub-Theme-LICENSE.txt} \
     "$bundle/Contents/Resources/Licenses/"
+cp src/TeXeed.App/Assets/Fonts/{IBMPlexSans-Regular.otf,LICENSE-IBM-Plex.txt} "$bundle/Contents/Resources/Assets/Fonts/"
 cp -R examples/ResearchNote prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
 find "$bundle/Contents/Resources/ResearchNote" -name .texeed -type d -prune -exec rm -rf {} +
 

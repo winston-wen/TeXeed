@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -7,8 +8,10 @@ namespace TeXeed.App.Controls;
 // dvisvgm emits local glyph outlines. The native image decoder receives only
 // that subset, with no external resources or executable SVG features.
 internal readonly record struct SvgBounds(double Width, double Height);
+internal readonly record struct SvgSlice(double Left, double Width);
 
-internal sealed record ChatSvg(string Svg, SvgBounds Bounds, double Baseline, bool HasBreakMetrics, string? CjkFont)
+internal sealed record ChatSvg(string Svg, SvgBounds Bounds, double Baseline, bool HasBreakMetrics,
+    string? CjkFont, IReadOnlyList<SvgSlice> InlineSlices)
 {
     private static readonly XNamespace SvgNamespace = "http://www.w3.org/2000/svg";
     private static readonly XNamespace Xlink = "http://www.w3.org/1999/xlink";
@@ -62,11 +65,30 @@ internal sealed record ChatSvg(string Svg, SvgBounds Bounds, double Baseline, bo
         var height = Math.Max(baseline + depth, box[1] + box[3] - y);
         if (!(width > 0 && width <= 50_000 && height > 0 && height <= 10_000 && baseline >= 0 && baseline <= height))
             throw new InvalidDataException("公式尺寸超出范围。");
+        var breaks = (string?)root.Attribute("data-texeed-breaks");
+        var slices = width >= ChatInlineBreaks.MinimumWidthBp && !string.IsNullOrWhiteSpace(breaks)
+            ? InlineSlicesFor(root, breaks, x, width) : [];
         root.SetAttributeValue("viewBox", FormattableString.Invariant($"{x:R} {y:R} {width:R} {height:R}"));
         root.SetAttributeValue("width", width.ToString("R", CultureInfo.InvariantCulture));
         root.SetAttributeValue("height", height.ToString("R", CultureInfo.InvariantCulture));
         return new(root.ToString(SaveOptions.DisableFormatting), new(width, height), baseline,
-            root.Attribute("data-texeed-breaks") is not null, (string?)root.Attribute("data-texeed-cjk-font"));
+            breaks is not null, (string?)root.Attribute("data-texeed-cjk-font"), slices);
+    }
+
+    private static SvgSlice[] InlineSlicesFor(XElement root, string breaks, double left, double width)
+    {
+        try
+        {
+            var positions = breaks.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Parse);
+            var edges = ChatInlineBreaks.SafeEdges(left, left + width, positions, MacSvgInkBounds.Read(root));
+            return Enumerable.Range(1, edges.Count - 1)
+                .Select(i => new SvgSlice(edges[i - 1] - left, edges[i] - edges[i - 1])).ToArray();
+        }
+        catch (Exception error) when (error is InvalidDataException or RegexMatchTimeoutException)
+        {
+            // Keep the SVG readable as a whole if this dvisvgm shape cannot be measured safely.
+            return [];
+        }
     }
 
     private static double Parse(string value) =>

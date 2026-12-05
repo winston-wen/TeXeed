@@ -52,6 +52,10 @@ final class PDFPreview: NSView {
     private var positions: [URL: PDFReadingState] = [:]
     private var pendingReadingState: PDFReadingState?
     private var annotationCapture: Task<Void, Never>?
+    private var marking = false
+    private var pointerMonitor: Any?
+    private var secondaryPress: (event: NSEvent, document: PDFDocument?, opensMenu: Bool)?
+    private var secondaryMenu: Task<Void, Never>?
     private var highlight: (page: PDFPage, annotation: PDFAnnotation)?
     private var highlightTimer: Task<Void, Never>?
 
@@ -69,6 +73,26 @@ final class PDFPreview: NSView {
         cropAnalysis?.cancel()
         highlightTimer?.cancel()
         annotationCapture?.cancel()
+        secondaryMenu?.cancel()
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if let pointerMonitor { NSEvent.removeMonitor(pointerMonitor) }
+        pointerMonitor = nil
+        secondaryMenu?.cancel()
+        secondaryPress = nil
+        cancelAnnotation()
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil else { return }
+        pointerMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged,
+                                                                    .leftMouseUp, .rightMouseDown,
+                                                                    .rightMouseUp, .keyDown, .cursorUpdate]) { [weak self] event in
+            self?.handlePreviewEvent(event) == true ? nil : event
+        }
     }
 
     func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool) {
@@ -113,8 +137,10 @@ final class PDFPreview: NSView {
     }
 
     func beginAnnotation() {
-        guard originalData != nil, pageCount > 0, onAnnotateSelection != nil, annotationOverlay.isHidden else { return }
-        annotationOverlay.isHidden = false
+        guard canMark, !marking else { return }
+        annotationOverlay.clearSelection()
+        marking = true
+        annotationOverlay.updateCursor(marking: true)
         window?.makeFirstResponder(annotationOverlay)
         onAnnotationModeChanged?(true)
     }
@@ -122,9 +148,12 @@ final class PDFPreview: NSView {
     func cancelAnnotation() {
         annotationCapture?.cancel()
         annotationCapture = nil
-        guard !annotationOverlay.isHidden else { return }
+        secondaryMenu?.cancel()
+        secondaryMenu = nil
         annotationOverlay.clearSelection()
-        annotationOverlay.isHidden = true
+        guard marking else { return }
+        marking = false
+        annotationOverlay.updateCursor(marking: false)
         if window?.firstResponder === annotationOverlay { window?.makeFirstResponder(viewer) }
         onAnnotationModeChanged?(false)
     }
@@ -234,20 +263,8 @@ final class PDFPreview: NSView {
         viewer.minScaleFactor = 0.2
         viewer.maxScaleFactor = 3
         viewer.autoScales = true
-        viewer.onSourceClick = { [weak self] page, x, y in self?.onInverse?(page, x, y) }
-        viewer.canAnnotate = { [weak self] in self?.onAnnotateSelection != nil }
-        viewer.onAnnotate = { [weak self] in
-            guard let self else { return }
-            if let selected = viewer.currentSelection, selected.string?.isEmpty == false, !selected.pages.isEmpty {
-                captureTextSelection(selected)
-            } else {
-                beginAnnotation()
-            }
-        }
+        viewer.contextMenu = { [weak self] event in self?.contextMenu(at: event.locationInWindow) }
         annotationOverlay.viewer = viewer
-        annotationOverlay.isHidden = true
-        annotationOverlay.onCancel = { [weak self] in self?.cancelAnnotation() }
-        annotationOverlay.onSelect = { [weak self] rect in self?.captureAnnotation(rect) }
 
         emptyLabel.textColor = .secondaryLabelColor
         emptyLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -516,7 +533,158 @@ final class PDFPreview: NSView {
 
     private func noteUserNavigation() {
         pendingReadingState = nil
+        annotationOverlay.refreshAfterScroll()
         onUserScroll?()
+    }
+
+    private struct SourceLocation {
+        let document: PDFDocument
+        let page: Int
+        let x: Double
+        let y: Double
+    }
+
+    private var canMark: Bool {
+        originalData != nil && pageCount > 0 && annotationCapture == nil && onAnnotateSelection != nil
+    }
+
+    // PDFKit's document view owns its own cursor menus. Resolve the preview under
+    // the pointer before AppKit forwards the event to any of those subviews.
+    func handlePreviewEvent(_ event: NSEvent) -> Bool {
+        guard let window, event.window === window, !isHiddenOrHasHiddenAncestor else { return false }
+        switch event.type {
+        case .cursorUpdate:
+            guard marking, eventHitsViewer(event) else { return false }
+            NSCursor.crosshair.set()
+            return true
+        case .keyDown:
+            guard event.keyCode == 53, marking || annotationOverlay.selectedRegion != nil,
+                  let responder = window.firstResponder as? NSView,
+                  responder === annotationOverlay || responder === viewer || responder.isDescendant(of: viewer) else { return false }
+            cancelAnnotation()
+            return true
+        case .rightMouseDown, .leftMouseDown:
+            guard eventHitsViewer(event) else { return false }
+            if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
+                secondaryMenu?.cancel()
+                let exitsMarking = marking && event.clickCount >= 2
+                secondaryPress = (event, viewer.document, !exitsMarking)
+                if exitsMarking { cancelAnnotation() }
+                return true
+            }
+            if event.modifierFlags.contains(.command), let location = sourceLocation(at: event.locationInWindow), let onInverse {
+                onInverse(location.page, location.x, location.y)
+                return true
+            }
+            let modifiers = event.modifierFlags.intersection([.option, .command, .shift])
+            guard modifiers.isEmpty, canMark else { return false }
+            viewer.clearSelection()
+            window.makeFirstResponder(marking ? annotationOverlay : viewer)
+            return annotationOverlay.startSelection(at: event.locationInWindow)
+        case .leftMouseDragged:
+            if secondaryPress?.event.type == .leftMouseDown { return true }
+            guard annotationOverlay.isDragging else { return false }
+            annotationOverlay.dragSelection(to: event.locationInWindow)
+            return true
+        case .rightMouseUp, .leftMouseUp:
+            let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
+            if let press = secondaryPress, press.event.type == downType {
+                secondaryPress = nil
+                if press.opensMenu && viewer.document === press.document { presentContextMenu(for: press.event) }
+                return true
+            }
+            guard event.type == .leftMouseUp, annotationOverlay.isDragging else { return false }
+            annotationOverlay.finishSelection(at: event.locationInWindow)
+            if marking {
+                if let region = annotationOverlay.selectedRegion { captureAnnotation(region) }
+                else { onAnnotationError?("请拖动选择一个区域。") }
+                annotationOverlay.clearSelection()
+            }
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func eventHitsViewer(_ event: NSEvent) -> Bool {
+        guard viewer.bounds.contains(viewer.convert(event.locationInWindow, from: nil)),
+              let content = window?.contentView else { return false }
+        let point = content.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+        guard let hit = content.hitTest(point), !(hit is NSScroller) else { return false }
+        return hit === viewer || hit.isDescendant(of: viewer) || hit === emptyLabel
+    }
+
+    private func presentContextMenu(for press: NSEvent) {
+        let document = viewer.document
+        let point = press.locationInWindow
+        secondaryMenu = Task { [weak self] in
+            if self?.marking == true {
+                try? await Task.sleep(for: .seconds(NSEvent.doubleClickInterval + 0.02))
+            }
+            guard !Task.isCancelled, let self, viewer.document === document,
+                  window === press.window, !isHiddenOrHasHiddenAncestor else { return }
+            secondaryMenu = nil
+            contextMenu(at: point).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)
+        }
+    }
+
+    func contextMenu(at windowPoint: NSPoint) -> NSMenu {
+        if let documentView = viewer.documentView, let region = annotationOverlay.selectedRegion,
+           !region.contains(documentView.convert(windowPoint, from: nil)) {
+            annotationOverlay.clearSelection()
+        }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let location = sourceLocation(at: windowPoint)
+        let inverse = NSMenuItem(title: "跳转到源码", action: #selector(jumpFromContext(_:)), keyEquivalent: "")
+        inverse.target = self
+        inverse.representedObject = location
+        inverse.isEnabled = location != nil && onInverse != nil
+        menu.addItem(inverse)
+
+        let annotate = NSMenuItem(title: "AI 圈点", action: #selector(markFromContext(_:)), keyEquivalent: "")
+        annotate.target = self
+        annotate.representedObject = viewer.document
+        annotate.isEnabled = canMark && (!marking || annotationOverlay.selectedRegion != nil)
+        menu.addItem(annotate)
+        if marking {
+            let finish = NSMenuItem(title: "结束 AI 圈点", action: #selector(endMarkingFromContext), keyEquivalent: "")
+            finish.target = self
+            menu.addItem(finish)
+        }
+        return menu
+    }
+
+    @objc private func jumpFromContext(_ item: NSMenuItem) {
+        guard let point = item.representedObject as? SourceLocation, viewer.document === point.document else { return }
+        onInverse?(point.page, point.x, point.y)
+    }
+
+    @objc private func markFromContext(_ item: NSMenuItem) {
+        guard let document = item.representedObject as? PDFDocument, viewer.document === document, canMark else { return }
+        if let region = annotationOverlay.selectedRegion {
+            captureAnnotation(region)
+            annotationOverlay.clearSelection()
+        } else if !marking {
+            if let selected = viewer.currentSelection, selected.string?.isEmpty == false, !selected.pages.isEmpty {
+                captureTextSelection(selected)
+            } else {
+                beginAnnotation()
+            }
+        }
+    }
+
+    @objc private func endMarkingFromContext() { cancelAnnotation() }
+
+    private func sourceLocation(at windowPoint: NSPoint) -> SourceLocation? {
+        guard let document = viewer.document else { return nil }
+        let viewPoint = viewer.convert(windowPoint, from: nil)
+        guard let page = viewer.page(for: viewPoint, nearest: false) else { return nil }
+        let index = document.index(for: page)
+        let pagePoint = viewer.convert(viewPoint, to: page)
+        guard (0..<document.pageCount).contains(index), page.bounds(for: viewer.displayBox).contains(pagePoint) else { return nil }
+        let media = page.bounds(for: .mediaBox)
+        return SourceLocation(document: document, page: index + 1, x: pagePoint.x - media.minX, y: media.maxY - pagePoint.y)
     }
 
     private func captureTextSelection(_ selection: PDFSelection) {
@@ -535,7 +703,7 @@ final class PDFPreview: NSView {
             return PDFAnnotationRegion(page: index + 1, rect: rect)
         }
         guard !regions.isEmpty else { return }
-        annotationAnchor = convert(anchor, from: viewer)
+        setAnnotationAnchor(at: anchor)
         captureAnnotation(data, regions: regions)
     }
 
@@ -543,7 +711,6 @@ final class PDFPreview: NSView {
         guard annotationCapture == nil, let data = originalData,
               let document = viewer.document, let documentView = viewer.documentView else { return }
         let viewRect = viewer.convert(selection, from: documentView)
-        annotationAnchor = convert(viewRect, from: viewer)
         let start = CGPoint(x: viewRect.midX, y: viewRect.minY)
         let end = CGPoint(x: viewRect.midX, y: viewRect.maxY)
         guard let startPage = viewer.page(for: start, nearest: true),
@@ -564,8 +731,19 @@ final class PDFPreview: NSView {
             guard !originalRect.isEmpty else { return nil }
             return PDFAnnotationRegion(page: index + 1, rect: originalRect)
         }
-        guard !regions.isEmpty else { return }
+        guard let first = regions.first, let firstPage = document.page(at: first.page - 1) else { return }
+        setAnnotationAnchor(at: viewer.convert(first.rect, from: firstPage))
         captureAnnotation(data, regions: regions)
+    }
+
+    private func setAnnotationAnchor(at region: CGRect) {
+        let local = convert(region, from: viewer)
+        let viewport = convert(viewer.bounds, from: viewer)
+        let width = min(28, viewport.width)
+        let height = min(24, viewport.height)
+        let x = min(max(local.minX + 4, viewport.minX), viewport.maxX - width)
+        let y = min(max(local.maxY - height, viewport.minY), viewport.maxY - height)
+        annotationAnchor = CGRect(x: x, y: y, width: width, height: height)
     }
 
     private func captureAnnotation(_ data: Data, regions: [PDFAnnotationRegion]) {
@@ -741,15 +919,16 @@ private enum PDFAnnotationRender {
 @MainActor
 private final class PDFAnnotationOverlay: NSView {
     weak var viewer: PDFView?
-    var onSelect: ((CGRect) -> Void)?
-    var onCancel: (() -> Void)?
 
     private var start: CGPoint?
     private var end: CGPoint?
     private var lastDragLocation: CGPoint?
     private var autoScroll: Timer?
+    private(set) var isDragging = false
+    private var marking = false
 
     override var acceptsFirstResponder: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     private var selection: CGRect? {
         guard let start, let end else { return nil }
@@ -757,9 +936,15 @@ private final class PDFAnnotationOverlay: NSView {
                       width: abs(start.x - end.x), height: abs(start.y - end.y))
     }
 
+    var selectedRegion: CGRect? {
+        guard let selection, selection.width >= 2, selection.height >= 2 else { return nil }
+        return selection
+    }
+
     func clearSelection() {
         start = nil
         end = nil
+        isDragging = false
         lastDragLocation = nil
         stopAutoScroll()
         needsDisplay = true
@@ -772,37 +957,29 @@ private final class PDFAnnotationOverlay: NSView {
 
     override func resetCursorRects() {
         super.resetCursorRects()
-        addCursorRect(bounds, cursor: .crosshair)
+        if marking { addCursorRect(bounds, cursor: .crosshair) }
     }
 
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 { onCancel?() }
-        else { super.keyDown(with: event) }
+    func updateCursor(marking: Bool) {
+        self.marking = marking
+        window?.invalidateCursorRects(for: self)
+        (marking ? NSCursor.crosshair : NSCursor.arrow).set()
     }
 
-    override func menu(for event: NSEvent) -> NSMenu? {
-        let menu = NSMenu()
-        let item = NSMenuItem(title: "结束区域批注", action: #selector(endAnnotation), keyEquivalent: "")
-        item.target = self
-        menu.addItem(item)
-        return menu
-    }
-
-    @objc private func endAnnotation() { onCancel?() }
-
-    override func mouseDown(with event: NSEvent) {
-        guard let documentView = viewer?.documentView else { return }
-        window?.makeFirstResponder(self)
-        let point = documentView.convert(event.locationInWindow, from: nil)
+    func startSelection(at windowPoint: CGPoint) -> Bool {
+        guard let documentView = viewer?.documentView else { return false }
+        clearSelection()
+        let point = documentView.convert(windowPoint, from: nil)
         start = point
         end = point
-        needsDisplay = true
+        isDragging = true
+        return true
     }
 
-    override func mouseDragged(with event: NSEvent) {
-        lastDragLocation = event.locationInWindow
-        updateSelection(at: event.locationInWindow)
-        if scrollDirection(at: event.locationInWindow) != 0 {
+    func dragSelection(to windowPoint: CGPoint) {
+        lastDragLocation = windowPoint
+        updateSelection(at: windowPoint)
+        if selectedRegion != nil && scrollDirection(at: windowPoint) != 0 {
             if autoScroll == nil {
                 let timer = Timer(timeInterval: 0.04, target: self, selector: #selector(scrollAtEdge), userInfo: nil, repeats: true)
                 autoScroll = timer
@@ -813,16 +990,17 @@ private final class PDFAnnotationOverlay: NSView {
         }
     }
 
-    override func mouseUp(with event: NSEvent) {
-        updateSelection(at: event.locationInWindow)
-        let selected = selection
-        clearSelection()
-        if let selected, selected.width >= 2, selected.height >= 2 { onSelect?(selected) }
+    func finishSelection(at windowPoint: CGPoint) {
+        updateSelection(at: windowPoint)
+        isDragging = false
+        lastDragLocation = nil
+        stopAutoScroll()
+        if selectedRegion == nil { clearSelection() }
     }
 
-    override func scrollWheel(with event: NSEvent) {
-        viewer?.documentView?.enclosingScrollView?.scrollWheel(with: event)
+    func refreshAfterScroll() {
         if let lastDragLocation { updateSelection(at: lastDragLocation) }
+        else { needsDisplay = true }
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -878,51 +1056,7 @@ private final class PDFAnnotationOverlay: NSView {
 
 @MainActor
 private final class SourcePDFView: PDFView {
-    var onSourceClick: ((Int, Double, Double) -> Void)?
-    var canAnnotate: (() -> Bool)?
-    var onAnnotate: (() -> Void)?
+    var contextMenu: ((NSEvent) -> NSMenu?)?
 
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        guard let hit = super.hitTest(point) else { return nil }
-        // PDFKit has a document view below this view. Route our annotation menu and source-navigation gesture here.
-        if let event = NSApp.currentEvent {
-            if sourceLocation(for: event) != nil { return self }
-            if event.window === window, canAnnotate?() == true,
-               event.type == .rightMouseDown || (event.type == .leftMouseDown && event.modifierFlags.contains(.control)) { return self }
-        }
-        return hit
-    }
-
-    override func menu(for event: NSEvent) -> NSMenu? {
-        let native = super.menu(for: event)
-        guard canAnnotate?() == true, (document?.pageCount ?? 0) > 0 else { return native }
-        let menu = native?.copy() as? NSMenu ?? NSMenu()
-        let item = NSMenuItem(title: "区域批注", action: #selector(annotateSelection), keyEquivalent: "")
-        item.target = self
-        if !menu.items.isEmpty { menu.insertItem(.separator(), at: 0) }
-        menu.insertItem(item, at: 0)
-        return menu
-    }
-
-    @objc private func annotateSelection() { onAnnotate?() }
-
-    override func mouseDown(with event: NSEvent) {
-        if let (page, x, y) = sourceLocation(for: event), let onSourceClick {
-            onSourceClick(page, x, y)
-        } else {
-            super.mouseDown(with: event)
-        }
-    }
-
-    private func sourceLocation(for event: NSEvent) -> (Int, Double, Double)? {
-        guard onSourceClick != nil, event.type == .leftMouseDown, event.modifierFlags.contains(.command),
-              event.window === window, let document else { return nil }
-        let viewPoint = convert(event.locationInWindow, from: nil)
-        guard let page = page(for: viewPoint, nearest: false) else { return nil }
-        let index = document.index(for: page)
-        let pagePoint = convert(viewPoint, to: page)
-        guard (0..<document.pageCount).contains(index), page.bounds(for: displayBox).contains(pagePoint) else { return nil }
-        let media = page.bounds(for: .mediaBox)
-        return (index + 1, pagePoint.x - media.minX, media.maxY - pagePoint.y)
-    }
+    override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
 }

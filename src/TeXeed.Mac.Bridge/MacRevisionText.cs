@@ -271,6 +271,29 @@ internal static class MacRevisionText
         return AiRevisionText.Normalize(baseline, result, RevisionMathScope.Inline);
     }
 
+    internal static List<AiRevisionRow> Delete(AiRevisionDraft baseline, IReadOnlyList<AiRevisionRow> rows, string[] rowIds)
+    {
+        var selected = rowIds.ToHashSet(StringComparer.Ordinal);
+        if (selected.Count == 0 || selected.Any(id => !rows.Any(row => row.Id == id && !row.Locked)))
+            throw new InvalidOperationException("所选段落已改变，请重新选择。");
+        var kept = new List<AiRevisionRow>();
+        foreach (var row in rows)
+        {
+            if (!selected.Contains(row.Id)) { kept.Add(row); continue; }
+            var protectedRow = RevisionBuffer.From(row, RevisionMathScope.Inline).ProtectedOnly().Apply(row);
+            if (protectedRow.Text.Length > 0) kept.Add(protectedRow);
+            else if (kept.Count == 0 && row.Links.Count > 0) kept.Add(protectedRow with { Level = 0 });
+            else if (kept.Count > 0 && row.Links.Count > 0)
+            {
+                var previous = kept[^1];
+                kept[^1] = previous with { Links = [.. previous.Links, .. row.Links.Select(link => link with { Offset = previous.Text.Length })] };
+            }
+        }
+        if (kept.Count == 0 && rows.FirstOrDefault() is { } empty)
+            kept.Add(empty with { Text = "", Level = 0 });
+        return AiRevisionText.Normalize(baseline, kept, RevisionMathScope.Inline);
+    }
+
     internal static AiTurn Save(AiConversation conversation, AiTurn original, AiRevisionDraft baseline, List<AiRevisionRow> rows,
         string author, string? operationId)
     {

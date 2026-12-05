@@ -134,6 +134,11 @@ struct AIMathSpec: Codable, Hashable {
     let display: Bool
 }
 
+struct AIMathSlice: Decodable {
+    let left: Double
+    let width: Double
+}
+
 struct AIMathResult: Decodable {
     let source: String
     let display: Bool
@@ -142,6 +147,7 @@ struct AIMathResult: Decodable {
     let height: Double
     let baseline: Double
     let error: String?
+    var slices: [AIMathSlice]? = nil
 
     var specification: AIMathSpec { .init(source: source, display: display) }
 }
@@ -220,6 +226,12 @@ struct AIBranchLink: Decodable, Equatable {
     let targetTurnId: String?
 }
 
+struct AIBookmark: Decodable {
+    let id: String
+    let label: String
+    let anchor: AIAnswerAnchor?
+}
+
 struct AITurn: Decodable, Equatable {
     let id: String
     let question: String
@@ -252,6 +264,7 @@ struct AIConversation: Decodable {
     let references: [AIReference]
     let attachments: [AIAttachment]
     let children: [AIBranchLink]
+    let bookmarks: [AIBookmark]?
     let pendingRevision: AIRevisionClarification?
 }
 

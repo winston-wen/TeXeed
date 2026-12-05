@@ -1,6 +1,10 @@
 import AppKit
 import CryptoKit
 
+private enum SourceContextCommand {
+    case comment, indent, outdent, find, replace, format
+}
+
 @MainActor
 final class SourceEditor: NSView, NSTextViewDelegate {
     struct NavigationState: Codable, Equatable {
@@ -15,6 +19,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onViewportChange: (() -> Void)?
     var onUserInteraction: (() -> Void)?
     var onSync: (() -> Void)?
+    var onFormat: (() -> Void)?
     var onAnnotateSelection: (([AISourceQuote]) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
@@ -52,6 +57,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     private var restoredNavigation: [String: NavigationState] = [:]
     private let emptyDocument = EditorDocument(path: "")
     private var activePath: String?
+    var documentPath: String? { activePath }
     private var activeDocument: EditorDocument { activePath.flatMap { documents[$0] } ?? emptyDocument }
     private var viewportNotificationPending = false
     private var reportedViewport: (line: Int, column: Int)?
@@ -88,6 +94,26 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         activePath = nil
         emptyDocument.load("")
         showActiveDocument()
+    }
+
+    func renameSession(_ previous: String, to next: String) {
+        if let document = documents.removeValue(forKey: previous) {
+            document.updateLanguage(for: next)
+            documents[next] = document
+        }
+        if let pending = restoredNavigation.removeValue(forKey: previous) { restoredNavigation[next] = pending }
+        if activePath == previous { activePath = next }
+    }
+
+    func moveDocument(_ path: String, to editor: SourceEditor) {
+        guard self !== editor else { return }
+        if let navigation = restoredNavigation.removeValue(forKey: path) {
+            editor.restoredNavigation[path] = navigation
+        }
+        guard let document = documents[path] else { return }
+        if activePath == path { clearDocument() }
+        documents[path] = nil
+        editor.documents[path] = document
     }
 
     func navigationSnapshot() -> [String: NavigationState] {
@@ -334,6 +360,21 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             guard let self, document === activeDocument else { return false }
             return activePath != nil && onAnnotateSelection != nil
         }
+        document.textView.formatAvailable = { [weak self, weak document] in
+            guard let self, document === activeDocument else { return false }
+            return activePath != nil && onFormat != nil
+        }
+        document.textView.contextCommand = { [weak self, weak document] command in
+            guard let self, document === activeDocument else { return }
+            switch command {
+            case .comment: toggleComments()
+            case .indent: indent()
+            case .outdent: indent(outdent: true)
+            case .find: find()
+            case .replace: find(replacing: true)
+            case .format: onFormat?()
+            }
+        }
         document.textView.annotate = { [weak self, weak document] ranges in
             guard let self, document === activeDocument else { return }
             handleAnnotation(ranges)
@@ -460,7 +501,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     var viewportChanged: (() -> Void)?
     private(set) var lineStarts = [0]
     private(set) var isLoading = false
-    private let language: SourceLanguage
+    private var language: SourceLanguage
     var usesTeXCommands: Bool { language != .markdown }
     private let storage = NSTextStorage()
     private let layoutManager = NSLayoutManager()
@@ -534,6 +575,14 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.undoManager?.removeAllActions()
         textView.setSelectedRange(NSRange(location: min(oldOffset, storage.length), length: 0))
         isLoading = false
+    }
+
+    func updateLanguage(for path: String) {
+        let next = SourceLanguage(path: path)
+        guard language != next else { return }
+        language = next
+        textView.usesTeXCompletion = usesTeXCommands
+        recolor(NSRange(location: 0, length: storage.length))
     }
 
     func setWrap(_ enabled: Bool) {
@@ -694,6 +743,8 @@ private final class EditorTextView: NSTextView {
     var tab: ((Bool) -> Bool)?
     var userInteraction: (() -> Void)?
     var annotationAvailable: (() -> Bool)?
+    var formatAvailable: (() -> Bool)?
+    var contextCommand: ((SourceContextCommand) -> Void)?
     var annotate: (([NSRange]) -> Void)?
     var cancelAnnotation: (() -> Void)?
     var isAnnotationMarking = false {
@@ -828,22 +879,69 @@ private final class EditorTextView: NSTextView {
         else { super.otherMouseDown(with: event) }
     }
 
-    override func rightMouseDown(with event: NSEvent) {
+    override func menu(for event: NSEvent) -> NSMenu? {
         userInteraction?()
-        super.rightMouseDown(with: event)
+        let selection = contextSelection(at: convert(event.locationInWindow, from: nil))
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        @discardableResult
+        func item(_ title: String, _ action: Selector, enabled: Bool = true,
+                  key: String = "", modifiers: NSEvent.ModifierFlags = .command) -> NSMenuItem {
+            let result = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            result.target = self
+            result.isEnabled = enabled
+            result.keyEquivalentModifierMask = modifiers
+            menu.addItem(result)
+            return result
+        }
+
+        item("批注到当前会话", #selector(annotateFromMenu(_:)), enabled: annotationAvailable?() == true)
+            .representedObject = selection.map(NSValue.init(range:))
+        menu.addItem(.separator())
+        item("撤销", #selector(undoFromMenu), enabled: isEditable && documentUndo.canUndo, key: "z")
+        item("重做", #selector(redoFromMenu), enabled: isEditable && documentUndo.canRedo, key: "z", modifiers: [.command, .shift])
+        menu.addItem(.separator())
+        item("剪切", #selector(cut(_:)), enabled: isEditable && !selection.isEmpty, key: "x")
+        item("复制", #selector(copy(_:)), enabled: !selection.isEmpty, key: "c")
+        item("粘贴", #selector(paste(_:)), enabled: isEditable && NSPasteboard.general.availableType(from: [.string]) != nil, key: "v")
+        item("全选", #selector(selectAll(_:)), enabled: !string.isEmpty, key: "a")
+        menu.addItem(.separator())
+        let commands: [(String, SourceContextCommand, Bool)] = [
+            ("切换注释", .comment, isEditable && usesTeXCompletion),
+            ("增加缩进", .indent, isEditable), ("减少缩进", .outdent, isEditable),
+            ("查找", .find, true), ("替换", .replace, isEditable),
+            ("格式化文档", .format, isEditable && formatAvailable?() == true)
+        ]
+        for (title, command, enabled) in commands {
+            item(title, #selector(runContextCommand(_:)), enabled: enabled).representedObject = command
+        }
+        return menu
     }
 
-    override func menu(for event: NSEvent) -> NSMenu? {
+    private func contextSelection(at localPoint: NSPoint) -> [NSRange] {
         let ranges = annotationRanges
-        let native = super.menu(for: event)
-        guard annotationAvailable?() == true else { return native }
-        let menu = native?.copy() as? NSMenu ?? NSMenu()
-        let item = NSMenuItem(title: "批注到当前会话", action: #selector(annotateFromMenu(_:)), keyEquivalent: "")
-        item.target = self
-        item.representedObject = ranges.map(NSValue.init(range:))
-        if !menu.items.isEmpty { menu.insertItem(.separator(), at: 0) }
-        menu.insertItem(item, at: 0)
-        return menu
+        guard !ranges.isEmpty, let manager = layoutManager, let container = textContainer else { return ranges }
+        let point = NSPoint(x: localPoint.x - textContainerOrigin.x, y: localPoint.y - textContainerOrigin.y)
+        for range in ranges {
+            let glyphs = manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            var hit = false
+            manager.enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: glyphs, in: container) { rect, stop in
+                if rect.contains(point) { hit = true; stop.pointee = true }
+            }
+            if hit { return ranges }
+        }
+        let location = selectedRange().location
+        clearAdditionalCarets()
+        setSelectedRange(NSRange(location: location, length: 0))
+        return []
+    }
+
+    @objc private func undoFromMenu() { documentUndo.undo() }
+
+    @objc private func redoFromMenu() { documentUndo.redo() }
+
+    @objc private func runContextCommand(_ item: NSMenuItem) {
+        if let command = item.representedObject as? SourceContextCommand { contextCommand?(command) }
     }
 
     override func resetCursorRects() {

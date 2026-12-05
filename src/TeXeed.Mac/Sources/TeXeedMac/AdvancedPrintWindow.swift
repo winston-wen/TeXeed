@@ -696,7 +696,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
 
 @MainActor private final class FlippedPrintView: NSView { override var isFlipped: Bool { true } }
 
-@MainActor private final class AdvancedPrintNSWindow: NSWindow {
+@MainActor private final class AdvancedPrintNSWindow: TeXeedWindow {
     var refresh: (() -> Void)?
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 96 { refresh?() } else { super.keyDown(with: event) }
@@ -778,7 +778,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
 
     init(navigate: @escaping (Int) -> Void) {
         self.navigate = navigate
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 620), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let window = TeXeedWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 620), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         super.init(window: window)
         window.title = "打印预览"
         window.minSize = NSSize(width: 650, height: 450)

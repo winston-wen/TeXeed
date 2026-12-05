@@ -3,34 +3,129 @@ import AppKit
 @MainActor
 final class AdditionalPDFDocks: NSView {
     enum Axis: String, Codable { case columns, rows }
-    enum Edge { case left, right, top, bottom }
+    enum Edge: Equatable { case left, right, top, bottom }
+
+    enum Destination: Equatable {
+        case edge(Edge)
+        case base(group: WorkspaceTabGroup, index: Int?, split: Bool)
+        case dock(id: String, index: Int?)
+    }
+
+    struct Group: Codable, Equatable {
+        let id: String
+        var tabs: [String]
+        var active: String
+
+        mutating func remove(_ path: String) {
+            guard let position = tabs.firstIndex(of: path) else { return }
+            tabs.remove(at: position)
+            if active == path { active = tabs.isEmpty ? "" : tabs[min(position, tabs.count - 1)] }
+        }
+
+        mutating func insert(_ path: String, at position: Int?) {
+            let previous = tabs.firstIndex(of: path)
+            if let previous { tabs.remove(at: previous) }
+            let proposed = position ?? tabs.count
+            let insertion = previous.map { $0 < proposed && position != nil ? proposed - 1 : proposed } ?? proposed
+            tabs.insert(path, at: min(max(insertion, 0), tabs.count))
+            active = path
+        }
+    }
 
     indirect enum Layout: Codable, Equatable {
+        case workspace
         case pane(path: String)
+        case group(Group)
         case split(axis: Axis, ratio: Double, first: Layout, second: Layout)
 
         var paths: [String] {
             switch self {
+            case .workspace: return []
             case let .pane(path): return [path]
+            case let .group(group): return group.tabs
             case let .split(_, _, first, second): return first.paths + second.paths
+            }
+        }
+
+        var hasWorkspace: Bool {
+            switch self {
+            case .workspace: return true
+            case let .split(_, _, first, second): return first.hasWorkspace || second.hasWorkspace
+            default: return false
+            }
+        }
+
+        var outerRatio: Double? {
+            guard case let .split(_, ratio, _, _) = self else { return nil }
+            return ratio
+        }
+
+        var groups: [Group] {
+            switch self {
+            case let .group(group): return [group]
+            case let .split(_, _, first, second): return first.groups + second.groups
+            default: return []
+            }
+        }
+
+        func sharesGeometry(with other: Layout) -> Bool {
+            switch (self, other) {
+            case (.workspace, .workspace): return true
+            case let (.group(a), .group(b)): return a.id == b.id
+            case let (.split(axis, ratio, first, second), .split(otherAxis, otherRatio, otherFirst, otherSecond)):
+                return axis == otherAxis && ratio == otherRatio
+                    && first.sharesGeometry(with: otherFirst) && second.sharesGeometry(with: otherSecond)
+            default: return false
+            }
+        }
+
+        func group(containing path: String) -> Group? {
+            switch self {
+            case let .group(group): return group.tabs.contains(path) ? group : nil
+            case let .split(_, _, first, second): return first.group(containing: path) ?? second.group(containing: path)
+            default: return nil
+            }
+        }
+
+        func group(id: String) -> Group? {
+            switch self {
+            case let .group(group): return group.id == id ? group : nil
+            case let .split(_, _, first, second): return first.group(id: id) ?? second.group(id: id)
+            default: return nil
             }
         }
 
         func removing(_ target: String) -> Layout? {
             switch self {
+            case .workspace: return self
             case let .pane(path): return path == target ? nil : self
+            case var .group(group):
+                group.remove(target)
+                return group.tabs.isEmpty ? nil : .group(group)
             case let .split(axis, ratio, first, second):
                 return Self.join(axis, ratio, first.removing(target), second.removing(target))
             }
         }
 
-        func replacing(_ target: String, with replacement: Layout) -> Layout {
+        func renaming(_ previous: String, to next: String) -> Layout {
             switch self {
-            case let .pane(path): return path == target ? replacement : self
+            case .workspace: return self
+            case let .pane(path): return .pane(path: path == previous ? next : path)
+            case var .group(group):
+                if let index = group.tabs.firstIndex(of: previous) { group.tabs[index] = next }
+                if group.active == previous { group.active = next }
+                return .group(group)
             case let .split(axis, ratio, first, second):
-                return .split(axis: axis, ratio: ratio,
-                              first: first.replacing(target, with: replacement),
-                              second: second.replacing(target, with: replacement))
+                return .split(axis: axis, ratio: ratio, first: first.renaming(previous, to: next), second: second.renaming(previous, to: next))
+            }
+        }
+
+        func updating(_ updated: Group) -> Layout {
+            switch self {
+            case let .group(current): return current.id == updated.id ? .group(updated) : self
+            case let .split(axis, ratio, first, second):
+                return .split(axis: axis, ratio: ratio, first: first.updating(updated), second: second.updating(updated))
+            default: return self
             }
         }
 
@@ -45,12 +140,33 @@ final class AdditionalPDFDocks: NSView {
         }
 
         func validated(seen: inout Set<String>) -> Layout? {
+            var hasWorkspace = false
+            var groups = Set<String>()
+            return validated(seen: &seen, hasWorkspace: &hasWorkspace, groups: &groups)
+        }
+
+        private func validated(seen: inout Set<String>, hasWorkspace: inout Bool, groups: inout Set<String>) -> Layout? {
             switch self {
-            case let .pane(path): return !path.isEmpty && seen.insert(path).inserted ? self : nil
+            case .workspace:
+                guard !hasWorkspace else { return nil }
+                hasWorkspace = true
+                return self
+            case let .pane(path):
+                let migrated = Layout.group(Group(id: path, tabs: [path], active: path))
+                return migrated.validated(seen: &seen, hasWorkspace: &hasWorkspace, groups: &groups)
+            case var .group(group):
+                group.tabs = group.tabs.filter { !$0.isEmpty && seen.insert($0).inserted }
+                guard let first = group.tabs.first else { return nil }
+                if !group.tabs.contains(group.active) { group.active = first }
+                if !groups.insert(group.id).inserted {
+                    group = Group(id: UUID().uuidString, tabs: group.tabs, active: group.active)
+                    groups.insert(group.id)
+                }
+                return .group(group)
             case let .split(axis, ratio, first, second):
-                let checkedFirst = first.validated(seen: &seen)
-                let checkedSecond = second.validated(seen: &seen)
-                return Self.join(axis, ratio.isFinite ? min(max(ratio, 0.05), 0.95) : 0.5, checkedFirst, checkedSecond)
+                let checkedFirst = first.validated(seen: &seen, hasWorkspace: &hasWorkspace, groups: &groups)
+                let checkedSecond = second.validated(seen: &seen, hasWorkspace: &hasWorkspace, groups: &groups)
+                return Self.join(axis, ratio.isFinite ? min(max(ratio, 0.1), 0.9) : 0.5, checkedFirst, checkedSecond)
             }
         }
 
@@ -60,21 +176,28 @@ final class AdditionalPDFDocks: NSView {
         }
     }
 
-    static let dragType = NSPasteboard.PasteboardType("TeXeed.Desktop.pdf-tab")
+    static let dragType = NSPasteboard.PasteboardType("TeXeed.Desktop.workspace-tab")
 
     var onSelect: ((String) -> Void)?
     var onClose: ((String) -> Void)?
-    var onDock: ((String) -> Void)?
     var onInverse: ((String, Int, Double, Double) -> Void)?
     var onUserScroll: ((String) -> Void)?
     var onLayoutChange: (() -> Void)?
+    var onDrop: ((String, Destination) -> Bool)?
+    var canDrag: ((String) -> Bool)?
+    var baseTarget: ((CGPoint) -> (group: WorkspaceTabGroup, index: Int?, frame: CGRect)?)?
+    var baseOwner: ((String) -> WorkspaceTabGroup?)?
+    var canSplitBase: (() -> Bool)?
 
     private(set) var layoutState: Layout?
     private(set) var selectedPath: String?
     var paths: [String] { layoutState?.paths ?? [] }
 
     private var panes: [String: AdditionalPDFPane] = [:]
+    private var previews: [String: PDFPreview] = [:]
+    private var base: NSView?
     private var rootView: NSView?
+    private let cue = DockDropCue()
     private var palette = Palette(dark: true)
     private var invert = true
     private var autoCrop = true
@@ -82,6 +205,10 @@ final class AdditionalPDFDocks: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         clipsToBounds = true
+        setAccessibilityIdentifier("TeXeed.PreviewWorkspace")
+        registerForDraggedTypes([Self.dragType])
+        cue.isHidden = true
+        addSubview(cue)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -91,32 +218,60 @@ final class AdditionalPDFDocks: NSView {
         if !bounds.isEmpty { rootView?.frame = bounds }
     }
 
-    func add(_ path: String, beside anchor: String? = nil, at edge: Edge = .right) {
-        guard !path.isEmpty, path != anchor else { return }
-        let remaining = layoutState?.removing(path)
-        var next = Layout.pane(path: path)
-        if let remaining,
-           let neighbor = [anchor, selectedPath, remaining.paths.last].compactMap({ $0 }).first(where: { remaining.paths.contains($0) }) {
-            let placement = Self.split(.pane(path: neighbor), with: next, at: edge)
-            next = remaining.replacing(neighbor, with: placement)
-        }
+    func setBaseWorkspace(_ view: NSView) {
+        base = view
+        replaceLayout(layoutState ?? .workspace)
+    }
+
+    func add(_ path: String, at edge: Edge = .right) {
+        guard !path.isEmpty else { return }
+        let remaining = layoutState?.removing(path) ?? .workspace
+        let added = Layout.group(Group(id: UUID().uuidString, tabs: [path], active: path))
         selectedPath = path
-        replaceLayout(next, notify: true)
+        replaceLayout(Self.split(remaining, with: added, at: edge))
+    }
+
+    @discardableResult
+    func move(_ path: String, to groupID: String, at position: Int?) -> Bool {
+        guard let current = layoutState, var target = current.group(id: groupID) else { return false }
+        let sameGroup = target.tabs.contains(path)
+        guard !sameGroup || position != nil else { return false }
+        target.insert(path, at: position)
+        guard let remaining = sameGroup ? current : current.removing(path) else { return false }
+        selectedPath = path
+        replaceLayout(remaining.updating(target))
+        return true
     }
 
     func remove(_ path: String) {
         guard paths.contains(path) else { return }
-        replaceLayout(layoutState?.removing(path), notify: true)
+        replaceLayout(layoutState?.removing(path) ?? .workspace)
+    }
+
+    func renamePath(_ previous: String, to next: String) {
+        guard let layoutState, let group = layoutState.group(containing: previous) else { return }
+        if let preview = previews.removeValue(forKey: previous) {
+            wirePreview(preview, path: next)
+            previews[next] = preview
+        }
+        if selectedPath == previous { selectedPath = next }
+        let renamed = layoutState.renaming(previous, to: next)
+        self.layoutState = renamed
+        if let changed = renamed.group(id: group.id) { updatePane(changed) }
     }
 
     func select(_ path: String) {
-        guard panes[path] != nil else { return }
+        guard let layoutState, var group = layoutState.group(containing: path) else { return }
         selectedPath = path
-        refreshSelection()
+        if group.active != path {
+            group.active = path
+            self.layoutState = layoutState.updating(group)
+        }
+        updatePane(group)
     }
 
     func setPDF(path: String, url: URL?) { preview(for: path)?.display(url) }
-    func preview(for path: String) -> PDFPreview? { panes[path]?.preview }
+    func preview(for path: String) -> PDFPreview? { previews[path] }
 
     func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool) {
         palette = Palette(dark: dark)
@@ -124,16 +279,96 @@ final class AdditionalPDFDocks: NSView {
         self.autoCrop = autoCrop
         appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         paint(self, palette.preview)
-        for (path, pane) in panes {
-            pane.applyAppearance(palette, selected: selectedPath == path)
-            pane.preview.applyAppearance(dark: dark, invert: invert, autoCrop: autoCrop)
-        }
+        paint(cue, palette.accent.withAlphaComponent(0.18))
+        cue.layer?.borderColor = palette.accent.cgColor
+        cue.layer?.borderWidth = 2
+        cue.layer?.cornerRadius = 4
+        for pane in panes.values { pane.applyAppearance(palette) }
+        for preview in previews.values { preview.applyAppearance(dark: dark, invert: invert, autoCrop: autoCrop) }
         if let rootView { updateDividers(in: rootView) }
     }
 
-    func restoreLayout(_ layout: Layout?) {
+    func restoreLayout(_ layout: Layout?, legacyEdge: Edge = .right, legacyRatio: Double = 0.5) {
         var seen = Set<String>()
-        replaceLayout(layout?.validated(seen: &seen), notify: false)
+        guard let checked = layout?.validated(seen: &seen) else {
+            replaceLayout(.workspace)
+            return
+        }
+        let ratio = legacyRatio.isFinite ? min(max(legacyRatio, 0.1), 0.9) : 0.5
+        let restored = checked.hasWorkspace ? checked : Self.split(.workspace, with: checked, at: legacyEdge)
+            .settingRatio(ratio, at: [])
+        replaceLayout(restored)
+    }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        guard let path = draggedPath(sender), let target = destination(for: path, at: sender.draggingLocation) else {
+            cue.isHidden = true
+            return []
+        }
+        cue.frame = target.frame.insetBy(dx: 3, dy: 3)
+        cue.isHidden = false
+        return .move
+    }
+
+    override func draggingExited(_ sender: (any NSDraggingInfo)?) { cue.isHidden = true }
+    override func draggingEnded(_ sender: any NSDraggingInfo) { cue.isHidden = true }
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        cue.isHidden = true
+        guard let path = draggedPath(sender), let target = destination(for: path, at: sender.draggingLocation) else { return false }
+        return onDrop?(path, target.destination) == true
+    }
+
+    func destination(for path: String, at location: CGPoint) -> (destination: Destination, frame: CGRect)? {
+        let point = convert(location, from: nil)
+        guard bounds.contains(point) else { return nil }
+        let owner = layoutState?.group(containing: path)?.id
+        let baseSource = baseOwner?(path)
+        let isPDF = canDrag?(path) == true
+        guard owner != nil || baseSource != nil else { return nil }
+        let distances: [(Edge, CGFloat)] = [(.left, point.x - bounds.minX), (.right, bounds.maxX - point.x),
+                                            (.top, bounds.maxY - point.y), (.bottom, point.y - bounds.minY)]
+        let canSplit = canSplitBase?() == true
+        if let (edge, distance) = distances.min(by: { $0.1 < $1.1 }), distance < 52 {
+            if isPDF && (!paths.isEmpty || !canSplit || edge == .top || edge == .bottom) {
+                return (.edge(edge), cueBounds(for: edge))
+            }
+        }
+        if canSplit {
+            if point.x - bounds.minX < 52 { return (.base(group: .left, index: nil, split: true), cueBounds(for: .left)) }
+            if bounds.maxX - point.x < 52 { return (.base(group: .right, index: nil, split: true), cueBounds(for: .right)) }
+        }
+        if isPDF {
+            for (id, pane) in panes where pane.superview != nil {
+                let frame = pane.convert(pane.bounds, to: self)
+                guard frame.contains(point) else { continue }
+                let position = pane.insertionIndex(at: location)
+                if id == owner, position == nil { return nil }
+                return (.dock(id: id, index: position), frame)
+            }
+        }
+        if let base = baseTarget?(location), baseSource != base.group || base.index != nil {
+            return (.base(group: base.group, index: base.index, split: false), base.frame)
+        }
+        return nil
+    }
+
+    private func cueBounds(for edge: Edge) -> CGRect {
+        let width = bounds.width / 2
+        let height = bounds.height / 2
+        switch edge {
+        case .left: return CGRect(x: 0, y: 0, width: width, height: bounds.height)
+        case .right: return CGRect(x: width, y: 0, width: width, height: bounds.height)
+        case .top: return CGRect(x: 0, y: height, width: bounds.width, height: height)
+        case .bottom: return CGRect(x: 0, y: 0, width: bounds.width, height: height)
+        }
+    }
+
+    private func draggedPath(_ sender: any NSDraggingInfo) -> String? {
+        guard let source = sender.draggingSource as? NSView, source.window === window else { return nil }
+        return sender.draggingPasteboard.string(forType: Self.dragType)
     }
 
     private static func split(_ existing: Layout, with added: Layout, at edge: Edge) -> Layout {
@@ -145,31 +380,40 @@ final class AdditionalPDFDocks: NSView {
         }
     }
 
-    private func replaceLayout(_ layout: Layout?, notify: Bool) {
-        guard layout != layoutState else { refreshSelection(); return }
-        let nextPaths = layout?.paths ?? []
-        let keep = Set(nextPaths)
-        rootView?.removeFromSuperview()
-        rootView = nil
-        for pane in panes.values { pane.removeFromSuperview() }
-        panes = panes.filter { keep.contains($0.key) }
-        if selectedPath.map({ keep.contains($0) }) != true { selectedPath = nextPaths.first }
+    private func replaceLayout(_ layout: Layout) {
+        guard layout != layoutState || rootView == nil else { return }
+        let keepsGeometry = rootView != nil && layoutState?.sharesGeometry(with: layout) == true
+        let keep = Set(layout.paths)
+        for (path, preview) in previews where !keep.contains(path) { preview.removeFromSuperview() }
+        previews = previews.filter { keep.contains($0.key) }
+        if selectedPath.map({ keep.contains($0) }) != true { selectedPath = layout.paths.first }
         layoutState = layout
-        if let layout {
-            let initial = bounds.isEmpty ? NSRect(x: 0, y: 0, width: 420, height: 420) : bounds
-            let content = makeView(layout, frame: initial, route: [])
-            addSubview(content)
-            rootView = content
+        if keepsGeometry {
+            for group in layout.groups { updatePane(group) }
+            return
         }
-        if notify { onLayoutChange?() }
+        rootView?.removeFromSuperview()
+        base?.removeFromSuperview()
+        for pane in panes.values { pane.removeFromSuperview() }
+        panes = panes.filter { layout.group(id: $0.key) != nil }
+        let initial = bounds.isEmpty ? NSRect(x: 0, y: 0, width: 420, height: 420) : bounds
+        let content = makeView(layout, frame: initial, route: [])
+        addSubview(content, positioned: .below, relativeTo: cue)
+        rootView = content
     }
 
     private func makeView(_ layout: Layout, frame: NSRect, route: [Bool]) -> NSView {
         switch layout {
-        case let .pane(path):
-            let pane = panes[path] ?? createPane(path, frame: frame)
+        case .workspace:
+            let view = base ?? NSView()
+            view.frame = frame
+            return view
+        case .pane:
+            return NSView(frame: frame)
+        case let .group(group):
+            let pane = panes[group.id] ?? createPane(group.id, frame: frame)
             pane.frame = frame
-            pane.applyAppearance(palette, selected: path == selectedPath)
+            updatePane(group)
             return pane
         case let .split(axis, ratio, first, second):
             let split = PDFDockSplit(frame: frame, axis: axis, ratio: ratio, line: palette.line)
@@ -186,32 +430,29 @@ final class AdditionalPDFDocks: NSView {
         }
     }
 
-    private func createPane(_ path: String, frame: NSRect) -> AdditionalPDFPane {
-        let pane = AdditionalPDFPane(path: path, frame: frame)
-        pane.onSelect = { [weak self] in
-            self?.select(path)
-            self?.onSelect?(path)
-        }
-        pane.onClose = { [weak self] in
-            self?.onClose?(path)
-            self?.remove(path)
-        }
-        pane.onDock = { [weak self] draggedPath, edge in
-            self?.add(draggedPath, beside: path, at: edge)
-            self?.onDock?(draggedPath)
-        }
-        pane.preview.onInverse = { [weak self] page, x, y in
-            self?.select(path)
-            self?.onInverse?(path, page, x, y)
-        }
-        pane.preview.onUserScroll = { [weak self] in self?.onUserScroll?(path) }
-        pane.preview.applyAppearance(dark: palette.dark, invert: invert, autoCrop: autoCrop)
-        panes[path] = pane
+    private func createPane(_ id: String, frame: NSRect) -> AdditionalPDFPane {
+        let pane = AdditionalPDFPane(frame: frame)
+        pane.onSelect = { [weak self] path in self?.onSelect?(path) }
+        pane.onClose = { [weak self] path in self?.onClose?(path) }
+        panes[id] = pane
         return pane
     }
 
-    private func refreshSelection() {
-        for (path, pane) in panes { pane.applyAppearance(palette, selected: selectedPath == path) }
+    private func updatePane(_ group: Group) {
+        guard let pane = panes[group.id] else { return }
+        for path in group.tabs where previews[path] == nil {
+            let preview = PDFPreview(frame: .zero)
+            wirePreview(preview, path: path)
+            preview.applyAppearance(dark: palette.dark, invert: invert, autoCrop: autoCrop)
+            previews[path] = preview
+        }
+        pane.setTabs(group.tabs, active: group.active, preview: previews[group.active])
+        pane.applyAppearance(palette)
+    }
+
+    private func wirePreview(_ preview: PDFPreview, path: String) {
+        preview.onInverse = { [weak self] page, x, y in self?.onInverse?(path, page, x, y) }
+        preview.onUserScroll = { [weak self] in self?.onUserScroll?(path) }
     }
 
     private func updateDividers(in view: NSView) {
@@ -224,6 +465,11 @@ final class AdditionalPDFDocks: NSView {
 }
 
 @MainActor
+private final class DockDropCue: NSView {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+@MainActor
 private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     var onMove: ((Double) -> Void)?
     var line: NSColor
@@ -231,7 +477,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     private var resizing = false
 
     override var isFlipped: Bool { true }
-    override var dividerThickness: CGFloat { 2 }
+    override var dividerThickness: CGFloat { 4 }
     override var dividerColor: NSColor { line }
 
     init(frame: NSRect, axis: AdditionalPDFDocks.Axis, ratio: Double, line: NSColor) {
@@ -246,7 +492,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     required init?(coder: NSCoder) { nil }
 
     private var available: CGFloat { max(0, (isVertical ? bounds.width : bounds.height) - dividerThickness) }
-    private var minimum: CGFloat { min(available / 2, isVertical ? 220 : 110) }
+    private var minimum: CGFloat { available * 0.1 }
 
     func paneFrames() -> (CGRect, CGRect) {
         let first = min(available - minimum, max(minimum, (available * ratio).rounded()))
@@ -276,7 +522,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
         let expectedExtent = isVertical ? expectedFrame.width : expectedFrame.height
         // A temporary minimum-size clamp during window resize should not overwrite the divider preference.
         guard abs(actualExtent - expectedExtent) > 0.5 else { return }
-        let actual = min(max(Double(actualExtent / available), 0.05), 0.95)
+        let actual = min(max(Double(actualExtent / available), 0.1), 0.9)
         if abs(actual - ratio) >= 0.001 {
             ratio = actual
             onMove?(actual)
@@ -294,119 +540,137 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
 
 @MainActor
 private final class AdditionalPDFPane: NSView {
-    let preview: PDFPreview
-    var onSelect: (() -> Void)?
-    var onClose: (() -> Void)?
-    var onDock: ((String, AdditionalPDFDocks.Edge) -> Void)?
+    var onSelect: ((String) -> Void)?
+    var onClose: ((String) -> Void)?
 
-    private let path: String
-    private let header = NSView()
-    private let tab: PDFDockTab
-    private let dropCue = NSView()
-    private lazy var close = ActionButton("关闭预览", symbol: "xmark") { [weak self] in self?.onClose?() }
+    private let header = NSScrollView()
+    private let strip = NSStackView()
+    private var tabs: [String] = []
+    private var active: String?
+    private weak var mountedPreview: PDFPreview?
+    private var palette = Palette(dark: true)
 
     override var isFlipped: Bool { true }
 
-    init(path: String, frame: NSRect) {
-        self.path = path
-        preview = PDFPreview(frame: NSRect(x: 0, y: 36, width: max(220, frame.width), height: max(30, frame.height - 36)))
-        tab = PDFDockTab(path: path)
+    override init(frame: NSRect) {
         super.init(frame: frame)
         clipsToBounds = true
-        addSubview(preview)
+        setAccessibilityIdentifier("TeXeed.PreviewGroup")
+        header.drawsBackground = false
+        header.hasHorizontalScroller = false
+        strip.orientation = .horizontal
+        strip.alignment = .centerY
+        strip.spacing = 3
+        strip.edgeInsets = NSEdgeInsets(top: 0, left: 5, bottom: 0, right: 5)
+        header.documentView = strip
         addSubview(header)
-        header.addSubview(tab)
-        header.addSubview(close)
-        dropCue.isHidden = true
-        addSubview(dropCue)
-        tab.activate = { [weak self] in self?.onSelect?() }
-        registerForDraggedTypes([AdditionalPDFDocks.dragType])
     }
 
     required init?(coder: NSCoder) { nil }
 
     override func layout() {
         super.layout()
-        let headerHeight: CGFloat = 36
-        header.frame = CGRect(x: 0, y: 0, width: bounds.width, height: headerHeight)
-        tab.frame = CGRect(x: 7, y: 4, width: max(0, bounds.width - 40), height: 28)
-        close.frame = CGRect(x: max(0, bounds.width - 31), y: 5, width: 26, height: 26)
-        let size = NSSize(width: max(1, bounds.width), height: max(1, bounds.height - headerHeight))
-        let scale = min(1, size.width / 220, size.height / 30)
-        preview.frame = CGRect(origin: CGPoint(x: 0, y: headerHeight), size: size)
-        // Keep the preview controls reachable in a newly split, compact pane.
-        preview.bounds = CGRect(x: 0, y: 0, width: size.width / scale, height: size.height / scale)
+        header.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 42)
+        strip.frame = CGRect(x: 0, y: 0, width: max(1, strip.fittingSize.width), height: header.contentSize.height)
+        if let preview = mountedPreview {
+            let size = NSSize(width: max(1, bounds.width), height: max(1, bounds.height - header.frame.height))
+            preview.frame = CGRect(origin: CGPoint(x: 0, y: header.frame.maxY), size: size)
+            let scale = max(0.01, min(1, size.width / 220, size.height / 30))
+            preview.bounds = CGRect(x: 0, y: 0, width: size.width / scale, height: size.height / scale)
+        }
     }
 
-    func applyAppearance(_ palette: Palette, selected: Bool) {
+    func insertionIndex(at location: CGPoint) -> Int? {
+        let inHeader = header.convert(location, from: nil)
+        guard header.bounds.contains(inHeader) else { return nil }
+        let point = strip.convert(location, from: nil)
+        return strip.arrangedSubviews.firstIndex { point.x < $0.frame.midX } ?? tabs.count
+    }
+
+    func setTabs(_ paths: [String], active: String, preview: PDFPreview?) {
+        if mountedPreview !== preview {
+            if mountedPreview?.superview === self { mountedPreview?.removeFromSuperview() }
+            if let preview {
+                preview.removeFromSuperview()
+                addSubview(preview, positioned: .below, relativeTo: header)
+            }
+            mountedPreview = preview
+        }
+        guard paths != tabs || active != self.active else { return }
+        tabs = paths
+        self.active = active
+        for view in strip.arrangedSubviews { strip.removeArrangedSubview(view); view.removeFromSuperview() }
+        for (position, path) in tabs.enumerated() {
+            let tab = PDFDockTab(path: path)
+            tab.activate = { [weak self] in self?.onSelect?(path) }
+            let close = ActionButton("关闭预览", symbol: "xmark") { [weak self] in self?.onClose?(path) }
+            close.widthAnchor.constraint(equalToConstant: 20).isActive = true
+            let chip = NSStackView(views: [tab, close])
+            chip.orientation = .horizontal
+            chip.spacing = 1
+            chip.alignment = .centerY
+            chip.heightAnchor.constraint(equalToConstant: 31).isActive = true
+            let menu = closeMenu(position: position)
+            chip.menu = menu
+            tab.menu = menu
+            close.menu = menu
+            strip.addArrangedSubview(chip)
+        }
+        applyAppearance(palette)
+        needsLayout = true
+    }
+
+    func applyAppearance(_ palette: Palette) {
+        self.palette = palette
         paint(header, palette.sidebar)
-        paint(tab, selected ? palette.panel : palette.sidebar)
-        tab.layer?.cornerRadius = 5
-        tab.setTitleColor(selected ? palette.accent : palette.ink)
-        close.contentTintColor = palette.muted
-        paint(dropCue, palette.accent.withAlphaComponent(0.2))
-        dropCue.layer?.borderColor = palette.accent.cgColor
-        dropCue.layer?.borderWidth = 1
-    }
-
-    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
-
-    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        guard draggedPath(sender) != nil, let edge = edge(of: sender) else {
-            dropCue.isHidden = true
-            return []
+        for (index, view) in strip.arrangedSubviews.enumerated() {
+            guard let chip = view as? NSStackView, tabs.indices.contains(index),
+                  let tab = chip.arrangedSubviews.first as? PDFDockTab else { continue }
+            let selected = tabs[index] == active
+            paint(chip, selected ? palette.panel : palette.sidebar)
+            chip.layer?.cornerRadius = 4
+            tab.setTitleColor(selected ? palette.accent : palette.muted)
+            (chip.arrangedSubviews.last as? ActionButton)?.contentTintColor = palette.muted
         }
-        let x = bounds.width * 0.28
-        let y = bounds.height * 0.28
-        switch edge {
-        case .left: dropCue.frame = CGRect(x: 0, y: 0, width: x, height: bounds.height)
-        case .right: dropCue.frame = CGRect(x: bounds.width - x, y: 0, width: x, height: bounds.height)
-        case .top: dropCue.frame = CGRect(x: 0, y: 0, width: bounds.width, height: y)
-        case .bottom: dropCue.frame = CGRect(x: 0, y: bounds.height - y, width: bounds.width, height: y)
+    }
+
+    private func closeMenu(position: Int) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let scopes: [(String, [String])] = [
+            ("全部关闭", tabs),
+            ("关闭其他标签", tabs.enumerated().compactMap { $0.offset == position ? nil : $0.element }),
+            ("关闭左侧标签", Array(tabs.prefix(position))),
+            ("关闭右侧标签", Array(tabs.dropFirst(position + 1))),
+        ]
+        for (title, paths) in scopes {
+            let item = NSMenuItem(title: title, action: #selector(closeTabs(_:)), keyEquivalent: "")
+            item.target = self
+            item.isEnabled = !paths.isEmpty
+            item.representedObject = paths
+            menu.addItem(item)
         }
-        dropCue.isHidden = false
-        return .move
+        return menu
     }
 
-    override func draggingExited(_ sender: (any NSDraggingInfo)?) { dropCue.isHidden = true }
-
-    override func draggingEnded(_ sender: any NSDraggingInfo) { dropCue.isHidden = true }
-
-    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-        dropCue.isHidden = true
-        guard let source = draggedPath(sender), let edge = edge(of: sender) else { return false }
-        onDock?(source, edge)
-        return true
-    }
-
-    private func draggedPath(_ sender: any NSDraggingInfo) -> String? {
-        guard sender.draggingSource != nil, let source = sender.draggingPasteboard.string(forType: AdditionalPDFDocks.dragType),
-              !source.isEmpty, source != path else { return nil }
-        return source
-    }
-
-    private func edge(of sender: any NSDraggingInfo) -> AdditionalPDFDocks.Edge? {
-        let point = convert(sender.draggingLocation, from: nil)
-        guard bounds.contains(point), bounds.width > 0, bounds.height > 0 else { return nil }
-        let x = point.x / bounds.width
-        let y = point.y / bounds.height
-        let distances: [(AdditionalPDFDocks.Edge, CGFloat)] = [(.left, x), (.right, 1 - x), (.top, y), (.bottom, 1 - y)]
-        guard let edge = distances.min(by: { $0.1 < $1.1 }), edge.1 < 0.28 else { return nil }
-        return edge.0
+    @objc private func closeTabs(_ item: NSMenuItem) {
+        guard let paths = item.representedObject as? [String] else { return }
+        let close = onClose
+        for path in paths { close?(path) }
     }
 }
 
 @MainActor
 final class PDFDockTab: NSButton, NSDraggingSource {
     var activate: (() -> Void)?
-    private let path: String
+    let tabKey: String
 
-    init(path: String) {
-        self.path = path
+    init(path: String, title: String? = nil) {
+        tabKey = path
         super.init(frame: .zero)
-        title = "预览 · " + URL(fileURLWithPath: path).lastPathComponent
+        self.title = title ?? ("预览 · " + URL(fileURLWithPath: path).lastPathComponent)
         toolTip = path
-        setAccessibilityLabel(title)
+        setAccessibilityLabel(self.title)
         isBordered = false
         alignment = .left
         cell?.lineBreakMode = .byTruncatingMiddle
@@ -440,7 +704,7 @@ final class PDFDockTab: NSButton, NSDraggingSource {
             } else if hypot(next.locationInWindow.x - start.x, next.locationInWindow.y - start.y) >= 5 {
                 stop.pointee = true
                 let pasteboard = NSPasteboardItem()
-                pasteboard.setString(path, forType: AdditionalPDFDocks.dragType)
+                pasteboard.setString(tabKey, forType: AdditionalPDFDocks.dragType)
                 let item = NSDraggingItem(pasteboardWriter: pasteboard)
                 let image = NSImage(size: bounds.size)
                 if let bitmap = bitmapImageRepForCachingDisplay(in: bounds) {
@@ -448,7 +712,7 @@ final class PDFDockTab: NSButton, NSDraggingSource {
                     image.addRepresentation(bitmap)
                 }
                 item.setDraggingFrame(bounds, contents: image)
-                beginDraggingSession(with: [item], event: event, source: self)
+                beginDraggingSession(with: [item], event: next, source: self)
             }
         }
     }
