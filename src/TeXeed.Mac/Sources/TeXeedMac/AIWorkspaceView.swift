@@ -192,6 +192,8 @@ enum AIKeychain {
     private var practicePlacements: [PracticePlacement] = []
     private var tablePlacements: [TablePlacement] = []
     private var tableViews: [TableIdentity: AIReadingTable] = [:]
+    private var hasDisplayFormulaRows = false
+    private var formulaScrollers: [ObjectIdentifier: AIReadingFormulaScrollView] = [:]
     private weak var menuReader: AIReadingTextView?
     private var practiceLayout: Task<Void, Never>?
     private var answerSpans: [(id: String, range: NSRange)] = []
@@ -853,6 +855,14 @@ enum AIKeychain {
         NotificationCenter.default.addObserver(self, selector: #selector(updateVisibleFormulas),
                                                name: NSView.boundsDidChangeNotification, object: reading.contentView)
         transcript.onVerticalNavigation = { [weak self] finished in self?.trackReadingNavigation(finished: finished) }
+        transcript.onFormulaScroll = { [weak self] event in
+            guard let self, !formulaScrollers.isEmpty else { return false }
+            let pointer = event.window == nil ? window?.convertPoint(fromScreen: event.locationInWindow) : event.locationInWindow
+            guard let pointer else { return false }
+            let point = transcript.convert(pointer, from: nil)
+            let formula = formulaScrollers.values.first { $0.frame.contains(point) }
+            return formula?.scrollFormula(with: event) == true
+        }
         NotificationCenter.default.addObserver(self, selector: #selector(readingScrollBegan),
                                                name: NSScrollView.willStartLiveScrollNotification, object: reading)
         NotificationCenter.default.addObserver(self, selector: #selector(readingScrollChanged),
@@ -1126,6 +1136,7 @@ enum AIKeychain {
         if historyRevealPending { revealHistoryRow() }
         if let revisionSurface { scheduleRevisionResize(revisionSurface) }
         scheduleReadingLaneRefresh()
+        if hasDisplayFormulaRows { schedulePracticeLayout() }
         guard followsLiveReply, readingResize == nil else { return }
         readingResize = Task { [weak self] in
             guard let self else { return }
@@ -1204,6 +1215,7 @@ enum AIKeychain {
     }
 
     func displayHistory(_ page: AIRevisionHistoryPage) {
+        clearDisplayFormulaScrollers()
         formulaWidthAnchor = nil
         renderedReadingInsets = nil
         renderedFormulaNumberTabStop = nil
@@ -1242,6 +1254,7 @@ enum AIKeychain {
     var darkReadingTheme: Bool { palette.dark }
 
     func displayHistoricalQuote(_ anchor: AIAnswerAnchor) {
+        clearDisplayFormulaScrollers()
         formulaWidthAnchor = nil
         renderedReadingInsets = nil
         renderedFormulaNumberTabStop = nil
@@ -1268,6 +1281,7 @@ enum AIKeychain {
     }
 
     private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil) {
+        clearDisplayFormulaScrollers()
         formulaWidthAnchor = nil
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
@@ -2221,7 +2235,7 @@ enum AIKeychain {
     }
 
     private func schedulePracticeLayout() {
-        guard (!practicePlacements.isEmpty || !tablePlacements.isEmpty), practiceLayout == nil else { return }
+        guard (!practicePlacements.isEmpty || !tablePlacements.isEmpty || hasDisplayFormulaRows), practiceLayout == nil else { return }
         practiceLayout = Task { [weak self] in
             guard let self else { return }
             practiceLayout = nil
@@ -2295,6 +2309,7 @@ enum AIKeychain {
             refreshTableSpacer(placement, width: width)
         }
         let outer = visibleCharacters(of: transcript)
+        if hasDisplayFormulaRows { placeDisplayFormulaScrollers(in: outer) }
         let responder = window?.firstResponder as? NSView
         var needsFormulaAssets = false
         for placement in tablePlacements {
@@ -2347,6 +2362,35 @@ enum AIKeychain {
         let visible = scroller.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: 0, dy: -180)
         let glyphs = manager.glyphRange(forBoundingRect: visible, in: container)
         return manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+    }
+
+    private func clearDisplayFormulaScrollers() {
+        hasDisplayFormulaRows = false
+        for view in formulaScrollers.values { view.removeFromSuperview() }
+        formulaScrollers.removeAll(keepingCapacity: true)
+    }
+
+    private func placeDisplayFormulaScrollers(in visible: NSRange) {
+        guard let storage = transcript.textStorage else { return }
+        let range = NSIntersectionRange(visible, NSRange(location: 0, length: storage.length))
+        var retained = Set<ObjectIdentifier>()
+        storage.enumerateAttribute(.attachment, in: range) { value, range, _ in
+            guard let formula = value as? AIReadingDisplayFormulaAttachment,
+                  let glyph = placementRectangle(range.location, in: transcript) else { return }
+            guard formula.overflows(glyph.width) else { formula.horizontalOffset = 0; return }
+            guard glyph.intersects(transcript.visibleRect) else { return }
+            let key = ObjectIdentifier(formula)
+            let view = formulaScrollers[key] ?? AIReadingFormulaScrollView(formula)
+            let height = formula.bounds.height + AIReadingDisplayFormulaAttachment.scrollBarHeight
+            let frame = NSRect(x: glyph.minX, y: glyph.midY - height / 2, width: glyph.width, height: height)
+            if view.superview == nil { transcript.addSubview(view) }
+            view.place(in: frame)
+            retained.insert(key)
+            formulaScrollers[key] = view
+        }
+        for key in Array(formulaScrollers.keys) where !retained.contains(key) {
+            formulaScrollers.removeValue(forKey: key)?.removeFromSuperview()
+        }
     }
 
     private func placementRectangle(_ offset: Int, in reader: AIReadingTextView) -> NSRect? {
@@ -2408,13 +2452,17 @@ enum AIKeychain {
             output.append(text)
         }
 
-        func appendBranch(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) {
+        func branchText(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) -> NSAttributedString {
             var linked = style
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
             linked[.texeedBranchMarker] = true
             let bubble = " " + AIReadingTypography.chatBubble
             let title = branch.targetTurnId == nil ? bubble : bubble + " " + branch.title
-            output.append(AIReadingTypography.chatText(title, attributes: linked))
+            return AIReadingTypography.chatText(title, attributes: linked)
+        }
+
+        func appendBranch(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) {
+            output.append(branchText(branch, style))
         }
 
         func appendEditor() {
@@ -2538,6 +2586,7 @@ enum AIKeychain {
                     }
                     let start = output.length
                     let formulaGroup: AIFormulaGroup?
+                    let numberFont = AIReadingTypography.displayEquationNumber
                     if let reference = formula.reference {
                         formulaGroup = nil
                         var linked = renderedStyle
@@ -2556,9 +2605,17 @@ enum AIKeychain {
                         let visible = formula.parenthesize == true ? "(" + title + ")" : title
                         output.append(NSAttributedString(string: visible, attributes: linked))
                     } else {
+                        let displayRow: AIFormulaGroup.DisplayRow?
+                        if formula.display, !inTable {
+                            let numberWidth = formula.number.map { (("(" + $0 + ")") as NSString).size(withAttributes: [.font: numberFont]).width }
+                            let linkWidth = links[marker...].prefix { $0.0 <= NSMaxRange(formula.range) }
+                                .reduce(CGFloat.zero) { $0 + branchText($1.1, renderedStyle).size().width }
+                            displayRow = .init(numberWidth: numberWidth, linkWidth: linkWidth)
+                            hasDisplayFormulaRows = true
+                        } else { displayRow = nil }
                         formulaGroup = appendFormula(formula.specification, copy: source.substring(with: formula.range),
                                                      clipboardTeX: formula.copyTex, to: output, attributes: renderedStyle,
-                                                     wraps: !inTable)
+                                                     wraps: !inTable, displayRow: displayRow)
                     }
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: output.length - start),
                                            source: formula.range, atom: true, reader: nested))
@@ -2571,7 +2628,7 @@ enum AIKeychain {
                     if formula.display, let number = formula.number, formula.reference == nil {
                         if !inTable { renderedFormulaNumberTabStop = formulaNumberTabStop }
                         var tagStyle = renderedStyle
-                        tagStyle[.font] = NSFont(name: "Times New Roman", size: 18) ?? NSFont.systemFont(ofSize: 18)
+                        tagStyle[.font] = numberFont
                         tagStyle[.texeedBranchMarker] = true
                         output.append(NSAttributedString(string: inTable ? " " : "\t", attributes: tagStyle))
                         tagStyle[.texeedDisplayFormulaNumber] = formulaGroup
@@ -2708,8 +2765,9 @@ enum AIKeychain {
 
     @discardableResult
     private func appendFormula(_ spec: AIMathSpec, copy: String, clipboardTeX: String? = nil, to result: NSMutableAttributedString,
-                               attributes: [NSAttributedString.Key: Any], wraps: Bool = true) -> AIFormulaGroup {
-        let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps)
+                               attributes: [NSAttributedString.Key: Any], wraps: Bool = true,
+                               displayRow: AIFormulaGroup.DisplayRow? = nil) -> AIFormulaGroup {
+        let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps, displayRow: displayRow)
         result.append(formulaAssets.attributedFormula(group, color: palette.ink, attributes: attributes))
         return group
     }
@@ -3688,7 +3746,7 @@ enum AIKeychain {
             image.imageScaling = .scaleProportionallyDown
             image.setAccessibilityLabel(accessibleTeX)
             let number = NSTextField(labelWithString: caption.map { "(" + $0 + ")" } ?? "")
-            number.font = NSFont(name: "Times New Roman", size: 18)
+            number.font = AIReadingTypography.displayEquationNumber
             line = NSStackView(views: [image, number])
         } else {
             equationImage = nil
@@ -4013,6 +4071,7 @@ private extension NSAttributedString.Key {
 
 @MainActor final class AIReadingTextView: NSTextView, NSLayoutManagerDelegate {
     var onVerticalNavigation: ((Bool) -> Void)?
+    var onFormulaScroll: ((NSEvent) -> Bool)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var footerMenuKey: (() -> Bool)?
     var questionSelectionScope: ((Int) -> NSRange?)?
@@ -4051,6 +4110,10 @@ private extension NSAttributedString.Key {
     }
 
     override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
+
+    override func scrollWheel(with event: NSEvent) {
+        if onFormulaScroll?(event) != true { super.scrollWheel(with: event) }
+    }
 
     override func resetCursorRects() {
         super.resetCursorRects()

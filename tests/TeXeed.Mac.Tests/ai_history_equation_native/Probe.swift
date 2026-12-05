@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import Darwin
 
 @main @MainActor
@@ -31,6 +32,7 @@ private enum Probe {
         let root = args[1]
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
         let historical = args.contains("--before")
+        let numberSize: CGFloat = args.contains("--baseline-number-font") ? 18 : 13
         func load(_ version: String? = nil) async throws -> AIRevisionHistoryPage {
             var request = BridgeRequest("aiRevisionHistory")
             request.root = root
@@ -40,7 +42,11 @@ private enum Probe {
             return try await Bridge.required(request)
         }
         let latest = try await load()
+        #if TEXEED_HISTORY_LEGACY_INIT
         let dialog = AIRevisionHistoryDialog(page: latest, dark: true, load: { try await load($0) })
+        #else
+        let dialog = AIRevisionHistoryDialog(page: latest, projectRoot: root, dark: true, load: { try await load($0) })
+        #endif
         defer { dialog.close() }
         let window = try require(NSApp.windows.first { $0.title.hasSuffix("轮 · 编辑历史") }, "Missing native history window")
         let body = try require(window.contentView, "Missing native history content")
@@ -79,6 +85,15 @@ private enum Probe {
         func label(_ title: String) -> NSTextField? {
             popover.contentViewController.map { views($0.view).compactMap { $0 as? NSTextField }.first { $0.stringValue == title } } ?? nil
         }
+        func numberMetrics(_ title: String) throws -> [String: Any] {
+            let caption = try require(label(title), "Missing native historical formula number \(title)")
+            let font = try require(caption.font, "Missing native historical formula number font")
+            try expect(font.familyName == "Times New Roman" && font.pointSize == numberSize,
+                       "Wrong historical formula number font: \(font)")
+            let line = CTLineCreateWithAttributedString(caption.attributedStringValue)
+            let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+            return ["font": font.fontName, "size": font.pointSize, "inkWidth": ink.width, "inkHeight": ink.height]
+        }
         let latestCaption = "(" + fixture.liveCaption + ")"
         let frozenCaption = "(" + fixture.historicalCaption + ")"
         try expect(chooser.indexOfSelectedItem == 0 && reader.string.contains(latestCaption), "Latest historical revision was not selected")
@@ -110,6 +125,8 @@ private enum Probe {
         try expect(offset == scroll.documentVisibleRect.minY && abs(finalY - originalY) < 0.5, "Preview moved the historical reference")
         let recordedImage = graphic()
         let assetSize = recordedImage?.image.map { [$0.size.width, $0.size.height] } ?? []
+        let captionMetrics = historical ? [:] : try numberMetrics(frozenCaption)
+        var latestMetrics: [String: Any] = [:]
         var verifiedMissing = false
         var verifiedSwitch = false
         var crossDoubleKeptPreview = false
@@ -128,6 +145,7 @@ private enum Probe {
                 let local = try activate("(1)")
                 try expect(local && graphic()?.accessibilityLabel() == fixture.single && label("(1)") != nil,
                            "The historical local reference showed the wrong formula")
+                _ = try numberMetrics("(1)")
                 let before = scroll.documentVisibleRect.minY
                 try doubleClick("(1)")
                 let selection = reader.selectedRange()
@@ -151,6 +169,7 @@ private enum Probe {
                 let newer = try activate(latestCaption)
                 try expect(newer && graphic()?.accessibilityLabel() == fixture.single && label(latestCaption) != nil,
                            "The previous version's preview survived the version switch")
+                latestMetrics = try numberMetrics(latestCaption)
                 verifiedSwitch = true
             }
         }
@@ -162,7 +181,8 @@ private enum Probe {
                 "netLiveHeapBytes": bytes, "previewControls": controls, "missingStayedMissing": verifiedMissing,
                 "switchReloadedPreview": verifiedSwitch, "crossDoubleKeptPreview": crossDoubleKeptPreview,
                 "localDoubleRevealedFormula": localDoubleRevealedFormula,
-                "localTargetViewportFrame": localTargetViewportFrame, "localOffsets": localOffsets]
+                "localTargetViewportFrame": localTargetViewportFrame, "localOffsets": localOffsets,
+                "savedCaptionGlyphs": captionMetrics, "latestCaptionGlyphs": latestMetrics]
     }
 
     static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }

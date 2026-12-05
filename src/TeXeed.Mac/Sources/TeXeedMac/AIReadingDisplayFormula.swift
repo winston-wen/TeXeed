@@ -1,0 +1,111 @@
+import AppKit
+
+final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
+    static let scrollBarHeight = NSScroller.scrollerWidth(for: .small, scrollerStyle: .legacy)
+    let formulaImage: NSImage
+    var horizontalOffset: CGFloat = 0
+    private let row: AIFormulaGroup.DisplayRow
+    private static let blank = NSImage(size: NSSize(width: 1, height: 1))
+
+    init(image: NSImage, bounds: NSRect, row: AIFormulaGroup.DisplayRow) {
+        self.formulaImage = image
+        self.row = row
+        super.init(data: nil, ofType: nil)
+        image.cacheMode = .never
+        self.image = image
+        self.bounds = bounds
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func overflows(_ width: CGFloat) -> Bool { width + 0.5 < bounds.width }
+
+    override func attachmentBounds(for textContainer: NSTextContainer?, proposedLineFragment line: NSRect,
+                                   glyphPosition position: NSPoint, characterIndex: Int) -> NSRect {
+        guard let storage = textContainer?.layoutManager?.textStorage, characterIndex < storage.length,
+              let paragraph = storage.attribute(.paragraphStyle, at: characterIndex, effectiveRange: nil) as? NSParagraphStyle
+        else { return bounds }
+        let inset = max(paragraph.headIndent, paragraph.firstLineHeadIndent)
+        let edge = row.numberWidth == nil ? line.maxX : min(line.maxX, paragraph.tabStops.first?.location ?? line.maxX)
+        let separator = row.numberWidth.map { $0 + 12 } ?? 0
+        let width = max(1, floor(edge - inset - separator - row.linkWidth))
+        guard overflows(width) else { return bounds }
+        return NSRect(x: bounds.minX, y: bounds.minY - Self.scrollBarHeight,
+                      width: width, height: bounds.height + Self.scrollBarHeight)
+    }
+
+    override func image(forBounds imageBounds: NSRect, textContainer: NSTextContainer?, characterIndex: Int) -> NSImage? {
+        // The ordinary TextKit glyph remains the selection and source while its visible ink scrolls independently.
+        overflows(imageBounds.width) ? Self.blank : formulaImage
+    }
+}
+
+@MainActor final class AIReadingFormulaScrollView: NSScrollView {
+    private enum WheelAxis { case horizontal, vertical }
+    let formula: AIReadingDisplayFormulaAttachment
+    private var wheelAxis: WheelAxis?
+
+    init(_ formula: AIReadingDisplayFormulaAttachment) {
+        self.formula = formula
+        super.init(frame: .zero)
+        drawsBackground = false
+        borderType = .noBorder
+        scrollerStyle = .legacy
+        hasHorizontalScroller = true
+        horizontalScroller?.controlSize = .small
+        horizontalScrollElasticity = .none
+        verticalScrollElasticity = .none
+        horizontalScroller?.alphaValue = 0.65
+        let ink = NSImageView(frame: NSRect(origin: .zero, size: formula.bounds.size))
+        ink.image = formula.formulaImage
+        ink.imageScaling = .scaleNone
+        documentView = ink
+        setAccessibilityIdentifier("TeXeed.AIReadingDisplayFormula")
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func place(in rect: NSRect) {
+        guard frame != rect else { return }
+        let offset = formula.horizontalOffset
+        frame = rect
+        scrollHorizontally(to: offset)
+    }
+
+    private func scrollHorizontally(to x: CGFloat) {
+        let offset = min(max(0, x), max(0, formula.bounds.width - contentSize.width))
+        contentView.scroll(to: NSPoint(x: offset, y: 0))
+        reflectScrolledClipView(contentView)
+    }
+
+    override func reflectScrolledClipView(_ clipView: NSClipView) {
+        super.reflectScrolledClipView(clipView)
+        if clipView === contentView, frame.width > 0 { formula.horizontalOffset = clipView.bounds.minX }
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let view = super.hitTest(point)
+        // The underlying text view owns drag selection, formula actions and annotation gestures.
+        return view === horizontalScroller ? view : nil
+    }
+
+    func scrollFormula(with event: NSEvent) -> Bool {
+        let shift = event.modifierFlags.contains(.shift)
+        let horizontal = shift && abs(event.scrollingDeltaX) < 0.01 ? event.scrollingDeltaY : event.scrollingDeltaX
+        let vertical = shift ? 0 : event.scrollingDeltaY
+        if event.phase == .began || event.phase == .mayBegin { wheelAxis = nil }
+        let hasMovement = max(abs(horizontal), abs(vertical)) > 0.01
+        if hasMovement { wheelAxis = abs(horizontal) >= abs(vertical) ? .horizontal : .vertical }
+        let local = wheelAxis != .vertical
+        if local, hasMovement {
+            let speed: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 10
+            scrollHorizontally(to: contentView.bounds.minX - horizontal * speed)
+        }
+        if event.momentumPhase == .ended { wheelAxis = nil }
+        return local
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        if !scrollFormula(with: event) { superview?.enclosingScrollView?.scrollWheel(with: event) }
+    }
+}

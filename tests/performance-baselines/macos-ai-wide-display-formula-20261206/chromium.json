@@ -1,0 +1,128 @@
+{
+  "readings": [
+    {
+      "width": 970,
+      "short": {
+        "label": "(6)",
+        "rightGap": 0,
+        "midline": 0
+      },
+      "before": {
+        "horizontal": 0,
+        "range": 1481,
+        "rowRange": 0,
+        "label": [
+          853.328125,
+          312.984375
+        ],
+        "outerY": 0,
+        "width": 710
+      },
+      "after": {
+        "horizontal": 150,
+        "range": 1481,
+        "rowRange": 0,
+        "label": [
+          853.328125,
+          312.984375
+        ],
+        "outerY": 0,
+        "width": 710
+      },
+      "afterVertical": {
+        "horizontal": 150,
+        "range": 1481,
+        "rowRange": 0,
+        "label": [
+          853.328125,
+          270.984375
+        ],
+        "outerY": 42,
+        "width": 710
+      }
+    },
+    {
+      "width": 620,
+      "short": {
+        "label": "(6)",
+        "rightGap": 0,
+        "midline": 0
+      },
+      "before": {
+        "horizontal": 150,
+        "range": 1831,
+        "rowRange": 0,
+        "label": [
+          503.328125,
+          262.984375
+        ],
+        "outerY": 42,
+        "width": 360
+      },
+      "after": {
+        "horizontal": 300,
+        "range": 1831,
+        "rowRange": 0,
+        "label": [
+          503.328125,
+          262.984375
+        ],
+        "outerY": 42,
+        "width": 360
+      },
+      "afterVertical": {
+        "horizontal": 300,
+        "range": 1831,
+        "rowRange": 0,
+        "label": [
+          503.328125,
+          220.984375
+        ],
+        "outerY": 84,
+        "width": 360
+      }
+    },
+    {
+      "width": 970,
+      "short": {
+        "label": "(6)",
+        "rightGap": 0,
+        "midline": 0
+      },
+      "before": {
+        "horizontal": 300,
+        "range": 1481,
+        "rowRange": 0,
+        "label": [
+          853.328125,
+          228.984375
+        ],
+        "outerY": 84,
+        "width": 710
+      },
+      "after": {
+        "horizontal": 450,
+        "range": 1481,
+        "rowRange": 0,
+        "label": [
+          853.328125,
+          228.984375
+        ],
+        "outerY": 84,
+        "width": 710
+      },
+      "afterVertical": {
+        "horizontal": 450,
+        "range": 1481,
+        "rowRange": 0,
+        "label": [
+          853.328125,
+          186.984375
+        ],
+        "outerY": 126,
+        "width": 710
+      }
+    }
+  ],
+  "branchReturn": true
+}

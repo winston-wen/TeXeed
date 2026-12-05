@@ -974,8 +974,8 @@ $('copy-selection').onclick=()=>{if(context)copy(context.copyQuote??context.quot
 $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();};
 const stopReaderAutoScroll=installReaderAutoScroll($('reader'),cancelReadingRestore);
 $('reader').addEventListener('wheel',event=>{
- const table=event.target.closest('.table-wrap');
- if(table&&table.scrollWidth>table.clientWidth&&Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+ const inner=event.target.closest('.table-wrap,.equation > .math');
+ if(inner&&inner.scrollWidth>inner.clientWidth&&Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
  cancelReadingRestore();
 },{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1)cancelReadingRestore();},{passive:true});
@@ -1202,7 +1202,7 @@ function prepareReadingLayout(answer){
    const clean=source.replace(/\\(?:label|tag\*?)\{[^{}]+\}/g,'').trim();
    math.innerHTML=renderRichText('$$'+clean+'$$',true);
   }
-  const tex=math.dataset.tex,svg=math.querySelector('svg'),width=svg?parseFloat(svg.getAttribute('width'))*bodySize:math.getBoundingClientRect().width*bodySize/parseFloat(getComputedStyle(math).fontSize);
+  const tex=math.dataset.tex,svg=math.querySelector('svg'),width=svg?parseFloat(svg.getAttribute('width'))*bodySize:math.scrollWidth*bodySize/parseFloat(getComputedStyle(math).fontSize);
   if(width>bodySize*5||/=|\\(?:eq|neq|equiv|leq|geq)/.test(tex))continue;
   const passage=eq.closest('.passage'),previous=passage.previousElementSibling,following=passage.nextElementSibling,prevP=previous?.querySelector('.passage-body>p'),nextP=following?.querySelector('.passage-body>p');
   const anchor=eq.id;eq.removeAttribute('id');math.id=anchor;math.dataset.display='false';

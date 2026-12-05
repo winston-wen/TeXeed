@@ -1,0 +1,52 @@
+{
+  "wide" : [
+    {
+      "afterX" : 0,
+      "artworkHeight" : 15.635798194345355,
+      "artworkWidth" : 2000,
+      "beforeX" : 0,
+      "dispatchMs" : 0.058874999999999997,
+      "labelX" : 916.01171875,
+      "netLiveBytes" : 1280,
+      "outerY" : 2373.5,
+      "rightGap" : 24,
+      "sameLine" : false,
+      "viewportWidth" : 0,
+      "visibleControls" : 28,
+      "width" : 970,
+      "withWaitMs" : 31.139125
+    },
+    {
+      "afterX" : 0,
+      "artworkHeight" : 15.635798194345355,
+      "artworkWidth" : 2000,
+      "beforeX" : 0,
+      "dispatchMs" : 0.014625000000000001,
+      "labelX" : 128,
+      "netLiveBytes" : -40880,
+      "outerY" : 2459.5,
+      "rightGap" : 462.01171875,
+      "sameLine" : false,
+      "viewportWidth" : 0,
+      "visibleControls" : 28,
+      "width" : 620,
+      "withWaitMs" : 40.063042000000003
+    },
+    {
+      "afterX" : 0,
+      "artworkHeight" : 15.635798194345355,
+      "artworkWidth" : 2000,
+      "beforeX" : 0,
+      "dispatchMs" : 0.012958000000000001,
+      "labelX" : 566.01171875,
+      "netLiveBytes" : -5296,
+      "outerY" : 2375.5,
+      "rightGap" : 374,
+      "sameLine" : false,
+      "viewportWidth" : 0,
+      "visibleControls" : 28,
+      "width" : 970,
+      "withWaitMs" : 31.659375000000001
+    }
+  ]
+}

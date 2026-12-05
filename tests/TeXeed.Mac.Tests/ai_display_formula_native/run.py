@@ -47,13 +47,18 @@ def build(directory, before=None):
         subprocess.run(["tar", "-x", "-C", snapshot], input=archive, check=True)
     else:
         snapshot = ROOT
-    return BUILD(snapshot, directory / "compiled", "Probe.swift", ("-Onone", "-j", "5"), foreground=False)
+    flags = ("-Onone", "-j", "5") + (("-DAI_DISPLAY_FORMULA_BASELINE",) if before else ())
+    return BUILD(snapshot, directory / "compiled", "Probe.swift", flags, foreground=False)
 
 
-def run(binary, directory, bridge, before, measuring=False):
+def run(binary, directory, bridge, before, measuring=False, compare_number_size=False, wide=False):
     project, home = seed(directory)
     env = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()))
-    args = (["--baseline"] if before else []) + (["--measure"] if measuring else [])
+    args = (["--baseline-number-font" if compare_number_size else "--baseline"] if before else [])
+    if measuring:
+        args.append("--measure")
+    if wide:
+        args.append("--wide")
     with (directory / "native.json").open("w") as output, (directory / "native.log").open("w") as log:
         subprocess.run([binary.resolve(), project, FIXTURE, *args], env=env, stdout=output, stderr=log, check=True, timeout=27)
     return json.loads((directory / "native.json").read_text())
@@ -65,14 +70,17 @@ if __name__ == "__main__":
     parser.add_argument("--before")
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--baseline-binary", type=Path)
+    parser.add_argument("--compare-number-size", action="store_true", help="Use a baseline with the same formula resize behavior")
     parser.add_argument("--pairs", type=int, default=0)
+    parser.add_argument("--wide", action="store_true", help="check independent horizontal scrolling and complete source actions")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/ai-display-formula-layout")
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     enclosing = Path(tempfile.mkdtemp(prefix="native-", dir=options.output))
     print(enclosing, flush=True)
     if not options.pairs:
-        run(options.binary or build(enclosing, options.before), enclosing, options.bridge, options.before)
+        run(options.binary or build(enclosing, options.before), enclosing, options.bridge, options.before,
+            compare_number_size=options.compare_number_size, wide=options.wide)
     else:
         if not options.before:
             parser.error("--pairs needs the matching --before revision")
@@ -81,10 +89,12 @@ if __name__ == "__main__":
             "baseline": options.baseline_binary or build(enclosing / "baseline-build", options.before),
         }
         for variant, binary in binaries.items():
-            run(binary, enclosing / ("warmup-" + variant), options.bridge, variant == "baseline", measuring=True)
+            run(binary, enclosing / ("warmup-" + variant), options.bridge, variant == "baseline", measuring=True,
+                compare_number_size=options.compare_number_size, wide=options.wide)
         samples = []
         for index in range(options.pairs):
             order = ["baseline", "candidate"] if index % 2 == 0 else ["candidate", "baseline"]
             samples.append({variant: run(binaries[variant], enclosing / f"{index}-{variant}", options.bridge,
-                                         variant == "baseline", measuring=True) for variant in order})
+                                         variant == "baseline", measuring=True,
+                                         compare_number_size=options.compare_number_size, wide=options.wide) for variant in order})
         (enclosing / "pairs.json").write_text(json.dumps(samples, ensure_ascii=False, indent=2) + "\n")

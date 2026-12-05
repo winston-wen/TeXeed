@@ -198,9 +198,9 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .zoomable-image:focus-visible { outline:2px solid var(--focus); outline-offset:3px }
 .math { display:inline-block; white-space:nowrap; vertical-align:baseline; cursor:text }
 .math svg { fill:currentColor }
-.equation { display:flex; align-items:center; gap:16px; margin:12px 0 16px; padding:10px 0; overflow-x:auto; min-height:25px }
-.equation .math { flex-shrink:0 }
-.answer .equation { padding-left:calc(4 * var(--reading-font)); scroll-padding-left:calc(4 * var(--reading-font)) }
+.equation { display:flex; align-items:center; gap:16px; margin:12px 0 16px; padding:10px 0; min-height:25px }
+.equation > .math { min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain }
+.answer .equation { padding-left:calc(4 * var(--reading-font)) }
 .answer .equation { margin:0; padding-top:0; padding-bottom:0 }
 .answer .equation .katex-display { margin:0 }
 .equation-number { flex-shrink:0; font:normal 400 13px/1.5 "Times New Roman",serif; color:var(--muted); margin-left:auto; padding:1px 0 1px 16px; white-space:nowrap }

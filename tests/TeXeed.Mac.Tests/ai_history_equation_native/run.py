@@ -78,6 +78,8 @@ def main():
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--probe", type=Path)
     parser.add_argument("--before-probe", type=Path)
+    parser.add_argument("--compare-number-size", action="store_true", help="Use a baseline with historical previews and an older number size")
+    parser.add_argument("--baseline-number-font", action="store_true", help="Run the functional checks against an older number size")
     parser.add_argument("--pairs", type=int, default=7)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/ai-history-equation")
     args = parser.parse_args()
@@ -89,7 +91,15 @@ def main():
     fixture = json.loads(FIXTURE.read_text())
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
-    candidate = args.probe or build(ROOT, run / "candidate", "Probe.swift", ("-O", "-j", "4"), foreground=False)
+
+    def build_history(checkout, directory):
+        dialog = (checkout / SOURCE / "AIRevisionHistoryDialog.swift").read_text()
+        flags = ("-O", "-j", "4")
+        if "init(page: AIRevisionHistoryPage, projectRoot:" not in dialog:
+            flags += ("-D", "TEXEED_HISTORY_LEGACY_INIT")
+        return build(checkout, directory, "Probe.swift", flags, foreground=False)
+
+    candidate = args.probe or build_history(ROOT, run / "candidate")
 
     def replay(executable, bridge, name, *flags, remove_target=False):
         location = run / name
@@ -107,9 +117,10 @@ def main():
         assert notebook.read_bytes() == initial
         return json.loads(result.stdout)
 
-    functional = replay(candidate, args.bridge, "functional")
+    font_flags = ("--baseline-number-font",) if args.baseline_number_font else ()
+    functional = replay(candidate, args.bridge, "functional", *font_flags)
     save(run / "functional.json", functional)
-    removed = replay(candidate, args.bridge, "removed-target", remove_target=True)
+    removed = replay(candidate, args.bridge, "removed-target", *font_flags, remove_target=True)
     assert removed["assetSize"] == functional["assetSize"] and removed["oldTeX"] == functional["oldTeX"]
     save(run / "removed-target.json", removed)
     print("PASS historical AppKit preview, frozen asset, cross/local double click, removed live target and version switch", flush=True)
@@ -121,8 +132,9 @@ def main():
         checkout.mkdir()
         archive = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", checkout], input=archive, check=True)
-        baseline = build(checkout, run / "baseline", "Probe.swift", ("-O", "-j", "4"), foreground=False)
-    variants = [("before", baseline, args.before_bridge or args.bridge, ("--before",)), ("candidate", candidate, args.bridge, ())]
+        baseline = build_history(checkout, run / "baseline")
+    before_flags = ("--baseline-number-font",) if args.compare_number_size else ("--before",)
+    variants = [("before", baseline, args.before_bridge or args.bridge, before_flags), ("candidate", candidate, args.bridge, font_flags)]
     pairs = []
     for index in range(args.pairs + 1):
         pair = {key: replay(binary, bridge, f"pair-{index:02}-{key}", "--measure", *flags)

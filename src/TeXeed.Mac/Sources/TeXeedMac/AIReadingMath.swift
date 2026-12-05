@@ -6,17 +6,24 @@ extension NSAttributedString.Key {
 }
 
 @MainActor final class AIFormulaGroup: NSObject {
+    struct DisplayRow {
+        let numberWidth: CGFloat?
+        let linkWidth: CGFloat
+    }
+
     let specification: AIMathSpec
     let source: String
     let clipboardTeX: String?
     let wraps: Bool
+    let displayRow: DisplayRow?
     fileprivate(set) var isResolved = false
 
-    init(_ specification: AIMathSpec, source: String, clipboardTeX: String? = nil, wraps: Bool) {
+    init(_ specification: AIMathSpec, source: String, clipboardTeX: String? = nil, wraps: Bool, displayRow: DisplayRow? = nil) {
         self.specification = specification
         self.source = source
         self.clipboardTeX = clipboardTeX
         self.wraps = wraps && !specification.display
+        self.displayRow = displayRow
     }
 }
 
@@ -122,7 +129,15 @@ extension NSAttributedString.Key {
                 // remaining space on the prose line before moving a whole piece.
                 result.append(NSAttributedString(string: "\u{200B}", attributes: boundary))
             }
-            let piece = attachment(spec, color: color, slice: slices.isEmpty ? nil : index)
+            let isDisplayRow = group.displayRow != nil && asset?.svg != nil
+            let natural = attachment(spec, color: color, maximumWidth: isDisplayRow ? .greatestFiniteMagnitude : 2_000,
+                                     slice: slices.isEmpty ? nil : index)
+            let piece: NSTextAttachment
+            if isDisplayRow, let row = group.displayRow, let image = natural.image {
+                piece = AIReadingDisplayFormulaAttachment(image: image, bounds: natural.bounds, row: row)
+            } else {
+                piece = natural
+            }
             let atom = NSMutableAttributedString(attributedString: NSAttributedString(attachment: piece))
             let range = NSRange(location: 0, length: atom.length)
             atom.addAttributes(attributes, range: range)

@@ -70,7 +70,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       assert.equal(await popup.locator('.equation-number').textContent(), index ? '(1)' : '(17)');
       const displayed=await page.locator('#'+id+' .equation-number').evaluate(numberStyle);
       assert.match(displayed[0],/Times New Roman/);
+      assert.equal(displayed[1],'13px');
       assert.deepEqual(await popup.locator('.equation-number').evaluate(numberStyle),displayed);
+      assert.ok(await link.evaluate(element => getComputedStyle(element).fontSize === getComputedStyle(element.parentElement).fontSize));
       assert.match(await popup.locator('.math').getAttribute('data-tex'), index ? /z=x\+y/ : /w_x.*w'/s);
       if (!index) {
         const out = process.env.TEXEED_EQREF_SCREENSHOT;

@@ -1,0 +1,349 @@
+{
+  "baseline": "B82 2a6647f",
+  "appKitMode": "Prohibited activation with offscreen reader. Glyph positions hit-tested through the actual window view hierarchy and dispatched to the production context menu on the hit reader.",
+  "windows": {
+    "revision": "2235abb",
+    "windowDIP": [
+      970,
+      900
+    ],
+    "tex": "E=mc^2\\label{energy}\\tag{6}",
+    "numberRectangle": {
+      "x": 802.37,
+      "y": 48.68,
+      "width": 16.09,
+      "height": 13.81
+    },
+    "formattedTextPointSize": 13,
+    "caption": "(6)"
+  },
+  "reader": {
+    "B82": {
+      "inlineReference": {
+        "font": "TimesNewRomanPSMT",
+        "size": 18
+      },
+      "longBaseline": {
+        "artworkHeight": 15.635798194345355,
+        "artworkWidth": 2000,
+        "nestedHorizontalScrollers": 0,
+        "sameLine": false,
+        "visibleWidth": 970
+      },
+      "preview": {
+        "advance": 20.98828125,
+        "font": "TimesNewRomanPSMT",
+        "inkHeight": 16.34765625,
+        "inkWidth": 19.51171875,
+        "size": 18,
+        "typographicHeight": 20.6982421875,
+        "visibleControls": 2
+      },
+      "short": [
+        {
+          "advance": 20.98828125,
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "typographicHeight": 20.6982421875,
+          "width": 970
+        },
+        {
+          "advance": 20.98828125,
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "typographicHeight": 20.6982421875,
+          "width": 620
+        },
+        {
+          "advance": 20.98828125,
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "typographicHeight": 20.6982421875,
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "inlineReference": {
+        "font": "TimesNewRomanPSMT",
+        "size": 18
+      },
+      "longBaseline": {
+        "artworkHeight": 15.635798194345355,
+        "artworkWidth": 2000,
+        "nestedHorizontalScrollers": 0,
+        "sameLine": false,
+        "visibleWidth": 970
+      },
+      "preview": {
+        "advance": 15.158203125,
+        "font": "TimesNewRomanPSMT",
+        "inkHeight": 11.806640625,
+        "inkWidth": 14.091796875,
+        "size": 13,
+        "typographicHeight": 14.94873046875,
+        "visibleControls": 2
+      },
+      "short": [
+        {
+          "advance": 15.158203125,
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 13,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 11.806640625,
+          "inkWidth": 14.091796875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 930.841796875,
+          "readerWidth": 970,
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "typographicHeight": 14.94873046875,
+          "width": 970
+        },
+        {
+          "advance": 15.158203125,
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 13,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 11.806640625,
+          "inkWidth": 14.091796875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 580.841796875,
+          "readerWidth": 620,
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "typographicHeight": 14.94873046875,
+          "width": 620
+        },
+        {
+          "advance": 15.158203125,
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 13,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 11.806640625,
+          "inkWidth": 14.091796875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 930.841796875,
+          "readerWidth": 970,
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "typographicHeight": 14.94873046875,
+          "width": 970
+        }
+      ]
+    }
+  },
+  "history": {
+    "candidate": {
+      "functional": {
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": true,
+        "latestCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "localDoubleRevealedFormula": true,
+        "localOffsets": [
+          0,
+          0
+        ],
+        "localTargetViewportFrame": [
+          86,
+          77.2500182390213,
+          150.0599999,
+          28.125
+        ],
+        "missingStayedMissing": true,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 2,
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "switchReloadedPreview": true
+      },
+      "removed-target": {
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": true,
+        "latestCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "localDoubleRevealedFormula": true,
+        "localOffsets": [
+          0,
+          0
+        ],
+        "localTargetViewportFrame": [
+          86,
+          77.2500182390213,
+          150.0599999,
+          28.125
+        ],
+        "missingStayedMissing": true,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 2,
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "switchReloadedPreview": true
+      }
+    },
+    "B82": {
+      "functional": {
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": true,
+        "latestCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 16.34765625,
+          "inkWidth": 33.5126953125,
+          "size": 18
+        },
+        "localDoubleRevealedFormula": true,
+        "localOffsets": [
+          0,
+          0
+        ],
+        "localTargetViewportFrame": [
+          86,
+          77.2500182390213,
+          150.0599999,
+          28.125
+        ],
+        "missingStayedMissing": true,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 2,
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 16.34765625,
+          "inkWidth": 33.5126953125,
+          "size": 18
+        },
+        "switchReloadedPreview": true
+      },
+      "removed-target": {
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": true,
+        "latestCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 16.34765625,
+          "inkWidth": 33.5126953125,
+          "size": 18
+        },
+        "localDoubleRevealedFormula": true,
+        "localOffsets": [
+          0,
+          0
+        ],
+        "localTargetViewportFrame": [
+          86,
+          77.2500182390213,
+          150.0599999,
+          28.125
+        ],
+        "missingStayedMissing": true,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 2,
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 16.34765625,
+          "inkWidth": 33.5126953125,
+          "size": 18
+        },
+        "switchReloadedPreview": true
+      }
+    }
+  },
+  "prototype": {
+    "chromiumHeadless": "159.0.8154.6",
+    "bodyNumberComputedPx": 13,
+    "livePopupNumberComputedPx": 13,
+    "historicalPopupNumberComputedPx": 13,
+    "inlineReferenceInheritsBodySize": true
+  }
+}

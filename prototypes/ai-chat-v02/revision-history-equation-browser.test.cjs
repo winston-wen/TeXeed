@@ -61,6 +61,12 @@ const fixture = require('../../tests/performance-fixtures/ai-history-equation/eq
     await preview.waitFor();
     assert.equal(await preview.locator('.math').getAttribute('data-tex'), fixture.multi + '\\tag{3}');
     assert.equal(await preview.locator('.equation-number').textContent(), '(2:3)');
+    const historicalNumber = await preview.locator('.equation-number').evaluate(element => {
+      const font = getComputedStyle(element);
+      return { family: font.fontFamily, size: font.fontSize };
+    });
+    assert.match(historicalNumber.family, /Times New Roman/);
+    assert.equal(historicalNumber.size, '13px');
     assert.equal((await link.boundingBox()).y, anchor.y);
     await link.dblclick();
     assert.equal(await preview.locator('.equation-number').textContent(), '(2:3)');
