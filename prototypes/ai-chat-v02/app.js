@@ -203,7 +203,7 @@ function transcriptHtml(turns){
 function renderTurns(){
  closeEquationPreview();
  const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
- $('thread').innerHTML=current().turns.length?transcriptHtml(current().turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p></div>';
+ $('thread').innerHTML=current().turns.length?transcriptHtml(current().turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
 }
 function sourceTextNodes(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement.closest('.same-turn-link,.heading-marker,.margin-notes,.math,svg'))nodes.push(node);}return nodes;}

@@ -2,7 +2,8 @@ import AppKit
 
 @MainActor final class AIComposerLineNumbers: NSRulerView {
     static let lineHeight: CGFloat = 20
-    static let minimumHeight: CGFloat = lineHeight * 3 + 12 + 9
+    static let defaultEditorHeight: CGFloat = lineHeight * 3 + 12 + 9
+    static let minimumEditorHeight: CGFloat = lineHeight + 12 + 9
     var ink = NSColor.secondaryLabelColor
     var paper = NSColor.textBackgroundColor
     private var starts = [0]
@@ -81,4 +82,28 @@ import AppKit
             ("\(label.number)" as NSString).draw(at: label.frame.origin, withAttributes: [.font: font, .foregroundColor: ink])
         }
     }
+}
+
+@MainActor final class AIComposerResizeHandle: NSView {
+    var onDrag: ((CGFloat) -> Void)?
+    private var lastWindowY: CGFloat?
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .resizeUpDown)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        lastWindowY = event.locationInWindow.y
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let lastWindowY else { return }
+        let y = event.locationInWindow.y
+        self.lastWindowY = y
+        onDrag?(y - lastWindowY)
+    }
+
+    override func mouseUp(with event: NSEvent) { lastWindowY = nil }
 }

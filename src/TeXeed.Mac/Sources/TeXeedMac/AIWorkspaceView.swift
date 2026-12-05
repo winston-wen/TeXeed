@@ -104,9 +104,12 @@ enum AIKeychain {
     private let transcript = AIReadingTextView()
     private let reading = NSScrollView()
     private let readerSurface = NSView()
+    private var emptyIntro: NSStackView?
     private weak var revisionSurface: AIRevisionPanel?
     private let composer = AIComposer()
     private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
+    private var composerHeight: NSLayoutConstraint?
+    private var requestedComposerHeight = AIComposerLineNumbers.defaultEditorHeight
     private let mentions = AIMentionPicker()
     private var mentionRoot: String?
     private var mentionContents: [AIMentionCandidate]?
@@ -199,6 +202,19 @@ enum AIKeychain {
     }
 
     required init?(coder: NSCoder) { nil }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        updateComposerHeight()
+    }
+
+    private func updateComposerHeight() {
+        guard let composerHeight, bounds.height > 0 else { return }
+        let minimum = AIComposerLineNumbers.minimumEditorHeight
+        let maximum = max(minimum, bounds.height * 0.65)
+        let height = min(max(requestedComposerHeight, minimum), maximum)
+        if composerHeight.constant != height { composerHeight.constant = height }
+    }
 
     func applyTheme(dark: Bool) {
         palette = Palette(dark: dark)
@@ -416,7 +432,26 @@ enum AIKeychain {
         mentions.onChoose = { [weak self] in self?.insertMention($0) }
         composer.mentionKey = { [weak self] in self?.mentions.handle($0) ?? false }
         composer.endMentions = { [weak self] in self?.mentions.dismiss() }
-        input.heightAnchor.constraint(equalToConstant: AIComposerLineNumbers.minimumHeight).isActive = true
+        let height = input.heightAnchor.constraint(equalToConstant: requestedComposerHeight)
+        height.isActive = true
+        composerHeight = height
+        let resize = AIComposerResizeHandle(frame: .zero)
+        resize.setAccessibilityIdentifier("TeXeed.AIComposerResizeHandle")
+        resize.setAccessibilityLabel("调整编辑栏高度")
+        resize.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(resize, positioned: .above, relativeTo: root)
+        NSLayoutConstraint.activate([
+            resize.topAnchor.constraint(equalTo: input.topAnchor),
+            resize.leadingAnchor.constraint(equalTo: input.leadingAnchor),
+            resize.trailingAnchor.constraint(equalTo: input.trailingAnchor),
+            resize.heightAnchor.constraint(equalToConstant: 4)
+        ])
+        resize.onDrag = { [weak self] delta in
+            guard let self, let composerHeight else { return }
+            requestedComposerHeight = composerHeight.constant + delta
+            updateComposerHeight()
+            requestedComposerHeight = composerHeight.constant
+        }
 
         let footer = NSStackView(views: [addAttachment, permissionButton, status, NSView(), modelButton, stopButton, sendButton])
         footer.orientation = .horizontal
@@ -467,6 +502,7 @@ enum AIKeychain {
     }
 
     private func renderTranscript(scrollToEnd: Bool) {
+        updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
         let savedSelection = transcript.selectedRange()
         let result = NSMutableAttributedString()
@@ -578,6 +614,36 @@ enum AIKeychain {
             reading.reflectScrolledClipView(reading.contentView)
         }
         updateVisibleFormulas()
+    }
+
+    private func updateEmptyIntro() {
+        let visible = current?.turns.isEmpty == true && current?.branchAnchor == nil && pendingQuestion == nil && retryingTurn == nil
+        guard visible else { emptyIntro?.isHidden = true; return }
+        if emptyIntro == nil {
+            let headline = NSTextField(labelWithString: "AI 对话")
+            headline.font = .systemFont(ofSize: 26, weight: .semibold)
+            let caption = NSTextField(labelWithString: "从一个问题，或一处圈点开始。")
+            let hint = NSTextField(wrappingLabelWithString: "在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。")
+            hint.maximumNumberOfLines = 0
+            let intro = NSStackView(views: [headline, caption, hint])
+            intro.orientation = .vertical
+            intro.alignment = .centerX
+            intro.spacing = 12
+            intro.translatesAutoresizingMaskIntoConstraints = false
+            readerSurface.addSubview(intro, positioned: .above, relativeTo: reading)
+            NSLayoutConstraint.activate([
+                intro.centerXAnchor.constraint(equalTo: readerSurface.centerXAnchor, constant: 6),
+                intro.topAnchor.constraint(equalTo: readerSurface.topAnchor, constant: 45),
+                intro.widthAnchor.constraint(lessThanOrEqualTo: readerSurface.widthAnchor, constant: -36),
+                intro.widthAnchor.constraint(lessThanOrEqualToConstant: 360),
+                hint.widthAnchor.constraint(lessThanOrEqualTo: intro.widthAnchor)
+            ])
+            emptyIntro = intro
+        }
+        emptyIntro?.isHidden = false
+        for (index, field) in (emptyIntro?.arrangedSubviews ?? []).enumerated() {
+            (field as? NSTextField)?.textColor = index == 0 ? palette.ink : palette.muted
+        }
     }
 
     private func practicePanel(turn: String, state: AIPracticeState) -> AIPracticePanel {

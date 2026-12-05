@@ -121,9 +121,10 @@ details[open]>summary:before { transform:rotate(90deg) }
 .thinking-label { display:inline-flex; align-items:center; gap:7px }
 .thinking-dot { display:inline-block; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid #a8bc9c; border-radius:50%; background:#a8bc9c; animation:thinking-breathe 1.6s ease-in-out infinite }
 @keyframes thinking-breathe { 0%,100%{opacity:.4} 50%{opacity:1} }
-.empty { margin:64px auto 40px; max-width:380px; text-align:center }
-.empty h2 { font-size:24px; font-weight:500 }
-.empty p { color:var(--muted); line-height:1.7 }
+.empty { margin:45px auto 35px; max-width:360px; text-align:center }
+.empty h2 { margin:0 0 12px; font-size:26px; font-weight:600 }
+.empty p { margin:0 0 12px; color:var(--muted); line-height:1.7 }
+.empty p:last-child { text-align:left }
 .status { grid-row:3; font-size:12px; color:var(--muted); max-height:44px; overflow:auto; margin:6px 0 0; padding:0 var(--text-inset) }
 
 /* Answer typography, formulas and source references. */
@@ -775,7 +776,7 @@ function transcriptHtml(turns){
 function renderTurns(){
  closeEquationPreview();
  const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
- $('thread').innerHTML=current().turns.length?transcriptHtml(current().turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p></div>';
+ $('thread').innerHTML=current().turns.length?transcriptHtml(current().turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
 }
 function sourceTextNodes(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement.closest('.same-turn-link,.heading-marker,.margin-notes,.math,svg'))nodes.push(node);}return nodes;}

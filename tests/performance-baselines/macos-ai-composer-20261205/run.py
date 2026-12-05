@@ -44,6 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
+    parser.add_argument("--baseline", default=BASELINE, help="Git ref used as the measured baseline")
     parser.add_argument("--pairs", type=int, default=5)
     args = parser.parse_args()
     report = args.output.resolve()
@@ -52,7 +53,7 @@ def main():
     print("Evidence:", run, flush=True)
     old = run / "baseline-git"
     old.mkdir()
-    archive = subprocess.check_output(["git", "archive", BASELINE, str(SOURCES)], cwd=REPO)
+    archive = subprocess.check_output(["git", "archive", args.baseline, str(SOURCES)], cwd=REPO)
     with tarfile.open(fileobj=io.BytesIO(archive)) as files:
         files.extractall(old, filter="data")
     binaries = {"baseline": run / "baseline", "candidate": run / "candidate"}
@@ -66,7 +67,7 @@ def main():
         pair = {label: run_probe(binaries[label], bridge, run / f"{index}-{label}", True) for label in order}
         if index:
             results.append(pair)
-    report.write_text(json.dumps({"baselineCommit": BASELINE, "macOS": platform.mac_ver()[0],
+    report.write_text(json.dumps({"baselineCommit": args.baseline, "macOS": platform.mac_ver()[0],
                                  "machine": subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip(),
                                  "window": [420, 450], "pairs": results}, indent=2) + "\n")
 

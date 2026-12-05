@@ -121,9 +121,10 @@ details[open]>summary:before { transform:rotate(90deg) }
 .thinking-label { display:inline-flex; align-items:center; gap:7px }
 .thinking-dot { display:inline-block; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid #a8bc9c; border-radius:50%; background:#a8bc9c; animation:thinking-breathe 1.6s ease-in-out infinite }
 @keyframes thinking-breathe { 0%,100%{opacity:.4} 50%{opacity:1} }
-.empty { margin:64px auto 40px; max-width:380px; text-align:center }
-.empty h2 { font-size:24px; font-weight:500 }
-.empty p { color:var(--muted); line-height:1.7 }
+.empty { margin:45px auto 35px; max-width:360px; text-align:center }
+.empty h2 { margin:0 0 12px; font-size:26px; font-weight:600 }
+.empty p { margin:0 0 12px; color:var(--muted); line-height:1.7 }
+.empty p:last-child { text-align:left }
 .status { grid-row:3; font-size:12px; color:var(--muted); max-height:44px; overflow:auto; margin:6px 0 0; padding:0 var(--text-inset) }
 
 /* Answer typography, formulas and source references. */

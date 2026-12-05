@@ -49,7 +49,14 @@ private struct ComposerProbe {
         try check(zip(empty, empty.dropFirst()).allSatisfy { abs(abs($0.0.frame.midY - $0.1.frame.midY) - 20) < 0.5 },
                   "Blank labels did not align with the 20-point composition line grid")
         try check(abs(scroll.bounds.height - 81) < 0.5 && abs(ruler.ruleThickness - 33) < 0.5, "Input or gutter dimensions differ from Windows")
+        guard let intro = all(view).compactMap({ $0 as? NSTextField }).first(where: { $0.stringValue == "从一个问题，或一处圈点开始。" }) else {
+            throw Failure(errorDescription: "Empty conversation help is missing")
+        }
+        try check(!intro.isHiddenOrHasHiddenAncestor, "Empty conversation help was hidden before the first send")
         capture(view, "empty")
+        view.setActivity("", sending: true, pending: "首次发送")
+        try check(intro.isHiddenOrHasHiddenAncestor, "Empty conversation help covered the first sent question")
+        view.setActivity("", sending: false)
 
         view.focusComposer()
         composer.insertText("首行\n第二行", replacementRange: NSRange(location: 0, length: 0))
@@ -74,12 +81,54 @@ private struct ComposerProbe {
         try check(bottom.last == 16 && bottom.first != 1, "Scrolled trailing newline is misaligned: \(bottom)")
         try check(composer.string == wrapped + "\n" + remainder + "\n", "Scrolling altered the draft")
         capture(view, "scrolled")
+        guard let handle = all(view).compactMap({ $0 as? AIComposerResizeHandle }).first else {
+            throw Failure(errorDescription: "Missing native input height handle")
+        }
+        try drag(handle, by: 80, in: window)
+        view.layoutSubtreeIfNeeded()
+        try check(abs(scroll.bounds.height - 161) < 0.5, "Dragging 80 points did not grow the editor and ruler")
+        try drag(handle, by: 1000, in: window)
+        view.layoutSubtreeIfNeeded()
+        try check(abs(scroll.bounds.height - view.bounds.height * 0.65) < 0.5, "The native input could grow beyond 65% of the pane")
+        try drag(handle, by: -1000, in: window)
+        view.layoutSubtreeIfNeeded()
+        try check(abs(scroll.bounds.height - 41) < 0.5, "The native input could shrink below one row")
+        try check(composer.string == wrapped + "\n" + remainder + "\n", "Resizing altered the draft")
         controller.close()
         await controller.finishCleanup()
-        print("PASS native 3-row empty composer, actual glyph-aligned line numbers, wrapping, scrolling and unchanged draft")
+        let reopened = AIWorkspaceView(frame: view.bounds)
+        window.contentView = reopened
+        let reloaded = AIWorkspaceController(view: reopened, window: window)
+        reloaded.show(root: CommandLine.arguments[1])
+        guard let restoredComposer = all(reopened).compactMap({ $0 as? NSTextView }).first(where: { $0.accessibilityLabel() == "AI 对话输入" }) else {
+            throw Failure(errorDescription: "Reopened conversation had no editor")
+        }
+        try await wait { restoredComposer.isEditable }
+        reopened.layoutSubtreeIfNeeded()
+        try check(restoredComposer.string == wrapped + "\n" + remainder + "\n", "Reopening lost the long draft or trailing newline")
+        try check(abs((restoredComposer.enclosingScrollView?.bounds.height ?? 0) - 81) < 0.5, "Reopening did not reset the editor height")
+        reloaded.close()
+        await reloaded.finishCleanup()
+        print("PASS native empty conversation, three-row editor, aligned wrap and scroll, resize limits and retained draft after reopen")
     }
+
     #endif
 
+    private static func drag(_ handle: NSView, by delta: CGFloat, in window: NSWindow) throws {
+        let start = handle.convert(NSPoint(x: handle.bounds.midX, y: handle.bounds.midY), to: nil)
+        func event(_ type: NSEvent.EventType, at point: NSPoint) throws -> NSEvent {
+            guard let value = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                                                  windowNumber: window.windowNumber, context: nil, eventNumber: 1,
+                                                  clickCount: 1, pressure: 1) else {
+                throw Failure(errorDescription: "Could not produce native drag event")
+            }
+            return value
+        }
+        let end = NSPoint(x: start.x, y: start.y + delta)
+        handle.mouseDown(with: try event(.leftMouseDown, at: start))
+        handle.mouseDragged(with: try event(.leftMouseDragged, at: end))
+        handle.mouseUp(with: try event(.leftMouseUp, at: end))
+    }
     private static func measure() async throws {
         let window = NSWindow(contentRect: NSRect(x: 60, y: 90, width: 420, height: 450),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
@@ -95,17 +144,21 @@ private struct ComposerProbe {
         let before = try await sample(view) {}
         let edit = try await sample(view) { composer.insertText(wrapped + "\n" + remainder + "\n", replacementRange: .init(location: 0, length: 0)) }
         let scroll = try await sample(view) { composer.scrollRangeToVisible(NSRange(location: composer.string.utf16.count, length: 0)) }
+        var results: [String: Any] = ["empty": before, "edit": edit, "scroll": scroll, "resize": NSNull()]
+        if let handle = all(view).first(where: { $0.accessibilityIdentifier() == "TeXeed.AIComposerResizeHandle" }) {
+            results["resize"] = try await sample(view) { try drag(handle, by: 80, in: window) }
+        }
         try check(composer.string == wrapped + "\n" + remainder + "\n", "Measurement lost the input")
-        let data = try JSONSerialization.data(withJSONObject: ["empty": before, "edit": edit, "scroll": scroll], options: [.sortedKeys])
+        let data = try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys])
         FileHandle.standardOutput.write(data + Data([10]))
         controller.close()
         await controller.finishCleanup()
     }
 
-    private static func sample(_ view: NSView, action: () -> Void) async throws -> [String: Any] {
+    private static func sample(_ view: NSView, action: () throws -> Void) async throws -> [String: Any] {
         let initial = heap()
         let start = ContinuousClock.now
-        action()
+        try action()
         view.layoutSubtreeIfNeeded()
         let synchronous = elapsed(start)
         for _ in 0..<2 {
