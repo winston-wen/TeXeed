@@ -17,6 +17,7 @@ struct PDFReadingState: Codable, Equatable {
 final class PDFPreview: NSView {
     var onInverse: ((Int, Double, Double) -> Void)?
     var onUserScroll: (() -> Void)?
+    var onUserInteraction: (() -> Void)?
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
@@ -90,7 +91,7 @@ final class PDFPreview: NSView {
         guard window != nil else { return }
         pointerMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged,
                                                                     .leftMouseUp, .rightMouseDown,
-                                                                    .rightMouseUp, .keyDown, .cursorUpdate]) { [weak self] event in
+                                                                    .rightMouseUp, .scrollWheel, .keyDown, .cursorUpdate]) { [weak self] event in
             self?.handlePreviewEvent(event) == true ? nil : event
         }
     }
@@ -576,8 +577,12 @@ final class PDFPreview: NSView {
                   responder === annotationOverlay || responder === viewer || responder.isDescendant(of: viewer) else { return false }
             clearAnnotationSelection()
             return true
+        case .scrollWheel:
+            if event.momentumPhase.isEmpty, eventHitsViewer(event) { onUserInteraction?() }
+            return false
         case .rightMouseDown, .leftMouseDown:
             guard eventHitsViewer(event) else { return false }
+            onUserInteraction?()
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
                 secondaryMenu?.cancel()
                 let exitsMarking = marking && event.clickCount >= 2

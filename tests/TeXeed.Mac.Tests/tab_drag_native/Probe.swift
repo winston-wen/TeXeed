@@ -507,6 +507,39 @@ private struct DockProbe {
                       "Switching PDF marking left more than one cursor active: \(afterRight), \(afterDock)")
         }
 
+        var visibleMenus: [[String]] = []
+        let tracking = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification,
+                                                              object: nil, queue: nil) { notification in
+            MainActor.assumeIsolated {
+                guard let context = notification.object as? NSMenu else { return }
+                visibleMenus.append(context.items.map(\.title))
+                let dismiss = Timer(timeInterval: 0.04, repeats: false) { _ in
+                    MainActor.assumeIsolated { context.cancelTrackingWithoutAnimation() }
+                }
+                RunLoop.main.add(dismiss, forMode: .eventTracking)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(tracking) }
+        var afterSecondary: [[Bool]] = []
+        for control in [false, true] {
+            try begin(0)
+            let priorMenus = visibleMenus.count
+            for type in (control ? [NSEvent.EventType.leftMouseDown, .leftMouseUp] : [.rightMouseDown, .rightMouseUp]) {
+                let event = try need(NSEvent.mouseEvent(with: type, location: points[1], modifierFlags: control ? .control : [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1), "Missing secondary-click event")
+                NSApp.sendEvent(event)
+            }
+            try await until("Showing the other PDF's actual context menu") { visibleMenus.count == priorMenus + 1 }
+            try check(visibleMenus.last == ["跳转到源码", "AI 圈点"], "A secondary click opened the wrong preview menu")
+            afterSecondary.append(states())
+            finish()
+        }
+        if !old {
+            try check(afterSecondary == [[false, false, false], [false, false, false]],
+                      "Opening another PDF's menu left a hidden marking mode active: \(afterSecondary)")
+        }
+
         var rightCaptures: [[AIPDFQuote]] = []
         right.onAnnotateSelection = { quotes, _ in rightCaptures.append(quotes) }
         try drag(1)
@@ -546,7 +579,8 @@ private struct DockProbe {
         }
         let controls = panes.flatMap { walk($0) }.filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
         let result: [String: Any] = ["afterRight": afterRight, "afterDock": afterDock, "afterEscape": afterEscape, "retainedUnarmed": keptUnarmed,
-                                     "retainedConfirmedCapture": keptCapture, "visibleControls": controls, "samples": timings]
+                                     "retainedConfirmedCapture": keptCapture, "afterSecondary": afterSecondary,
+                                     "visibleControls": controls, "samples": timings]
         try JSONSerialization.data(withJSONObject: result, options: .sortedKeys).write(to: project.appendingPathComponent("pdf-marking.json"))
         log("PASS three-pane PDF context annotation check")
     }

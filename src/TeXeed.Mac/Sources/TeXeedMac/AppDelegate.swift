@@ -78,6 +78,7 @@ import UniformTypeIdentifiers
     private var primaryPreviewEntry: String?
     private var basePDFEntries: [WorkspaceTabGroup: String] = [:]
     private var basePDFFiles: [WorkspaceTabGroup: String] = [:]
+    private weak var markingPDFPreview: PDFPreview?
     private var dockEdge = AdditionalPDFDocks.Edge.right
     private var dockFiles: [String: String] = [:]
     private var previewReadings: [String: PDFReadingState] = [:]
@@ -689,11 +690,20 @@ import UniformTypeIdentifiers
 
     private func wirePDFAnnotations(_ preview: PDFPreview, for mainPath: String?) {
         preview.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
+        preview.onUserInteraction = { [weak self, weak preview] in
+            guard let preview else { return }
+            self?.cancelPDFMarking(except: preview)
+        }
         preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
-            guard enabled, let self else { return }
-            cancelSourceMarking()
-            cancelAnswerMarking()
-            cancelPDFMarking(except: preview)
+            guard let self, let preview else { return }
+            if enabled {
+                cancelSourceMarking()
+                cancelAnswerMarking()
+                cancelPDFMarking(except: preview)
+                markingPDFPreview = preview
+            } else if markingPDFPreview === preview {
+                markingPDFPreview = nil
+            }
         }
         preview.onAnnotateSelection = { [weak self, weak preview] blocks, revision in
             guard let self, let preview, let root = state.entry?.project.root else { return }
@@ -706,9 +716,7 @@ import UniformTypeIdentifiers
     }
 
     private func cancelPDFMarking(except survivor: PDFPreview? = nil) {
-        let base = WorkspaceTabGroup.allCases.map { workspace.pdfPreview(in: $0) }
-        let docked = workspace.additionalDocks.paths.compactMap { workspace.additionalDocks.preview(for: $0) }
-        for preview in base + docked where preview !== survivor { preview.endAnnotationMode() }
+        if let preview = markingPDFPreview, preview !== survivor { preview.endAnnotationMode() }
     }
 
     private func performAIProjectTool(_ request: AIProjectToolRequest) async throws -> AIProjectToolReply {
