@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--baseline", default="a867601")
     parser.add_argument("--measure", type=int, default=0)
     parser.add_argument("--verify", action="store_true", help="Assert the native Windows geometry and painted ink with Sarasa SC installed")
+    parser.add_argument("--highlight", action="store_true", help="Also verify actual current-line fill and benchmark caret movement")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
@@ -39,7 +40,7 @@ def main():
         result.check_returncode()
         return result.stdout
 
-    mode = "--verify" if args.verify else "--geometry"
+    mode = "--verify-highlight" if args.highlight else "--verify" if args.verify else "--geometry"
     (run / "geometry.jsonl").write_text(sample(candidate, run / "geometry", mode), encoding="utf-8")
     if args.measure:
         previous = run / "previous"
@@ -48,11 +49,14 @@ def main():
         subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
         baseline = build(previous, run / "baseline", "Probe.swift")
         pairs = []
-        versions = [("baseline", baseline), ("candidate", candidate)]
+        mode = "--measure-highlight" if args.highlight else "--measure"
+        versions = [("baseline", baseline, mode), ("candidate", candidate, mode)]
+        if args.highlight:
+            versions.append(("baselineRedraw", baseline, "--measure-highlight-redraw"))
         for index in range(args.measure + 1):
             pair = {}
-            for name, binary in versions[::(-1 if index % 2 else 1)]:
-                pair[name] = json.loads(sample(binary, run / f"{index:02}-{name}", "--measure"))
+            for name, binary, measure in versions[::(-1 if index % 2 else 1)]:
+                pair[name] = json.loads(sample(binary, run / f"{index:02}-{name}", measure))
             if index:
                 pairs.append(pair)
         (run / "performance.json").write_text(json.dumps(pairs, indent=2) + "\n", encoding="utf-8")

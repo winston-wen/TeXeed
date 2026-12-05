@@ -1,0 +1,12 @@
+{"case":"fill-empty","dark":false,"h":18.5,"y":14}
+{"case":"fill-one","dark":false,"h":18.5,"y":14}
+{"case":"fill-three","dark":false,"h":18.5,"y":51.5}
+{"case":"fill-second-selected","dark":false,"h":18.5,"y":33}
+{"case":"fill-empty","dark":true,"h":18.5,"y":14}
+{"case":"fill-one","dark":true,"h":18.5,"y":14}
+{"case":"fill-three","dark":true,"h":18.5,"y":51.5}
+{"case":"fill-second-selected","dark":true,"h":18.5,"y":33}
+{"case":"find-focus-away","h":18.5,"sourceFocus":false,"y":33}
+{"case":"wrapped-logical-line","firstH":225,"firstY":14,"rows":13,"secondH":18.5,"secondY":239}
+{"case":"terminal-empty-line","h":18.5,"y":33}
+{"case":"custom-font-current-line","font":"Menlo-Regular","h":28,"y":42}

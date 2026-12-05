@@ -329,6 +329,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     func textViewDidChangeSelection(_ notification: Notification) {
         guard !activeDocument.isLoading, notification.object as? NSTextView === activeDocument.textView else { return }
         guard !activeDocument.textView.isProvisionalComposition else { return }
+        activeDocument.updateCurrentSourceLine()
         activeDocument.updateMarkdownCaret()
         onSelectionChange?()
     }
@@ -601,6 +602,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.undoManager?.removeAllActions()
         textView.setSelectedRange(NSRange(location: min(oldOffset, storage.length), length: 0))
         isLoading = false
+        updateCurrentSourceLine()
     }
 
     func updateLanguage(for path: String) {
@@ -654,6 +656,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         ruler.updateWidth()
         setWrap(preferredWrap)
         anchor?.restore(in: textView)
+        updateCurrentSourceLine()
     }
 
     func replaceMarkdownRange(tableRange: NSRange, expectedTable: String, range: NSRange, replacement: String) -> Bool {
@@ -715,6 +718,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         if let markdownPresentation { markdownPresentation.updateColor(colors.foreground, dark: colors.dark) }
         else { recolor(NSRange(location: 0, length: storage.length)) }
         ruler.needsDisplay = true
+        updateCurrentSourceLine()
     }
 
     private func updateTypingStyle() {
@@ -755,6 +759,19 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
     func lineIndex(at offset: Int) -> Int {
         EditorLineIndex.line(at: offset, starts: lineStarts)
+    }
+
+    func updateCurrentSourceLine() {
+        guard !path.isEmpty, !isPresentingMarkdown else {
+            textView.highlightSourceLine(nil, color: nil)
+            return
+        }
+        let selection = textView.committedSelection
+        let caret = textView.selectionAffinity == .downstream ? NSMaxRange(selection) : selection.location
+        let line = lineIndex(at: caret)
+        let start = lineStarts[line]
+        let end = line + 1 < lineStarts.count ? lineStarts[line + 1] : storage.length
+        textView.highlightSourceLine(NSRange(location: start, length: end - start), color: palette.currentLine)
     }
 
     func sourceLocation(at offset: Int) -> (line: Int, column: Int) {
@@ -846,6 +863,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         } else { recolor(range) }
         ruler.updateWidth()
         ruler.needsDisplay = true
+        if !isLoading { updateCurrentSourceLine() }
     }
 
     private func recolor(_ range: NSRange) {
@@ -901,6 +919,8 @@ private final class EditorTextView: NSTextView {
     private let documentUndo = UndoManager()
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
+    private var highlightedSourceLine: NSRange?
+    private var sourceLineBackground: NSColor?
     private var applyingCaretEdit = false
     private var composition: CaretComposition?
     private var restoringNativeComposition = false
@@ -1313,6 +1333,43 @@ private final class EditorTextView: NSTextView {
     override func didChangeText() {
         if !applyingCaretEdit, !isProvisionalComposition { clearAdditionalCarets() }
         super.didChangeText()
+    }
+
+    func highlightSourceLine(_ range: NSRange?, color: NSColor?) {
+        guard range != highlightedSourceLine || color != sourceLineBackground else { return }
+        let visible = visibleRect
+        let previous = sourceLineRectangle(in: visible)
+        highlightedSourceLine = range
+        sourceLineBackground = color
+        if let previous { setNeedsDisplay(previous, avoidAdditionalLayout: true) }
+        if let current = sourceLineRectangle(in: visible) { setNeedsDisplay(current, avoidAdditionalLayout: true) }
+    }
+
+    override func drawBackground(in rect: NSRect) {
+        super.drawBackground(in: rect)
+        guard let sourceLineBackground, let highlight = sourceLineRectangle(in: rect) else { return }
+        sourceLineBackground.setFill()
+        highlight.fill()
+    }
+
+    private func sourceLineRectangle(in area: NSRect) -> NSRect? {
+        guard let line = highlightedSourceLine, !area.isEmpty, let layoutManager, let textContainer else { return nil }
+        let origin = textContainerOrigin
+        var row = NSRect.null
+        if line.length == 0 {
+            row = layoutManager.extraLineFragmentRect
+        } else {
+            let verticalBand = NSRect(x: 0, y: area.minY - origin.y, width: 1, height: area.height)
+            let glyphs = layoutManager.glyphRange(forBoundingRectWithoutAdditionalLayout: verticalBand, in: textContainer)
+            layoutManager.enumerateLineFragments(forGlyphRange: glyphs) { fragment, _, _, range, stop in
+                let offset = layoutManager.characterIndexForGlyph(at: range.location)
+                if offset >= NSMaxRange(line) { stop.pointee = true }
+                if NSLocationInRange(offset, line) { row = row.union(fragment) }
+            }
+        }
+        guard row.height > 0 else { return nil }
+        let highlight = NSRect(x: area.minX, y: row.minY + origin.y, width: area.width, height: row.height).intersection(area)
+        return highlight.isEmpty ? nil : highlight
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -2003,6 +2060,7 @@ private struct EditorPalette {
     var background: NSColor { color(dark ? 0x2C2525 : 0xFFFFFF) }
     var foreground: NSColor { color(dark ? 0xD8CCC8 : 0x1F2328) }
     var lineNumber: NSColor { color(dark ? 0x72696A : 0x8C959F) }
+    var currentLine: NSColor { color(dark ? 0x383030 : 0xF6F8FA) }
     var selection: NSColor { color(dark ? 0xA8C7FA : 0x0969DA) }
     var selectionInk: NSColor { color(dark ? 0x17243A : 0xFFFFFF) }
 

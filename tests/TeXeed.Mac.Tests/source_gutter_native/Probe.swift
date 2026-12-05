@@ -21,7 +21,8 @@ private enum Probe {
     private static func run() async throws {
         let args = CommandLine.arguments
         let mode = args[2]
-        let verify = mode == "--verify"
+        let verifyHighlight = mode == "--verify-highlight"
+        let verify = mode == "--verify" || verifyHighlight
         let directory = URL(fileURLWithPath: args[1])
         let frame = NSRect(x: -2150, y: -1520, width: 800, height: 650)
         let window = NSWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
@@ -35,6 +36,37 @@ private enum Probe {
         editor.openDocument(path: sourcePath, text: "")
         editor.focus()
         var source = try sourceView(editor)
+        if mode == "--measure-highlight" || mode == "--measure-highlight-redraw" {
+            editor.text = String(repeating: "123 ", count: 95) + "\r\n123"
+            window.setContentSize(NSSize(width: 32 + 251.076923, height: 600))
+            editor.layoutSubtreeIfNeeded()
+            _ = try capture(editor)
+            try await Task.sleep(for: .milliseconds(60))
+            let sourceArea = NSRect(x: 0, y: 14, width: source.bounds.width, height: 243.75)
+            func step(_ move: () -> Void) {
+                move()
+                if mode == "--measure-highlight-redraw" { source.setNeedsDisplay(sourceArea, avoidAdditionalLayout: true) }
+                window.displayIfNeeded()
+            }
+            func measure() async throws -> [String: Any] {
+                let before = heap()
+                let start = DispatchTime.now().uptimeNanoseconds
+                for _ in 0..<40 {
+                    step { source.setSelectedRange(NSRange(location: 383, length: 0)) }
+                    step { source.moveToBeginningOfDocument(nil) }
+                }
+                source.setSelectedRange(NSRange(location: 383, length: 0))
+                let sync = elapsed(start)
+                try await Task.sleep(for: .milliseconds(90))
+                return ["syncMilliseconds": sync, "settledMilliseconds": elapsed(start), "liveHeapBytes": heap() - before]
+            }
+            let initial = try await measure()
+            let repeatCycle = try await measure()
+            try printJSON(["initial": initial, "repeat": repeatCycle,
+                           "visibleNativeViews": views(editor).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
+                           "painted": try highlightBand(in: source, dark: false) != nil])
+            return
+        }
         if mode == "--measure" {
             let longBody = Array(repeating: "123 " + String(repeating: "Wi中🙂e\u{301}", count: 12), count: 120).joined(separator: "\r\n")
             let before = heap()
@@ -77,6 +109,11 @@ private enum Probe {
                 try printJSON(data)
                 if verify {
                     try verifySource(data, dark: dark, lines: name == "empty" ? 0 : name == "one" ? 1 : 3)
+                    if verifyHighlight {
+                        let line = name == "three" ? 3 : name == "second-selected" ? 2 : 1
+                        let band = try assertHighlight(source, dark: dark, top: 14 + 18.75 * Double(line - 1), height: 18.75)
+                        try printJSON(["case": "fill-\(name)", "dark": dark, "y": band.minY, "h": band.height])
+                    }
                     if name == "three" || name == "second-selected" {
                         try printJSON(verifyInk(source: source, editor: editor, dark: dark, lines: data["lines"] as? [[String: Double]] ?? []))
                     }
@@ -88,6 +125,19 @@ private enum Probe {
                         try check(inactive == active, "The current line changed the painted gutter")
                     }
                 }
+            }
+            if verifyHighlight && dark {
+                editor.find()
+                try await Task.sleep(for: .milliseconds(40))
+                let findBar = try require(source.enclosingScrollView?.findBarView, "Native find bar did not open")
+                let search = try require(views(findBar).compactMap { $0 as? NSSearchField }.first, "Native find field did not mount")
+                if search.currentEditor() !== window.firstResponder { _ = window.makeFirstResponder(search) }
+                try check(search.currentEditor() === window.firstResponder && window.firstResponder !== source,
+                          "Native find field did not take focus from source")
+                let frame = try assertHighlight(source, dark: true, top: 32.75, height: 18.75)
+                try printJSON(["case": "find-focus-away", "y": frame.minY, "h": frame.height, "sourceFocus": false])
+                source.enclosingScrollView?.isFindBarVisible = false
+                editor.focus()
             }
         }
 
@@ -113,6 +163,12 @@ private enum Probe {
         try check(live["hasRuler"] as? Bool == false && liveAgain["hasRuler"] as? Bool == false &&
                   live["pointSize"] as? CGFloat == 15 && liveAgain["pointSize"] as? CGFloat == 15,
                   "Changing source fonts changed live Markdown's body or added line numbers")
+        if verifyHighlight {
+            try check(try highlightBand(in: source, dark: true) == nil, "Live Markdown still has a current source line")
+            editor.toggleMarkdownPresentation()
+            _ = try assertHighlight(source, dark: true, top: 14, height: 18.75)
+            editor.toggleMarkdownPresentation()
+        }
 
         editor.darkTheme = false
         let wrapped = String(repeating: "123 ", count: 95) + "\r\n123"
@@ -132,6 +188,20 @@ private enum Probe {
             return ink(in: painted, area: NSRect(x: 12, y: y - 15, width: 15, height: 17)).isEmpty == false
         }
         try check(rows == [true] + Array(repeating: false, count: 11) + [true], "A wrap continuation acquired a gutter label or a subsequent logical line lost one")
+        if verifyHighlight {
+            let first = try assertHighlight(source, dark: false, top: 14, height: 225)
+            source.setSelectedRange(NSRange(location: 383, length: 0))
+            let last = try assertHighlight(source, dark: false, top: 239, height: 18.75)
+            try printJSON(["case": "wrapped-logical-line", "rows": fragments.count, "firstY": first.minY, "firstH": first.height,
+                           "secondY": last.minY, "secondH": last.height])
+            editor.text = "123\r\n"
+            source.setSelectedRange(NSRange(location: 5, length: 0))
+            editor.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(35))
+            _ = try record(label: "terminal-empty", dark: false, source: source, in: editor, directory: directory)
+            let emptyLast = try assertHighlight(source, dark: false, top: 32.75, height: 18.75)
+            try printJSON(["case": "terminal-empty-line", "y": emptyLast.minY, "h": emptyLast.height])
+        }
 
         editor.text = Array(repeating: "123", count: 100).joined(separator: "\n")
         editor.layoutSubtreeIfNeeded()
@@ -150,6 +220,13 @@ private enum Probe {
         try check(source.font == custom && source.selectedRange() == NSRange(location: 5, length: 2) &&
                   abs(ruler.ruleThickness - width) < 0.1,
                   "Theme change lost the custom face, selection or actual glyph width")
+        if verifyHighlight {
+            let previous = source.selectedRange()
+            source.setSelectedRange(NSRange(location: previous.location, length: 0))
+            let band = try assertHighlight(source, dark: true, top: 42, height: 28)
+            try printJSON(["case": "custom-font-current-line", "font": custom.fontName, "y": band.minY, "h": band.height])
+            source.setSelectedRange(previous)
+        }
         source.insertText("45", replacementRange: source.selectedRange())
         editor.darkTheme = false
         try await Task.sleep(for: .milliseconds(8))
@@ -203,6 +280,36 @@ private enum Probe {
         let image = try require(view.bitmapImageRepForCachingDisplay(in: view.bounds), "Could not allocate AppKit capture")
         view.cacheDisplay(in: view.bounds, to: image)
         return image
+    }
+
+    private static func highlightBand(in source: NSTextView, dark: Bool) throws -> NSRect? {
+        let bitmap = try capture(source)
+        let scale = CGFloat(bitmap.pixelsWide) / bitmap.size.width
+        let x = max(0, bitmap.pixelsWide - Int(6 * scale))
+        let expected = dark ? [12, 11, 11] : [-9, -7, -5]
+        let base = try require(bitmap.colorAt(x: x, y: 0)?.usingColorSpace(.sRGB), "No body background sample")
+        let backdrop = [base.redComponent, base.greenComponent, base.blueComponent]
+        func matches(x: Int, y: Int) -> Bool {
+            guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+            let values = [color.redComponent, color.greenComponent, color.blueComponent]
+            return zip(zip(values, backdrop), expected).allSatisfy {
+                abs(($0.0 - $0.1) * 255 - CGFloat($1)) < 4.1
+            }
+        }
+        let rows = (0..<bitmap.pixelsHigh).filter { matches(x: x, y: $0) }
+        guard let first = rows.first, let last = rows.last else { return nil }
+        try check(rows.count == last - first + 1, "The source has more than one separate filled band")
+        let left = Int(scale)
+        try check(matches(x: left, y: first + Int(scale)),
+                  "The active line did not fill the text view from its left edge")
+        return NSRect(x: 0, y: CGFloat(first) / scale, width: bitmap.size.width, height: CGFloat(rows.count) / scale)
+    }
+
+    private static func assertHighlight(_ source: NSTextView, dark: Bool, top: CGFloat, height: CGFloat) throws -> NSRect {
+        let band = try require(highlightBand(in: source, dark: dark), "The body did not paint the current logical line")
+        try check(abs(band.minY - top) <= 0.5 && abs(band.height - height) <= 0.5,
+                  "Actual current-line fill \(band) differs from y=\(top), height=\(height)")
+        return band
     }
 
     private static func save(_ image: NSBitmapImageRep, _ file: URL) throws {

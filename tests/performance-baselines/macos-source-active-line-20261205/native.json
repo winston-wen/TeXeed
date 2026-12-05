@@ -1,0 +1,310 @@
+[
+  {
+    "baselineRedraw": {
+      "initial": {
+        "liveHeapBytes": 2367200,
+        "settledMilliseconds": 108.63675,
+        "syncMilliseconds": 15.85875
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 82656,
+        "settledMilliseconds": 116.030084,
+        "syncMilliseconds": 19.939667
+      },
+      "visibleNativeViews": 11
+    },
+    "candidate": {
+      "initial": {
+        "liveHeapBytes": 2362560,
+        "settledMilliseconds": 107.474125,
+        "syncMilliseconds": 16.743792
+      },
+      "painted": true,
+      "repeat": {
+        "liveHeapBytes": 83776,
+        "settledMilliseconds": 115.48025,
+        "syncMilliseconds": 19.399167
+      },
+      "visibleNativeViews": 11
+    },
+    "baseline": {
+      "initial": {
+        "liveHeapBytes": 21152,
+        "settledMilliseconds": 106.559375,
+        "syncMilliseconds": 15.905458
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 9840,
+        "settledMilliseconds": 111.15175,
+        "syncMilliseconds": 19.99225
+      },
+      "visibleNativeViews": 11
+    }
+  },
+  {
+    "baseline": {
+      "initial": {
+        "liveHeapBytes": 30160,
+        "settledMilliseconds": 111.94875,
+        "syncMilliseconds": 16.18775
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 192,
+        "settledMilliseconds": 117.583333,
+        "syncMilliseconds": 21.449125
+      },
+      "visibleNativeViews": 11
+    },
+    "candidate": {
+      "initial": {
+        "liveHeapBytes": 2382032,
+        "settledMilliseconds": 112.576541,
+        "syncMilliseconds": 16.51475
+      },
+      "painted": true,
+      "repeat": {
+        "liveHeapBytes": 73648,
+        "settledMilliseconds": 112.264542,
+        "syncMilliseconds": 17.529167
+      },
+      "visibleNativeViews": 11
+    },
+    "baselineRedraw": {
+      "initial": {
+        "liveHeapBytes": 2370960,
+        "settledMilliseconds": 110.78,
+        "syncMilliseconds": 14.812209
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 72912,
+        "settledMilliseconds": 114.230708,
+        "syncMilliseconds": 18.573625
+      },
+      "visibleNativeViews": 11
+    }
+  },
+  {
+    "baselineRedraw": {
+      "initial": {
+        "liveHeapBytes": 2367104,
+        "settledMilliseconds": 107.932625,
+        "syncMilliseconds": 16.239958
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 82848,
+        "settledMilliseconds": 109.178042,
+        "syncMilliseconds": 17.259208
+      },
+      "visibleNativeViews": 11
+    },
+    "candidate": {
+      "initial": {
+        "liveHeapBytes": 2360416,
+        "settledMilliseconds": 112.049792,
+        "syncMilliseconds": 15.927584
+      },
+      "painted": true,
+      "repeat": {
+        "liveHeapBytes": 85568,
+        "settledMilliseconds": 115.459625,
+        "syncMilliseconds": 19.377209
+      },
+      "visibleNativeViews": 11
+    },
+    "baseline": {
+      "initial": {
+        "liveHeapBytes": 25584,
+        "settledMilliseconds": 111.163125,
+        "syncMilliseconds": 16.13375
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": -88880,
+        "settledMilliseconds": 114.038167,
+        "syncMilliseconds": 21.251209
+      },
+      "visibleNativeViews": 11
+    }
+  },
+  {
+    "baseline": {
+      "initial": {
+        "liveHeapBytes": 20944,
+        "settledMilliseconds": 109.85775,
+        "syncMilliseconds": 15.61125
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 13824,
+        "settledMilliseconds": 117.241875,
+        "syncMilliseconds": 21.156541
+      },
+      "visibleNativeViews": 11
+    },
+    "candidate": {
+      "initial": {
+        "liveHeapBytes": 2367408,
+        "settledMilliseconds": 112.724417,
+        "syncMilliseconds": 16.617
+      },
+      "painted": true,
+      "repeat": {
+        "liveHeapBytes": 83632,
+        "settledMilliseconds": 116.452917,
+        "syncMilliseconds": 20.367125
+      },
+      "visibleNativeViews": 11
+    },
+    "baselineRedraw": {
+      "initial": {
+        "liveHeapBytes": 2355984,
+        "settledMilliseconds": 107.054375,
+        "syncMilliseconds": 16.431167
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 88240,
+        "settledMilliseconds": 112.758084,
+        "syncMilliseconds": 19.56375
+      },
+      "visibleNativeViews": 11
+    }
+  },
+  {
+    "baselineRedraw": {
+      "initial": {
+        "liveHeapBytes": 2360416,
+        "settledMilliseconds": 107.232541,
+        "syncMilliseconds": 15.749666
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 84832,
+        "settledMilliseconds": 115.098833,
+        "syncMilliseconds": 19.01925
+      },
+      "visibleNativeViews": 11
+    },
+    "candidate": {
+      "initial": {
+        "liveHeapBytes": 2368016,
+        "settledMilliseconds": 112.676208,
+        "syncMilliseconds": 16.553625
+      },
+      "painted": true,
+      "repeat": {
+        "liveHeapBytes": 83904,
+        "settledMilliseconds": 111.772625,
+        "syncMilliseconds": 20.064708
+      },
+      "visibleNativeViews": 11
+    },
+    "baseline": {
+      "initial": {
+        "liveHeapBytes": 20864,
+        "settledMilliseconds": 105.88075,
+        "syncMilliseconds": 15.249375
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 10064,
+        "settledMilliseconds": 115.729958,
+        "syncMilliseconds": 19.637833
+      },
+      "visibleNativeViews": 11
+    }
+  },
+  {
+    "baseline": {
+      "initial": {
+        "liveHeapBytes": 30688,
+        "settledMilliseconds": 111.915666,
+        "syncMilliseconds": 15.823083
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 192,
+        "settledMilliseconds": 117.49975,
+        "syncMilliseconds": 21.392791
+      },
+      "visibleNativeViews": 11
+    },
+    "candidate": {
+      "initial": {
+        "liveHeapBytes": 2368304,
+        "settledMilliseconds": 112.593166,
+        "syncMilliseconds": 16.365333
+      },
+      "painted": true,
+      "repeat": {
+        "liveHeapBytes": 76144,
+        "settledMilliseconds": 115.975625,
+        "syncMilliseconds": 19.891625
+      },
+      "visibleNativeViews": 11
+    },
+    "baselineRedraw": {
+      "initial": {
+        "liveHeapBytes": 2367072,
+        "settledMilliseconds": 112.03125,
+        "syncMilliseconds": 16.102792
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 83040,
+        "settledMilliseconds": 114.674958,
+        "syncMilliseconds": 18.590167
+      },
+      "visibleNativeViews": 11
+    }
+  },
+  {
+    "baselineRedraw": {
+      "initial": {
+        "liveHeapBytes": 2360416,
+        "settledMilliseconds": 111.620417,
+        "syncMilliseconds": 15.5075
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 84320,
+        "settledMilliseconds": 115.132708,
+        "syncMilliseconds": 19.049833
+      },
+      "visibleNativeViews": 11
+    },
+    "candidate": {
+      "initial": {
+        "liveHeapBytes": 2367344,
+        "settledMilliseconds": 112.487125,
+        "syncMilliseconds": 16.38575
+      },
+      "painted": true,
+      "repeat": {
+        "liveHeapBytes": 73648,
+        "settledMilliseconds": 114.789083,
+        "syncMilliseconds": 18.703458
+      },
+      "visibleNativeViews": 11
+    },
+    "baseline": {
+      "initial": {
+        "liveHeapBytes": 20816,
+        "settledMilliseconds": 106.113125,
+        "syncMilliseconds": 15.622916
+      },
+      "painted": false,
+      "repeat": {
+        "liveHeapBytes": 10016,
+        "settledMilliseconds": 114.471,
+        "syncMilliseconds": 20.418291
+      },
+      "visibleNativeViews": 11
+    }
+  }
+]
