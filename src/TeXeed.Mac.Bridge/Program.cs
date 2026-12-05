@@ -254,6 +254,7 @@ internal static partial class Program
         public string? QueueAction { get; init; }
         public string? QueueItemId { get; init; }
         public int QueueMove { get; init; }
+        public string? SteeringChannel { get; init; }
         public string? RevisionVersion { get; init; }
         public JsonElement? RevisionChanges { get; init; }
         public bool RevisionApproved { get; init; }

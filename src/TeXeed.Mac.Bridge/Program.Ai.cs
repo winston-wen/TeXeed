@@ -223,9 +223,10 @@ internal static partial class Program
             var retry = retrying ? conversation.Turns.LastOrDefault() : null;
             if (retrying && (retry is null || retry.Id != request.TurnId || !retry.IsIncomplete || retry.IsWaitingForInput || retry.CanRetryInputReply))
                 throw new InvalidOperationException("只能重试会话最后一轮未完成的回答。");
+            var steeringHistory = SteeringHistory(conversation);
             history = conversation.InheritedTurns.Concat(conversation.Turns)
                 .Where(turn => turn.Id != retry?.Id && (!turn.IsIncomplete && !turn.IsWaitingForInput || turn.ContextEntries.Any(entry => entry.HasAttachments)))
-                .Select(turn => turn with { Answer = turn.IsIncomplete || turn.IsWaitingForInput ? "" : CurrentAnswer(turn) }).ToArray();
+                .Select(turn => AiSteeringHistory.WithContext(turn with { Answer = turn.IsIncomplete || turn.IsWaitingForInput ? "" : CurrentAnswer(turn) }, steeringHistory)).ToArray();
             var submitted = queued?.Entries ?? (retry is null ? SnapshotSelectedEntries(root, conversation, ct)
                 : retry.SentAnnotations.Select(item => item.Snapshot()).ToList());
             var forms = retry is null ? PendingPracticeSubmissions(conversation, submitted) : AiForms.AllFromTurn(retry);
@@ -238,6 +239,12 @@ internal static partial class Program
                 return snapshot;
             }).ToList();
             if (text.Length > 0) batch.Insert(0, new AiEntry { Title = "统一问题", Question = text });
+            if (retry is not null)
+                foreach (var steer in AiSteeringHistory.ForTurn(retry, steeringHistory))
+                {
+                    batch.Add(new AiEntry { Title = "先前引导", Question = steer.Prompt });
+                    batch.AddRange(steer.Entries);
+                }
             var question = text.Length > 0 ? text : string.Join("\n", submitted.Select(item => item.DisplayTitle + "：" + item.Question));
             if (question.Length == 0 && forms.Count > 0) question = "提交填写的答案";
             var sentAt = DateTimeOffset.UtcNow;
@@ -279,8 +286,13 @@ internal static partial class Program
             AiStorage.Save(root, book);
         }
 
-        output?.Publish(new("accepted", "", pending.Id));
-        var result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, output, ct, retrying, projectTools);
+        FormResponse result;
+        await using (var steering = StartSteering(root, conversationId, pending.Id, output, ct))
+        {
+            output?.Publish(new("accepted", "", pending.Id));
+            if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, pending.Id));
+            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, output, ct, retrying, projectTools, steering);
+        }
         var segments = result.Segments;
         var answer = FormAnswer(segments);
         if (string.IsNullOrWhiteSpace(answer) && retrying && result.Reason is not null && !string.IsNullOrWhiteSpace(pending.Answer))
@@ -299,9 +311,9 @@ internal static partial class Program
             Answer = answer, Segments = segments, Incomplete = result.Reason is not null, EndReason = result.Reason,
             AnsweredAt = result.Reason is null ? result.Finished : null, EndedAt = result.Reason is null ? null : result.Finished
         };
+        finished = FinishSteering(current, finished, result.Reason is null);
         current.Turns[index] = result.Waiting && result.Reason is null ? AiTurnInput.WithQuestion(finished, segments) : finished;
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
-        if (result.Reason is not null) PauseQueueAfterSend(current);
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();

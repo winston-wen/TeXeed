@@ -16,6 +16,7 @@ internal static partial class Program
     {
         var conversationId = Required(request.ConversationId, "conversationId");
         var action = Required(request.QueueAction, "queueAction");
+        if (action is "steer" or "convert") return await ExecuteSteeringChangeAsync(root, conversationId, action, request, ct);
         // Acquiring this lock before the notebook lock distinguishes an interrupted dispatch from a live one.
         using var send = action is "recover" or "resume" ? TryQueueRecoveryLock(root, conversationId) : null;
         using var access = await OpenNotebookLockAsync(root, ct);
@@ -47,7 +48,8 @@ internal static partial class Program
         catch (IOException) { return null; }
     }
 
-    private static bool EnqueueDraft(string root, AiConversation conversation, AiFollowUpQueue queue, string draft, CancellationToken ct)
+    private static bool EnqueueDraft(string root, AiConversation conversation, AiFollowUpQueue queue, string draft, CancellationToken ct,
+        string? targetTurnId = null)
     {
         if (!string.Equals(conversation.Draft, draft, StringComparison.Ordinal))
             throw new InvalidOperationException("草稿已改变，请确认后重新排队。");
@@ -55,7 +57,7 @@ internal static partial class Program
         var entries = SnapshotSelectedEntries(root, conversation, ct);
         if (prompt.Length == 0 && entries.Count == 0) throw new ArgumentException("请输入消息，或选择引用及附件。");
         ValidateSendBatch(prompt, entries, []);
-        queue.Enqueue("queue", prompt, entries);
+        queue.Enqueue(targetTurnId is null ? "queue" : "steer", prompt, entries, targetTurnId);
         // The queue, consumed reference/attachment parts and cleared draft are saved as one notebook snapshot.
         ConsumeSubmission(conversation, entries);
         ClearSubmittedDraft(conversation);
@@ -78,19 +80,6 @@ internal static partial class Program
         if (!queue.IsPaused) return false;
         queue.Resume();
         return true;
-    }
-
-    private static void PauseQueueAfterSend(AiConversation conversation)
-    {
-        if (conversation.AdditionalData?.ContainsKey(AiFollowUpQueue.StorageKey) != true) return;
-        try
-        {
-            var queue = AiFollowUpQueue.Load(conversation);
-            if (queue.Items.Count == 0) return;
-            queue.Pause(QueuePausedAfterFailure);
-            queue.Store(conversation);
-        }
-        catch (InvalidDataException) { /* Preserve unrecognized queue data while saving the turn. */ }
     }
 
     private static FollowUpState FollowUpSnapshot(AiConversation conversation)

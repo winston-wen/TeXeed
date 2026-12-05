@@ -242,14 +242,15 @@ internal static partial class Program
             };
             conversation.Turns[conversation.Turns.IndexOf(turn)] = running;
             foreach (var file in files) conversation.Entries.Remove(file);
+            var steeringHistory = SteeringHistory(conversation);
             history = conversation.InheritedTurns.Concat(conversation.Turns.TakeWhile(item => item.Id != turnId))
                 .Where(item => !item.IsIncomplete && !item.IsWaitingForInput)
-                .Select(item => item with { Answer = CurrentAnswer(item) }).Append(running).ToArray();
+                .Select(item => item with { Answer = CurrentAnswer(item) }).Append(running)
+                .Select(item => AiSteeringHistory.WithContext(item, steeringHistory)).ToArray();
             conversation.UpdatedAt = DateTimeOffset.UtcNow;
             AiStorage.Save(root, book);
         }
 
-        output?.Publish(new("accepted", "", running.Id));
         var question = string.Join("\n", running.Segments.Where(segment => reply.SegmentIds.Contains(segment.Id)).Select(segment => segment.Text));
         var selection = new AiForms.Submission(turnId, reply.Values) { Attachments = reply.Attachments };
         var batch = new List<AiEntry>
@@ -257,8 +258,14 @@ internal static partial class Program
             new() { Title = "统一问题", Question = "继续本轮原任务。以下是已显示的题面（助手原文，仅供定位）：\n" + question + "\n用户确认的作答：\n" + AiForms.Describe(selection) }
         };
         batch.AddRange(reply.Files);
-        var result = await ReceiveFormResponseAsync(root, profile, bearer, running, batch, history, output, ct,
-            retrying: !confirm, projectTools: projectTools);
+        FormResponse result;
+        await using (var steering = StartSteering(root, conversationId, running.Id, output, ct))
+        {
+            output?.Publish(new("accepted", "", running.Id));
+            if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, running.Id));
+            result = await ReceiveFormResponseAsync(root, profile, bearer, running, batch, history, output, ct,
+                retrying: !confirm, projectTools: projectTools, steering: steering);
+        }
 
         using var savedAccess = await OpenNotebookLockAsync(root, CancellationToken.None);
         var saved = AiStorage.Load(root);
@@ -275,10 +282,10 @@ internal static partial class Program
             EndReason = result.Reason, EndedAt = result.Finished, AnsweredAt = result.Reason is null ? result.Finished : null,
             Incomplete = result.Reason is not null
         };
+        next = FinishSteering(current, next, result.Reason is null);
         if (result.Waiting && result.Reason is null) next = AiTurnInput.WithQuestion(next, fresh);
         current.Turns[index] = AiTurnInput.AppendToRevisions(current, authoritative, next);
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
-        if (result.Reason is not null) PauseQueueAfterSend(current);
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();
@@ -298,7 +305,7 @@ internal static partial class Program
 
     private static async Task<FormResponse> ReceiveFormResponseAsync(string root, MacAiProfile profile, string bearer, AiTurn pending,
         IReadOnlyList<AiEntry> batch, IReadOnlyList<AiTurn> history, BridgeOutput? output, CancellationToken ct, bool retrying = false,
-        MacProjectToolSession? projectTools = null)
+        MacProjectToolSession? projectTools = null, MacSteeringSession? steering = null)
     {
         var buffer = new AiStreamBuffer();
         var progress = output is null ? null : new AiProgress(output, bearer);
@@ -306,13 +313,17 @@ internal static partial class Program
         var grading = (IReadOnlySet<string>)new HashSet<string>(StringComparer.Ordinal);
         string? reason = null;
         string? failure = null;
+        void Observe(AiStreamEvent activity)
+        {
+            buffer.Add(activity);
+            progress?.Observe(activity);
+        }
+        if (steering is not null) steering.Observe = Observe;
         try
         {
-            await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, activity =>
-            {
-                buffer.Add(activity);
-                progress?.Observe(activity);
-            }, ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources, projectTools: projectTools);
+            await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, Observe,
+                ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources,
+                projectTools: projectTools, steering: steering?.Controller);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { reason = "user"; failure = "已停止。"; }
         catch (Exception error) when (error is InvalidOperationException or IOException or InvalidDataException

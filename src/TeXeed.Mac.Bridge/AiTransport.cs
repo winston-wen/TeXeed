@@ -6,7 +6,8 @@ using TeXeed.Mac.Bridge;
 
 namespace TeXeed.App.AI;
 
-internal sealed class AiConnection(MacAiProfile profile, string bearer, IReadOnlySet<string>? toolNames = null) : IDisposable
+internal sealed class AiConnection(MacAiProfile profile, string bearer, IReadOnlySet<string>? toolNames = null,
+    Func<bool>? steeringHasFiles = null) : IDisposable
 {
     private readonly HttpClient client = new(new HttpClientHandler
     {
@@ -35,7 +36,8 @@ internal sealed class AiConnection(MacAiProfile profile, string bearer, IReadOnl
                         if (project[j]?["name"]?.GetValue<string>() is not { } member || !toolNames.Contains(member)) project.RemoveAt(j);
                     if (project.Count == 0) tools.RemoveAt(i);
                 }
-                else if (name is null || !toolNames.Contains(name)) tools.RemoveAt(i);
+                else if (name is null || !toolNames.Contains(name) && (name != "attachments" || steeringHasFiles?.Invoke() != true))
+                    tools.RemoveAt(i);
             }
             body = payload.ToJsonString();
         }

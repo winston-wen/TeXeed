@@ -12,6 +12,7 @@ internal sealed class AiSteeringController(
     private readonly HashSet<string> seen = new(StringComparer.Ordinal);
     private CancellationTokenSource? request;
     private bool closed;
+    private bool hasFileAttachments;
 
     internal bool TryEnqueue(AiSteeringMessage message)
     {
@@ -19,11 +20,13 @@ internal sealed class AiSteeringController(
         {
             if (closed || string.IsNullOrWhiteSpace(message.Id) || !seen.Add(message.Id)) return false;
             pending.Enqueue(message);
+            hasFileAttachments |= message.Entries.Any(entry => entry.Files.Count != 0 || entry.HasUnresolvedAttachmentMetadata);
             request?.Cancel();
             return true;
         }
     }
     internal bool HasPending { get { lock (gate) return pending.Count != 0; } }
+    internal bool HasFileAttachments { get { lock (gate) return hasFileAttachments; } }
     internal IReadOnlyList<AiSteeringMessage> Drain()
     {
         lock (gate)
