@@ -54,6 +54,7 @@ def main():
     comparison.add_argument("--before-sources", type=Path)
     parser.add_argument("--sources", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--fixture", type=Path, required=True)
+    parser.add_argument("--second-fixture", type=Path, help="Replay the second two-page comparison PDF with --controls")
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-print-entry")
     parser.add_argument("--samples", type=int, default=1)
@@ -80,6 +81,8 @@ def main():
     candidate = run / "candidate"
     compile_probe(args.sources, candidate)
     flags = ["--controls"] if args.controls else []
+    if args.second_fixture:
+        flags.extend(["--second-fixture", str(args.second_fixture.resolve())])
     if args.compare_settings:
         flags.append("--measure-settings")
     binaries.append((candidate, flags))
@@ -96,6 +99,8 @@ def main():
     if args.compare_settings:
         observations["scenario"] += " Open and lay out Page Setup, then cancel without printing."
         observations["warmupPairs"] = 1
+    if args.second_fixture:
+        observations["secondFixtureSHA256"] = hashlib.sha256(args.second_fixture.read_bytes()).hexdigest()
     for index in range(args.samples):
         for binary, flags in (binaries if index % 2 == 0 else reversed(binaries)):
             sample = run_trial(binary, run / f"{binary.name}-{index + 1}", args.fixture, args.bridge.resolve(), flags)
