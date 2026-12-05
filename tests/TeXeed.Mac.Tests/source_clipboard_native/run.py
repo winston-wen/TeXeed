@@ -28,7 +28,11 @@ def build(source, stage, sample):
     contents = source_file.read_text()
     assert "NSPasteboard.general" in contents
     # Only the frozen probe redirects explicit SourceEditor pasteboard accesses.
-    source_file.write_text(contents.replace("NSPasteboard.general", "SourceClipboardProbePasteboard.board"))
+    source_file.write_text(contents.replace("NSPasteboard.general", "SourceClipboardProbePasteboard.board") + """
+@MainActor func sourceClipboardProbeRanges(_ view: NSTextView) -> [NSRange] {
+    (view as? EditorTextView)?.annotationRanges ?? []
+}
+""")
     shutil.copy2(HERE / "Probe.swift", stage / "Probe.swift")
     build_probe = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build_probe.__globals__["HERE"] = stage
@@ -40,6 +44,7 @@ def main():
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/source-clipboard/native")
     parser.add_argument("--measure", type=int, default=0)
+    parser.add_argument("--measure-multicaret", action="store_true", help="Benchmark Copy with two empty carets")
     parser.add_argument("--baseline", default="ecfd5a9")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -56,8 +61,9 @@ def main():
         home.mkdir()
         env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(sample / "core"),
                    TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
-        result = subprocess.run([binary, file, *flags], env=env, text=True, stdout=subprocess.PIPE, timeout=35, check=True)
+        result = subprocess.run([binary, file, *flags], env=env, text=True, stdout=subprocess.PIPE, timeout=35)
         print(result.stdout, end="", flush=True)
+        result.check_returncode()
         assert all((sample / name).read_bytes() == contents for name, contents in FIXTURES.items())
         return result.stdout
 
@@ -70,10 +76,11 @@ def main():
         baseline = build(previous / SWIFT, run / "baseline-input", run / "baseline")
         pairs = []
         variants = [("baseline", baseline), ("candidate", candidate)]
+        mode = "--measure-multicaret" if args.measure_multicaret else "--measure"
         for index in range(args.measure + 1):
             pair = {}
             for name, binary in variants[::(-1 if index % 2 else 1)]:
-                raw = probe(binary, run / f"{index:02}-{name}", ("--measure",))
+                raw = probe(binary, run / f"{index:02}-{name}", (mode,))
                 pair[name] = json.loads(raw)
             if index:
                 pairs.append(pair)

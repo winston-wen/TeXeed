@@ -32,7 +32,8 @@ private enum Probe {
             try require(String(data: bytes, encoding: .utf16), "Could not read the Windows UTF-16 fixture")
         }
         try check(try decoded(saved) == original, "Windows no-terminal-newline fixture differs")
-        let measure = CommandLine.arguments.contains("--measure")
+        let measureMulticaret = CommandLine.arguments.contains("--measure-multicaret")
+        let measure = measureMulticaret || CommandLine.arguments.contains("--measure")
         let host = TeXeedWindow(contentRect: NSRect(x: -2120, y: -1570, width: 850, height: 650),
                                 styleMask: [.titled], backing: .buffered, defer: false)
         let editor = SourceEditor(frame: .zero)
@@ -104,6 +105,10 @@ private enum Probe {
         func linePoint(_ offset: Int) throws -> NSPoint {
             try point(on: NSRange(location: offset, length: 1), in: source)
         }
+        func addCaret(at point: NSPoint) throws {
+            source.mouseDown(with: try pointer(.leftMouseDown, point, in: host, modifiers: .option))
+            source.mouseUp(with: try pointer(.leftMouseUp, point, in: host, modifiers: .option))
+        }
         func undoText(_ expected: String, selection: NSRange? = nil) async throws {
             try await Task.sleep(for: .milliseconds(8))
             try check(source.undoManager?.canUndo == true, "Document action did not enter undo history")
@@ -117,6 +122,10 @@ private enum Probe {
         reset(at: 7)
         let middlePoint = try linePoint(6)
         if measure {
+            if measureMulticaret {
+                reset(at: 1)
+                try addCaret(at: middlePoint)
+            }
             let before = heap()
             let start = DispatchTime.now().uptimeNanoseconds
             try await menu("复制", point: middlePoint)
@@ -236,16 +245,32 @@ private enum Probe {
                   "Existing cross-line copy did not preserve its selected CRLF and tab")
 
         reset(at: 1)
-        let lastPoint = try linePoint(13)
-        source.mouseDown(with: try pointer(.leftMouseDown, lastPoint, in: host, modifiers: .option))
-        source.mouseUp(with: try pointer(.leftMouseUp, lastPoint, in: host, modifiers: .option))
-        try check(source.responds(to: #selector(NSText.copy(_:))), "Missing existing multicaret copy command")
-        _ = app.sendAction(#selector(NSText.copy(_:)), to: source, from: nil)
-        try verifyClipboard("甲😀一\r\n丙三", marked: false)
-        _ = app.sendAction(#selector(NSText.cut(_:)), to: source, from: nil)
-        try verifyClipboard("甲😀一\r\n丙三", marked: false)
-        try check(editor.text == "乙\t二\r\n\r\n", "Multicaret Cut did not preserve existing behavior")
+        try addCaret(at: middlePoint)
+        let primary = source.selectedRange()
+        try key("c", code: 8, modifiers: .control)
+        try verifyClipboard("乙\t二\r\n")
+        try check(editor.text == original && source.selectedRange() == primary, "Multicaret Copy moved the primary caret or edited source")
+        try await menu("复制", point: middlePoint)
+        try verifyClipboard("乙\t二\r\n")
+        try check(enabled["复制"] == true && enabled["剪切"] == true && source.selectedRange() == primary,
+                  "Multicaret document commands did not stay available at the primary caret")
+        try key("x", code: 7, modifiers: .control)
+        try verifyClipboard("甲😀一\r\n乙\t二\r\n", marked: false)
+        try check(editor.text == "\r\n丙三" && source.selectedRange().location == 0,
+                  "Multicaret Cut did not preserve the combined ranges and caret")
         try await undoText(original)
+        try log(["case": "empty-multicaret", "copy": "乙\t二\r\n", "cut": "甲😀一\r\n乙\t二\r\n", "cutTagged": false])
+
+        reset(at: 0)
+        let left = try point(on: NSRange(location: 0, length: 1), in: source, horizontalFraction: 0.10)
+        let right = try point(on: NSRange(location: 6, length: 1), in: source, horizontalFraction: 0.90)
+        source.mouseDown(with: try pointer(.leftMouseDown, left, in: host, modifiers: .option))
+        source.mouseDragged(with: try pointer(.leftMouseDragged, right, in: host, modifiers: .option))
+        source.mouseUp(with: try pointer(.leftMouseUp, right, in: host, modifiers: .option))
+        try check(sourceClipboardProbeRanges(source) == [NSRange(location: 0, length: 1), NSRange(location: 6, length: 1)],
+                  "The probe did not select both source glyphs")
+        _ = app.sendAction(#selector(NSText.copy(_:)), to: source, from: nil)
+        try verifyClipboard("甲\n乙", marked: false)
 
         let markdown = original + "\r\n\r\n| 项目 | 数值 |\r\n| --- | --- |\r\n| 表格选择 | 四 |\r\n"
         let markdownFile = file.deletingPathExtension().appendingPathExtension("md")
@@ -284,14 +309,15 @@ private enum Probe {
             context: nil, eventNumber: 0, clickCount: 1, pressure: 1), "Missing AppKit mouse event")
     }
 
-    private static func point(on range: NSRange, in view: NSTextView) throws -> NSPoint {
+    private static func point(on range: NSRange, in view: NSTextView, horizontalFraction: CGFloat = 0.5) throws -> NSPoint {
         let manager = try require(view.layoutManager, "Missing native layout")
         let container = try require(view.textContainer, "Missing TextKit container")
         try check(range.location != NSNotFound, "Missing source character")
         manager.ensureLayout(for: container)
         let glyphs = manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
         let box = manager.boundingRect(forGlyphRange: glyphs, in: container)
-        return view.convert(NSPoint(x: box.midX + view.textContainerOrigin.x, y: box.midY + view.textContainerOrigin.y), to: nil)
+        return view.convert(NSPoint(x: box.minX + box.width * horizontalFraction + view.textContainerOrigin.x,
+                                    y: box.midY + view.textContainerOrigin.y), to: nil)
     }
 
     private static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }

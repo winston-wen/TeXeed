@@ -8,3 +8,5 @@ python3 tests/TeXeed.Mac.Tests/source_clipboard_native/run.py \
 ```
 
 无选区时用定向 AppKit 事件打开中间行的文稿菜单，请求「复制」，关闭后等 28 ms。首对独立进程预热，七对依次交换顺序。样本包含菜单出现、动作和关闭等待时间。净堆是 AppKit 的 `malloc_zone_statistics.size_in_use` 差值，不含累计分配或独立桥接进程。探针只在冻结的测试源码中把显式剪贴板访问改为独立命名 AppKit 剪贴板。基线按原行为保留预先放入该剪贴板的测试文字。夹具不接触系统通用剪贴板和真实文件。
+
+`multicaret.json` 使用同一夹具，在首行和中间行各放一个空光标，中间行为主光标。运行脚本时改用 `--baseline 530f618 --measure 7 --measure-multicaret`。两版均用相同的 Option 单击和原生右键进入菜单。

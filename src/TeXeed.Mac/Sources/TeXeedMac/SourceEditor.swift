@@ -937,11 +937,11 @@ private final class EditorTextView: NSTextView {
     }
 
     private func handleSourceLineShortcut(_ event: NSEvent) -> Bool {
-        guard hasSourceDocument, !hasAdditionalCarets, !hasMarkedText(),
+        guard hasSourceDocument, !hasMarkedText(),
               [.control, .command].contains(event.modifierFlags.intersection(.deviceIndependentFlagsMask)) else { return false }
         switch event.charactersIgnoringModifiers?.lowercased() {
-        case "c" where selectedRange().length == 0: copy(nil)
-        case "x" where selectedRange().length == 0: cut(nil)
+        case "c" where canCopySourceLine: copy(nil)
+        case "x" where canCutSourceLine: cut(nil)
         case "v": return pasteSourceLineIfPresent()
         default: return false
         }
@@ -1013,8 +1013,8 @@ private final class EditorTextView: NSTextView {
         item("撤销", #selector(undoFromMenu), enabled: isEditable && documentUndo.canUndo, key: "z")
         item("重做", #selector(redoFromMenu), enabled: isEditable && documentUndo.canRedo, key: "z", modifiers: [.command, .shift])
         menu.addItem(.separator())
-        item("剪切", #selector(cut(_:)), enabled: canUseSourceLine || isEditable && !selection.isEmpty, key: "x")
-        item("复制", #selector(copy(_:)), enabled: canUseSourceLine || !selection.isEmpty, key: "c")
+        item("剪切", #selector(cut(_:)), enabled: canCutSourceLine || isEditable && !selection.isEmpty, key: "x")
+        item("复制", #selector(copy(_:)), enabled: canCopySourceLine || !selection.isEmpty, key: "c")
         item("粘贴", #selector(paste(_:)), enabled: isEditable && sourcePasteboard.availableType(from: [.string]) != nil, key: "v")
         item("全选", #selector(selectAll(_:)), enabled: !string.isEmpty, key: "a")
         menu.addItem(.separator())
@@ -1139,19 +1139,19 @@ private final class EditorTextView: NSTextView {
     }
 
     override func copy(_ sender: Any?) {
-        if hasAdditionalCarets { _ = copyCaretRanges() }
-        else if canUseSourceLine { _ = writeSourceLine() }
+        if canCopySourceLine { _ = writeSourceLine() }
+        else if hasAdditionalCarets { _ = copyCaretRanges() }
         else { super.copy(sender) }
     }
 
     override func cut(_ sender: Any?) {
-        if canUseSourceLine {
+        if !hasAdditionalCarets {
+            guard canCutSourceLine else { super.cut(sender); return }
             if let line = writeSourceLine(), isEditable, line.length > 0 {
                 replaceSourceLineEdit(line, with: "", selection: NSRange(location: line.location, length: 0))
             }
             return
         }
-        guard hasAdditionalCarets else { super.cut(sender); return }
         guard isEditable, let ranges = copyCaretRanges() else { return }
         setCarets(ranges)
         editAdditionalCarets(.insert("", pair: false))
@@ -1166,12 +1166,17 @@ private final class EditorTextView: NSTextView {
     }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
-        if canUseSourceLine, item.action == #selector(cut(_:)) || item.action == #selector(copy(_:)) { return true }
+        if item.action == #selector(copy(_:)), canCopySourceLine { return true }
+        if item.action == #selector(cut(_:)), canCutSourceLine { return true }
         return super.validateUserInterfaceItem(item)
     }
 
-    private var canUseSourceLine: Bool {
-        hasSourceDocument && isSelectable && !hasAdditionalCarets && !hasMarkedText() && selectedRange().length == 0
+    private var canCopySourceLine: Bool {
+        hasSourceDocument && isSelectable && !hasMarkedText() && selectedRange().length == 0 && carets.allSatisfy(\.isEmpty)
+    }
+
+    private var canCutSourceLine: Bool {
+        canCopySourceLine && (!hasAdditionalCarets || isEditable)
     }
 
     private func writeSourceLine() -> NSRange? {

@@ -1234,6 +1234,8 @@ Windows 2235abb 和 Mac 使用同一份带 UTF-16LE BOM、CRLF、emoji、制表�
 
 Apple M6 上与构建 22 `ecfd5a9` 交错采七对。中间行无选区时，菜单出现中位数为 3.67→3.63 ms，菜单关闭并计入 28 ms 等待后为 86.12→86.44 ms。每版均有 13 项文稿菜单命令。旧版没有写入剪贴板，新版七次写入五个 UTF-16 单元和整行标记。在用堆差值的配对中位数为 −153,152 B，包含 AppKit 菜单布局及缓存。[原始样本和复测方法](../tests/performance-baselines/macos-source-line-clipboard-20261205/README.md)
 
+有两个空光标时，Windows 和 Mac 均在第一、第二行放置光标，以第二行为主光标。复制得到带整行标记的第二行，剪切得到两行并删除对应内容，单次撤销复原全文。与 `530f618` 配对的七次菜单样本中，打开中位数为 4.43→4.44 ms，计入关闭及等待后为 100.71→101.24 ms。菜单项保持 13，配对在用堆差中位数为 −185,520 B，包含首次菜单系统缓存。[多光标原始样本](../tests/performance-baselines/macos-source-line-clipboard-20261205/multicaret.json)
+
 ### macOS Markdown 原位编辑（2026-12-05）
 
 Apple M6、macOS 27.2.1 同机比较历史提交 `1cf4980` 和候选版。使用 Windows 专项相同的带 UTF-8 BOM 和 CRLF 的 Markdown、两张表、行间公式及本地图像。AppKit 使用 1150 × 760 点的非激活窗口，Swift 优化构建，真实 WebKit 排版和 .NET 10.0.404 自包含桥接。每种模式两次预热后交错取七次。打开计到表格可见和公式字体就绪，保存计到桥接返回并核对编码。 [逐次原生样本](../tests/performance-baselines/macos-markdown-20261205/native.json)
