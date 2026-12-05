@@ -1,0 +1,706 @@
+[
+  {
+    "pair": 0,
+    "warmup": true,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1790704,
+        "immediateMs": 2.4435,
+        "phase": "fullscreen_install",
+        "settledMs": 39.105375,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -10224,
+        "immediateMs": 0.110709,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 36.874709,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12752,
+        "immediateMs": 0.025125,
+        "phase": "option_release_opens",
+        "settledMs": 37.189042,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 26176,
+        "immediateMs": 2.093666,
+        "phase": "escape_restores",
+        "settledMs": 40.554375,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.05025,
+        "phase": "option_view_opens",
+        "settledMs": 38.534083,
+        "visibleControls": 0
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1804416,
+        "immediateMs": 2.263958,
+        "phase": "fullscreen_install",
+        "settledMs": 40.741583,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9696,
+        "immediateMs": 0.119584,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 37.28125,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 846336,
+        "immediateMs": 6.2075,
+        "phase": "option_release_opens",
+        "settledMs": 43.4545,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -323088,
+        "immediateMs": 0.981625,
+        "phase": "escape_restores",
+        "settledMs": 37.099208,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 608112,
+        "immediateMs": 4.164708,
+        "phase": "option_view_opens",
+        "settledMs": 41.982583,
+        "visibleControls": 20
+      }
+    ]
+  },
+  {
+    "pair": 1,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1797648,
+        "immediateMs": 2.279125,
+        "phase": "fullscreen_install",
+        "settledMs": 39.780875,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9696,
+        "immediateMs": 0.125792,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.614625,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 887824,
+        "immediateMs": 5.79275,
+        "phase": "option_release_opens",
+        "settledMs": 41.95525,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -355024,
+        "immediateMs": 1.0315,
+        "phase": "escape_restores",
+        "settledMs": 39.519708,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 605552,
+        "immediateMs": 4.179541,
+        "phase": "option_view_opens",
+        "settledMs": 42.664166,
+        "visibleControls": 20
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1787760,
+        "immediateMs": 2.459834,
+        "phase": "fullscreen_install",
+        "settledMs": 40.592792,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -10224,
+        "immediateMs": 0.12725,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.648959,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12752,
+        "immediateMs": 0.033416,
+        "phase": "option_release_opens",
+        "settledMs": 38.5335,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 27296,
+        "immediateMs": 2.111667,
+        "phase": "escape_restores",
+        "settledMs": 40.6425,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.073709,
+        "phase": "option_view_opens",
+        "settledMs": 38.57075,
+        "visibleControls": 0
+      }
+    ]
+  },
+  {
+    "pair": 2,
+    "warmup": false,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1790944,
+        "immediateMs": 2.3265,
+        "phase": "fullscreen_install",
+        "settledMs": 40.833917,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -10224,
+        "immediateMs": 0.114167,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.593209,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12752,
+        "immediateMs": 0.027958,
+        "phase": "option_release_opens",
+        "settledMs": 38.508167,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 27392,
+        "immediateMs": 2.060625,
+        "phase": "escape_restores",
+        "settledMs": 40.553083,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.065208,
+        "phase": "option_view_opens",
+        "settledMs": 38.574125,
+        "visibleControls": 0
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1795664,
+        "immediateMs": 2.306709,
+        "phase": "fullscreen_install",
+        "settledMs": 40.41925,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9824,
+        "immediateMs": 0.117041,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.596916,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 880272,
+        "immediateMs": 5.659667,
+        "phase": "option_release_opens",
+        "settledMs": 44.117917,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -349488,
+        "immediateMs": 0.945875,
+        "phase": "escape_restores",
+        "settledMs": 39.338083,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 604096,
+        "immediateMs": 4.139875,
+        "phase": "option_view_opens",
+        "settledMs": 42.625708,
+        "visibleControls": 20
+      }
+    ]
+  },
+  {
+    "pair": 3,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1801968,
+        "immediateMs": 2.460833,
+        "phase": "fullscreen_install",
+        "settledMs": 38.666833,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9696,
+        "immediateMs": 0.116,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.607917,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 843472,
+        "immediateMs": 5.357458,
+        "phase": "option_release_opens",
+        "settledMs": 42.779667,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -353824,
+        "immediateMs": 0.940416,
+        "phase": "escape_restores",
+        "settledMs": 38.186708,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 601888,
+        "immediateMs": 4.1785,
+        "phase": "option_view_opens",
+        "settledMs": 42.134667,
+        "visibleControls": 20
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1794480,
+        "immediateMs": 3.396209,
+        "phase": "fullscreen_install",
+        "settledMs": 41.492084,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -43344,
+        "immediateMs": 0.171167,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 37.581375,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12416,
+        "immediateMs": 0.027,
+        "phase": "option_release_opens",
+        "settledMs": 37.128041,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 59040,
+        "immediateMs": 1.86925,
+        "phase": "escape_restores",
+        "settledMs": 40.347875,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.056667,
+        "phase": "option_view_opens",
+        "settledMs": 38.540917,
+        "visibleControls": 0
+      }
+    ]
+  },
+  {
+    "pair": 4,
+    "warmup": false,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1792560,
+        "immediateMs": 2.233917,
+        "phase": "fullscreen_install",
+        "settledMs": 40.298209,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -10352,
+        "immediateMs": 0.111958,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.604667,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12416,
+        "immediateMs": 0.040375,
+        "phase": "option_release_opens",
+        "settledMs": 38.535333,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 31584,
+        "immediateMs": 2.404708,
+        "phase": "escape_restores",
+        "settledMs": 39.528375,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.071416,
+        "phase": "option_view_opens",
+        "settledMs": 38.2245,
+        "visibleControls": 0
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1787152,
+        "immediateMs": 2.274333,
+        "phase": "fullscreen_install",
+        "settledMs": 39.456042,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9824,
+        "immediateMs": 0.094959,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 36.586875,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 851040,
+        "immediateMs": 4.879709,
+        "phase": "option_release_opens",
+        "settledMs": 43.4105,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -324336,
+        "immediateMs": 0.758708,
+        "phase": "escape_restores",
+        "settledMs": 38.944875,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 603056,
+        "immediateMs": 3.658584,
+        "phase": "option_view_opens",
+        "settledMs": 42.183,
+        "visibleControls": 20
+      }
+    ]
+  },
+  {
+    "pair": 5,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1800112,
+        "immediateMs": 2.209334,
+        "phase": "fullscreen_install",
+        "settledMs": 39.255417,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9824,
+        "immediateMs": 0.093959,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.259125,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 885328,
+        "immediateMs": 5.9485,
+        "phase": "option_release_opens",
+        "settledMs": 42.806,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -350928,
+        "immediateMs": 0.9105,
+        "phase": "escape_restores",
+        "settledMs": 37.993667,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 609312,
+        "immediateMs": 5.426541,
+        "phase": "option_view_opens",
+        "settledMs": 43.921833,
+        "visibleControls": 20
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1784192,
+        "immediateMs": 2.073416,
+        "phase": "fullscreen_install",
+        "settledMs": 40.610291,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -10480,
+        "immediateMs": 0.088875,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.571291,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12752,
+        "immediateMs": 0.022208,
+        "phase": "option_release_opens",
+        "settledMs": 37.25925,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 26464,
+        "immediateMs": 1.826125,
+        "phase": "escape_restores",
+        "settledMs": 40.319,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.074958,
+        "phase": "option_view_opens",
+        "settledMs": 38.573458,
+        "visibleControls": 0
+      }
+    ]
+  },
+  {
+    "pair": 6,
+    "warmup": false,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1790112,
+        "immediateMs": 2.19475,
+        "phase": "fullscreen_install",
+        "settledMs": 40.699667,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -10224,
+        "immediateMs": 0.105042,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 37.927,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12752,
+        "immediateMs": 0.022042,
+        "phase": "option_release_opens",
+        "settledMs": 36.479375,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 27392,
+        "immediateMs": 2.141416,
+        "phase": "escape_restores",
+        "settledMs": 40.6115,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.053291,
+        "phase": "option_view_opens",
+        "settledMs": 36.662791,
+        "visibleControls": 0
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1793488,
+        "immediateMs": 2.1975,
+        "phase": "fullscreen_install",
+        "settledMs": 40.672416,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9696,
+        "immediateMs": 0.105125,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.581667,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 880288,
+        "immediateMs": 4.894791,
+        "phase": "option_release_opens",
+        "settledMs": 43.344833,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -350080,
+        "immediateMs": 0.682208,
+        "phase": "escape_restores",
+        "settledMs": 39.205916,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 604064,
+        "immediateMs": 3.604709,
+        "phase": "option_view_opens",
+        "settledMs": 42.119417,
+        "visibleControls": 20
+      }
+    ]
+  },
+  {
+    "pair": 7,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1794448,
+        "immediateMs": 2.311625,
+        "phase": "fullscreen_install",
+        "settledMs": 40.070125,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -9696,
+        "immediateMs": 0.090041,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 36.787458,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 856576,
+        "immediateMs": 5.235209,
+        "phase": "option_release_opens",
+        "settledMs": 43.684625,
+        "visibleControls": 14
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -355040,
+        "immediateMs": 0.728291,
+        "phase": "escape_restores",
+        "settledMs": 39.198666,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 602608,
+        "immediateMs": 3.576791,
+        "phase": "option_view_opens",
+        "settledMs": 40.190291,
+        "visibleControls": 20
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 1795376,
+        "immediateMs": 2.199917,
+        "phase": "fullscreen_install",
+        "settledMs": 40.672167,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -10224,
+        "immediateMs": 0.099333,
+        "phase": "directed_edge_and_chord",
+        "settledMs": 38.643083,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -12704,
+        "immediateMs": 0.026666,
+        "phase": "option_release_opens",
+        "settledMs": 37.875208,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 26304,
+        "immediateMs": 2.219792,
+        "phase": "escape_restores",
+        "settledMs": 40.690459,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": -13568,
+        "immediateMs": 0.044291,
+        "phase": "option_view_opens",
+        "settledMs": 38.523166,
+        "visibleControls": 0
+      }
+    ]
+  }
+]

@@ -18,6 +18,7 @@ import UniformTypeIdentifiers
     private lazy var home = WelcomeView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
     private lazy var workspace = WorkspaceView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
     private let window: TeXeedWindow
+    private var fullscreenMenu: FullscreenMenu?
     private struct ConversationTab {
         let view: AIWorkspaceView
         let controller: AIWorkspaceController
@@ -167,6 +168,17 @@ import UniformTypeIdentifiers
         }
         queueViewPersistence()
     }
+
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        if let menu = NSApp.mainMenu { fullscreenMenu = FullscreenMenu(window: window, mainMenu: menu) }
+    }
+
+    func windowWillExitFullScreen(_ notification: Notification) {
+        fullscreenMenu?.stop()
+        fullscreenMenu = nil
+    }
+
+    func windowDidResignKey(_ notification: Notification) { fullscreenMenu?.close() }
 
     private func configureWindow() {
         window.title = "TeXeed"
@@ -1880,6 +1892,7 @@ import UniformTypeIdentifiers
         let manage = NSMenuItem(title: "管理 AI 会话历史", action: #selector(openAIHistory), keyEquivalent: "")
         manage.target = self
         aiHistoryMenu.addItem(manage)
+        fullscreenMenu?.refresh(aiHistoryMenu)
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -2042,8 +2055,9 @@ import UniformTypeIdentifiers
     private func configureMenu() {
         let bar = NSMenu()
         NSApp.mainMenu = bar
-        func menu(_ title: String) -> NSMenu {
+        func menu(_ title: String, mnemonic: String? = nil) -> NSMenu {
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            if let mnemonic { item.identifier = NSUserInterfaceItemIdentifier(mnemonic) }
             let list = NSMenu(title: title)
             item.submenu = list
             bar.addItem(item)
@@ -2065,7 +2079,7 @@ import UniformTypeIdentifiers
         add(appMenu, "设置…", #selector(preferences), ",")
         appMenu.addItem(.separator())
         add(appMenu, "退出 TeXeed", #selector(NSApplication.terminate(_:)), "q", target: NSApp)
-        let files = menu("文件")
+        let files = menu("文件", mnemonic: "f")
         add(files, "新建文档…", #selector(newDocument), "n")
         add(files, "打开文档…", #selector(openPanel), "o")
         add(files, "作为独立项目打开…", #selector(openSeparate), "o", [.command, .shift])
@@ -2082,7 +2096,7 @@ import UniformTypeIdentifiers
         files.addItem(.separator())
         add(files, "关闭当前标签", #selector(closeTab), "w")
         add(files, "关闭项目", #selector(closeWorkspace), "w", [.command, .shift])
-        let edit = menu("编辑")
+        let edit = menu("编辑", mnemonic: "e")
         responderItem(edit, "撤销", "undo:", "z")
         responderItem(edit, "重做", "redo:", "z", [.command, .shift])
         edit.addItem(.separator())
@@ -2098,7 +2112,7 @@ import UniformTypeIdentifiers
         add(edit, "增加缩进", #selector(indent), "]")
         add(edit, "减少缩进", #selector(outdent), "[")
         add(edit, "格式化文档", #selector(format), "f", [.command, .shift])
-        let view = menu("视图")
+        let view = menu("视图", mnemonic: "v")
         let themes = NSMenu(title: "主题")
         let themeItem = NSMenuItem(title: "主题", action: nil, keyEquivalent: "")
         themeItem.submenu = themes
@@ -2109,7 +2123,8 @@ import UniformTypeIdentifiers
         add(view, "工作区", #selector(toggleSidebar), "b")
         add(view, "编译输出", #selector(toggleLogs))
         add(view, "全屏", #selector(toggleFullscreen), "f", [.command, .control])
-        let buildMenu = menu("排版")
+        view.items.last?.toolTip = "全屏时按 Option 可显示或收起菜单，按 Esc 收起。"
+        let buildMenu = menu("排版", mnemonic: "b")
         add(buildMenu, "编译文档", #selector(build), "\r")
         add(buildMenu, "停止编译", #selector(stop), ".", [.command])
         add(buildMenu, "显示项目主文件预览", #selector(showPreview))
@@ -2117,10 +2132,10 @@ import UniformTypeIdentifiers
         buildMenu.addItem(.separator())
         add(buildMenu, "实时预览", #selector(toggleLive))
         add(buildMenu, "设置…", #selector(preferences))
-        let helpMenu = menu("帮助")
+        let helpMenu = menu("帮助", mnemonic: "h")
         add(helpMenu, "快捷键与使用说明", #selector(help))
         add(helpMenu, "关于 TeXeed", #selector(about))
-        let aiMenu = menu("AI")
+        let aiMenu = menu("AI", mnemonic: "a")
         add(aiMenu, "AI 对话", #selector(aiConversation))
         add(aiMenu, "AI 设置", #selector(aiSettings))
         let history = NSMenuItem(title: "AI 历史", action: nil, keyEquivalent: "")
@@ -2134,6 +2149,7 @@ import UniformTypeIdentifiers
         let project = state.entry?.project
         switch item.action {
         case #selector(toggleWrap): item.state = wordWrap ? .on : .off
+        case #selector(toggleFullscreen): item.state = window.styleMask.contains(.fullScreen) ? .on : .off
         case #selector(toggleSidebar):
             item.state = workspace.sidebarVisible ? .on : .off
             return project != nil

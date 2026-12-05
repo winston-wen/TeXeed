@@ -1770,3 +1770,9 @@ Windows 原版 2235abb 的 Arial 与 Mac 使用同一份由半宽、全宽、合
 Mac 构建 28 在裁边后的三页都能放入视口时，PDFKit 页码显示 3，保存状态写为 2。构建 29 将跳转后的目标页与视口中部对齐。旧记录只含页码时，在目标页中部恢复。普通长页及裁边尚在处理时的点击和回车也分别复测。 [三份共用文档与 Mac 复测入口](../tests/performance-baselines/macos-docked-pdf-reading-20261205/README.md) · [工具栏原生读数](../tests/performance-baselines/macos-docked-pdf-reading-20261205/toolbar.json)
 
 同一台 Mac 上，裁边后的三页文档高 143 点，PDFKit 的可视高度为 521.875 点。七组交错采样中，恢复第 3 页及在工具栏输入第 3 页后按回车的同步耗时配对中位差，分别为 +0.21 和 +0.30 ms。包含 80 ms 稳定等待时分别为 −2.61 和 +2.02 ms。净在用堆配对中位差分别为 −12,128 和 −214,816 B，两个版本均有九个可见控件。 [逐次原生性能样本](../tests/performance-baselines/macos-docked-pdf-reading-20261205/native.json)
+
+### macOS 全屏菜单键盘操作
+
+用 800 × 580 点的离屏 TeXeed 窗口验证单独松开左右 Option、Option+V、原菜单命令及可用状态、逐层 Esc、退出后还原焦点及选区、点击正文和 Option 组合键。顶边 8 点与 1 点的窗口事件均没有生成额外菜单条。实际屏幕边缘显示由 WindowServer 管理，离屏夹具无法观测其动画或可见区域。 [原生复测](../tests/TeXeed.Mac.Tests/fullscreen_menu_native/run.py)
+
+Apple M6、macOS 27.2.1 上与构建 28（9017907）交错测七对，进入全屏时安装监听器的同步耗时配对中位差为 +0.003 ms，净在用堆增加 4,720 B，两个版本均无额外可见控件。首次松开 Option 时按需创建一条菜单，候选同步中位数 5.36 ms，计入 36 ms 后的布局时为 43.34 ms，净在用堆配对增加 893,024 B，包含 AppKit 控件及首次布局缓存。Esc 后窗口中不再显示菜单控件，净在用堆配对减少 377,472 B。 [逐次样本与方法](../tests/performance-baselines/macos-fullscreen-menu-20261205/)

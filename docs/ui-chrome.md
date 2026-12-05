@@ -59,6 +59,8 @@ Ctrl+滚轮以鼠标位置缩放，适合宽度和窗口调整保留阅读中心
 
 宽窗口显示菜单和项目名，窄窗口使用菜单按钮。窗口支持原生拖动、缩放、最大化和系统菜单。F11 切换全屏。全屏时将鼠标移到窗口顶边或按 Alt，可显示标题栏并使用菜单。按 Esc 或点击正文可收起标题栏。
 
+macOS 按 Control+Command+F 切换原生全屏。屏幕顶边由系统按菜单栏设置显示菜单。全屏中单按 Option 并松开，在窗口内聚焦「文件」。Option+F、E、V、B、H、A 可分别打开文件、编辑、视图、排版、帮助和 AI。方向键移动，Return 打开选项，Esc 逐层返回。再次单按 Option 或点击正文可直接收起，恢复原控件焦点。Option+Z、Option+单击等现有组合操作仍可使用。
+
 “视图 → 主题”提供 Ristretto 和 GitHub Light Default。自定义主题及颜色字段见 [主题说明](../src/TeXeed.App/Themes/README.md)。界面显示文件名、路径和标题的原文。代码使用等宽字体，其余阅读文字遵循 [排版约定](ui-layout-and-performance.md)。
 
 默认编辑字体为等距更纱黑体 SC：深色主题优先使用 Light，亮色主题使用 Regular；未安装 Light 时回退 Regular。自选编辑字体仍按原设置使用。
