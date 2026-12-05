@@ -2,8 +2,8 @@
   "alternate": "validation/main.tex",
   "broken": "validation/broken.tex",
   "defaultSource": "sections/method.tex",
-  "defaultBefore": "\\researchnote{Edit references.bib to try bibliography completion and recompilation.}\n",
-  "defaultAfter": "\\researchnote{Edit references.bib to try bibliography completion and recompilation.}\n\\typeout{TEXEED-PARITY-DEFAULT-SAVED}\n",
+  "defaultBefore": "\\section{Method}",
+  "defaultAfter": "\\section{Method}\n\\typeout{TEXEED-PARITY-DEFAULT-SAVED}",
   "defaultPDFMarker": "A Small Research Note",
   "alternateBefore": "Alternate one.\n",
   "alternateAfter": "Alternate one.\n\\typeout{TEXEED-PARITY-ALTERNATE-SAVED}\n",
@@ -18,6 +18,7 @@
   "outside": "\\documentclass{article}\n\\begin{document}\nOutside sentinel.\n\\end{document}\n",
   "hashes": {
     "validation/main.tex": "fa5b98878f87e7239812d2b0cf34d971e82298df167c80acdca60f49225ac685",
-    "validation/broken.tex": "59d2db012fe9efb4faca56679967886067cd6ebbadb49f5c5eb9cd9a827192c2"
+    "validation/broken.tex": "59d2db012fe9efb4faca56679967886067cd6ebbadb49f5c5eb9cd9a827192c2",
+    "sections/method.tex": "12182699b9135e4c412efde87e0e9f30b32dbe7a7ee70f4e0331b48b55bdf3dc"
   }
 }
