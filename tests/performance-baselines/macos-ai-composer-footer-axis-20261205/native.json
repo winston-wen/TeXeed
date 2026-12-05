@@ -1,0 +1,1333 @@
+{
+  "baseline": "49f38d6",
+  "widths": [
+    850,
+    380
+  ],
+  "pixelScale": 4,
+  "warmupPairs": 1,
+  "settleMs": 36,
+  "pairs": [
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.1778750049415976,
+          "liveBytes": 104640,
+          "settledMs": 39.66466667770874
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 68.33954167086631,
+          "liveBytes": 8853152,
+          "settledMs": 105.72799999499694
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.83216666826047,
+          "liveBytes": -1037904,
+          "settledMs": 37.904208336840384
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.2240416544955224,
+          "liveBytes": 100464,
+          "settledMs": 39.72366666130256
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 68.47379167447798,
+          "liveBytes": 8900496,
+          "settledMs": 106.21945833554491
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.748166668927297,
+          "liveBytes": -396736,
+          "settledMs": 39.255958326975815
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.2101666652597487,
+          "liveBytes": 95264,
+          "settledMs": 39.714500002446584
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 71.53779167856555,
+          "liveBytes": 8900016,
+          "settledMs": 109.83237500477117
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.7419166649924591,
+          "liveBytes": -390304,
+          "settledMs": 38.874791673151776
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.2028750061290339,
+          "liveBytes": 99984,
+          "settledMs": 38.33604165993165
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 69.02758333308157,
+          "liveBytes": 8856368,
+          "settledMs": 106.53341666329652
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.7378333393717185,
+          "liveBytes": -1040816,
+          "settledMs": 36.84158333635423
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.198083336930722,
+          "liveBytes": 99696,
+          "settledMs": 39.6924166707322
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 67.37649999558926,
+          "liveBytes": 8850800,
+          "settledMs": 105.6935000087833
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.78020834189374,
+          "liveBytes": -1030048,
+          "settledMs": 37.3283333319705
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.2691666779574007,
+          "liveBytes": 100864,
+          "settledMs": 39.778583333827555
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 67.31225000112318,
+          "liveBytes": 8886672,
+          "settledMs": 105.00220833637286
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.7443333306582645,
+          "liveBytes": -390416,
+          "settledMs": 37.705416660173796
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.1766249954234809,
+          "liveBytes": 99072,
+          "settledMs": 37.766249995911494
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 67.71041666797828,
+          "liveBytes": 8903184,
+          "settledMs": 104.49504166899715
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.8027083385968581,
+          "liveBytes": -397424,
+          "settledMs": 38.349208334693685
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.1343333317199722,
+          "liveBytes": 99440,
+          "settledMs": 39.62399999727495
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 66.81587500497699,
+          "liveBytes": 8854160,
+          "settledMs": 104.60016666911542
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.7394166605081409,
+          "liveBytes": -1030288,
+          "settledMs": 37.41045833157841
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.2312500039115548,
+          "liveBytes": 99904,
+          "settledMs": 39.71862500475254
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 68.04804166313261,
+          "liveBytes": 8868192,
+          "settledMs": 106.09674999432173
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.8931249903980643,
+          "liveBytes": -1026480,
+          "settledMs": 37.68145832873415
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.2275000044610351,
+          "liveBytes": 99232,
+          "settledMs": 39.74008334625978
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 68.14191666489933,
+          "liveBytes": 8898592,
+          "settledMs": 106.34904167091008
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.8629166695754975,
+          "liveBytes": -385696,
+          "settledMs": 39.188541675684974
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.2514583359006792,
+          "liveBytes": 100144,
+          "settledMs": 39.76408332528081
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 67.33258333406411,
+          "liveBytes": 8896496,
+          "settledMs": 105.85583333158866
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.7632916676811874,
+          "liveBytes": -395792,
+          "settledMs": 38.275208324193954
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.150833340943791,
+          "liveBytes": 99856,
+          "settledMs": 39.63979167747311
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 70.99212499451824,
+          "liveBytes": 8855472,
+          "settledMs": 109.48541667312384
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.936208336497657,
+          "liveBytes": -1032048,
+          "settledMs": 38.466750003863126
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.1768333351938054,
+          "liveBytes": 105872,
+          "settledMs": 37.862708340981044
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 67.15266667015385,
+          "liveBytes": 8860160,
+          "settledMs": 105.47537500679027
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.7916250033304095,
+          "liveBytes": -1027664,
+          "settledMs": 37.61529167240951
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 11,
+          "layoutMs": 1.1797500046668574,
+          "liveBytes": 99824,
+          "settledMs": 39.643666677875444
+        },
+        "open": {
+          "controls": 11,
+          "layoutMs": 67.63654167298228,
+          "liveBytes": 8886528,
+          "settledMs": 105.39770833565854
+        },
+        "widen": {
+          "controls": 11,
+          "layoutMs": 0.7487499970011413,
+          "liveBytes": -395232,
+          "settledMs": 38.17341667308938
+        }
+      }
+    }
+  ],
+  "rasterSamples": {
+    "before": [
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              8.5,
+              15,
+              15
+            ],
+            "ink": [
+              12.75,
+              9.25,
+              13.5,
+              13.5
+            ],
+            "name": "add",
+            "value": "Button"
+          },
+          {
+            "frame": [
+              34,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              36.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              504,
+              9,
+              36,
+              14
+            ],
+            "ink": [
+              506.5,
+              11.75,
+              30.75,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              543,
+              9,
+              122,
+              14
+            ],
+            "ink": [
+              545.25,
+              11,
+              106,
+              10.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              670,
+              4,
+              94,
+              24
+            ],
+            "ink": [
+              698,
+              10.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              771,
+              4,
+              48,
+              24
+            ],
+            "ink": [
+              788.75,
+              10.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              826,
+              8.5,
+              15,
+              15
+            ],
+            "ink": [
+              826.75,
+              9.25,
+              13.5,
+              13.5
+            ],
+            "name": "send",
+            "value": "Button"
+          }
+        ],
+        "spreads": [
+          0.5
+        ],
+        "theme": "dark",
+        "width": 850
+      },
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              8.5,
+              15,
+              15
+            ],
+            "ink": [
+              12.75,
+              9.25,
+              13.5,
+              13.5
+            ],
+            "name": "add",
+            "value": "Button"
+          },
+          {
+            "frame": [
+              34,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              36.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              116,
+              36,
+              36,
+              14
+            ],
+            "ink": [
+              118.5,
+              38.75,
+              30.75,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              155,
+              36,
+              122,
+              14
+            ],
+            "ink": [
+              157.25,
+              38,
+              106,
+              10.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              282,
+              31,
+              43,
+              24
+            ],
+            "ink": [
+              284.5,
+              37.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              332,
+              31,
+              17,
+              24
+            ],
+            "ink": [
+              334.25,
+              37.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              356,
+              35.5,
+              15,
+              15
+            ],
+            "ink": [
+              356.75,
+              36.25,
+              13.5,
+              13.5
+            ],
+            "name": "send",
+            "value": "Button"
+          }
+        ],
+        "spreads": [
+          0.375,
+          0.5
+        ],
+        "theme": "dark",
+        "width": 380
+      },
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              8.5,
+              15,
+              15
+            ],
+            "ink": [
+              12.75,
+              9.25,
+              13.5,
+              13.5
+            ],
+            "name": "add",
+            "value": "Button"
+          },
+          {
+            "frame": [
+              34,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              36.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              504,
+              9,
+              36,
+              14
+            ],
+            "ink": [
+              506.5,
+              11.75,
+              30.5,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              543,
+              9,
+              122,
+              14
+            ],
+            "ink": [
+              545.25,
+              11,
+              106,
+              10.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              670,
+              4,
+              94,
+              24
+            ],
+            "ink": [
+              698,
+              10.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              771,
+              4,
+              48,
+              24
+            ],
+            "ink": [
+              788.75,
+              10.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              826,
+              8.5,
+              15,
+              15
+            ],
+            "ink": [
+              826.75,
+              9.25,
+              13.5,
+              13.5
+            ],
+            "name": "send",
+            "value": "Button"
+          }
+        ],
+        "spreads": [
+          0.5
+        ],
+        "theme": "light",
+        "width": 850
+      },
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              8.5,
+              15,
+              15
+            ],
+            "ink": [
+              12.75,
+              9.25,
+              13.5,
+              13.5
+            ],
+            "name": "add",
+            "value": "Button"
+          },
+          {
+            "frame": [
+              34,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              36.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              116,
+              36,
+              36,
+              14
+            ],
+            "ink": [
+              118.5,
+              38.75,
+              30.5,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              155,
+              36,
+              122,
+              14
+            ],
+            "ink": [
+              157.25,
+              38,
+              106,
+              10.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              282,
+              31,
+              43,
+              24
+            ],
+            "ink": [
+              284.5,
+              37.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              332,
+              31,
+              17,
+              24
+            ],
+            "ink": [
+              334.25,
+              37.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              356,
+              35.5,
+              15,
+              15
+            ],
+            "ink": [
+              356.75,
+              36.25,
+              13.5,
+              13.5
+            ],
+            "name": "send",
+            "value": "Button"
+          }
+        ],
+        "spreads": [
+          0.375,
+          0.5
+        ],
+        "theme": "light",
+        "width": 380
+      }
+    ],
+    "candidate": [
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              4,
+              24,
+              24
+            ],
+            "glyph": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "ink": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "name": "add",
+            "value": "添加附件"
+          },
+          {
+            "frame": [
+              43,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              45.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              495,
+              9,
+              36,
+              14
+            ],
+            "ink": [
+              497.5,
+              11.75,
+              30.75,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              534,
+              8,
+              122,
+              16
+            ],
+            "ink": [
+              536.25,
+              10.25,
+              112.25,
+              12.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              661,
+              4,
+              94,
+              24
+            ],
+            "ink": [
+              689,
+              10.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              762,
+              4,
+              48,
+              24
+            ],
+            "ink": [
+              779.75,
+              10.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              817,
+              4,
+              24,
+              24
+            ],
+            "glyph": [
+              823,
+              9,
+              12,
+              14
+            ],
+            "ink": [
+              817,
+              4,
+              24,
+              24
+            ],
+            "name": "send",
+            "value": "发送"
+          }
+        ],
+        "spreads": [
+          0.5
+        ],
+        "theme": "dark",
+        "width": 850
+      },
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              4,
+              24,
+              24
+            ],
+            "glyph": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "ink": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "name": "add",
+            "value": "添加附件"
+          },
+          {
+            "frame": [
+              43,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              45.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              107,
+              36,
+              36,
+              14
+            ],
+            "ink": [
+              109.5,
+              38.75,
+              30.75,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              146,
+              35,
+              122,
+              16
+            ],
+            "ink": [
+              148.25,
+              37.25,
+              112.25,
+              12.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              273,
+              31,
+              43,
+              24
+            ],
+            "ink": [
+              275.5,
+              37.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              323,
+              31,
+              17,
+              24
+            ],
+            "ink": [
+              325.25,
+              37.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              347,
+              31,
+              24,
+              24
+            ],
+            "glyph": [
+              353,
+              36,
+              12,
+              14
+            ],
+            "ink": [
+              347,
+              31,
+              24,
+              24
+            ],
+            "name": "send",
+            "value": "发送"
+          }
+        ],
+        "spreads": [
+          0.375,
+          0.5
+        ],
+        "theme": "dark",
+        "width": 380
+      },
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              4,
+              24,
+              24
+            ],
+            "glyph": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "ink": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "name": "add",
+            "value": "添加附件"
+          },
+          {
+            "frame": [
+              43,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              45.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              495,
+              9,
+              36,
+              14
+            ],
+            "ink": [
+              497.5,
+              11.75,
+              30.5,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              534,
+              8,
+              122,
+              16
+            ],
+            "ink": [
+              536.25,
+              10.25,
+              112.25,
+              12.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              661,
+              4,
+              94,
+              24
+            ],
+            "ink": [
+              689,
+              10.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              762,
+              4,
+              48,
+              24
+            ],
+            "ink": [
+              779.75,
+              10.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              817,
+              4,
+              24,
+              24
+            ],
+            "glyph": [
+              823,
+              9,
+              12,
+              14
+            ],
+            "ink": [
+              817,
+              4,
+              24,
+              24
+            ],
+            "name": "send",
+            "value": "发送"
+          }
+        ],
+        "spreads": [
+          0.5
+        ],
+        "theme": "light",
+        "width": 850
+      },
+      {
+        "controls": [
+          {
+            "frame": [
+              12,
+              4,
+              24,
+              24
+            ],
+            "glyph": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "ink": [
+              16,
+              8,
+              16,
+              16
+            ],
+            "name": "add",
+            "value": "添加附件"
+          },
+          {
+            "frame": [
+              43,
+              4,
+              69,
+              24
+            ],
+            "ink": [
+              45.5,
+              10.25,
+              63,
+              12.25
+            ],
+            "name": "permission",
+            "value": "执行前询问"
+          },
+          {
+            "frame": [
+              107,
+              36,
+              36,
+              14
+            ],
+            "ink": [
+              109.5,
+              38.75,
+              30.5,
+              8.5
+            ],
+            "name": "usage",
+            "value": "10.5%"
+          },
+          {
+            "frame": [
+              146,
+              35,
+              122,
+              16
+            ],
+            "ink": [
+              148.25,
+              37.25,
+              112.25,
+              12.25
+            ],
+            "name": "connection",
+            "value": "本地双模型长连接名称用于核对底栏提示"
+          },
+          {
+            "frame": [
+              273,
+              31,
+              43,
+              24
+            ],
+            "ink": [
+              275.5,
+              37.5,
+              37.75,
+              12
+            ],
+            "name": "model",
+            "value": "模型 A"
+          },
+          {
+            "frame": [
+              323,
+              31,
+              17,
+              24
+            ],
+            "ink": [
+              325.25,
+              37.5,
+              12,
+              12
+            ],
+            "name": "effort",
+            "value": "低"
+          },
+          {
+            "frame": [
+              347,
+              31,
+              24,
+              24
+            ],
+            "glyph": [
+              353,
+              36,
+              12,
+              14
+            ],
+            "ink": [
+              347,
+              31,
+              24,
+              24
+            ],
+            "name": "send",
+            "value": "发送"
+          }
+        ],
+        "spreads": [
+          0.375,
+          0.5
+        ],
+        "theme": "light",
+        "width": 380
+      }
+    ]
+  },
+  "method": "Optimized offscreen AppKit, independent accessor processes, viewport width changed under real text selection. Measurements include an initial layout and a second layout after 36 ms. Every pair checks the displayed values, prescribed row membership, and native actions. Candidate runs also check rendered in-row centers and icon geometry."
+}

@@ -110,6 +110,18 @@ async function checkNumericWrap(page) {
   await size(0);
 }
 
+async function checkFooterIcons(page) {
+  for (const [id, size] of [['options-button', 16], ['send', 14]]) {
+    const [button, glyph, stroke] = await page.locator('#' + id).evaluate(control => {
+      const icon = control.querySelector('svg');
+      return [control.getBoundingClientRect().toJSON(), icon.getBoundingClientRect().toJSON(),
+        parseFloat(getComputedStyle(icon).strokeWidth)];
+    });
+    assert.deepEqual([button.width, button.height, glyph.width, glyph.height, stroke], [24, 24, size, size, 1.6]);
+    assert(Math.abs(button.top + button.height / 2 - glyph.top - glyph.height / 2) < 0.25);
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({
     headless: true, ignoreDefaultArgs: ['--hide-scrollbars'],
@@ -124,6 +136,7 @@ async function checkNumericWrap(page) {
       await checkLineNumbers(page);
       if (width === 1200) await checkNumericWrap(page);
       await page.locator('#composer').fill('保留这份草稿');
+      await checkFooterIcons(page);
       await page.reload();
       assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
       const coords = await page.evaluate(() => {

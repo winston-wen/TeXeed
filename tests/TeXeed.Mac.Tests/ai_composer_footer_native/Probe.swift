@@ -1,0 +1,256 @@
+import AppKit
+import Darwin
+
+@MainActor private final class FooterTestWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor private enum FooterProbe {
+    struct Failure: LocalizedError { let errorDescription: String? }
+
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do {
+                try await run()
+                exit(0)
+            } catch {
+                fputs("\(error.localizedDescription)\n", stderr)
+                exit(1)
+            }
+        }
+        app.run()
+    }
+
+    static func run() async throws {
+        let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        let baseline = CommandLine.arguments.contains("--record-baseline")
+        let capture = CommandLine.arguments.contains("--capture")
+        let openBytes = heap()
+        let openStart = ProcessInfo.processInfo.systemUptime
+        let window = FooterTestWindow(contentRect: CGRect(x: -3000, y: 50, width: 850, height: 510),
+                                      styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = view
+        window.orderBack(nil)
+        let notebook = try JSONDecoder().decode(AINotebook.self, from: Data("""
+          {"activeConversationId":"fixture","conversations":[{"id":"fixture","title":"标签 A","draft":"保留草稿 A-23","turns":[],"selectedModelId":"fixture-a","selectedReasoningEffort":"low","contextUsage":{"model":"fixture-a","display":"10.5%","description":"105 tokens, context 1000"},"permission":"askBeforeShell","references":[],"attachments":[],"children":[]}]}
+          """.utf8))
+        let profile = AIProfile(id: "fixture", name: "本地双模型长连接名称用于核对底栏提示", baseUrl: "",
+                                model: "fixture-a", reasoningEffort: "low", kind: "responses")
+        let choices = try JSONDecoder().decode([AIModelChoice].self, from: Data("""
+          [{"id":"fixture-a","name":"模型 A","reasoningEfforts":["low","high"],"effortChoices":[{"value":"low","name":"低"},{"value":"high","name":"高"}],"contextWindow":1000}]
+          """.utf8))
+        view.showComposerConnection(profile.name)
+        view.showComposerCatalog(.init(profile: profile, models: choices))
+        view.show(notebook)
+        let footer = try require(descendants(view).compactMap { $0 as? AIComposerFooter }.first, "Missing native footer")
+        let editor = try require(descendants(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" },
+                                 "Missing composer")
+        let items: [(id: String, label: String, value: String?)] = [
+            ("add", "添加附件", nil), ("permission", "会话权限", "执行前询问"), ("usage", "上下文使用百分比", "10.5%"),
+            ("connection", "当前工作区", profile.name), ("model", "AI 对话模型", "模型 A"), ("effort", "AI 推理强度", "低"),
+            ("send", "发送", nil)
+        ]
+        func arrange() {
+            view.layoutSubtreeIfNeeded()
+            footer.layoutSubtreeIfNeeded()
+        }
+        func locate(_ name: String) throws -> NSControl {
+            try require(descendants(footer).compactMap { $0 as? NSControl }.first {
+                $0.accessibilityLabel() == name && !$0.isHiddenOrHasHiddenAncestor
+            }, "Missing or hidden \(name)")
+        }
+
+        view.focusComposer()
+        let selected = NSRange(location: 2, length: 2)
+        editor.setSelectedRange(selected)
+        arrange()
+        let openLayout = (ProcessInfo.processInfo.systemUptime - openStart) * 1000
+        try await Task.sleep(for: .milliseconds(36))
+        arrange()
+        let openSettled = (ProcessInfo.processInfo.systemUptime - openStart) * 1000
+        let openControls = descendants(footer).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        var measurements = ["open": ["layoutMs": openLayout, "settledMs": openSettled,
+                                     "liveBytes": Double(heap() - openBytes), "controls": Double(openControls.count)]]
+        var samples: [[String: Any]] = []
+        for dark in [true, false] {
+            view.applyTheme(dark: dark)
+            for width: CGFloat in [850, 380] {
+                window.setContentSize(NSSize(width: width, height: 510))
+                arrange()
+                arrange()
+                let image = try snapshot(footer)
+                let scale = CGFloat(image.pixelsWide) / footer.bounds.width
+                var centers: [CGFloat: [CGFloat]] = [:]
+                var controls: [[String: Any]] = []
+                for (id, label, expectedValue) in items {
+                    let control = try locate(label)
+                    let frame = rasterFrame(control, in: footer)
+                    let painted = try require(ink(in: frame, image: image, scale: scale), "No painted pixels for \(label)")
+                    let row = frame.midY
+                    centers[row, default: []].append(painted.midY)
+                    let value = (control as? NSTextField)?.stringValue ?? (control as? NSButton)?.title ?? ""
+                    if let expectedValue {
+                        try check(value == expectedValue, "\(label) displays \(value) instead of \(expectedValue)")
+                    }
+                    var sample: [String: Any] = ["name": id, "frame": dimensions(frame), "ink": dimensions(painted), "value": value]
+                    if !baseline {
+                        try check(footer.bounds.width >= frame.maxX && frame.minX >= 0 &&
+                                  control.visibleRect.width >= control.bounds.width - 0.5, "\(label) escapes the footer")
+                        if id == "connection" {
+                            try check(control.font?.pointSize == 13 && control.toolTip == profile.name,
+                                      "The connection label size or full tooltip differs")
+                        } else if id == "add" || id == "send" {
+                            try check(frame.size == CGSize(width: 24, height: 24), "\(label) hit target differs")
+                            let glyph = id == "add" ? painted : try require(cutout(in: frame, image: image, scale: scale), "Missing send arrow")
+                            let target = id == "add" ? 16.0 : 14.0
+                            try check(abs(glyph.height - target) <= 0.5 && abs(glyph.midY - row) < 0.5,
+                                      "\(label) glyph size or center differs: \(glyph)")
+                            sample["glyph"] = dimensions(glyph)
+                        }
+                    }
+                    controls.append(sample)
+                }
+                let spreads = centers.keys.sorted().compactMap { row in centers[row].flatMap { values in
+                    (values.max() ?? 0) - (values.min() ?? 0)
+                } }
+                try check(spreads.count == (width == 850 ? 1 : 2), "Footer rows differ")
+                let add = rasterFrame(try locate("添加附件"), in: footer)
+                let permission = rasterFrame(try locate("会话权限"), in: footer)
+                let send = rasterFrame(try locate("发送"), in: footer)
+                let model = rasterFrame(try locate("AI 对话模型"), in: footer)
+                try check(add.midY == permission.midY && send.midY == model.midY &&
+                          (width == 850 ? add.midY == send.midY : add.midY < send.midY),
+                          "Permission and model controls did not move to the expected rows")
+                if !baseline { try check(spreads.allSatisfy { $0 < 1 }, "The displayed ink axes diverged: \(spreads)") }
+                try check(editor.string == notebook.conversations[0].draft && editor.selectedRange() == selected &&
+                          window.firstResponder === editor, "Changing width or theme lost the draft, selection or focus")
+                if capture, let png = image.representation(using: .png, properties: [:]) {
+                    try png.write(to: directory.appendingPathComponent("\(dark ? "dark" : "light")-\(Int(width)).png"))
+                }
+                samples.append(["theme": dark ? "dark" : "light", "width": width, "spreads": spreads, "controls": controls])
+            }
+        }
+
+        for (phase, width) in [("widen", 850.0), ("narrow", 380.0)] {
+            let bytes = heap()
+            let start = ProcessInfo.processInfo.systemUptime
+            window.setContentSize(NSSize(width: width, height: 510))
+            arrange()
+            let layout = (ProcessInfo.processInfo.systemUptime - start) * 1000
+            try await Task.sleep(for: .milliseconds(36))
+            arrange()
+            let settled = (ProcessInfo.processInfo.systemUptime - start) * 1000
+            let delta = heap() - bytes
+            let visible = descendants(footer).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            measurements[phase] = ["layoutMs": layout, "settledMs": settled, "liveBytes": Double(delta), "controls": Double(visible.count)]
+        }
+        var sent: String?
+        view.onSend = { sent = $0 }
+        try require(try locate("发送") as? NSButton, "Missing send button").performClick(nil)
+        try check(sent == editor.string, "Send did not deliver the selected draft")
+        var modelAnchor: NSView?
+        view.onModel = { _, anchor in modelAnchor = anchor }
+        let model = try require(try locate("AI 对话模型") as? NSButton, "Missing model button")
+        model.performClick(nil)
+        try check(modelAnchor === model, "Model menu lost its native anchor")
+        var stopped = false
+        view.onStop = { stopped = true }
+        view.setActivity("正在生成", sending: true)
+        arrange()
+        let stop = try require(try locate("停止") as? NSButton, "Missing stop button")
+        if !baseline {
+            let image = try snapshot(footer)
+            let scale = CGFloat(image.pixelsWide) / footer.bounds.width
+            let frame = rasterFrame(stop, in: footer)
+            let glyph = try require(cutout(in: frame, image: image, scale: scale), "Missing stop square")
+            try check(frame.size == CGSize(width: 24, height: 24) && abs(glyph.height - 9) <= 0.5 &&
+                      abs(glyph.midY - frame.midY) < 0.5, "Stop glyph or hit target differs")
+        }
+        stop.performClick(nil)
+        try check(stopped && editor.string == notebook.conversations[0].draft, "Stopping changed the draft or missed the action")
+        let output = try JSONSerialization.data(withJSONObject: ["samples": samples, "measurements": measurements], options: [.sortedKeys])
+        FileHandle.standardOutput.write(output + Data([10]))
+        window.close()
+    }
+
+    private static func snapshot(_ view: NSView) throws -> NSBitmapImageRep {
+        let image = try require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 4),
+            pixelsHigh: Int(view.bounds.height * 4), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+            isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0), "Could not render native pixels")
+        image.size = view.bounds.size
+        view.cacheDisplay(in: view.bounds, to: image)
+        return image
+    }
+
+    private static func rasterFrame(_ control: NSView, in footer: NSView) -> CGRect {
+        let frame = footer.convert(control.bounds, from: control)
+        return CGRect(x: frame.minX, y: footer.isFlipped ? frame.minY : footer.bounds.height - frame.maxY,
+                      width: frame.width, height: frame.height)
+    }
+
+    private static func ink(in frame: CGRect, image: NSBitmapImageRep, scale: CGFloat) -> CGRect? {
+        let background = image.colorAt(x: max(0, Int(ceil(frame.minX * scale))), y: max(0, Int(ceil(frame.minY * scale))))?
+            .usingColorSpace(.deviceRGB)
+        return pixels(in: frame, image: image, scale: scale) { _, color in
+            guard let background else { return false }
+            let alpha = abs(color.alphaComponent - background.alphaComponent)
+            let red = abs(color.redComponent * color.alphaComponent - background.redComponent * background.alphaComponent)
+            let green = abs(color.greenComponent * color.alphaComponent - background.greenComponent * background.alphaComponent)
+            let blue = abs(color.blueComponent * color.alphaComponent - background.blueComponent * background.alphaComponent)
+            return max(alpha, red, green, blue) > 0.10
+        }
+    }
+
+    private static func cutout(in frame: CGRect, image: NSBitmapImageRep, scale: CGFloat) -> CGRect? {
+        pixels(in: frame, image: image, scale: scale) { point, color in
+            let distance = hypot(point.x - frame.midX, point.y - frame.midY)
+            return distance < 10 && color.alphaComponent < 0.55
+        }
+    }
+
+    private static func pixels(in frame: CGRect, image: NSBitmapImageRep, scale: CGFloat,
+                               matching: (CGPoint, NSColor) -> Bool) -> CGRect? {
+        let left = max(0, Int(ceil(frame.minX * scale)))
+        let right = min(image.pixelsWide, Int(floor(frame.maxX * scale)))
+        let top = max(0, Int(ceil(frame.minY * scale)))
+        let bottom = min(image.pixelsHigh, Int(floor(frame.maxY * scale)))
+        guard right > left, bottom > top else { return nil }
+        var minX = right, minY = bottom, maxX = left, maxY = top
+        for y in top..<bottom {
+            for x in left..<right {
+                let point = CGPoint(x: (CGFloat(x) + 0.5) / scale, y: (CGFloat(y) + 0.5) / scale)
+                guard let color = image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB),
+                      matching(point, color) else { continue }
+                minX = min(minX, x)
+                minY = min(minY, y)
+                maxX = max(maxX, x + 1)
+                maxY = max(maxY, y + 1)
+            }
+        }
+        guard maxX > minX, maxY > minY else { return nil }
+        return CGRect(x: CGFloat(minX) / scale, y: CGFloat(minY) / scale,
+                      width: CGFloat(maxX - minX) / scale, height: CGFloat(maxY - minY) / scale)
+    }
+
+    private static func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+
+    private static func dimensions(_ frame: CGRect) -> [CGFloat] { [frame.minX, frame.minY, frame.width, frame.height] }
+
+    private static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+
+    private static func check(_ condition: Bool, _ message: String) throws {
+        if !condition { throw Failure(errorDescription: message) }
+    }
+
+    private static func require<T>(_ item: T?, _ message: String) throws -> T {
+        guard let item else { throw Failure(errorDescription: message) }
+        return item
+    }
+}

@@ -70,3 +70,64 @@ import AppKit
         }
     }
 }
+
+@MainActor enum AIComposerFooterIcon {
+    static let add = template(size: 16) { context in
+        context.move(to: CGPoint(x: 8, y: 1))
+        context.addLine(to: CGPoint(x: 8, y: 15))
+        context.move(to: CGPoint(x: 1, y: 8))
+        context.addLine(to: CGPoint(x: 15, y: 8))
+        context.strokePath()
+    }
+
+    static let send = output { context in
+        context.move(to: CGPoint(x: 12, y: 18.2))
+        context.addLine(to: CGPoint(x: 12, y: 5.8))
+        context.move(to: CGPoint(x: 6.7, y: 11.1))
+        context.addLine(to: CGPoint(x: 12, y: 5.8))
+        context.addLine(to: CGPoint(x: 17.3, y: 11.1))
+        context.strokePath()
+    }
+
+    static let stop = output { context in
+        context.addPath(CGPath(roundedRect: CGRect(x: 7.5, y: 7.5, width: 9, height: 9), cornerWidth: 1.5, cornerHeight: 1.5,
+                               transform: nil))
+        context.fillPath()
+    }
+
+    static func install(_ image: NSImage, on button: NSButton) {
+        button.setAccessibilityLabel(button.title)
+        button.image = image
+        button.imagePosition = .imageOnly
+        button.imageScaling = .scaleNone
+        button.widthAnchor.constraint(equalToConstant: 24).isActive = true
+        button.heightAnchor.constraint(equalToConstant: 24).isActive = true
+    }
+
+    private static func output(_ draw: @escaping (CGContext) -> Void) -> NSImage {
+        template(size: 24) { context in
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+            context.fillEllipse(in: CGRect(x: 0, y: 0, width: 24, height: 24))
+            context.setBlendMode(.clear)
+            draw(context)
+            context.endTransparencyLayer()
+        }
+    }
+
+    private static func template(size: CGFloat, draw: @escaping (CGContext) -> Void) -> NSImage {
+        let image = NSImage(size: CGSize(width: size, height: size), flipped: true) { _ in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.saveGState()
+            context.setFillColor(gray: 0, alpha: 1)
+            context.setStrokeColor(gray: 0, alpha: 1)
+            context.setLineWidth(1.6)
+            context.setLineCap(.round)
+            context.setLineJoin(.round)
+            draw(context)
+            context.restoreGState()
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+}

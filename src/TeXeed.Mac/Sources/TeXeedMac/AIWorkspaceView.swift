@@ -154,11 +154,11 @@ enum AIKeychain {
     private let effortButton = ActionButton("服务端默认", fire: {})
     private var composerCatalog: AIComposerCatalog?
     private var preferencesBusy = false
-    private let sendButton = ActionButton("发送", symbol: "arrow.up.circle.fill", fire: {})
+    private let sendButton = ActionButton("发送", fire: {})
     private let steerButton = ActionButton("引导当前任务", symbol: "arrow.turn.right.up", fire: {})
     private let queueButton = ActionButton("排队作为下一轮", symbol: "text.badge.plus", fire: {})
-    private let stopButton = ActionButton("停止", symbol: "stop.circle.fill", fire: {})
-    private let addAttachment = ActionButton("添加附件", symbol: "plus.circle", fire: {})
+    private let stopButton = ActionButton("停止", fire: {})
+    private let addAttachment = ActionButton("添加附件", fire: {})
     private let attachmentsButton = ActionButton("附件", fire: {})
     private let referencesButton = ActionButton("引用", fire: {})
     private let bookmarksButton = ActionButton("标签", symbol: "bookmark", fire: {})
@@ -325,7 +325,7 @@ enum AIKeychain {
         composerLines.needsDisplay = true
         for label in [status, contextUsage, connectionName] { label.textColor = palette.muted }
         for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
-            button.contentTintColor = button === sendButton ? palette.accent : palette.muted
+            button.contentTintColor = button === sendButton || button === stopButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
     }
@@ -692,11 +692,15 @@ enum AIKeychain {
             label.font = .systemFont(ofSize: 11)
             label.lineBreakMode = .byTruncatingTail
         }
+        connectionName.font = .systemFont(ofSize: 13)
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         connectionName.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         connectionName.widthAnchor.constraint(lessThanOrEqualToConstant: 118).isActive = true
         contextUsage.setAccessibilityLabel("上下文使用百分比")
         connectionName.setAccessibilityLabel("当前工作区")
+        AIComposerFooterIcon.install(AIComposerFooterIcon.add, on: addAttachment)
+        AIComposerFooterIcon.install(AIComposerFooterIcon.send, on: sendButton)
+        AIComposerFooterIcon.install(AIComposerFooterIcon.stop, on: stopButton)
         let footer = AIComposerFooter(left: [addAttachment, permissionButton], status: status,
                                       right: [contextUsage, connectionName, modelButton, effortButton, stopButton, sendButton])
         composerFooter = footer

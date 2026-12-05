@@ -1,0 +1,223 @@
+{
+  "baseline": "49f38d6",
+  "version": "159.0.8154.6",
+  "viewportWidths": [
+    380,
+    850
+  ],
+  "devicePixelRatio": 2,
+  "warmupPairs": 2,
+  "pairs": [
+    {
+      "before": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 31.599917000000005
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 33.27554199999986
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 32.88883299999998
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 32.60654199999999
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 35.25545899999997
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 32.57691599999998
+        }
+      },
+      "before": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 34.44820800000002
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 33.286542000000054
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 29.026542000000063
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 33.371250000000146
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 27.498000000000047
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 32.56925000000001
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 29.56845899999962
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 32.58054099999981
+        }
+      },
+      "before": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 27.23308300000008
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 34.9692500000001
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 31.08233300000029
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 33.242041999999856
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 31.011250000000018
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 33.242917000000034
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 32.51829199999975
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 33.28041699999994
+        }
+      },
+      "before": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 29.408124999999927
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 33.2933750000002
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 28.084917000000132
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.5px",
+          "sendStroke": "1.9px",
+          "ms": 32.35541699999976
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 26.824082999999973
+        },
+        "wide": {
+          "visible": 8,
+          "addStroke": "1.6px",
+          "sendStroke": "1.6px",
+          "ms": 34.38495799999964
+        }
+      }
+    }
+  ],
+  "method": "Headless Chromium version shown, text fixture preloaded, document fonts ready, alternating width changes with two requestAnimationFrame callbacks after viewport change."
+}
