@@ -367,6 +367,7 @@ struct AITurn: Decodable, Equatable {
     var sentQuestion: AISentQuestion? = nil
     let answer: String
     let incomplete: Bool
+    let hasStoppedAnswer: Bool?
     let canRetry: Bool?
     let form: AIPracticeState?
     let error: String?

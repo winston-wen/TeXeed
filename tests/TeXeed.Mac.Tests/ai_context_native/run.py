@@ -47,7 +47,7 @@ def seed(directory, actions):
     return project, home
 
 
-def run(executable, work, bridge, baseline, actions, baseline_glyph):
+def run(executable, work, bridge, baseline, actions, baseline_glyph, number_performance=False):
     project, home = seed(work, actions)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     flags = ["--baseline"] if baseline else []
@@ -55,7 +55,9 @@ def run(executable, work, bridge, baseline, actions, baseline_glyph):
         flags.append("--baseline-glyph")
     if actions and not baseline:
         flags.append("--actions")
-    replay = subprocess.run([executable, project, *flags], env=environment, text=True, capture_output=True, timeout=25)
+    if number_performance:
+        flags.append("--number-performance")
+    replay = subprocess.run([executable.resolve(), project, *flags], env=environment, text=True, capture_output=True, timeout=25)
     (work / "native.log").write_text(replay.stdout + replay.stderr)
     if replay.returncode:
         raise RuntimeError(replay.stdout + replay.stderr)
@@ -84,11 +86,21 @@ def verify_bridge_guards(work, bridge):
 
     path, = (home / "ai/projects").glob("*.json")
     notebook = json.loads(path.read_text())
-    notebook["Conversations"][0]["Turns"][-1].update(Incomplete=True, EndReason="input-resuming")
+    owner = notebook["Conversations"][0]["Turns"][-1]
+    # Shared loading converts the old input-resuming value into a stopped attempt.
+    owner.update(Incomplete=True, EndReason="input-resuming")
+    path.write_text(json.dumps(notebook, ensure_ascii=False))
+    recovered = call("aiBookmarkAdd", text="旧中止轮", answerSelection=selection)
+    assert recovered["ok"], recovered
+    saved = recovered["result"]["conversations"][0]
+    assert saved["turns"][-1]["endReason"] == "program" and saved["bookmarks"][-1]["anchor"]["quote"] == selection["quote"]
+
+    owner.update(EndReason="program", EndedAt=None, InputAttemptId="isolated-active-attempt")
     path.write_text(json.dumps(notebook, ensure_ascii=False))
     live = call("aiBookmarkAdd", text="隔离验证", answerSelection=selection)
-    assert not live["ok"] and "已完成" in live["error"], live
-    (work / "guards.json").write_text(json.dumps(dict(revision=revision, stale=stale, live=live), ensure_ascii=False) + "\n")
+    assert not live["ok"] and "已保存" in live["error"], live
+    checks = dict(revision=revision, stale=stale, recoveredStop=True, live=live)
+    (work / "guards.json").write_text(json.dumps(checks, ensure_ascii=False) + "\n")
 
 
 def main():
@@ -96,11 +108,15 @@ def main():
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--before")
+    parser.add_argument("--before-bridge", type=Path)
+    parser.add_argument("--number-performance", action="store_true")
     parser.add_argument("--pairs", type=int, default=1)
     parser.add_argument("--existing", type=Path)
     parser.add_argument("--actions", action="store_true", help="Save a waiting-turn annotation, bookmark and follow-up")
     parser.add_argument("--baseline-glyph", action="store_true", help="Use the formula glyph for the first historical popup")
     args = parser.parse_args()
+    if args.number_performance and (not args.before or args.actions):
+        parser.error("--number-performance compares two versions outside the action replay")
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="menus-", dir=args.output.resolve()))
     print("Evidence:", work, flush=True)
@@ -123,8 +139,9 @@ def main():
     pairs = []
     for index in range(args.pairs + (1 if args.before else 0)):
         order = list(binaries) if index % 2 else list(reversed(binaries))
-        pairs.append({key: run(binaries[key], work / f"{index:02}-{key}", args.bridge.resolve(), key == "baseline",
-                               args.actions, args.baseline_glyph)
+        pairs.append({key: run(binaries[key], work / f"{index:02}-{key}",
+                               (args.before_bridge if key == "baseline" and args.before_bridge else args.bridge).resolve(),
+                               key == "baseline", args.actions, args.baseline_glyph, args.number_performance)
                       for key in order})
         print(f"PASS AppKit context menus, pair {index + 1}", flush=True)
     if args.actions:

@@ -51,6 +51,24 @@ import Darwin
         let baseline = CommandLine.arguments.contains("--baseline")
         let baselineGlyph = CommandLine.arguments.contains("--baseline-glyph")
         let testActions = CommandLine.arguments.contains("--actions")
+        let numberPerformance = CommandLine.arguments.contains("--number-performance")
+        let workspace = NSWorkspace.shared
+        let process = ProcessInfo.processInfo.processIdentifier
+        let probeStartedFrontmost = workspace.frontmostApplication?.processIdentifier == process
+        var activatedProbe = false
+        let activation = workspace.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification,
+                  object: nil, queue: .main) { event in
+            MainActor.assumeIsolated {
+                if (event.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier == process {
+                    activatedProbe = true
+                }
+            }
+        }
+        defer { workspace.notificationCenter.removeObserver(activation) }
+        func focusObservation() -> [String: Bool] {
+            ["startedFrontmost": probeStartedFrontmost, "activationObserved": activatedProbe,
+             "endedFrontmost": workspace.frontmostApplication?.processIdentifier == process]
+        }
         let draft = testActions ? "等待中的本地草稿" : "原会话未发送草稿"
         let waitingText = "等待答题的普通回答正文"
         let window = ProbeWindow(contentRect: NSRect(x: -2400, y: 60, width: 970, height: 900),
@@ -120,11 +138,7 @@ import Darwin
             Dictionary(grouping: visibleViews(), by: { String(describing: type(of: $0)) }).mapValues(\.count)
         }
         var results: [String: Any] = ["initialViews": viewKinds()]
-        func click(_ name: String, _ location: NSPoint, secondary: Bool = true) throws -> Tracked {
-            let original = tracked.count
-            let y = viewport.bounds.minY
-            let before = heap()
-            let start = DispatchTime.now().uptimeNanoseconds
+        func sendPointer(_ name: String, at location: NSPoint, secondary: Bool) throws {
             let eventTypes: [NSEvent.EventType] = secondary ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
             for kind in eventTypes {
                 let event = try require(NSEvent.mouseEvent(with: kind, location: location, modifierFlags: [],
@@ -132,20 +146,45 @@ import Darwin
                     eventNumber: 0, clickCount: 1, pressure: 1), "Missing \(name) pointer event")
                 NSApp.sendEvent(event)
             }
-            try check(tracked.count == original + 1, "Missing or duplicate native menu for \(name): \(tracked.dropFirst(original).map(\.titles))")
-            let hit = tracked[original]
-            results[name] = ["titles": hit.titles, "enabled": hit.enabled,
+        }
+        func measure(_ name: String, _ location: NSPoint, secondary: Bool = true,
+                     expectMenu: Bool = true) throws -> Tracked? {
+            let original = tracked.count
+            let y = viewport.bounds.minY
+            let before = heap()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try sendPointer(name, at: location, secondary: secondary)
+            let finished = DispatchTime.now().uptimeNanoseconds
+            try check(tracked.count == original + (expectMenu ? 1 : 0),
+                      "Unexpected native menu tracking for \(name): \(tracked.dropFirst(original).map(\.titles))")
+            let hit = expectMenu ? tracked[original] : nil
+            results[name] = ["titles": hit?.titles ?? [], "enabled": hit?.enabled ?? [],
                              "location": [reader.selectedRange().location, reader.selectedRange().length],
-                             "openMs": Double(hit.start - start) / 1e6, "netHeapBytes": heap() - before,
+                             "openMs": Double((hit?.start ?? finished) - start) / 1e6, "netHeapBytes": heap() - before,
                              "visibleViews": visibleViews().count, "viewportY": [y, viewport.bounds.minY]]
             try check(abs(y - viewport.bounds.minY) < 0.5, "Opening \(name) moved the reading viewport")
             return hit
+        }
+        func click(_ name: String, _ location: NSPoint, secondary: Bool = true) throws -> Tracked {
+            try require(measure(name, location, secondary: secondary), "Missing native menu for \(name)")
         }
 
         reader.scrollRangeToVisible(display)
         let math = point(display)
         let number = point(tag)
         try check(number.x > math.x + 40, "Tag is not separate from the display formula: \(number), \(math)")
+        if numberPerformance {
+            _ = try click("firstFormula", math)
+            reader.setSelectedRange(unrelated)
+            _ = try measure("number", number, expectMenu: !baseline)
+            try check(reader.selectedRange() == (baseline ? unrelated : display), "The measured number selected a different target")
+            reader.setSelectedRange(unrelated)
+            _ = try click("formula", math)
+            try check(reader.selectedRange() == display, "The measured formula did not select its own source")
+            results["appKitFocus"] = focusObservation()
+            print(String(decoding: try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys]), as: UTF8.self))
+            return
+        }
         for (name, hit, selected) in [("number", baselineGlyph ? math : number, false),
             ("gapWithUnrelatedSelection", NSPoint(x: (number.x + math.x) / 2, y: number.y), true),
             ("formula", math, false), ("numberWarm", number, true)] {
@@ -160,6 +199,65 @@ import Darwin
                 try check(reader.selectedRange() == display && menu.enabled.allSatisfy { $0 } &&
                           reader.formattedSelectionForClipboard()?.contains("E=mc^2") == true, "Display formula was not selected for \(name)")
             }
+        }
+        if !baseline {
+            func tagBounds() throws -> NSRect {
+                let manager = try require(reader.layoutManager, "Missing formula layout manager")
+                let container = try require(reader.textContainer, "Missing formula text container")
+                let glyphs = manager.glyphRange(forCharacterRange: tag, actualCharacterRange: nil)
+                let origin = reader.textContainerOrigin
+                return manager.boundingRect(forGlyphRange: glyphs, in: container).offsetBy(dx: origin.x, dy: origin.y)
+            }
+            func checkRightGutter(_ name: String) throws {
+                let tagLocal = try tagBounds()
+                let x = max(tagLocal.maxX + 3, reader.visibleRect.maxX - 23)
+                let gutter = NSPoint(x: x, y: tagLocal.midY)
+                try check(gutter.x > tagLocal.maxX && reader.visibleRect.contains(gutter),
+                          "No visible right gutter next to actual tag glyph bounds \(tagLocal)")
+                let point = reader.convert(gutter, to: nil)
+                let hostPoint = host.superview?.convert(point, from: nil) ?? point
+                let hit = host.hitTest(hostPoint)
+                try check(hit === reader, "Gutter at \(gutter) after \(tagLocal) hit \(String(describing: hit))")
+                reader.setSelectedRange(display)
+                let copy = reader.formattedSelectionForClipboard()
+                let before = tracked.count
+                try sendPointer(name, at: point, secondary: true)
+                let matches = tracked.dropFirst(before).map(\.titles)
+                let selected = reader.selectedRange()
+                try check(matches.isEmpty && selected == display && copy != nil && reader.formattedSelectionForClipboard() == copy,
+                          "\(name): blank point \(gutter) after \(tagLocal) tracked \(matches), selection \(selected) expected \(display)")
+                results[name] = ["windowWidth": host.bounds.width, "tagMaxX": tagLocal.maxX,
+                                 "pointX": gutter.x, "trackingCount": tracked.count - before]
+            }
+
+            try checkRightGutter("numberRightGutterWide")
+            let normalSize = host.bounds.size
+            window.setContentSize(NSSize(width: 620, height: normalSize.height))
+            pane.frame = host.bounds
+            host.layoutSubtreeIfNeeded()
+            reader.scrollRangeToVisible(display)
+            try await Task.sleep(for: .milliseconds(80))
+            let narrowNumber = point(tag)
+            try check(narrowNumber.x < number.x - 200, "The tag did not move when narrowing the reader")
+            reader.setSelectedRange(unrelated)
+            let narrow = try click("numberNarrow", narrowNumber)
+            try check(narrow.titles == bodyMenu + revisionMenu && narrow.enabled.allSatisfy { $0 } &&
+                      reader.selectedRange() == display &&
+                      reader.formattedSelectionForClipboard()?.contains("E=mc^2") == true,
+                      "The narrow tag did not select and preserve the same formula")
+            let narrowBounds = try tagBounds()
+            let afterTag = NSPoint(x: narrowBounds.maxX + 3, y: narrowBounds.midY)
+            if afterTag.x < reader.visibleRect.maxX - 40 {
+                reader.setSelectedRange(display)
+                let adjacent = try click("numberAdjacentBlankNarrow", reader.convert(afterTag, to: nil))
+                try check(adjacent.titles == bodyMenu + revisionMenu &&
+                          Array(adjacent.enabled.prefix(5)) == [true, false, false, false, true] &&
+                          reader.selectedRange().length == 0, "Blank space after the wrapped tag selected a formula")
+            }
+            try checkRightGutter("numberRightGutterNarrow")
+            window.setContentSize(normalSize)
+            pane.frame = host.bounds
+            host.layoutSubtreeIfNeeded()
         }
         reader.scrollRangeToVisible(completed)
         reader.setSelectedRange(completed)
@@ -208,9 +306,8 @@ import Darwin
             }
             try invoke("批注到当前会话")
             let popup = try await awaitValue("annotation editor") {
-                NSApp.windows.compactMap(\.contentView).first { view in
-                    views(view).contains { $0.accessibilityLabel() == "批注文本" }
-                }
+                let annotation = Mirror(reflecting: controller).descendant("annotationPopover") as? NSPopover
+                return annotation?.contentViewController?.view
             }
             let comment = try require(views(popup).compactMap { $0 as? NSTextView }
                 .first { $0.accessibilityLabel() == "批注文本" }, "Missing annotation text")
@@ -255,6 +352,7 @@ import Darwin
             }
             results["savedActions"] = ["批注到当前会话", "添加标签", "开辟新会话", "回源"]
         }
+        results["appKitFocus"] = focusObservation()
         let response = try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys])
         print(String(decoding: response, as: UTF8.self))
         withExtendedLifetime(controller) {}

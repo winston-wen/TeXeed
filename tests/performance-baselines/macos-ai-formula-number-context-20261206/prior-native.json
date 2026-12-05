@@ -1,0 +1,55 @@
+{
+  "build36": {
+    "number": {
+      "enabled": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "location": [
+        47,
+        1
+      ],
+      "netHeapBytes": 2292272,
+      "openMs": 23.423791,
+      "titles": [
+        "批注到当前会话",
+        "开辟新会话",
+        "添加标签",
+        "复制所选",
+        "复制所在段落",
+        "整理这一段",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "viewportY": [
+        0,
+        0
+      ],
+      "visibleViews": 86
+    },
+    "savedActions": [
+      "批注到当前会话",
+      "添加标签",
+      "开辟新会话",
+      "回源"
+    ]
+  },
+  "build77": {
+    "commit": "f15a5fd",
+    "windowWidth": 970,
+    "viewportWidth": 970,
+    "numberX": 935.505859375,
+    "numberY": 171.9375364780426,
+    "footerTrailing": 930,
+    "hits": "AIReadingTextView",
+    "appAndWindowDelivered": true,
+    "contextMenuReturned": false,
+    "trackCount": 0
+  }
+}

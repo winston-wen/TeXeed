@@ -258,12 +258,15 @@ internal static partial class Program
         return (turn, anchor, source[Math.Max(0, start - 48)..start], source[end..Math.Min(source.Length, end + 48)]);
     }
 
+    private static bool HasStoppedAnswer(AiTurn turn) =>
+        turn.EndedAt is not null && turn.EndReason is ("user" or "program") && turn.InputAttemptId is null;
+
     private static (AiTurn Turn, AiAnswerAnchor Anchor, string Before, string After) ResolveAnswerSelection(string root, AiConversation conversation,
         MacAnswerSelection selection, bool includeImagePreview = true)
     {
-        // A turn waiting for input already has citable answer segments.
-        var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId && !item.IsIncomplete)
-            ?? throw new InvalidOperationException("请在已完成的回答中选择文字。");
+        var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId &&
+                       (!item.IsIncomplete || HasStoppedAnswer(item)))
+            ?? throw new InvalidOperationException("请在已保存的回答中选择文字。");
         var part = AnswerSegments(turn).FirstOrDefault(segment => segment.Id == selection.SegmentId)
             ?? throw new InvalidOperationException("回答的来源段落已改变，请重新选择。");
         if (part.Revision != selection.Revision || selection.Offset < 0 || selection.Length is < 1 or > MaximumQuoteLength ||

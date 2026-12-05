@@ -445,6 +445,7 @@ internal static partial class Program
             turn.Id, turn.Question, turn.Prompt, Answer = CurrentAnswer(turn), turn.CreatedAt, Incomplete = turn.IsIncomplete,
             turn.Collapsed, turn.FoldGroup, turn.CollapsedSections, turn.EndReason, turn.SentTime, turn.AnswerTime,
             CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
+            HasStoppedAnswer = HasStoppedAnswer(turn),
             Segments = segments,
             Activities = ActivitySummaries(turn, segments),
             Form = FormSnapshot(conversation, turn),

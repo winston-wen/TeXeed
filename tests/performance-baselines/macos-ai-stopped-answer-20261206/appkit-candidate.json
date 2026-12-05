@@ -1,0 +1,209 @@
+{
+  "annotation" : {
+    "enabled" : [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "milliseconds" : 0.13400000000000001,
+    "netLiveMallocBytes" : 80240,
+    "selection" : [
+      340,
+      4
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 28
+  },
+  "bookmark" : {
+    "enabled" : [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "milliseconds" : 0.11600000000000001,
+    "netLiveMallocBytes" : 3856,
+    "selection" : [
+      340,
+      4
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 30
+  },
+  "branch" : {
+    "enabled" : [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "milliseconds" : 0.1095,
+    "netLiveMallocBytes" : 3856,
+    "selection" : [
+      340,
+      4
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 30
+  },
+  "live" : {
+    "enabled" : [
+
+    ],
+    "milliseconds" : 0.18079100000000001,
+    "netLiveMallocBytes" : -20224,
+    "selection" : [
+      313,
+      4
+    ],
+    "titles" : [
+
+    ],
+    "visibleControls" : 28
+  },
+  "persisted" : {
+    "answerUnchanged" : true,
+    "branchTurn" : "c3aae6cfdef34149a876da5b33a5c91d",
+    "draft" : "保留这份主草稿",
+    "originalHistoryPreserved" : true,
+    "quote" : "中止内容",
+    "returnedToSource" : true
+  },
+  "program-stopped" : {
+    "enabled" : [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "milliseconds" : 0.068000000000000005,
+    "netLiveMallocBytes" : 3664,
+    "selection" : [
+      123,
+      6
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 28
+  },
+  "start-marking" : {
+    "enabled" : [
+      true,
+      false,
+      false,
+      false,
+      true
+    ],
+    "milliseconds" : 0.10050000000000001,
+    "netLiveMallocBytes" : 4688,
+    "selection" : [
+      340,
+      0
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 28
+  },
+  "stopped" : {
+    "enabled" : [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "milliseconds" : 0.14141699999999999,
+    "netLiveMallocBytes" : 8416,
+    "selection" : [
+      340,
+      4
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 28
+  },
+  "仍在继续的练习原文" : {
+    "enabled" : [
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "milliseconds" : 0.10050000000000001,
+    "netLiveMallocBytes" : 3664,
+    "selection" : [
+      273,
+      9
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 28
+  },
+  "尚无结束时间的草稿片段" : {
+    "enabled" : [
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "milliseconds" : 0.038374999999999999,
+    "netLiveMallocBytes" : 3664,
+    "selection" : [
+      208,
+      11
+    ],
+    "titles" : [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "visibleControls" : 28
+  }
+}

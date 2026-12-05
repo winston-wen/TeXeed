@@ -3077,10 +3077,13 @@ enum AIKeychain {
                 return canReviseAnswer(turn) ? makeReplyFooterMenu(id) : nil
             }
             if let menu = questionMenu(at: localPoint) { return menu }
-            let lanes = readingLanes
-            guard localPoint.x >= lanes.textLeading - 5, localPoint.x < lanes.footerTrailing else { return nil }
         }
         let formula = reader.contextFormula(at: localPoint)
+        if reader === transcript {
+            let lanes = readingLanes
+            let visibleNumber = formula?.isNumber == true && reader.visibleRect.contains(localPoint)
+            guard localPoint.x >= lanes.textLeading - 5, localPoint.x < lanes.footerTrailing || visibleNumber else { return nil }
+        }
         let picture = reader.pictureIndex(at: localPoint)
         let offset = picture ?? formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
         let selected = reader.selectedRange()
@@ -3112,14 +3115,15 @@ enum AIKeychain {
         turnMenuAnchor = offset
         let menu = NSMenu()
         menu.autoenablesItems = false
-        addMenuItem(menu, "批注到当前会话", #selector(contextAnnotateAnswer), target: self, enabled: !turn.incomplete)
+        let canReference = canReferenceAnswer(turn)
+        addMenuItem(menu, "批注到当前会话", #selector(contextAnnotateAnswer), target: self, enabled: canReference)
         if reader.annotationMarking {
             addMenuItem(menu, "退出批注模式", #selector(stopAnswerAnnotation), target: self)
         }
         addMenuItem(menu, "开辟新会话", #selector(followUpAnswer), target: self,
-                    enabled: !turn.incomplete && !isSending && selection != nil)
+                    enabled: canReference && !isSending && selection != nil)
         addMenuItem(menu, "添加标签", #selector(bookmarkAnswer), target: self,
-                    enabled: !turn.incomplete && selection != nil)
+                    enabled: canReference && selection != nil)
         let copy = addMenuItem(menu, "复制所选", #selector(NSText.copy(_:)), target: reader, enabled: reader.selectedRange().length > 0)
         copy.keyEquivalent = "c"
         copy.keyEquivalentModifierMask = .control
@@ -3131,6 +3135,18 @@ enum AIKeychain {
             addRevisionItems(to: menu, turn: turnId, paragraph: true)
         }
         return menu
+    }
+
+    private func canReferenceAnswer(_ turn: AITurn) -> Bool {
+        (!turn.incomplete || turn.hasStoppedAnswer == true) &&
+            (!isSending || (turn.id != retryingTurn && turn.id != acceptedTurnID))
+    }
+
+    private func referenceSelection(in reader: AIReadingTextView) -> AIAnswerSelection? {
+        guard let selection = readSelection(in: reader),
+              let turn = current?.turns.first(where: { $0.id == selection.turnId }),
+              canReferenceAnswer(turn) else { return nil }
+        return selection
     }
 
     private func canReviseAnswer(_ turn: AITurn) -> Bool {
@@ -3260,7 +3276,7 @@ enum AIKeychain {
 
     func beginAnnotation() {
         guard current != nil, revisionSurface == nil,
-              current?.turns.contains(where: { !$0.incomplete && !$0.segments.isEmpty }) == true else { return }
+              current?.turns.contains(where: { !$0.segments.isEmpty && canReferenceAnswer($0) }) == true else { return }
         transcript.annotationMarking = true
         for table in tableViews.values { (table.textView as? AIReadingTextView)?.annotationMarking = true }
         onAnnotationModeChanged?()
@@ -3286,7 +3302,7 @@ enum AIKeychain {
 
     @objc private func annotateAnswer() {
         let reader = menuReader ?? transcript
-        guard let selection = readSelection(in: reader) else { return }
+        guard let selection = referenceSelection(in: reader) else { return }
         let screen = reader.firstRect(forCharacterRange: reader.selectedRange(), actualRange: nil)
         var position = window.map { convert($0.convertFromScreen(screen), from: nil) } ?? bounds
         let visible = reader.convert(reader.visibleRect, to: self)
@@ -3298,12 +3314,12 @@ enum AIKeychain {
     }
 
     @objc private func followUpAnswer() {
-        if let selection = readSelection(in: menuReader ?? transcript) { onFollowUp?(selection) }
+        if !isSending, let selection = referenceSelection(in: menuReader ?? transcript) { onFollowUp?(selection) }
     }
 
     @objc private func bookmarkAnswer() {
         let reader = menuReader ?? transcript
-        guard let selection = readSelection(in: reader) else { return }
+        guard let selection = referenceSelection(in: reader) else { return }
         let range = reader.selectedRange()
         let name = range.length == 1
             ? reader.textStorage?.attribute(.texeedPictureText, at: range.location, effectiveRange: nil) as? String
@@ -4064,10 +4080,11 @@ private extension NSAttributedString.Key {
         return (NSRange(location: character, length: 1), false)
     }
 
-    func contextFormula(at localPoint: NSPoint) -> (range: NSRange, display: Bool)? {
+    func contextFormula(at localPoint: NSPoint) -> (range: NSRange, display: Bool, isNumber: Bool)? {
         guard let character = characterIndex(at: localPoint), let storage = textStorage else { return nil }
         if storage.attribute(.texeedFormulaSource, at: character, effectiveRange: nil) != nil {
-            return formula(at: character, in: storage)
+            let match = formula(at: character, in: storage)
+            return (match.range, match.display, false)
         }
         guard let number = storage.attribute(.texeedDisplayFormulaNumber, at: character,
                                              effectiveRange: nil) as? AIFormulaGroup else { return nil }
@@ -4075,10 +4092,14 @@ private extension NSAttributedString.Key {
         var result: NSRange?
         storage.enumerateAttribute(.texeedFormulaGroup, in: paragraph) { value, range, stop in
             guard (value as? AIFormulaGroup) === number else { return }
-            result = range
-            stop.pointee = true
+            if result != nil {
+                result = nil
+                stop.pointee = true
+            } else {
+                result = range
+            }
         }
-        return result.map { ($0, true) }
+        return result.map { ($0, true, true) }
     }
 
     private func atomicSelection(_ range: NSRange) -> NSRange {

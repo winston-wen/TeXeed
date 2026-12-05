@@ -632,7 +632,7 @@ function targetContext(target,event){
  const equationId=media&&(!selected||quote.trim()===serialize(media).trim())?media.closest('.equation')?.id:undefined;
  return {block:startBlock,revisionBlock,equationId,tableObject:!selected&&media?.matches('table'),quote,copyQuote,selected:selected||!!media,turn:answer.dataset.turn,endBlock,endTextOffset,endMediaIndex,paragraph,preview};
 }
-function addAnnotation(ctx){if(!ctx?.selected||!ctx.quote.trim())return;const c=current();const e={id:crypto.randomUUID(),number:c.next++,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id);}
+function addAnnotation(ctx){if(!ctx?.selected||!ctx.quote.trim())return;const c=current();if(!canReferenceTurn(c.turns.find(turn=>turn.id===ctx.turn)))return;const e={id:crypto.randomUUID(),number:c.next++,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id);}
 let answerMarking=false;
 function setAnswerMarking(active){
  const was=answerMarking;answerMarking=active;$('thread').classList.toggle('answer-marking',active);
@@ -650,7 +650,7 @@ function branchOriginHtml(source){
  return '<section class="branch-origin-view"><button type="button" id="branch-origin-return">返回原文</button><div class="rich-text">'+body+'</div></section>';
 }
 function openBranchFrom(ctx){
- if(!ctx||!ctx.quote.trim())return;const parent=current(),index=parent.turns.findIndex(turn=>turn.id===ctx.turn);if(index<0)return;
+ if(running||!ctx?.quote.trim())return;const parent=current(),index=parent.turns.findIndex(turn=>turn.id===ctx.turn);if(!canReferenceTurn(parent.turns[index]))return;
  const source={parentId:parent.id,turn:ctx.turn,block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview};
  const inherited=[...(parent.inheritedContext||[]),...parent.turns.slice(0,index+1).map(turn=>({question:turn.question,answer:window.turnRevision?.snapshot(turn)??turn.answer,annotations:turn.annotations||[],...(turn.decisions?.length?{decisions:turn.decisions}:{})}))];
  const entry={id:crypto.randomUUID(),number:1,title:'追问来源',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,block:null,sourceLocked:true};
@@ -897,6 +897,10 @@ let deleteKeyboardAt=0;
 $('delete-annotation').onclick=event=>{const e=current().entries.find(entry=>entry.id===editing);if(!e||protectedAnnotation(e))return;if(annotationCanDrag){if(annotationDeleteArmed)removeEntry(editing);else{annotationDeleteArmed=true;$('annotation-delete-hint').hidden=false;}return;}if(event.detail!==0){deleteKeyboardAt=0;return;}const now=Date.now();if(now-deleteKeyboardAt<=500){deleteKeyboardAt=0;removeEntry(editing);}else deleteKeyboardAt=now;};
 $('delete-annotation').onblur=()=>{deleteKeyboardAt=0;};
 $('delete-annotation').ondblclick=()=>{if(annotationCanDrag)return;deleteKeyboardAt=0;removeEntry(editing);};
+function canReferenceTurn(turn){
+ return !!turn&&running?.turn.id!==turn.id&&
+  (!turnEnd(turn).incomplete||!!turn.endedAt&&['user','program'].includes(turn.endReason));
+}
 function canReviseTurn(turn){
  return !!turn&&!turn.incomplete&&turn.endReason!=='input'&&!turn.decision&&running?.turn.id!==turn.id;
 }
@@ -910,7 +914,9 @@ function showAnswerMenu(ctx,x,y){
  $('stop-answer-marking').hidden=!answerMarking;
  const revisable=canReviseTurn(turn);
  for(const id of ['revision-menu-divider','revise-here','revision-ai','revision-history'])$(id).hidden=!revisable;
- $('branch-conversation').disabled=!ctx.selected||!!running;
+ const canReference=canReferenceTurn(turn);
+ $('annotate').disabled=!canReference;
+ $('branch-conversation').disabled=!canReference||!ctx.selected||!!running;
  $('copy-selection').disabled=!ctx.selected;
  showContextAt($('answer-menu'),x,y);
 }

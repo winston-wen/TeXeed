@@ -236,7 +236,9 @@ Mac 的对话气泡显示为 Apple Color Emoji 的 💬。行内追问链接、�
 
 会话查找按 Windows 的字符序列忽略大小写。`Straße` 与 `STRASSE` 分别匹配各自的字序，预组字符与分解字符各自可查。查询前后的普通空格会去除，零宽空格保留。换词后，上一词条的首个命中若仍匹配，就定位该轮。改稿保存后，打开的查找栏按最新已保存的正文更新结果。 [同夹具原生复测](../tests/TeXeed.Mac.Tests/ai_conversation_search_native/run.py)
 
-右键点行间公式编号或字形会选中整条公式。点编号前的空白会清除选区，菜单仍可复制该公式段。等待确认答案时可以为已生成的正文保存批注和标签，也可以新开追问。两端复测回源后重新选中同一段文字，主草稿和未确认的答案均保留。 [Windows 与 Mac 原生复测](../tests/performance-baselines/macos-ai-context-20261205/README.md)
+右键点行间公式编号或字形会选中整条公式。缩窄窗口后以编号当前显示位置为准，点编号右侧空白保留已有选区。 [宽窄窗口原位复测](../tests/performance-baselines/macos-ai-formula-number-context-20261206/)点编号前的空白会清除选区，菜单仍可复制该公式段。等待确认答案时可以为已生成的正文保存批注和标签，也可以新开追问。两端复测回源后重新选中同一段文字，主草稿和未确认的答案均保留。 [Windows 与 Mac 原生复测](../tests/performance-baselines/macos-ai-context-20261205/README.md)
+
+在已保存的中止回答中，选中文字可从右键菜单直接批注、开辟追问会话或添加标签。追问的「追问出处」定位到原来的文字。用本地 Responses 回环让真实回复先输出一段文字，再从原生「停止」中止，重开后验证了三项保存和回源，并核对同时输入的主草稿及旧轮。正在生成的回答要等本轮完成或停止并保存后再作来源。 [AppKit 复测](../tests/TeXeed.Mac.Tests/ai_stopped_answer_native/run.py)
 
 在答复时间、同行留白或下方分隔线上右键，可直接打开本轮的整理、AI 改稿和编辑历史。两端在 620 和 430 宽的窗口复测了菜单边界，并核对正文选区保留及整理所指的轮次。 [原生复测与原版事件](../tests/performance-baselines/macos-ai-footer-context-20261205/README.md)
 
