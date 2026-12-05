@@ -195,6 +195,11 @@ public static class CompilerTests
         Check.True(errors.Any(d => d.Path == project.MainPath && d.Line == 7 && !d.IsWarning));
         Check.True(errors.Any(d => d.Line == 19 && d.Message == "Missing $ inserted."));
         Check.True(errors.Any(d => d.Line == 24 && d.IsWarning));
+        var split = project.MainPath.LastIndexOf(Path.DirectorySeparatorChar) - 1;
+        var wrapped = CompileService.ParseDiagnostics(
+            project.MainPath[..split] + "\n" + project.MainPath[split..] + ":7: Undefined control sequence.\n", project);
+        Check.True(wrapped.Any(d => d.Path == project.MainPath && d.Line == 7),
+            "Wrapped TeX diagnostic filenames retain their source paths");
         var hostile = CompileService.ParseDiagnostics("../../outside.tex:4: Error\n", project);
         Check.True(hostile.All(d => d.Path == project.MainPath), "Diagnostic navigation cannot escape the project");
     }

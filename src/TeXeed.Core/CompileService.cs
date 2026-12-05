@@ -316,7 +316,10 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
             var located = Regex.Match(line, @"^(?:error:\s*(?<path>.+?)|(?<path>.+?\.(?:tex|sty|cls|bib))):(?<line>\d+):\s*(?<message>.+)$", RegexOptions.IgnoreCase);
             if (located.Success)
             {
-                var path = ResolveDiagnosticPath(located.Groups["path"].Value.Trim('"', ' ', '('), project);
+                var source = located.Groups["path"].Value.Trim('"', ' ', '(');
+                var path = ResolveDiagnosticPath(source, project);
+                if (!Path.IsPathRooted(source) && !File.Exists(path))
+                    path = FindWrappedDiagnosticPath(lines, index, source, project) ?? path;
                 var number = int.TryParse(located.Groups["line"].Value, out var value) ? Math.Max(1, value) : 1;
                 var message = located.Groups["message"].Value;
                 result.Add(new(message, path, number, message.Contains("warning", StringComparison.OrdinalIgnoreCase)));
@@ -345,6 +348,26 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
             }
         }
         return result.DistinctBy(d => (d.Path.ToUpperInvariant(), d.Line, d.Message, d.IsWarning)).Take(200).ToList();
+    }
+
+    // TeX Live can wrap a long filename before the :line: portion of a diagnostic.
+    private static string? FindWrappedDiagnosticPath(string[] lines, int index, string suffix, TexProject project)
+    {
+        var candidate = suffix;
+        for (var look = index - 1; look >= 0 && candidate.Length < 4096; look--)
+        {
+            var prior = lines[look].Trim();
+            if (prior.Length == 0 || prior.Length + candidate.Length > 4096) break;
+            candidate = prior + candidate;
+            try
+            {
+                var full = Path.GetFullPath(candidate, EntryDirectory(project));
+                if (IsWithin(project.Root, full) && File.Exists(full)) return full;
+            }
+            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { }
+            if (Path.IsPathRooted(candidate)) break;
+        }
+        return null;
     }
 
     private static string ResolveDiagnosticPath(string value, TexProject project)
