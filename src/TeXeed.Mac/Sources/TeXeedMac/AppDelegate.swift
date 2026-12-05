@@ -37,6 +37,8 @@ import UniformTypeIdentifiers
     private var conversationFocusWrites: [String: ConversationFocusWrite] = [:]
     private var recentConversationID: String?
     private var openingNewConversation = false
+    private var storedDocumentAnnotations: AIPendingDocumentAnnotations?
+    private var storedDocumentAnnotationsRead: Task<Void, Never>?
     private var ai: AIWorkspaceController {
         if let focusedBaseTab, let id = Self.conversationID(for: focusedBaseTab), let tab = conversationTabs[id] { return tab.controller }
         return recentConversationID.flatMap { conversationTabs[$0]?.controller } ?? implicitAI
@@ -489,8 +491,9 @@ import UniformTypeIdentifiers
             return try await performAIProjectTool(request)
         }
         controller.onNotebookChange = { [weak self, weak controller] notebook in
-            guard let controller else { return }
-            self?.updateAIConversationTitles(notebook, from: controller)
+            guard let self, let controller else { return }
+            updateAIConversationTitles(notebook, from: controller)
+            if controller === ai { synchronizePDFAnnotationPins() }
         }
         view.onAnnotationModeChanged = { [weak self, weak view] in
             guard let self else { return }
@@ -579,12 +582,16 @@ import UniformTypeIdentifiers
             aiRecentRefresh?.cancel()
             resetRelationships()
             closeAllAIConversations()
+            storedDocumentAnnotationsRead?.cancel()
+            storedDocumentAnnotations = nil
+            synchronizePDFAnnotationPins()
             return
         }
 
         if restoredRoot != project.root {
             closeAllAIConversations()
             restoredRoot = project.root
+            readPendingDocumentAnnotations(root: project.root)
             aiTabOpen = false
             aiSettingsTabOpen = false
             aiHistoryOpen = false
@@ -652,6 +659,7 @@ import UniformTypeIdentifiers
         workspace.editor.completionCitations = state.index.citations.map(\.title)
         workspace.showEditor(path: state.activePath, text: state.activeText, language: language, wrap: wordWrap, editable: !state.opening)
         updateTabs(project)
+        synchronizePDFAnnotationPins()
         updateRows()
 
         if !state.opening, let path = state.projectPath, lastRestoredWindowSession != state.projectSession {
@@ -799,6 +807,7 @@ import UniformTypeIdentifiers
 
     private func wirePDFAnnotations(_ preview: PDFPreview, for mainPath: String?) {
         preview.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
+        preview.onEditPendingAnnotation = { [weak self] id, pin in self?.openPDFAnnotationPin(id, at: pin) }
         preview.onKeyboardNavigationRequested = { [weak self] in
             guard let self, let mainPath, state.mainPath == mainPath else { return }
             syncTask?.cancel()
@@ -830,6 +839,47 @@ import UniformTypeIdentifiers
             ai.createAnnotation(input, root: root, anchor: preview,
                                 position: preview.annotationAnchor ?? NSRect(x: preview.bounds.midX, y: preview.bounds.midY, width: 60, height: 20),
                                 preferredEdge: .minY)
+        }
+    }
+
+    private func synchronizePDFAnnotationPins() {
+        let controller = ai
+        let stored = storedDocumentAnnotations
+        let pins = if controller.projectRoot == state.entry?.project.root && controller.hasLoadedConversation {
+            controller.pendingPDFAnnotations
+        } else if controller.currentConversationID == nil || controller.currentConversationID == stored?.conversationId {
+            stored?.entries.compactMap(\.pdfPin) ?? []
+        } else {
+            [PDFPendingAnnotation]()
+        }
+        for group in WorkspaceTabGroup.allCases { workspace.pdfPreview(in: group).setPendingAnnotations(pins) }
+        for path in workspace.additionalDocks.paths {
+            workspace.additionalDocks.preview(for: path)?.setPendingAnnotations(pins)
+        }
+    }
+
+    private func readPendingDocumentAnnotations(root: String) {
+        storedDocumentAnnotationsRead?.cancel()
+        storedDocumentAnnotations = nil
+        storedDocumentAnnotationsRead = Task { [weak self] in
+            var request = BridgeRequest("aiPendingDocumentAnnotations")
+            request.root = root
+            guard let value: AIPendingDocumentAnnotations = try? await Bridge.required(request),
+                  !Task.isCancelled, let self, state.entry?.project.root == root else { return }
+            storedDocumentAnnotations = value
+            synchronizePDFAnnotationPins()
+        }
+    }
+
+    private func openPDFAnnotationPin(_ id: String, at pin: NSView) {
+        let controller = ai
+        guard let root = state.entry?.project.root else { return }
+        if controller.projectRoot == root, controller.hasLoadedConversation {
+            controller.editPDFAnnotation(id, at: pin)
+        } else if let stored = storedDocumentAnnotations, let conversation = stored.conversationId,
+                  controller.currentConversationID == nil || controller.currentConversationID == conversation,
+                  stored.entries.contains(where: { $0.id == id && $0.pdfRegion != nil }) {
+            controller.editStoredPDFAnnotation(id, at: pin, root: root, conversation: conversation)
         }
     }
 

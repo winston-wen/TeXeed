@@ -67,6 +67,31 @@ import AppKit
     var onNotebookChange: ((AINotebook) -> Void)?
     var currentConversationID: String? { selectedID }
     var projectRoot: String? { root }
+    var hasLoadedConversation: Bool { conversation != nil }
+    var pendingPDFAnnotations: [PDFPendingAnnotation] {
+        conversation?.references.compactMap { reference in
+            guard let number = reference.readingNumber, let revision = reference.pdfRevision, !revision.isEmpty,
+                  let region = reference.pdfBlocks.first else { return nil }
+            return PDFPendingAnnotation(id: reference.id, number: number, revision: revision, region: region)
+        } ?? []
+    }
+
+    func editPDFAnnotation(_ id: String, at pin: NSView) {
+        guard let reference = conversation?.references.first(where: { $0.id == id && $0.readingNumber != nil }),
+              !reference.pdfBlocks.isEmpty else { return }
+        editAnnotation(reference, anchor: pin, position: pin.bounds, preferredEdge: .minY)
+    }
+
+    func editStoredPDFAnnotation(_ id: String, at pin: NSView, root: String, conversation: String) {
+        show(root: root, selecting: conversation)
+        Task { [weak self, weak pin] in
+            guard let self, let pin else { return }
+            await loadTask?.value
+            guard self.root == root, selectedID == conversation,
+                  pin.window != nil, !pin.isHiddenOrHasHiddenAncestor else { return }
+            editPDFAnnotation(id, at: pin)
+        }
+    }
     var preventsBlankReuse: Bool { sendTask != nil || draftEdit?.text.isEmpty == false || pendingAnnotation != nil }
     private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?)?
 
@@ -1182,7 +1207,7 @@ import AppKit
                 request.conversationId = id
                 request.referenceId = reference.id
                 let detail: AIAnnotationDetail = try await Bridge.required(request)
-                guard self.root == root, selectedID == id, anchor.window != nil else { return }
+                guard self.root == root, selectedID == id, anchor.window != nil, !anchor.isHiddenOrHasHiddenAncestor else { return }
                 let editor = AIAnnotationEditor(detail: detail)
                 let preserveActive = onOpenConversation != nil
                 editor.onDraft = { [weak self] text, images in

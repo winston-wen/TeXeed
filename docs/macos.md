@@ -92,6 +92,8 @@ Mac 队列与正文使用同一次文档保存交接消息。两端以本地模�
 
 多栏同时显示 PDF 时，点选、滚动或打开另一栏的右键菜单会退出上一栏的圈点。其他栏中待右键确认的框选可继续在原栏确认，已确认的截图仍归入发起的预览。 [多预览原生复测](../tests/TeXeed.Mac.Tests/tab_drag_native/run.py)
 
+PDF 待发送批注在所选区域左上方附近显示编号。点击编号就地续写，按 Ctrl+Enter 或「✓ 完成」保存此条批注。编号随滚动和缩放移动，离开视口时裁切，回到原区域时恢复。重开项目，即使 AI 面板仍未打开，也可以直接点击原 PDF 上的编号。不同 PDF 按各自的文件指纹匹配。 [Windows 与 Mac 实测](../tests/performance-baselines/macos-pdf-annotation-pins-20261206/)
+
 在可见的 PDF 栏中开始普通滚动，该栏成为文件菜单打印和导出的目标。首尾到限位时继续往外滚也可选中该栏。触控板手势的后续滚动和惯性留在起始栏。按住 Control 或 ⌘ 缩放鼠标所在栏，当前输出目标保持原样。编译期间另一栏可继续滚动，编译完成后切到仍可见的最近滚动目标。重新选择、关闭目标预览或切换项目会取消待处理的切换。 [同一份 TeX 两端复测](../tests/performance-baselines/macos-pdf-wheel-target-20261206/)
 
 焦点在 PDF 正文时，Home 和 End 分别移到当前位置的最左、最右侧，Control+Home 和 Control+End 移到全文顶部、底部并保留横向位置。普通方向键移动 16 个视口点，Page Up 和 Page Down 移动一个实际视口高度，到边缘时停住。阅读键会取消排队的自动 SyncTeX，实际滚动后保存位置。左右箭头保留之前的人工阅读状态。没有独立导航键时，Fn+左右箭头对应 Home 和 End，Fn+上下箭头对应 Page Up 和 Page Down。 [Home／End 复测](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/) [方向与翻页复测](../tests/performance-baselines/macos-pdf-direction-steps-20261206/) [Apple 键盘快捷键](https://support.apple.com/102650)
@@ -231,6 +233,8 @@ AI 回答可以显示项目相对路径、本地文件地址和 HTTP 图片。�
 ### 练习
 
 普通练习支持文本、多行、单选、多选与文件附件，表单值独立保存。发出下一条消息时记录提交并锁定字段。需要确认的题先保留草稿，点击「确认并继续」后在原轮续答，可重开恢复、重试或结束。判题结果标在原题相应字段上。Windows 的 `--ai-forms-only`、`--ai-turn-input-only` 均通过。两端选中「看例子」后重开，作答仍在，点击「确认并继续」才向模型发送。Mac 原生另验证了表格内文本框、多选、同轮中断后重试、继续回答第二道多行题，以及重开保留两次已提交答案和主输入框草稿。桥接专项验证了练习附件和判题。
+
+判题后在对应字段右侧显示 ✓、✕ 或 ?。悬停可读「AI 判定：正确／错误／待核实」及有内容的评语，辅助功能也可从字段读取。评语的长短不增加该行的高度。 [两端判题标记复测](../tests/performance-baselines/macos-ai-grade-mark-20261206/)
 
 锁定题目附近的解锁入口会等待该轮正在进行的公式排版。等待时可阅读、滚动和移动到本轮其他字段，也可取消。排版失败保留锁定，完成后保存解锁状态，并保留提交记录及当前阅读位置。 [原生复测](../tests/TeXeed.Mac.Tests/ai_practice_unlock_native/run.py)
 

@@ -63,6 +63,9 @@ internal static partial class Program
             or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
             return await ExecuteRevisionAsync(root, request, ct);
 
+        if (request.Command == BridgeCommand.AiPendingDocumentAnnotations && !File.Exists(AiStorage.NotebookPath(root)))
+            return new { ConversationId = (string?)null, Entries = Array.Empty<object>() };
+
         using var access = await OpenNotebookLockAsync(root, ct);
         var existed = File.Exists(AiStorage.NotebookPath(root));
         var book = AiStorage.Load(root);
@@ -73,6 +76,7 @@ internal static partial class Program
         }
         switch (request.Command)
         {
+            case BridgeCommand.AiPendingDocumentAnnotations: return PendingDocumentAnnotations(book.Active);
             case BridgeCommand.AiActivityRead: return ReadActivity(book, request);
             case BridgeCommand.AiFocusConversation:
             {
@@ -414,7 +418,8 @@ internal static partial class Program
             Children = BranchLinks(book, conversation),
             References = conversation.Entries.Select((entry, index) => (entry, number: index + 1))
                 .Where(item => item.entry.HasReference).Select(item => ReferenceSnapshot(book, conversation, item.entry,
-                    readingNumber: item.entry.AnswerAnchor is not null && item.entry.State is not ("已完成" or "提交中") ? item.number : null)),
+                    readingNumber: (item.entry.AnswerAnchor is not null || item.entry.PdfBlocks.Count > 0) &&
+                        item.entry.State is not ("已完成" or "提交中") ? item.number : null)),
             Attachments = AttachmentSnapshot(conversation),
             FollowUps = FollowUpSnapshot(conversation),
             Turns = conversation.Turns.Select(turn => TurnSnapshot(book, conversation, turn,

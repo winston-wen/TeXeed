@@ -68,4 +68,4 @@
 .exercise fieldset button{border:1px solid #80696a;border-radius:3px;padding:4px 9px;color:inherit;font:inherit}.exercise fieldset button:disabled{opacity:.55}.attachment-purpose{color:#a79595;font-size:12px}
 .exercise [aria-disabled=true]{opacity:.7}.exercise-unlock-popover{position:fixed;z-index:40;border:1px solid var(--guide);background:var(--panel);color:var(--ink);font:13px var(--sans);padding:6px 10px;box-shadow:0 4px 16px #0007;white-space:nowrap}.exercise-unlock-popover span:not([hidden]){margin-right:8px}
 .form-attachment-menu{display:inline-flex;gap:5px}.form-attachment-menu[hidden]{display:none}
-.exercise-verdict{display:block;min-height:0;color:#83cda1;font:12px/1.4 var(--sans)}.exercise-verdict.incorrect{color:#df8b9a}.exercise-verdict:empty{display:none}
+.exercise-answer{display:flex;align-items:center;gap:5px}.exercise-answer input{flex:1 1 0}.exercise-verdict{flex:none;margin-right:2px;color:#d8c09b;font:600 15px/1 system-ui}

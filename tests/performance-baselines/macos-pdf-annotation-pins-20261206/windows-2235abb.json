@@ -1,0 +1,69 @@
+{
+  "build": "0.6.20",
+  "revision": "2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "host": "Win11HyperV",
+  "remoteChatId": "01a2410e-81fd-7a40-96e8-36089f1293b0",
+  "remoteTurnId": "01a24758-d39a-7d01-bdf2-30f1beaa84c6",
+  "remoteFinalMessageId": "msg_078e79f023e98f2f016b1451d98e3087d0a77e4aab42e44d6c",
+  "exitCode": 0,
+  "wallSeconds": 5.41,
+  "reportedInFinal": {
+    "markerSizeDIP": [
+      28,
+      24
+    ],
+    "markerOffsetFromRegionTopLeftDIP": [
+      4,
+      0
+    ],
+    "previewA": [
+      {
+        "page": 1,
+        "zoom": 0.7,
+        "markerOriginDIP": [
+          204.08,
+          405
+        ]
+      },
+      {
+        "page": 1,
+        "zoom": 0.84,
+        "markerOriginDIP": [
+          177.95,
+          421.8
+        ]
+      }
+    ],
+    "previewB": [
+      {
+        "page": 1,
+        "zoom": 0.7,
+        "markerOriginDIP": [
+          339.42,
+          475
+        ]
+      }
+    ],
+    "pageNavigation": {
+      "twoPageDown": {
+        "page": 2,
+        "markerVisible": false
+      },
+      "pageUp": {
+        "markerVisible": false
+      },
+      "ctrlHome": {
+        "page": 1,
+        "markerVisible": true
+      }
+    },
+    "editedNumber": 1,
+    "caretOnOpenUTF16": 4,
+    "nativeConfirmation": "Ctrl+Enter",
+    "originalAnnotationIdPreserved": true,
+    "untouchedOtherPreview": true,
+    "composerDraft": "保留主草稿",
+    "oldTurnPreserved": true,
+    "reopenKeptBothAnnotations": true
+  }
+}

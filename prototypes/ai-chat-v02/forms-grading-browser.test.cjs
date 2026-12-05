@@ -13,16 +13,32 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('#demo-forms').click();
     await page.getByLabel('A 的 a').fill('83');
     await page.getByLabel('A 的 b').fill('99');
+    const originalRow = await page.getByLabel('A 的 b').locator('xpath=ancestor::tr').boundingBox();
     await page.locator('#composer').fill('请批改我的答案');
     await page.locator('#send').click();
     assert.equal(await page.getByLabel('A 的 a').isDisabled(), false, '判题后表单重新开放');
-    assert.equal(await page.locator('.exercise-verdict').filter({ hasText: 'AI 判断正确' }).count(), 1);
-    assert.equal(await page.locator('.exercise-verdict').filter({ hasText: 'AI 判断有误' }).count(), 1);
+    const incorrect = page.locator('.exercise-verdict[title="AI 判定：错误"]');
+    const correct = page.locator('.exercise-verdict[title="AI 判定：正确"]');
+    assert.equal(await correct.textContent(), '✓');
+    assert.equal(await incorrect.textContent(), '✕');
+    assert.equal(await incorrect.getAttribute('aria-label'), 'AI 判定：错误');
+    assert.equal(await page.getByLabel('A 的 b').getAttribute('aria-description'), 'AI 判定：错误');
+    const { inputBox, markBox, gradedRow } = await incorrect.evaluate(async mark => {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      const input = mark.parentElement.querySelector('input');
+      return { inputBox: input.getBoundingClientRect().toJSON(), markBox: mark.getBoundingClientRect().toJSON(),
+        gradedRow: input.closest('tr').getBoundingClientRect().toJSON() };
+    });
+    assert.ok(markBox.x >= inputBox.x + inputBox.width && Math.abs(markBox.y + markBox.height / 2 - inputBox.y - inputBox.height / 2) < 1,
+      '判定在输入框旁居中 ' + JSON.stringify({ inputBox, markBox }));
+    assert.ok(Math.abs(originalRow.height - gradedRow.height) < 1, '判定不增加行高');
     if (process.env.TEXEED_SCREENSHOT_PATH) { await page.getByLabel('A 的 a').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.TEXEED_SCREENSHOT_PATH }); }
     await page.getByLabel('A 的 b').fill('10');
-    assert.equal(await page.locator('.exercise-verdict').filter({ hasText: 'AI 判断有误' }).count(), 0, '修改后旧判断不再标在新答案上');
+    assert.equal(await incorrect.count(), 0, '修改后旧判断不再标在新答案上');
+    assert.equal(await page.getByLabel('A 的 b').getAttribute('aria-description'), null, '旧判定从字段辅助说明中清除');
     await page.getByLabel('A 的 b').fill('99');
-    assert.equal(await page.locator('.exercise-verdict').filter({ hasText: 'AI 判断有误' }).count(), 0, '改回原值也不恢复旧标记');
+    assert.equal(await incorrect.count(), 0, '改回原值也不恢复旧标记');
     await page.getByLabel('A 的 b').fill('10');
     await page.reload();
     assert.equal(await page.getByLabel('A 的 b').inputValue(), '10');
@@ -37,7 +53,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('#composer').fill('再帮我批改');
     await page.locator('#send').click();
     assert.equal(await page.getByLabel('A 的 b').isDisabled(), false, '针对之前的提交再次判题后开放');
-    assert.equal(await page.locator('.exercise-verdict').filter({ hasText: 'AI 判断正确' }).count(), 2);
+    assert.equal(await correct.count(), 2);
     s = await page.evaluate(() => branchDemo.getState());
     assert.equal(s.sessions.find(item => item.id === s.active).turns.filter(turn => turn.formAssessment).length, 2);
     await page.evaluate(() => branchDemo.reset());
@@ -45,7 +61,16 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.getByLabel('A 的 a').fill('83');
     await page.locator('#send').click();
     assert.equal(await page.getByLabel('A 的 a').isDisabled(), false, '示例练习可在未明确要求批改时判题并重开');
-    assert.equal(await page.locator('.exercise-verdict').filter({ hasText: 'AI 判断正确' }).count(), 1);
+    assert.equal(await correct.count(), 1);
+    await page.evaluate(() => {
+      const state = branchDemo.getState();
+      const assessed = state.sessions.find(item => item.id === state.active).turns.find(turn => turn.formAssessment);
+      Object.assign(assessed.formAssessment.fields.Aa, { result: 'uncertain', comment: '请重新计算' });
+      branchDemo.setState(state);
+    });
+    const uncertain = page.locator('.exercise-verdict').filter({ hasText: /^\?$/ });
+    assert.equal(await uncertain.getAttribute('title'), 'AI 判定：待核实\n请重新计算');
+    assert.equal(await page.getByLabel('A 的 a').getAttribute('aria-description'), 'AI 判定：待核实\n请重新计算');
     assert.deepEqual(errors, []);
     console.log('PASS grading: inline marks, edit invalidation, persistence, resubmission and later regrading.');
   } finally { await browser.close(); }

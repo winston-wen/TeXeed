@@ -1,0 +1,24 @@
+{
+  "direct": {
+    "answerEnabledAfterGrade": true,
+    "controlsWithNotice": 39,
+    "controlsWithoutNotice": 39,
+    "draftPreserved": true,
+    "feedback": "✕",
+    "feedbackHelp": "AI 判定：错误\n请重新计算",
+    "foregroundChanged": false,
+    "heading": "待处理消息 · 已暂停",
+    "notice": "表单已重新开放；排队已暂停，请检查答案后选择是否继续。",
+    "noticeReplayedOnReopen": false,
+    "noticeViewportOrigin": [
+      0,
+      0
+    ],
+    "pausedGatingMilliseconds": 450,
+    "pauseReason": "表单已重新开放，请检查答案后决定是否继续排队。",
+    "reopenedStillPaused": true,
+    "requestsAfterResume": 2,
+    "requestsBeforeResume": 1,
+    "answerAfterExplicitResume": "9"
+  }
+}

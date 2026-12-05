@@ -1629,16 +1629,7 @@ enum AIKeychain {
             placed.append(frame)
             visibleIDs.insert(item.id)
             let button = answerAnnotationButtons[item.id] ?? addAnswerAnnotationButton(id: item.id)
-            let title = String(item.number)
-            let color = palette.accent
-            if button.title != title || button.layer?.backgroundColor != color.cgColor {
-                button.attributedTitle = NSAttributedString(string: title, attributes: [
-                    .font: NSFont.systemFont(ofSize: 12), .foregroundColor: palette.dark ? palette.editor : NSColor.white
-                ])
-                button.layer?.backgroundColor = color.cgColor
-                button.setAccessibilityLabel("编辑批注 \(title)")
-                button.toolTip = "编辑批注 \(title)"
-            }
+            button.setAnnotationNumber(item.number, palette: palette)
             if button.frame != frame { button.frame = frame }
         }
         answerAnnotationButtons = answerAnnotationButtons.filter { id, button in

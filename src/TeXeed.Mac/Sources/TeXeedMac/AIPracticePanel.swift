@@ -318,6 +318,7 @@ struct AIPracticeState: Decodable, Equatable {
     var onResize: (() -> Void)?
 
     private var field: AIPracticeField
+    private let content = NSStackView()
     private var singleLine: NSTextField?
     private var multilineArea: AIPracticeMultiline?
     private var multilineHeight: NSLayoutConstraint?
@@ -325,7 +326,10 @@ struct AIPracticeState: Decodable, Equatable {
     private var toggle: NSButton?
     private var picker: NSButton?
     private var fileLabel: NSTextField?
-    private let feedback = NSTextField(wrappingLabelWithString: "")
+    private var gradeMark: NSTextField?
+    private weak var gradeTarget: NSView?
+    private var originalGradeHelp: String?
+    private var palette = Palette(dark: true)
     private var enabled = true
     private var updating = false
 
@@ -337,12 +341,11 @@ struct AIPracticeState: Decodable, Equatable {
     init(field: AIPracticeField) {
         self.field = field
         super.init(frame: .zero)
-        let content = NSStackView()
-        content.orientation = .vertical
-        content.alignment = .leading
-        content.spacing = 3
-        addPinned(content, to: self)
+        content.orientation = .horizontal
+        content.alignment = .centerY
+        content.spacing = 5
         let control: NSView
+        let gradeTarget: NSView
         switch field.type {
         case "textarea":
             let area = AIPracticeMultiline(frame: .zero)
@@ -358,6 +361,7 @@ struct AIPracticeState: Decodable, Equatable {
                 if !updating { onResize?() }
             }
             control = area
+            gradeTarget = area.editor
         case "text":
             let text = NSTextField(string: "")
             text.usesSingleLineMode = true
@@ -366,6 +370,7 @@ struct AIPracticeState: Decodable, Equatable {
             text.delegate = self
             singleLine = text
             control = text
+            gradeTarget = text
         case "radio", "checkbox":
             let title = field.label ?? field.id
             let button = field.type == "radio"
@@ -373,6 +378,7 @@ struct AIPracticeState: Decodable, Equatable {
                 : NSButton(checkboxWithTitle: title, target: self, action: #selector(toggled))
             toggle = button
             control = button
+            gradeTarget = button
         default:
             let button = ActionButton(field.label ?? "添加附件") { [weak self] in self?.showPicker() }
             button.menu = pickerMenu()
@@ -387,13 +393,24 @@ struct AIPracticeState: Decodable, Equatable {
             picker = button
             fileLabel = list
             control = row
+            gradeTarget = button
         }
+        self.gradeTarget = gradeTarget
+        originalGradeHelp = gradeTarget.accessibilityHelp()
         content.addArrangedSubview(control)
-        if toggle == nil { control.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true }
-        feedback.textColor = .secondaryLabelColor
-        feedback.font = .systemFont(ofSize: 12)
-        content.addArrangedSubview(feedback)
-        feedback.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
+        if toggle == nil {
+            control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+            addPinned(content, to: self)
+        } else {
+            content.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(content)
+            NSLayoutConstraint.activate([
+                content.leadingAnchor.constraint(equalTo: leadingAnchor),
+                content.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+                content.topAnchor.constraint(equalTo: topAnchor),
+                content.bottomAnchor.constraint(equalTo: bottomAnchor)
+            ])
+        }
         apply(field, enabled: true)
     }
 
@@ -405,11 +422,18 @@ struct AIPracticeState: Decodable, Equatable {
 
     func preferredHeight(forWidth width: CGFloat) -> CGFloat {
         guard let multilineArea else { return preferredHeight }
-        let height = multilineArea.height(forWidth: width)
-        return feedback.isHidden ? height : preferredHeight
+        let reserved: CGFloat
+        if let mark = gradeMark, !mark.isHidden {
+            reserved = mark.fittingSize.width + content.spacing + content.edgeInsets.right - mark.alignmentRectInsets.right
+        } else { reserved = 0 }
+        return multilineArea.height(forWidth: max(1, width - reserved))
     }
 
-    func applyTheme(_ palette: Palette) { multilineArea?.applyTheme(palette) }
+    func applyTheme(_ palette: Palette) {
+        self.palette = palette
+        multilineArea?.applyTheme(palette)
+        gradeMark?.textColor = palette.practiceGrade
+    }
 
     override func mouseDown(with event: NSEvent) {
         if field.locked { onLocked?(); return }
@@ -442,15 +466,54 @@ struct AIPracticeState: Decodable, Equatable {
         let files = field.attachments.joined(separator: "、")
         fileLabel?.stringValue = files
         fileLabel?.toolTip = files
-        let mark: String
-        switch field.grade {
-        case "correct": mark = "正确"
-        case "incorrect": mark = "有误"
-        case "uncertain": mark = "待核对"
-        default: mark = ""
+        updateGrade()
+    }
+
+    private func updateGrade() {
+        guard let result = field.grade else {
+            if let gradeMark, !gradeMark.isHidden {
+                gradeMark.isHidden = true
+                gradeMark.toolTip = nil
+                gradeMark.setAccessibilityLabel(nil)
+                content.edgeInsets = NSEdgeInsets()
+                gradeTarget?.setAccessibilityHelp(originalGradeHelp)
+            }
+            return
         }
-        feedback.stringValue = [mark, field.feedback ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
-        feedback.isHidden = feedback.stringValue.isEmpty
+        let (symbol, label): (String, String) = switch result {
+        case "correct": ("✓", "正确")
+        case "incorrect": ("✕", "错误")
+        default: ("?", "待核实")
+        }
+        let comment = field.feedback ?? ""
+        let detail = "AI 判定：" + label + (comment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : "\n" + comment)
+        let mark: NSTextField
+        if let gradeMark { mark = gradeMark }
+        else {
+            mark = NSTextField(labelWithString: "")
+            mark.font = .systemFont(ofSize: 15, weight: .semibold)
+            mark.textColor = palette.practiceGrade
+            mark.setContentHuggingPriority(.required, for: .horizontal)
+            mark.setContentCompressionResistancePriority(.required, for: .horizontal)
+            mark.isHidden = true
+            content.addArrangedSubview(mark)
+            if let input = content.arrangedSubviews.first {
+                // The AppKit stack spaces alignment rectangles. Use the visible edges of the field and mark.
+                let gap = content.spacing + input.alignmentRectInsets.right + mark.alignmentRectInsets.left
+                content.setCustomSpacing(gap, after: input)
+            }
+            gradeMark = mark
+        }
+        mark.stringValue = symbol
+        if mark.isHidden {
+            content.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 2 + mark.alignmentRectInsets.right)
+            mark.isHidden = false
+        }
+        mark.toolTip = detail
+        mark.setAccessibilityLabel(detail)
+        let previous = originalGradeHelp ?? ""
+        let help = previous.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? detail : previous + "\n" + detail
+        gradeTarget?.setAccessibilityHelp(help)
     }
 
     func select(group: String, option: String) {

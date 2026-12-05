@@ -53,6 +53,26 @@ struct AIPDFPosition: Decodable, Equatable {
     let y: Double
     let width: Double
     let height: Double
+    let pointX: Double?
+    let pointY: Double?
+}
+
+struct AIPendingDocumentAnnotations: Decodable {
+    let conversationId: String?
+    let entries: [Entry]
+
+    struct Entry: Decodable {
+        let id: String
+        let number: Int
+        let sources: [AISourceQuote]
+        let pdfRevision: String?
+        let pdfRegion: AIPDFPosition?
+
+        var pdfPin: PDFPendingAnnotation? {
+            guard let pdfRegion, let pdfRevision, !pdfRevision.isEmpty else { return nil }
+            return PDFPendingAnnotation(id: id, number: number, revision: pdfRevision, region: pdfRegion)
+        }
+    }
 }
 
 struct AIPastedQuoteImage: Codable, Equatable {
@@ -262,6 +282,7 @@ struct AIReference: Decodable, Equatable {
     let answerAnchor: AIAnswerAnchor?
     let sources: [AISourceQuote]
     let pdfPath: String?
+    var pdfRevision: String? = nil
     let pdfBlocks: [AIPDFPosition]
     let imageCount: Int
     let ownerId: String?

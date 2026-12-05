@@ -1,0 +1,699 @@
+{
+  "metadata": {
+    "fixtureSHA256": {
+      "a.pdf": "116f1e7511acc68a859d7b0e3549fcd5ff9279695f25148d5c00c929f0ca3ece",
+      "b.pdf": "bdbe071cfbc54f8f6d4a8d4f3218f625b2a568c445fbb93bbcc35507aa6b4095"
+    },
+    "units": "AppKit logical points, bottom-left origin"
+  },
+  "baseline": {
+    "baseline": true,
+    "caret": 4,
+    "coldWithoutAIPane": false,
+    "draft": "保留主草稿",
+    "netLiveHeapBytes": 4001984,
+    "previewControls": 20,
+    "reopenMilliseconds": 222.553708,
+    "rows": [
+      {
+        "phase": "at-original-pages",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "sourcePoint": [
+              127.00000000001509,
+              178.00000000000108
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "zoom": 0.7
+          },
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "after-zoom",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 1,
+            "pagePointHit": "NSScroller",
+            "sourcePoint": [
+              85.00000000001803,
+              177.9999999999986
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "off-original-page",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 2,
+            "pagePointHit": "none",
+            "sourcePoint": [
+              85.00000000001803,
+              1013.9999999999951
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "back-to-original-page",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 1,
+            "pagePointHit": "PDFScrollView",
+            "sourcePoint": [
+              85.00000000001803,
+              100.00000000009157
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "zoom": 0.7
+          }
+        ]
+      }
+    ],
+    "saveAndSettleMilliseconds": 302.112917,
+    "savedAnnotations": [
+      "甲区原稿续",
+      "乙区原稿"
+    ],
+    "turnCount": 1,
+    "usedReferencesList": true
+  },
+  "candidate": {
+    "baseline": false,
+    "caret": 4,
+    "coldWithoutAIPane": false,
+    "draft": "保留主草稿",
+    "netLiveHeapBytes": 1762448,
+    "previewControls": 24,
+    "reopenMilliseconds": 121.620375,
+    "rows": [
+      {
+        "phase": "at-original-pages",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              131.0000000000151,
+              154.00000000000108,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              127.00000000001509,
+              178.00000000000108
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "visiblePin": [
+              131.0000000000151,
+              154.00000000000108,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "after-zoom",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "NSScroller",
+            "pin": [
+              89.00000000001803,
+              153.9999999999986,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              85.00000000001803,
+              177.9999999999986
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "visiblePin": [
+              89.00000000001803,
+              153.9999999999986,
+              28,
+              24
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "off-original-page",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 2,
+            "pagePointHit": "none",
+            "sourcePoint": [
+              85.00000000001803,
+              1013.9999999999951
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "back-to-original-page",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFScrollView",
+            "pin": [
+              89.00000000001803,
+              76.00000000009157,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              85.00000000001803,
+              100.00000000009157
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "visiblePin": [
+              89.00000000001803,
+              76.00000000009157,
+              28,
+              24
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      }
+    ],
+    "saveAndSettleMilliseconds": 254.448083,
+    "savedAnnotations": [
+      "甲区原稿续",
+      "乙区原稿"
+    ],
+    "turnCount": 1,
+    "usedReferencesList": false
+  },
+  "cold": {
+    "baseline": false,
+    "caret": 4,
+    "coldWithoutAIPane": true,
+    "draft": "保留主草稿",
+    "netLiveHeapBytes": 2320256,
+    "previewControls": 24,
+    "reopenMilliseconds": 454.004667,
+    "rows": [
+      {
+        "phase": "at-original-pages",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              131.0000000000151,
+              154.00000000000108,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              127.00000000001509,
+              178.00000000000108
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "visiblePin": [
+              131.0000000000151,
+              154.00000000000108,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "after-zoom",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "NSScroller",
+            "pin": [
+              89.00000000001803,
+              153.9999999999986,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              85.00000000001803,
+              177.9999999999986
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "visiblePin": [
+              89.00000000001803,
+              153.9999999999986,
+              28,
+              24
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "off-original-page",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": false,
+            "page": 2,
+            "pagePointHit": "none",
+            "sourcePoint": [
+              85.00000000001803,
+              1013.9999999999951
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      },
+      {
+        "phase": "back-to-original-page",
+        "previews": [
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFScrollView",
+            "pin": [
+              89.00000000001803,
+              76.00000000009157,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              85.00000000001803,
+              100.00000000009157
+            ],
+            "viewport": [
+              0,
+              30,
+              674,
+              296
+            ],
+            "visiblePin": [
+              89.00000000001803,
+              76.00000000009157,
+              28,
+              24
+            ],
+            "zoom": 0.84
+          },
+          {
+            "foreignPin": false,
+            "ownPin": true,
+            "page": 1,
+            "pagePointHit": "PDFPageView",
+            "pin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "sourcePoint": [
+              601.333333333335,
+              178.0000000000011
+            ],
+            "viewport": [
+              0,
+              30,
+              1352,
+              296
+            ],
+            "visiblePin": [
+              605.333333333335,
+              154.0000000000011,
+              28,
+              24
+            ],
+            "zoom": 0.7
+          }
+        ]
+      }
+    ],
+    "saveAndSettleMilliseconds": 330.797458,
+    "savedAnnotations": [
+      "甲区原稿续",
+      "乙区原稿"
+    ],
+    "turnCount": 1,
+    "usedReferencesList": false
+  }
+}

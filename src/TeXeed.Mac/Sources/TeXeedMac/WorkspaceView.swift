@@ -17,6 +17,7 @@ struct Palette {
     var practiceInk: NSColor { color(0xfff1f3, 0x1f2328) }
     var practiceMuted: NSColor { color(0xc3b7b8, 0x656d76) }
     var practiceGuide: NSColor { color(0x5b5353, 0xd8dee4) }
+    var practiceGrade: NSColor { color(0xd8c09b, 0x8b6428) }
 
     private func color(_ darkValue: UInt32, _ lightValue: UInt32) -> NSColor {
         let value = dark ? darkValue : lightValue
@@ -51,6 +52,18 @@ struct Palette {
     }
 
     @objc private func invoke() { fire?() }
+
+    func setAnnotationNumber(_ number: Int, palette: Palette) {
+        let label = String(number)
+        let color = palette.accent.cgColor
+        guard title != label || layer?.backgroundColor != color else { return }
+        attributedTitle = NSAttributedString(string: label, attributes: [
+            .font: NSFont.systemFont(ofSize: 12), .foregroundColor: palette.dark ? palette.editor : NSColor.white
+        ])
+        layer?.backgroundColor = color
+        setAccessibilityLabel("编辑批注 \(label)")
+        toolTip = "编辑批注 \(label)"
+    }
 }
 
 @MainActor private final class WorkspaceSplitView: NSView {

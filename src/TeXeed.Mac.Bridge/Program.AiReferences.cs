@@ -371,6 +371,22 @@ internal static partial class Program
     private static string CurrentAnswer(AiTurn turn) => turn.RevisionHistory is { Count: > 0 }
         ? string.Join("\n\n", AnswerSegments(turn).Select(segment => segment.Text)) : turn.Answer;
 
+    private static object PendingDocumentAnnotations(AiConversation conversation) => new
+    {
+        ConversationId = conversation.Id,
+        Entries = conversation.Entries.Select((entry, index) => (entry, number: index + 1))
+            .Where(item => item.entry.State is not ("已完成" or "提交中") &&
+                (item.entry.Sources.Count > 0 || item.entry.PdfBlocks.Count > 0))
+            .Select(item => new
+            {
+                item.entry.Id, item.number, item.entry.Sources,
+                PdfRevision = item.entry.PdfBlocks.Count > 0 ? item.entry.PdfRevision : null,
+                PdfRegion = item.entry.PdfBlocks.FirstOrDefault() is { } block
+                    ? new { block.Page, block.X, block.Y, block.Width, block.Height, block.PointX, block.PointY }
+                    : null
+            })
+    };
+
     private static object ReferenceSnapshot(AiNotebook book, AiConversation conversation, AiEntry entry, string? ownerId = null,
         bool includeHistory = false, int? readingNumber = null)
     {
@@ -386,7 +402,8 @@ internal static partial class Program
             entry.Id, entry.Title, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin, OwnerId = ownerId, ReadingNumber = readingNumber,
             SelectionLocked = origin && conversation.Turns.Count == 0, SourceConversationId = source?.Id,
             entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,
-            PdfBlocks = entry.PdfBlocks.Select(block => new { block.Page, block.X, block.Y, block.Width, block.Height }),
+            PdfRevision = entry.PdfBlocks.Count > 0 ? entry.PdfRevision : null,
+            PdfBlocks = entry.PdfBlocks.Select(block => new { block.Page, block.X, block.Y, block.Width, block.Height, block.PointX, block.PointY }),
             ImageCount = entry.HasAttachmentImages ? 0 : entry.Images.Count
         };
     }

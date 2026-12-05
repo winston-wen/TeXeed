@@ -27,6 +27,11 @@ final class PDFPreview: NSView {
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
+    var onEditPendingAnnotation: ((String, NSView) -> Void)? {
+        get { pendingAnnotationPins.onEdit }
+        set { pendingAnnotationPins.onEdit = newValue }
+    }
+    func setPendingAnnotations(_ pins: [PDFPendingAnnotation]) { pendingAnnotationPins.setTargets(pins) }
     private(set) var annotationAnchor: NSRect?
     var pageCount: Int { viewer.document?.pageCount ?? 0 }
     var isAutomaticWidth: Bool { automaticWidth }
@@ -40,6 +45,7 @@ final class PDFPreview: NSView {
 
     private let viewer = SourcePDFView()
     private let annotationOverlay = PDFAnnotationOverlay()
+    private let pendingAnnotationPins = PDFPendingAnnotationPins()
     private let pageField = NSTextField(string: "")
     private let pageCountLabel = NSTextField(labelWithString: "")
     private let zoomLabel = NSTextField(labelWithString: "")
@@ -139,6 +145,7 @@ final class PDFPreview: NSView {
     }
 
     func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool, compress: Bool = true) {
+        pendingAnnotationPins.applyPalette(dark: dark)
         invertPage = dark && invert
         appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let background: NSColor = dark
@@ -192,6 +199,7 @@ final class PDFPreview: NSView {
         window?.makeFirstResponder(annotationOverlay)
         onAnnotationModeChanged?(true)
         annotationOverlay.updateCursor(marking: marking)
+        pendingAnnotationPins.isMarking = marking
     }
 
     func cancelAnnotation() {
@@ -212,6 +220,7 @@ final class PDFPreview: NSView {
         guard marking else { return }
         marking = false
         annotationOverlay.updateCursor(marking: false)
+        pendingAnnotationPins.isMarking = false
         if window?.firstResponder === annotationOverlay { window?.makeFirstResponder(viewer) }
         onAnnotationModeChanged?(false)
     }
@@ -265,6 +274,7 @@ final class PDFPreview: NSView {
         displayedURL = key
         originalData = data
         sourceDocument = document
+        pendingAnnotationPins.setSource(data)
         widestPage = nil
         viewer.document = document
         updatePaperAppearance()
@@ -355,6 +365,8 @@ final class PDFPreview: NSView {
             return { [weak self] in self?.refreshAutomaticWidth(retaining: anchor, followingViewportCenter: true) }
         }
         annotationOverlay.viewer = viewer
+        pendingAnnotationPins.viewer = viewer
+        pendingAnnotationPins.projectPoint = { [weak self] in self?.pendingAnnotationPoint($0) }
 
         emptyLabel.textColor = .secondaryLabelColor
         emptyLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -380,7 +392,7 @@ final class PDFPreview: NSView {
 
         let separator = NSBox()
         separator.boxType = .separator
-        for view in [viewer, emptyLabel, separator, controls, annotationOverlay] {
+        for view in [viewer, emptyLabel, separator, controls, annotationOverlay, pendingAnnotationPins] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -393,6 +405,10 @@ final class PDFPreview: NSView {
             annotationOverlay.leadingAnchor.constraint(equalTo: viewer.leadingAnchor),
             annotationOverlay.trailingAnchor.constraint(equalTo: viewer.trailingAnchor),
             annotationOverlay.bottomAnchor.constraint(equalTo: viewer.bottomAnchor),
+            pendingAnnotationPins.topAnchor.constraint(equalTo: viewer.topAnchor),
+            pendingAnnotationPins.leadingAnchor.constraint(equalTo: viewer.leadingAnchor),
+            pendingAnnotationPins.trailingAnchor.constraint(equalTo: viewer.trailingAnchor),
+            pendingAnnotationPins.bottomAnchor.constraint(equalTo: viewer.bottomAnchor),
             emptyLabel.centerXAnchor.constraint(equalTo: viewer.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: viewer.centerYAnchor),
             separator.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -437,6 +453,7 @@ final class PDFPreview: NSView {
         displayedURL = nil
         originalData = nil
         sourceDocument = nil
+        pendingAnnotationPins.setSource(nil)
         viewer.document = nil
         emptyLabel.stringValue = message
         emptyLabel.isHidden = false
@@ -651,6 +668,19 @@ final class PDFPreview: NSView {
         zoomInButton.isEnabled = count > 0 && (viewer.canZoomIn || automaticWidth)
         fitButton.isEnabled = count > 0
         zoomLabel.stringValue = count > 0 ? previewZoom.formatted(.percent.precision(.fractionLength(0))) : ""
+        pendingAnnotationPins.refreshPlacement()
+    }
+
+    private func pendingAnnotationPoint(_ region: AIPDFPosition) -> (PDFPage, NSPoint)? {
+        guard region.page > 0 else { return nil }
+        let index = region.page - 1
+        guard let source = sourceDocument?.page(at: index),
+              let page = viewer.document?.page(at: index) else { return nil }
+        let media = source.bounds(for: .mediaBox)
+        let point = NSPoint(x: media.minX + (region.pointX ?? region.x), y: media.maxY - (region.pointY ?? region.y))
+        guard point.x.isFinite, point.y.isFinite else { return nil }
+        let projected = cropMap(on: index)?.displayPoint(for: point) ?? point
+        return (page, projected)
     }
 
     @objc private func goToTypedPage() {
@@ -1044,6 +1074,7 @@ final class PDFPreview: NSView {
             }
             let modifiers = event.modifierFlags.intersection([.option, .command, .shift])
             guard modifiers.isEmpty else { return false }
+            if pendingAnnotationPins.hitPin(atWindowPoint: event.locationInWindow) { return false }
             onActivate?(.pointer)
             guard canMark else { return false }
             viewer.clearSelection()
@@ -1083,7 +1114,7 @@ final class PDFPreview: NSView {
               let content = window?.contentView else { return false }
         let point = content.superview?.convert(location, from: nil) ?? location
         guard let hit = content.hitTest(point), !(hit is NSScroller) else { return false }
-        return hit === viewer || hit.isDescendant(of: viewer) || hit === emptyLabel
+        return hit === viewer || hit.isDescendant(of: viewer) || hit === emptyLabel || hit.isDescendant(of: pendingAnnotationPins)
     }
 
     private func presentContextMenu(for press: NSEvent) {

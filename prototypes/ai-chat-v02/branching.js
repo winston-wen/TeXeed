@@ -408,7 +408,47 @@
       const body = table.createTBody();
       for (const [row, input] of [['A', '83'], ['B', '84']]) {
         const tr = body.insertRow(); appendText('td', '', row, tr); appendText('td', '', input, tr);
-        for (const column of ['a', 'b', 'c']) { const cell = tr.insertCell(), id = row + column, field = document.createElement('input'); field.type = 'text'; field.value = values[id] || ''; field.disabled = locked; field.setAttribute('aria-label', `${row} 的 ${column}`); const verdict = document.createElement('span'); verdict.className = 'exercise-verdict'; verdict.setAttribute('role', 'status'); const updateVerdict = () => { const result = form.assessment?.fields?.[id]; verdict.textContent = result && turn.formInvalidations?.[id] !== form.assessment.id && result.value === field.value ? result.correct ? '✓ AI 判断正确' : '✗ AI 判断有误' : ''; verdict.classList.toggle('incorrect', Boolean(result && turn.formInvalidations?.[id] !== form.assessment.id && result.value === field.value && !result.correct)); }; field.addEventListener('input', () => { values[id] = field.value; if (form.assessment?.fields?.[id] && field.value !== form.assessment.fields[id].value) { turn.formInvalidations ||= {}; turn.formInvalidations[id] = form.assessment.id; } updateVerdict(); saveForm(turn); }); cell.append(field, verdict); updateVerdict(); }
+        for (const column of ['a', 'b', 'c']) {
+          const cell = tr.insertCell(), id = row + column;
+          const answer = document.createElement('span');
+          answer.className = 'exercise-answer';
+          const field = document.createElement('input');
+          field.type = 'text'; field.value = values[id] || ''; field.disabled = locked;
+          field.setAttribute('aria-label', `${row} 的 ${column}`);
+          const verdict = document.createElement('span');
+          verdict.className = 'exercise-verdict';
+          verdict.setAttribute('role', 'status');
+          const updateVerdict = () => {
+            const result = form.assessment?.fields?.[id];
+            const active = result && turn.formInvalidations?.[id] !== form.assessment.id && result.value === field.value;
+            verdict.hidden = !active;
+            if (!active) {
+              verdict.textContent = '';
+              verdict.removeAttribute('title'); verdict.removeAttribute('aria-label');
+              field.removeAttribute('aria-description');
+              return;
+            }
+            const outcome = result.result ?? (result.correct === true ? 'correct' : result.correct === false ? 'incorrect' : 'uncertain');
+            const [symbol, label] = outcome === 'correct' ? ['✓', '正确'] : outcome === 'incorrect' ? ['✕', '错误'] : ['?', '待核实'];
+            const comment = typeof result.comment === 'string' ? result.comment : '';
+            const detail = 'AI 判定：' + label + (comment.trim() ? '\n' + comment : '');
+            verdict.textContent = symbol;
+            verdict.title = detail;
+            verdict.setAttribute('aria-label', detail);
+            field.setAttribute('aria-description', detail);
+          };
+          field.addEventListener('input', () => {
+            values[id] = field.value;
+            if (form.assessment?.fields?.[id] && field.value !== form.assessment.fields[id].value) {
+              turn.formInvalidations ||= {};
+              turn.formInvalidations[id] = form.assessment.id;
+            }
+            updateVerdict(); saveForm(turn);
+          });
+          answer.append(field, verdict);
+          cell.append(answer);
+          updateVerdict();
+        }
       }
       el.appendChild(table);
       const singleLabel = appendText('label', 'exercise-label', '用一句话写出结论：', el);

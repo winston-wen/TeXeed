@@ -1,0 +1,169 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": [
+    1000,
+    800
+  ],
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMS": 4.799999997019768,
+        "settledMS": 87.5,
+        "liveBytesChanged": 565401,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 54,
+        "mark": "✕",
+        "tooltip": "AI 判定：错误\n请重新计算"
+      },
+      "before": {
+        "dispatchMS": 5.5999999940395355,
+        "settledMS": 86.20000000298023,
+        "liveBytesChanged": 559373,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 70.796875,
+        "mark": "✗ AI 判断有误",
+        "tooltip": ""
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 5,
+        "settledMS": 88.8999999910593,
+        "liveBytesChanged": 559949,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 70.796875,
+        "mark": "✗ AI 判断有误",
+        "tooltip": ""
+      },
+      "candidate": {
+        "dispatchMS": 4.800000011920929,
+        "settledMS": 89.20000000298023,
+        "liveBytesChanged": 565113,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 54,
+        "mark": "✕",
+        "tooltip": "AI 判定：错误\n请重新计算"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 4.4000000059604645,
+        "settledMS": 89.1000000089407,
+        "liveBytesChanged": 565161,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 54,
+        "mark": "✕",
+        "tooltip": "AI 判定：错误\n请重新计算"
+      },
+      "before": {
+        "dispatchMS": 5.200000002980232,
+        "settledMS": 87,
+        "liveBytesChanged": 559393,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 70.796875,
+        "mark": "✗ AI 判断有误",
+        "tooltip": ""
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 5.399999991059303,
+        "settledMS": 86,
+        "liveBytesChanged": 559761,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 70.796875,
+        "mark": "✗ AI 判断有误",
+        "tooltip": ""
+      },
+      "candidate": {
+        "dispatchMS": 4.700000002980232,
+        "settledMS": 92.40000000596046,
+        "liveBytesChanged": 565153,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 54,
+        "mark": "✕",
+        "tooltip": "AI 判定：错误\n请重新计算"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 5.300000011920929,
+        "settledMS": 90.6000000089407,
+        "liveBytesChanged": 565529,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 54,
+        "mark": "✕",
+        "tooltip": "AI 判定：错误\n请重新计算"
+      },
+      "before": {
+        "dispatchMS": 5.200000002980232,
+        "settledMS": 87.8999999910593,
+        "liveBytesChanged": 559425,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 70.796875,
+        "mark": "✗ AI 判断有误",
+        "tooltip": ""
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 4.9000000059604645,
+        "settledMS": 93.09999999403954,
+        "liveBytesChanged": 559409,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 70.796875,
+        "mark": "✗ AI 判断有误",
+        "tooltip": ""
+      },
+      "candidate": {
+        "dispatchMS": 4.5,
+        "settledMS": 85.40000000596046,
+        "liveBytesChanged": 565145,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 54,
+        "mark": "✕",
+        "tooltip": "AI 判定：错误\n请重新计算"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 4.799999997019768,
+        "settledMS": 92.5,
+        "liveBytesChanged": 565113,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 54,
+        "mark": "✕",
+        "tooltip": "AI 判定：错误\n请重新计算"
+      },
+      "before": {
+        "dispatchMS": 4.600000008940697,
+        "settledMS": 89.40000000596046,
+        "liveBytesChanged": 559389,
+        "visibleControls": 15,
+        "ungradedHeight": 54,
+        "gradedHeight": 70.796875,
+        "mark": "✗ AI 判断有误",
+        "tooltip": ""
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "dispatchMS": -0.4000000059604645,
+    "settledMS": 2.1000000089406967,
+    "liveBytesChanged": 5736,
+    "visibleControls": 0
+  }
+}

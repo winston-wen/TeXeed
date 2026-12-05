@@ -1,0 +1,22 @@
+{
+  "reference": "2235abb",
+  "fixture": "ai-practice-grade-mark/windows-exercise.json",
+  "turn": "01a24752-bf48-7b82-8815-7f68059b4b8f",
+  "relativeRoot": "work/form-grading-queue-win-2235abb-1796492943848",
+  "runs": [
+    {"file": "case-a-1/events.jsonl", "exitCode": 0, "wallSeconds": 5.1},
+    {"file": "case-b-2/events.jsonl", "exitCode": 0, "wallSeconds": 12.99}
+  ],
+  "actualWrongAnswer": {
+    "fieldValue": "9",
+    "result": "incorrect",
+    "comment": "请重新计算",
+    "visibleMark": "✕",
+    "accessibleLabelAndTooltip": "AI 判定：错误\n请重新计算"
+  },
+  "sourceVerified": {
+    "source": "src/TeXeed.App/Controls/FormFeedbackHost.cs",
+    "remainingMarks": {"correct": "✓", "uncertain": "?"},
+    "labelAndGradeMargins": {"leftDIP": 5, "rightDIP": 2, "fontDIP": 15}
+  }
+}

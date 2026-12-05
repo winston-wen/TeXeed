@@ -22,6 +22,18 @@
 }
 * { box-sizing:border-box }
 body { margin:0; background:var(--bg); color:var(--ink); font:var(--font)/1.5 var(--sans) }
+.pdf-pin-demo .app { margin-left:42%; width:58% }
+#pdf-pin-preview { position:fixed; inset:0 auto 0 0; width:42%; display:grid; grid-template-rows:repeat(2,minmax(0,1fr)); border-right:1px solid var(--guide) }
+#pdf-pin-preview>section { display:grid; grid-template-rows:auto minmax(0,1fr) auto; min-height:0 }
+.pdf-pin-title,.pdf-pin-controls { padding:2px 8px; background:var(--sidebar); border-bottom:1px solid var(--line) }
+.pdf-pin-controls { display:flex; align-items:center; gap:4px; border-top:1px solid var(--line) }
+.pdf-pin-controls output { min-width:8ch; text-align:center }
+.pdf-pin-viewport { overflow:auto; background:var(--sidebar); overscroll-behavior:contain }
+.pdf-pin-paper { position:relative; overflow:hidden; margin:8px auto; background:#f8f5ef; color:#211c1b }
+.pdf-pin-paper article { position:absolute; top:calc(var(--pdf-zoom)*55px); left:calc(var(--pdf-zoom)*50px); white-space:nowrap }
+.pdf-pin-paper h2 { margin:0; font:calc(var(--pdf-zoom)*22px)/1.25 Arial,sans-serif }
+.pdf-pin-paper p { margin:0; font:calc(var(--pdf-zoom)*12px)/2 Arial,sans-serif }
+.pdf-pins .bubble { position:absolute; }
 button,input,textarea,select { font:inherit; color:inherit }
 button { cursor:pointer; background:transparent; border:1px solid transparent; border-radius:5px; padding:5px 9px }
 button:hover { background:var(--hover) }
@@ -417,6 +429,7 @@ dialog textarea { width:100%; height:220px }
 <script defer src="reading-font-status.js"></script>
 </head>
 <body>
+<aside id="pdf-pin-preview" aria-label="PDF 预览" hidden></aside>
 <main class="app">
  <nav class="tabs" aria-label="工作区标签"><button id="ai-menu-button" aria-haspopup="menu" aria-expanded="false">AI</button><div id="workspace-tabs" role="tablist"></div></nav>
  <section class="chat" id="chat">
@@ -599,10 +612,25 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VISUAL_PREVIEW=new URLSearchParams(location.search).get('preview')==='visual';
 const REVIEW_PREVIEW=new URLSearchParams(location.search).get('preview')==='review';
-const KEY='texeed-ai-baseline-v02'+(VISUAL_PREVIEW?'-visual':REVIEW_PREVIEW?'-review':'')+(location.search.includes('test=1')?'-test':'');
+const PDF_PIN_PREVIEW=new URLSearchParams(location.search).get('preview')==='pdf-pins';
+const KEY='texeed-ai-baseline-v02'+(VISUAL_PREVIEW?'-visual':REVIEW_PREVIEW?'-review':PDF_PIN_PREVIEW?'-pdf-pins':'')+(location.search.includes('test=1')?'-test':'');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const BUNDLED_TURNS=[...DATA.turns,...DATA.sampleConversations.flatMap(c=>c.turns),...DATA.visualPreview.conversations.flatMap(c=>c.turns)];
-function fresh(){const conversations=VISUAL_PREVIEW?clone(DATA.visualPreview.conversations):[{id:'collected',title:DATA.title,updatedAt:DATA.updatedAt,turns:clone(DATA.turns),entries:clone(DATA.entries),next:DATA.next,draft:DATA.draft,permission:'完全访问'},...clone(DATA.sampleConversations)];return {sampleHistoryVersion:1,visualMediaVersion:1,active:conversations[0].id,conversations,events:[]};}
+const pdfPinDocuments=[{name:'a.pdf',revision:'theme-a',page:1,zoom:.7},{name:'b.pdf',revision:'theme-b',page:1,zoom:.7}];
+function fresh(){
+ const conversations=VISUAL_PREVIEW?clone(DATA.visualPreview.conversations):[{id:'collected',title:DATA.title,updatedAt:DATA.updatedAt,turns:clone(DATA.turns),entries:clone(DATA.entries),next:DATA.next,draft:DATA.draft,permission:'完全访问'},...clone(DATA.sampleConversations)];
+ if(PDF_PIN_PREVIEW){
+  const notes=['甲区原稿','乙区原稿'],regions=[[75,90,100,50],[220,165,80,42]];
+  const image='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==';
+  const entries=pdfPinDocuments.map((pdf,index)=>{
+   const [x,y,width,height]=regions[index];
+   return {id:'pdf-note-'+index,number:index+1,title:'PDF 第 1 页 · 区域',question:notes[index],selected:true,state:'待提交',
+    sources:[],pdfRevision:pdf.revision,pdf:[{page:1,x,y,width,height,image}]};
+  });
+  conversations.unshift({id:'pdf-pins',title:'PDF 批注',turns:[],entries,next:3,draft:'保留主草稿',permission:'完全访问'});
+ }
+ return {sampleHistoryVersion:1,visualMediaVersion:1,active:conversations[0].id,conversations,events:[]};
+}
 let state;try{state=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
 if(state?.conversations?.length){
  for(const conversation of state.conversations)for(const turn of conversation.turns||[]){
@@ -1037,6 +1065,64 @@ function renderBubbles(){
   button.type='button';button.className='bubble';button.textContent=entry.number;button.dataset.bubble=entry.id;
   button.title=label;button.setAttribute('aria-label',label);notes.append(button);
  }
+ renderPDFPins();
+}
+
+function renderPDFPins(){
+ if(!PDF_PIN_PREVIEW)return;
+ for(const [index,pdf] of pdfPinDocuments.entries()){
+  const preview=$('pdf-pin-preview').children[index],paper=preview.querySelector('.pdf-pin-paper');
+  const {page,zoom,revision}=pdf;
+  paper.style.width=600*zoom+'px';paper.style.height=800*zoom+'px';
+  paper.style.setProperty('--pdf-zoom',zoom);
+  preview.querySelector('output').textContent=page+' / 3 · '+Math.round(zoom*100)+'%';
+  preview.querySelector('[data-pdf-action="prev"]').disabled=page===1;
+  preview.querySelector('[data-pdf-action="next"]').disabled=page===3;
+  const markers=paper.querySelector('.pdf-pins');
+  markers.replaceChildren();
+  for(const entry of current().entries){
+   const region=entry.pdf?.[0];
+   if(entry.pdfRevision!==revision||region?.page!==page||['已完成','提交中'].includes(entry.state))continue;
+   const pin=document.createElement('button');
+   pin.type='button';pin.className='bubble';pin.textContent=entry.number;pin.dataset.pdfPin=entry.id;
+   pin.setAttribute('aria-label','编辑批注 '+entry.number);
+   pin.style.left=(region.x*zoom+4)+'px';pin.style.top=(region.y*zoom)+'px';
+   markers.append(pin);
+  }
+ }
+}
+
+if(PDF_PIN_PREVIEW){
+ document.body.classList.add('pdf-pin-demo');
+ const preview=$('pdf-pin-preview');
+ preview.hidden=false;
+ for(const pdf of pdfPinDocuments){
+  const pane=document.createElement('section');
+  pane.setAttribute('aria-label',pdf.name);
+  pane.innerHTML='<div class="pdf-pin-title">'+pdf.name+'</div><div class="pdf-pin-viewport">'+
+   '<div class="pdf-pin-paper"><article><h2>TeXeed - Theme preview</h2>'+
+   '<p>A native workspace for your next paper.</p>'.repeat(24)+'</article><div class="pdf-pins"></div></div></div>'+
+   '<div class="pdf-pin-controls"><button type="button" data-pdf-action="prev" aria-label="上一页">‹</button>'+
+   '<output></output><button type="button" data-pdf-action="next" aria-label="下一页">›</button>'+
+   '<button type="button" data-pdf-action="out" aria-label="缩小">−</button>'+
+   '<button type="button" data-pdf-action="in" aria-label="放大">+</button></div>';
+  pane.addEventListener('click',event=>{
+   const pin=event.target.closest('[data-pdf-pin]');
+   if(pin){openEditor(pin.dataset.pdfPin);return;}
+   const action=event.target.dataset.pdfAction;
+   if(!action)return;
+   commitAnnotation();
+   if(action==='prev'||action==='next'){
+    pdf.page=Math.min(3,Math.max(1,pdf.page+(action==='next'?1:-1)));
+    pane.querySelector('.pdf-pin-viewport').scrollTop=0;
+   }else pdf.zoom=Math.min(1.2,Math.max(.35,pdf.zoom*(action==='in'?1.2:1/1.2)));
+   renderPDFPins();
+  });
+  pane.querySelector('.pdf-pin-viewport').addEventListener('scroll',()=>{
+   if(pane.querySelector('[data-pdf-pin="'+CSS.escape(editing||'')+'"]'))commitAnnotation();
+  });
+  preview.append(pane);
+ }
 }
 function renderConversation(){setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';renderComposerModelChoices();const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
 
@@ -1206,13 +1292,32 @@ function confirmAnnotation(id){
  const fromPopup=editing===id;
  if(fromPopup)commitAnnotation();e.selected=true;renderEntries();
  if($('entries-dialog').open)$('entries-dialog').close();
- if(fromPopup&&e.block){
-  const bubble=$('thread').querySelector('[data-bubble="'+CSS.escape(id)+'"]');
+ if(fromPopup&&(e.block||e.pdf?.length)){
+  const bubble=e.block?$('thread').querySelector('[data-bubble="'+CSS.escape(id)+'"]'):document.querySelector('[data-pdf-pin="'+CSS.escape(id)+'"]');
   (bubble?.getClientRects().length?bubble:$('reader')).focus({preventScroll:true});
  }
  record('confirm-annotation',{id});
 }
-function positionEditor(){if(!editing)return;const e=current().entries.find(e=>e.id===editing),p=e&&readingAnchor(e.block),box=$('annotation-editor');if(!e)return;const area=$('reader').getBoundingClientRect(),r=p?.getBoundingClientRect();box.hidden=false;const visible=r&&p.getClientRects().length&&r.bottom>=area.top&&r.top<=area.bottom;const label=$('annotation-title').querySelector('.anchor-state');if(label)label.textContent=visible?'':'原位置在视野外';if(annotationPosition){annotationPosition.x=Math.max(0,Math.min(annotationPosition.x,innerWidth-box.offsetWidth));annotationPosition.y=Math.max(0,Math.min(annotationPosition.y,innerHeight-box.offsetHeight));box.style.left=annotationPosition.x+'px';box.style.top=annotationPosition.y+'px';}else{box.style.left=Math.max(12,Math.min((r?.right||area.right)-28,innerWidth-box.offsetWidth-12))+'px';box.style.top=Math.max(area.top,Math.min(r?.top+28||area.top,area.bottom-box.offsetHeight-8))+'px';}}
+function positionEditor(){
+ if(!editing)return;
+ const e=current().entries.find(e=>e.id===editing),box=$('annotation-editor');
+ if(!e)return;
+ const pdfPin=e.pdf?.length&&document.querySelector('[data-pdf-pin="'+CSS.escape(editing)+'"]');
+ const anchor=pdfPin||readingAnchor(e.block),viewport=(pdfPin?.closest?.('.pdf-pin-viewport')||$('reader')).getBoundingClientRect();
+ const r=anchor?.getBoundingClientRect();
+ box.hidden=false;
+ const label=$('annotation-title').querySelector('.anchor-state');
+ if(label)label.textContent=r&&anchor.getClientRects().length&&r.bottom>=viewport.top&&r.top<=viewport.bottom?'':'原位置在视野外';
+ if(annotationPosition){
+  annotationPosition.x=Math.max(0,Math.min(annotationPosition.x,innerWidth-box.offsetWidth));
+  annotationPosition.y=Math.max(0,Math.min(annotationPosition.y,innerHeight-box.offsetHeight));
+  box.style.left=annotationPosition.x+'px';box.style.top=annotationPosition.y+'px';
+ }else{
+  box.style.left=Math.max(12,Math.min((r?.right||viewport.right)-28,innerWidth-box.offsetWidth-12))+'px';
+  const limit=pdfPin?innerHeight:viewport.bottom;
+  box.style.top=Math.max(viewport.top,Math.min(r?.top+28||viewport.top,limit-box.offsetHeight-8))+'px';
+ }
+}
 const annotationHeader=$('annotation-editor').querySelector('.annotation-header');
 annotationHeader.addEventListener('pointerdown',event=>{if(!annotationCanDrag||event.button!==0||event.target.closest('button'))return;const rect=$('annotation-editor').getBoundingClientRect();annotationDrag={pointer:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};annotationHeader.setPointerCapture(event.pointerId);event.preventDefault();});
 annotationHeader.addEventListener('pointermove',event=>{if(!annotationDrag||annotationDrag.pointer!==event.pointerId)return;annotationPosition={x:annotationDrag.left+event.clientX-annotationDrag.x,y:annotationDrag.top+event.clientY-annotationDrag.y};positionEditor();});

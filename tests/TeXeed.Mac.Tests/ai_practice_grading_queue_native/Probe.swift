@@ -45,7 +45,10 @@ import AppKit
                 .first { $0.stringValue == title && !$0.isHiddenOrHasHiddenAncestor }
         }
         func report(_ pane: AIWorkspaceView) -> NSTextField? {
-            label("有误 · 请重新计算", in: pane)
+            let text = "AI 判定：错误\n请重新计算"
+            guard let item = label("✕", in: pane), item.toolTip == text, item.accessibilityLabel() == text,
+                  answer(pane)?.accessibilityHelp() == text else { return nil }
+            return item
         }
         func answer(_ pane: AIWorkspaceView) -> NSTextField? {
             views(pane).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "answer" }
@@ -130,7 +133,7 @@ import AppKit
         await resumed.finishCleanup()
         try check(NSApp.windows.allSatisfy { !$0.isVisible } && NSApp.activationPolicy() == .prohibited &&
                   front == NSWorkspace.shared.frontmostApplication?.processIdentifier, "The native probe changed the foreground")
-        let evidence: [String: Any] = ["feedback": "有误 · 请重新计算", "heading": pauseHeading,
+        let evidence: [String: Any] = ["feedback": "✕", "feedbackHelp": "AI 判定：错误\n请重新计算", "heading": pauseHeading,
             "pauseReason": pauseReason, "notice": notice, "noticeReplayedOnReopen": false,
             "answerEnabledAfterGrade": true, "reopenedStillPaused": true, "pausedGatingMilliseconds": 450,
             "controlsWithNotice": reportedControlCount, "controlsWithoutNotice": blankControlCount,

@@ -1,0 +1,24 @@
+{
+  "dispatchMS": 1.1300833284622058,
+  "fieldFrame": [
+    0,
+    18,
+    635,
+    24
+  ],
+  "fieldHelp": "",
+  "liveBytesChanged": 139552,
+  "markFrame": [
+    -2,
+    0,
+    639,
+    15
+  ],
+  "markHelp": "",
+  "rowHeightAfter": 42,
+  "rowHeightBefore": 24,
+  "settledMS": 64.32999999378808,
+  "toolTip": "",
+  "visibleControls": 27,
+  "visualText": "有误 · 请重新计算"
+}
