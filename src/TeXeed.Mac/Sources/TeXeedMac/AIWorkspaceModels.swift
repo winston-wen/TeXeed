@@ -289,6 +289,25 @@ struct AIActivityRecord: Decodable, Equatable {
 
 struct AIActivityDetails: Decodable { let details: String? }
 
+struct AISentQuestion: Decodable, Equatable {
+    struct Part: Decodable, Equatable {
+        let text: String
+        let formula: String?
+        let display: Bool
+    }
+    struct Row: Decodable, Equatable {
+        let index: Int
+        let prefix: String
+        let copyText: String?
+        let parts: [Part]
+    }
+    let segmentId: String
+    let revision: String
+    let rows: [Row]
+
+    var text: String { rows.map { $0.prefix + $0.parts.map(\.text).joined() + "\r\n" }.joined() }
+}
+
 struct AITurn: Decodable, Equatable {
     let id: String
     var collapsed: Bool?
@@ -296,6 +315,8 @@ struct AITurn: Decodable, Equatable {
     var collapsedSections: [String: Bool]?
     let question: String
     let prompt: String?
+    var questionText: String? = nil
+    var sentQuestion: AISentQuestion? = nil
     let answer: String
     let incomplete: Bool
     let canRetry: Bool?

@@ -432,6 +432,8 @@ internal static partial class Program
             Activities = ActivitySummaries(turn, segments),
             Form = FormSnapshot(conversation, turn),
             HasRevisions = turn.RevisionHistory is { Count: > 0 }, HasRevisionDraft = turn.UserRevisionDraft is not null,
+            QuestionText = render && turn.SentAnnotations.Count > 0 ? QuestionText(turn) : null,
+            SentQuestion = render ? SentQuestion(turn) : null,
             References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
                 .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{turn.Id}:{item.index}", includeHistory: render)),
             AttachmentNames = turn.SentAnnotations.SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath),

@@ -38,7 +38,7 @@ internal static partial class Program
                 var label = request.Text?.Trim();
                 if (string.IsNullOrEmpty(label) || label.Length > 120) throw new ArgumentException("请输入有效的标签名称。");
                 var selection = Required(request.AnswerSelection, "answerSelection");
-                var (_, anchor, before, after) = selection.SegmentId == "@question:0"
+                var (_, anchor, before, after) = selection.SegmentId.StartsWith("@question:", StringComparison.Ordinal)
                     ? ResolveQuestionBookmark(conversation, selection)
                     : ResolveAnswerSelection(conversation, selection);
                 conversation.Bookmarks.Add(new() { Label = label, Anchor = anchor, ContextBefore = before, ContextAfter = after });
@@ -220,7 +220,14 @@ internal static partial class Program
     {
         var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId)
             ?? throw new InvalidOperationException("找不到该提问。");
-        var source = turn.Prompt ?? turn.Question;
+        if (SentQuestion(turn) is { } citation && citation.SegmentId == selection.SegmentId &&
+            citation.Revision == selection.Revision)
+            return ResolveCitationBookmark(turn, citation, selection);
+        if (selection.SegmentId != "@question:0")
+            throw new ArgumentException("引文选区已改变，请重新选择。");
+        var source = QuestionText(turn);
+        var legacy = turn.Prompt ?? turn.Question;
+        if (AiStorage.Hash(legacy) == selection.Revision) source = legacy;
         var revision = AiStorage.Hash(source);
         var start = selection.Offset;
         if (selection.Revision != revision || start < 0 || selection.Length is < 1 or > MaximumQuoteLength ||

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import tempfile
 
@@ -19,7 +20,7 @@ BUILD = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_
 BUILD.__globals__["HERE"] = HERE
 
 
-def seed(work):
+def seed(work, *, citation=False):
     fixture = json.loads((HERE / "fixture.json").read_text())
     project = work / "Project"
     project.mkdir(parents=True)
@@ -42,6 +43,13 @@ def seed(work):
                                        Revision=reference["revision"], CapturedRevisionId=reference["capturedRevisionId"]))
             ]
         turns.append(turn)
+    if citation:
+        original = turns[-1]
+        original_reference = original["SentAnnotations"][0]
+        cite_only = dict(original, Id="context-citing-only", Prompt="", Question="",
+                         SentAnnotations=[dict(original_reference, Id="context-citation-only")])
+        cite_only["Segments"] = [dict(original["Segments"][0], Id="context-citing-only-body")]
+        turns.append(cite_only)
     conversation = dict(Id="footer-fixture", Title="答复菜单", Draft="保留原稿", Permission=2, Turns=turns)
     identity = sha256(str(project).upper().encode()).hexdigest().upper()
     (projects / f"{identity}.json").write_text(json.dumps(dict(ActiveConversationId=conversation["Id"],
@@ -49,15 +57,52 @@ def seed(work):
     return project, home
 
 
-def trial(binary, work, bridge, baseline):
-    project, home = seed(work)
+def trial(binary, work, bridge, baseline, citation):
+    project, home = seed(work, citation=citation)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     args = [binary, project, *(["--baseline"] if baseline else [])]
     result = subprocess.run(args, env=environment, capture_output=True, text=True, timeout=30)
     (work / "probe.log").write_text(result.stdout + result.stderr)
     if result.returncode:
         raise RuntimeError(result.stdout + result.stderr)
-    return json.loads(result.stdout)
+    observations = json.loads(result.stdout)
+    if citation and not baseline:
+        path, = (home / "ai/projects").glob("*.json")
+        book = json.loads(path.read_text())
+        bookmarks = book["Conversations"][0]["Bookmarks"]
+        assert len(bookmarks) == 2, bookmarks
+        for saved, segment in zip(bookmarks, ["@question:1", "@question:0"]):
+            anchor = saved["Anchor"]
+            assert (anchor["SegmentId"], anchor["Offset"], anchor["Length"], anchor["TextOffset"], anchor["Quote"]) == (
+                segment, 18, 4, 11, "清晨开始"), saved
+            assert anchor["Revision"] == "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9", saved
+            assert saved["ContextBefore"] == "1. 北岸的观察记录从", saved
+            assert saved["ContextAfter"] == "，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结", saved
+        legacy_prompt = "请复核这段引文。"
+        legacy = dict(Id="legacy-mac-prompt", Label="已有提问标签",
+                      Anchor=dict(TurnId="context-citing", SegmentId="@question:0", Offset=1, TextOffset=1, Length=4,
+                                  Quote="复核这段", Revision=sha256(legacy_prompt.encode()).hexdigest().upper()))
+        book["Conversations"][0]["Bookmarks"] = [*bookmarks, legacy]
+        path.write_text(json.dumps(book, ensure_ascii=False))
+        reopened = subprocess.run([binary, project, "--reopen"], env=environment, capture_output=True, text=True, timeout=30)
+        (work / "reopen.log").write_text(reopened.stdout + reopened.stderr)
+        if reopened.returncode:
+            raise RuntimeError(reopened.stdout + reopened.stderr)
+        observations["saved"] = bookmarks
+        observations["reopened"] = json.loads(reopened.stdout)
+    return observations
+
+
+def build_citation(root, destination):
+    staged = destination / "staged"
+    shutil.copytree(root / SOURCES, staged / SOURCES)
+    file = staged / SOURCES / "AIWorkspaceView.swift"
+    file.write_text(file.read_text().replace("NSPasteboard.general", "CitationProbePasteboard.board"))
+    executable = BUILD(staged, destination, "CitationProbe.swift", foreground=False)
+    fonts = executable.parent.parent / "Resources/Assets/Fonts"
+    fonts.mkdir(parents=True)
+    shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
+    return executable
 
 
 def main():
@@ -67,6 +112,7 @@ def main():
     parser.add_argument("--before")
     parser.add_argument("--existing", type=Path)
     parser.add_argument("--pairs", default=1, type=int)
+    parser.add_argument("--citation", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="footer-"))
@@ -83,13 +129,15 @@ def main():
             source = subprocess.check_output(["git", "archive", args.before, SOURCES], cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", versions["baseline"]], input=source, check=True)
         with ThreadPoolExecutor(len(versions)) as build:
-            tasks = {name: build.submit(BUILD, path, work / name, "Probe.swift", foreground=False)
+            tasks = {name: (build.submit(build_citation, path, work / name) if args.citation
+                            else build.submit(BUILD, path, work / name, "Probe.swift", foreground=False))
                      for name, path in versions.items()}
             binaries = {name: result.result() for name, result in tasks.items()}
     results = []
     for pair in range(args.pairs + (1 if args.before else 0)):
         order = list(versions) if pair % 2 else list(reversed(versions))
-        results.append({name: trial(binaries[name], work / f"{pair:02}-{name}", args.bridge.resolve(), name == "baseline")
+        results.append({name: trial(binaries[name], work / f"{pair:02}-{name}", args.bridge.resolve(),
+                                    name == "baseline", args.citation)
                         for name in order})
         print(f"PASS AppKit reply footer pair {pair + 1}", flush=True)
     (work / "native.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")

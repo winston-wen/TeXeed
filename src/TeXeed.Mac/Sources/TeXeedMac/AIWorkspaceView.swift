@@ -186,6 +186,32 @@ enum AIKeychain {
     private var viewportByConversation: [String: NSPoint] = [:]
     private var turnMenuAnchor = 0
     private var questionSpans: [(turn: String, range: NSRange)] = []
+    private struct CitationSpan {
+        struct Piece {
+            var visible: NSRange
+            let source: NSRange
+            let atomic: Bool
+        }
+
+        let turn: String
+        let model: AISentQuestion
+        var range: NSRange
+        var pieces: [Piece]
+
+        func map(_ selection: NSRange, toSource: Bool) -> NSRange? {
+            var mapped: NSRange?
+            for piece in pieces {
+                let from = toSource ? piece.visible : piece.source
+                let to = toSource ? piece.source : piece.visible
+                let hit = NSIntersectionRange(selection, from)
+                guard hit.length > 0 else { continue }
+                let result = piece.atomic ? to : NSRange(location: to.location + hit.location - from.location, length: hit.length)
+                mapped = mapped.map { NSUnionRange($0, result) } ?? result
+            }
+            return mapped
+        }
+    }
+    private var citationSpans: [CitationSpan] = []
     private struct FoldControl {
         let id: String
         let target: NSRange
@@ -636,6 +662,7 @@ enum AIKeychain {
             return answerMenu(event)
         }
         transcript.footerMenuKey = { [weak self] in self?.openFocusedReplyFooterMenu() == true }
+        transcript.questionSelectionScope = { [weak self] offset in self?.questionRange(at: offset) }
         transcript.onRevisionCommand = { [weak self] command in
             guard let self, let panel = revisionSurface,
                   answerSpans.contains(where: { $0.id == panel.revision.turnId &&
@@ -1041,6 +1068,7 @@ enum AIKeychain {
         answerSpans.removeAll(keepingCapacity: true)
         replyFooters.removeAll(keepingCapacity: true)
         questionSpans.removeAll(keepingCapacity: true)
+        citationSpans.removeAll(keepingCapacity: true)
         foldControls.removeAll(keepingCapacity: true)
         foldedRows.removeAll(keepingCapacity: true)
         answerDividers.removeAll(keepingCapacity: true)
@@ -1050,6 +1078,14 @@ enum AIKeychain {
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
         let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.ink, .paragraphStyle: style]
+        let citationStyle = NSMutableParagraphStyle()
+        citationStyle.minimumLineHeight = AIReadingTypography.lineHeight
+        // The original citation lane includes the reading rails, the question margins and FlowDocument padding.
+        let citationMargins: CGFloat = 109
+        let textInsets = 2 * (transcript.textContainerInset.width + (transcript.textContainer?.lineFragmentPadding ?? 0))
+        citationStyle.tailIndent = -max(0, citationMargins - textInsets)
+        var citationBody = body
+        citationBody[.paragraphStyle] = citationStyle
         let metadataLine = NSMutableParagraphStyle()
         metadataLine.minimumLineHeight = 26.5
         let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13),
@@ -1149,41 +1185,46 @@ enum AIKeychain {
                 continue
             }
             append("[\(number + 1)]  ", question)
-            let userText = turn.prompt ?? turn.question
-            if userText.isEmpty { append("\n", body) }
-            else {
+            let userText = turn.questionText ?? turn.prompt ?? turn.question
+            if !userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 questionSpans.append((turn.id, NSRange(location: result.length, length: userText.utf16.count)))
                 append(userText + "\n", body)
+            } else if turn.sentQuestion == nil {
+                append("\n", body)
             }
-            for (idx, reference) in turn.references.enumerated() {
-                let key = "\(turn.id):\(idx)"
-                visibleReferences[key] = reference
-                var link = metadata
-                link[.link] = "texeed-reference:" + key
-                let snippet = reference.summary.replacingOccurrences(of: "\n", with: " ")
-                if let anchor = reference.answerAnchor {
-                    link[.texeedReferenceCopy] = anchor.quote + (reference.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " · " + reference.text)
-                    if anchor.previewKind == "formula", anchor.previewSource != nil {
-                        appendQuotedPreview(anchor, to: result, attributes: link)
+            if let sentQuestion = turn.sentQuestion {
+                appendSentQuestion(sentQuestion, turn: turn, attributes: citationBody, metadata: metadata, to: result)
+            } else {
+                for (idx, reference) in turn.references.enumerated() {
+                    let key = "\(turn.id):\(idx)"
+                    visibleReferences[key] = reference
+                    var link = metadata
+                    link[.link] = "texeed-reference:" + key
+                    let snippet = reference.summary.replacingOccurrences(of: "\n", with: " ")
+                    if let anchor = reference.answerAnchor {
+                        link[.texeedReferenceCopy] = anchor.quote + (reference.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " · " + reference.text)
+                        if anchor.previewKind == "formula", anchor.previewSource != nil {
+                            appendQuotedPreview(anchor, to: result, attributes: link)
+                        } else {
+                            append(String(snippet.prefix(120)), link)
+                        }
+                        if !reference.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            append(" · " + String(reference.text.prefix(120)), link)
+                        }
                     } else {
-                        append(String(snippet.prefix(120)), link)
+                        append("↗ " + reference.title + (snippet.isEmpty ? "" : " · " + String(snippet.prefix(88))), link)
                     }
-                    if !reference.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        append(" · " + String(reference.text.prefix(120)), link)
+                    if reference.citationHistory != nil {
+                        var history = metadata
+                        history[.link] = "texeed-citation-history:" + key
+                        history[.toolTip] = "查看批注时的版本"
+                        history[.texeedBranchMarker] = true
+                        append("　原文已更新", history)
                     }
-                } else {
-                    append("↗ " + reference.title + (snippet.isEmpty ? "" : " · " + String(snippet.prefix(88))), link)
+                    append("\n", metadata)
                 }
-                if reference.citationHistory != nil {
-                    var history = metadata
-                    history[.link] = "texeed-citation-history:" + key
-                    history[.toolTip] = "查看批注时的版本"
-                    history[.texeedBranchMarker] = true
-                    append("　原文已更新", history)
-                }
-                append("\n", metadata)
+                if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", metadata) }
             }
-            if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", metadata) }
             let sentStart = result.length
             append(turn.sentTime + "\n", metadata)
             foldControls.append(.init(id: turn.id, target: NSRange(location: sentStart, length: turn.sentTime.utf16.count),
@@ -1626,6 +1667,12 @@ enum AIKeychain {
         }
         if reader === transcript {
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
+            for index in citationSpans.indices {
+                citationSpans[index].range = transform(citationSpans[index].range)
+                for piece in citationSpans[index].pieces.indices {
+                    citationSpans[index].pieces[piece].visible = transform(citationSpans[index].pieces[piece].visible)
+                }
+            }
             for index in answerSpans.indices { answerSpans[index].range = transform(answerSpans[index].range) }
             for index in replyFooters.indices { replyFooters[index].range = transform(replyFooters[index].range) }
             foldControls = foldControls.map { control in
@@ -2131,6 +2178,52 @@ enum AIKeychain {
         }
     }
 
+    private func appendSentQuestion(_ model: AISentQuestion, turn: AITurn,
+                                    attributes: [NSAttributedString.Key: Any], metadata: [NSAttributedString.Key: Any],
+                                    to result: NSMutableAttributedString) {
+        let start = result.length
+        var pieces: [CitationSpan.Piece] = []
+        var offset = 0
+        for row in model.rows {
+            let key = "\(turn.id):\(row.index)"
+            let reference = turn.references.first { $0.ownerId == "turn:" + key }
+            var style = attributes
+            if let reference {
+                visibleReferences[key] = reference
+                style[.link] = "texeed-reference:" + key
+            }
+            if let copyText = row.copyText {
+                style[.texeedReferenceCopy] = copyText
+                style[.texeedSentCitation] = key
+            }
+            func append(_ text: String, using style: [NSAttributedString.Key: Any] = [:], formula: AIMathSpec? = nil,
+                        layoutText: String? = nil) {
+                guard !text.isEmpty else { return }
+                let begin = result.length
+                if let formula { appendFormula(formula, copy: text, to: result, attributes: style, wraps: false) }
+                else { result.append(AIReadingTypography.chatText(layoutText ?? text, attributes: style)) }
+                let length = text.utf16.count
+                pieces.append(.init(visible: NSRange(location: begin, length: result.length - begin),
+                                    source: NSRange(location: offset, length: length), atomic: formula != nil || layoutText != nil))
+                offset += length
+            }
+            append(row.prefix, using: style)
+            for part in row.parts {
+                append(part.text, using: style, formula: part.formula.map { AIMathSpec(source: $0, display: part.display) })
+            }
+            if reference?.citationHistory != nil {
+                var history = metadata
+                history[.link] = "texeed-citation-history:" + key
+                history[.toolTip] = "查看批注时的版本"
+                history[.texeedBranchMarker] = true
+                result.append(AIReadingTypography.chatText("　原文已更新", attributes: history))
+            }
+            append("\r\n", using: attributes, layoutText: "\n")
+        }
+        citationSpans.append(.init(turn: turn.id, model: model, range: NSRange(location: start, length: result.length - start),
+                                   pieces: pieces))
+    }
+
     @objc private func updateVisibleFormulas() {
         updateFoldOverlay()
         schedulePracticeLayout()
@@ -2309,12 +2402,12 @@ enum AIKeychain {
         return display
     }
 
-    private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil) {
+    private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true) {
         practiceWidthAnchor = nil
         let reader = target ?? transcript
         guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
         followsLiveReply = false
-        reader.setSelectedRange(range)
+        if select { reader.setSelectedRange(range) }
         if reader === transcript {
             transcript.scrollRangeToVisible(range)
         } else if let table = tablePlacements.first(where: { $0.view.textView === reader }) {
@@ -2329,7 +2422,7 @@ enum AIKeychain {
             reading.contentView.scroll(to: NSPoint(x: 0, y: y))
             reading.reflectScrolledClipView(reading.contentView)
         }
-        window?.makeFirstResponder(reader)
+        if select { window?.makeFirstResponder(reader) }
     }
 
     private func readSelection(in reader: AIReadingTextView) -> AIAnswerSelection? {
@@ -2358,6 +2451,7 @@ enum AIKeychain {
         if reader === transcript, let id = replyFooter(at: localPoint) {
             return makeReplyFooterMenu(id)
         }
+        if reader === transcript, let menu = questionMenu(at: localPoint) { return menu }
         let formula = reader.contextFormula(at: localPoint)
         let offset = formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
         let selected = reader.selectedRange()
@@ -2366,18 +2460,6 @@ enum AIKeychain {
         } else if selected.length > 0, !(selected.location...NSMaxRange(selected)).contains(offset),
                   formula.map({ NSIntersectionRange($0.range, selected).length > 0 }) != true {
             reader.setSelectedRange(NSRange(location: selected.location, length: 0))
-        }
-        if reader === transcript, let question = questionSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
-            let menu = NSMenu()
-            menu.autoenablesItems = false
-            let selection = NSIntersectionRange(reader.selectedRange(), question.range)
-            addMenuItem(menu, "为所选内容添加标签", #selector(bookmarkQuestion(_:)), target: self, value: question.turn,
-                        enabled: selection.length > 0)
-            addMenuItem(menu, "复制", #selector(NSText.copy(_:)), target: reader,
-                        enabled: selection.length > 0)
-            addMenuItem(menu, "全选", #selector(AIReadingTextView.selectContextRange(_:)), target: reader)
-                .representedObject = NSValue(range: question.range)
-            return menu
         }
         if let formula {
             let atom = formula.range
@@ -2420,6 +2502,65 @@ enum AIKeychain {
 
     private func canReviseAnswer(_ turn: AITurn) -> Bool {
         !turn.incomplete && turn.endReason != "input"
+    }
+
+    private func questionMenu(at point: NSPoint) -> NSMenu? {
+        let offset = transcript.characterIndexForInsertion(at: point)
+        let visible = transcript.selectedRange()
+        let scope: NSRange
+        var bookmark: AIAnswerSelection?
+        if let citation = citationSpans.first(where: {
+            $0.range.location <= offset && offset <= NSMaxRange($0.range) && questionBlock($0.range, contains: point)
+        }) {
+            scope = citation.range
+            if let selection = citation.map(visible, toSource: true) {
+                let quote = (citation.model.text as NSString).substring(with: selection)
+                if !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    bookmark = .init(turnId: citation.turn, segmentId: citation.model.segmentId, offset: selection.location,
+                                     length: selection.length, quote: quote, revision: citation.model.revision)
+                }
+            }
+        } else if let question = questionSpans.first(where: {
+            NSLocationInRange(offset, $0.range) && questionBlock($0.range, contains: point)
+        }) {
+            scope = question.range
+            let selection = NSIntersectionRange(visible, scope)
+            if selection.length > 0 {
+                let content = transcript.string as NSString
+                let text = content.substring(with: scope)
+                let revision = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02X", $0) }.joined()
+                bookmark = .init(turnId: question.turn, segmentId: "@question:0", offset: selection.location - scope.location,
+                                 length: selection.length, quote: content.substring(with: selection), revision: revision)
+            }
+        } else { return nil }
+        let selection = NSIntersectionRange(visible, scope)
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        addMenuItem(menu, "为所选内容添加标签", #selector(bookmarkQuestion(_:)), target: self, enabled: bookmark != nil)
+            .representedObject = bookmark
+        let copy = addMenuItem(menu, "复制", #selector(AIReadingTextView.copyContextRange(_:)),
+                               target: transcript, enabled: selection.length > 0)
+        copy.keyEquivalent = "c"
+        copy.representedObject = NSValue(range: selection)
+        let select = addMenuItem(menu, "全选", #selector(AIReadingTextView.selectContextRange(_:)), target: transcript)
+        select.keyEquivalent = "a"
+        select.representedObject = NSValue(range: scope)
+        return menu
+    }
+
+    private func questionRange(at offset: Int) -> NSRange? {
+        citationSpans.first { NSLocationInRange(offset, $0.range) }?.range
+            ?? questionSpans.first { NSLocationInRange(offset, $0.range) }?.range
+    }
+
+    private func questionBlock(_ range: NSRange, contains point: NSPoint) -> Bool {
+        guard range.length > 0,
+              let top = foldTextRect(NSRange(location: range.location, length: 1), line: true),
+              let bottom = foldTextRect(NSRange(location: NSMaxRange(range) - 1, length: 1), line: true),
+              top.union(bottom).contains(point) else { return false }
+        if top.contains(point), let leading = foldTextRect(NSRange(location: range.location, length: 1)),
+           point.x < leading.minX { return false }
+        return true
     }
 
     private func addRevisionItems(to menu: NSMenu, turn: String, paragraph: Bool) {
@@ -2518,15 +2659,7 @@ enum AIKeychain {
     }
 
     @objc private func bookmarkQuestion(_ item: NSMenuItem) {
-        guard let turn = item.representedObject as? String,
-              let question = questionSpans.first(where: { $0.turn == turn }) else { return }
-        let selection = NSIntersectionRange(transcript.selectedRange(), question.range)
-        guard selection.length > 0 else { return }
-        let content = transcript.string as NSString
-        let text = content.substring(with: question.range)
-        let revision = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02X", $0) }.joined()
-        onAddBookmark?(.init(turnId: turn, segmentId: "@question:0", offset: selection.location - question.range.location,
-                            length: selection.length, quote: content.substring(with: selection), revision: revision))
+        if let selection = item.representedObject as? AIAnswerSelection { onAddBookmark?(selection) }
     }
 
     private func showBookmarks() {
@@ -2542,6 +2675,28 @@ enum AIKeychain {
         guard let id = item.representedObject as? String,
               let anchor = current?.bookmarks?.first(where: { $0.id == id })?.anchor else { return }
         if anchor.segmentId.hasPrefix("@question:") {
+            if current?.turns.first(where: { $0.id == anchor.turnId })?.foldState.collapsed == true {
+                changeTurnFold(.reveal, id: anchor.turnId)
+            }
+            if let citation = citationSpans.first(where: {
+                $0.turn == anchor.turnId && $0.model.segmentId == anchor.segmentId && $0.model.revision == anchor.revision
+            }) {
+                let source = citation.model.text as NSString
+                let quoteLength = anchor.quote.utf16.count
+                let saved = NSRange(location: max(0, anchor.textOffset ?? anchor.offset), length: quoteLength)
+                let match: NSRange
+                if NSMaxRange(saved) <= source.length, source.substring(with: saved) == anchor.quote { match = saved }
+                else {
+                    match = source.range(of: anchor.quote)
+                    if match.location == NSNotFound || match != source.range(of: anchor.quote, options: .backwards) {
+                        showNotice("无法定位标签，原内容可能已改变。")
+                        return
+                    }
+                }
+                if let range = citation.map(match, toSource: false) { revealReadingRange(range, select: false) }
+                return
+            }
+            guard anchor.segmentId == "@question:0" else { return }
             guard let question = questionSpans.first(where: { $0.turn == anchor.turnId }) else { return }
             let text = (transcript.string as NSString).substring(with: question.range) as NSString
             let saved = NSRange(location: max(0, anchor.textOffset ?? anchor.offset), length: anchor.length)
@@ -3065,6 +3220,7 @@ private extension NSAttributedString.Key {
     static let texeedBranchMarker = Self("TeXeed.AIBranchMarker")
     static let texeedDisplayFormulaNumber = Self("TeXeed.AIDisplayFormulaNumber")
     static let texeedReferenceCopy = Self("TeXeed.ReferenceCopy")
+    static let texeedSentCitation = Self("TeXeed.SentCitation")
     static let texeedFoldSpacer = Self("TeXeed.AIFoldSpacer")
 }
 
@@ -3072,6 +3228,7 @@ private extension NSAttributedString.Key {
     var onVerticalNavigation: ((Bool) -> Void)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var footerMenuKey: (() -> Bool)?
+    var questionSelectionScope: ((Int) -> NSRange?)?
     var annotationSelected: (() -> Void)?
     var annotationCancelled: (() -> Void)?
     var onLayout: (() -> Void)?
@@ -3266,7 +3423,8 @@ private extension NSAttributedString.Key {
                 output.appendTableBoundary(delimiter)
             } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil {
                 customized = true
-            } else if let copy = values[.texeedReferenceCopy] as? String, let link = values[.link] as? String {
+            } else if let copy = values[.texeedReferenceCopy] as? String, let link = values[.link] as? String,
+                      values[.texeedSentCitation] == nil || coversSentCitation(selection, at: selection.location + range.location, in: storage) {
                 customized = true
                 if copiedReferences.insert(link).inserted { output.appendText(copy) }
             } else if let formula = values[.texeedFormulaGroup] as? AIFormulaGroup {
@@ -3281,6 +3439,13 @@ private extension NSAttributedString.Key {
             } else { output.appendText(characters.substring(with: range)) }
         }
         return customized ? output.text : nil
+    }
+
+    private func coversSentCitation(_ selection: NSRange, at offset: Int, in storage: NSTextStorage) -> Bool {
+        var scope = NSRange()
+        _ = storage.attribute(.texeedSentCitation, at: offset, longestEffectiveRange: &scope,
+                              in: NSRange(location: 0, length: storage.length))
+        return selection.location <= scope.location && NSMaxRange(selection) >= NSMaxRange(scope)
     }
 
     func contextParagraph(at offset: Int) -> NSRange? {
@@ -3302,7 +3467,15 @@ private extension NSAttributedString.Key {
     }
 
     @objc func selectContextRange(_ item: NSMenuItem) {
-        if let range = (item.representedObject as? NSValue)?.rangeValue { setSelectedRange(range) }
+        if let range = (item.representedObject as? NSValue)?.rangeValue {
+            window?.makeFirstResponder(self)
+            setSelectedRange(range)
+        }
+    }
+
+    override func selectAll(_ sender: Any?) {
+        if let scope = questionSelectionScope?(selectedRange().location) { setSelectedRange(scope) }
+        else { super.selectAll(sender) }
     }
 
     override func copy(_ sender: Any?) {

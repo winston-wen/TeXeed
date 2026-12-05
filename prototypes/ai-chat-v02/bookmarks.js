@@ -1,7 +1,7 @@
 'use strict';
 (function(){
  const ball=$('bookmark-ball'),panel=$('bookmark-panel'),search=$('bookmark-search'),list=$('bookmark-list'),chat=$('chat'),dialog=$('bookmark-dialog'),name=$('bookmark-name');
- let pending=null,items=[],automaticCache=[],selected=0,drag=null;
+ let pending=null,items=[],automaticCache=[],selected=0,drag=null,citationScope=null;
  const active=()=>!chat.hidden&&activeView===state.active;
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  let markerFrame=0,markerElements=[];
@@ -31,7 +31,7 @@
  function refresh(){const raw=search.value.trim().toLocaleLowerCase(),q=/^\[\d/.test(raw)?raw.slice(1).replace(/\]$/,''):raw,numeric=/^\d/.test(q),matches=x=>{if(!q)return true;const value=x.name.toLocaleLowerCase(),unwrapped=/^\[\d/.test(value)?value.slice(1).replace(/\]$/,''):value;return numeric?value.startsWith(q)||value.startsWith(raw)||unwrapped.startsWith(q):(value+' '+(x.description||'').toLocaleLowerCase()).includes(q);};const automatic=automaticCache.filter(matches),users=(current().bookmarks||[]).map(b=>({...b,kind:'user'})).filter(matches);users.sort(current().bookmarkSort==='dictionary'?(a,b)=>a.name.localeCompare(b.name,'zh'):byDocument);items=[...automatic,...users];selected=clamp(selected,0,Math.max(0,items.length-1));const row=(b,i)=>'<div class="bookmark-row"><button type="button" class="bookmark-target" data-bookmark="'+i+'" aria-selected="'+(selected===i)+'" title="'+esc(b.description||b.name)+'">'+esc(b.name)+(b.description?' · '+esc(b.description):'')+'</button>'+(b.kind==='user'?'<button class="bookmark-remove" type="button" data-remove-bookmark="'+esc(b.id)+'" aria-label="删除标签 '+esc(b.name)+'">×</button>':'')+'</div>';list.innerHTML='<div class="bookmark-section-head"><span>用户标签</span><select id="bookmark-sort" aria-label="用户标签排序"><option value="document">行文顺序</option><option value="dictionary">字典顺序</option></select></div>'+(users.map((b,i)=>row(b,i+automatic.length)).join('')||'<div class="bookmark-empty">没有匹配的标签</div>');$('bookmark-sort').value=current().bookmarkSort||'document';placePanel();}
  function open(focus){if(!active())return;panel.hidden=false;ball.setAttribute('aria-expanded','true');selected=0;automaticCache=[];refresh();if(focus){search.focus();search.select();}}
  function close(){panel.hidden=true;ball.setAttribute('aria-expanded','false');}
- function destination(item){const turn=current().turns.find(t=>t.id===item.turn);if(!turn)return status('书签所在轮次已不存在。');if(revealFoldedTurn(turn))renderTurns();const old=$(item.block),answer=old?.closest('.answer')||$(item.endBlock)?.closest('.answer');if(answer&&old){let stack=[];for(const p of answer.querySelectorAll(':scope>.passage')){const h=p.querySelector('h1,h2,h3,h4,h5,h6');if(h){const level=Number(h.tagName.slice(1));stack=stack.filter(x=>x.level<level);stack.push({level,id:p.id});}if(p===old||p.id===item.endBlock){for(const h of stack)if(turn.sections)turn.sections[h.id]=false;}}}renderTurns();close();queueReadingNavigation(()=>{const passage=readingAnchor(item.block),anchor=item.scope==='media'?passage?.querySelectorAll('.math,img,table')[item.mediaIndex]:Number.isInteger(item.headingIndex)?passage?.querySelectorAll('h1,h2,h3,h4,h5,h6')[item.headingIndex]:$(item.target)||passage;if(!anchor){status('书签所在内容已不存在。');return;}scrollToReadingTarget(anchor,'center');const target=item.scope==='answer'?anchor.closest('.answer'):item.scope==='turn'?$(item.turn):anchor;if(item.kind==='user'&&item.scope!=='media'&&item.quote&&target){const {nodes,at}=bookmarkText(target,item);if(at>=0){let start=at,end=at+item.quote.length,base=0,range=document.createRange(),started=false;for(const n of nodes){const len=n.length;if(!started&&start<=base+len){range.setStart(n,Math.max(0,start-base));started=true;}if(started&&end<=base+len){range.setEnd(n,Math.max(0,end-base));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);const rect=range.getBoundingClientRect(),reader=$('reader').getBoundingClientRect();if(rect.height&&rect.top>=reader.top-2000&&rect.bottom<=reader.bottom+2000)$('reader').scrollTop+=rect.top-reader.top-reader.height/2;break;}base+=len;}}else status('标签原文已变化，已定位到所在段落。');}saveReading();});}
+ function destination(item){const turn=current().turns.find(t=>t.id===item.turn);if(!turn)return status('书签所在轮次已不存在。');if(revealFoldedTurn(turn))renderTurns();const old=$(item.block),answer=old?.closest('.answer')||$(item.endBlock)?.closest('.answer');if(answer&&old){let stack=[];for(const p of answer.querySelectorAll(':scope>.passage')){const h=p.querySelector('h1,h2,h3,h4,h5,h6');if(h){const level=Number(h.tagName.slice(1));stack=stack.filter(x=>x.level<level);stack.push({level,id:p.id});}if(p===old||p.id===item.endBlock){for(const h of stack)if(turn.sections)turn.sections[h.id]=false;}}}renderTurns();close();queueReadingNavigation(()=>{const passage=readingAnchor(item.block),anchor=item.scope==='media'?passage?.querySelectorAll('.math,img,table')[item.mediaIndex]:Number.isInteger(item.headingIndex)?passage?.querySelectorAll('h1,h2,h3,h4,h5,h6')[item.headingIndex]:$(item.target)||passage;if(!anchor){status('书签所在内容已不存在。');return;}scrollToReadingTarget(anchor,'center');const target=item.scope==='answer'?anchor.closest('.answer'):item.scope==='turn'?$(item.turn):anchor;if(item.kind==='user'&&item.scope!=='media'&&item.quote&&target){const {nodes,at}=bookmarkText(target,item);if(at>=0){let start=at,end=at+item.quote.length,base=0,range=document.createRange(),started=false;for(const n of nodes){const len=n.length;if(!started&&start<=base+len){range.setStart(n,Math.max(0,start-base));started=true;}if(started&&end<=base+len){range.setEnd(n,Math.max(0,end-base));if(!item.questionSegment){const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);}const rect=range.getBoundingClientRect(),reader=$('reader').getBoundingClientRect();if(rect.height&&rect.top>=reader.top-2000&&rect.bottom<=reader.bottom+2000)$('reader').scrollTop+=rect.top-reader.top-reader.height/2;break;}base+=len;}}else status('标签原文已变化，已定位到所在段落。');}saveReading();});}
  function bookmarkRangeText(range){const content=range.cloneContents();content.querySelectorAll('.heading-marker,.turn-number,.equation-number,.margin-notes,svg,.same-turn-link').forEach(node=>node.remove());return content.textContent;}
  function currentSelection(event){
   const selection=window.getSelection(),media=event.target.closest('.math,img,table');
@@ -55,8 +55,63 @@
   return {turn:turn.id,block:block.id,endBlock:endBlock.id,scope,quote:raw.trim(),offset:bookmarkRangeText(prefix).length+raw.length-raw.trimStart().length,offsetVersion:3};
  }
  function unavailable(){const selection=window.getSelection();if(!running?.turn||!selection?.rangeCount||selection.isCollapsed)return '';const range=selection.getRangeAt(0),turn=$(running.turn.id);if(!turn)return '';if([...turn.querySelectorAll('.streaming-answer,.answer')].some(node=>range.intersectsNode(node)))return '回答生成结束后可添加标签。';const question=turn.querySelector('.question');if(question&&range.intersectsNode(question)){if((running.turn.annotations||[]).length)return '带圈点的实时提问请在本轮结束后添加标签。';try{const saved=JSON.parse(localStorage.getItem(KEY)||'null'),conversation=saved?.conversations?.find(c=>c.id===current().id),stored=conversation?.turns?.find(t=>t.id===running.turn.id);if(!stored)return '提问正在保存，请稍后添加标签。';if((stored.prompt??stored.question)!==(running.turn.prompt??running.turn.question))return '当前实时提问在本轮结束后可添加标签。';}catch{return '提问正在保存，请稍后添加标签。';}}return '';}
- $('thread').addEventListener('contextmenu',event=>{if(event.target.closest('.turn-footer'))return;const reason=unavailable(),quote=window.getSelection()?.toString().trim(),inside=event.target.closest('.turn');pending=reason?null:currentSelection(event);const button=$('bookmark-selection'),note=$('bookmark-unavailable');button.disabled=!pending?.quote;note.hidden=!reason;note.textContent=reason;if(!event.target.closest('.answer')&&inside&&quote){event.preventDefault();context={quote,selected:true};closePopups();const menu=$('answer-menu');menu.hidden=false;menu.style.left=Math.min(event.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(event.clientY,innerHeight-menu.offsetHeight-6)+'px';$('annotate').disabled=true;$('copy-selection').disabled=false;$('copy-answer').disabled=true;}else{$('annotate').disabled=false;$('copy-answer').disabled=false;}});
- $('bookmark-selection').onclick=()=>{if(!pending?.quote)return;closePopups();name.value=[...pending.quote.replace(/\s+/g,' ')].slice(0,120).join('');dialog.showModal();name.focus();name.select();};
+ function clippedCitationRange(scope,range){
+  if(!range||range.collapsed||!range.intersectsNode(scope))return null;
+  const clip=range.cloneRange();
+  if(!scope.contains(range.startContainer))clip.setStart(scope,0);
+  if(!scope.contains(range.endContainer))clip.setEnd(scope,scope.childNodes.length);
+  return clip;
+ }
+ function citationRange(scope){
+  const selection=getSelection();
+  return clippedCitationRange(scope,selection?.rangeCount?selection.getRangeAt(0):null);
+ }
+ function copyCitation(scope){
+  const range=citationRange(scope);
+  if(!range)return;
+  const all=range.startContainer===scope&&range.endContainer===scope&&range.startOffset===0&&range.endOffset===scope.childNodes.length;
+  const turn=current().turns.find(turn=>turn.id===scope.closest('.turn').id);
+  const parts=[];
+  for(const link of scope.querySelectorAll('.sent-summary')){
+   const part=clippedCitationRange(link,range);
+   if(!part)continue;
+   if(part.startContainer===link&&part.endContainer===link&&part.startOffset===0&&part.endOffset===link.childNodes.length){
+    const entry=turnAnnotations(turn)[Number(link.dataset.snapshotNumber)-1];
+    if(entry?.quote){parts.push(entry.quote+(entry.question?.trim()?' · '+entry.question:''));continue;}
+   }
+   parts.push(serializeReadingClipboard(part.cloneContents()));
+  }
+  copy(parts.join('\n')+(all?'\n':''));
+ }
+ function showCitationMenu(event,scope){
+  event.preventDefault();
+  closePopups();citationScope=scope;
+  const range=citationRange(scope),quote=range&&bookmarkRangeText(range).trim();
+  pending=null;
+  if(quote){
+   const prefix=range.cloneRange();prefix.selectNodeContents(scope);prefix.setEnd(range.startContainer,range.startOffset);
+   pending={turn:scope.closest('.turn').id,block:scope.id,scope:'block',questionSegment:scope.dataset.questionCitation,
+     quote,offset:bookmarkRangeText(prefix).length,offsetVersion:3};
+  }
+  $('copy-citation').disabled=!range;$('bookmark-citation').disabled=!pending;
+  showContextAt($('question-citation-menu'),event.clientX,event.clientY,true);
+ }
+ $('thread').addEventListener('contextmenu',event=>{
+  const scope=event.target.closest('[data-question-citation]');
+  if(scope)showCitationMenu(event,scope);
+ });
+ $('question-citation-menu').addEventListener('mousedown',event=>event.preventDefault());
+ $('select-citations').onclick=()=>{
+  if(!citationScope?.isConnected)return;
+  const selection=getSelection(),range=document.createRange();
+  range.selectNodeContents(citationScope);selection.removeAllRanges();selection.addRange(range);
+  closePopups();
+ };
+ $('copy-citation').onclick=()=>{if(citationScope?.isConnected)copyCitation(citationScope);};
+ $('thread').addEventListener('contextmenu',event=>{if(event.target.closest('.turn-footer,[data-question-citation]'))return;const reason=unavailable(),quote=window.getSelection()?.toString().trim(),inside=event.target.closest('.turn');pending=reason?null:currentSelection(event);const button=$('bookmark-selection'),note=$('bookmark-unavailable');button.disabled=!pending?.quote;note.hidden=!reason;note.textContent=reason;if(!event.target.closest('.answer')&&inside&&quote){event.preventDefault();context={quote,selected:true};closePopups();const menu=$('answer-menu');menu.hidden=false;menu.style.left=Math.min(event.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(event.clientY,innerHeight-menu.offsetHeight-6)+'px';$('annotate').disabled=true;$('copy-selection').disabled=false;$('copy-answer').disabled=true;}else{$('annotate').disabled=false;$('copy-answer').disabled=false;}});
+ function nameBookmark(){if(!pending?.quote)return;closePopups();name.value=[...pending.quote.replace(/\s+/g,' ')].slice(0,120).join('');dialog.showModal();name.focus();name.select();}
+ $('bookmark-selection').onclick=nameBookmark;
+ $('bookmark-citation').onclick=nameBookmark;
  $('bookmark-cancel').onclick=()=>dialog.close();$('bookmark-form').onsubmit=event=>{event.preventDefault();const label=name.value.trim();if(!label||!pending)return;current().bookmarks||=[];current().bookmarks.push({...pending,id:crypto.randomUUID(),name:label});persist();dialog.close();pending=null;window.refreshUserBookmarkMarkers();};
  ball.addEventListener('pointerdown',event=>{if(event.button!==0)return;drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:ball.offsetLeft,top:ball.offsetTop,moved:false};ball.setPointerCapture(event.pointerId);});
  ball.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(Math.hypot(dx,dy)>3)drag.moved=true;if(!drag.moved)return;const maxX=Math.max(0,chat.clientWidth-ball.offsetWidth),maxY=Math.max(0,chat.clientHeight-ball.offsetHeight);state.bookmarkBall={x:maxX?clamp(drag.left+dx,0,maxX)/maxX:0,y:maxY?clamp(drag.top+dy,0,maxY)/maxY:0};position();});

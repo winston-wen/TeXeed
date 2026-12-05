@@ -128,7 +128,7 @@ function questionHtml(t,index){
   return '<li>'+link+changed+(source&&e.question?'<div class="citation-comment">'+renderRichText(e.question)+'</div>':'')+'</li>';
  });
  const preview=annotations.some(e=>!e.citation)?'<section class="snapshot-preview" id="'+t.id+'-preview" hidden aria-label="原文预览"><div class="preview-heading"><span class="preview-label"></span><button data-close-preview="'+t.id+'" aria-label="关闭原文预览">'+ICON_CLOSE+'</button></div><div class="snapshot-scroll rich-text" tabindex="0"></div></section>':'';
- return question+'<ol class="sent-summaries">'+items.join('')+'</ol>'+preview;
+ return question+'<ol class="sent-summaries" id="'+esc(t.id)+'-citations" data-question-citation="@question:'+(prompt.trim()?'1':'0')+'">'+items.join('')+'</ol>'+preview;
 }
 function snapshotHtml(e){
  return (e.quote?renderRichText(e.quote):'')+(e.sources||[]).map(source=>'<div class="preview-source">'+esc(source.file)+'</div>'+(/\.(?:md|tex)$/i.test(source.file)?renderRichText(source.text):'<pre><code>'+esc(source.text)+'</code></pre>')).join('')+(e.pdf||[]).map(p=>'<figure class="pdf-snapshot"><figcaption>PDF 第 '+esc(p.page)+' 页 · 圈选区域快照</figcaption><img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" alt="PDF 第 '+esc(p.page)+' 页圈选区域" src="data:image/png;base64,'+p.image+'"></figure>').join('');
@@ -600,7 +600,7 @@ annotationHeader.addEventListener('pointercancel',()=>{annotationDrag=null;});
 $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 
-function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu'])$(id).hidden=true;if(closeEditor)commitAnnotation();}
+function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function setBusy(value){$('send').hidden=value;$('stop').hidden=!value;for(const id of ['permission','model','effort'])$(id).disabled=value;renderEntries();}
 const playbackResponseMs=1700;
@@ -764,7 +764,7 @@ function showReplyFooterMenu(footer,x,y){
  closePopups();context={turn:id};showContextAt($('reply-footer-menu'),x,y,true);
 }
 $('thread').addEventListener('mousedown',event=>{
- if(event.button===2&&event.target.closest('.turn-footer'))event.preventDefault();
+ if(event.button===2&&event.target.closest('.turn-footer,[data-question-citation]'))event.preventDefault();
 });
 $('thread').addEventListener('contextmenu',e=>{
  const footer=e.target.closest('.turn-footer:not(.folded)');
@@ -805,7 +805,7 @@ $('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&
 $('reader').onscroll=()=>{
  const correction=chromeScrollOffset;chromeScrollOffset=null;
  if(correction===$('reader').scrollTop)return;
- commitAnnotation();$('answer-menu').hidden=true;$('reply-footer-menu').hidden=true;
+ commitAnnotation();$('answer-menu').hidden=true;$('reply-footer-menu').hidden=true;$('question-citation-menu').hidden=true;
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,160);}
 };
 window.addEventListener('pagehide',saveReading);
@@ -861,7 +861,7 @@ const historyDialog=createHistoryManager({getConversations:()=>state.conversatio
 });
 $('reopen').onclick=showChat;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ai-menu,#ai-history-menu,#ai-menu-button'))hideAiMenu();});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#options-button'))$('options').hidden=true;if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(!e.target.closest('#reply-footer-menu'))$('reply-footer-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#options-button'))$('options').hidden=true;if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(!e.target.closest('#reply-footer-menu'))$('reply-footer-menu').hidden=true;if(!e.target.closest('#question-citation-menu'))$('question-citation-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
 document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if(e.ctrlKey&&e.altKey&&key==='t'){e.preventDefault();openLab();}
