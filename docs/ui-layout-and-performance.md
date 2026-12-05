@@ -1253,6 +1253,12 @@ Apple M6、macOS 27.2.1 同机比较历史提交 `1cf4980` 和候选版。使用
 
 从仓库根目录执行 `python3 tests/performance-baselines/macos-markdown-20261205/run.py artifacts/macos-markdown-perf.json`。允许用 `--dotnet` 指定本地 SDK。夹具同时检查原位表头编辑后的其他内容逐字一致。 [复测脚本](../tests/performance-baselines/macos-markdown-20261205/run.py)
 
+### macOS 源码撤销与重做
+
+Windows `2235abb` 与 Mac 使用同一份 Markdown 主稿，输入「新」后分别直接操作和切回主标签再操作。两端的快捷键均可撤销和重做本文件的草稿。Mac 另实测编辑菜单启用状态、源码右键和另一标签独立的历史。表格专项在 Windows 逐字替换两次，随后两次撤销。Mac 将一个追加字保存，再切回原格实测一次撤销和重做并保留焦点及磁盘字节。 [原生夹具与步骤](../tests/performance-baselines/macos-source-undo-routing-20261206/)
+
+与构建 68 在相同 AppKit 条件交错采七对。构建 68 的 ⌘Z 未进入编辑器，候选执行真实文档撤销。直接操作至排版的配对中位差为 +13.89 ms，切回后为 +4.70 ms。后续 520 ms 内计入异步索引更新，净在用堆配对中位差分别为 −151,584 B、−178,976 B，可见控件保持 19、22。新路由复用右键原有的文档撤销历史。 [逐对读数](../tests/performance-baselines/macos-source-undo-routing-20261206/appkit-paired.json)
+
 ### macOS Markdown 单元格退出后的焦点
 
 同一台 Apple M6、macOS 27.2.1 上，与构建 47 `a433aca` 在隐藏 AppKit 窗口交错测七对。使用同一份双表 Markdown，键入第一张表的 `A11-edited` 后分别按 Esc 点击第二张表、按 Enter 点击末段，以及只按 Esc。候选保留新输入框或末段所点的字符，单独 Esc 则立刻返回第一张表下方。两版都保留草稿，磁盘字节保持原样。 [共用夹具与原生复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)

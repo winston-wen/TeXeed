@@ -1681,8 +1681,8 @@ private final class EditorTextView: NSTextView {
         item("批注到当前会话", #selector(annotateFromMenu(_:)), enabled: annotationAvailable?() == true)
             .representedObject = selection.map(NSValue.init(range:))
         menu.addItem(.separator())
-        item("撤销", #selector(undoFromMenu), enabled: isEditable && documentUndo.canUndo, key: "z")
-        item("重做", #selector(redoFromMenu), enabled: isEditable && documentUndo.canRedo, key: "z", modifiers: [.command, .shift])
+        item("撤销", #selector(undo(_:)), enabled: canUndoDocumentEdit, key: "z")
+        item("重做", #selector(redo(_:)), enabled: canRedoDocumentEdit, key: "z", modifiers: [.command, .shift])
         menu.addItem(.separator())
         item("剪切", #selector(cut(_:)), enabled: canCutSourceLine || isEditable && !selection.isEmpty, key: "x")
         item("复制", #selector(copy(_:)), enabled: canCopySourceLine || !selection.isEmpty, key: "c")
@@ -1717,9 +1717,16 @@ private final class EditorTextView: NSTextView {
         return []
     }
 
-    @objc private func undoFromMenu() { documentUndo.undo() }
+    private var canUndoDocumentEdit: Bool { isEditable && documentUndo.canUndo }
+    private var canRedoDocumentEdit: Bool { isEditable && documentUndo.canRedo }
 
-    @objc private func redoFromMenu() { documentUndo.redo() }
+    @objc private func undo(_ sender: Any?) {
+        if canUndoDocumentEdit { documentUndo.undo() }
+    }
+
+    @objc private func redo(_ sender: Any?) {
+        if canRedoDocumentEdit { documentUndo.redo() }
+    }
 
     @objc private func runContextCommand(_ item: NSMenuItem) {
         if let command = item.representedObject as? SourceContextCommand { contextCommand?(command) }
@@ -1884,6 +1891,8 @@ private final class EditorTextView: NSTextView {
     }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(undo(_:)) { return canUndoDocumentEdit }
+        if item.action == #selector(redo(_:)) { return canRedoDocumentEdit }
         if item.action == #selector(copy(_:)), canCopySourceLine { return true }
         if item.action == #selector(cut(_:)), canCutSourceLine { return true }
         return super.validateUserInterfaceItem(item)

@@ -37,7 +37,10 @@ def trial(binary, bridge, directory, phase, before=False):
     directory.mkdir(parents=True, exist_ok=True)
     project = directory / "project"
     (project / "assets").mkdir(parents=True)
-    (project / "main.md").write_bytes("# 主文稿\n\n正文 **原样**。\n".encode())
+    main = "# 主文稿\n\n正文 **原样**。\n"
+    if phase == "undo-table":
+        main += "\n| A |\n|---|\n| 原样 |\n"
+    (project / "main.md").write_bytes(main.encode())
     (project / "sibling.md").write_bytes("# 同目录\n\n第二份 Markdown。\n".encode())
     (project / "assets/sample.txt").write_bytes(b"plain asset\n")
     home = directory / "home"
@@ -58,7 +61,10 @@ def trial(binary, bridge, directory, phase, before=False):
     return json.loads(result.stdout)
 
 
-def measure(candidate, baseline, bridge, directory, count):
+def measure(candidate, baseline, bridge, directory, count, *, source_undo=False):
+    metrics = {"undo-edit": "shortcut", "undo-tabs": "shortcut"} if source_undo else {
+        "catalogue": "directory", "open": "open", "save": "save"
+    }
     pairs = []
     for index in range(count):
         pair = {}
@@ -68,15 +74,14 @@ def measure(candidate, baseline, bridge, directory, count):
         for label, binary in builds:
             pair[label] = {
                 phase: trial(binary, bridge, directory / f"{index + 1}-{label}-{phase}", phase, label == "baseline")
-                for phase in ("catalogue", "open", "save")
+                for phase in metrics
             }
         pairs.append(pair)
-        print(f"Paired directory, open and save {index + 1}/{count}", flush=True)
+        print(f"Paired {', '.join(metrics)} {index + 1}/{count}", flush=True)
     medians = {}
-    for phase in ("catalogue", "open", "save"):
-        timing = "directory" if phase == "catalogue" else phase
+    for phase, timing in metrics.items():
         medians[phase] = {}
-        for key in ("milliseconds", "netLiveHeap", "visibleControls"):
+        for key in pairs[0]["baseline"][phase][timing]:
             before = [pair["baseline"][phase][timing][key] for pair in pairs]
             after = [pair["candidate"][phase][timing][key] for pair in pairs]
             medians[phase][key] = {
@@ -93,7 +98,9 @@ def main():
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--before", action="store_true")
     parser.add_argument("--paired-before", type=Path)
-    parser.add_argument("--save-attribution", action="store_true")
+    scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument("--save-attribution", action="store_true")
+    scenario.add_argument("--source-undo", action="store_true")
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/markdown-project-workspace")
     args = parser.parse_args()
@@ -107,7 +114,7 @@ def main():
     binary = args.binary.resolve() if args.binary else build(args.source_root.resolve(), directory)
     bridge = args.bridge.resolve()
     if args.paired_before:
-        evidence = measure(binary, args.paired_before.resolve(), bridge, directory, args.samples)
+        evidence = measure(binary, args.paired_before.resolve(), bridge, directory, args.samples, source_undo=args.source_undo)
         print(json.dumps(evidence["medians"], ensure_ascii=False, indent=2, sort_keys=True))
     elif args.save_attribution:
         evidence = {"saveAttribution": [
@@ -116,7 +123,10 @@ def main():
         ]}
         print(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True))
     else:
-        phases = ("catalogue", "open", "save", "race") if args.before else ("catalogue", "open", "dirty-open", "save", "tree", "race")
+        if args.source_undo:
+            phases = ("undo-edit", "undo-tabs", "undo-table")
+        else:
+            phases = ("catalogue", "open", "save", "race") if args.before else ("catalogue", "open", "dirty-open", "save", "tree", "race")
         evidence = {phase: trial(binary, bridge, directory / phase, phase, args.before) for phase in phases}
         print(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True))
     (directory / "evidence.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True) + "\n")

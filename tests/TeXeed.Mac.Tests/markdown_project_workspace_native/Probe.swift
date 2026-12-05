@@ -1,6 +1,12 @@
 import AppKit
 import Darwin
 
+@MainActor private final class ProbeApplication: NSApplication {
+    weak var testingKeyWindow: NSWindow?
+    override var keyWindow: NSWindow? { testingKeyWindow ?? super.keyWindow }
+    override var mainWindow: NSWindow? { testingKeyWindow ?? super.mainWindow }
+}
+
 @MainActor private final class ProbeWindow: TeXeedWindow {
     override var isKeyWindow: Bool { true }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
@@ -10,7 +16,7 @@ import Darwin
     struct Failure: LocalizedError { let errorDescription: String? }
 
     static func main() {
-        let app = NSApplication.shared
+        let app = ProbeApplication.shared
         guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else { exit(2) }
         Task {
             do {
@@ -49,6 +55,10 @@ import Darwin
         let window = ProbeWindow(contentRect: NSRect(x: -4200, y: 50, width: 1200, height: 760),
             styleMask: [.titled, .resizable, .closable], backing: .buffered, defer: false)
         window.alphaValue = 0
+        if phase.hasPrefix("undo-") {
+            (app as? ProbeApplication)?.testingKeyWindow = window
+            try check(app.keyWindow === window, "Hidden source window is missing from menu routing")
+        }
         let delegate = AppDelegate(window: window)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         delegate.application(app, open: [main])
@@ -142,6 +152,18 @@ import Darwin
                 characters: "s", charactersIgnoringModifiers: "s", isARepeat: false, keyCode: 1), "Missing Command+S event")
             try check(app.mainMenu?.performKeyEquivalent(with: event) == true, "Command+S did not dispatch")
         }
+        func key(_ code: CGKeyCode, modifiers: CGEventFlags = []) throws -> NSEvent {
+            // Preserve the keyboard layout information that AppKit uses for shifted menu equivalents.
+            let physical = try require(CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true),
+                                       "Missing Quartz key event")
+            physical.flags = modifiers
+            return try require(NSEvent(cgEvent: physical), "Missing AppKit key event")
+        }
+        func mouse(_ kind: NSEvent.EventType, at point: NSPoint) throws -> NSEvent {
+            try require(NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 1, clickCount: 1, pressure: 1), "Missing AppKit pointer event")
+        }
         func hasStatus(_ value: String) -> Bool {
             views(workspace).compactMap { $0 as? NSTextField }.contains { $0.stringValue == value }
         }
@@ -209,6 +231,145 @@ import Darwin
             evidence["representedDocument"] = project
             evidence["openedTabs"] = opened
             evidence["siblingEditorFocus"] = siblingFocus
+        case "undo-edit", "undo-tabs":
+            let menu = try require(app.mainMenu?.item(withTitle: "编辑")?.submenu, "Edit menu missing")
+            let undoAction = NSSelectorFromString("undo:")
+            let undo = try require(menu.items.first { $0.action == undoAction }, "Undo menu item missing")
+            let redo = try require(menu.items.first { $0.action == NSSelectorFromString("redo:") }, "Redo menu item missing")
+            let undoKey = try key(6, modifiers: .maskCommand)
+            let redoKey = try key(6, modifiers: [.maskCommand, .maskShift])
+            evidence["redoEventCharacters"] = redoKey.characters
+            evidence["redoEventCharactersIgnoringModifiers"] = redoKey.charactersIgnoringModifiers
+            menu.update()
+            try check(!undo.isEnabled && !redo.isEnabled, "Undo or redo was enabled before any edit")
+            try editMain()
+            let mainEditor = try require(editor(), "Main editor missing")
+            let history = try require(mainEditor.undoManager, "Main history missing")
+            mainEditor.breakUndoCoalescing()
+            let siblingText = String(decoding: siblingOriginal, as: UTF8.self)
+            if phase == "undo-tabs" {
+                delegate.application(app, open: [sibling])
+                _ = try await until("sibling source") { workspace.editor.documentPath == sibling.path ? true : nil }
+                let siblingEditor = try require(editor(), "Sibling editor missing")
+                try check(siblingEditor.undoManager !== history && siblingEditor.undoManager?.canUndo == false,
+                          "Sibling started with main's history")
+                workspace.toggleSourceMarkdown()
+                try insert("邻", at: 0)
+                siblingEditor.breakUndoCoalescing()
+                try activate(main)
+                try checkMainDraft()
+            }
+            try check(editor() === mainEditor && window.firstResponder === mainEditor && history.canUndo && !history.canRedo,
+                      "Main history was discarded before keyboard routing")
+            menu.update()
+            let target = app.target(forAction: undoAction, to: nil, from: undo) as AnyObject?
+            try check(undo.isEnabled == !before && !redo.isEnabled && (before ? target === window : target === mainEditor),
+                      "Undo menu enabled state or responder differs")
+            evidence["undoMenuTargetsSource"] = target === mainEditor
+            var keyDispatched = false
+            evidence["shortcut"] = try await metric(late: true) {
+                keyDispatched = app.mainMenu?.performKeyEquivalent(with: undoKey) == true
+                if !before { try check(keyDispatched, "Command+Z was not dispatched") }
+                try check(workspace.editor.text == (before ? edited : authored) && window.firstResponder === mainEditor,
+                          "Command+Z produced unexpected source or focus")
+            }
+            evidence["undoShortcutDispatched"] = keyDispatched
+            evidence["shortcutRestoredSource"] = !before
+            if before { history.undo() }
+            menu.update()
+            try check(!undo.isEnabled && redo.isEnabled == !before, "Undo and redo availability after undo differs")
+            let redoDispatched = app.mainMenu?.performKeyEquivalent(with: redoKey) == true
+            if before {
+                try check(workspace.editor.text == authored, "Baseline unexpectedly redid the draft by shortcut")
+                history.redo()
+            } else {
+                try check(redoDispatched, "Command+Shift+Z was not dispatched")
+            }
+            try check(workspace.editor.text == edited && window.firstResponder === mainEditor, "Redo did not restore the main draft and focus")
+            evidence["redoShortcutRestoredDraft"] = !before
+            let point = mainEditor.convert(NSPoint(x: 12, y: 12), to: nil)
+            let context = try require(mainEditor.menu(for: mouse(.rightMouseDown, at: point)), "Source right-click menu missing")
+            let contextUndo = try require(context.item(withTitle: "撤销"), "Source right-click Undo missing")
+            let contextAction = try require(contextUndo.action, "Context Undo has no action")
+            try check(contextUndo.isEnabled && app.sendAction(contextAction, to: contextUndo.target, from: contextUndo)
+                      && workspace.editor.text == authored, "Source right-click Undo failed")
+            let after = try require(mainEditor.menu(for: mouse(.rightMouseDown, at: point)), "Source context menu missing after undo")
+            let contextRedo = try require(after.item(withTitle: "重做"), "Source right-click Redo missing")
+            let contextRedoAction = try require(contextRedo.action, "Context Redo has no action")
+            try check(contextRedo.isEnabled && app.sendAction(contextRedoAction, to: contextRedo.target, from: contextRedo)
+                      && workspace.editor.text == edited, "Source right-click Redo failed")
+            evidence["contextUndoAndRedo"] = true
+            if phase == "undo-tabs" {
+                try activate(sibling)
+                let siblingEditor = try require(editor(), "Sibling editor missing after return")
+                try check(workspace.editor.text == "邻" + siblingText && siblingEditor.undoManager?.canUndo == true,
+                          "Main undo or redo changed sibling's draft or history")
+                if before { siblingEditor.undoManager?.undo() }
+                else {
+                    menu.update()
+                    let siblingTarget = app.target(forAction: undoAction, to: nil, from: undo) as AnyObject?
+                    try check(window.firstResponder === siblingEditor && siblingTarget === siblingEditor && undo.isEnabled,
+                              "Edit menu did not follow sibling's source focus")
+                    let siblingUndoKey = try key(6, modifiers: .maskCommand)
+                    try check(app.mainMenu?.performKeyEquivalent(with: siblingUndoKey) == true, "Sibling Undo shortcut did not dispatch")
+                }
+                try check(workspace.editor.text == siblingText, "Sibling undo did not restore its own original")
+                try activate(main)
+                try check(workspace.editor.text == edited && window.firstResponder === mainEditor,
+                          "Sibling undo changed main's draft or focus")
+                evidence["independentHistories"] = true
+            }
+        case "undo-table":
+            let source = try require(editor(), "Markdown source missing")
+            func openCell(_ text: String) async throws -> NSTextView {
+                let initial = try await until("visible table cell") {
+                    views(source).compactMap { $0 as? AIReadingTable }.map(\.textView)
+                        .first { !$0.visibleRect.isEmpty && $0.string.contains(text) }
+                }
+                let range = (initial.string as NSString).range(of: text)
+                let layout = try require(initial.layoutManager, "Table layout manager missing")
+                let container = try require(initial.textContainer, "Table text container missing")
+                let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let box = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                let point = initial.convert(NSPoint(x: initial.textContainerOrigin.x + box.midX,
+                                                   y: initial.textContainerOrigin.y + box.midY), to: nil)
+                initial.mouseDown(with: try mouse(.leftMouseDown, at: point))
+                return try await until("the actual cell becomes focused") {
+                    guard workspace.isEditingMarkdownTable, let cell = window.firstResponder as? NSTextView,
+                          cell.string == text else { return nil }
+                    return cell
+                }
+            }
+            let cell = try await openCell("原样")
+            let end = NSRange(location: cell.string.utf16.count, length: 0)
+            cell.insertText("改", replacementRange: end)
+            let drafted = authored.replacingOccurrences(of: "| 原样 |", with: "| 原样改 |")
+            _ = try await until("table's raw draft") { workspace.editor.text == drafted ? true : nil }
+            let escape = try key(53)
+            cell.keyDown(with: escape)
+            _ = try await until("Escape returns to the Markdown document") {
+                !workspace.isEditingMarkdownTable && window.firstResponder === source ? true : nil
+            }
+            try saveWithKey()
+            _ = try await until("saved original table bytes") {
+                (try? Data(contentsOf: main)) == Data(drafted.utf8) && !window.isDocumentEdited ? true : nil
+            }
+            delegate.application(app, open: [sibling])
+            _ = try await until("sibling after cell save") { workspace.editor.documentPath == sibling.path ? true : nil }
+            try activate(main)
+            let savedCell = try await openCell("原样改")
+            let undoKey = try key(6, modifiers: .maskCommand)
+            let redoKey = try key(6, modifiers: [.maskCommand, .maskShift])
+            try check(savedCell.performKeyEquivalent(with: undoKey), "Cell Undo did not dispatch")
+            _ = try await until("cell document Undo after save and tab switch") {
+                workspace.editor.text == authored && savedCell.string == "原样" && window.firstResponder === savedCell ? true : nil
+            }
+            try check(savedCell.performKeyEquivalent(with: redoKey), "Cell Redo did not dispatch")
+            _ = try await until("cell document Redo preserved cell focus") {
+                workspace.editor.text == drafted && savedCell.string == "原样改" && window.firstResponder === savedCell ? true : nil
+            }
+            try check(!window.isDocumentEdited, "Redo did not restore the saved cell baseline")
+            evidence["cellUndoRedoAndFocus"] = true
         case "save", "save-attribution":
             try editMain()
             // Exercise the existing editor route independently of Markdown catalog discovery.
@@ -347,6 +508,11 @@ import Darwin
         if phase == "tree" {
             try check(mainBytes == Data(edited.utf8) && siblingBytes == siblingOriginal && siblingTime == siblingNow,
                       "Saving main touched a Markdown sibling or lost its edit")
+        } else if phase == "undo-table" {
+            let expected = authored.replacingOccurrences(of: "| 原样 |", with: "| 原样改 |")
+            try check(mainBytes == Data(expected.utf8) && siblingBytes == siblingOriginal && siblingTime == siblingNow,
+                      "Cell undo or redo wrote to disk unexpectedly")
+            evidence["tableSaveBytesPreserved"] = true
         } else {
             try check(mainBytes == original && siblingBytes == siblingOriginal && mainTime == mainNow && siblingTime == siblingNow,
                       "The two source Markdown files changed on disk")

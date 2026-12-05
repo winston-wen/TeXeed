@@ -1,0 +1,86 @@
+{
+  "method": "Hidden AppKit with a locally identified key window and true source first responder. Key equivalents use NSEvent(cgEvent:) with the native keyboard layout; the events are passed in process only. Source context-menu actions run against the actual generated menu.",
+  "fixture": {
+    "main.md": "# 主文稿\n\n正文 **原样**。\n",
+    "sibling.md": "# 同目录\n\n第二份 Markdown。\n",
+    "tableSuffix": "\n| A |\n|---|\n| 原样 |\n"
+  },
+  "actions": {
+    "undo-edit": "Switch main to source, insert 新 before 正文 at the start of line 3, then check the Edit menu and deliver Command+Z and Command+Shift+Z. Use the actual source context menu to undo and redo again.",
+    "undo-tabs": "Begin with the same main draft; enter 邻 at the start of the sibling source, switch back to main, undo and redo it. Revisit sibling and undo its own independent draft.",
+    "undo-table": "Click the rendered 原样 cell, append 改, Escape, Command+S, switch to sibling and return, reopen the same cell and verify undo and redo with cell focus and original saved bytes.",
+    "negativeControl": "B68 key equivalent leaves the content alone. The focused document history and its right-click menu still work."
+  },
+  "appKitEquivalent": {
+    "undo": {
+      "characters": "z",
+      "ignoringModifiers": "z"
+    },
+    "redo": {
+      "characters": "z",
+      "ignoringModifiers": "Z"
+    }
+  },
+  "builds": {
+    "B68 2447388": {
+      "undo-edit": {
+        "contextUndoAndRedo": true,
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "redoEventCharacters": "z",
+        "redoEventCharactersIgnoringModifiers": "Z",
+        "redoShortcutRestoredDraft": false,
+        "shortcutRestoredSource": false,
+        "undoMenuTargetsSource": false,
+        "undoShortcutDispatched": false
+      },
+      "undo-table": {
+        "cellUndoRedoAndFocus": true,
+        "foregroundUnchanged": true,
+        "tableSaveBytesPreserved": true
+      },
+      "undo-tabs": {
+        "contextUndoAndRedo": true,
+        "foregroundUnchanged": true,
+        "independentHistories": true,
+        "markdownDiskUnchanged": true,
+        "redoEventCharacters": "z",
+        "redoEventCharactersIgnoringModifiers": "Z",
+        "redoShortcutRestoredDraft": false,
+        "shortcutRestoredSource": false,
+        "undoMenuTargetsSource": false,
+        "undoShortcutDispatched": false
+      }
+    },
+    "candidate": {
+      "undo-edit": {
+        "contextUndoAndRedo": true,
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "redoEventCharacters": "z",
+        "redoEventCharactersIgnoringModifiers": "Z",
+        "redoShortcutRestoredDraft": true,
+        "shortcutRestoredSource": true,
+        "undoMenuTargetsSource": true,
+        "undoShortcutDispatched": true
+      },
+      "undo-table": {
+        "cellUndoRedoAndFocus": true,
+        "foregroundUnchanged": true,
+        "tableSaveBytesPreserved": true
+      },
+      "undo-tabs": {
+        "contextUndoAndRedo": true,
+        "foregroundUnchanged": true,
+        "independentHistories": true,
+        "markdownDiskUnchanged": true,
+        "redoEventCharacters": "z",
+        "redoEventCharactersIgnoringModifiers": "Z",
+        "redoShortcutRestoredDraft": true,
+        "shortcutRestoredSource": true,
+        "undoMenuTargetsSource": true,
+        "undoShortcutDispatched": true
+      }
+    }
+  }
+}
