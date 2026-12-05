@@ -687,6 +687,7 @@ import AppKit
         case .unlock: command = "aiFormUnlock"
         }
         let continuation = action == .confirm || action == .retry
+        if action != .unlock { view.cancelPracticeUnlock() }
         let generation = queueGeneration
         sendTask = Task { [weak self] in
             guard let self else { return }

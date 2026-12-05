@@ -259,8 +259,9 @@
     if (save()) return true;
     turn.formUnlockedSubmissionId = previous; return false;
   }
-  let dismissFormUnlock = null;
+  let dismissFormUnlock = null, pendingFormUnlock = null;
   function offerFormUnlock(turn, target) {
+    if (pendingFormUnlock?.turn === turn) { pendingFormUnlock.move(target); return; }
     dismissFormUnlock?.();
     const popover = document.createElement('div'); popover.className = 'exercise-unlock-popover';
     const message = document.createElement('span'); message.hidden = true;
@@ -268,12 +269,16 @@
     let waiting = null;
     document.body.appendChild(popover);
     const position = () => { const rect = target.getBoundingClientRect(), area = reader.getBoundingClientRect(), size = popover.getBoundingClientRect(), gap = 5; if (!target.isConnected || (!waiting && (rect.bottom < area.top || rect.top > area.bottom))) { dismiss(); return; } popover.style.left = Math.max(8, Math.min(rect.left, innerWidth - size.width - 8)) + 'px'; popover.style.top = Math.max(area.top + 4, Math.min(area.bottom - size.height - 4, rect.bottom + gap + size.height <= area.bottom ? rect.bottom + gap : rect.top - gap - size.height)) + 'px'; };
-    const dismiss = () => { waiting?.abort(); waiting = null; popover.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape, true); document.removeEventListener('scroll', position, true); if (dismissFormUnlock === dismiss) dismissFormUnlock = null; };
+    const dismiss = () => { waiting?.abort(); waiting = null; popover.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape, true); document.removeEventListener('scroll', position, true); if (dismissFormUnlock === dismiss) { dismissFormUnlock = null; pendingFormUnlock = null; } };
     const outside = event => { if (!waiting && !popover.contains(event.target)) dismiss(); };
     const escape = event => { if (event.key === 'Escape') { dismiss(); target.focus({ preventScroll: true }); event.preventDefault(); } };
     dismissFormUnlock = dismiss; document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', escape, true); document.addEventListener('scroll', position, true); position();
+    const restorePrompt = text => {
+      waiting?.abort(); waiting = null; pendingFormUnlock = null;
+      message.textContent = text; message.hidden = !text; button.textContent = '解锁题目'; position();
+    };
     const completeUnlock = () => {
-      if (!unlockForm(turn)) { waiting?.abort(); waiting = null; message.hidden = true; button.textContent = '解锁题目'; position(); return; }
+      if (!unlockForm(turn)) { restorePrompt(''); return; }
       const root = target.closest('.turn') || target.closest('.exercise');
       root.querySelectorAll('.exercise').forEach(exercise => {
         exercise.querySelectorAll('[aria-disabled="true"]').forEach(control => { control.removeAttribute('aria-disabled'); if ('readOnly' in control) control.readOnly = false; });
@@ -287,10 +292,21 @@
       const fontPending = document.fonts?.status === 'loading';
       if (!fontPending && !images.length) { completeUnlock(); return; }
       waiting = new AbortController(); const signal = waiting.signal;
+      pendingFormUnlock = { turn, move: anchor => { target = anchor; position(); } };
       message.textContent = '正在排版，稍后解锁'; message.hidden = false; button.textContent = '取消'; position();
-      const tasks = images.map(img => new Promise(resolve => { img.addEventListener('load', resolve, { once: true, signal }); img.addEventListener('error', resolve, { once: true, signal }); if (img.complete) resolve(); }));
-      if (fontPending) tasks.push(document.fonts.ready);
-      Promise.all(tasks).then(() => { if (!signal.aborted && target.isConnected && current().turns.includes(turn) && formState(turn).locked) completeUnlock(); });
+      const tasks = images.map(img => new Promise(resolve => {
+        img.addEventListener('load', () => resolve(true), { once: true, signal });
+        img.addEventListener('error', () => resolve(false), { once: true, signal });
+        signal.addEventListener('abort', () => resolve(false), { once: true });
+        if (img.complete) resolve(img.naturalWidth > 0);
+      }));
+      if (fontPending) tasks.push(document.fonts.ready.then(() => true, () => false));
+      Promise.all(tasks).then(results => {
+        if (signal.aborted) return;
+        if (!target.isConnected || !current().turns.includes(turn) || !formState(turn).locked) { dismiss(); return; }
+        if (results.every(Boolean)) completeUnlock();
+        else restorePrompt('公式排版失败，题目仍锁定');
+      });
     });
     button.focus({ preventScroll: true });
   }

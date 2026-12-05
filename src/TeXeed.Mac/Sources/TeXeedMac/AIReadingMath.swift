@@ -56,10 +56,11 @@ extension NSAttributedString.Key {
 
     func hasResolved(_ spec: AIMathSpec) -> Bool { cache.object(forKey: key(spec)) != nil }
 
+    static func supports(_ spec: AIMathSpec) -> Bool { !spec.source.isEmpty && spec.source.utf16.count <= 16_384 }
+
     func request(_ specs: [AIMathSpec]) {
         let additions = specs.filter {
-            !$0.source.isEmpty && $0.source.utf16.count <= 16_384 &&
-                cache.object(forKey: key($0)) == nil && pending.insert($0).inserted
+            Self.supports($0) && !hasResolved($0) && pending.insert($0).inserted
         }
         queue.append(contentsOf: additions)
         guard render == nil, !queue.isEmpty else { return }
@@ -100,7 +101,7 @@ extension NSAttributedString.Key {
 
     func preview(_ spec: AIMathSpec, ready: @escaping (NSImage?) -> Void) {
         if let asset = cache.object(forKey: key(spec)) { ready(asset.svg) }
-        else if !spec.source.isEmpty, spec.source.utf16.count <= 16_384 {
+        else if Self.supports(spec) {
             previews[spec, default: []].append(ready)
             request([spec])
         } else { ready(nil) }

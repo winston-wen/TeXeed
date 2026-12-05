@@ -168,6 +168,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await page.getByText('正在排版，稍后解锁').isVisible(), true);
     if (process.env.TEXEED_SCREENSHOT_PATH) await page.screenshot({ path: process.env.TEXEED_SCREENSHOT_PATH.replace(/\.png$/i, '-waiting.png') });
     assert.equal(await waitingField.isDisabled(), true, '排版等待中题目仍锁定');
+    await clickLocked(page.getByLabel('A 的 b'));
+    assert.equal(await page.getByText('正在排版，稍后解锁').isVisible(), true, '换到同一题的另一格保留等待');
     await page.locator('#composer').fill('等待期间保留的草稿');
     const beforeWaitScroll = await page.locator('#reader').evaluate(el => el.scrollTop);
     await page.locator('#reader').evaluate(el => { el.scrollTop -= 150; });
@@ -177,6 +179,15 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.evaluate(() => window.finishLayout());
     await page.waitForTimeout(100);
     assert.equal(await waitingField.isDisabled(), true, '取消后排版完成不应解锁');
+    await page.evaluate(() => {
+      window.layoutWait = new Promise((resolve, reject) => { window.failLayout = reject; });
+    });
+    await clickLocked(waitingField);
+    await page.getByRole('button', { name: '解锁题目' }).click();
+    await page.evaluate(() => window.failLayout(new Error('排版夹具失败')));
+    await page.getByText('公式排版失败，题目仍锁定').waitFor();
+    assert.equal(await waitingField.isDisabled(), true, '排版失败以后仍锁定');
+    await page.keyboard.press('Escape');
     await page.evaluate(() => { window.layoutWait = new Promise(resolve => { window.finishLayout = resolve; }); });
     await clickLocked(waitingField);
     await page.getByRole('button', { name: '解锁题目' }).click();

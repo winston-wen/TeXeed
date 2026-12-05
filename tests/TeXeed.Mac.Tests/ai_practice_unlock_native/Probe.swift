@@ -1,0 +1,218 @@
+import AppKit
+import Darwin
+
+@MainActor private final class UnlockProbeWindow: NSWindow {
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {}
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor private enum UnlockProbe {
+    struct Failure: LocalizedError {
+        let errorDescription: String?
+        init(_ message: String) { errorDescription = message }
+    }
+
+    static func main() {
+        let app = NSApplication.shared
+        guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else {
+            fputs("FAIL: could not prohibit application activation\n", stderr)
+            exit(2)
+        }
+        Task {
+            do { try await run(); exit(0) }
+            catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
+        }
+        app.run()
+    }
+
+    static func run() async throws {
+        let root = CommandLine.arguments[1]
+        let gate = URL(fileURLWithPath: CommandLine.arguments[2])
+        let mode = CommandLine.arguments[3]
+        let window = UnlockProbeWindow(contentRect: NSRect(x: -30_000, y: -30_000, width: 900, height: 700),
+                                       styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        let controller = AIWorkspaceController(view: pane, window: window)
+        controller.show(root: root, selecting: "root")
+        let reader = try require(views(in: pane).compactMap { $0 as? AIReadingTextView }.first, "main reading surface")
+        let scrolling = try require(reader.enclosingScrollView, "reading viewport")
+        try await until("the real bridge loads the fixture") { reader.string.contains("前文 24：继续阅读。") }
+        let marker = (reader.string as NSString).range(of: "前文 24：继续阅读。")
+        let layout = try require(reader.layoutManager, "TextKit layout")
+        let container = try require(reader.textContainer, "TextKit container")
+        let clip = scrolling.contentView
+        layout.ensureLayout(forCharacterRange: marker)
+        let box = layout.boundingRect(forGlyphRange: layout.glyphRange(forCharacterRange: marker, actualCharacterRange: nil),
+                                      in: container)
+        func scroll(to y: CGFloat) {
+            let target = NSRect(x: 0, y: y, width: clip.bounds.width, height: clip.bounds.height)
+            clip.scroll(to: clip.constrainBoundsRect(target).origin)
+            scrolling.reflectScrolledClipView(clip)
+        }
+        scroll(to: box.minY + reader.textContainerOrigin.y - 100)
+
+        func textField(_ id: String) -> NSTextField? {
+            views(in: reader).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == id }
+        }
+        func fieldY() -> CGFloat? {
+            textField("first").map { $0.convert($0.bounds, to: reader).minY - clip.bounds.minY }
+        }
+        func requested(_ file: String) -> Bool {
+            FileManager.default.fileExists(atPath: gate.appendingPathComponent(file).path)
+        }
+        func showUnlock(_ field: String) throws -> NSPopover {
+            let input = try require(textField(field), "real practice field " + field)
+            let host = try require(views(in: reader).compactMap { $0 as? AIPracticeControl }.first { input.isDescendant(of: $0) },
+                                   "locked field hit target")
+            let point = host.convert(NSPoint(x: host.bounds.midX, y: host.bounds.midY), to: nil)
+            host.mouseDown(with: try require(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+                timestamp: 1, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1),
+                "local mouse event"))
+            let panels: [String: AIPracticePanel] = try require(stored("practicePanels", in: pane), "live practice panels")
+            let panel = try require(panels["source"], "source practice panel")
+            return try require(stored("unlockPopover", in: panel), "field-local popover")
+        }
+        func controls(_ popover: NSPopover) -> [NSView] {
+            popover.contentViewController.map { views(in: $0.view) } ?? []
+        }
+        func activate(_ label: String, in popover: NSPopover) throws {
+            let button = try require(controls(popover).compactMap { $0 as? ActionButton }.first { $0.title == label },
+                                     "popover action " + label)
+            try require(button.fire, "button action")()
+        }
+        func hasLabel(_ label: String, in popover: NSPopover) -> Bool {
+            controls(popover).compactMap { $0 as? NSTextField }.contains { $0.stringValue == label }
+        }
+        func release(_ result: String) throws {
+            try Data(result.utf8).write(to: gate.appendingPathComponent("release"), options: .atomic)
+        }
+
+        try await until("practice table visible and delayed formula requested") {
+            textField("first") != nil && textField("second") != nil && requested("formula-requested")
+        }
+        let initialY = try require(fieldY(), "field position before matching the WPF viewport")
+        scroll(to: clip.bounds.minY + initialY - 180)
+        try await until("first field aligned to the WPF start") {
+            fieldY().map { abs($0 - 180) < 2 } == true
+        }
+        try check(textField("first")?.isEnabled == false && textField("first")?.stringValue == "保留答案",
+                  "submitted value lost or field initially unlocked")
+        if mode == "measure" {
+            try await until("warm-up formula attached") { hasResolvedFormula(in: reader) }
+        }
+        let started = ContinuousClock.now
+        let heapBefore = heap()
+        let popup = try showUnlock("first")
+        try activate("解锁后重新填写", in: popup)
+        let commandMilliseconds = milliseconds(since: started)
+        var observations: [String: Any] = ["mode": mode]
+        if mode == "baseline" {
+            try await until("B47 writes unlock while its formula request is held") { requested("unlocks") }
+            try await until("B47 reopened the field") { textField("first")?.isEnabled == true }
+            try check(!hasResolvedFormula(in: reader), "baseline formula had already resolved before the write")
+            observations["wroteWhileFormulaPending"] = true
+            try release("success")
+        } else if mode != "measure" {
+            try check(hasLabel("正在排版，稍后解锁", in: popup), "missing cancellable formula wait")
+            try check(!requested("unlocks") && textField("first")?.isEnabled == false, "form unlocked before layout")
+            observations["lockedDuringWait"] = true
+            switch mode {
+            case "cancel":
+                let secondPopup = try showUnlock("second")
+                try check(secondPopup === popup && hasLabel("正在排版，稍后解锁", in: secondPopup),
+                          "switching fields canceled the same form's pending unlock")
+                try activate("取消", in: secondPopup)
+                try release("success")
+                try await until("shared formula still completed after cancel") { hasResolvedFormula(in: reader) }
+                try check(!requested("unlocks") && textField("first")?.isEnabled == false,
+                          "cancel still wrote an unlock")
+                observations["sameFormWaitRetained"] = true
+            case "fail":
+                try release("fail")
+                try await until("render error is shown") { hasLabel("公式排版失败，题目仍锁定", in: popup) }
+                try check(!requested("unlocks") && textField("first")?.isEnabled == false,
+                          "formula failure wrote an unlock")
+            case "success":
+                scroll(to: clip.bounds.minY + 50)
+                let prior = try require(fieldY(), "scrolled field position")
+                try release("success")
+                try await until("the bridge reliably saves and reloads the form") {
+                    requested("unlocks") && textField("first")?.isEnabled == true
+                }
+                var positions: [CGFloat] = []
+                for _ in 0..<15 {
+                    try await Task.sleep(for: .milliseconds(16))
+                    positions.append(try require(fieldY(), "visible field after unlock"))
+                }
+                let displacement = positions.map { abs($0 - prior) }.max() ?? 0
+                try check(displacement <= 2 && textField("first")?.stringValue == "保留答案",
+                          "yielding to actual layout moved the field or lost its value: \(positions) from \(prior)")
+                observations["fieldYBeforeRelease"] = prior
+                observations["fieldYAfterRelease"] = positions
+            default:
+                throw Failure("Unknown case: " + mode)
+            }
+        } else {
+            try await until("the bridge reliably saves with ready layout") { textField("first")?.isEnabled == true }
+            let end = milliseconds(since: started)
+            try await Task.sleep(for: .milliseconds(65))
+            observations["pressMilliseconds"] = commandMilliseconds
+            observations["savedMilliseconds"] = end
+            observations["settledMilliseconds"] = milliseconds(since: started) - 65
+            observations["heapDeltaBytes"] = heap() - heapBefore
+            observations["visibleControls"] = views(in: pane).filter {
+                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+        }
+        observations["unlockRequests"] = requested("unlocks")
+        try check(NSApp.windows.allSatisfy { !$0.isVisible } && NSApp.activationPolicy() == .prohibited,
+                  "probe activated or ordered a window")
+        await controller.finishCleanup()
+        FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: observations, options: [.sortedKeys]))
+    }
+
+    static func views(in view: NSView) -> [NSView] { [view] + view.subviews.flatMap { views(in: $0) } }
+
+    static func require<T>(_ value: T?, _ name: String) throws -> T {
+        guard let value else { throw Failure("Missing " + name) }
+        return value
+    }
+
+    static func check(_ condition: Bool, _ message: String) throws {
+        if !condition { throw Failure(message) }
+    }
+
+    static func stored<T>(_ key: String, in object: Any) -> T? {
+        guard let value = Mirror(reflecting: object).children.first(where: { $0.label == key })?.value else { return nil }
+        return value as? T ?? Mirror(reflecting: value).children.first?.value as? T
+    }
+
+    static func hasResolvedFormula(in reader: AIReadingTextView) -> Bool {
+        guard let storage = reader.textStorage else { return false }
+        var found = false
+        storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, _, _ in
+            if let group = value as? AIFormulaGroup, group.specification.source == "z^2" { found = group.isResolved }
+        }
+        return found
+    }
+
+    static func until(_ description: String, _ predicate: () -> Bool) async throws {
+        for _ in 0..<450 {
+            if predicate() { return }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        throw Failure("Timed out: " + description)
+    }
+
+    static func milliseconds(since start: ContinuousClock.Instant) -> Double {
+        let elapsed = start.duration(to: .now).components
+        return Double(elapsed.seconds) * 1000 + Double(elapsed.attoseconds) / 1e15
+    }
+
+    static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+}

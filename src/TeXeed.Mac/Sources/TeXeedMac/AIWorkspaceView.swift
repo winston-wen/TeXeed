@@ -179,6 +179,7 @@ enum AIKeychain {
     private var equationDestinations: [String: AIFormulaTarget] = [:]
     private var formulaRun: Task<Void, Never>?
     private var practicePanels: [String: AIPracticePanel] = [:]
+    private weak var practiceUnlockPanel: AIPracticePanel?
     private var practicePlacements: [PracticePlacement] = []
     private var tablePlacements: [TablePlacement] = []
     private var tableViews: [TableIdentity: AIReadingTable] = [:]
@@ -327,6 +328,7 @@ enum AIKeychain {
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         stopReadingAutoScroll()
+        if newWindow == nil { cancelPracticeUnlock() }
         super.viewWillMove(toWindow: newWindow)
     }
 
@@ -338,6 +340,7 @@ enum AIKeychain {
     override func viewDidHide() {
         super.viewDidHide()
         stopReadingAutoScroll()
+        cancelPracticeUnlock()
     }
 
     override func viewDidUnhide() {
@@ -450,6 +453,7 @@ enum AIKeychain {
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
         if replacingConversation {
             ReadingAutoScroll.stop(in: reading)
+            cancelPracticeUnlock()
             acceptedTurnID = nil
             followsLiveReply = false
             openActivities.removeAll()
@@ -501,6 +505,7 @@ enum AIKeychain {
         status.stringValue = practiceProgress == nil ? text : ""
         let previousSending = isSending
         if sending && !previousSending {
+            cancelPracticeUnlock()
             if continuingPractice {
                 followsLiveReply = retrying == current?.turns.last?.id && readingTailDistance <= 45
             } else {
@@ -1665,6 +1670,14 @@ enum AIKeychain {
         panel.onEdit = { [weak self] in self?.onPracticeEdit?(turn, $0) }
         panel.onAttachment = { [weak self] in self?.onPracticeAttachment?(turn, $0, $1) }
         panel.onAction = { [weak self] in self?.onPracticeAction?(turn, $0) }
+        panel.onUnlockPresented = { [weak self, weak panel] in
+            guard let self, let panel, practiceUnlockPanel !== panel else { return }
+            cancelPracticeUnlock()
+            practiceUnlockPanel = panel
+        }
+        panel.waitForUnlockLayout = { [weak self] complete in
+            self?.waitForPracticeLayout(turn: turn, complete: complete) ?? false
+        }
         panel.onStampClick = { [weak self, weak panel] event in
             guard let self, let panel, panel.replacesAnswerTime, !transcript.annotationMarking,
                   event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
@@ -1681,6 +1694,11 @@ enum AIKeychain {
         panel.apply(state, busy: isSending)
         practicePanels[turn] = panel
         return panel
+    }
+
+    func cancelPracticeUnlock() {
+        practiceUnlockPanel?.dismissUnlock()
+        practiceUnlockPanel = nil
     }
 
     private func appendReadingSpacer(_ view: NSView, size: NSSize, to result: NSMutableAttributedString,
@@ -2406,14 +2424,7 @@ enum AIKeychain {
             var cached = Set<AIMathSpec>()
             var pictures = Set<URL>()
             for reader in formulaReaders {
-                guard let manager = reader.layoutManager, let container = reader.textContainer,
-                      let storage = reader.textStorage, storage.length > 0 else { continue }
-                let origin = reader.textContainerOrigin
-                let visible = reader.visibleRect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: -50, dy: -260)
-                guard !visible.isEmpty else { continue }
-                let glyphs = manager.glyphRange(forBoundingRect: visible, in: container)
-                let range = NSIntersectionRange(manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil),
-                                                NSRange(location: 0, length: storage.length))
+                guard let storage = reader.textStorage, let range = readingAssetRange(in: reader) else { continue }
                 storage.enumerateAttribute(.texeedFormulaGroup, in: range) { value, _, _ in
                     guard let group = value as? AIFormulaGroup, !group.isResolved else { return }
                     let spec = group.specification
@@ -2430,6 +2441,50 @@ enum AIKeychain {
             if !cached.isEmpty { refreshFormulaAttachments(cached) }
             formulaAssets.request(specs)
         }
+    }
+
+    private func readingAssetRange(in reader: AIReadingTextView) -> NSRange? {
+        guard let manager = reader.layoutManager, let container = reader.textContainer,
+              let storage = reader.textStorage, storage.length > 0, !reader.visibleRect.isEmpty else { return nil }
+        let origin = reader.textContainerOrigin
+        let visible = reader.visibleRect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: -50, dy: -260)
+        let glyphs = manager.glyphRange(forBoundingRect: visible, in: container)
+        return NSIntersectionRange(manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil),
+                                   NSRange(location: 0, length: storage.length))
+    }
+
+    private func waitForPracticeLayout(turn: String, complete: @escaping (Bool) -> Void) -> Bool {
+        guard let answer = answerSpans.first(where: { $0.id == turn }) else { return false }
+        var unsettled = Set<AIMathSpec>()
+        func collect(_ reader: AIReadingTextView, limitedTo answer: NSRange? = nil) {
+            guard let storage = reader.textStorage, var range = readingAssetRange(in: reader) else { return }
+            if let answer { range = NSIntersectionRange(range, answer) }
+            guard range.length > 0 else { return }
+            storage.enumerateAttribute(.texeedFormulaGroup, in: range) { value, _, _ in
+                guard let group = value as? AIFormulaGroup, !group.isResolved, AIReadingMath.supports(group.specification) else { return }
+                unsettled.insert(group.specification)
+            }
+        }
+        collect(transcript, limitedTo: answer.range)
+        for table in tablePlacements where table.key.turn == turn && table.view.superview != nil {
+            if let reader = table.view.textView as? AIReadingTextView { collect(reader) }
+        }
+        let cached = unsettled.filter(formulaAssets.hasResolved)
+        if !cached.isEmpty {
+            refreshFormulaAttachments(cached)
+            unsettled.subtract(cached)
+        }
+        guard !unsettled.isEmpty else { return false }
+        var remaining = unsettled.count
+        var succeeded = true
+        for spec in unsettled {
+            formulaAssets.preview(spec) { image in
+                succeeded = succeeded && image != nil
+                remaining -= 1
+                if remaining == 0 { complete(succeeded) }
+            }
+        }
+        return true
     }
 
     private func refreshFormulaAttachments(_ specs: Set<AIMathSpec>) {
