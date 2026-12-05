@@ -1,0 +1,671 @@
+{
+  "product": {
+    "app": "TeXeed",
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "run": {
+    "exit": 0,
+    "wallSeconds": 7.21,
+    "input": "private native HWND WM_RBUTTONDOWN/WM_RBUTTONUP and recovered actual WPF context hit/selection",
+    "noClipboardWrites": true,
+    "noModelRequests": true
+  },
+  "reproduction": {
+    "windowDIP": [
+      970,
+      900
+    ],
+    "sourceContent": "\\documentclass{article}\\begin{document}Menu fixture.\\end{document}",
+    "turns": [
+      {
+        "id": "formula",
+        "prompt": "公式右键夹具",
+        "completion": "completed at Unix epoch"
+      },
+      {
+        "id": "completed-plain",
+        "prompt": "同文已完成夹具",
+        "completion": "completed at Unix epoch",
+        "body": "等待答题的普通回答正文。"
+      },
+      {
+        "id": "waiting",
+        "prompt": "等待答题夹具",
+        "completion": "actual AiTurnInput.WithQuestion persisted, see report"
+      }
+    ]
+  },
+  "report": {
+    "markdown": "前述。\n\n$$E=mc^2\\label{energy}\\tag{6}$$\n\n后述。",
+    "tex": "E=mc^2\\label{energy}\\tag{6}",
+    "display": "$$E=mc^2\\label{energy}\\tag{6}$$",
+    "formulaMarkdownRange": [
+      5,
+      36
+    ],
+    "geometry": {
+      "caption": "(6)",
+      "renderSource": "E=mc^2",
+      "embeddedSource": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "vector": true,
+      "svgBytes": 6539,
+      "row": {
+        "x": 5,
+        "y": 38.13,
+        "width": 813,
+        "height": 32.4
+      },
+      "formula": {
+        "x": 78.79,
+        "y": 45.13,
+        "width": 77.74,
+        "height": 18.4
+      },
+      "number": {
+        "x": 802.37,
+        "y": 48.68,
+        "width": 16.09,
+        "height": 13.81
+      },
+      "prose": {
+        "x": 4.14,
+        "y": 86.82,
+        "width": 43.41,
+        "height": 19.26
+      },
+      "gapWidth": 645.85,
+      "numberInkPoint": {
+        "x": 811.55,
+        "y": 55.13
+      },
+      "formulaInkPoint": {
+        "x": 115.06,
+        "y": 55.55
+      },
+      "gapPoint": {
+        "x": 479.45,
+        "y": 54.32
+      },
+      "formulaWpfRange": [
+        8,
+        11
+      ]
+    },
+    "waitingInput": {
+      "AnsweredAt": null,
+      "EndedAt": null,
+      "Incomplete": false,
+      "EndReason": "input",
+      "PendingInputSegmentIds": [
+        "waiting-form"
+      ],
+      "InputReplies": [],
+      "Segments": [
+        {
+          "Id": "waiting-body",
+          "Kind": "final",
+          "Text": "等待答题的普通回答正文。",
+          "Details": "",
+          "CreatedAt": "2026-12-05T21:58:44.381965+08:00"
+        },
+        {
+          "Id": "waiting-form",
+          "Kind": "final",
+          "Text": "{{textarea:clarification}}",
+          "Details": "",
+          "CreatedAt": "2026-12-05T21:58:44.3839577+08:00"
+        }
+      ]
+    },
+    "pendingUi": {
+      "IsWaitingForInput": true,
+      "CanReviseAnswer": false,
+      "input": [
+        "waiting-form"
+      ],
+      "buttons": [
+        "确认并继续",
+        "结束本轮"
+      ]
+    },
+    "noModelRequests": true,
+    "failures": [],
+    "elapsedMilliseconds": 4145
+  },
+  "contextEvents": [
+    {
+      "label": "empty-number",
+      "actual": "ChatFormulaRow",
+      "visual": "ChatFormulaRow",
+      "at": {
+        "x": 811.55,
+        "y": 55.13
+      },
+      "before": "",
+      "after": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "wm": [
+        8,
+        11
+      ],
+      "cm": [
+        5,
+        36
+      ],
+      "md": [
+        5,
+        36
+      ],
+      "quote": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "copy": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+      "context": {
+        "Text": "$$E=mc^2\\label{energy}\\tag{6}$$",
+        "Offset": 5,
+        "SourceOffset": 5
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "+开辟新会话",
+        "+添加标签",
+        "+复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "empty-gap",
+      "actual": "Paragraph",
+      "visual": "Paragraph",
+      "at": {
+        "x": 479.45,
+        "y": 54.32
+      },
+      "before": "",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "前述。",
+      "copy": "",
+      "context": {
+        "Text": "$$E=mc^2\\label{energy}\\tag{6}$$",
+        "Offset": 5,
+        "SourceOffset": 5
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "empty-formula",
+      "actual": "ChatFormula",
+      "visual": "ChatFormula",
+      "at": {
+        "x": 115.06,
+        "y": 55.55
+      },
+      "before": "",
+      "after": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "wm": [
+        8,
+        11
+      ],
+      "cm": [
+        5,
+        36
+      ],
+      "md": [
+        5,
+        36
+      ],
+      "quote": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "copy": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+      "context": {
+        "Text": "$$E=mc^2\\label{energy}\\tag{6}$$",
+        "Offset": 5,
+        "SourceOffset": 5
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "+开辟新会话",
+        "+添加标签",
+        "+复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "empty-prose",
+      "actual": "Run",
+      "visual": "Run",
+      "at": {
+        "x": 25.85,
+        "y": 96.45
+      },
+      "before": "",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "前述。",
+      "copy": "",
+      "context": {
+        "Text": "后述。",
+        "Offset": 38,
+        "SourceOffset": 38
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "disjoint-number",
+      "actual": "ChatFormulaRow",
+      "visual": "ChatFormulaRow",
+      "at": {
+        "x": 811.55,
+        "y": 55.13
+      },
+      "before": "前述",
+      "after": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "wm": [
+        8,
+        11
+      ],
+      "cm": [
+        5,
+        36
+      ],
+      "md": [
+        5,
+        36
+      ],
+      "quote": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "copy": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+      "context": {
+        "Text": "$$E=mc^2\\label{energy}\\tag{6}$$",
+        "Offset": 5,
+        "SourceOffset": 5
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "+开辟新会话",
+        "+添加标签",
+        "+复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "disjoint-gap",
+      "actual": "Paragraph",
+      "visual": "Paragraph",
+      "at": {
+        "x": 479.45,
+        "y": 54.32
+      },
+      "before": "前述",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "前述。",
+      "copy": "",
+      "context": {
+        "Text": "$$E=mc^2\\label{energy}\\tag{6}$$",
+        "Offset": 5,
+        "SourceOffset": 5
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "disjoint-formula",
+      "actual": "ChatFormula",
+      "visual": "ChatFormula",
+      "at": {
+        "x": 115.06,
+        "y": 55.55
+      },
+      "before": "前述",
+      "after": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "wm": [
+        8,
+        11
+      ],
+      "cm": [
+        5,
+        36
+      ],
+      "md": [
+        5,
+        36
+      ],
+      "quote": "$$E=mc^2\\label{energy}\\tag{6}$$",
+      "copy": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+      "context": {
+        "Text": "$$E=mc^2\\label{energy}\\tag{6}$$",
+        "Offset": 5,
+        "SourceOffset": 5
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "+开辟新会话",
+        "+添加标签",
+        "+复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "disjoint-prose",
+      "actual": "Run",
+      "visual": "Run",
+      "at": {
+        "x": 25.85,
+        "y": 96.45
+      },
+      "before": "前述",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "前述。",
+      "copy": "",
+      "context": {
+        "Text": "后述。",
+        "Offset": 38,
+        "SourceOffset": 38
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "completed-footer",
+      "actual": "Run",
+      "visual": "Run",
+      "at": {
+        "x": 15.54,
+        "y": 16.36
+      },
+      "before": null,
+      "after": null,
+      "wm": null,
+      "cm": null,
+      "md": null,
+      "quote": null,
+      "copy": null,
+      "context": null,
+      "popup": "AiReplyStatus",
+      "menu": [
+        "+整理这一轮",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": []
+    },
+    {
+      "label": "completed-plain-empty",
+      "actual": "Run",
+      "visual": "Run",
+      "at": {
+        "x": 168.49,
+        "y": 15.86
+      },
+      "before": "",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "等待答题的普通回答正文。",
+      "copy": "",
+      "context": {
+        "Text": "等待答题的普通回答正文。",
+        "Offset": 0,
+        "SourceOffset": 0
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "completed-plain-disjoint",
+      "actual": "Run",
+      "visual": "Run",
+      "at": {
+        "x": 168.49,
+        "y": 15.86
+      },
+      "before": "等待",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "等待答题的普通回答正文。",
+      "copy": "",
+      "context": {
+        "Text": "等待答题的普通回答正文。",
+        "Offset": 0,
+        "SourceOffset": 0
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落",
+        "|",
+        "+整理这一段",
+        "+请 AI 改这一轮",
+        "+编辑历史"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "waiting-plain-empty",
+      "actual": "Run",
+      "visual": "Run",
+      "at": {
+        "x": 168.49,
+        "y": 15.86
+      },
+      "before": "",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "等待答题的普通回答正文。",
+      "copy": "",
+      "context": {
+        "Text": "等待答题的普通回答正文。",
+        "Offset": 0,
+        "SourceOffset": 0
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    },
+    {
+      "label": "waiting-plain-disjoint",
+      "actual": "Run",
+      "visual": "Run",
+      "at": {
+        "x": 168.49,
+        "y": 15.86
+      },
+      "before": "等待",
+      "after": "",
+      "wm": [
+        2,
+        2
+      ],
+      "cm": [
+        0,
+        0
+      ],
+      "md": null,
+      "quote": "等待答题的普通回答正文。",
+      "copy": "",
+      "context": {
+        "Text": "等待答题的普通回答正文。",
+        "Offset": 0,
+        "SourceOffset": 0
+      },
+      "popup": "MarkdownView",
+      "menu": [
+        "+批注到当前会话",
+        "-开辟新会话",
+        "-添加标签",
+        "-复制所选",
+        "+复制所在段落"
+      ],
+      "keys": [
+        "Ctrl+C"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "product": {
+    "app": "TeXeed",
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "run": {
+    "exit": 0,
+    "wallSeconds": 7.44,
+    "rootsIsolated": true,
+    "actualModelRequests": 0,
+    "systemClipboardWrites": 0
+  },
+  "fixtureReference": "windows-2235abb-ai-formula-context-events.json",
+  "summary": {
+    "commit": "2235abb",
+    "project": "fixture/main.tex",
+    "rootId": "889a01fa4d69490b9090143d5ab47ad4",
+    "bodyText": "等待答题的普通回答正文。",
+    "formText": "{{textarea:clarification}}",
+    "quote": "等待答题",
+    "steps": {
+      "before": {
+        "Id": "waiting",
+        "EndReason": "input",
+        "Incomplete": false,
+        "IsWaitingForInput": true,
+        "EndedAt": null,
+        "AnsweredAt": null,
+        "PendingInputSegmentIds": [
+          "waiting-form"
+        ],
+        "inputReplies": 0,
+        "sentAnnotations": 0,
+        "turns": 1,
+        "Draft": "等待中的本地草稿",
+        "formValue": "未确认答案"
+      },
+      "menu": {
+        "hit": "Run",
+        "point": {
+          "X": 43,
+          "Y": 15.426666666666668
+        },
+        "quote": "等待答题",
+        "Offset": 2,
+        "Length": 4,
+        "TextOffset": 0,
+        "visible": [
+          {
+            "Label": "批注到当前会话",
+            "Enabled": true,
+            "Shortcut": ""
+          },
+          {
+            "Label": "开辟新会话",
+            "Enabled": true,
+            "Shortcut": ""
+          },
+          {
+            "Label": "添加标签",
+            "Enabled": true,
+            "Shortcut": ""
+          },
+          {
+            "Label": "复制所选",
+            "Enabled": true,
+            "Shortcut": "Ctrl+C"
+          },
+          {
+            "Label": "复制所在段落",
+            "Enabled": true,
+            "Shortcut": ""
+          }
+        ]
+      },
+      "labelDialog": {
+        "Title": "添加标签",
+        "initialTitle": "等待答题",
+        "finalTitle": "等候标签"
+      },
+      "label": {
+        "Label": "等候标签",
+        "anchor": {
+          "TurnId": "waiting",
+          "SegmentId": "waiting-body",
+          "Quote": "等待答题",
+          "Offset": 2,
+          "Length": 4,
+          "TextOffset": 0,
+          "Revision": "C6BF2CE354B540A4186E25EA13E3CBC433B901431E5218E4B7840AF9FB94946F"
+        }
+      },
+      "annotation": {
+        "Title": "AI 回答批注",
+        "Question": "等待态批注，仅在本地保存。",
+        "State": "待提交",
+        "Selected": true,
+        "ReferenceSelected": true,
+        "popupClosed": true,
+        "anchor": {
+          "TurnId": "waiting",
+          "SegmentId": "waiting-body",
+          "Quote": "等待答题",
+          "Offset": 2,
+          "Length": 4,
+          "TextOffset": 0,
+          "Revision": "C6BF2CE354B540A4186E25EA13E3CBC433B901431E5218E4B7840AF9FB94946F"
+        }
+      },
+      "branch": {
+        "Id": "b42aa35a00d1451da19a89cb9de31a1f",
+        "Title": "等待答题",
+        "ParentConversationId": "889a01fa4d69490b9090143d5ab47ad4",
+        "turns": 0,
+        "anchor": {
+          "TurnId": "waiting",
+          "SegmentId": "waiting-body",
+          "Quote": "等待答题",
+          "Offset": 2,
+          "Length": 4,
+          "TextOffset": 0,
+          "Revision": "C6BF2CE354B540A4186E25EA13E3CBC433B901431E5218E4B7840AF9FB94946F"
+        },
+        "previewText": "等待答题",
+        "active": "b42aa35a00d1451da19a89cb9de31a1f"
+      }
+    },
+    "clicks": {
+      "select 0": "Win32 left drag",
+      "添加标签": "actual WPF control Click routed event",
+      "标签弹窗 添加": "Win32 left click",
+      "select 1": "Win32 left drag",
+      "批注到当前会话": "actual WPF control Click routed event",
+      "批注浮窗 完成": "actual WPF control Click routed event",
+      "select 2": "Win32 left drag",
+      "开辟新会话": "actual WPF control Click routed event"
+    },
+    "inputs": {
+      "主草稿": "Win32 WM_CHAR",
+      "等待表单": "Win32 WM_CHAR",
+      "标签名称": "Win32 WM_CHAR",
+      "批注浮窗": "Win32 WM_CHAR"
+    },
+    "failures": {},
+    "modelRequests": 0,
+    "clipboardWrites": 0
+  },
+  "returnAndPersistence": {
+    "menu": {
+      "hit": "Run",
+      "point": {
+        "X": 43,
+        "Y": 15.426666666666668
+      },
+      "quote": "等待答题",
+      "Offset": 2,
+      "Length": 4,
+      "TextOffset": 0,
+      "visible": [
+        {
+          "Label": "批注到当前会话",
+          "Enabled": true,
+          "Shortcut": ""
+        },
+        {
+          "Label": "开辟新会话",
+          "Enabled": true,
+          "Shortcut": ""
+        },
+        {
+          "Label": "添加标签",
+          "Enabled": true,
+          "Shortcut": ""
+        },
+        {
+          "Label": "复制所选",
+          "Enabled": true,
+          "Shortcut": "Ctrl+C"
+        },
+        {
+          "Label": "复制所在段落",
+          "Enabled": true,
+          "Shortcut": ""
+        }
+      ]
+    },
+    "label": "等候标签",
+    "annotation": {
+      "Title": "AI 回答批注",
+      "Question": "等待态批注，仅在本地保存。",
+      "State": "待提交",
+      "Selected": true,
+      "ReferenceSelected": true,
+      "popupClosed": true,
+      "anchor": {
+        "TurnId": "waiting",
+        "SegmentId": "waiting-body",
+        "Quote": "等待答题",
+        "Offset": 2,
+        "Length": 4,
+        "TextOffset": 0,
+        "Revision": "C6BF2CE354B540A4186E25EA13E3CBC433B901431E5218E4B7840AF9FB94946F"
+      }
+    },
+    "child": {
+      "Id": "b42aa35a00d1451da19a89cb9de31a1f",
+      "Title": "等待答题",
+      "ParentConversationId": "889a01fa4d69490b9090143d5ab47ad4",
+      "turns": 0,
+      "anchor": {
+        "TurnId": "waiting",
+        "SegmentId": "waiting-body",
+        "Quote": "等待答题",
+        "Offset": 2,
+        "Length": 4,
+        "TextOffset": 0,
+        "Revision": "C6BF2CE354B540A4186E25EA13E3CBC433B901431E5218E4B7840AF9FB94946F"
+      },
+      "previewText": "等待答题",
+      "active": "b42aa35a00d1451da19a89cb9de31a1f"
+    },
+    "returned": {
+      "result": "等待答题",
+      "turn": "waiting",
+      "segment": "waiting-body",
+      "originalProject": "fixture/main.tex",
+      "viewportY": 80.62666666666665,
+      "ViewportHeight": 470.45,
+      "composer": "等待中的本地草稿",
+      "form": "未确认答案",
+      "actualDocumentOffset": 2,
+      "source": {
+        "Id": "waiting",
+        "EndReason": "input",
+        "Incomplete": false,
+        "IsWaitingForInput": true,
+        "EndedAt": null,
+        "AnsweredAt": null,
+        "PendingInputSegmentIds": [
+          "waiting-form"
+        ],
+        "inputReplies": 0,
+        "sentAnnotations": 0,
+        "turns": 1,
+        "Draft": "等待中的本地草稿",
+        "formValue": "未确认答案"
+      }
+    },
+    "after": {
+      "Id": "waiting",
+      "EndReason": "input",
+      "Incomplete": false,
+      "IsWaitingForInput": true,
+      "EndedAt": null,
+      "AnsweredAt": null,
+      "PendingInputSegmentIds": [
+        "waiting-form"
+      ],
+      "inputReplies": 0,
+      "sentAnnotations": 0,
+      "turns": 1,
+      "Draft": "等待中的本地草稿",
+      "formValue": "未确认答案"
+    },
+    "clicks": {
+      "select 0": "Win32 left drag",
+      "添加标签": "actual WPF control Click routed event",
+      "标签弹窗 添加": "Win32 left click",
+      "select 1": "Win32 left drag",
+      "批注到当前会话": "actual WPF control Click routed event",
+      "批注浮窗 完成": "actual WPF control Click routed event",
+      "select 2": "Win32 left drag",
+      "开辟新会话": "actual WPF control Click routed event",
+      "返回原文": "Win32 left click"
+    },
+    "inputs": {
+      "主草稿": "Win32 WM_CHAR",
+      "等待表单": "Win32 WM_CHAR",
+      "标签名称": "Win32 WM_CHAR",
+      "批注浮窗": "Win32 WM_CHAR"
+    },
+    "failures": {}
+  }
+}
