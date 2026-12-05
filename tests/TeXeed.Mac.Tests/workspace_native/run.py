@@ -13,6 +13,27 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 
 
+def catalogue_fixture(run):
+    project = run / "Project"
+    sections = project / "sections"
+    (sections / "empty").mkdir(parents=True)
+    internal = sections / "inside"
+    internal.mkdir()
+    (internal / "inside-only.tex").write_text("Local project file.\n")
+    (sections / "local-link").symlink_to("inside", target_is_directory=True)
+    outside = run / "outside"
+    outside.mkdir()
+    (outside / "outside-only.tex").write_text("External file outside the project catalogue.\n")
+    (sections / "junction").symlink_to("../../outside", target_is_directory=True)
+    (sections / "opened.tex").write_text("Loaded TeX input.\n")
+    readonly = sections / "readonly.tex"
+    readonly.write_text("Read-only unreferenced TeX input.\n")
+    readonly.chmod(0o444)
+    main_file = project / "main.tex"
+    main_file.write_text("\\documentclass{article}\n\\begin{document}\n\\input{sections/opened}\n\\end{document}\n")
+    return main_file
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
@@ -21,7 +42,11 @@ def main():
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-workspace-menu")
     parser.add_argument("--settings-only", action="store_true")
     parser.add_argument("--rename-only", action="store_true")
+    parser.add_argument("--catalogue-only", action="store_true", help="Check the native project tree with empty and linked directories")
+    parser.add_argument("--catalogue-before", action="store_true", help="Measure the catalogue before directory rows were supported")
     args = parser.parse_args()
+    if args.catalogue_before and not args.catalogue_only:
+        parser.error("--catalogue-before requires --catalogue-only")
     bridge = args.bridge.resolve() if args.bridge else args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not bridge.is_file():
         parser.error(f"Missing compiled bridge: {bridge}")
@@ -35,13 +60,17 @@ def main():
             code = original.read_text()
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
-            (source / original.name).write_text(code[:start] + code[end:])
+            code = code[:start] + code[end:]
+            if args.catalogue_only:
+                code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
+            (source / original.name).write_text(code)
         else:
             shutil.copy2(original, source / original.name)
     binary = run / "TeXeedWorkspaceProbe"
     probe = run / "Probe.swift"
     shutil.copy2(HERE / "Probe.swift", probe)
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *map(str, source.glob("*.swift")),
+    optimization = ["-O"] if args.catalogue_only else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *map(str, source.glob("*.swift")),
                     str(probe), "-o", str(binary)], check=True)
 
     home = run / "home"
@@ -49,7 +78,10 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"), TEXEED_MAC_BRIDGE=str(bridge))
     if args.rename_only:
         env["TEXEED_WORKSPACE_PROBE_RENAME"] = "1"
-    if not args.settings_only:
+    if args.catalogue_only:
+        env["TEXEED_WORKSPACE_PROBE"] = str(catalogue_fixture(run))
+        env["TEXEED_WORKSPACE_PROBE_CATALOGUE"] = "before" if args.catalogue_before else "check"
+    elif not args.settings_only:
         project = run / "ResearchNote"
         shutil.copytree(REPO / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
         env["TEXEED_WORKSPACE_PROBE"] = str(project / "main.tex")
