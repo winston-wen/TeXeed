@@ -163,10 +163,14 @@ struct BridgeRequest: Encodable {
     var formEdit: AIPracticeEdit?
     var revisionVersion: String?
     var revisionChanges: [AIRevisionChange]?
+    var revisionBeforeStructure: [AIRevisionChange]?
+    var revisionUndoState: String?
+    var revisionDraftFingerprint: String?
     var revisionApproved: Bool?
     var revisionOperationId: String?
     var revisionTaskId: String?
     var revisionJoinRowId: String?
+    var revisionJoinKeepRight: Bool?
     var revisionDeleteRowIds: [String]?
     var projectToolMailbox: String?
     var aiCompileEntry: String?

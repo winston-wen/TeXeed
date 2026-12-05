@@ -178,7 +178,8 @@ internal static class MacRevisionText
             SourceStart = location?.Start, SourceLength = location?.Length };
     }
 
-    internal static List<AiRevisionRow> ApplyChanges(AiRevisionDraft draft, JsonElement changes, RevisionMathScope scope)
+    internal static List<AiRevisionRow> ApplyChanges(AiRevisionDraft draft, JsonElement changes, RevisionMathScope scope,
+        bool keepEditableEmpty = false)
     {
         if (changes.ValueKind != JsonValueKind.Array || changes.GetArrayLength() > 1000)
             throw new InvalidOperationException("改稿请求须包含不超过 1000 项段落修改。");
@@ -195,9 +196,9 @@ internal static class MacRevisionText
         if (edits.Count != 0) throw new InvalidOperationException("指定的段落不属于当前稿件。");
         return rows;
 
-        void Append(AiRevisionRow row)
+        void Append(AiRevisionRow row, bool keepEmpty = false)
         {
-            if (!row.Locked && string.IsNullOrWhiteSpace(row.Text))
+            if (!keepEmpty && !row.Locked && string.IsNullOrWhiteSpace(row.Text))
             {
                 if (row.Links.Count == 0) return;
                 if (rows.Count > 0)
@@ -250,7 +251,8 @@ internal static class MacRevisionText
                 var updated = first ? row with { Level = level } : new AiRevisionRow(Guid.NewGuid().ToString("N"), row.SegmentId, "", level, false, [])
                     { SplitFromRow = replacing ? original.Id : null };
                 updated = new RevisionBuffer(text.ToString(), atoms).Apply(updated);
-                Append(updated with { Locked = scope == RevisionMathScope.All && AiRevisionText.IsAgentEditableBlock(updated.Text) });
+                Append(updated with { Locked = scope == RevisionMathScope.All && AiRevisionText.IsAgentEditableBlock(updated.Text) },
+                    keepEmpty: keepEditableEmpty);
                 first = false;
             }
             if (expected != buffer.Atoms.Count) throw new InvalidOperationException("改稿缺少原段落中受保护的对象或会话引用。");
@@ -262,7 +264,8 @@ internal static class MacRevisionText
             pair.First.Level == pair.Second.Level && pair.First.Locked == pair.Second.Locked && pair.First.SegmentId == pair.Second.SegmentId &&
             pair.First.Links.SequenceEqual(pair.Second.Links));
 
-    internal static List<AiRevisionRow> Join(AiRevisionDraft baseline, IReadOnlyList<AiRevisionRow> rows, string firstRowId)
+    internal static List<AiRevisionRow> Join(AiRevisionDraft baseline, IReadOnlyList<AiRevisionRow> rows, string firstRowId,
+        bool keepRight = false)
     {
         var result = AiRevisionText.Clone(rows);
         var index = result.FindIndex(row => row.Id == firstRowId);
@@ -271,12 +274,10 @@ internal static class MacRevisionText
         var right = result[index + 1];
         if (left.SegmentId != right.SegmentId || left.Locked || right.Locked)
             throw new InvalidOperationException("只能合并同一答复片段中相邻、可编辑的段落。");
-        var before = left.Text.Length;
-        result[index] = left with
-        {
-            Text = left.Text + right.Text,
-            Links = [.. left.Links, .. right.Links.Select(link => link with { Offset = before + link.Offset })]
-        };
+        var container = keepRight ? right : left;
+        var leftBuffer = RevisionBuffer.From(left, RevisionMathScope.Inline);
+        var rightBuffer = RevisionBuffer.From(right, RevisionMathScope.Inline);
+        result[index] = leftBuffer.Append(rightBuffer).Apply(container);
         result.RemoveAt(index + 1);
         return AiRevisionText.Normalize(baseline, result, RevisionMathScope.Inline);
     }

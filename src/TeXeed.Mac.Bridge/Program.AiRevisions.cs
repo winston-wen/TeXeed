@@ -21,28 +21,53 @@ internal static partial class Program
 
             using var access = await OpenNotebookLockAsync(root, token);
             var target = ReadRevisionTarget(root, request);
-            if (request.Command is BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionJoin or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel)
+            if (request.Command == BridgeCommand.AiRevision) return RevisionSnapshot(target);
+            RequireRevisionVersion(target, request.RevisionVersion);
+            var (rows, before) = ChangeRevisionDraft(target, request);
+            AiRevisionDraft? next = MacRevisionText.SameRows(rows, target.Baseline.Rows)
+                ? null : new(target.Turn.Id, target.Baseline.Version, rows);
+            if (DraftToken(next) != DraftToken(target.Turn.UserRevisionDraft))
             {
-                RequireRevisionVersion(target, request.RevisionVersion);
-                var rows = request.Command == BridgeCommand.AiRevisionCancel ? target.Baseline.Rows : UserRows(target, request.RevisionChanges);
-                if (request.Command == BridgeCommand.AiRevisionJoin)
-                    rows = MacRevisionText.Join(target.Baseline, rows, Required(request.RevisionJoinRowId, "revisionJoinRowId"));
-                if (request.Command == BridgeCommand.AiRevisionDelete)
-                    rows = MacRevisionText.Delete(target.Baseline, rows, Required(request.RevisionDeleteRowIds, "revisionDeleteRowIds"));
-                AiRevisionDraft? next = MacRevisionText.SameRows(rows, target.Baseline.Rows) ? null : new(target.Turn.Id, target.Baseline.Version, rows);
-                if (DraftToken(next) != DraftToken(target.Turn.UserRevisionDraft))
-                {
-                    target.Turn.UserRevisionDraft = next;
-                    AiStorage.Save(root, target.Book);
-                }
+                target.Turn.UserRevisionDraft = next;
+                AiStorage.Save(root, target.Book);
             }
-            return RevisionSnapshot(target);
+            var undo = before is not null && !MacRevisionText.SameRows(rows, before)
+                ? new AiRevisionDraft(target.Turn.Id, target.Baseline.Version, before)
+                : null;
+            return RevisionSnapshot(target, undo: undo);
         }
         catch (Exception error) when (error is KeyNotFoundException or FormatException or OverflowException)
         {
             throw new ArgumentException("改稿请求的段落、参数或格式不完整。", error);
         }
         finally { ChatTexRenderer.RevisionCancellation.Value = previousToken; }
+    }
+
+    private static (List<AiRevisionRow> Rows, List<AiRevisionRow>? Before) ChangeRevisionDraft(
+        RevisionTarget target, BridgeRequest request)
+    {
+        if (request.Command == BridgeCommand.AiRevisionCancel) return (target.Baseline.Rows, null);
+        if (request.Command == BridgeCommand.AiRevisionUndo) return (RestoreRevisionDraft(target, request), null);
+        var rows = UserRows(target, request.RevisionChanges, keepEditableEmpty: true);
+        var before = request.RevisionBeforeStructure is { } changes ? UserRows(target, changes, keepEditableEmpty: true) : null;
+        return request.Command switch
+        {
+            BridgeCommand.AiRevisionJoin => (MacRevisionText.Join(target.Baseline, rows,
+                Required(request.RevisionJoinRowId, "revisionJoinRowId"), request.RevisionJoinKeepRight), before ?? rows),
+            BridgeCommand.AiRevisionDelete =>
+                (MacRevisionText.Delete(target.Baseline, rows, Required(request.RevisionDeleteRowIds, "revisionDeleteRowIds")), before ?? rows),
+            _ => (rows, before)
+        };
+    }
+
+    private static List<AiRevisionRow> RestoreRevisionDraft(RevisionTarget target, BridgeRequest request)
+    {
+        if (DraftToken(target.Turn.UserRevisionDraft) != request.RevisionDraftFingerprint)
+            throw new InvalidOperationException("整理稿已在另一窗口更新，当前草稿已保留。");
+        var undo = JsonSerializer.Deserialize<AiRevisionDraft>(Required(request.RevisionUndoState, "revisionUndoState"), Json);
+        if (undo?.Rows is null || undo.TurnId != target.Turn.Id || undo.Version != target.Baseline.Version)
+            throw new InvalidOperationException("原有正文已更新，无法撤销这次段落操作。");
+        return AiRevisionText.Normalize(target.Baseline, undo.Rows, RevisionMathScope.Inline);
     }
 
     private static RevisionTarget ReadRevisionTarget(string root, BridgeRequest request)
@@ -57,10 +82,12 @@ internal static partial class Program
     }
 
     private static object RevisionSnapshot(RevisionTarget target, IReadOnlyList<AiRelatedRevision>? related = null,
-        bool includeNotebook = false) => new
+        bool includeNotebook = false, AiRevisionDraft? undo = null) => new
     {
         TurnId = target.Turn.Id,
         Version = target.Baseline.Version,
+        UndoState = undo is null ? null : JsonSerializer.Serialize(undo, Json),
+        DraftFingerprint = DraftToken(target.Turn.UserRevisionDraft),
         Rows = MacRevisionText.DescribeEditableRows(target.Baseline.Rows),
         UserDraft = target.Turn.UserRevisionDraft is { } draft ? new
         {
@@ -98,13 +125,15 @@ internal static partial class Program
             throw new InvalidOperationException("该轮有手动整理稿，请先保存，再发起 AI 改稿。");
     }
 
-    private static List<AiRevisionRow> UserRows(RevisionTarget target, JsonElement? changes)
+    private static List<AiRevisionRow> UserRows(RevisionTarget target, JsonElement? changes, bool keepEditableEmpty = false)
     {
         var draft = target.Turn.UserRevisionDraft;
         if (draft is not null && draft.Version != target.Baseline.Version)
             throw new InvalidOperationException("这份整理稿所依据的正文或引用已变更，无法自动合并。已有整理稿仍保留。");
         var basis = draft ?? target.Baseline;
-        var rows = changes is { } edits ? MacRevisionText.ApplyChanges(basis, edits, RevisionMathScope.Inline) : basis.Rows;
+        var rows = changes is { } edits
+            ? MacRevisionText.ApplyChanges(basis, edits, RevisionMathScope.Inline, keepEditableEmpty)
+            : basis.Rows;
         return AiRevisionText.Normalize(target.Baseline, rows, RevisionMathScope.Inline);
     }
 
@@ -135,7 +164,8 @@ internal static partial class Program
             }
             else
             {
-                rows = UserRows(original, request.RevisionChanges);
+                rows = UserRows(original, request.RevisionChanges)
+                    .Where(row => row.Locked || row.Links.Count > 0 || !string.IsNullOrWhiteSpace(row.Text)).ToList();
                 if (request.RevisionChanges is not null && !MacRevisionText.SameRows(original.Baseline.Rows, rows))
                 {
                     // Preserve the user's latest edit even if formula validation fails or the app closes.

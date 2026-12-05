@@ -280,6 +280,15 @@ async function checkCaretBlink(page,editor,dir){
   assert.equal(await first.locator('[contenteditable=false]').count(),2);
   await first.evaluate(el=>{const ref=el.querySelector('[data-open-child]');el.focus();const r=document.createRange();r.setStartAfter(ref);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);});
   await page.keyboard.insertText('顺序');assert.match(await first.innerText(),/顺序/);
+  const protectedOrder=()=>page.locator('.revision-editor').locator('[data-reference],[data-revision-ref]')
+    .evaluateAll(nodes=>nodes.map(node=>node.dataset.reference??node.dataset.revisionRef));
+  const adjacentDraft=await first.textContent(),adjacentLinks=await protectedOrder();
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await protectedOrder(),adjacentLinks);
+  await page.keyboard.press('Control+z');
+  assert.equal(await first.textContent(),adjacentDraft);
+  assert.deepEqual(await protectedOrder(),adjacentLinks);
+  assert.equal(await first.evaluate(node=>node===document.activeElement),true);
   await caret(first,'start',true);
   const ime=await page.context().newCDPSession(page);await ime.send('Input.imeSetComposition',{text:'zheng',selectionStart:5,selectionEnd:5});
   await ime.send('Input.insertText',{text:'整句重写'});await ime.detach();

@@ -59,7 +59,7 @@ internal static partial class Program
             return await ExecuteAiFormAsync(root, request, output, ct);
         if (request.Command is BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin
-            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel)
+            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
             return await ExecuteRevisionAsync(root, request, ct);
 
         using var access = await OpenNotebookLockAsync(root, ct);

@@ -1292,8 +1292,11 @@ import AppKit
                 }
                 panel.onDraft = { [weak self] in self?.queueRevisionEdit($0) }
                 panel.onChangeStructure = { [weak self] changes, target in self?.writeRevisionStructure(changes, focus: target) }
-                panel.onMerge = { [weak self] row in self?.joinRevisionParagraph(row) }
-                panel.onDeleteRows = { [weak self] rows in self?.applyRevisionMenu(delete: rows) }
+                panel.onMerge = { [weak self] first, destination, keepRight in
+                    self?.joinRevisionParagraph(first, destination: destination, keepRight: keepRight)
+                }
+                panel.onUndoStructure = { [weak self] in self?.undoRevisionStructure($0) }
+                panel.onDeleteRows = { [weak self] rows, before in self?.applyRevisionMenu(delete: rows, before: before) }
                 panel.onCancel = { [weak self] in self?.applyRevisionMenu(delete: nil) }
                 panel.onCommit = { [weak self] in self?.commitRevision() }
                 panel.onFlushDraft = { [weak self] in
@@ -1348,28 +1351,32 @@ import AppKit
         guard let panel = revisionPanel, let root, let id = selectedID else { return }
         revisionDraftDelay?.cancel()
         let touched = Set(changes.map { $0.row })
-        let staged = drainRevisionEdits().filter { !touched.contains($0.row) }
+        let before = drainRevisionEdits(adding: panel.activeChange)
+        let staged = before.filter { !touched.contains($0.row) }
         panel.setBusy(true, note: "正在保存段落…")
         let last = revisionWrites
         revisionWrites = Task { [weak self, weak panel] in
             await last?.value
             guard let self, let panel, revisionPanel === panel else { return }
             do {
-                let value = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision, changes: staged + changes)
+                let value = try await revisionRequest("aiRevisionDraft", root: root, id: id, revision: panel.revision,
+                                                      changes: staged + changes, beforeStructure: before)
                 guard revisionPanel === panel else { return }
                 panel.display(value, selecting: focus, focus: true)
                 panel.setBusy(false)
-            } catch { panel.setBusy(false, note: error.localizedDescription) }
+            } catch {
+                restorePendingRevisionEdits(before)
+                panel.setBusy(false, note: error.localizedDescription)
+            }
         }
     }
 
-    private func joinRevisionParagraph(_ row: String) {
+    private func joinRevisionParagraph(_ first: String, destination: String, keepRight: Bool) {
         guard let panel = revisionPanel, let root, let id = selectedID else { return }
         revisionDraftDelay?.cancel()
-        if let edit = panel.activeChange { pendingRevisionEdits[edit.row] = edit }
-        scheduleRevisionDraft()
+        let staged = drainRevisionEdits(adding: panel.activeChange)
         let last = revisionWrites
-        panel.setBusy(true)
+        panel.setBusy(true, note: "正在保存段落…")
         revisionWrites = Task { [weak self, weak panel] in
             await last?.value
             guard let self, let panel, revisionPanel === panel else { return }
@@ -1379,15 +1386,55 @@ import AppKit
                 request.conversationId = id
                 request.turnId = panel.revision.turnId
                 request.revisionVersion = panel.revision.version
-                request.revisionJoinRowId = row
+                request.revisionChanges = staged.isEmpty ? nil : staged
+                request.revisionJoinRowId = first
+                request.revisionJoinKeepRight = keepRight
                 let value: AIRevision = try await Bridge.required(request)
-                panel.display(value, selecting: row, focus: true)
+                guard revisionPanel === panel else { return }
+                panel.display(value, selecting: destination, focus: true)
                 panel.setBusy(false)
-            } catch { panel.setBusy(false, note: error.localizedDescription) }
+            } catch {
+                restorePendingRevisionEdits(staged)
+                panel.setBusy(false, note: error.localizedDescription)
+            }
         }
     }
 
-    private func applyRevisionMenu(delete rows: [String]?) {
+    private func undoRevisionStructure(_ state: String) {
+        guard let panel = revisionPanel, let root, let id = selectedID else { return }
+        revisionDraftDelay?.cancel()
+        let last = revisionWrites
+        let staged = drainRevisionEdits(adding: panel.activeChange)
+        panel.setBusy(true, note: "正在撤销段落操作…")
+        revisionWrites = Task { [weak self, weak panel] in
+            await last?.value
+            guard let self, let panel, revisionPanel === panel else { return }
+            do {
+                var request = BridgeRequest("aiRevisionUndo")
+                request.root = root
+                request.conversationId = id
+                request.turnId = panel.revision.turnId
+                request.revisionVersion = panel.revision.version
+                request.revisionDraftFingerprint = panel.revision.draftFingerprint
+                request.revisionUndoState = state
+                let value: AIRevision = try await Bridge.required(request)
+                guard revisionPanel === panel else { return }
+                panel.finishStructuralUndo(value)
+                panel.setBusy(false)
+            } catch {
+                restorePendingRevisionEdits(staged)
+                panel.setBusy(false, note: error.localizedDescription)
+            }
+        }
+    }
+
+    private func restorePendingRevisionEdits(_ changes: [AIRevisionChange]) {
+        for change in changes where pendingRevisionEdits[change.row] == nil {
+            pendingRevisionEdits[change.row] = change
+        }
+    }
+
+    private func applyRevisionMenu(delete rows: [String]?, before: AIRevisionChange? = nil) {
         guard let panel = revisionPanel, let root, let id = selectedID else { return }
         revisionDraftDelay?.cancel()
         let priorWrite = revisionWrites
@@ -1404,6 +1451,7 @@ import AppKit
                 request.revisionVersion = panel.revision.version
                 request.revisionChanges = staged.isEmpty ? nil : staged
                 request.revisionDeleteRowIds = rows
+                if let before { request.revisionBeforeStructure = staged.filter { $0.row != before.row } + [before] }
                 let value: AIRevision = try await Bridge.required(request)
                 guard revisionPanel === panel else { return }
                 if rows == nil {
@@ -1423,13 +1471,15 @@ import AppKit
     }
 
     private func revisionRequest(_ command: String, root: String, id: String, revision: AIRevision,
-                                 changes: [AIRevisionChange]? = nil, profile: AIProfile? = nil) async throws -> AIRevision {
+                                 changes: [AIRevisionChange]? = nil, beforeStructure: [AIRevisionChange]? = nil,
+                                 profile: AIProfile? = nil) async throws -> AIRevision {
         var request = BridgeRequest(command)
         request.root = root
         request.conversationId = id
         request.turnId = revision.turnId
         request.revisionVersion = revision.version
         request.revisionChanges = changes?.isEmpty == false ? changes : nil
+        request.revisionBeforeStructure = beforeStructure
         if let profile {
             request.profileId = profile.id
             request.bearer = try await AIOAuth.bearer(for: profile)

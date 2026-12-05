@@ -353,7 +353,7 @@ struct AIRevisionPart: Codable, Equatable {
     var references: [String]? = nil
 }
 
-struct AIRevisionParagraph: Codable {
+struct AIRevisionParagraph: Codable, Equatable {
     let level: Int
     let parts: [AIRevisionPart]
 }
@@ -389,6 +389,8 @@ struct AIRevisionRow: Decodable {
 struct AIRevision: Decodable {
     let turnId: String
     let version: String
+    let undoState: String?
+    let draftFingerprint: String?
     let rows: [AIRevisionRow]
     let userDraft: AIRevisionDraftState?
     let history: [AIRevisionRecord]?

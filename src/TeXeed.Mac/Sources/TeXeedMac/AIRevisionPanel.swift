@@ -4,8 +4,9 @@ import AppKit
     var onDraft: ((AIRevisionChange) -> Void)?
     var onChangeStructure: (([AIRevisionChange], String?) -> Void)?
     var onCommit: (() -> Void)?
-    var onMerge: ((String) -> Void)?
-    var onDeleteRows: (([String]) -> Void)?
+    var onMerge: ((String, String, Bool) -> Void)?
+    var onUndoStructure: ((String) -> Void)?
+    var onDeleteRows: (([String], AIRevisionChange?) -> Void)?
     var onCancel: (() -> Void)?
     var onReadingChange: (((id: String, top: CGFloat)?) -> Void)?
     var onHeightChange: (() -> Void)?
@@ -21,10 +22,25 @@ import AppKit
     private var loading = false
     private var folded = false
     private var busy = false
-    private var splitAfter: String?
+    private var splitAfter: (id: String, additionalRows: Int)?
     private var seam: Int?
     private var preservingAtoms = false
     private var selectedRows: Set<String>?
+    private var deletionFocus: String?
+    private var caretBeforeEdit: NSRange?
+    private var structureCursor: Cursor?
+    private var clearedRowUndo: UndoStep?
+    private var history: [UndoStep] = []
+
+    private struct Cursor {
+        let row: String
+        let selection: NSRange
+    }
+
+    private enum UndoStep {
+        case text(Cursor, AIRevisionParagraph)
+        case structure(Cursor, String)
+    }
 
     private var pendingAnchor: (id: String, top: CGFloat)?
 
@@ -82,17 +98,20 @@ import AppKit
         let keepAnchor = folded ? visibleAnchor() : nil
         self.revision = revision
         if let id { active = id }
-        if !keepEditing, let splitAfter, let index = rows.firstIndex(where: { $0.id == splitAfter }),
-           rows.indices.contains(index + 1) {
-            active = rows[index + 1].id
+        if !keepEditing, let splitAfter, let index = rows.firstIndex(where: { $0.id == splitAfter.id }),
+           rows.indices.contains(index + splitAfter.additionalRows) {
+            active = rows[index + splitAfter.additionalRows].id
         }
         if let active, !rows.contains(where: { $0.id == active }) {
             self.active = rows.first { !$0.locked }?.id
         }
         if !keepEditing {
+            if let cursor = structureCursor, let state = revision.undoState { history.append(.structure(cursor, state)) }
+            structureCursor = nil
+            clearedRowUndo = nil
             edits.removeAll(keepingCapacity: true)
             rebuild(focus: focus || !wasEditing)
-            if let seam { editor.setSelectedRange(NSRange(location: min(seam, (editor.string as NSString).length), length: 0)) }
+            if let seam { setEditorSelection(NSRange(location: seam, length: 0)) }
             splitAfter = nil
             seam = nil
         } else if folded {
@@ -106,7 +125,14 @@ import AppKit
         editor.resetCaretPhase()
         if !note.isEmpty { onNotice?(note) }
         else if !enabled { onNotice?("") }
-        if !enabled, !note.isEmpty { splitAfter = nil; seam = nil }
+        if !enabled, !note.isEmpty {
+            splitAfter = nil
+            seam = nil
+            deletionFocus = nil
+            structureCursor = nil
+            if let clearedRowUndo { history.append(clearedRowUndo) }
+            clearedRowUndo = nil
+        }
     }
 
     func focusEditor() {
@@ -136,7 +162,7 @@ import AppKit
         addPinned(editing, to: self)
         editor.isRichText = true
         editor.importsGraphics = false
-        editor.allowsUndo = true
+        editor.allowsUndo = false
         editor.delegate = self
         editor.drawsBackground = false
         editor.insertionPointColor = palette.revisionCaret
@@ -148,7 +174,12 @@ import AppKit
         editor.setAccessibilityLabel("正在整理的回答段落")
         editor.onSave = { [weak self] in self?.onCommit?() }
         editor.onEscape = { [weak self] in self?.leaveParagraph(returnFocus: true) }
-        editor.onSplit = { [weak self] in self?.split() }
+        editor.onSplit = { [weak self] in self?.split("\n") }
+        editor.onUndo = { [weak self] in
+            guard let self else { return false }
+            _ = undo()
+            return true
+        }
         editor.onJoin = { [weak self] backward in self?.join(backward: backward) ?? false }
         editing.documentView = editor
     }
@@ -156,6 +187,7 @@ import AppKit
     private func rebuild(focus: Bool) {
         loading = true
         if let row = editingRow { loadEditor(row) }
+        caretBeforeEdit = nil
         loading = false
         onReadingChange?(takeAnchor())
         if focus { focusEditor() }
@@ -264,12 +296,16 @@ import AppKit
 
     @objc private func deleteSelectedRows() {
         guard let selectedRows, !selectedRows.isEmpty else { return }
-        onDeleteRows?(rows.filter { selectedRows.contains($0.id) }.map(\.id))
+        rememberStructure()
+        onDeleteRows?(rows.filter { selectedRows.contains($0.id) }.map(\.id), nil)
     }
 
     func finishRowDeletion(_ revision: AIRevision) {
         selectedRows = nil
-        display(revision, focus: false)
+        let target = deletionFocus
+        deletionFocus = nil
+        if target != nil { folded = false }
+        display(revision, selecting: target, focus: target != nil)
     }
 
     @objc private func cancelRevision() { onCancel?() }
@@ -279,21 +315,54 @@ import AppKit
               let row = rows.first(where: { $0.id == id && !$0.locked }) else { return }
         if id == active && !folded { cache() }
         else { active = id }
-        let changed = AIRevisionParagraph(level: sender.tag, parts: edits[id]?.parts ?? row.parts)
+        let previous = edits[id] ?? .init(level: row.level, parts: row.parts)
+        guard previous.level != sender.tag else { return }
+        let cursor = Cursor(row: row.id, selection: editor.selectedRange())
+        let changed = AIRevisionParagraph(level: sender.tag, parts: previous.parts)
+        history.append(.text(cursor, previous))
         edits[id] = changed
         onDraft?(.init(row: id, position: "replace", paragraphs: [changed]))
-        if !folded { rebuild(focus: true) }
+        if !folded {
+            rebuild(focus: true)
+            setEditorSelection(cursor.selection)
+        }
     }
 
     func textDidEndEditing(_ notification: Notification) { leaveParagraph() }
 
     func textDidChange(_ notification: Notification) {
         guard !loading, !busy, let active, let row = rows.first(where: { $0.id == active }) else { return }
-        let changed = AIRevisionParagraph(level: edits[active]?.level ?? row.level, parts: export(range: NSRange(location: 0, length: editor.textStorage?.length ?? 0)))
+        let previous = edits[active] ?? .init(level: row.level, parts: row.parts)
+        let changed = AIRevisionParagraph(level: previous.level, parts: export(range: NSRange(location: 0, length: editor.textStorage?.length ?? 0)))
+        let oldCaret = caretBeforeEdit ?? editor.selectedRange()
+        caretBeforeEdit = nil
+        guard changed != previous else { return }
+        history.append(.text(Cursor(row: row.id, selection: oldCaret), previous))
         edits[active] = changed
         editor.resetCaretPhase()
         updateEditingHeight()
         onDraft?(.init(row: active, position: "replace", paragraphs: [changed]))
+        if !plainSource(previous.parts).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           plainSource(changed.parts).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           rows.count > 1 {
+            let cursor = Cursor(row: row.id, selection: oldCaret)
+            Task { [weak self] in self?.removeClearedRow(cursor, changed: changed, previous: previous) }
+        }
+    }
+
+    private func removeClearedRow(_ cursor: Cursor, changed: AIRevisionParagraph, previous: AIRevisionParagraph) {
+        guard !busy, editingRow?.id == cursor.row, edits[cursor.row] == changed,
+              let index = rows.firstIndex(where: { $0.id == cursor.row }), rows.count > 1,
+              case let .text(remembered, prior)? = history.last, remembered.row == cursor.row,
+              remembered.selection == cursor.selection, prior == previous else { return }
+        clearedRowUndo = history.removeLast()
+        structureCursor = Cursor(row: cursor.row, selection: NSRange(location: cursor.selection.location, length: 0))
+        let keepFirst = index == 0 && changed.parts.contains(where: { $0.kind == "keep" })
+        let target = rows[keepFirst ? index : (index > 0 ? index - 1 : 1)]
+        deletionFocus = target.id
+        seam = index == 0 ? 0 : sourceLength(of: edits[target.id]?.parts ?? target.parts, skippingEndLinks: true)
+        if let top = windowTop(of: target.id) { pendingAnchor = (target.id, top) }
+        onDeleteRows?([cursor.row], .init(row: cursor.row, position: "replace", paragraphs: [previous]))
     }
 
     private func cache() {
@@ -315,6 +384,12 @@ import AppKit
 
     func textView(_ textView: NSTextView, shouldChangeTextIn selected: NSRange, replacementString replacement: String?) -> Bool {
         guard !loading, !preservingAtoms, let storage = editor.textStorage else { return true }
+        if let replacement, replacement.utf8.contains(10) || replacement.utf8.contains(13) {
+            split(replacement, selection: selected)
+            return false
+        }
+        caretBeforeEdit = editor.selectedRange()
+        editor.typingAttributes = plainAttributes()
         if selected.length == 0 {
             let index = selected.location
             guard index > 0, index < storage.length else { return true }
@@ -339,7 +414,7 @@ import AppKit
         let insert = NSMutableAttributedString(string: replacement ?? "", attributes: plainAttributes())
         for range in keptRanges { insert.append(storage.attributedSubstring(from: range)) }
         preservingAtoms = true
-        editor.replaceWithUndo(span, insert, caret: span.location + ((replacement ?? "") as NSString).length)
+        editor.replaceProtectedText(span, insert, caret: span.location + ((replacement ?? "") as NSString).length)
         preservingAtoms = false
         return false
     }
@@ -354,50 +429,133 @@ import AppKit
         if returnFocus { onDismissSource?(active) }
     }
 
-    private func split() {
-        guard !busy, let active, let row = rows.first(where: { $0.id == active && !$0.locked }),
-              let storage = editor.textStorage else { return }
-        let selected = editor.selectedRange()
-        if selected.length > 0 {
-            editor.insertText("", replacementRange: selected)
-            guard editor.selectedRange().length == 0 else { return }
+    private func rememberStructure() {
+        guard let active else { return }
+        structureCursor = Cursor(row: active, selection: folded ? NSRange(location: 0, length: 0) : editor.selectedRange())
+    }
+
+    func undo() -> Bool {
+        guard !busy, let step = history.last else { return false }
+        switch step {
+        case let .text(cursor, paragraph):
+            guard rows.contains(where: { $0.id == cursor.row && !$0.locked }) else { return false }
+            history.removeLast()
+            restore(cursor, paragraph: paragraph)
+            onDraft?(.init(row: cursor.row, position: "replace", paragraphs: [paragraph]))
+        case let .structure(_, state):
+            onUndoStructure?(state)
         }
-        let position = editor.selectedRange().location
-        if position < storage.length, position > 0,
-           let marker = storage.attribute(.texeedRevisionPart, at: position, effectiveRange: nil) as? RevisionPartBox,
-           let previous = storage.attribute(.texeedRevisionPart, at: position - 1, effectiveRange: nil) as? RevisionPartBox,
-           marker === previous { return }
-        let first = export(range: NSRange(location: 0, length: position))
-        let second = export(range: NSRange(location: position, length: storage.length - position))
-        let paragraphs = [AIRevisionParagraph(level: edits[active]?.level ?? row.level, parts: first),
-                          AIRevisionParagraph(level: 0, parts: second)]
+        return true
+    }
+
+    func finishStructuralUndo(_ revision: AIRevision) {
+        guard case let .structure(cursor, _)? = history.popLast() else { return }
+        selectedRows = nil
+        folded = false
+        display(revision, selecting: cursor.row, focus: true)
+        setEditorSelection(cursor.selection)
+    }
+
+    private func restore(_ cursor: Cursor, paragraph: AIRevisionParagraph) {
+        if let top = windowTop(of: cursor.row) { pendingAnchor = (cursor.row, top) }
+        edits[cursor.row] = paragraph
+        active = cursor.row
+        selectedRows = nil
+        folded = false
+        rebuild(focus: true)
+        setEditorSelection(cursor.selection)
+    }
+
+    private func setEditorSelection(_ selection: NSRange) {
+        let total = editor.string.utf16.count
+        let start = min(selection.location, total)
+        editor.setSelectedRange(NSRange(location: start, length: min(selection.length, total - start)))
+    }
+
+    private func remainderAfterWholeAtoms(_ range: NSRange, storage: NSTextStorage) -> NSRange {
+        var kept = range
+        if range.length == 0 {
+            if range.location > 0, range.location < storage.length {
+                var extent = NSRange()
+                if storage.attribute(.texeedRevisionPart, at: range.location, effectiveRange: &extent) != nil,
+                   range.location > extent.location {
+                    kept.location = NSMaxRange(extent)
+                }
+            }
+            return kept
+        }
+        storage.enumerateAttribute(.texeedRevisionPart, in: range) { marker, fragment, _ in
+            guard marker != nil else { return }
+            var extent = NSRange()
+            _ = storage.attribute(.texeedRevisionPart, at: fragment.location, effectiveRange: &extent)
+            kept = NSUnionRange(kept, extent)
+        }
+        return kept
+    }
+
+    private func split(_ input: String, selection: NSRange? = nil) {
+        guard !busy, let row = editingRow, let storage = editor.textStorage else { return }
+        let original = selection ?? editor.selectedRange()
+        let span = remainderAfterWholeAtoms(original, storage: storage)
+        let left = export(range: NSRange(location: 0, length: span.location))
+        let held = export(range: span).filter { $0.kind == "keep" }
+        let tail = NSMaxRange(span)
+        let right = held + export(range: NSRange(location: tail, length: storage.length - tail))
+        let words = input.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .components(separatedBy: "\n")
+        let paragraphs = words.enumerated().map { index, word in
+            let inline: [AIRevisionPart] = word.isEmpty ? [] : [.init(kind: "text", value: word)]
+            if index == 0 { return AIRevisionParagraph(level: edits[row.id]?.level ?? row.level, parts: left + inline) }
+            return AIRevisionParagraph(level: 0, parts: index + 1 == words.count ? inline + right : inline)
+        }
+        rememberStructure()
         pendingAnchor = visibleAnchor()
-        splitAfter = active
-        onChangeStructure?([.init(row: active, position: "replace", paragraphs: paragraphs)], active)
+        splitAfter = (row.id, paragraphs.count - 1)
+        seam = words.last?.utf16.count
+        onChangeStructure?([.init(row: row.id, position: "replace", paragraphs: paragraphs)], row.id)
     }
 
     private func join(backward: Bool) -> Bool {
-        guard !busy, let active, let index = rows.firstIndex(where: { $0.id == active }), !rows[index].locked else { return false }
-        let otherIndex = index + (backward ? -1 : 1)
-        guard rows.indices.contains(otherIndex), !rows[otherIndex].locked else { return false }
+        guard !busy, let row = editingRow, let index = rows.firstIndex(where: { $0.id == row.id }) else { return false }
+        let nextIndex = index + (backward ? -1 : 1)
+        guard rows.indices.contains(nextIndex) else { return true }
         cache()
-        let first = rows[min(index, otherIndex)]
-        let second = rows[max(index, otherIndex)]
-        if let top = windowTop(of: first.id) { pendingAnchor = (first.id, top) }
-        let left = edits[first.id] ?? AIRevisionParagraph(level: first.level, parts: first.parts)
-        let right = edits[second.id] ?? AIRevisionParagraph(level: second.level, parts: second.parts)
-        seam = left.parts.reduce(0) { result, part in
-            result + ((part.kind == "keep" ? part.source ?? "🗨️" : part.value) as NSString).length
-        }
-        if right.parts.contains(where: { $0.kind == "keep" }) {
-            onMerge?(first.id)
+        let here = edits[row.id]?.parts ?? row.parts
+        let neighbour = rows[nextIndex]
+        let first = rows[min(index, nextIndex)]
+        let later = rows[max(index, nextIndex)]
+        let firstParts = edits[first.id]?.parts ?? first.parts
+        let raw = plainSource(here)
+        if raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, (index > 0 || here.isEmpty || neighbour.locked) {
+            rememberStructure()
+            deletionFocus = neighbour.id
+            seam = backward ? sourceLength(of: edits[neighbour.id]?.parts ?? neighbour.parts, skippingEndLinks: true) : 0
+            if let top = windowTop(of: neighbour.id) { pendingAnchor = (neighbour.id, top) }
+            onDeleteRows?([row.id], nil)
             return true
         }
-        onChangeStructure?([
-            .init(row: first.id, position: "replace", paragraphs: [.init(level: left.level, parts: left.parts + right.parts)]),
-            .init(row: second.id, position: "replace", paragraphs: [])
-        ], first.id)
+        guard !neighbour.locked, first.segmentId == later.segmentId else { return true }
+        rememberStructure()
+        let destination = backward ? first.id : later.id
+        if let top = windowTop(of: first.id) { pendingAnchor = (destination, top) }
+        seam = sourceLength(of: firstParts)
+        onMerge?(first.id, destination, !backward)
         return true
+    }
+
+    private func plainSource(_ parts: [AIRevisionPart]) -> String {
+        parts.compactMap { $0.kind == "text" ? $0.value : $0.source }.joined()
+    }
+
+    private func sourceLength(of parts: [AIRevisionPart], skippingEndLinks: Bool = false) -> Int {
+        var end = parts.count
+        if skippingEndLinks {
+            while end > 0, parts[end - 1].kind == "keep", parts[end - 1].source?.isEmpty != false { end -= 1 }
+        }
+        return parts[..<end].reduce(0) { count, part in
+            if part.kind == "text" { return count + part.value.utf16.count }
+            return count + (part.source?.isEmpty == false ? part.source! : "🗨️").utf16.count
+        }
     }
 }
 
@@ -415,6 +573,7 @@ private final class RevisionPartBox: NSObject {
     var onSave: (() -> Void)?
     var onEscape: (() -> Void)?
     var onSplit: (() -> Void)?
+    var onUndo: (() -> Bool)?
     var onJoin: ((Bool) -> Bool)?
 
     private var caretStart: TimeInterval = 0
@@ -514,21 +673,16 @@ private final class RevisionPartBox: NSObject {
 
     override func menu(for event: NSEvent) -> NSMenu? { context?() }
 
-    func replaceWithUndo(_ range: NSRange, _ inserted: NSAttributedString, caret: Int, selection: NSRange? = nil) {
+    func replaceProtectedText(_ range: NSRange, _ inserted: NSAttributedString, caret: Int) {
         guard let storage = textStorage, NSMaxRange(range) <= storage.length else { return }
-        let original = storage.attributedSubstring(from: range)
-        let previous = selectedRange()
-        let after = NSRange(location: range.location, length: inserted.length)
-        undoManager?.registerUndo(withTarget: self) { view in
-            view.replaceWithUndo(after, original, caret: previous.location, selection: previous)
-        }
         storage.replaceCharacters(in: range, with: inserted)
-        setSelectedRange(selection ?? NSRange(location: caret, length: 0))
+        setSelectedRange(NSRange(location: caret, length: 0))
         didChangeText()
     }
 
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if !hasMarkedText(), modifiers == .control, event.charactersIgnoringModifiers == "z", onUndo?() == true { return }
         if !hasMarkedText(), modifiers == .control, event.charactersIgnoringModifiers == "s" {
             onSave?()
             return
@@ -536,6 +690,10 @@ private final class RevisionPartBox: NSObject {
         if !hasMarkedText(), modifiers.isEmpty {
             let range = selectedRange()
             let length = (string as NSString).length
+            if range.length > 0, [51, 117].contains(event.keyCode) {
+                insertText("", replacementRange: range)
+                return
+            }
             switch event.keyCode {
             case 53: onEscape?(); return
             case 36, 76: onSplit?(); return
@@ -551,9 +709,9 @@ private final class RevisionPartBox: NSObject {
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if [NSEvent.ModifierFlags.command, .control].contains(event.modifierFlags.intersection(.deviceIndependentFlagsMask)),
-           event.charactersIgnoringModifiers == "s", window?.firstResponder === self, !hasMarkedText() {
-            onSave?()
-            return true
+           window?.firstResponder === self, !hasMarkedText() {
+            if event.charactersIgnoringModifiers == "s" { onSave?(); return true }
+            if event.charactersIgnoringModifiers == "z", onUndo?() == true { return true }
         }
         return super.performKeyEquivalent(with: event)
     }

@@ -79,7 +79,7 @@ internal static partial class Program
             or BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel
             or BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin
-            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel)
+            or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
             return await ExecuteAiAsync(request, output, ct);
 
         var projectService = new ProjectService();
@@ -205,7 +205,7 @@ internal static partial class Program
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove,
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
         AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin,
-        AiRevisionDelete, AiRevisionCancel,
+        AiRevisionDelete, AiRevisionCancel, AiRevisionUndo,
         AiHistory, AiHistoryRename, AiHistoryDelete, AiRelations
     }
     private sealed record DraftChange(string Original, string Content);
@@ -270,10 +270,14 @@ internal static partial class Program
         public string? SteeringChannel { get; init; }
         public string? RevisionVersion { get; init; }
         public JsonElement? RevisionChanges { get; init; }
+        public JsonElement? RevisionBeforeStructure { get; init; }
+        public string? RevisionUndoState { get; init; }
+        public string? RevisionDraftFingerprint { get; init; }
         public bool RevisionApproved { get; init; }
         public string? RevisionOperationId { get; init; }
         public string? RevisionTaskId { get; init; }
         public string? RevisionJoinRowId { get; init; }
+        public bool RevisionJoinKeepRight { get; init; }
         public string[]? RevisionDeleteRowIds { get; init; }
         public string? ProjectToolMailbox { get; init; }
         public string? AiCompileEntry { get; init; }

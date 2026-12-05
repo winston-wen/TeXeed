@@ -26,6 +26,10 @@ import AppKit
     static func run() async throws {
         let project = CommandLine.arguments[1]
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
+        if CommandLine.arguments.contains("--structure") {
+            try await runStructure(project: project)
+            return
+        }
         let baseline = CommandLine.arguments.contains("--baseline")
         let escape = CommandLine.arguments.contains("--escape")
         let measure = CommandLine.arguments.contains("--measure")
@@ -178,6 +182,126 @@ import AppKit
             }
         }
         print("PASS AppKit paragraph 44 \(before) → \(entry) and saved \(saveBefore) → \(after) → \(stable), single caret, actual split/join")
+    }
+
+    static func runStructure(project: String) async throws {
+        let window = RevisionProbeWindow(contentRect: NSRect(x: 100, y: 85, width: 740, height: 720),
+                                        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        window.contentView = pane
+        window.makeKeyAndOrderFront(nil)
+        controller.show(root: project, selecting: "main")
+        let reader = try require("native transcript", walk(pane).compactMap { $0 as? AIReadingTextView }.first {
+            $0.accessibilityLabel() == "AI 回答阅读区"
+        })
+        try await until("same Windows protected-link fixture") { reader.string.contains("命题甲") && reader.string.contains("承接段。") }
+        pane.layoutSubtreeIfNeeded()
+
+        func editor() -> NSTextView? {
+            walk(pane).compactMap { $0 as? NSTextView }.first {
+                $0.accessibilityLabel() == "正在整理的回答段落" && !$0.isHiddenOrHasHiddenAncestor
+            }
+        }
+        func click(_ word: String, secondary: Bool) throws {
+            let range = (reader.string as NSString).range(of: word)
+            try check(range.location != NSNotFound, "missing rendered row \(word)")
+            let text = try textRect(NSRange(location: range.location + 1, length: 1), in: reader)
+            let event = try require("native reader click", NSEvent.mouseEvent(with: secondary ? .rightMouseDown : .leftMouseDown,
+                location: NSPoint(x: text.midX, y: text.midY), modifierFlags: [], timestamp: clock() / 1000,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+            if secondary {
+                let menu = try require("native answer menu", reader.menu(for: event))
+                let edit = try require("整理这一段", menu.item(withTitle: "整理这一段"))
+                _ = NSApp.sendAction(try require("edit action", edit.action), to: edit.target, from: edit)
+            } else { reader.mouseDown(with: event) }
+        }
+        func source(_ prefix: String, after action: String = "") async throws -> NSTextView {
+            do {
+                try await until("focused source at \(prefix) \(action)") {
+                    editor()?.string.hasPrefix(prefix) == true && window.firstResponder === editor()
+                }
+            } catch {
+                let controls = walk(pane).compactMap { ($0 as? NSTextField)?.stringValue }.filter { !$0.isEmpty }.suffix(10)
+                throw Failure(errorDescription: "\(error.localizedDescription). Source: \(editor()?.string ?? "none"). Controls: \(controls)")
+            }
+            return try require("focused source", editor())
+        }
+        func press(_ view: NSTextView, _ code: UInt16, _ character: String) throws {
+            view.keyDown(with: try key(window, code: code, characters: character))
+        }
+        func undo(_ view: NSTextView) throws {
+            try check(view.performKeyEquivalent(with: try key(window, code: 6, characters: "z", modifiers: .control)),
+                      "Ctrl+Z did not reach the revision")
+        }
+
+        try click("命题甲", secondary: true)
+        let starting = try await source("命题甲")
+        let marker = "🗨️"
+        try check(starting.string == "命题甲\(marker)与乙\(marker)。", "source did not contain the two protected atoms")
+        let typedAt = (starting.string as NSString).range(of: "与").location
+        starting.setSelectedRange(NSRange(location: typedAt, length: 0))
+        starting.insertText("中", replacementRange: starting.selectedRange())
+        let staged = starting.string
+        let splitAt = starting.selectedRange().location
+        try press(starting, 36, "\r")
+        let continuation = try await source("与乙")
+        try check(continuation.string == "与乙\(marker)。" && continuation.selectedRange().location == 0,
+                  "split lost the second atom or moved the start caret")
+
+        try undo(continuation)
+        let restored = try await source("命题甲")
+        try check(restored.string == staged && restored.selectedRange().location == splitAt,
+                  "undo split changed \(staged) at \(splitAt) to \(restored.string) at \(restored.selectedRange().location)")
+        try press(restored, 36, "\r")
+        try press(try await source("与乙"), 51, "\u{7f}")
+        let joined = try await source("命题甲")
+        try check(joined.string == staged && joined.selectedRange().location == splitAt,
+                  "Backspace did not join at the protected seam")
+        try undo(joined)
+        let resplit = try await source("与乙")
+        try check(resplit.selectedRange().location == 0, "undo join did not restore the new paragraph start")
+        try press(resplit, 51, "\u{7f}")
+        let restoredBody = try await source("命题甲")
+        restoredBody.setSelectedRange(NSRange(location: 0, length: restoredBody.string.utf16.count))
+        try press(restoredBody, 51, "\u{7f}")
+
+        let previous = try await source("承接段。", after: "after clearing a row")
+        try check(previous.string == "承接段。\(marker)\(marker)" && previous.selectedRange().location == 4,
+                  "clearing a paragraph lost one of the protected links or moved the previous caret")
+        try undo(previous)
+        let recovered = try await source("命题甲")
+        try check(recovered.string == staged && recovered.selectedRange().location == 0,
+                  "undo clearing a paragraph failed to restore the original owner and caret")
+        try press(recovered, 53, "\u{1b}")
+        try await until("Escape restored the reading view") { editor() == nil && window.firstResponder === reader }
+        try click("承接段。", secondary: false)
+        let forward = try await source("承接段。", after: "after clicking the previous row")
+        forward.setSelectedRange(NSRange(location: forward.string.utf16.count, length: 0))
+        try press(forward, 117, "\u{f728}")
+        let mergedForward = try await source("承接段。命题甲")
+        try check(mergedForward.string == "承接段。" + staged && mergedForward.selectedRange().location == 4,
+                  "Delete did not join with the same seam before the retained references")
+        try undo(mergedForward)
+        try await until("forward Delete undo restored the previous paragraph") {
+            editor()?.string == "承接段。" && window.firstResponder === editor()
+        }
+        let restoredPrevious = try require("previous paragraph after undo Delete", editor())
+        try check(restoredPrevious.selectedRange().location == 4, "undo Delete moved the original caret")
+        try press(restoredPrevious, 36, "\r")
+        try await until("Enter at paragraph end kept an editable empty paragraph") {
+            editor()?.string == "" && window.firstResponder === editor()
+        }
+        try press(try require("empty paragraph", editor()), 51, "\u{7f}")
+        let beforeBlank = try await source("承接段。")
+        try check(beforeBlank.selectedRange().location == 4, "Backspace in an empty paragraph moved the prior caret")
+        try undo(beforeBlank)
+        try await until("undo empty deletion restored the blank source") { editor()?.string == "" && window.firstResponder === editor() }
+        try undo(try require("restored empty paragraph", editor()))
+        try await until("undo empty split restored only the original paragraph") {
+            editor()?.string == "承接段。" && window.firstResponder === editor()
+        }
+        print("PASS two protected references, actual Ctrl+Z after split, Backspace, clearing a row, and forward Delete")
     }
 
     static func caretPixels(in editor: NSTextView, window: NSWindow, output: URL, name: String) throws -> Int {

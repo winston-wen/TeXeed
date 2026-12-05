@@ -537,11 +537,12 @@ enum AIKeychain {
         transcript.isRichText = true
         transcript.delegate = self
         transcript.contextMenu = { [weak self] event in self?.answerMenu(event) }
-        transcript.onRevisionSave = { [weak self] in
+        transcript.onRevisionCommand = { [weak self] command in
             guard let self, let panel = revisionSurface,
                   answerSpans.contains(where: { $0.id == panel.revision.turnId &&
                       NSLocationInRange(self.transcript.selectedRange().location, $0.range) }) else { return false }
-            panel.onCommit?()
+            if command == "z" { _ = panel.undo() }
+            else { panel.onCommit?() }
             return true
         }
         transcript.foldClick = { [weak self] event in
@@ -2721,7 +2722,7 @@ private extension NSAttributedString.Key {
     var foldKey: (() -> Bool)?
     var headingClick: ((NSPoint) -> Void)?
     var headingKey: (() -> Bool)?
-    var onRevisionSave: (() -> Bool)?
+    var onRevisionCommand: ((String) -> Bool)?
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldUse attributes: [NSAttributedString.Key: Any],
                        forDrawingToScreen drawingToScreen: Bool, atCharacterIndex character: Int,
@@ -2757,13 +2758,15 @@ private extension NSAttributedString.Key {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if window?.firstResponder === self,
            [.command, .control].contains(event.modifierFlags.intersection(.deviceIndependentFlagsMask)),
-           event.charactersIgnoringModifiers == "s", onRevisionSave?() == true { return true }
+           let command = event.charactersIgnoringModifiers, ["s", "z"].contains(command),
+           onRevisionCommand?(command) == true { return true }
         return super.performKeyEquivalent(with: event)
     }
 
     override func keyDown(with event: NSEvent) {
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
-           event.charactersIgnoringModifiers == "s", onRevisionSave?() == true { return }
+           let command = event.charactersIgnoringModifiers, ["s", "z"].contains(command),
+           onRevisionCommand?(command) == true { return }
         if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
         if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
            event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,

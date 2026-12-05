@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import runpy
 import subprocess
 import tempfile
 
@@ -47,7 +48,11 @@ def run(args):
     directory = Path(tempfile.mkdtemp(prefix='revision-', dir=args.output.resolve()))
     print(f'Evidence: {directory}', flush=True)
     binary = args.binary or build(args.sources, directory)
-    project, home, notebook, paragraphs = fixture(directory)
+    if args.structure:
+        bridge_fixture = runpy.run_path(str(HERE.parent / 'ai_revision_undo_bridge.py'))
+        project, home, notebook, branches = bridge_fixture['seed'](directory)
+    else:
+        project, home, notebook, paragraphs = fixture(directory)
     env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()), CFFIXED_USER_HOME=str(home))
     invocation = [binary, project, directory]
     if args.baseline:
@@ -56,8 +61,21 @@ def run(args):
         invocation.append('--escape')
     if args.measure:
         invocation.append('--measure')
+    if args.structure:
+        invocation.append('--structure')
     subprocess.run(invocation, env=env, timeout=60, check=True)
-    saved = json.loads(notebook.read_text())['Conversations'][0]
+    book = json.loads(notebook.read_text())
+    saved = book['Conversations'][0]
+    if args.structure:
+        [turn] = saved['Turns']
+        assert turn['Answer'] == bridge_fixture['ANSWER'] and not turn.get('RevisionHistory')
+        assert saved['Draft'] == bridge_fixture['COMPOSER']
+        assert [branch['Draft'] for branch in book['Conversations'][1:]] == [branch['Draft'] for branch in branches]
+        rows = turn['UserRevisionDraft']['Rows']
+        assert rows[1]['Text'] == bridge_fixture['PREVIOUS'] and not rows[1]['Links']
+        assert rows[2]['Text'] == bridge_fixture['STAGED']
+        assert [(link['Id'], link['Offset']) for link in rows[2]['Links']] == list(zip(bridge_fixture['LINKS'], (3, 6), strict=True))
+        return
     turn = saved['Turns'][17]
     expected = '\n\n'.join(paragraphs[:43] + [paragraphs[43] + '已校对。'] + paragraphs[44:])
     assert saved['Draft'] == '保留主编辑框草稿' and len(saved['Turns']) == 40
@@ -74,5 +92,6 @@ if __name__ == '__main__':
     parser.add_argument('--binary', type=Path)
     parser.add_argument('--baseline', action='store_true')
     parser.add_argument('--escape', action='store_true')
+    parser.add_argument('--structure', action='store_true')
     parser.add_argument('--measure', action='store_true', help='Measure UI without screenshot drawing between operations')
     run(parser.parse_args())
