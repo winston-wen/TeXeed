@@ -56,12 +56,19 @@ internal static partial class Program
                 ? MarkdownPreview.EditCell(source, request.TableRow, request.TableColumn, value)
                 : MarkdownPreview.EditText(source, request.TableKind, value);
         }
+        if (request.Command == BridgeCommand.AiProjectCreate)
+            return await MacProjectToolSession.CreateSourceAsync(Required(request.Root, "root"), Required(request.Path, "path"),
+                Required(request.Text, "text"), ct);
+        if (request.Command == BridgeCommand.AiMathAssets) return await RenderAiMathAsync(Required(request.MathSpecs, "mathSpecs"), ct);
+        if (request.Command is BridgeCommand.AiOAuthLogin or BridgeCommand.AiOAuthRefresh)
+            return await ExecuteAiOAuthAsync(request, output, ct);
         if (request.Command == BridgeCommand.PageLayouts) return TexPageLayout.Read(Required(request.PdfPath, "pdfPath"));
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiBranch or BridgeCommand.AiPermission
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove
+            or BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel
             or BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin)
             return await ExecuteAiAsync(request, output, ct);
@@ -173,10 +180,11 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, Save, Index, Search, Format, Markdown, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse,
-        AiProfiles, AiConfigure, AiActivate, AiModels, AiNotebook, AiDraft, AiNew, AiPreference, AiSend,
+        Open, Read, Save, Index, Search, Format, Markdown, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate,
+        AiProfiles, AiConfigure, AiActivate, AiModels, AiOAuthLogin, AiOAuthRefresh, AiNotebook, AiDraft, AiNew, AiPreference, AiSend,
         AiBranch, AiPermission, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove,
+        AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
         AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin
     }
     private sealed record DraftChange(string Original, string Content);
@@ -199,6 +207,7 @@ internal static partial class Program
         public int? TableColumn { get; init; }
         public string? TableValue { get; init; }
         public string? TableKind { get; init; }
+        public MacMathSpec[]? MathSpecs { get; init; }
         public string? PdfPath { get; init; }
         public SourceLocation? Source { get; init; }
         public PdfLocation? Point { get; init; }
@@ -206,6 +215,7 @@ internal static partial class Program
         public MacAiProfile? AiProfile { get; init; }
         public string? ProfileId { get; init; }
         public string? Bearer { get; init; }
+        public MacChatGptCredential? OAuthAccount { get; init; }
         public string? ConversationId { get; init; }
         public string? Model { get; init; }
         public string? ReasoningEffort { get; init; }
@@ -219,6 +229,7 @@ internal static partial class Program
         public MacAiAttachmentRequest[]? Attachments { get; init; }
         public string? AttachmentId { get; init; }
         public bool? AttachmentSelected { get; init; }
+        public MacFormEdit? FormEdit { get; init; }
         public string? TurnId { get; init; }
         public string? RevisionVersion { get; init; }
         public JsonElement? RevisionChanges { get; init; }
@@ -226,5 +237,6 @@ internal static partial class Program
         public string? RevisionOperationId { get; init; }
         public string? RevisionTaskId { get; init; }
         public string? RevisionJoinRowId { get; init; }
+        public string? ProjectToolMailbox { get; init; }
     }
 }

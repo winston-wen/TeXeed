@@ -1,0 +1,94 @@
+import Foundation
+
+struct AIProjectToolRequest: Decodable, Sendable {
+    enum Action: String, Decodable, Sendable { case list, read, replace, create, save }
+
+    let name: Action
+    let root: String
+    let path: String?
+    let relative: String?
+    let expected: String?
+    let offset: Int?
+    let length: Int?
+    let replacement: String?
+    let content: String?
+}
+
+struct AIProjectToolReply: Encodable, Sendable {
+    let ok: Bool
+    let text: String?
+    let error: String?
+
+    static func success(_ text: String? = nil) -> Self { .init(ok: true, text: text, error: nil) }
+    static func failure(_ message: String) -> Self { .init(ok: false, text: nil, error: message) }
+}
+
+@MainActor final class AIProjectToolMailbox {
+    private let directory: URL
+    private let root: String
+    private var tasks: [String: Task<Void, Never>] = [:]
+    private var received: Set<String> = []
+    private var closed = false
+
+    var directoryPath: String { directory.path }
+
+    init(root: String) throws {
+        self.root = Self.canonicalPath(root)
+        let name = "TeXeed-project-tools-" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent(name, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+    }
+
+    @discardableResult
+    func accept(_ progress: BridgeProgress,
+                perform: @escaping @MainActor (AIProjectToolRequest) async throws -> AIProjectToolReply) -> Bool {
+        guard progress.event == "projectTool" else { return false }
+        guard !closed, let id = progress.id, id.utf8.count == 32,
+              id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+              received.insert(id).inserted else { return true }
+        let destination = directory.appendingPathComponent(id + ".json")
+        tasks[id] = Task { [weak self] in
+            guard let self, !closed, !Task.isCancelled else { return }
+            defer { tasks[id] = nil }
+            let reply: AIProjectToolReply
+            do {
+                guard let message = progress.text, message.utf8.count <= 48 * 1024 * 1024 else {
+                    throw BridgeError(message: "项目工具请求无效。")
+                }
+                let request = try JSONDecoder().decode(AIProjectToolRequest.self, from: Data(message.utf8))
+                guard Self.canonicalPath(request.root) == root else {
+                    throw BridgeError(message: "工具请求已不属于当前项目。")
+                }
+                try Task.checkCancellation()
+                reply = try await perform(request)
+            } catch {
+                reply = .failure(error.localizedDescription)
+            }
+            guard !closed, !Task.isCancelled,
+                  let data = try? JSONEncoder().encode(reply) else { return }
+            do {
+                try data.write(to: destination, options: .atomic)
+            } catch {
+                // A failed acknowledgement lets the bridge report a timeout. It does not retry a write.
+            }
+        }
+        return true
+    }
+
+    func finish() {
+        guard !closed else { return }
+        closed = true
+        for task in tasks.values { task.cancel() }
+        tasks.removeAll()
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    static func canonicalPath(_ path: String) -> String {
+        let normalized = URL(fileURLWithPath: path).standardizedFileURL.path
+        if normalized == "/tmp" || normalized == "/var" || normalized.hasPrefix("/tmp/") || normalized.hasPrefix("/var/") {
+            return "/private" + normalized
+        }
+        return normalized
+    }
+}

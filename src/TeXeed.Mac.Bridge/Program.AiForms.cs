@@ -1,0 +1,339 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Markdig;
+using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
+using TeXeed.App.AI;
+using TeXeed.App.Controls;
+
+namespace TeXeed.Mac.Bridge;
+
+internal static partial class Program
+{
+    private sealed record MacFormEdit(string SegmentId, string Type, string Id, string? Value = null);
+    private sealed record MacFormField(string Type, string Id, string Token, string? Label, string? Option, int? Start = null);
+
+    private static async Task<object> ExecuteAiFormAsync(string root, BridgeRequest request, BridgeOutput? output, CancellationToken ct)
+    {
+        var conversationId = Required(request.ConversationId, "conversationId");
+        var turnId = Required(request.TurnId, "turnId");
+        if (request.Command is BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry)
+            return await ContinueAiFormAsync(root, request, conversationId, turnId, output, ct);
+
+        using var access = await OpenNotebookLockAsync(root, ct);
+        var book = AiStorage.Load(root);
+        var conversation = FindConversation(book, conversationId);
+        var turn = FindFormTurn(conversation, turnId);
+        switch (request.Command)
+        {
+            case BridgeCommand.AiFormUpdate:
+            {
+                var edit = Required(request.FormEdit, "formEdit");
+                var fields = EditableFormFields(conversation, turn, edit);
+                var value = Required(edit.Value, "value");
+                if (edit.Type is "text" && value.IndexOfAny(['\r', '\n']) >= 0 || value.Length > 80000 ||
+                    edit.Type is "file" || edit.Type is "checkbox" && value is not ("true" or "false") ||
+                    edit.Type is "radio" && !fields.Any(field => field.Option == value))
+                    throw new ArgumentException("这条作答不符合控件要求。");
+                AiForms.SetDraft(turn, edit.Type, edit.Id, value);
+                break;
+            }
+            case BridgeCommand.AiFormUnlock:
+                if (turn.IsWaitingForInput || !AiForms.Reopen(conversation, turnId))
+                    throw new InvalidOperationException("题目已不处于可解锁的状态。");
+                break;
+            case BridgeCommand.AiFormCancel:
+                if (!turn.IsWaitingForInput || turn.RevisionRequest is { AwaitingReply: true })
+                    throw new InvalidOperationException("题目已结束或不接受在此处结束。");
+                conversation.Turns[conversation.Turns.IndexOf(turn)] = turn with { EndReason = "user", EndedAt = DateTimeOffset.UtcNow };
+                break;
+        }
+        ct.ThrowIfCancellationRequested();
+        conversation.UpdatedAt = DateTimeOffset.UtcNow;
+        AiStorage.Save(root, book);
+        return NotebookSnapshot(book);
+    }
+
+    private static object? FormSnapshot(AiConversation conversation, AiTurn turn)
+    {
+        if (!AiForms.SupportsForms(turn) || !turn.Answer.Contains("{{", StringComparison.Ordinal) &&
+            !turn.Segments.Any(segment => segment.Text.Contains("{{", StringComparison.Ordinal))) return null;
+        var submitted = AiForms.SubmittedFor(conversation, turn.Id);
+        var draft = AiForms.Draft(turn);
+        var types = AiForms.FieldTypes(turn);
+        var blocks = new List<object>();
+        foreach (var segment in AnswerSegments(turn))
+        {
+            if (!segment.Text.Contains("{{", StringComparison.Ordinal)) continue;
+            var reply = turn.InputReplies.LastOrDefault(input => input.SegmentIds.Contains(segment.Id, StringComparer.Ordinal));
+            var isQuestionSegment = turn.PendingInputSegmentIds?.Contains(segment.Id, StringComparer.Ordinal) == true;
+            var openQuestion = turn.IsWaitingForInput && isQuestionSegment;
+            var locked = reply is not null || submitted is not null || turn.IsIncomplete ||
+                (turn.IsWaitingForInput || isQuestionSegment) && !openQuestion;
+            var values = reply?.Values ?? submitted?.Values ?? draft;
+            var fields = FormFields(segment.Id, segment.Text).Select(field =>
+            {
+                var allowLegacy = reply is not null || AiForms.AllowLegacy(types, field.Id);
+                var grade = reply is null ? AiFormGrading.GradeFor(conversation, turn, field.Type, field.Id, types) : null;
+                string[] paths = [];
+                if (field.Type == "file")
+                {
+                    paths = reply is not null ? reply.Attachments?.GetValueOrDefault(field.Id) ?? []
+                        : submitted is not null ? AiFormAttachmentOrigins.ReadSelection(submitted, field.Id, allowLegacy)
+                        : PendingFormFiles(conversation, turn, field.Id).SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath).ToArray();
+                }
+                return new
+                {
+                    field.Type, field.Id, field.Token, field.Label, field.Option, field.Start,
+                    Value = AiForms.Value(values, field.Type, field.Id, allowLegacy),
+                    Locked = locked, Attachments = paths, Grade = grade?.Result, Feedback = grade?.Comment
+                };
+            }).ToArray();
+            if (fields.Length > 0) blocks.Add(new { SegmentId = segment.Id, Fields = fields });
+        }
+        if (blocks.Count == 0) return null;
+        var waiting = turn.IsWaitingForInput && turn.RevisionRequest is not { AwaitingReply: true };
+        return new
+        {
+            State = waiting ? "waiting" : turn.CanRetryInputReply ? "retry"
+                : turn.InputReplies.Length > 0 || turn.PendingInputSegmentIds is not null ? "finished" : "practice",
+            CanConfirm = waiting && PendingInputSubmission(conversation, turn, out _) is not null,
+            CanUnlock = submitted is not null && !turn.IsIncomplete && !turn.IsWaitingForInput,
+            CanSubmit = submitted is null && !turn.IsIncomplete && !turn.IsWaitingForInput &&
+                (AiForms.HasResponse(turn, AiForms.Snapshot(turn)) ||
+                    PendingFormFiles(conversation, turn).Any(entry => !BelongsToBlockingForm(conversation, entry))),
+            Blocks = blocks
+        };
+    }
+
+    private static MacFormField DecodeFormField(Match match)
+    {
+        var values = match.Groups;
+        if (values["tid"].Success) return new(values["text"].Value, values["tid"].Value, match.Value, null, null);
+        if (values["rid"].Success) return new("radio", values["rid"].Value, match.Value, values["rlabel"].Value, values["value"].Value);
+        if (values["cid"].Success) return new("checkbox", values["cid"].Value, match.Value, values["clabel"].Value, null);
+        return new("file", values["fid"].Value, match.Value, values["flabel"].Value, null);
+    }
+
+    private static MacFormField[] FormFields(string segmentId, string text)
+    {
+        var fields = AiForms.Tokens(new AiTurn("", "") { Segments = [new AiSegment { Id = segmentId, Kind = "final", Text = text }] })
+            .Select(DecodeFormField).ToArray();
+        if (fields.Length == 0) return fields;
+
+        var markdown = Markdown.Parse(text, ChatMarkdown.ReadingPipeline);
+        var excluded = markdown.Descendants<CodeBlock>().Select(block => block.Span)
+            .Concat(markdown.Descendants<CodeInline>().Select(inline => inline.Span))
+            .Concat(markdown.Descendants<LinkInline>().SelectMany(link => new[] { link.UrlSpan, link.TitleSpan }))
+            .Concat(ReadingMath(text).Select(token => new SourceSpan(token.OriginalOffset, token.OriginalOffset + token.OriginalLength - 1)))
+            .Where(span => span.End >= span.Start).ToArray();
+        var positions = AiForms.Token.Matches(text)
+            .Where(match => !excluded.Any(span => span.Start < match.Index + match.Length && span.End >= match.Index)).ToArray();
+        // The shared Markdown parser owns recognition. Expose raw positions only when
+        // every recognized control maps one-to-one, including duplicate radio options.
+        return fields.Select(field => field.Token).SequenceEqual(positions.Select(match => match.Value))
+            ? fields.Select((field, index) => field with { Start = positions[index].Index }).ToArray()
+            : fields;
+    }
+
+    private static AiTurn FindFormTurn(AiConversation conversation, string turnId) =>
+        conversation.Turns.FirstOrDefault(turn => turn.Id == turnId && AiForms.SupportsForms(turn))
+        ?? throw new InvalidOperationException("本会话中没有这个练习。");
+
+    private static MacFormField[] EditableFormFields(AiConversation conversation, AiTurn turn, MacFormEdit edit)
+    {
+        if (turn.IsIncomplete || AiForms.SubmittedFor(conversation, turn.Id) is not null ||
+            turn.InputReplies.Any(reply => reply.SegmentIds.Contains(edit.SegmentId, StringComparer.Ordinal)) ||
+            (turn.IsWaitingForInput != (turn.PendingInputSegmentIds?.Contains(edit.SegmentId, StringComparer.Ordinal) == true)))
+            throw new InvalidOperationException("这个控件已经锁定，或题目已经改变。");
+        var segment = AnswerSegments(turn).FirstOrDefault(item => item.Id == edit.SegmentId)
+            ?? throw new InvalidOperationException("题目已经改变，请重新打开。");
+        var fields = FormFields(segment.Id, segment.Text).Where(field => field.Type == edit.Type && field.Id == edit.Id).ToArray();
+        return fields.Length > 0 ? fields : throw new ArgumentException("未找到相符的回答控件。");
+    }
+
+    private static bool BelongsToBlockingForm(AiConversation conversation, AiEntry entry) =>
+        AiFormAttachmentOrigins.TryGet(entry, out var source) && source!.ConversationId == conversation.Id &&
+        conversation.Turns.Any(turn => turn.Id == source.TurnId && (source.InputSegmentId is not null || turn.IsWaitingForInput));
+
+    private static IEnumerable<AiEntry> PendingFormFiles(AiConversation conversation, AiTurn turn, string? fieldId = null) =>
+        conversation.Entries.Where(entry => entry.HasAttachments && entry.AttachmentSelected &&
+            AiFormAttachmentOrigins.TryGet(entry, out var origin) && origin!.ConversationId == conversation.Id &&
+            origin.TurnId == turn.Id && (fieldId is null || origin.FieldId == fieldId) &&
+            (origin.InputSegmentId is null ? !turn.IsWaitingForInput || turn.InputReplies.Length == 0
+                : turn.PendingInputSegmentIds?.Contains(origin.InputSegmentId, StringComparer.Ordinal) == true));
+
+    private static AiForms.Submission? PendingInputSubmission(AiConversation conversation, AiTurn turn, out AiEntry[] files)
+    {
+        files = [];
+        if (!turn.IsWaitingForInput || turn.PendingInputSegmentIds is not { Length: > 0 } || AiForms.Snapshot(turn) is not { } submission) return null;
+        if (submission.Attachments is not null)
+        {
+            files = PendingFormFiles(conversation, turn).ToArray();
+            AiFormAttachmentOrigins.RecordSelected(submission, files);
+        }
+        return AiForms.HasCompleteInput(turn, submission) ? submission : null;
+    }
+
+    private static AiForms.Submission[] PendingPracticeSubmissions(AiConversation conversation, IReadOnlyList<AiEntry> attachments)
+    {
+        var result = new List<AiForms.Submission>();
+        foreach (var source in conversation.Turns.Where(turn => !turn.IsWaitingForInput && !turn.IsIncomplete))
+        {
+            if (!AiForms.SupportsForms(source) || AiForms.SubmittedFor(conversation, source.Id) is not null || AiForms.Snapshot(source) is not { } submission)
+                continue;
+            AiFormAttachmentOrigins.RecordSelected(submission, attachments);
+            if (AiForms.HasResponse(source, submission) || submission.Attachments?.Values.Any(paths => paths.Length > 0) == true)
+                result.Add(submission);
+        }
+        return result.ToArray();
+    }
+
+    private static async Task<object> ContinueAiFormAsync(string root, BridgeRequest request, string conversationId, string turnId,
+        BridgeOutput? output, CancellationToken ct)
+    {
+        var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: true);
+        var bearer = profile.Bearer(request.Bearer);
+        using var send = await MacAiProfiles.LockAsync(AiStorage.NotebookPath(root) + ".send-" + AiStorage.Hash(conversationId), ct);
+        var confirm = request.Command == BridgeCommand.AiFormConfirm;
+        AiTurn running;
+        MacProjectToolSession? projectTools;
+        AiTurn[] history;
+        AiInputReply reply;
+        using (await OpenNotebookLockAsync(root, ct))
+        {
+            var book = AiStorage.Load(root);
+            var conversation = FindConversation(book, conversationId);
+            projectTools = MacProjectToolSession.Open(root, conversation.Id, conversation.Permission, request.ProjectToolMailbox, output);
+            var turn = FindFormTurn(conversation, turnId);
+            if (turn.RevisionRequest is not null)
+                throw new InvalidOperationException("请在当前会话的改稿任务中回复。");
+            AiEntry[] files = [];
+            if (confirm)
+            {
+                var submission = PendingInputSubmission(conversation, turn, out files)
+                    ?? throw new InvalidOperationException("请完成本轮的所有必填作答后再确认。");
+                if (files.Length > 20 || files.Any(file => file.HasUnresolvedAttachmentMetadata) ||
+                    submission.Values.Sum(item => (long)item.Value.Length) > 80_000)
+                    throw new ArgumentException("回答或附件过长，或附件资料不完整。");
+                reply = new AiInputReply(turn.PendingInputSegmentIds!, submission.Values, submission.Attachments, DateTimeOffset.UtcNow)
+                {
+                    Files = files.Select((entry, index) => MakeSubmissionSnapshot(entry, false, true, index + 1)).ToList()
+                };
+            }
+            else
+            {
+                if (!turn.CanRetryInputReply) throw new InvalidOperationException("这个回答没有可重试的继续请求。");
+                reply = turn.InputReplies[^1];
+            }
+            var model = NormalizeModel(request.Model) ?? NormalizeModel(conversation.SelectedModelId) ?? NormalizeModel(turn.Model) ?? profile.Model;
+            if (string.IsNullOrWhiteSpace(model) || bearer.Length > 0 && model.Contains(bearer, StringComparison.Ordinal))
+                throw new ArgumentException("请先选择 AI 模型。");
+            var data = turn.AdditionalData is null ? null : new Dictionary<string, JsonElement>(turn.AdditionalData);
+            data?.Remove(AiForms.DraftKey);
+            // The accepted reply is retryable if this process stops before the provider answers.
+            // Use a durable attempt ID while the conversation send lock is held.
+            running = turn with
+            {
+                ConnectionProfileId = profile.Id, Model = model, ReasoningEffort = request.ReasoningEffort ?? conversation.SelectedReasoningEffort ?? profile.ReasoningEffort,
+                InputAttemptId = Guid.NewGuid().ToString("N"), EndReason = "program", Incomplete = true,
+                EndedAt = null, AnsweredAt = null, PendingInputSegmentIds = null,
+                InputReplies = confirm ? [.. turn.InputReplies, reply] : turn.InputReplies, AdditionalData = data
+            };
+            conversation.Turns[conversation.Turns.IndexOf(turn)] = running;
+            foreach (var file in files) conversation.Entries.Remove(file);
+            history = conversation.InheritedTurns.Concat(conversation.Turns.TakeWhile(item => item.Id != turnId))
+                .Where(item => !item.IsIncomplete && !item.IsWaitingForInput)
+                .Select(item => item with { Answer = CurrentAnswer(item) }).Append(running).ToArray();
+            conversation.UpdatedAt = DateTimeOffset.UtcNow;
+            AiStorage.Save(root, book);
+        }
+
+        output?.Publish(new("accepted", "", running.Id));
+        var question = string.Join("\n", running.Segments.Where(segment => reply.SegmentIds.Contains(segment.Id)).Select(segment => segment.Text));
+        var selection = new AiForms.Submission(turnId, reply.Values) { Attachments = reply.Attachments };
+        var batch = new List<AiEntry>
+        {
+            new() { Title = "统一问题", Question = "继续本轮原任务。以下是已显示的题面（助手原文，仅供定位）：\n" + question + "\n用户确认的作答：\n" + AiForms.Describe(selection) }
+        };
+        batch.AddRange(reply.Files);
+        var result = await ReceiveFormResponseAsync(root, profile, bearer, running, batch, history, output, ct,
+            retrying: !confirm, projectTools: projectTools);
+
+        using var savedAccess = await OpenNotebookLockAsync(root, CancellationToken.None);
+        var saved = AiStorage.Load(root);
+        var current = FindConversation(saved, conversationId);
+        var index = current.Turns.FindIndex(turn => turn.Id == turnId && turn.InputAttemptId == running.InputAttemptId);
+        if (index < 0) throw new IOException("题目在 AI 返回前已经改变。确认的作答仍保存在历史中。");
+        var fresh = result.Segments.ToArray();
+        foreach (var segment in fresh) segment.Id = running.InputAttemptId + "-" + segment.Id;
+        var combined = running.Segments.Where(segment => !segment.Id.EndsWith("-failure", StringComparison.Ordinal)).Concat(fresh).ToList();
+        var authoritative = current.Turns[index];
+        var next = authoritative with
+        {
+            InputAttemptId = null, Segments = combined, Answer = FormAnswer(combined),
+            EndReason = result.Reason, EndedAt = result.Finished, AnsweredAt = result.Reason is null ? result.Finished : null,
+            Incomplete = result.Reason is not null
+        };
+        if (result.Waiting && result.Reason is null) next = AiTurnInput.WithQuestion(next, fresh);
+        current.Turns[index] = AiTurnInput.AppendToRevisions(current, authoritative, next);
+        SaveFormGrade(current, current.Turns[index], result.GradingSources);
+        current.UpdatedAt = result.Finished;
+        AiStorage.Save(root, saved);
+        ct.ThrowIfCancellationRequested();
+        return NotebookSnapshot(saved);
+    }
+
+    private static string FormAnswer(IEnumerable<AiSegment> segments) =>
+        string.Join("\n\n", segments.Where(segment => segment.Kind is "text" or "final").Select(segment => segment.Text));
+
+    private static void SaveFormGrade(AiConversation conversation, AiTurn finished, IReadOnlySet<string> sources)
+    {
+        if (finished.AnsweredAt is not null && AiFormGrading.HasCandidate(finished.Answer))
+            AiFormGrading.Apply(conversation, finished, sources, out _);
+    }
+
+    private sealed record FormResponse(List<AiSegment> Segments, bool Waiting, string? Reason, DateTimeOffset Finished, IReadOnlySet<string> GradingSources);
+
+    private static async Task<FormResponse> ReceiveFormResponseAsync(string root, MacAiProfile profile, string bearer, AiTurn pending,
+        IReadOnlyList<AiEntry> batch, IReadOnlyList<AiTurn> history, BridgeOutput? output, CancellationToken ct, bool retrying = false,
+        MacProjectToolSession? projectTools = null)
+    {
+        var buffer = new AiStreamBuffer();
+        var progress = output is null ? null : new AiProgress(output, bearer);
+        var waiting = false;
+        var grading = (IReadOnlySet<string>)new HashSet<string>(StringComparer.Ordinal);
+        string? reason = null;
+        string? failure = null;
+        try
+        {
+            await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, activity =>
+            {
+                buffer.Add(activity);
+                progress?.Observe(activity);
+            }, ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources, projectTools: projectTools);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { reason = "user"; failure = "已停止。"; }
+        catch (Exception error) when (error is InvalidOperationException or IOException or InvalidDataException
+            or HttpRequestException or JsonException or OperationCanceledException or ArgumentException or FormatException or KeyNotFoundException)
+        {
+            reason = "program";
+            failure = Redact(error.Message, bearer);
+        }
+        progress?.Finish();
+        var segments = buffer.Snapshot().Where(segment => !segment.IsTransientStatus).ToList();
+        foreach (var segment in segments)
+        {
+            segment.Text = Redact(segment.Text, bearer);
+            segment.Details = Redact(segment.Details, bearer);
+        }
+        if (string.IsNullOrWhiteSpace(FormAnswer(segments)) && reason is null)
+        {
+            reason = "program";
+            failure = "服务没有返回正文。";
+        }
+        var now = DateTimeOffset.UtcNow;
+        if (failure is not null) segments.Add(new AiSegment { Id = "failure", Kind = "activity", Text = failure, CreatedAt = now });
+        return new FormResponse(segments, waiting, reason, now, grading);
+    }
+}

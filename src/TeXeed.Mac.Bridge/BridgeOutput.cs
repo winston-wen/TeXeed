@@ -30,6 +30,10 @@ internal sealed class BridgeOutput
         if (acceptsProgress && !progress.Writer.TryWrite(frame)) acceptsProgress = false;
     }
 
+    // A host operation has a matching reply. It cannot be dropped with transient progress.
+    internal ValueTask PublishRequiredAsync(ProgressFrame frame, CancellationToken token)
+        => progress.Writer.WriteAsync(frame, token);
+
     internal async Task CompleteAsync(object finalResult)
     {
         result = finalResult;

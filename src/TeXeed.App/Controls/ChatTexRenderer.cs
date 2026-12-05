@@ -11,7 +11,11 @@ using TeXeed.Core;
 namespace TeXeed.App.Controls;
 
 /// <summary>Standalone LaTeX → DVI → SVG, coalesced and compiled away from the WPF dispatcher.</summary>
+#if TEXEED_MAC_BRIDGE
+internal static class ChatMathAssetRenderer
+#else
 internal static class ChatTexRenderer
+#endif
 {
     private sealed class Request(string source, bool display, string home, string path)
     {
@@ -35,6 +39,9 @@ internal static class ChatTexRenderer
     private static readonly Dictionary<string, Request> Cache = [];
     private static readonly Queue<Request> Pending = new();
     private static readonly SemaphoreSlim Workers = new(2);
+#if TEXEED_MAC_BRIDGE
+    internal static CancellationToken InvocationCancellation { get; set; }
+#endif
     private static bool _draining;
     // Version the disk cache with the TeX preamble and rendering styles.
     private const string Revision = "latex-svg-v1";
@@ -54,7 +61,7 @@ internal static class ChatTexRenderer
         @"\\mathbb\s*(?:\{[^{}]*[a-z0-9][^{}]*\}|[a-z0-9])", RegexOptions.None, TimeSpan.FromMilliseconds(100));
     internal static string CacheFileName(string source, bool display) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Revision + (NeedsCjk(source) ? "-cjk-v1" : "") + (NeedsUnicodeMath(source) ? "-unicode-v1" : "") + "\n" + display + "\n" + source))) + ".svg";
-    internal static Task<ChatSvg> RenderAsync(string source, bool display)
+    internal static Task<ChatSvg> RenderAsync(string source, bool display, CancellationToken cancellation = default)
     {
         var home = Path.Combine(AiStorage.Home, "math-svg");
         var path = Path.Combine(home, CacheFileName(source, display));
@@ -62,13 +69,13 @@ internal static class ChatTexRenderer
         {
             if (Cache.TryGetValue(path, out var existing) &&
                 (!existing.Completion.Task.IsFaulted || DateTime.UtcNow - existing.FailedAt < TimeSpan.FromSeconds(30)))
-                return existing.Completion.Task;
+                return existing.Completion.Task.WaitAsync(cancellation);
             if (Cache.Count >= 512)
                 foreach (var key in Cache.Where(pair => pair.Value.Completion.Task.IsCompleted).Take(128).Select(pair => pair.Key).ToArray()) Cache.Remove(key);
             var request = new Request(source, display, home, path);
             Cache[path] = request;
             _ = Task.Run(() => LoadOrQueue(request));
-            return request.Completion.Task;
+            return request.Completion.Task.WaitAsync(cancellation);
         }
     }
     private static void LoadOrQueue(Request request)
@@ -181,7 +188,12 @@ internal static class ChatTexRenderer
             }
             document.Append("\\end{document}\n");
             await File.WriteAllTextAsync(Path.Combine(work, "formula.tex"), document.ToString(), new UTF8Encoding(false));
+#if TEXEED_MAC_BRIDGE
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(InvocationCancellation);
+            timeout.CancelAfter(TimeSpan.FromSeconds(25));
+#else
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+#endif
             var arguments = new List<string> { "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "-file-line-error" };
             if (xetex) arguments.Add("-no-pdf");
             if (latex.Contains("miktex", StringComparison.OrdinalIgnoreCase)) arguments.Add("--disable-installer");

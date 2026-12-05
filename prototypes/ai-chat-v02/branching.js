@@ -617,10 +617,10 @@
   function selectionInfo() {
     const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
     const range = sel.getRangeAt(0); if (!transcript.contains(range.commonAncestorContainer)) return null;
-    const quote = textWithoutLinks(range.cloneContents()).trim(); if (!quote) return null;
     const element = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
     const source = element && element.closest('[data-block-id]'); if (!source) return null;
-    const context = blockContext(source); if (!context) return null; if (context.kind === 'math' || context.kind === 'image') return { ...context, rect: range.getBoundingClientRect() };
+    const context = blockContext(source); if (!context) return null; if (context.kind === 'math' || context.kind === 'image') return { ...context, rect: source.getBoundingClientRect() };
+    const quote = textWithoutLinks(range.cloneContents()).trim(); if (!quote) return null;
     let textOffset;
     if (!source.classList.contains('formula') && source.contains(range.startContainer)) { const prefix = document.createRange(); prefix.selectNodeContents(source); prefix.setEnd(range.startContainer, range.startOffset); textOffset = textWithoutLinks(prefix.cloneContents()).length; }
     const endElement = range.endContainer.nodeType === Node.ELEMENT_NODE ? range.endContainer : range.endContainer.parentElement;
@@ -874,7 +874,7 @@
   if (!('webkitdirectory' in $('folder-input'))) { $('attach-folder').disabled = true; $('attach-folder').textContent = '引用文件夹（浏览器不支持）'; }
   $('demo-assets').addEventListener('click', () => { const turn = { id: uid(), question: '图文交互示例', answer: demoAssetBlocks(), demo: true }; current().turns.push(turn); if (!save()) { current().turns.pop(); return; } transcript.appendChild(renderTurn(turn, current().turns.length - 1)); queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; }); $('status').textContent = '已添加图文示例；右键公式或图片可操作。'; });
   $('demo-forms').addEventListener('click', () => { const turn = { id: uid(), question: '给我出几道可以填写的题。', answer: [block('heading', '什么时候进一格？'), block('paragraph', '填写下表，再说明两个相邻输入的输出为什么不同。'), { id: uid(), kind: 'exercise', text: '' }], demo: true }; current().turns.push(turn); if (!save()) { current().turns.pop(); return; } renderTranscript(); queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; }); $('status').textContent = '填写示例已添加；发送下一条消息后锁定。'; });
-  reader.addEventListener('pointerup', e => { if (answerMarking && e.button === 0) { const selection = selectionInfo(); if (selection) { currentSelection = {...selection, selected:true}; addReference(currentSelection, true); } return; } showSelection(); }); reader.addEventListener('keyup', showSelection);
+  reader.addEventListener('pointerup', e => { if (answerMarking && e.button === 0) { const element = e.target.closest('[data-block-id]'); const target = element?.classList.contains('formula') ? blockContext(element) : null; const selection = selectionInfo() || target; if (selection) { currentSelection = {...selection, selected:true}; addReference(currentSelection, true); } return; } showSelection(); }); reader.addEventListener('keyup', showSelection);
   reader.addEventListener('scroll', () => { if (!mapOpen) { current().viewport = reader.scrollTop; try { localStorage.setItem(viewportKey(state.active), String(reader.scrollTop)); } catch { $('status').textContent = '当前浏览器无法保存视口位置。'; } } }, { passive: true });
   for (const name of ['wheel', 'pointerdown', 'touchstart']) reader.addEventListener(name, cancelReaderPosition, { passive: true });
   document.addEventListener('keydown', event => {

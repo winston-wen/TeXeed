@@ -198,6 +198,27 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         go(toLine: savedLocation.line, column: savedLocation.column)
     }
 
+    func applyAIReplacement(path: String, expected: String, range: NSRange, replacement: String) -> String? {
+        let existing = documents[path]
+        let document = existing ?? EditorDocument(path: path)
+        if existing == nil {
+            document.load(expected)
+            documents[path] = document
+        }
+        let editor = document.textView
+        let current = editor.committedText
+        guard !editor.isProvisionalComposition, current.utf16.elementsEqual(expected.utf16),
+              range.location >= 0, range.length >= 0,
+              range.location <= (current as NSString).length - range.length,
+              editor.shouldChangeText(in: range, replacementString: replacement) else { return nil }
+        editor.breakUndoCoalescing()
+        editor.textStorage?.replaceCharacters(in: range, with: replacement)
+        editor.didChangeText()
+        editor.breakUndoCoalescing()
+        if activePath != path { document.recolorEditedText() }
+        return editor.committedText
+    }
+
     func replaceMarkdownRange(tableRange: NSRange, expectedTable: String, range: NSRange, replacement: String) -> Bool {
         let editor = activeDocument.textView
         let source = editor.string as NSString

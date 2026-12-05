@@ -87,6 +87,8 @@ internal static class AiFormGrading
     }
     internal static bool HasCandidate(string text) => text.Contains("```texeed-grade", StringComparison.Ordinal);
     internal static string DisplayText(string text) => Block.Replace(text, "").TrimEnd();
+    internal static IEnumerable<(int Start, int Length)> HiddenRanges(string text) =>
+        Block.Matches(text).Select(match => (match.Index, match.Length));
     internal static bool IsApplied(AiTurn reply) => reply.AdditionalData?.TryGetValue(AppliedKey, out var marker) == true &&
         marker.ValueKind == JsonValueKind.String && marker.GetString() == AiStorage.Hash(reply.Answer);
 

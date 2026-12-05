@@ -66,6 +66,84 @@ struct AIAnswerSegment: Decodable, Equatable {
     let text: String
     let revision: String
     let linkOffsets: [String: Int]?
+    let presentation: AIAnswerPresentation?
+    let hidden: [AIAnswerHiddenRange]?
+}
+
+struct AIAnswerHiddenRange: Decodable, Equatable {
+    let start: Int
+    let length: Int
+
+    var range: NSRange { NSRange(location: start, length: length) }
+}
+
+struct AIAnswerPresentation: Decodable, Equatable {
+    let formulas: [AIAnswerFormula]
+    let tables: [AIAnswerTable]
+}
+
+struct AIAnswerFormula: Decodable, Equatable {
+    let start: Int
+    let length: Int
+    let source: String
+    let copyTex: String
+    let display: Bool
+    let label: String?
+    let number: String?
+    let reference: String?
+    let parenthesize: Bool?
+    let target: AIFormulaTarget?
+
+    var range: NSRange { NSRange(location: start, length: length) }
+    var specification: AIMathSpec { .init(source: source, display: display) }
+}
+
+struct AIFormulaTarget: Decodable, Equatable {
+    let turnId: String
+    let segmentId: String
+    let offset: Int
+    let length: Int
+}
+
+struct AIAnswerTable: Decodable, Equatable {
+    let start: Int
+    let length: Int
+    let rows: [[AIAnswerCell]]
+
+    var range: NSRange { NSRange(location: start, length: length) }
+}
+
+struct AIAnswerCell: Decodable, Equatable {
+    let start: Int
+    let length: Int
+    let text: String
+    let alignment: String?
+
+    var range: NSRange { NSRange(location: start, length: length) }
+}
+
+struct AIAnswerSelectionPart: Decodable, Equatable {
+    let kind: String
+    let text: String
+    let display: Bool?
+    let copyTex: String?
+}
+
+struct AIMathSpec: Codable, Hashable {
+    let source: String
+    let display: Bool
+}
+
+struct AIMathResult: Decodable {
+    let source: String
+    let display: Bool
+    let asset: String?
+    let width: Double
+    let height: Double
+    let baseline: Double
+    let error: String?
+
+    var specification: AIMathSpec { .init(source: source, display: display) }
 }
 
 struct AIAnswerAnchor: Decodable, Equatable {
@@ -79,6 +157,11 @@ struct AIAnswerAnchor: Decodable, Equatable {
     let capturedRevisionId: String?
     let previewBefore: String?
     let previewAfter: String?
+    let previewKind: String?
+    let previewSource: String?
+    let previewNumber: String?
+    let previewTableMarkdown: String?
+    let previewParts: [AIAnswerSelectionPart]?
 }
 
 struct AIAttachmentInput: Encodable {
@@ -144,6 +227,7 @@ struct AITurn: Decodable, Equatable {
     let answer: String
     let incomplete: Bool
     let canRetry: Bool?
+    let form: AIPracticeState?
     let error: String?
     let endReason: String?
     let sentTime: String

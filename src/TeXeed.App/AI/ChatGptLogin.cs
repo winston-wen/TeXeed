@@ -16,7 +16,10 @@ internal sealed class ChatGptLogin(HttpClient http)
     internal static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     internal static byte[] Decode(string text) => Convert.FromBase64String(text.Replace('-', '+').Replace('_', '/') + new string('=', (4 - text.Length % 4) % 4));
     internal static string Random() => Base64Url(RandomNumberGenerator.GetBytes(32));
-    internal async Task<AiAccount> LoginAsync(string host, AiAccount? previous, CancellationToken token)
+    internal Task<AiAccount> LoginAsync(string host, AiAccount? previous, CancellationToken token) =>
+        LoginAsync(host, previous, OpenDefaultBrowser, token);
+
+    internal async Task<AiAccount> LoginAsync(string host, AiAccount? previous, Action<Uri> authorize, CancellationToken token)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token); timeout.CancelAfter(TimeSpan.FromMinutes(5)); token = timeout.Token;
         var portProbe = new TcpListener(IPAddress.Loopback, 0); portProbe.Start(); var port = ((IPEndPoint)portProbe.LocalEndpoint).Port; portProbe.Stop();
@@ -39,8 +42,7 @@ internal sealed class ChatGptLogin(HttpClient http)
         if (previous is null) values["agent_name_hint"] = "TeXeed";
         else { if (previous.IdToken.Length > 0) values["id_token_hint"] = previous.IdToken; if (previous.Email.Length > 0) values["login_hint"] = previous.Email; }
         var url = Issuer + "/api/accounts/authorize?" + string.Join("&", values.Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)));
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception) { throw new InvalidOperationException("无法打开默认浏览器，请检查 Windows 默认浏览器设置后重试。"); }
+        authorize(new Uri(url));
         while (true)
         {
             var context = await listener.GetContextAsync().WaitAsync(token);
@@ -64,6 +66,12 @@ internal sealed class ChatGptLogin(HttpClient http)
             ApplyTokens(account, result); return account;
         }
     }
+    private static void OpenDefaultBrowser(Uri url)
+    {
+        try { Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { throw new InvalidOperationException("无法打开默认浏览器，请检查 Windows 默认浏览器设置后重试。"); }
+    }
+
     internal static (string Subject, string Email) ValidateIdentity(string jwt, string client, string? nonce, JsonElement jwks)
     {
         var parts = jwt.Split('.'); if (parts.Length != 3) throw new CryptographicException("无效的身份令牌。");
@@ -88,6 +96,23 @@ internal sealed class ChatGptLogin(HttpClient http)
             || !c.TryGetProperty("sub", out var sub) || string.IsNullOrEmpty(sub.GetString())) throw new CryptographicException("ChatGPT 身份验证失败。");
         return (sub.GetString()!, c.TryGetProperty("email", out var email) ? email.GetString() ?? sub.GetString()! : sub.GetString()!);
     }
+    internal async Task<JsonElement> RefreshTokensAsync(AiAccount account, CancellationToken token)
+    {
+        if (account.RefreshToken.Length == 0) throw new InvalidOperationException("登录已过期，请重新登录。");
+        var response = await TokenAsync(new()
+        {
+            ["grant_type"] = "refresh_token", ["client_id"] = account.ClientId,
+            ["refresh_token"] = account.RefreshToken, ["resource"] = Resource
+        }, token);
+        if (response.TryGetProperty("id_token", out var id))
+        {
+            using var keys = JsonDocument.Parse(await http.GetStringAsync(Issuer + "/.well-known/jwks.json", token));
+            if (ValidateIdentity(id.GetString() ?? "", account.ClientId, null, keys.RootElement).Subject != account.Subject)
+                throw new InvalidOperationException("刷新令牌的账号不匹配，请重新登录。");
+        }
+        return response;
+    }
+
     internal async Task<JsonElement> TokenAsync(Dictionary<string, string> fields, CancellationToken token)
     {
         using var response = await http.PostAsync(Issuer + "/api/accounts/oauth/token", new FormUrlEncodedContent(fields), token);

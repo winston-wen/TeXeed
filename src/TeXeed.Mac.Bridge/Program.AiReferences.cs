@@ -12,7 +12,8 @@ internal static partial class Program
     private sealed record MacSourceQuote(string File, int StartLine, int EndLine, int Offset, string Text, string Revision);
     private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
         string? PdfRevision, AiPastedImage[]? Images, string? PdfPath);
-    private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null);
+    private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
+        MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null);
 
     private static async Task<object> ExecuteAiReferenceAsync(string root, BridgeRequest request, CancellationToken ct)
     {
@@ -199,9 +200,9 @@ internal static partial class Program
         var (semanticText, starts, ends) = AiRevisionText.SelectionText(part.Text);
         var rawStart = selection.Offset;
         var rawEnd = selection.Offset + selection.Length;
-        var formulas = part.Text.IndexOfAny(['$', '\\']) < 0 ? [] :
-            TeXeed.App.Controls.MarkdownView.RevisionMath(part.Text, 0).Tokens.Values.Where(token => token.Reference is null &&
-                token.OriginalOffset < rawEnd && token.OriginalOffset + token.OriginalLength > rawStart).ToArray();
+        var tokens = ReadingMath(part.Text);
+        var formulas = tokens.Where(token => token.Reference is null &&
+            token.OriginalOffset < rawEnd && token.OriginalOffset + token.OriginalLength > rawStart).ToArray();
         foreach (var formula in formulas)
         {
             rawStart = Math.Min(rawStart, formula.OriginalOffset);
@@ -209,20 +210,56 @@ internal static partial class Program
         }
         if (rawEnd - rawStart > MaximumQuoteLength) throw new ArgumentException("含完整公式的引文超过长度限制，请缩小选区。");
         var semanticOffset = ends.FindIndex(end => end > rawStart);
-        var semanticEnd = starts.FindIndex(start => start >= rawEnd);
-        var quote = semanticOffset < 0 ? part.Text[rawStart..rawEnd] :
-            semanticText[semanticOffset..(semanticEnd < 0 ? semanticText.Length : Math.Max(semanticOffset, semanticEnd))];
+        string Visible(int start, int end)
+        {
+            var first = ends.FindIndex(at => at > start);
+            if (first < 0) return part.Text[start..end];
+            var last = starts.FindIndex(at => at >= end);
+            return semanticText[first..(last < 0 ? semanticText.Length : Math.Max(first, last))];
+        }
+
+        var quote = Visible(rawStart, rawEnd);
         if (string.IsNullOrWhiteSpace(quote)) quote = part.Text[rawStart..rawEnd];
         var before = part.Text[Math.Max(0, rawStart - 48)..rawStart];
         var after = part.Text[rawEnd..Math.Min(part.Text.Length, rawEnd + 48)];
         var soleFormula = formulas.Length == 1 && formulas[0].OriginalLength == rawEnd - rawStart ? formulas[0] : null;
+        var table = soleFormula is null
+            ? ReadingTables(part.Text, tokens).FirstOrDefault(item => IsWholeTableSelection(item, rawStart, rawEnd))
+            : null;
+        var tableMarkup = table is null ? null : part.Text.Substring(table.Start, table.Length);
+        List<AiSelectionPart>? preview = null;
+        if (table is null && soleFormula is null && formulas.Length > 0)
+        {
+            preview = [];
+            var at = rawStart;
+            foreach (var formula in formulas)
+            {
+                if (formula.OriginalOffset > at)
+                    preview.Add(new("text", Visible(at, formula.OriginalOffset)));
+                preview.Add(new("formula", formula.Source)
+                {
+                    Display = formula.Display,
+                    CopyTex = formula.CopyTex == formula.Source ? null : formula.CopyTex
+                });
+                at = formula.OriginalOffset + formula.OriginalLength;
+            }
+            if (at < rawEnd) preview.Add(new("text", Visible(at, rawEnd)));
+        }
         var anchor = new AiAnswerAnchor(turn.Id, part.Id, rawStart, rawEnd - rawStart, quote.Trim(), part.Revision)
         {
             TextOffset = semanticOffset, CapturedRevisionId = turn.RevisionHistory?.LastOrDefault()?.Id ?? "original",
             PreviewBefore = before, PreviewAfter = after,
-            PreviewKind = soleFormula is null ? null : "formula", PreviewSource = soleFormula?.Source, PreviewNumber = soleFormula?.Number
+            PreviewKind = soleFormula is null ? null : "formula", PreviewSource = soleFormula?.Source, PreviewNumber = soleFormula?.Number,
+            PreviewTableMarkdown = tableMarkup, PreviewParts = preview
         };
         return (turn, anchor, before, after);
+    }
+
+    private static bool IsWholeTableSelection(MacReadingTable table, int start, int end)
+    {
+        if (start < table.Start || end > table.Start + table.Length) return false;
+        var visible = table.Rows.SelectMany(row => row).Where(cell => cell.Length > 0).ToArray();
+        return visible.Length > 0 && start <= visible[0].Start && end >= visible[^1].Start + visible[^1].Length;
     }
 
     private static MacAnswerSegment[] AnswerSegments(AiTurn turn)

@@ -1,0 +1,202 @@
+"""Verify ordinary and blocking exercises through the macOS AI bridge."""
+
+import argparse
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import json
+import os
+import subprocess
+import tempfile
+
+
+def check_practice(folder, bridge):
+    workspace = folder / 'project'
+    workspace.mkdir()
+    (workspace / 'notes.txt').write_text('TEST_EXERCISE_ATTACHMENT', encoding='utf-8')
+    home = folder / 'home'
+    projects = home / 'ai' / 'projects'
+    projects.mkdir(parents=True)
+    notebook = projects / (sha256(str(workspace).upper().encode()).hexdigest().upper() + '.json')
+    environment = dict(os.environ, TEXEED_HOME=str(home))
+    seen = []
+    state = {'mode': '', 'calls': 0}
+    answer = '填练习 {{text:answer}}。\n\n{{textarea:reason}}\n\n{{radio:option:red:红色}} {{radio:option:blue:蓝色}}\n\n{{checkbox:confirm:确认}} {{file:notes:整理笔记}}\n\n`{{text:example}}`'
+    clock = '2026-11-28T12:00:00Z'
+    notebook.write_text(json.dumps(dict(ActiveConversationId='form',Conversations=[dict(Id='form', Title='Native fixture', Permission=2, Draft='保留尚未发送的编辑框草稿',
+        Turns=[dict(Id='practice', Question='出练习', Answer=answer, CreatedAt=clock, SentAt=clock, AnsweredAt=clock, Incomplete=False,
+                    Segments=[dict(Id='practice-segment', Kind='final', Text=answer, CreatedAt=clock)],
+                    texeedFormProtocolVersion=1, texeedFormDraftV1={'answer':'既有草稿'}, unknownFormData='keep')])]),ensure_ascii=False))
+
+    def call(command, **args):
+        body = {'command':command, 'root':str(workspace), 'conversationId':'form'} | args
+        response = subprocess.run(bridge, input=json.dumps(body), env=environment, capture_output=True, text=True, timeout=18)
+        assert response.returncode == 0, (response.stdout, response.stderr)
+        events = [json.loads(x) for x in response.stdout.splitlines()]
+        return events[-1]
+
+    def success(cmd, **values):
+        r = call(cmd, **values)
+        assert r['ok'], (cmd, r)
+        return r['result']['conversations'][0]
+
+    def edited(turn, segment, kind, key, value):
+        return success('aiFormUpdate', turnId=turn, formEdit=dict(segmentId=segment,type=kind,id=key,value=value))
+
+    def fields(turn):
+        return [(block['segmentId'], x) for block in turn['form']['blocks'] for x in block['fields']]
+
+    def choose(turn, field_id):
+        return next((segment, item) for segment,item in fields(turn) if item['id'] == field_id)
+
+    def message(text):
+        return {'type':'message','role':'assistant','content':[{'type':'output_text','text':text}]}
+
+    class Responses(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            pass
+        def do_POST(self):
+            payload=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            seen.append(payload)
+            state['calls'] += 1
+            mode, count = state['mode'], state['calls']
+            try:
+                names=[x['name'] for x in payload.get('tools', [])]
+                assert 'await_user_input' in names and set(names) <= {'await_user_input','attachments'}, names
+                wire = json.dumps(payload, ensure_ascii=False)
+                def contains(value):
+                    escaped = json.dumps(value)[1:-1].replace(chr(92), chr(92) * 2)
+                    return value in wire or escaped.casefold() in wire.casefold()
+                if mode == 'ordinary':
+                    assert all(x in wire for x in ['新作答', '两行', 'blue', 'notes.txt']), wire
+                    value = [message('练习已接收。')]
+                elif mode == 'grade':
+                    stored=json.loads(notebook.read_text())['Conversations'][0]['Turns'][-1]['Id']
+                    assert '需要批改' in wire and '再次作答' in wire
+                    grading={'forms':[{'turn':'practice','submission':stored,'fields':{'text:answer':{'result':'incorrect','comment':'需要核对'}}}]}
+                    value=[message('见评语。\n\n```texeed-grade\n'+json.dumps(grading,ensure_ascii=False)+'\n```\n')]
+                elif mode in ('waiting', 'second') and count == 1:
+                    if mode == 'second': assert '用户确认的作答' in wire and contains('确认文本'), wire
+                    value=[dict(type='function_call',id='fc'+mode,call_id='wait'+mode,name='await_user_input',arguments='{}')]
+                elif mode == 'waiting':
+                    assert payload.get('tool_choice') == 'none'
+                    value=[message('请选择并确认。\n\n{{text:decision}}\n\n{{radio:choice:yes:是}} {{radio:choice:no:否}}')]
+                elif mode == 'second':
+                    assert payload.get('tool_choice') == 'none'
+                    value=[message('现在再回答一个问题。\n\n{{text:decision}}')]
+                elif mode == 'retryfail':
+                    self.send_error(400, 'fixture refusal')
+                    return
+                elif mode == 'end':
+                    assert all(contains(value) for value in ['后续答案', '确认文本']), wire
+                    value=[message('任务已经完成。')]
+                else: raise AssertionError(mode)
+            except Exception as error:
+                self.server.errors.append(str(error))
+                self.send_error(400, 'fixture mismatch')
+                return
+            data=('data: '+json.dumps(dict(type='response.completed',response=dict(output=value)),ensure_ascii=False)+'\n\n').encode()
+            self.send_response(200)
+            self.send_header('Content-Type','text/event-stream')
+            self.send_header('Content-Length',str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    server=ThreadingHTTPServer(('127.0.0.1',0), Responses)
+    server.errors=[]
+    thread=Thread(target=server.serve_forever,daemon=True)
+    thread.start()
+    (home/'ai'/'mac-profiles.json').write_text(json.dumps(dict(ActiveProfileId='forms',Profiles=[dict(Id='forms', Name='Local forms', BaseUrl=f'http://127.0.0.1:{server.server_port}/v1', Model='fixture', ReasoningEffort='', Kind='responses')])))
+    def mode(name):
+        state.update(mode=name, calls=0)
+    try:
+        c=success('aiNotebook')
+        t=c['turns'][0]
+        assert choose(t,'answer')[1]['value']=='既有草稿' and len(fields(t))==6
+        assert choose(t,'answer')[1]['start'] == answer.index('{{text:answer}}')
+        assert choose(t,'notes')[1]['start'] == answer.index('{{file:notes:整理笔记}}')
+        assert not call('aiFormUpdate',turnId='practice',formEdit=dict(segmentId='practice-segment',type='text',id='example',value='none'))['ok']
+        assert not call('aiFormUpdate',turnId='practice',formEdit=dict(segmentId='practice-segment',type='radio',id='option',value='bad'))['ok']
+        edited('practice','practice-segment','text','answer','新作答')
+        edited('practice','practice-segment','textarea','reason','两行\n说明')
+        edited('practice','practice-segment','radio','option','blue')
+        edited('practice','practice-segment','checkbox','confirm','true')
+        c=success('aiAttachmentAdd',turnId='practice',formEdit=dict(segmentId='practice-segment',type='file',id='notes'),attachments=[dict(kind='upload',path=str(workspace/'notes.txt'))])
+        assert choose(c['turns'][0],'notes')[1]['attachments']==['notes.txt']
+        assert success('aiNotebook')['draft']=='保留尚未发送的编辑框草稿'
+        mode('ordinary')
+        c=success('aiSend',text='',stream=True)
+        assert not server.errors, server.errors
+        assert c['turns'][-1]['answer']=='练习已接收。', c['turns'][-1]
+        assert c['turns'][0]['form']['canUnlock'] and all(item['locked'] for _,item in fields(c['turns'][0]))
+        assert c['draft']=='保留尚未发送的编辑框草稿'
+        assert not call('aiFormUpdate',turnId='practice',formEdit=dict(segmentId='practice-segment',type='text',id='answer',value='blocked'))['ok']
+        c=success('aiFormUnlock',turnId='practice')
+        assert choose(c['turns'][0],'answer')[1]['value']=='新作答'
+        edited('practice','practice-segment','text','answer','再次作答')
+        mode('grade')
+        c=success('aiSend',text='需要批改')
+        assert not server.errors, server.errors
+        graded=choose(c['turns'][0],'answer')[1]
+        assert not graded['locked'] and graded['grade']=='incorrect' and graded['feedback']=='需要核对', graded
+
+        mode('waiting')
+        c=success('aiSend',text='进入确认流程',stream=True)
+        assert not server.errors, server.errors
+        waiting=c['turns'][-1]; active_id=waiting['id']; original_len=len(c['turns'])
+        assert waiting['form']['state']=='waiting' and not waiting['form']['canConfirm'], waiting
+        first_segment=choose(waiting,'decision')[0]
+        assert not call('aiFormConfirm',turnId=active_id)['ok']
+        edited(active_id,first_segment,'text','decision','确认文本')
+        c=edited(active_id,first_segment,'radio','choice','yes')
+        assert c['turns'][-1]['form']['canConfirm']
+        assert success('aiNotebook')['turns'][-1]['form']['canConfirm'] and state['calls']==2
+
+        mode('retryfail')
+        c=success('aiFormConfirm',turnId=active_id,stream=True)
+        assert c['turns'][-1]['form']['state']=='retry', c['turns'][-1]
+        assert not call('aiFormConfirm',turnId=active_id)['ok']
+        mode('second')
+        c=success('aiFormRetry',turnId=active_id,stream=True)
+        assert not server.errors, server.errors
+        next_question=c['turns'][-1]
+        assert next_question['id']==active_id and len(c['turns'])==original_len and next_question['form']['state']=='waiting'
+        assert not next_question['form']['canConfirm']
+        choices=[(sid,item) for sid,item in fields(next_question) if item['id']=='decision']
+        assert len(choices)==2 and choices[0][1]['locked'] and choices[0][1]['value']=='确认文本' and not choices[1][1]['locked']
+        assert not call('aiFormUpdate',turnId=active_id,formEdit=dict(segmentId=first_segment,type='text',id='decision',value='bad'))['ok']
+        edited(active_id,choices[1][0],'text','decision','后续答案')
+        mode('end')
+        c=success('aiFormConfirm',turnId=active_id,stream=True)
+        assert not server.errors, server.errors
+        stored=json.loads(notebook.read_text())['Conversations'][0]['Turns']
+        assert len(stored)==original_len and stored[-1]['Id']==active_id and len(stored[-1]['InputReplies'])==2
+        assert stored[0]['unknownFormData']=='keep'
+        assert c['turns'][-1]['answer'].endswith('任务已经完成。') and c['draft']=='保留尚未发送的编辑框草稿'
+
+        mode('waiting')
+        c=success('aiSend',text='进入随后结束的确认流程')
+        assert not server.errors, server.errors
+        cancelled=c['turns'][-1]['id']
+        c=success('aiFormCancel',turnId=cancelled)
+        assert c['turns'][-1]['form']['state']=='finished' and all(field['locked'] for _,field in fields(c['turns'][-1]))
+        assert not call('aiFormConfirm',turnId=cancelled)['ok']
+        print('PASS ordinary text/multiline/radio/checkbox/file, independent draft, reopen/resubmit, grading, waiting persistence, confirmed same-turn failed/retried continuation, new same-field question, cancellation, unknown data')
+    finally:
+        server.shutdown()
+        thread.join()
+        server.server_close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    repository = Path(__file__).resolve().parents[2]
+    bundled = "artifacts/macos/TeXeed.app/Contents/Resources/Runtime/TeXeed.Mac.Bridge"
+    parser.add_argument("bridge", nargs="?", type=Path, default=repository / bundled)
+    executable = parser.parse_args().bridge.resolve()
+    bridge = [str(executable)]
+    if executable.suffix == ".dll":
+        bridge.insert(0, os.environ.get("DOTNET", "dotnet"))
+    with tempfile.TemporaryDirectory(prefix="texeed-ai-practice-") as directory:
+        check_practice(Path(directory), bridge)

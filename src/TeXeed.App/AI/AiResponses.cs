@@ -184,7 +184,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         if (tailStart < text.Length && char.IsLowSurrogate(text[tailStart])) tailStart++;
         return text[..head] + marker + text[tailStart..];
     }
-    internal async Task RunAsync(string model, IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history, IReadOnlyList<ProjectFile> files, Action<string> delta, Action<string> status, CancellationToken token, string reasoningEffort = "", AiToolRunner? toolRunner = null, Action<AiStreamEvent>? activity = null, string? instructionsOverride = null, AiPermission permission = AiPermission.FullAccess, Action<AiContextUsage>? usage = null, long? contextWindow = null, AiContextMemory? memory = null, Action<AiContextMemory>? compacted = null, int? compactThreshold = null, JsonArray? preparedInput = null, string? connectionIdentity = null, Func<string, CancellationToken, Task<AiMathCheck>>? proofread = null, bool resuming = false, bool isBranch = false, AiSteeringController? steering = null, IReadOnlySet<string>? formSourceIds = null, IReadOnlyList<AiForms.Submission>? formCurrentSubmissions = null, string? formCurrentSubmissionId = null, Action<IReadOnlySet<string>>? formGradingAvailable = null, AiRevisionRunner? revisionRunner = null, JsonObject? preparedResponseFormat = null, string? revisionNotice = null, Action? waitForInput = null)
+    internal async Task RunAsync(string model, IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history, IReadOnlyList<ProjectFile> files, Action<string> delta, Action<string> status, CancellationToken token, string reasoningEffort = "", AiToolRunner? toolRunner = null, Action<AiStreamEvent>? activity = null, string? instructionsOverride = null, AiPermission permission = AiPermission.FullAccess, Action<AiContextUsage>? usage = null, long? contextWindow = null, AiContextMemory? memory = null, Action<AiContextMemory>? compacted = null, int? compactThreshold = null, JsonArray? preparedInput = null, string? connectionIdentity = null, Func<string, CancellationToken, Task<AiMathCheck>>? proofread = null, bool resuming = false, bool isBranch = false, AiSteeringController? steering = null, IReadOnlySet<string>? formSourceIds = null, IReadOnlyList<AiForms.Submission>? formCurrentSubmissions = null, string? formCurrentSubmissionId = null, Action<IReadOnlySet<string>>? formGradingAvailable = null, AiRevisionRunner? revisionRunner = null, JsonObject? preparedResponseFormat = null, string? revisionNotice = null, Action? waitForInput = null, bool projectCompilationAvailable = true)
     {
         try
         {
@@ -425,7 +425,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                     revisionReminderSent = true;
                     reminder = "[TeXeed 改稿状态] 原回答尚未保存。请读取目标并用 apply_answer_revision 写回。若确需澄清，请用 await_revision_reply 保留任务并提出问题。";
                 }
-                else if (!presentingQuestion && toolRunner is not null && editsAwaitingCompile && !verificationReminderSent)
+                else if (!presentingQuestion && toolRunner is not null && projectCompilationAvailable && editsAwaitingCompile && !verificationReminderSent)
                 {
                     verificationReminderSent = true;
                     reminder = "[TeXeed 工作状态] 本轮已成功修改源码，最后一次修改之后尚未尝试 compile_project。请完成用户允许的实际验证；若用户禁止编译或存在具体阻碍，明确说明哪些内容未验证，不要声称已通过。不要重复已完成的修改。";

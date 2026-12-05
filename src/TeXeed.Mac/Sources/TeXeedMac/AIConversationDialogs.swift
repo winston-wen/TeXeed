@@ -109,6 +109,8 @@ import AppKit
     private var deleteArmedAt: Date?
     private var deleteHint: Task<Void, Never>?
     private let quoteImage: NSImage?
+    private let formulaPreview = NSImageView()
+    private var formulaSummary: NSTextField?
     private let canDelete: Bool
     var onDone: ((String, [AIPastedQuoteImage]) -> Void)?
     var onDraft: ((String, [AIPastedQuoteImage]) -> Void)?
@@ -125,7 +127,8 @@ import AppKit
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let height = (reference.summary.isEmpty ? 245.0 : 295.0) + (quoteImage == nil ? 0 : 82)
+        let hasFormula = reference.answerAnchor?.previewKind == "formula"
+        let height = (reference.summary.isEmpty ? 245.0 : 295.0) + (quoteImage == nil ? 0 : 82) + (hasFormula ? 55 : 0)
         let base = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: height))
         let title = NSTextField(labelWithString: reference.title)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -168,6 +171,13 @@ import AppKit
         pictures.spacing = 5
         var rows: [NSView] = [header]
         if !reference.summary.isEmpty { rows.append(summary) }
+        if hasFormula {
+            formulaSummary = summary
+            formulaPreview.imageScaling = .scaleProportionallyDown
+            formulaPreview.heightAnchor.constraint(equalToConstant: 54).isActive = true
+            formulaPreview.setAccessibilityLabel(reference.answerAnchor?.previewSource ?? "所选公式")
+            rows.append(formulaPreview)
+        }
         if let quoteImage {
             let preview = NSImageView(image: quoteImage)
             preview.imageScaling = .scaleProportionallyDown
@@ -184,6 +194,11 @@ import AppKit
         deletionStatus.textColor = .secondaryLabelColor
         view = base
         updatePictures()
+    }
+
+    func displayFormula(_ image: NSImage) {
+        formulaPreview.image = image
+        formulaSummary?.isHidden = true
     }
 
     override func viewDidAppear() {

@@ -182,6 +182,10 @@ import UniformTypeIdentifiers
         }
         wirePDFAnnotations(workspace.preview, for: nil)
         ai.onExternalReference = { [weak self] reference in self?.openWorkspaceReference(reference) }
+        ai.onProjectTool = { [weak self] request in
+            guard let self else { throw BridgeError(message: "项目已关闭。") }
+            return try await self.performAIProjectTool(request)
+        }
         workspace.preview.onUserScroll = { [weak self] in
             guard let self else { return }
             if primaryPreviewEntry == state.mainPath {
@@ -429,6 +433,71 @@ import UniformTypeIdentifiers
     private func cancelPDFMarking(except survivor: PDFPreview? = nil) {
         let docked = workspace.additionalDocks.paths.compactMap { workspace.additionalDocks.preview(for: $0) }
         for preview in [workspace.preview] + docked where preview !== survivor { preview.cancelAnnotation() }
+    }
+
+    private func performAIProjectTool(_ request: AIProjectToolRequest) async throws -> AIProjectToolReply {
+        let root = AIProjectToolMailbox.canonicalPath(request.root)
+        func validate() throws {
+            try Task.checkCancellation()
+            guard !state.opening, let project = state.entry?.project,
+                  AIProjectToolMailbox.canonicalPath(project.root) == root else {
+                throw BridgeError(message: "项目已切换，操作已停止。")
+            }
+        }
+
+        try validate()
+        switch request.name {
+        case .list:
+            let prefix = root.hasSuffix("/") ? root : root + "/"
+            let files = state.files.values.filter { AIProjectToolMailbox.canonicalPath($0.path).hasPrefix(prefix) }
+                .map { ($0.isEditable ? "[源码] " : "[资源] ") + $0.relativePath }
+                .sorted()
+            return .success(files.prefix(3_000).joined(separator: "\n"))
+        case .read:
+            return .success(request.path.flatMap { state.aiFile($0)?.text })
+        case .replace:
+            guard let path = request.path, let relative = request.relative, let expected = request.expected,
+                  let start = request.offset, let length = request.length, let replacement = request.replacement,
+                  start >= 0, length >= 0, start <= (expected as NSString).length - length else {
+                return .failure("源码修改请求不完整。")
+            }
+            let file: ProjectFile
+            if let open = state.aiFile(path) { file = open.file }
+            else {
+                var read = BridgeRequest("read")
+                read.root = root
+                read.path = relative
+                file = try await Bridge.required(read)
+            }
+            try validate()
+            await workspace.flushMarkdownTable()
+            try validate()
+            let latest = state.aiFile(path)?.text ?? file.content
+            guard file.isEditable, AIProjectToolMailbox.canonicalPath(file.path) == path,
+                  latest.utf16.elementsEqual(expected.utf16) else {
+                return .failure("源码已改变，请重新读取后再修改。")
+            }
+            let localFilePath = URL(fileURLWithPath: file.path).standardizedFileURL.path
+            let range = NSRange(location: start, length: length)
+            guard let updated = workspace.editor.applyAIReplacement(path: localFilePath, expected: expected, range: range,
+                                                                      replacement: replacement) else {
+                return .failure("编辑器中的源码已改变，或正在输入候选文字。")
+            }
+            state.retainAIEdit(updated, file: file)
+            return .success(updated)
+        case .create:
+            guard let relative = request.relative, let text = request.content else { return .failure("新建源码请求不完整。") }
+            var create = BridgeRequest("aiProjectCreate")
+            create.root = root
+            create.path = relative
+            create.text = text
+            let file: ProjectFile = try await Bridge.required(create)
+            try validate()
+            state.retainAIFile(file)
+            return .success(file.relativePath)
+        case .save:
+            return .success(try await state.saveAIProject(from: root))
+        }
     }
 
     private func openWorkspaceReference(_ reference: AIReference) {

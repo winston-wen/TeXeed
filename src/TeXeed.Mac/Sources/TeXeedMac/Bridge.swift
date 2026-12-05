@@ -120,6 +120,7 @@ struct BridgeRequest: Encodable {
     var tableColumn: Int?
     var tableValue: String?
     var tableKind: String?
+    var mathSpecs: [AIMathSpec]?
     var query: String?
     var pdfPath: String?
     var source: SourcePoint?
@@ -132,6 +133,7 @@ struct BridgeRequest: Encodable {
     var model: String?
     var reasoningEffort: String?
     var bearer: String?
+    var oauthAccount: AIOAuthAccount?
     var stream: Bool?
     var permission: AIConversationPermission?
     var answerSelection: AIAnswerSelection?
@@ -142,12 +144,14 @@ struct BridgeRequest: Encodable {
     var attachmentId: String?
     var attachmentSelected: Bool?
     var turnId: String?
+    var formEdit: AIPracticeEdit?
     var revisionVersion: String?
     var revisionChanges: [AIRevisionChange]?
     var revisionApproved: Bool?
     var revisionOperationId: String?
     var revisionTaskId: String?
     var revisionJoinRowId: String?
+    var projectToolMailbox: String?
 
     init(_ command: String, project: Project? = nil) {
         self.command = command

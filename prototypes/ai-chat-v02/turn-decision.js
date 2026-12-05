@@ -15,7 +15,7 @@ window.turnDecision=(()=>{
     const value=String(question.draft||''),id=esc(question.id);
     const fields=question.options?question.options.map(option=>
       '<label><input type="radio" name="'+id+'" data-decision-input value="'+esc(option)+'"'+(option===value?' checked':'')+'> '+esc(option)+'</label>').join(''):
-      '<textarea rows="2" data-decision-input aria-labelledby="question-'+id+'">'+esc(value)+'</textarea>';
+      '<textarea rows="3" data-decision-input aria-labelledby="question-'+id+'">'+esc(value)+'</textarea>';
     return history+'<section class="decision-question" aria-labelledby="question-'+id+'" data-decision="'+id+'"><p id="question-'+id+'">'+esc(question.question)+'</p>'+
       fields+'<div class="decision-actions"><button type="button" data-decision-action="confirm"'+(value.trim()?'':' disabled')+
       '>确认并继续</button><button type="button" data-decision-action="cancel">结束本轮</button></div></section>';
@@ -74,7 +74,8 @@ window.turnDecision=(()=>{
         return;
       }
       const previous=turn.answer,undo=finish(turn);
-      turn.answer=question.results?.[question.options?.indexOf(question.draft)]||'已收到你的回答。';
+      const reply=question.results?.[question.options?.indexOf(question.draft)]||'已收到你的回答。';
+      turn.answer=[previous,reply].filter(Boolean).join('\n\n');
       if(!persist()){undo();turn.answer=previous;}
       if(visible)renderTurns();
     },playbackResponseMs));

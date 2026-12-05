@@ -11,7 +11,18 @@ internal sealed record MacAiProfile(string Id, string Name, string BaseUrl, stri
         if (string.IsNullOrWhiteSpace(Id) || Id.Length > 128 || Id.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('-' or '_')))
             throw new ArgumentException("连接 ID 无效。");
         if (string.IsNullOrWhiteSpace(Name) || Name.Length > 200) throw new ArgumentException("请填写 1–200 字的连接名称。");
-        if (Kind is not ("responses" or "magpie")) throw new ArgumentException("请选择 Responses 或 Magpie 连接。");
+        if (Kind is not ("responses" or "magpie" or "chatgpt")) throw new ArgumentException("请选择 ChatGPT、Responses 或 Magpie 连接。");
+        if (Kind == "chatgpt")
+        {
+            if (!string.IsNullOrWhiteSpace(BaseUrl) &&
+                !string.Equals(BaseUrl.Trim().TrimEnd('/'), ChatGptLogin.Resource, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("ChatGPT 登录的 API 地址由服务固定。");
+            return this with
+            {
+                Name = Name.Trim(), BaseUrl = ChatGptLogin.Resource,
+                Model = Model?.Trim() ?? "", ReasoningEffort = ReasoningEffort?.Trim() ?? ""
+            };
+        }
         if (!Uri.TryCreate(BaseUrl?.Trim(), UriKind.Absolute, out var uri) || string.IsNullOrWhiteSpace(uri.Host)
             || !(uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)
             || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
@@ -32,6 +43,7 @@ internal sealed record MacAiProfile(string Id, string Name, string BaseUrl, stri
         var key = input?.Trim() ?? "";
         if (key.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))) throw new ArgumentException("密钥不能包含空格或换行。");
         if (key.Length > 0) return key;
+        if (Kind == "chatgpt") throw new InvalidOperationException("请在 AI 设置中登录所选的 ChatGPT 账号。");
         if (!new Uri(BaseUrl).IsLoopback) throw new InvalidOperationException("请在 AI 设置中填写该连接的密钥。");
         return Kind == "magpie" ? "magpie-texeed" : "";
     }

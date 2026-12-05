@@ -246,7 +246,83 @@ import AppKit
     }
 
     func edit(_ content: String) {
-        guard !opening, let path = activePath, let file = files[path], file.isEditable else { return }
+        guard let path = activePath else { return }
+        applyEdit(content, at: path)
+    }
+
+    func aiFile(_ canonicalPath: String) -> (file: ProjectFile, text: String)? {
+        guard let project = entry?.project else { return nil }
+        let root = AIProjectToolMailbox.canonicalPath(project.root)
+        guard canonicalPath.hasPrefix(root.hasSuffix("/") ? root : root + "/") else { return nil }
+        if let file = files[canonicalPath], file.isEditable { return (file, dirty[file.path] ?? file.content) }
+        guard let (path, file) = files.first(where: { $0.value.isEditable && AIProjectToolMailbox.canonicalPath($0.key) == canonicalPath }) else { return nil }
+        return (file, dirty[path] ?? file.content)
+    }
+
+    func retainAIFile(_ file: ProjectFile) {
+        let path = cleaned(file.path)
+        if files[path] == nil || files[path]?.isEditable == false { files[path] = file }
+        if !tabs.contains(path) { tabs.append(path) }
+        onState?()
+        scheduleIndex()
+    }
+
+    func retainAIEdit(_ content: String, file: ProjectFile) {
+        let path = cleaned(file.path)
+        if files[path] == nil || files[path]?.isEditable == false { files[path] = file }
+        if !tabs.contains(path) { tabs.append(path) }
+        if path != activePath || !(dirty[path] ?? files[path]?.content ?? file.content).utf16.elementsEqual(content.utf16) {
+            applyEdit(content, at: path)
+        } else { onState?() }
+    }
+
+    func saveAIProject(from expectedRoot: String) async throws -> String {
+        let startingEntry = mainPath
+        func current() -> Project? {
+            guard !opening, mainPath == startingEntry, let project = entry?.project,
+                  AIProjectToolMailbox.canonicalPath(project.root) == expectedRoot else { return nil }
+            return project
+        }
+        while building {
+            guard current() != nil else { throw BridgeError(message: "工作区已经切换。") }
+            try await Task.sleep(for: .milliseconds(60))
+        }
+        try Task.checkCancellation()
+        guard let project = current() else { throw BridgeError(message: "工作区已经切换。") }
+        liveTask?.cancel()
+        liveTask = nil
+        let prefix = expectedRoot.hasSuffix("/") ? expectedRoot : expectedRoot + "/"
+        let snapshot = dirty.filter { AIProjectToolMailbox.canonicalPath($0.key).hasPrefix(prefix) }
+        if snapshot.isEmpty { return "已保存项目修改。" }
+        building = true
+        updateStatus("正在保存项目修改…")
+        defer {
+            building = false
+            onState?()
+            if !queuedMarkdownSaves.isEmpty {
+                let paths = queuedMarkdownSaves
+                queuedMarkdownSaves.removeAll()
+                runBuild(compile: false, markdown: paths)
+            }
+            if !building, queuedBuild {
+                queuedBuild = false
+                runBuild(compile: true)
+            }
+        }
+        do {
+            _ = try await write(snapshot, project: project)
+            let isDirty = dirty.keys.contains { AIProjectToolMailbox.canonicalPath($0).hasPrefix(prefix) }
+            let message = isDirty ? "已保存先前的修改，仍有新编辑。" : "已保存项目修改。"
+            updateStatus(message)
+            return message
+        } catch {
+            updateStatus("保存失败")
+            throw error
+        }
+    }
+
+    private func applyEdit(_ content: String, at path: String) {
+        guard !opening, let file = files[path], file.isEditable else { return }
         dirty[path] = content.utf16.elementsEqual(file.content.utf16) ? nil : content
         syncRevision += 1
         for key in entryOrder { entries[key]?.current = false }

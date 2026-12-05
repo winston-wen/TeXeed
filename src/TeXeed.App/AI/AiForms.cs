@@ -157,7 +157,7 @@ internal static class AiForms
     internal static bool HasSameControls(AiTurn before, AiTurn after) =>
         Tokens(before).Select(match => match.Value).SequenceEqual(Tokens(after).Select(match => match.Value));
 
-    private static IEnumerable<Match> Tokens(AiTurn turn)
+    internal static IEnumerable<Match> Tokens(AiTurn turn)
     {
         static IEnumerable<Match> Inlines(ContainerInline inline, bool repaired)
         {

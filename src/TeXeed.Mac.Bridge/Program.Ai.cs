@@ -38,6 +38,9 @@ internal static partial class Program
             return await ExecuteAiReferenceAsync(root, request, ct);
         if (request.Command is BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove)
             return await ExecuteAiAttachmentAsync(request, ct);
+        if (request.Command is BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or
+            BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel)
+            return await ExecuteAiFormAsync(root, request, output, ct);
         if (request.Command is BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin)
             return await ExecuteRevisionAsync(root, request, ct);
@@ -115,6 +118,7 @@ internal static partial class Program
         // Serialize sends in one conversation without blocking draft saves or other conversations.
         using var send = await MacAiProfiles.LockAsync(AiStorage.NotebookPath(root) + ".send-" + AiStorage.Hash(conversationId), ct);
         AiTurn pending;
+        MacProjectToolSession? projectTools;
         AiTurn[] history;
         List<AiEntry> batch;
         var retrying = request.TurnId is not null;
@@ -122,6 +126,7 @@ internal static partial class Program
         {
             var book = AiStorage.Load(root);
             var conversation = FindConversation(book, conversationId);
+            projectTools = MacProjectToolSession.Open(root, conversation.Id, conversation.Permission, request.ProjectToolMailbox, output);
             var model = NormalizeModel(request.Model) ?? NormalizeModel(conversation.SelectedModelId) ?? profile.Model;
             var effort = request.ReasoningEffort?.Trim() ?? conversation.SelectedReasoningEffort?.Trim() ?? profile.ReasoningEffort;
             if (string.IsNullOrWhiteSpace(model)) throw new ArgumentException("请先选择 AI 模型。");
@@ -133,13 +138,14 @@ internal static partial class Program
                 .Where(turn => turn.Id != retry?.Id && (!turn.IsIncomplete && !turn.IsWaitingForInput || turn.ContextEntries.Any(entry => entry.HasAttachments)))
                 .Select(turn => turn with { Answer = turn.IsIncomplete || turn.IsWaitingForInput ? "" : CurrentAnswer(turn) }).ToArray();
             var submitted = retry is null ? SnapshotSelectedEntries(root, conversation, ct) : retry.SentAnnotations.Select(item => item.Snapshot()).ToList();
+            var forms = retry is null ? PendingPracticeSubmissions(conversation, submitted) : AiForms.AllFromTurn(retry);
             if (retry is not null) text = retry.Prompt ?? (submitted.Count == 0 ? retry.DisplayQuestion : "");
             if (submitted.Any(entry => entry.HasUnresolvedAttachmentMetadata))
                 throw new InvalidOperationException("旧版附件元数据无法安全匹配。原数据已保留。");
-            if (text.Length == 0 && (submitted.Count == 0 || submitted.Any(item => string.IsNullOrWhiteSpace(item.Question))))
+            if (forms.Count == 0 && text.Length == 0 && (submitted.Count == 0 || submitted.Any(item => string.IsNullOrWhiteSpace(item.Question))))
                 throw new ArgumentException("请在编辑栏描述要问的问题。");
             if (submitted.Count > 20 || submitted.Sum(item => (long)item.Question.Length + (item.AnswerAnchor?.Quote.Length ?? 0) +
-                    item.Sources.Sum(source => (long)source.Text.Length)) + text.Length > 80_000 ||
+                    item.Sources.Sum(source => (long)source.Text.Length)) + text.Length + forms.Sum(form => (long)AiForms.Describe(form).Length + 100) > 80_000 ||
                 submitted.Sum(item => item.PdfBlocks.Sum(block => (long)block.ImageBase64.Length)) > 24_000_000)
                 throw new ArgumentException("每批最多 20 个问题、8 万字符和约 18 MB 截图，请分批提交。");
             batch = submitted.Select(item =>
@@ -150,24 +156,26 @@ internal static partial class Program
             }).ToList();
             if (text.Length > 0) batch.Insert(0, new AiEntry { Title = "统一问题", Question = text });
             var question = text.Length > 0 ? text : string.Join("\n", submitted.Select(item => item.DisplayTitle + "：" + item.Question));
+            if (question.Length == 0 && forms.Count > 0) question = "提交填写的答案";
             var sentAt = DateTimeOffset.UtcNow;
             if (retry is not null)
             {
-                pending = retry with { Model = model, ReasoningEffort = effort, ConnectionProfileId = profile.Id, EndReason = null };
+                pending = AiForms.WithSubmissions(retry with { Model = model, ReasoningEffort = effort, ConnectionProfileId = profile.Id, EndReason = null }, forms);
                 conversation.Turns[^1] = pending;
                 conversation.UpdatedAt = sentAt;
             }
             else
             {
-                pending = new AiTurn(question, "")
+                pending = AiForms.WithSubmissions(new AiTurn(question, "")
                 {
                     Prompt = text, SentAt = sentAt, Incomplete = true, Model = model, SentAnnotations = submitted,
                     ReasoningEffort = effort, ConnectionProfileId = profile.Id
-                };
+                }, forms);
                 if (conversation.Turns.Count == 0 && conversation.Title == "新对话") conversation.Title = AiConversation.MakeTitle(question);
                 conversation.LastSentAt = conversation.UpdatedAt = sentAt;
                 conversation.Turns.Add(pending);
                 ConsumeSubmission(conversation, pending.SentAnnotations);
+                foreach (var form in forms) AiForms.Lock(conversation, form);
                 if (conversation.Draft.Trim() == text)
                 {
                     conversation.Draft = "";
@@ -175,63 +183,35 @@ internal static partial class Program
                         remaining.AdditionalData!.Remove(AiEntry.MentionTokenKey);
                 }
             }
+            foreach (var form in forms)
+                batch.Add(new AiEntry { Title = "用户填写的控件", Question = "本次提交消息标识：" + pending.Id + "\n" + AiForms.Describe(form) });
             book.ActiveConversationId = conversation.Id;
             AiStorage.Save(root, book);
         }
 
         output?.Publish(new("accepted", "", pending.Id));
-        var buffer = new AiStreamBuffer();
-        var progress = output is null ? null : new AiProgress(output, bearer);
-        string? reason = null;
-        string? failure = null;
-        try
-        {
-            await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, activity =>
-            {
-                buffer.Add(activity);
-                progress?.Observe(activity);
-            }, ct, retrying);
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { reason = "user"; }
-        catch (Exception error) when (error is InvalidOperationException or IOException or InvalidDataException
-            or HttpRequestException or JsonException or OperationCanceledException or ArgumentException or FormatException or KeyNotFoundException)
-        {
-            reason = "program";
-            failure = Redact(error.Message, bearer);
-        }
-        progress?.Finish();
-        var segments = buffer.Snapshot().Where(segment => !segment.IsTransientStatus).ToList();
-        foreach (var segment in segments)
-        {
-            segment.Text = Redact(segment.Text, bearer);
-            segment.Details = Redact(segment.Details, bearer);
-        }
-        var answer = string.Join("\n\n", segments.Where(segment => segment.Kind is "text" or "final").Select(segment => segment.Text));
-        if (string.IsNullOrWhiteSpace(answer) && retrying && reason is not null && !string.IsNullOrWhiteSpace(pending.Answer))
+        var result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, output, ct, retrying, projectTools);
+        var segments = result.Segments;
+        var answer = FormAnswer(segments);
+        if (string.IsNullOrWhiteSpace(answer) && retrying && result.Reason is not null && !string.IsNullOrWhiteSpace(pending.Answer))
         {
             segments.InsertRange(0, pending.Segments.Where(segment => segment.Id != "failure" && !segment.IsTransientStatus));
             answer = pending.Answer;
         }
-        if (string.IsNullOrWhiteSpace(answer) && reason is null)
-        {
-            reason = "program";
-            failure = "服务没有返回正文。";
-        }
-        var finished = DateTimeOffset.UtcNow;
-        if (failure is not null) segments.Add(new AiSegment { Id = "failure", Kind = "activity", Text = failure, CreatedAt = finished });
-        if (reason == "user") segments.Add(new AiSegment { Id = "failure", Kind = "activity", Text = "已停止。", CreatedAt = finished });
 
         using var resultAccess = await OpenNotebookLockAsync(root, CancellationToken.None);
         var saved = AiStorage.Load(root);
         var current = FindConversation(saved, conversationId);
         var index = current.Turns.FindIndex(turn => turn.Id == pending.Id && turn.Incomplete == true);
         if (index < 0) throw new IOException("会话已改变，无法保存本轮回答。");
-        current.Turns[index] = current.Turns[index] with
+        var finished = current.Turns[index] with
         {
-            Answer = answer, Segments = segments, Incomplete = reason is not null, EndReason = reason,
-            AnsweredAt = reason is null ? finished : null, EndedAt = reason is null ? null : finished
+            Answer = answer, Segments = segments, Incomplete = result.Reason is not null, EndReason = result.Reason,
+            AnsweredAt = result.Reason is null ? result.Finished : null, EndedAt = result.Reason is null ? null : result.Finished
         };
-        current.UpdatedAt = finished;
+        current.Turns[index] = result.Waiting && result.Reason is null ? AiTurnInput.WithQuestion(finished, segments) : finished;
+        SaveFormGrade(current, current.Turns[index], result.GradingSources);
+        current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();
         return NotebookSnapshot(saved);
@@ -243,6 +223,7 @@ internal static partial class Program
         var submitted = new List<AiEntry>();
         foreach (var entry in conversation.Entries)
         {
+            if (BelongsToBlockingForm(conversation, entry)) continue;
             var reference = entry.HasReference && entry.ReferenceSelected &&
                 (AiSessionExcerptReferences.IsPendingReference(conversation, entry) || entry.ReferenceSelection == true);
             var attachment = attachments.TryGetValue(entry.Id, out var prepared);
@@ -289,7 +270,8 @@ internal static partial class Program
             {
                 turn.Id, turn.Question, turn.Prompt, Answer = CurrentAnswer(turn), turn.CreatedAt, Incomplete = turn.IsIncomplete,
                 turn.EndReason, turn.SentTime, turn.AnswerTime, CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
-                Segments = AnswerSegments(turn),
+                Segments = conversation.Id == book.ActiveConversationId ? RenderAnswerSegments(conversation, turn) : AnswerSegments(turn),
+                Form = FormSnapshot(conversation, turn),
                 HasRevisions = turn.RevisionHistory is { Count: > 0 }, HasRevisionDraft = turn.UserRevisionDraft is not null,
                 References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
                     .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{turn.Id}:{item.index}")),
