@@ -20,11 +20,13 @@ def main():
     parser.add_argument("--sources", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-tab-drag")
     parser.add_argument("--measure-hover", action="store_true")
+    parser.add_argument("--overflow", action="store_true")
+    parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
     args = parser.parse_args()
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
-    if not bridge.is_file():
+    if not args.overflow and not bridge.is_file():
         parser.error(f"Missing compiled bridge: {bridge}")
 
     args.output.mkdir(parents=True, exist_ok=True)
@@ -33,6 +35,8 @@ def main():
     source.mkdir()
     for original in sorted(args.sources.glob("*.swift")):
         if original.name == "AppDelegate.swift":
+            if args.overflow:
+                continue
             code = original.read_text()
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
@@ -40,8 +44,19 @@ def main():
         else:
             shutil.copy2(original, source / original.name)
     binary = run / "TeXeedTabDragProbe"
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *map(str, source.glob("*.swift")),
-                    str(HERE / "Probe.swift"), "-o", str(binary)], check=True)
+    selected = "OverflowProbe.swift" if args.overflow else "Probe.swift"
+    switches = ["-O"] if args.overflow else []
+    subprocess.run(["swiftc", *switches, "-swift-version", "5", "-parse-as-library", *map(str, source.glob("*.swift")),
+                    str(HERE / "DockDrag.swift"), str(HERE / selected), "-o", str(binary)], check=True)
+    if args.overflow:
+        print("Evidence:", run, flush=True)
+        command = [binary, "--allow-old-overflow"] if args.allow_old_overflow else [binary]
+        result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+        (run / "overflow.log").write_text(result.stdout + result.stderr)
+        print(result.stdout + result.stderr, end="")
+        result.check_returncode()
+        (run / "overflow.json").write_text(result.stdout)
+        return
     home = run / "home"
     home.mkdir()
     project = run / "DockProject"

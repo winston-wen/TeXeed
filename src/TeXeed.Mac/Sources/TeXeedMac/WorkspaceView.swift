@@ -359,8 +359,8 @@ enum SidebarMode: Int, CaseIterable {
     private let emptyRows = NSTextField(wrappingLabelWithString: "")
     private let leftTabs = NSStackView()
     private let rightTabs = NSStackView()
-    private let leftTabsScroll = NSScrollView()
-    private let rightTabsScroll = NSScrollView()
+    private let leftTabsScroll = WorkspaceTabStrip()
+    private let rightTabsScroll = WorkspaceTabStrip()
     private let editorPane = NSView(frame: NSRect(x: 296, y: 0, width: 485, height: 767))
     private let previewPane = NSView(frame: NSRect(x: 783, y: 0, width: 477, height: 767))
     private let editorBody = NSView()
@@ -522,6 +522,8 @@ enum SidebarMode: Int, CaseIterable {
         split.needsDisplay = true
         paint(sidebarDivider, palette.line)
         for view in [sidebarPane, railHost] + bars { paint(view, palette.sidebar) }
+        leftTabsScroll.applyPalette(palette)
+        rightTabsScroll.applyPalette(palette)
         paint(editorPane, palette.editor)
         paint(previewBody, palette.preview)
         for label in [status, cursor, rightCursor, noTab, previewStatus, leftPreviewStatus, emptyRows, sidebarTitle, priorityHeading, priorityHint] { label.textColor = palette.muted }
@@ -875,13 +877,19 @@ enum SidebarMode: Int, CaseIterable {
             let previous = group == .left ? leftTabDefinitions : rightTabDefinitions
             guard previous != next else { continue }
             if group == .left { leftTabDefinitions = next } else { rightTabDefinitions = next }
-            renderTabs(next, in: group == .left ? leftTabs : rightTabs, selection: { [weak self] path in
+            let strip = group == .left ? leftTabs : rightTabs
+            renderTabs(next, in: strip, selection: { [weak self] path in
                 guard let self else { return }
                 activateBaseTab(path)
                 if let source = Self.sourcePath(forTabKey: path) { selectSourceTab?(source) }
                 else { selectPreviewTab?(path) }
             }, close: { [weak self] key in self?.closeBaseTab(key) },
                        show: { [weak self] path in self?.showSourceTabPreview?(path) })
+            if let index = next.firstIndex(where: { $0.selected }),
+               next[index] != previous.first(where: { $0.selected }) {
+                let scroll = group == .left ? leftTabsScroll : rightTabsScroll
+                scroll.revealAfterLayout(strip.arrangedSubviews[index])
+            }
         }
     }
 
@@ -890,11 +898,7 @@ enum SidebarMode: Int, CaseIterable {
             let view = group == .left ? editorPane : primaryPreviewPane
             guard !view.isHiddenOrHasHiddenAncestor, view.bounds.contains(view.convert(location, from: nil)) else { continue }
             let scroll = group == .left ? leftTabsScroll : rightTabsScroll
-            let strip = group == .left ? leftTabs : rightTabs
-            let inHeader = scroll.bounds.contains(scroll.convert(location, from: nil))
-            let point = strip.convert(location, from: nil)
-            let slot = inHeader ? strip.arrangedSubviews.firstIndex { point.x < $0.frame.midX } ?? strip.arrangedSubviews.count : nil
-            return (group, slot, view.convert(view.bounds, to: additionalDocks))
+            return (group, scroll.insertionIndex(at: location), view.convert(view.bounds, to: additionalDocks))
         }
         return nil
     }
@@ -1326,12 +1330,10 @@ enum SidebarMode: Int, CaseIterable {
         return bar
     }
 
-    private func appendTabBar(_ scroll: NSScrollView, tabs: NSStackView, to stack: NSStackView) {
-        scroll.hasHorizontalScroller = false
-        scroll.drawsBackground = false
+    private func appendTabBar(_ scroll: WorkspaceTabStrip, tabs: NSStackView, to stack: NSStackView) {
         let document = NSView()
         scroll.documentView = document
-        scroll.contentView.postsBoundsChangedNotifications = true
+        scroll.items = tabs
         tabs.orientation = .horizontal
         tabs.alignment = .centerY
         tabs.spacing = 3

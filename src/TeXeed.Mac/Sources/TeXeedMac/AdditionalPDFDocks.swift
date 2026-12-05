@@ -208,8 +208,15 @@ final class AdditionalPDFDocks: NSView {
         case base(WorkspaceTabGroup)
         case dock(String)
     }
+    private struct EdgeDrag {
+        let path: String
+        let header: WorkspaceTabStrip
+        let point: CGPoint
+    }
     private var reorderedStrip: Strip?
     private var lastStripPoint: CGPoint?
+    private var edgeDrag: EdgeDrag?
+    private var edgeScrollTimer: Timer?
     private var palette = Palette(dark: true)
     private var invert = true
     private var autoCrop = true
@@ -319,11 +326,21 @@ final class AdditionalPDFDocks: NSView {
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
 
     override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        guard let path = draggedPath(sender), let target = destination(for: path, at: sender.draggingLocation) else {
+        let location = sender.draggingLocation
+        guard let path = draggedPath(sender), let target = destination(for: path, at: location) else {
+            stopEdgeScroll()
             cue.isHidden = true
             return []
         }
-        if reorderInOriginalStrip(path, destination: target.destination, at: sender.draggingLocation) {
+        let header = (sender.draggingSource as? PDFDockTab)?.enclosingScrollView as? WorkspaceTabStrip
+        var destination = target.destination
+        if let header, edgeDrag?.point != location, let step = header.edgeStep(at: location),
+           originalStrip(path, destination: destination) != nil {
+            header.scroll(by: step)
+            if let updated = self.destination(for: path, at: location) { destination = updated.destination }
+        }
+        trackEdgeScroll(path, in: header, at: location)
+        if reorderInOriginalStrip(path, destination: destination, at: location) {
             cue.isHidden = true
             return .move
         }
@@ -343,20 +360,19 @@ final class AdditionalPDFDocks: NSView {
         return onDrop?(path, target.destination) == true
     }
 
-    private func reorderInOriginalStrip(_ path: String, destination: Destination, at point: CGPoint) -> Bool {
-        let strip: Strip
-        let slot: Int
+    private func originalStrip(_ path: String, destination: Destination) -> (Strip, Int)? {
         switch destination {
         case let .base(group, index?, false) where baseOwner?(path) == group:
-            strip = .base(group)
-            slot = index
+            return (.base(group), index)
         case let .dock(id, index?) where layoutState?.group(containing: path)?.id == id:
-            strip = .dock(id)
-            slot = index
+            return (.dock(id), index)
         default:
-            return false
+            return nil
         }
+    }
 
+    private func reorderInOriginalStrip(_ path: String, destination: Destination, at point: CGPoint) -> Bool {
+        guard let (strip, slot) = originalStrip(path, destination: destination) else { return false }
         guard point != lastStripPoint else { return true }
         lastStripPoint = point
         switch strip {
@@ -374,7 +390,47 @@ final class AdditionalPDFDocks: NSView {
         return true
     }
 
+    private func trackEdgeScroll(_ path: String, in header: WorkspaceTabStrip?, at point: CGPoint) {
+        guard let header, header.edgeStep(at: point) != nil else { stopEdgeScroll(); return }
+        edgeDrag = EdgeDrag(path: path, header: header, point: point)
+        guard edgeScrollTimer == nil else { return }
+        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] timer in
+            MainActor.assumeIsolated {
+                guard let self else { timer.invalidate(); return }
+                self.scrollDragAtEdge()
+            }
+        }
+        edgeScrollTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func scrollDragAtEdge() {
+        guard let drag = edgeDrag, drag.header.window === window,
+              let step = drag.header.edgeStep(at: drag.point) else { stopEdgeScroll(); return }
+        drag.header.scroll(by: step)
+        guard let slot = drag.header.insertionIndex(at: drag.point) else { return }
+        let original: Destination
+        if let group = baseOwner?(drag.path) {
+            original = .base(group: group, index: slot, split: false)
+        } else if let group = layoutState?.group(containing: drag.path) {
+            original = .dock(id: group.id, index: slot)
+        } else {
+            stopEdgeScroll()
+            return
+        }
+        // A fixed window point can cross more tab midpoints as the original strip scrolls.
+        lastStripPoint = nil
+        _ = reorderInOriginalStrip(drag.path, destination: original, at: drag.point)
+    }
+
+    private func stopEdgeScroll() {
+        edgeScrollTimer?.invalidate()
+        edgeScrollTimer = nil
+        edgeDrag = nil
+    }
+
     private func finishDrag() {
+        stopEdgeScroll()
         cue.isHidden = true
         lastStripPoint = nil
         guard let strip = reorderedStrip else { return }
@@ -608,7 +664,7 @@ private final class AdditionalPDFPane: NSView {
     var onSelect: ((String) -> Void)?
     var onClose: (([String]) -> Void)?
 
-    private let header = NSScrollView()
+    private let header = WorkspaceTabStrip()
     private let strip = NSStackView()
     private var tabs: [String] = []
     private var active: String?
@@ -621,13 +677,12 @@ private final class AdditionalPDFPane: NSView {
         super.init(frame: frame)
         clipsToBounds = true
         setAccessibilityIdentifier("TeXeed.PreviewGroup")
-        header.drawsBackground = false
-        header.hasHorizontalScroller = false
         strip.orientation = .horizontal
         strip.alignment = .centerY
         strip.spacing = 3
         strip.edgeInsets = NSEdgeInsets(top: 0, left: 5, bottom: 0, right: 5)
         header.documentView = strip
+        header.items = strip
         addSubview(header)
     }
 
@@ -645,12 +700,7 @@ private final class AdditionalPDFPane: NSView {
         }
     }
 
-    func insertionIndex(at location: CGPoint) -> Int? {
-        let inHeader = header.convert(location, from: nil)
-        guard header.bounds.contains(inHeader) else { return nil }
-        let point = strip.convert(location, from: nil)
-        return strip.arrangedSubviews.firstIndex { point.x < $0.frame.midX } ?? tabs.count
-    }
+    func insertionIndex(at location: CGPoint) -> Int? { header.insertionIndex(at: location) }
 
     func reorderTabs(_ move: WorkspaceTabReorder) -> Bool {
         let arranged = strip.arrangedSubviews
@@ -673,6 +723,7 @@ private final class AdditionalPDFPane: NSView {
             mountedPreview = preview
         }
         guard paths != tabs || active != self.active else { return }
+        let revealActive = active != self.active
         tabs = paths
         self.active = active
         for view in strip.arrangedSubviews { strip.removeArrangedSubview(view); view.removeFromSuperview() }
@@ -691,6 +742,7 @@ private final class AdditionalPDFPane: NSView {
             tab.menu = menu
             close.menu = menu
             strip.addArrangedSubview(chip)
+            if revealActive, path == active { header.revealAfterLayout(chip) }
         }
         applyAppearance(palette)
         needsLayout = true
@@ -698,7 +750,7 @@ private final class AdditionalPDFPane: NSView {
 
     func applyAppearance(_ palette: Palette) {
         self.palette = palette
-        paint(header, palette.sidebar)
+        header.applyPalette(palette)
         for (index, view) in strip.arrangedSubviews.enumerated() {
             guard let chip = view as? NSStackView, tabs.indices.contains(index),
                   let tab = chip.arrangedSubviews.first as? PDFDockTab else { continue }
