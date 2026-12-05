@@ -1,0 +1,63 @@
+{
+  "operation": "Cold AppKit project, source tabs A → B → A, activate original source annotation, add 乙 and confirm Ctrl+Enter.",
+  "fixtureSourceHash": "5AD799FBF6B876AD8C1496C8709323822CE6DD644309BE2FBDEC8B570B1F2312",
+  "geometryUnits": "AppKit points in the window coordinate space, positive y up",
+  "input": "In-process native mouse events for the tabs. The numbered point was hit-tested, then the button's native action was dispatched without foreground input.",
+  "coldBridge": {
+    "B55": {
+      "readingNumber": null,
+      "hasCompactIndex": false
+    },
+    "candidate": {
+      "readingNumber": 1,
+      "coldIndexNumber": 1
+    }
+  },
+  "native": {
+    "before": false,
+    "caret": 4,
+    "draft": "保留主输入草稿",
+    "foregroundChanged": false,
+    "glyphOffsetAfterInsertion": 57,
+    "id": "legacy-source",
+    "millisecondsToFocus": 207.031417,
+    "netLiveMallocBytes": 1796160,
+    "pinFrame": [
+      806.5,
+      624.5,
+      28,
+      24
+    ],
+    "pinFrameAfterInsertion": [
+      806.5,
+      605.75,
+      28,
+      24
+    ],
+    "sourceTabsRoundTrip": true,
+    "visibleSourceControls": 2
+  },
+  "viewportGeometry": {
+    "afterInsertion": [
+      670,
+      355.75,
+      28,
+      24
+    ],
+    "ambiguousLegacyHidden": true,
+    "fixtureUTF16": [
+      45,
+      15
+    ],
+    "foregroundChanged": false,
+    "hiddenInOtherFile": true,
+    "initial": [
+      670,
+      374.5,
+      28,
+      24
+    ],
+    "legacyRelocatesUniquely": true,
+    "targetRetained": "legacy-source"
+  }
+}

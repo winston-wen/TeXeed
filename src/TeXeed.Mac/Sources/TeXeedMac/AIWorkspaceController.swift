@@ -44,6 +44,7 @@ import AppKit
     private let entriesController = AIEntriesController()
     private var entriesKind: String?
     private let annotationPopover = NSPopover()
+    private weak var annotationAnchorView: NSView?
     private var annotationEditor: AIAnnotationEditor?
     private var annotationTask: Task<Void, Never>?
     private var annotationWrite: Task<AINotebook, Error>?
@@ -68,6 +69,31 @@ import AppKit
     var currentConversationID: String? { selectedID }
     var projectRoot: String? { root }
     var hasLoadedConversation: Bool { conversation != nil }
+    private(set) var pendingSourceAnnotations: [SourceAnnotationTarget] = []
+
+    func editSourceAnnotation(_ id: String, at pin: NSView) {
+        guard let reference = conversation?.references.first(where: { $0.id == id && $0.readingNumber != nil }),
+              !reference.sources.isEmpty else { return }
+        editAnnotation(reference, anchor: pin, position: pin.bounds)
+    }
+
+    func editStoredSourceAnnotation(_ id: String, at pin: NSView, root: String, conversation: String) {
+        show(root: root, selecting: conversation)
+        Task { [weak self, weak pin] in
+            guard let self, let pin else { return }
+            await loadTask?.value
+            guard self.root == root, selectedID == conversation, pin.window != nil,
+                  !pin.isHiddenOrHasHiddenAncestor else { return }
+            editSourceAnnotation(id, at: pin)
+        }
+    }
+
+    func closeSourceAnnotation(in editor: SourceEditor) {
+        guard let anchor = annotationAnchorView, anchor === editor || anchor.isDescendant(of: editor) else { return }
+        annotationPopover.close()
+        annotationAnchorView = nil
+    }
+
     var pendingPDFAnnotations: [PDFPendingAnnotation] {
         conversation?.references.compactMap { reference in
             guard let number = reference.readingNumber, let revision = reference.pdfRevision, !revision.isEmpty,
@@ -205,6 +231,7 @@ import AppKit
         view.setProjectRoot(newRoot)
         selectedID = id
         notebook = nil
+        pendingSourceAnnotations.removeAll(keepingCapacity: true)
         if let snapshot {
             apply(snapshot, selection: id)
             view.setActivity("", sending: false)
@@ -230,6 +257,7 @@ import AppKit
         selectedID = nil
         queuedReveal = nil
         notebook = nil
+        pendingSourceAnnotations.removeAll(keepingCapacity: false)
         view.show(nil)
     }
 
@@ -356,8 +384,15 @@ import AppKit
                 }
             }
         }
+        let previousReferences = conversation?.references
         notebook = projected
         selectedID = nextID
+        if let root, previousReferences != conversation?.references {
+            pendingSourceAnnotations = conversation?.references.compactMap { reference in
+                guard let number = reference.readingNumber else { return nil }
+                return SourceAnnotationTarget.resolve(reference.id, number: number, sources: reference.sources, root: root)
+            } ?? []
+        }
         view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft)
         refreshEntries()
         if let queuedReveal {
@@ -1170,7 +1205,8 @@ import AppKit
     }
 
     func createAnnotation(_ input: AIAnnotationInput, root projectRoot: String, anchor: NSView,
-                          position: NSRect, preferredEdge: NSRectEdge = .maxY) {
+                          position: NSRect, preferredEdge: NSRectEdge = .maxY,
+                          isCurrentSource: (() -> Bool)? = nil) {
         guard !renamingProjectFile else { return }
         show(root: projectRoot)
         Task { [weak self, weak anchor] in
@@ -1189,14 +1225,14 @@ import AppKit
                 guard root == projectRoot, selectedID == id else { return }
                 apply(result, selection: id, replaceDraft: false)
                 if let added = conversation?.references.last(where: { !prior.contains($0.id) }) {
-                    editAnnotation(added, anchor: anchor, position: position, preferredEdge: preferredEdge)
+                    editAnnotation(added, anchor: anchor, position: position, preferredEdge: preferredEdge, isCurrentSource: isCurrentSource)
                 }
             } catch { alert(error) }
         }
     }
 
     private func editAnnotation(_ reference: AIReference, anchor: NSView, position: NSRect,
-                                preferredEdge: NSRectEdge = .maxY) {
+                                preferredEdge: NSRectEdge = .maxY, isCurrentSource: (() -> Bool)? = nil) {
         guard let root, let id = selectedID else { return }
         Task { [weak self, weak anchor] in
             guard let self, let anchor else { return }
@@ -1207,7 +1243,8 @@ import AppKit
                 request.conversationId = id
                 request.referenceId = reference.id
                 let detail: AIAnnotationDetail = try await Bridge.required(request)
-                guard self.root == root, selectedID == id, anchor.window != nil, !anchor.isHiddenOrHasHiddenAncestor else { return }
+                guard self.root == root, selectedID == id, anchor.window != nil, !anchor.isHiddenOrHasHiddenAncestor,
+                      isCurrentSource?() != false else { return }
                 let editor = AIAnnotationEditor(detail: detail)
                 let preserveActive = onOpenConversation != nil
                 editor.onDraft = { [weak self] text, images in
@@ -1224,6 +1261,7 @@ import AppKit
                 }
                 annotationPopover.close()
                 annotationEditor = editor
+                annotationAnchorView = anchor
                 annotationPopover.contentViewController = editor
                 annotationPopover.contentSize = editor.view.frame.size
                 annotationPopover.show(relativeTo: position, of: anchor, preferredEdge: preferredEdge)

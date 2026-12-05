@@ -418,7 +418,7 @@ internal static partial class Program
             Children = BranchLinks(book, conversation),
             References = conversation.Entries.Select((entry, index) => (entry, number: index + 1))
                 .Where(item => item.entry.HasReference).Select(item => ReferenceSnapshot(book, conversation, item.entry,
-                    readingNumber: (item.entry.AnswerAnchor is not null || item.entry.PdfBlocks.Count > 0) &&
+                    readingNumber: (item.entry.AnswerAnchor is not null || item.entry.PdfBlocks.Count > 0 || item.entry.Sources.Count > 0) &&
                         item.entry.State is not ("已完成" or "提交中") ? item.number : null)),
             Attachments = AttachmentSnapshot(conversation),
             FollowUps = FollowUpSnapshot(conversation),

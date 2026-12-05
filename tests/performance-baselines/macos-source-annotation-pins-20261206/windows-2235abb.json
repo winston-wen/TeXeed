@@ -1,0 +1,40 @@
+{
+  "revision": "2235abb",
+  "host": "Win11HyperV private WPF desktop",
+  "remoteTurnId": "01a24761-f752-7d81-9b9a-6f521d1263d0",
+  "eventsFile": "C:\\Users\\wojtek\\Documents\\Codex\\2026-12-04\\new-chat\\work\\source-annotation-number-reopen-win-2235abb-1796493944489\\native-2-menu\\events.jsonl",
+  "elapsedSeconds": 6.34,
+  "exitCode": 0,
+  "fixture": {
+    "file": "main.tex",
+    "line": 3,
+    "quote": "First sentence.",
+    "selectionUTF16": [45, 15],
+    "sourceHash": "5AD799FBF6B876AD8C1496C8709323822CE6DD644309BE2FBDEC8B570B1F2312",
+    "otherFile": "parts/other.tex",
+    "sameTextInOtherFile": true
+  },
+  "nativeSteps": {
+    "draggedOriginalSelection": true,
+    "rightClickWithOriginalWpfMenu": true,
+    "annotationMenuActionViaWpfUIAutomation": true,
+    "originalSavedAnnotation": "原批注甲",
+    "pinVisibleOnOtherSourceTab": false,
+    "pinOpenedOriginalAfterReturning": true,
+    "caretBeforeTyping": 4,
+    "savedWithCtrlEnter": "原批注甲乙",
+    "sameReferenceId": true,
+    "mainDraft": "保留主输入草稿",
+    "sourcePointDIP": [37.5, 37.5],
+    "pinDIP": [1263, 37.5, 28, 24],
+    "rightGapDIP": 2,
+    "sourceOffsetAfterOnePrecedingLine": 57,
+    "pinMoveDownDIP": 18.75
+  },
+  "projectReopen": {
+    "visibleWithoutConversationTab": true,
+    "hiddenWhenOriginalTextAmbiguous": true,
+    "hiddenWhenOriginalTextDeleted": true,
+    "preservedIdSelectionAndReferenceSnapshot": true
+  }
+}

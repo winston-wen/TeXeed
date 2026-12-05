@@ -1,0 +1,277 @@
+{
+  "measurement": "Hidden AppKit. After the same cold TeX project and a source A→B→A round trip, measure from initiating annotation reopen to the existing popup text receiving focus. From B55 use the AI references list. From the candidate use the hit-tested source pin. Both use native button actions.",
+  "memory": "Delta of malloc_zone_statistics size_in_use in the AppKit probe process, excluding .NET process memory and total malloc traffic.",
+  "viewport": "1320 × 740 AppKit points, .prohibited activation policy, one discarded warmup pair, alternating order, separate fixture state per process.",
+  "bridgeSHA256": {
+    "before": "468beb70ad9d54dfcd3bd5b9215dc27bc5147a2db5e1f696f51831469d7004fd",
+    "candidate": "9cc45467a2bf01d34bedb41ff2f036860c5375919e1678501db9266df940c532"
+  },
+  "summary": {
+    "millisecondsToFocus": {
+      "beforeMedian": 317.234083,
+      "candidateMedian": 204.432959,
+      "pairedDeltaMedian": -116.409749
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 4392944,
+      "candidateMedian": 1817136,
+      "pairedDeltaMedian": -2588976
+    },
+    "visibleSourceControls": {
+      "beforeMedian": 0,
+      "candidateMedian": 2,
+      "pairedDeltaMedian": 2
+    }
+  },
+  "beforeRevision": "9d00eda",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "before": true,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "id": "legacy-source",
+      "millisecondsToFocus": 312.544083,
+      "netLiveMallocBytes": 4392944,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 0
+    },
+    {
+      "before": true,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "id": "legacy-source",
+      "millisecondsToFocus": 332.3965,
+      "netLiveMallocBytes": 6345200,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 0
+    },
+    {
+      "before": true,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "id": "legacy-source",
+      "millisecondsToFocus": 318.554708,
+      "netLiveMallocBytes": 4558464,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 0
+    },
+    {
+      "before": true,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "id": "legacy-source",
+      "millisecondsToFocus": 222.215,
+      "netLiveMallocBytes": 4232864,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 0
+    },
+    {
+      "before": true,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "id": "legacy-source",
+      "millisecondsToFocus": 237.707792,
+      "netLiveMallocBytes": 3997424,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 0
+    },
+    {
+      "before": true,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "id": "legacy-source",
+      "millisecondsToFocus": 317.234083,
+      "netLiveMallocBytes": 4362272,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 0
+    },
+    {
+      "before": true,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "id": "legacy-source",
+      "millisecondsToFocus": 320.842708,
+      "netLiveMallocBytes": 4440464,
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 0
+    }
+  ],
+  "candidate": [
+    {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 170.7905,
+      "netLiveMallocBytes": 1568064,
+      "pinFrame": [
+        806.5,
+        624.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        806.5,
+        605.75,
+        28,
+        24
+      ],
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 2
+    },
+    {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 204.803042,
+      "netLiveMallocBytes": 1587040,
+      "pinFrame": [
+        806.5,
+        624.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        806.5,
+        605.75,
+        28,
+        24
+      ],
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 2
+    },
+    {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 204.803459,
+      "netLiveMallocBytes": 1600432,
+      "pinFrame": [
+        806.5,
+        624.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        806.5,
+        605.75,
+        28,
+        24
+      ],
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 2
+    },
+    {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 176.727459,
+      "netLiveMallocBytes": 1817136,
+      "pinFrame": [
+        806.5,
+        624.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        806.5,
+        605.75,
+        28,
+        24
+      ],
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 2
+    },
+    {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 205.497875,
+      "netLiveMallocBytes": 1842048,
+      "pinFrame": [
+        806.5,
+        624.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        806.5,
+        605.75,
+        28,
+        24
+      ],
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 2
+    },
+    {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 172.779833,
+      "netLiveMallocBytes": 1831904,
+      "pinFrame": [
+        806.5,
+        624.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        806.5,
+        605.75,
+        28,
+        24
+      ],
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 2
+    },
+    {
+      "before": false,
+      "caret": 4,
+      "draft": "保留主输入草稿",
+      "foregroundChanged": false,
+      "glyphOffsetAfterInsertion": 57,
+      "id": "legacy-source",
+      "millisecondsToFocus": 204.432959,
+      "netLiveMallocBytes": 1851488,
+      "pinFrame": [
+        806.5,
+        624.5,
+        28,
+        24
+      ],
+      "pinFrameAfterInsertion": [
+        806.5,
+        605.75,
+        28,
+        24
+      ],
+      "sourceTabsRoundTrip": true,
+      "visibleSourceControls": 2
+    }
+  ]
+}

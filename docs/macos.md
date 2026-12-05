@@ -70,6 +70,12 @@ Mac 单次实测从发出打开请求到首次两页预览用时 1.75 秒，编�
 
 同夹具七对 Mac 样本中，首次重开到编辑框获得焦点的中位数由从「引用」列表打开的 323 ms 降至点击原文编号的 208 ms。重开第二条由 339 ms 降至 327 ms。首条的配对净存活内存增量中位数减少约 2.07 MB。阅读区新增两枚编号按钮，每枚包含一个 AppKit 文本子控件。 [原始样本与控件核对](../tests/performance-baselines/macos-answer-annotation-pins-20261206/)
 
+已保存且待发送的源码批注在原文行右端显示编号，切换文件标签时只显示当前文件的标记。冷开项目时先读取轻量批注索引，点击编号才载入对应的 AI 会话。浮窗从原批注末尾接收输入，确认后保存同一条批注。编辑前文时编号随锚点移动。旧批注按原版版本和 UTF-16 位置定位，版本变化时在唯一匹配的原文处重现。找不到原文或匹配不唯一时，引用继续保留在会话中。
+
+Win 和 Mac 使用同一份双文件 TeX 夹具，两个文件都有 `First sentence.`。批注仅在 `main.tex` 的相应标签可用。回到原标签并编辑时，光标在「原批注甲」后，写入「乙」并按 Ctrl+Enter 保留原 ID 和主草稿。在前面插入一行，编号在各自视口中下移 18.75 点，源码锚点从 45 变为 57。 [Windows 原生实测](../tests/performance-baselines/macos-source-annotation-pins-20261206/windows-2235abb.json) · [Mac 原生实测](../tests/performance-baselines/macos-source-annotation-pins-20261206/native.json)
+
+同夹具七对 Mac 样本中，从重开批注到浮窗获得焦点的用时中位数由「引用」列表的 317 ms 降至原位入口的 204 ms，配对净存活内存增量的中位数减少约 2.59 MB。显示一枚源码编号时，源码区可见 AppKit 控件由 0 枚增至 2 枚。 [样本、口径与复测条件](../tests/performance-baselines/macos-source-annotation-pins-20261206/paired.json)
+
 此前的 Mac 版本另实测了 PDFKit 选中文字后直接批注、回答批注模式和包含复合 emoji 的选区。以下构建使用本地模拟模型复测公式、练习与源码工具。
 
 Mac 队列与正文使用同一次文档保存交接消息。两端以本地模拟响应验证普通排队。Mac 另从桥接验证了引用、上传文件和源码引文快照、进程强制退出及原轮重试。 [AppKit 队列复测](../tests/TeXeed.Mac.Tests/ai_queue_native/run.py) [保存与中断复测](../tests/TeXeed.Mac.Tests/ai_follow_up_queue_bridge.py)

@@ -6,7 +6,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const VISUAL_PREVIEW=new URLSearchParams(location.search).get('preview')==='visual';
 const REVIEW_PREVIEW=new URLSearchParams(location.search).get('preview')==='review';
 const PDF_PIN_PREVIEW=new URLSearchParams(location.search).get('preview')==='pdf-pins';
-const KEY='texeed-ai-baseline-v02'+(VISUAL_PREVIEW?'-visual':REVIEW_PREVIEW?'-review':PDF_PIN_PREVIEW?'-pdf-pins':'')+(location.search.includes('test=1')?'-test':'');
+const SOURCE_PIN_PREVIEW=new URLSearchParams(location.search).get('preview')==='source-pins';
+const KEY='texeed-ai-baseline-v02'+(VISUAL_PREVIEW?'-visual':REVIEW_PREVIEW?'-review':PDF_PIN_PREVIEW?'-pdf-pins':SOURCE_PIN_PREVIEW?'-source-pins':'')+(location.search.includes('test=1')?'-test':'');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const BUNDLED_TURNS=[...DATA.turns,...DATA.sampleConversations.flatMap(c=>c.turns),...DATA.visualPreview.conversations.flatMap(c=>c.turns)];
 const pdfPinDocuments=[{name:'a.pdf',revision:'theme-a',page:1,zoom:.7},{name:'b.pdf',revision:'theme-b',page:1,zoom:.7}];
@@ -21,6 +22,12 @@ function fresh(){
     sources:[],pdfRevision:pdf.revision,pdf:[{page:1,x,y,width,height,image}]};
   });
   conversations.unshift({id:'pdf-pins',title:'PDF 批注',turns:[],entries,next:3,draft:'保留主草稿',permission:'完全访问'});
+ }
+ if(SOURCE_PIN_PREVIEW){
+  const text='First sentence.';
+  const source={file:'main.tex',start:3,end:3,offset:sourcePinFixture['main.tex'].indexOf(text),text};
+  const entry={id:'source-pin-note',number:1,title:'main.tex · 源码批注',question:'原批注甲',selected:true,state:'待提交',sources:[source]};
+  conversations.unshift({id:'source-pins',title:'源码批注',turns:[],entries:[entry],next:2,draft:'保留主输入草稿',permission:'完全访问'});
  }
  return {sampleHistoryVersion:1,visualMediaVersion:1,active:conversations[0].id,conversations,events:[]};
 }
@@ -459,6 +466,7 @@ function renderBubbles(){
   button.title=label;button.setAttribute('aria-label',label);notes.append(button);
  }
  renderPDFPins();
+ refreshSourcePins?.();
 }
 
 function renderPDFPins(){
@@ -685,9 +693,11 @@ function confirmAnnotation(id){
  const fromPopup=editing===id;
  if(fromPopup)commitAnnotation();e.selected=true;renderEntries();
  if($('entries-dialog').open)$('entries-dialog').close();
- if(fromPopup&&(e.block||e.pdf?.length)){
-  const bubble=e.block?$('thread').querySelector('[data-bubble="'+CSS.escape(id)+'"]'):document.querySelector('[data-pdf-pin="'+CSS.escape(id)+'"]');
-  (bubble?.getClientRects().length?bubble:$('reader')).focus({preventScroll:true});
+ if(fromPopup){
+  const selector=CSS.escape(id);
+  const bubble=document.querySelector('[data-bubble="'+selector+'"],[data-pdf-pin="'+selector+'"],[data-source-pin="'+selector+'"]');
+  if(bubble?.getClientRects().length)bubble.focus({preventScroll:true});
+  else if(e.block||e.pdf?.length)$('reader').focus({preventScroll:true});
  }
  record('confirm-annotation',{id});
 }
@@ -695,8 +705,9 @@ function positionEditor(){
  if(!editing)return;
  const e=current().entries.find(e=>e.id===editing),box=$('annotation-editor');
  if(!e)return;
- const pdfPin=e.pdf?.length&&document.querySelector('[data-pdf-pin="'+CSS.escape(editing)+'"]');
- const anchor=pdfPin||readingAnchor(e.block),viewport=(pdfPin?.closest?.('.pdf-pin-viewport')||$('reader')).getBoundingClientRect();
+ const pinID=CSS.escape(editing);
+ const documentPin=document.querySelector('[data-pdf-pin="'+pinID+'"],[data-source-pin="'+pinID+'"]');
+ const anchor=documentPin||readingAnchor(e.block),viewport=(documentPin?.closest('.pdf-pin-viewport,.source-pin-viewport')||$('reader')).getBoundingClientRect();
  const r=anchor?.getBoundingClientRect();
  box.hidden=false;
  const label=$('annotation-title').querySelector('.anchor-state');
@@ -707,7 +718,7 @@ function positionEditor(){
   box.style.left=annotationPosition.x+'px';box.style.top=annotationPosition.y+'px';
  }else{
   box.style.left=Math.max(12,Math.min((r?.right||viewport.right)-28,innerWidth-box.offsetWidth-12))+'px';
-  const limit=pdfPin?innerHeight:viewport.bottom;
+  const limit=documentPin?innerHeight:viewport.bottom;
   box.style.top=Math.max(viewport.top,Math.min(r?.top+28||viewport.top,limit-box.offsetHeight-8))+'px';
  }
 }
@@ -1289,5 +1300,15 @@ new ResizeObserver(()=>{
 }).observe(readingViewport);
 for(const c of state.conversations)for(const e of c.entries)if(e.state==='提交中')e.state='上次提交未完成，可重试';
 
-mountEditors(document);installComposerResize();installImageViewer();migrateSnapshots();reconcileSentEntries();migrateReadingDesign();renderConversation();showView(state.active);persist();const fontsRestoreVersion=readingRestoreVersion;document.fonts.ready.then(()=>{refreshEditors();alignReadingInk.metrics?.clear();alignReadingInk.inkCache?.clear();alignReadingInk.axisCache?.clear();alignReadingInk();alignPendingIndicator();restoreReading(current().reading,fontsRestoreVersion);});
+mountEditors(document);
+let refreshSourcePins;
+if(SOURCE_PIN_PREVIEW){
+ document.body.classList.add('source-pin-demo');
+ state.sourcePinDocuments ||= clone(sourcePinFixture);
+ refreshSourcePins=mountSourcePins($('source-pin-preview'),state.sourcePinDocuments,{
+  entries:()=>current().entries,open:openEditor,save:persist,
+  close:()=>{if(editing&&document.querySelector('[data-source-pin="'+CSS.escape(editing)+'"]'))commitAnnotation();}
+ });
+}
+installComposerResize();installImageViewer();migrateSnapshots();reconcileSentEntries();migrateReadingDesign();renderConversation();showView(state.active);persist();const fontsRestoreVersion=readingRestoreVersion;document.fonts.ready.then(()=>{refreshEditors();alignReadingInk.metrics?.clear();alignReadingInk.inkCache?.clear();alignReadingInk.axisCache?.clear();alignReadingInk();alignPendingIndicator();restoreReading(current().reading,fontsRestoreVersion);});
 if(location.search.includes('tools=1'))openLab();

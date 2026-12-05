@@ -1,6 +1,5 @@
 import AppKit
 import CoreText
-import CryptoKit
 
 private enum SourceContextCommand {
     case comment, indent, outdent, find, replace, format
@@ -29,6 +28,8 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onAnnotateSelection: (([AISourceQuote]) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
+    var onEditAnnotation: ((String, NSView) -> Void)?
+    var onAnnotationViewportChanged: (() -> Void)?
     var onMarkdownError: ((String) -> Void)?
     private(set) var annotationAnchor: NSRect?
     var completionLabels: [String] = []
@@ -54,6 +55,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         set {
             clearSearchHighlights()
             activeDocument.load(newValue)
+            queueAnnotationLayout()
             queueViewportNotification()
             refreshVisibleSearch()
         }
@@ -85,6 +87,10 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     private var searchKeyMonitor: Any?
     private var searchCache: (context: SearchContext, matches: [SourceSearchMatch])?
     private var searchHighlights: [NSRange] = []
+    private var annotationTargets: [SourceAnnotationTarget] = []
+    private var annotationOverlay: SourceAnnotationOverlay?
+    private var annotationLayoutPending = false
+    private var annotationViewport: NSRect?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -98,7 +104,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             let changed = !activeDocument.textView.committedText.utf16.elementsEqual(text.utf16)
             if changed { clearSearchHighlights() }
             activeDocument.load(text)
-            if changed { refreshVisibleSearch() }
+            if changed { refreshVisibleSearch(); queueAnnotationLayout() }
             queueViewportNotification()
             return
         }
@@ -107,6 +113,8 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         searchPanel?.resetReplacementStatus()
         clearSearchHighlights()
         cancelAnnotation()
+        dismissSourceAnnotationPopover()
+        annotationOverlay?.isHidden = true
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
         let document = documents[path] ?? EditorDocument(path: path, fontPreferences: sourceFontPreferences)
@@ -121,6 +129,8 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     func clearDocument() {
         closeSearch(restoreFocus: false)
         cancelAnnotation()
+        dismissSourceAnnotationPopover()
+        annotationOverlay?.isHidden = true
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
         activePath = nil
@@ -134,7 +144,11 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             documents[next] = document
         }
         if let pending = restoredNavigation.removeValue(forKey: previous) { restoredNavigation[next] = pending }
-        if activePath == previous { activePath = next }
+        if activePath == previous {
+            dismissSourceAnnotationPopover()
+            activePath = next
+            queueAnnotationLayout()
+        }
     }
 
     func moveDocument(_ path: String, to editor: SourceEditor) {
@@ -167,6 +181,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     override func layout() {
         super.layout()
         restoreActiveNavigation()
+        queueAnnotationLayout()
     }
 
     func focus() {
@@ -216,14 +231,90 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         if let window, let first = ranges.first {
             let screen = document.textView.firstRect(forCharacterRange: first, actualRange: nil)
             annotationAnchor = screen.isEmpty ? nil : convert(window.convertFromScreen(screen), from: nil)
+            annotationViewport = document.scrollView.contentView.documentVisibleRect
         }
-        let revision = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02X", $0) }.joined()
+        let revision = sourceAnnotationRevision(text)
         onAnnotateSelection(ranges.map { range in
             AISourceQuote(file: path,
                           startLine: document.sourceLocation(at: range.location).line,
                           endLine: document.sourceLocation(at: NSMaxRange(range) - 1).line,
                           offset: range.location, text: source.substring(with: range), revision: revision)
         })
+    }
+
+    func showAnnotationPins(_ targets: [SourceAnnotationTarget]) {
+        guard targets != annotationTargets else { return }
+        annotationTargets = targets
+        if targets.isEmpty {
+            annotationOverlay?.removeFromSuperview()
+            annotationOverlay = nil
+        }
+        queueAnnotationLayout()
+    }
+
+    private func dismissSourceAnnotationPopover() {
+        annotationViewport = nil
+        onAnnotationViewportChanged?()
+    }
+
+    private func queueAnnotationLayout() {
+        guard !annotationLayoutPending, !annotationTargets.isEmpty || annotationViewport != nil else { return }
+        annotationLayoutPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            annotationLayoutPending = false
+            layoutAnnotationPins()
+        }
+    }
+
+    private func layoutAnnotationPins() {
+        guard let path = activePath, !isHiddenOrHasHiddenAncestor else {
+            annotationOverlay?.isHidden = true
+            return
+        }
+        let document = activeDocument
+        let clip = document.scrollView.contentView
+        let visible = clip.documentVisibleRect
+        if let annotationViewport, annotationViewport != visible { dismissSourceAnnotationPopover() }
+        let targets = annotationTargets.filter { $0.path == path }
+        guard !targets.isEmpty, !document.textView.isProvisionalComposition else {
+            annotationOverlay?.isHidden = true
+            return
+        }
+        let frame = convert(clip.bounds, from: clip).intersection(bounds)
+        guard frame.width > 2, frame.height > 0 else {
+            annotationOverlay?.isHidden = true
+            return
+        }
+        let overlay: SourceAnnotationOverlay
+        if let existing = annotationOverlay { overlay = existing }
+        else {
+            overlay = SourceAnnotationOverlay(frame: frame)
+            overlay.onEdit = { [weak self] id, pin in
+                guard let self else { return }
+                annotationViewport = activeDocument.scrollView.contentView.documentVisibleRect
+                onEditAnnotation?(id, pin)
+            }
+            addSubview(overlay, positioned: .above, relativeTo: document.scrollView)
+            annotationOverlay = overlay
+        }
+        if overlay.frame != frame { overlay.frame = frame }
+        overlay.isHidden = false
+        let rows = document.visibleAnnotationRows(for: targets)
+        let width = min(28, max(1, overlay.bounds.width - 2))
+        let right = max(0, overlay.bounds.maxX - width - 2)
+        var pins: [SourceAnnotationOverlay.Pin] = []
+        for (target, row) in rows {
+            let y = overlay.convert(NSPoint(x: visible.minX, y: row), from: document.textView).y
+            var rect = NSRect(x: right, y: y, width: width, height: 24)
+            while pins.contains(where: { $0.frame.intersects(rect) }) {
+                if rect.minX >= 30 { rect.origin.x -= 30 }
+                else { rect.origin.x = right; rect.origin.y += 26 }
+            }
+            if rect.intersects(overlay.bounds) { pins.append(.init(target: target, frame: rect)) }
+        }
+        let isDark = darkTheme ?? (effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
+        overlay.display(pins, palette: Palette(dark: isDark))
     }
 
     func go(toLine line: Int, column: Int = 1, searchResult: Bool = false) {
@@ -252,7 +343,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         let wasOpen = visibleSearchPanel != nil
         let panel = searchPanel ?? makeSearchPanel()
         if !wasOpen {
-            addSubview(panel, positioned: .above, relativeTo: activeDocument.scrollView)
+            addSubview(panel, positioned: .above, relativeTo: annotationOverlay as NSView? ?? activeDocument.scrollView)
             NSLayoutConstraint.activate([
                 panel.topAnchor.constraint(equalTo: topAnchor, constant: SourceTypography.topInset),
                 panel.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -315,11 +406,14 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     override func viewDidHide() {
         super.viewDidHide()
+        dismissSourceAnnotationPopover()
+        annotationOverlay?.isHidden = true
         cancelSearchRequest()
     }
 
     override func viewDidUnhide() {
         super.viewDidUnhide()
+        queueAnnotationLayout()
         monitorSearchKeys()
         refreshVisibleSearch()
     }
@@ -689,6 +783,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         guard !activeDocument.isLoading, notification.object as? NSTextView === activeDocument.textView else { return }
         activeDocument.recolorEditedText()
         guard !activeDocument.textView.isProvisionalComposition else { return }
+        queueAnnotationLayout()
         queueViewportNotification()
         onChange?(text)
         refreshVisibleSearch()
@@ -759,16 +854,18 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         document.markdownError = { [weak self] in self?.onMarkdownError?($0) }
         document.viewportChanged = { [weak self, weak document] in
             guard let self, document === activeDocument else { return }
+            queueAnnotationLayout()
             queueViewportNotification()
         }
         document.textView.isEditable = isEditable
         document.scrollView.frame = bounds
         document.scrollView.autoresizingMask = [.width, .height]
-        addSubview(document.scrollView, positioned: .below, relativeTo: visibleSearchPanel)
+        addSubview(document.scrollView, positioned: .below, relativeTo: annotationOverlay as NSView? ?? visibleSearchPanel)
         document.setWrap(wordWrap)
         applyTheme()
         restoreActiveNavigation()
         reportedViewport = nil
+        queueAnnotationLayout()
         queueViewportNotification()
     }
 
@@ -776,6 +873,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         let isDark = darkTheme ?? (effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
         activeDocument.setPalette(EditorPalette(dark: isDark))
         searchPanel?.applyTheme(Palette(dark: isDark))
+        queueAnnotationLayout()
         if let (_, matches) = searchCache, visibleSearchPanel != nil { installSearchHighlights(matches) }
     }
 
@@ -910,6 +1008,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private var ungriddedRange: NSRange?
     private var undoGridRange: NSRange?
     private var wrapsLines: Bool?
+    private var annotationAnchors: SourceAnnotationAnchors?
 
     init(path: String, fontPreferences: SourceFontPreferences = .defaults) {
         self.path = path
@@ -982,6 +1081,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     func load(_ source: String) {
         guard textView.committedText != source else { return }
         isLoading = true
+        annotationAnchors?.reload()
         textView.clearAdditionalCarets()
         let oldOffset = textView.selectedRange().location
         textView.breakUndoCoalescing()
@@ -1195,6 +1295,33 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                             horizontalOffset: offset.x, verticalOffset: offset.y)
     }
 
+    func visibleAnnotationRows(for targets: [SourceAnnotationTarget]) -> [(SourceAnnotationTarget, CGFloat)] {
+        let visible = scrollView.contentView.documentVisibleRect
+        let text = storage.string as NSString
+        guard text.length > 0, !visible.isEmpty else { return [] }
+        let anchors = annotationAnchors ?? SourceAnnotationAnchors()
+        annotationAnchors = anchors
+        let origin = textView.textContainerOrigin
+        let area = visible.offsetBy(dx: -origin.x, dy: -origin.y)
+        layoutManager.ensureLayout(forBoundingRect: area, in: container)
+        let glyphs = layoutManager.glyphRange(forBoundingRectWithoutAdditionalLayout: area, in: container)
+        let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        return targets.compactMap { target in
+            guard let offset = anchors.offset(for: target, in: text), offset >= 0 else { return nil }
+            if offset == text.length, layoutManager.extraLineFragmentTextContainer === container {
+                let extra = layoutManager.extraLineFragmentRect
+                guard area.minY <= extra.minY, extra.minY < area.maxY, area.minX <= extra.minX else { return nil }
+                return (target, extra.minY + origin.y)
+            }
+            guard NSLocationInRange(offset, characters) else { return nil }
+            let glyph = layoutManager.glyphIndexForCharacter(at: offset)
+            let line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let x = line.minX + layoutManager.location(forGlyphAt: glyph).x
+            guard x >= area.minX, x <= area.maxX, line.minY >= area.minY, line.minY < area.maxY else { return nil }
+            return (target, line.minY + origin.y)
+        }
+    }
+
     func positionSearchResult(_ target: NSRange) {
         guard target.location < storage.length, let clip = scrollView.contentView as? SourceNavigationClipView else { return }
         layoutManager.ensureLayout(forCharacterRange: NSRange(location: target.location, length: 1))
@@ -1253,6 +1380,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
                      range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
+        if !isLoading { annotationAnchors?.edit(range: editedRange, delta: delta) }
         previouslyPresentedMarkdown = nil
         let source = storage.string as NSString
         lineStarts = EditorLineIndex.starts(in: source)
