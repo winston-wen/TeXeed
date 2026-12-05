@@ -1,0 +1,162 @@
+{
+  "version": {
+    "platform": "macOS",
+    "product": "0.6.20",
+    "build": 44,
+    "commit": "1ddd0f2"
+  },
+  "windowServer": "native AppKit full-screen Space",
+  "inputDelivery": "CoreGraphics pointer and keyboard events on the real desktop",
+  "screen": {
+    "coordinateSystem": "points, origin at display top-left",
+    "width": 1352,
+    "height": 878
+  },
+  "events": [
+    {
+      "input": "click",
+      "target": "native green full-screen button",
+      "axSubrole": "AXFullScreenButton",
+      "point": [
+        102,
+        43
+      ],
+      "result": "AXFullScreen became true"
+    },
+    {
+      "input": "click",
+      "target": "source editor",
+      "point": [
+        610,
+        270
+      ],
+      "focus": "AXTextArea"
+    },
+    {
+      "input": [
+        {
+          "type": "flagsChanged",
+          "keyCode": 58,
+          "flags": 524288
+        },
+        {
+          "type": "keyDown",
+          "keyCode": 11,
+          "charactersIgnoringModifiers": "b"
+        },
+        {
+          "type": "keyUp",
+          "keyCode": 11,
+          "charactersIgnoringModifiers": "b"
+        },
+        {
+          "type": "flagsChanged",
+          "keyCode": 58,
+          "flags": 0
+        }
+      ],
+      "target": "Option+B",
+      "result": "typesetting submenu and 设置… exposed",
+      "focus": "AXButton"
+    },
+    {
+      "input": "Escape",
+      "result": "typesetting submenu closed; top-level overlay remained"
+    },
+    {
+      "input": "Escape",
+      "result": "overlay closed",
+      "focus": "AXTextArea"
+    },
+    {
+      "input": [
+        {
+          "type": "flagsChanged",
+          "keyCode": 58,
+          "flags": 524288
+        },
+        {
+          "type": "flagsChanged",
+          "keyCode": 58,
+          "flags": 0
+        }
+      ],
+      "target": "lone left Option",
+      "result": "top-level overlay opened",
+      "focus": "AXButton"
+    },
+    {
+      "input": [
+        {
+          "type": "flagsChanged",
+          "keyCode": 58,
+          "flags": 524288
+        },
+        {
+          "type": "flagsChanged",
+          "keyCode": 58,
+          "flags": 0
+        }
+      ],
+      "target": "lone left Option",
+      "result": "top-level overlay closed",
+      "focus": "AXTextArea"
+    },
+    {
+      "input": "click",
+      "target": "native green full-screen exit button",
+      "axSubrole": "AXZoomButton",
+      "point": [
+        56,
+        43
+      ],
+      "result": "AXFullScreen became false"
+    },
+    {
+      "input": "close isolated application",
+      "result": "previous foreground application restored"
+    }
+  ],
+  "passed": [
+    "green button entered native full-screen",
+    "Option+B opened typesetting submenu",
+    "two-level Escape restored editor focus",
+    "lone Option toggled menu and restored editor focus",
+    "green button exited native full-screen",
+    "previous foreground restored"
+  ],
+  "topEdgeComparison": {
+    "macOS": {
+      "systemMenuBarVisible": [
+        "away",
+        "y=8",
+        "y=1",
+        "y=0",
+        "moved away"
+      ],
+      "windowTitleStrip": {
+        "initiallyHiddenAway": true,
+        "visibleAtY8": true
+      },
+      "observations": [
+        {
+          "build": 40,
+          "variant": "released"
+        },
+        {
+          "build": 43,
+          "variant": "window autoHideMenuBar trial"
+        }
+      ]
+    },
+    "Windows": {
+      "commit": "2235abb",
+      "windowTitleStrip": {
+        "hiddenAtY8": true,
+        "revealedAtY1": true,
+        "retainedAfterMovingAway": true
+      }
+    },
+    "triggerThresholdMatches": false
+  }
+}
