@@ -170,8 +170,8 @@ final class PDFPreview: NSView {
         }
     }
 
-    func printDocument() {
-        guard window?.attachedSheet == nil, let data = originalData else { return }
+    func capturePrintViewport(for path: String? = nil) -> PDFPrintViewport? {
+        guard pageCount > 0, path == nil || displayedURL?.path == path else { return nil }
         let index = captureViewportAnchor().map { $0.document.index(for: $0.page) } ?? ((currentPageNumber ?? 1) - 1)
         var region: CGRect?
         if let page = viewer.document?.page(at: index), let clip = viewer.documentView?.enclosingScrollView?.contentView {
@@ -182,9 +182,15 @@ final class PDFPreview: NSView {
                 if !source.isNull { region = source }
             }
         }
+        return PDFPrintViewport(pageIndex: index, visiblePageRect: region)
+    }
+
+    func printDocument() {
+        guard window?.attachedSheet == nil, let data = originalData, let viewport = capturePrintViewport() else { return }
         do {
             let snapshot = try PDFPrintSource(data: data, title: displayedURL?.deletingPathExtension().lastPathComponent ?? "TeXeed",
-                                              readingPage: index, visiblePageRect: region, originalURL: displayedURL)
+                                              readingPage: viewport.pageIndex, visiblePageRect: viewport.visiblePageRect,
+                                              originalURL: displayedURL)
             AdvancedPrintWindow.open(source: snapshot, owner: window)
         } catch {
             let alert = NSAlert(error: error)

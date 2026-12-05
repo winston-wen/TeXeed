@@ -4,6 +4,7 @@ import AppKit
     struct Entry {
         var project: Project
         var pdfPath: String?
+        var pdfGeneration = 0
         var syncAvailable = false
         var current = false
         var compilation: Compilation?
@@ -769,6 +770,7 @@ import AppKit
         let current = currentInputs && (!requireCurrent || revision == syncRevision)
         if result.success, !requireCurrent || current {
             entries[project.mainPath]?.pdfPath = result.pdfPath
+            entries[project.mainPath]?.pdfGeneration += 1
             entries[project.mainPath]?.syncAvailable = result.synctexAvailable
             entries[project.mainPath]?.current = current
         }

@@ -16,9 +16,9 @@ import UniformTypeIdentifiers
         }
     }
 
-    static func open(url: URL, owner: NSWindow?) throws {
+    static func open(url: URL, viewport: PDFPrintViewport, owner: NSWindow?) throws {
         let source = try PDFPrintSource(data: Data(contentsOf: url), title: url.deletingPathExtension().lastPathComponent,
-                                        readingPage: 0, visiblePageRect: nil, originalURL: url)
+                                        readingPage: viewport.pageIndex, visiblePageRect: viewport.visiblePageRect, originalURL: url)
         open(source: source, owner: owner)
     }
 

@@ -1,6 +1,11 @@
 import AppKit
 import PDFKit
 
+struct PDFPrintViewport {
+    let pageIndex: Int
+    let visiblePageRect: CGRect?
+}
+
 struct PDFPrintSource: Sendable {
     let data: Data
     let title: String

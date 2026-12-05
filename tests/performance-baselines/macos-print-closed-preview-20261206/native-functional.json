@@ -1,0 +1,194 @@
+{
+  "build70Initial": {
+    "closed": {
+      "file": "main.pdf",
+      "page": 1,
+      "pageCount": 3,
+      "region": null
+    },
+    "foregroundUnchanged": true,
+    "movement": [
+      36.00000000000034,
+      51.99999999999818
+    ],
+    "samePDF": true,
+    "visible": {
+      "file": "main.pdf",
+      "page": 2,
+      "pageCount": 3,
+      "region": [
+        325.0208333333332,
+        224.45833333333258,
+        213.9583333333332,
+        267.08333333333303
+      ]
+    },
+    "zoomRatio": 1.8,
+    "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+    "sourceSHA256": "16ddde5b34a5193e5f5bc5a2d7a826b4fef727edf02533810b56d35977b53e2b",
+    "commit": "fd53885",
+    "capture": "Production print source before window initialization"
+  },
+  "build71": {
+    "closed": {
+      "currentPageOption": "当前页 1",
+      "file": "main.pdf",
+      "page": 1,
+      "pageCount": 3,
+      "region": null,
+      "regionOptionEnabled": false,
+      "visibleControls": 49
+    },
+    "extended": {},
+    "foregroundUnchanged": true,
+    "measurements": {
+      "closeHeapDelta": 8736688,
+      "closeMilliseconds": 10.262334,
+      "printControls": 49,
+      "printDispatchMilliseconds": 185.687667,
+      "printHeapDelta": 1738608,
+      "printMilliseconds": 206.441917,
+      "settledHeapDelta": 1829232,
+      "settledMilliseconds": 582.881375
+    },
+    "movement": [
+      36.00000000000034,
+      51.99999999999818
+    ],
+    "samePDF": true,
+    "visible": {
+      "currentPageOption": "当前页 2",
+      "file": "main.pdf",
+      "page": 2,
+      "pageCount": 3,
+      "region": [
+        325.0208333333332,
+        224.45833333333258,
+        213.9583333333332,
+        267.08333333333303
+      ],
+      "regionOptionEnabled": true,
+      "visibleControls": 49
+    },
+    "zoomRatio": 1.8,
+    "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+    "sourceSHA256": "16ddde5b34a5193e5f5bc5a2d7a826b4fef727edf02533810b56d35977b53e2b",
+    "commit": "68ab991"
+  },
+  "candidate": {
+    "closed": {
+      "currentPageOption": "当前页 2",
+      "file": "main.pdf",
+      "page": 2,
+      "pageCount": 3,
+      "region": [
+        325.0208333333332,
+        224.45833333333258,
+        213.9583333333332,
+        267.08333333333303
+      ],
+      "regionOptionEnabled": true,
+      "visibleControls": 49
+    },
+    "extended": {
+      "alternateShortcut": {
+        "currentPageOption": "当前页 2",
+        "file": "main.pdf",
+        "page": 2,
+        "pageCount": 3,
+        "region": [
+          325.0208333333332,
+          224.45833333333258,
+          213.9583333333332,
+          267.08333333333303
+        ],
+        "regionOptionEnabled": true,
+        "visibleControls": 49
+      },
+      "closedAgain": {
+        "currentPageOption": "当前页 2",
+        "file": "main.pdf",
+        "page": 2,
+        "pageCount": 3,
+        "region": [
+          378.02083333333326,
+          194.45833333333303,
+          213.95833333333337,
+          267.0833333333335
+        ],
+        "regionOptionEnabled": true,
+        "visibleControls": 49
+      },
+      "recompiledAtSamePath": {
+        "currentPageOption": "当前页 2",
+        "file": "main.pdf",
+        "page": 2,
+        "pageCount": 3,
+        "region": null,
+        "regionOptionEnabled": false,
+        "visibleControls": 49
+      },
+      "reopened": {
+        "currentPageOption": "当前页 2",
+        "file": "main.pdf",
+        "page": 2,
+        "pageCount": 3,
+        "region": [
+          378.02083333333326,
+          194.45833333333303,
+          213.95833333333337,
+          267.0833333333335
+        ],
+        "regionOptionEnabled": true,
+        "visibleControls": 49
+      },
+      "secondEntry": {
+        "currentPageOption": "当前页 1",
+        "file": "B.pdf",
+        "page": 1,
+        "pageCount": 3,
+        "region": [
+          0,
+          0,
+          612,
+          792
+        ],
+        "regionOptionEnabled": true,
+        "visibleControls": 49
+      }
+    },
+    "foregroundUnchanged": true,
+    "measurements": {
+      "closeHeapDelta": 7854848,
+      "closeMilliseconds": 11.933958,
+      "printControls": 49,
+      "printDispatchMilliseconds": 143.658042,
+      "printHeapDelta": 1704544,
+      "printMilliseconds": 182.422083,
+      "settledHeapDelta": 1046112,
+      "settledMilliseconds": 576.548875
+    },
+    "movement": [
+      36.00000000000034,
+      51.99999999999818
+    ],
+    "samePDF": true,
+    "visible": {
+      "currentPageOption": "当前页 2",
+      "file": "main.pdf",
+      "page": 2,
+      "pageCount": 3,
+      "region": [
+        325.0208333333332,
+        224.45833333333258,
+        213.9583333333332,
+        267.08333333333303
+      ],
+      "regionOptionEnabled": true,
+      "visibleControls": 49
+    },
+    "zoomRatio": 1.8,
+    "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+    "sourceSHA256": "16ddde5b34a5193e5f5bc5a2d7a826b4fef727edf02533810b56d35977b53e2b"
+  }
+}

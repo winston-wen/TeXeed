@@ -102,6 +102,7 @@ import UniformTypeIdentifiers
     private var dockEdge = AdditionalPDFDocks.Edge.right
     private var dockFiles: [String: String] = [:]
     private var previewReadings: [String: PDFReadingState] = [:]
+    private var closedPrintViewports: [String: (session: Int, pdfPath: String, generation: Int, viewport: PDFPrintViewport)] = [:]
     private var persistenceTask: Task<Void, Never>?
     private var collapsed: Set<String> = []
     private var expandedFileDirectories: Set<String> = []
@@ -604,6 +605,7 @@ import UniformTypeIdentifiers
             workspace.additionalDocks.restoreLayout(nil)
             dockFiles.removeAll()
             previewReadings.removeAll()
+            closedPrintViewports.removeAll()
             waitForSourceGesture = false
             aiTabOpen = false
             aiSettingsTabOpen = false
@@ -637,6 +639,7 @@ import UniformTypeIdentifiers
             workspace.additionalDocks.restoreLayout(nil)
             dockFiles.removeAll()
             previewReadings.removeAll()
+            closedPrintViewports.removeAll()
             waitForSourceGesture = false
             if let preferences = explorerPreferences {
                 favorites = preferences.loadPriority()
@@ -1251,6 +1254,7 @@ import UniformTypeIdentifiers
         if hiddenPreviews.remove(previous) != nil { hiddenPreviews.insert(next) }
         if let pdf = dockFiles.removeValue(forKey: previous) { dockFiles[next] = pdf }
         if let reading = previewReadings.removeValue(forKey: previous) { previewReadings[next] = reading }
+        if let printViewport = closedPrintViewports.removeValue(forKey: previous) { closedPrintViewports[next] = printViewport }
         if lastRestoredProject == previous { lastRestoredProject = next }
         var windowPlacements = defaults.dictionary(forKey: "projectWindowPlacements") ?? [:]
         if let placement = windowPlacements.removeValue(forKey: previous) {
@@ -1661,7 +1665,13 @@ import UniformTypeIdentifiers
         let pdfPaths = keys.intersection(workspace.additionalDocks.paths)
             .union(keys.filter { state.entries[$0]?.project.isMarkdown == false })
         for path in pdfPaths {
-            if let reading = previewForEntry(path)?.readingState() { previewReadings[path] = reading }
+            if let preview = previewForEntry(path) {
+                if let reading = preview.readingState() { previewReadings[path] = reading }
+                if let entry = state.entries[path], let pdf = entry.pdfPath,
+                   let viewport = preview.capturePrintViewport(for: pdf) {
+                    closedPrintViewports[path] = (state.projectSession, pdf, entry.pdfGeneration, viewport)
+                }
+            }
             dockFiles[path] = nil
         }
         workspace.forgetBaseTabs(keys)
@@ -2365,8 +2375,18 @@ import UniformTypeIdentifiers
         guard let entry = outputEntry else { return }
         if let preview = previewForEntry(entry), preview.pageCount > 0 {
             preview.printDocument()
-        } else if let path = state.entries[entry]?.pdfPath {
-            do { try AdvancedPrintWindow.open(url: URL(fileURLWithPath: path), owner: window) }
+        } else if let output = state.entries[entry], let path = output.pdfPath {
+            let closed = hiddenPreviews.contains(entry)
+            let saved = closed ? closedPrintViewports[entry] : nil
+            let page = closed ? (previewReadings[entry]?.page ?? 1) - 1 : 0
+            // A new compilation can reuse the output path with different page geometry.
+            let viewport = saved?.session == state.projectSession && saved?.pdfPath == path && saved?.generation == output.pdfGeneration
+                ? saved?.viewport : nil
+            do {
+                try AdvancedPrintWindow.open(url: URL(fileURLWithPath: path),
+                                             viewport: viewport ?? PDFPrintViewport(pageIndex: page, visiblePageRect: nil),
+                                             owner: window)
+            }
             catch { present(error) }
         }
     }
