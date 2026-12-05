@@ -354,19 +354,21 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             guard let self, document === activeDocument else { return false }
             return activePath != nil && onAnnotateSelection != nil
         }
-        document.textView.formatAvailable = { [weak self, weak document] in
-            guard let self, document === activeDocument else { return false }
-            return activePath != nil && onFormat != nil
-        }
         document.textView.contextCommand = { [weak self, weak document] command in
             guard let self, document === activeDocument else { return }
             switch command {
-            case .comment: toggleComments()
-            case .indent: indent()
-            case .outdent: indent(outdent: true)
-            case .find: find()
-            case .replace: find(replacing: true)
-            case .format: onFormat?()
+            case .comment:
+                if activePath != nil { toggleComments() }
+            case .indent:
+                if activePath != nil { indent() }
+            case .outdent:
+                if activePath != nil { indent(outdent: true) }
+            case .find:
+                find()
+            case .replace:
+                find(replacing: true)
+            case .format:
+                if activePath != nil, isEditable, document?.usesTeXCommands == true { onFormat?() }
             }
         }
         document.textView.annotate = { [weak self, weak document] ranges in
@@ -817,7 +819,6 @@ private final class EditorTextView: NSTextView {
     var tab: ((Bool) -> Bool)?
     var userInteraction: (() -> Void)?
     var annotationAvailable: (() -> Bool)?
-    var formatAvailable: (() -> Bool)?
     var contextCommand: ((SourceContextCommand) -> Void)?
     var annotate: (([NSRange]) -> Void)?
     var cancelAnnotation: (() -> Void)?
@@ -988,14 +989,12 @@ private final class EditorTextView: NSTextView {
         item("粘贴", #selector(paste(_:)), enabled: isEditable && NSPasteboard.general.availableType(from: [.string]) != nil, key: "v")
         item("全选", #selector(selectAll(_:)), enabled: !string.isEmpty, key: "a")
         menu.addItem(.separator())
-        let commands: [(String, SourceContextCommand, Bool)] = [
-            ("切换注释", .comment, isEditable && usesTeXCompletion),
-            ("增加缩进", .indent, isEditable), ("减少缩进", .outdent, isEditable),
-            ("查找", .find, true), ("替换", .replace, isEditable),
-            ("格式化文档", .format, isEditable && formatAvailable?() == true)
+        let commands: [(String, SourceContextCommand)] = [
+            ("切换注释", .comment), ("增加缩进", .indent), ("减少缩进", .outdent),
+            ("查找", .find), ("替换", .replace), ("格式化文档", .format)
         ]
-        for (title, command, enabled) in commands {
-            item(title, #selector(runContextCommand(_:)), enabled: enabled).representedObject = command
+        for (title, command) in commands {
+            item(title, #selector(runContextCommand(_:))).representedObject = command
         }
         return menu
     }

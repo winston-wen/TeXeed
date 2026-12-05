@@ -1,4 +1,5 @@
 import AppKit
+import Darwin
 import PDFKit
 
 @MainActor private final class FeatureMenuTextView: NSTextView {
@@ -20,7 +21,13 @@ private struct PDFContextProbe {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         Task {
-            do { try await run() }
+            do {
+                if CommandLine.arguments.contains("--measure-source-menus") {
+                    try await measureSourceMenus()
+                } else {
+                    try await run()
+                }
+            }
             catch {
                 FileHandle.standardError.write(Data("FAIL: \(error.localizedDescription)\n".utf8))
                 exit(1)
@@ -240,7 +247,134 @@ private struct PDFContextProbe {
         try click(CGPoint(x: 60, y: 185), in: outside)
         try require(displayedMenus.count == 9 && (displayedMenus.last?.count ?? 0) > 3,
                     "A window outside the TeXeed menu policy lost its AppKit menu: \(displayedMenus)")
+        let sourceFixture = SourceContextFixture()
+        defer { sourceFixture.window.orderOut(nil) }
+        func checkSourceMenu(_ path: String, _ text: String, editable: Bool = true) throws -> NSMenu {
+            let place = try sourceFixture.select(path, text, editable: editable)
+            let previous = displayedMenus.count
+            try click(place.point, in: sourceFixture.window)
+            let rows = ["批注到当前会话", "", "撤销", "重做", "", "剪切", "复制", "粘贴", "全选", "",
+                        "切换注释", "增加缩进", "减少缩进", "查找", "替换", "格式化文档"]
+            try require(displayedMenus.count == previous + 1 && displayedMenus.last == rows,
+                        "Unexpected native source menu rows for \(path)")
+            let menu = try place.menu()
+            try require(menu.items[0].isEnabled && menu.items[6].isEnabled && menu.items[5].isEnabled == editable,
+                        "Source selection must enable annotation/copy and limit cut to editable text")
+            return menu
+        }
+        var quotes: [AISourceQuote] = []
+        sourceFixture.source.onAnnotateSelection = { quotes = $0 }
+        let texMenu = try checkSourceMenu("example.tex", SourceContextFixture.tex)
+        try require(texMenu.items.suffix(6).allSatisfy(\.isEnabled), "A TeX source command is unavailable")
+        texMenu.performActionForItem(at: 0)
+        try require(quotes.count == 1 && quotes[0].text == "物理", "Source annotation captured a different selection")
+        texMenu.performActionForItem(at: 15)
+        try require(sourceFixture.formatted == 1, "The TeX context did not invoke the formatter")
+        texMenu.performActionForItem(at: 10)
+        try require(sourceFixture.source.text.hasPrefix("% 物理"), "The TeX context did not toggle the comment")
+
+        let markdownMenu = try checkSourceMenu("notes.md", SourceContextFixture.markdown)
+        markdownMenu.performActionForItem(at: 15)
+        try require(sourceFixture.formatted == 1, "The Markdown context invoked the TeX formatter")
+        try require(markdownMenu.items.suffix(6).allSatisfy(\.isEnabled), "Markdown source command labels were disabled")
+        markdownMenu.performActionForItem(at: 10)
+        try require(sourceFixture.source.text == SourceContextFixture.markdown, "A TeX context command changed Markdown")
+
+        let readOnlyMenu = try checkSourceMenu("locked.tex", SourceContextFixture.tex, editable: false)
+        try require(readOnlyMenu.items.suffix(6).allSatisfy(\.isEnabled), "Read-only source command labels were disabled")
+        for action in [10, 11, 12, 15] { readOnlyMenu.performActionForItem(at: action) }
+        try require(sourceFixture.formatted == 1 && sourceFixture.source.text == SourceContextFixture.tex,
+                    "A source command changed read-only text or invoked the formatter")
+        print("PASS source context menu labels, source annotation and formatting safety")
+
         print("PASS native PDF and text context dispatch, exact SyncTeX point, pane routing, rectangular capture, popup anchor and marking")
+    }
+
+    @MainActor private final class SourceContextFixture {
+        static let tex = "物理示例\n\\emph{A}\n"
+        static let markdown = "物理示例\n\n*正文*\n"
+        let window: TeXeedWindow
+        let source: SourceEditor
+        var formatted = 0
+
+        init() {
+            window = TeXeedWindow(contentRect: NSRect(x: -4500, y: 20, width: 640, height: 520),
+                                 styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            source = SourceEditor(frame: NSRect(x: 0, y: 0, width: 640, height: 520))
+            window.contentView = source
+            source.onFormat = { [weak self] in self?.formatted += 1 }
+            source.onAnnotateSelection = { _ in }
+            window.orderBack(nil)
+        }
+
+        func select(_ filename: String, _ body: String, editable: Bool) throws -> (point: CGPoint, menu: @MainActor () throws -> NSMenu) {
+            let path = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent(filename).path
+            source.openDocument(path: path, text: body)
+            source.isEditable = editable
+            source.layoutSubtreeIfNeeded()
+            let editor = try unwrap(views(in: source).compactMap { $0 as? NSTextView }.first { !$0.isFieldEditor },
+                                    "Missing source text editor")
+            let selection = (body as NSString).range(of: "物理")
+            editor.setSelectedRange(selection)
+            let glyph = editor.firstRect(forCharacterRange: NSRange(location: selection.location, length: 1), actualRange: nil)
+            try require(glyph.width > 0, "Source did not lay out selection")
+            let point = window.convertPoint(fromScreen: CGPoint(x: glyph.midX, y: glyph.midY))
+            let event = try unwrap(NSEvent.mouseEvent(with: .rightMouseDown, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 1, pressure: 1), "Cannot make source menu event")
+            return (point, { try unwrap(editor.menu(for: event), "Missing source context menu") })
+        }
+
+        var visibleControls: Int {
+            views(in: source).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        }
+
+        private func views(in root: NSView) -> [NSView] {
+            [root] + root.subviews.flatMap { views(in: $0) }
+        }
+    }
+
+    private static func measureSourceMenus() async throws {
+        let fixture = SourceContextFixture()
+        defer { fixture.window.orderOut(nil) }
+        let rounds = 400
+        let scenarios = [
+            ("tex", "example.tex", SourceContextFixture.tex, true),
+            ("markdown", "notes.md", SourceContextFixture.markdown, true),
+            ("readOnly", "locked.tex", SourceContextFixture.tex, false)
+        ]
+        func inUseMallocBytes() -> Int {
+            var stats = malloc_statistics_t()
+            malloc_zone_statistics(nil, &stats)
+            return Int(stats.size_in_use)
+        }
+        func dispatchFormat(in menu: NSMenu) {
+            guard let command = menu.item(at: 15), command.isEnabled, let action = command.action else { return }
+            NSApp.sendAction(action, to: command.target, from: command)
+        }
+        var readings: [[String: Any]] = []
+        for (scenario, file, text, editable) in scenarios {
+            let selection = try fixture.select(file, text, editable: editable)
+            let menu = try selection.menu()
+            let visible = menu.items.filter { !$0.isHidden && !$0.isSeparatorItem }.count
+            let controls = fixture.visibleControls
+            for _ in 0..<25 { try autoreleasepool { dispatchFormat(in: try selection.menu()) } }
+            try await Task.sleep(for: .milliseconds(120))
+            let formattedAtStart = fixture.formatted
+            let before = inUseMallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<rounds { try autoreleasepool { dispatchFormat(in: try selection.menu()) } }
+            let milliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            try await Task.sleep(for: .milliseconds(120))
+            let net = inUseMallocBytes() - before
+            readings.append([
+                "scenario": scenario, "iterations": rounds, "millisecondsPerMenuAndAction": milliseconds / Double(rounds),
+                "netNativeMallocBytes": net, "visibleMenuCommands": visible, "visibleEditorControls": controls,
+                "formatCallbackCount": fixture.formatted - formattedAtStart
+            ])
+        }
+        print(String(decoding: try JSONSerialization.data(withJSONObject: readings, options: .sortedKeys), as: UTF8.self))
     }
 
     private static func until(_ condition: () -> Bool, _ failure: String) async throws {
