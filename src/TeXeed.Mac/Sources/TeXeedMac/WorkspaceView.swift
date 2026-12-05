@@ -130,8 +130,13 @@ private final class ChromeSplitView: NSSplitView {
 
 @MainActor private final class SidebarTable: NSTableView {
     var revealsClippedTitles = true
+    var projectFileMenu: ((Int) -> NSMenu?)? {
+        didSet { updateProjectContextMonitor() }
+    }
     private weak var revealedCell: SidebarCell?
     private var releaseMonitor: Any?
+    private var projectContextMonitor: Any?
+    private var projectContextPress: (type: NSEvent.EventType, point: NSPoint, menu: NSMenu?)?
 
     override func rightMouseDown(with event: NSEvent) {
         if revealsClippedTitles { revealTitle(with: event, until: .rightMouseUp) }
@@ -161,6 +166,50 @@ private final class ChromeSplitView: NSSplitView {
         }
     }
 
+    private func updateProjectContextMonitor() {
+        guard window != nil, projectFileMenu != nil else {
+            removeProjectContextMonitor()
+            return
+        }
+        guard projectContextMonitor == nil else { return }
+        projectContextMonitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .rightMouseUp, .leftMouseDown,
+                                                                           .leftMouseUp, .leftMouseDragged]) { [weak self] event in
+            self?.handleProjectContext(event) == true ? nil : event
+        }
+    }
+
+    private func removeProjectContextMonitor() {
+        if let projectContextMonitor { NSEvent.removeMonitor(projectContextMonitor) }
+        projectContextMonitor = nil
+        projectContextPress = nil
+    }
+
+    private func handleProjectContext(_ event: NSEvent) -> Bool {
+        guard let window, event.window === window, !isHiddenOrHasHiddenAncestor else { return false }
+        switch event.type {
+        case .rightMouseDown, .leftMouseDown:
+            projectContextPress = nil
+            guard event.type == .rightMouseDown || event.modifierFlags.contains(.control),
+                  let content = window.contentView, let projectFileMenu else { return false }
+            let point = convert(event.locationInWindow, from: nil)
+            let hitPoint = content.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+            guard visibleRect.contains(point), let hit = content.hitTest(hitPoint),
+                  hit === self || hit.isDescendant(of: self) else { return false }
+            projectContextPress = (event.type, point, projectFileMenu(row(at: point)))
+            return true
+        case .leftMouseDragged:
+            return projectContextPress?.type == .leftMouseDown
+        case .rightMouseUp, .leftMouseUp:
+            let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
+            guard let press = projectContextPress, press.type == downType else { return false }
+            projectContextPress = nil
+            press.menu?.popUp(positioning: nil, at: press.point, in: self)
+            return true
+        default:
+            return false
+        }
+    }
+
     func stopRevealingTitle() {
         revealedCell?.restoreClippedTitle()
         revealedCell = nil
@@ -169,8 +218,16 @@ private final class ChromeSplitView: NSSplitView {
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
-        if newWindow !== window { stopRevealingTitle() }
+        if newWindow !== window {
+            stopRevealingTitle()
+            removeProjectContextMonitor()
+        }
         super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        updateProjectContextMonitor()
     }
 }
 
@@ -1015,6 +1072,10 @@ enum SidebarMode: Int, CaseIterable {
     func changeMode(_ next: SidebarMode, notify: Bool = true) {
         table.stopRevealingTitle()
         table.revealsClippedTitles = next == .outline || next == .bookmarks
+        table.projectFileMenu = next == .files ? { [weak self] row in
+            guard let self, rows.indices.contains(row), let path = rows[row].path else { return nil }
+            return fileContextMenu(path)
+        } : nil
         localFilter[mode] = search.stringValue
         mode = next
         sidebarTitle.stringValue = next == .files ? fileHeading : next.title
@@ -1103,9 +1164,6 @@ enum SidebarMode: Int, CaseIterable {
         table.target = self
         table.action = #selector(chooseRow)
         table.doubleAction = #selector(openRow)
-        let menu = NSMenu()
-        menu.delegate = self
-        table.menu = menu
         table.setDraggingSourceOperationMask(.link, forLocal: true)
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
@@ -1490,13 +1548,9 @@ enum SidebarMode: Int, CaseIterable {
 
 extension WorkspaceView: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
-        menu.removeAllItems()
-        if let file = menu as? ProjectFileContextMenu {
-            populateFileMenu(file, path: file.path)
-            return
-        }
-        guard mode == .files, rows.indices.contains(table.clickedRow), let path = rows[table.clickedRow].path else { return }
-        populateFileMenu(menu, path: path)
+        guard let file = menu as? ProjectFileContextMenu else { return }
+        file.removeAllItems()
+        populateFileMenu(file, path: file.path)
     }
 
     private func fileContextMenu(_ path: String) -> NSMenu {

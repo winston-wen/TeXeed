@@ -1489,6 +1489,10 @@ Apple M6、macOS 27.2.1 上用构建 12 `3a62c99` 与候选交错运行独立进
 
 原生工作区编译一、二、三页 PDF，放入左右主栏与下方分栏。与 `e525898` 对照，从左栏圈点切换到右栏，预热一次后各采七次。菜单命令同步耗时中位数为 25.13→27.00 μs，可见控件均为 27 个，同步命令前后原生在用净堆中位差为 1,904→2,192 B。切换时退出原来的圈点并保留已确认的异步截图。另用实际 AppKit 右键和 Control+点击打开另一栏的菜单，核对原栏已退出圈点。菜单专项复测跳回源码坐标、框选及批注锚点。运行 `tab_drag_native/run.py --pdf-marking` 复测多栏。 [原生样本](../tests/performance-baselines/macos-pdf-marking-20261205/native.json)
 
+### macOS 项目树文件右键菜单（2026-12-05）
+
+在 Apple M6、macOS 27.2.1 以同一组文件行和 AppKit 右键事件对照构建 18 `44b12f8`。交错预热一对后采五对。文件行布局中位耗时为 4.38→4.52 ms，净在用堆为 697,376→695,120 B，可见控件保持 14 个。基准在文件文字上未打开菜单，候选从右键至 AppKit 开始跟踪菜单的中位数为 7.27 ms。同一进程后续用 Control 点击只读行，菜单跟踪中位数为 0.50 ms。首次文件菜单在测试关闭并等待 65 ms 后净在用堆中位数为 709,840 B，包含原生弹窗和 AppKit 缓存。项目树按需构建文件菜单。空白处无菜单，收尾净堆中位数为 44,304→−1,600 B。用 `sidebar_context_native/run.py --project-files` 复测命令与选择状态。 [逐次样本](../tests/performance-baselines/macos-project-tree-20261205/native.json)
+
 ### macOS 源码编辑器右键菜单（2026-12-05）
 
 源码菜单的末六项在 TeX、Markdown 源码和只读状态下均可选。TeX 源码的格式化与注释命令更新当前编辑缓冲区。Markdown 的这两项保留原文，只读缓冲区保留来源文字。用 Windows 0.6.20 `2235abb` 和 macOS 离屏原生窗口复核选区、菜单顺序和动作，另核对批注取得所选文字。 [原生复测脚本](../tests/TeXeed.Mac.Tests/pdf_context_native/run.py)

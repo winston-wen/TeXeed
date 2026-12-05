@@ -1,0 +1,340 @@
+{
+  "baselineCommit": "44b12f8",
+  "warmupPairs": 1,
+  "hardware": "Apple M6",
+  "macOS": "27.2.1",
+  "scenario": "Same isolated AppKit project file table and actual secondary/Control-clicks; open time ends at native tracking, settled sample follows test dismissal and an additional 65 ms.",
+  "fields": [
+    "openedMilliseconds",
+    "settledMilliseconds",
+    "settledLiveHeap"
+  ],
+  "baseline": {
+    "layout": [
+      {
+        "layoutMilliseconds": 4.035458,
+        "layoutLiveHeap": 702656,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.494916,
+        "layoutLiveHeap": 697632,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.347375,
+        "layoutLiveHeap": 694656,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.380208,
+        "layoutLiveHeap": 697376,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.381667,
+        "layoutLiveHeap": 695136,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.506833,
+        "layoutLiveHeap": 697664,
+        "visibleControls": 14
+      }
+    ],
+    "clicks": {
+      "loadedRight": [
+        [
+          null,
+          66.159083,
+          -29888
+        ],
+        [
+          null,
+          66.936959,
+          3280
+        ],
+        [
+          null,
+          69.745375,
+          3280
+        ],
+        [
+          null,
+          69.737667,
+          3280
+        ],
+        [
+          null,
+          69.758542,
+          3280
+        ],
+        [
+          null,
+          69.151208,
+          3280
+        ]
+      ],
+      "readOnlyControl": [
+        [
+          null,
+          66.226041,
+          720
+        ],
+        [
+          null,
+          69.727709,
+          48
+        ],
+        [
+          null,
+          69.739792,
+          -656
+        ],
+        [
+          null,
+          68.709042,
+          -464
+        ],
+        [
+          null,
+          71.512875,
+          -464
+        ],
+        [
+          null,
+          70.625542,
+          -976
+        ]
+      ],
+      "blankRight": [
+        [
+          0.68425,
+          80.104291,
+          73104
+        ],
+        [
+          0.725625,
+          79.019167,
+          38656
+        ],
+        [
+          0.733959,
+          81.849584,
+          44304
+        ],
+        [
+          0.679208,
+          82.599125,
+          64240
+        ],
+        [
+          0.711208,
+          83.598792,
+          35888
+        ],
+        [
+          0.710417,
+          78.34775,
+          46048
+        ]
+      ],
+      "blankControl": [
+        [
+          0.665375,
+          75.657542,
+          12208
+        ],
+        [
+          0.626125,
+          72.713,
+          7632
+        ],
+        [
+          0.64875,
+          75.011625,
+          8032
+        ],
+        [
+          0.642375,
+          78.559166,
+          9968
+        ],
+        [
+          0.640416,
+          77.35375,
+          11440
+        ],
+        [
+          0.665708,
+          76.668417,
+          7936
+        ]
+      ]
+    }
+  },
+  "candidate": {
+    "layout": [
+      {
+        "layoutMilliseconds": 4.3415,
+        "layoutLiveHeap": 703024,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.522,
+        "layoutLiveHeap": 695120,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.730334,
+        "layoutLiveHeap": 702768,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.191,
+        "layoutLiveHeap": 693904,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.353833,
+        "layoutLiveHeap": 686256,
+        "visibleControls": 14
+      },
+      {
+        "layoutMilliseconds": 4.534958,
+        "layoutLiveHeap": 701616,
+        "visibleControls": 14
+      }
+    ],
+    "clicks": {
+      "loadedRight": [
+        [
+          11.581542,
+          123.736084,
+          697232
+        ],
+        [
+          6.994833,
+          115.418375,
+          727280
+        ],
+        [
+          7.267875,
+          119.366958,
+          720880
+        ],
+        [
+          12.320625,
+          124.5615,
+          709456
+        ],
+        [
+          11.301334,
+          120.433792,
+          709648
+        ],
+        [
+          7.045667,
+          117.844542,
+          709840
+        ]
+      ],
+      "readOnlyControl": [
+        [
+          0.497625,
+          69.714084,
+          3504
+        ],
+        [
+          0.49975,
+          68.169125,
+          3728
+        ],
+        [
+          1.853375,
+          69.712708,
+          -256
+        ],
+        [
+          0.491,
+          69.703375,
+          7520
+        ],
+        [
+          0.48275,
+          67.926542,
+          3008
+        ],
+        [
+          0.550583,
+          65.408708,
+          2576
+        ]
+      ],
+      "blankRight": [
+        [
+          null,
+          66.168875,
+          -1600
+        ],
+        [
+          null,
+          69.62225,
+          -1600
+        ],
+        [
+          null,
+          66.335375,
+          -1600
+        ],
+        [
+          null,
+          65.905208,
+          -1600
+        ],
+        [
+          null,
+          69.603458,
+          -1600
+        ],
+        [
+          null,
+          65.978,
+          -992
+        ]
+      ],
+      "blankControl": [
+        [
+          null,
+          66.8975,
+          0
+        ],
+        [
+          null,
+          69.636167,
+          0
+        ],
+        [
+          null,
+          66.913041,
+          0
+        ],
+        [
+          null,
+          69.639667,
+          0
+        ],
+        [
+          null,
+          67.103208,
+          0
+        ],
+        [
+          null,
+          67.76125,
+          -608
+        ]
+      ]
+    }
+  }
+}

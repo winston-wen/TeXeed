@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--sources", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-sidebar-context")
     parser.add_argument("--samples", type=int, default=1)
+    parser.add_argument("--project-files", action="store_true", help="Exercise the project file tree's native menus")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="check-"))
@@ -38,16 +39,17 @@ def main():
     variants.append((candidate, []))
 
     results = {"before": [], "candidate": []}
+    extra = ["--project-files"] if args.project_files else []
     for index in range(args.samples):
         for binary, flags in (variants if index % 2 == 0 else reversed(variants)):
-            result = subprocess.run([binary, *flags], capture_output=True, text=True, timeout=20)
+            result = subprocess.run([binary, *flags, *extra], capture_output=True, text=True, timeout=20)
             (run / f"{binary.name}-{index + 1}.log").write_text(result.stdout + result.stderr)
             if result.returncode:
                 print(result.stderr, end="")
                 result.check_returncode()
             results[binary.name].append(json.loads(result.stdout))
     (run / "native.json").write_text(json.dumps(results, indent=2) + "\n")
-    print("PASS native sidebar title hold, clip, release and selection")
+    print("PASS native project-file menus" if args.project_files else "PASS native sidebar title hold, clip, release and selection")
 
 
 if __name__ == "__main__":

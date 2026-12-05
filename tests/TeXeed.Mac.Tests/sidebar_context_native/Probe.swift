@@ -13,7 +13,9 @@ private enum SidebarContextProbe {
         app.setActivationPolicy(.accessory)
         Task { @MainActor in
             do {
-                let output = try await run(app, baseline: CommandLine.arguments.contains("--before"))
+                let baseline = CommandLine.arguments.contains("--before")
+                let output = CommandLine.arguments.contains("--project-files")
+                    ? try await projectFileMenus(app, baseline: baseline) : try await run(app, baseline: baseline)
                 print(String(decoding: try JSONSerialization.data(withJSONObject: output, options: .sortedKeys), as: UTF8.self))
                 exit(0)
             } catch {
@@ -22,6 +24,132 @@ private enum SidebarContextProbe {
             }
         }
         app.run()
+    }
+
+    private static func projectFileMenus(_ app: NSApplication, baseline: Bool) async throws -> [String: Any] {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("texeed-tree-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let project = folder.appendingPathComponent("Project", isDirectory: true)
+        let section = project.appendingPathComponent("sections", isDirectory: true)
+        try FileManager.default.createDirectory(at: section, withIntermediateDirectories: true)
+        let child = section.appendingPathComponent("loaded.tex")
+        let readOnly = section.appendingPathComponent("readonly.tex")
+        let external = folder.appendingPathComponent("outside.tex")
+        for file in [child, readOnly, external] { try Data("project fixture\n".utf8).write(to: file) }
+        try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: readOnly.path)
+        let linked = section.appendingPathComponent("external.tex")
+        try FileManager.default.createSymbolicLink(at: linked, withDestinationURL: external)
+
+        let frame = NSRect(x: -2400, y: 40, width: 1040, height: 675)
+        let window = TeXeedWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let workspace = WorkspaceView(frame: NSRect(origin: .zero, size: frame.size))
+        window.contentView = workspace
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        workspace.restoreSidebar(visible: true, width: 250)
+        workspace.changeMode(.files, notify: false)
+        let beforeLayout = allocated()
+        let layoutStart = DispatchTime.now().uptimeNanoseconds
+        workspace.setRows([SidebarRow(title: "sections", group: "file-sections", expanded: true),
+                           SidebarRow(title: "loaded.tex", path: child.path, indent: 1),
+                           SidebarRow(title: "readonly.tex", path: readOnly.path, indent: 1),
+                           SidebarRow(title: "external.tex", path: linked.path, indent: 1)], empty: "")
+        workspace.layoutSubtreeIfNeeded()
+        let panel = try unwrap(views(in: workspace).first { $0.accessibilityIdentifier() == "TeXeed.SidebarPanel" }, "Missing sidebar panel")
+        let table = try unwrap(views(in: panel).compactMap { $0 as? NSTableView }.first, "Missing sidebar table")
+        table.layoutSubtreeIfNeeded()
+        let layoutMilliseconds = elapsed(layoutStart)
+        let layoutLiveHeap = allocated() - beforeLayout
+        let controls = views(in: panel).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        table.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+
+        var rowActivations: [String] = []
+        var actions: [String] = []
+        workspace.onRow = { rowActivations.append($0.title) }
+        workspace.onOpenAsEntry = { actions.append("entry:" + URL(fileURLWithPath: $0).lastPathComponent) }
+        workspace.onRenameFile = { actions.append("rename:" + URL(fileURLWithPath: $0).lastPathComponent) }
+        workspace.canRenameFile = { true }
+        workspace.onPriority = { path, _ in actions.append("priority:" + URL(fileURLWithPath: path).lastPathComponent) }
+
+        var menus: [[String]] = []
+        var enabled: [[Bool]] = []
+        var menuMilliseconds: Double?
+        var clickedAt = DispatchTime.now().uptimeNanoseconds
+        var action: String?
+        let observation = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification,
+                                                                  object: nil, queue: nil) { note in
+            MainActor.assumeIsolated {
+                guard let menu = note.object as? NSMenu else { return }
+                menus.append(menu.items.map(\.title))
+                enabled.append(menu.items.map(\.isEnabled))
+                menuMilliseconds = elapsed(clickedAt)
+                let selected = action
+                let dismiss = Timer(timeInterval: 0.04, repeats: false) { _ in
+                    MainActor.assumeIsolated {
+                        menu.cancelTrackingWithoutAnimation()
+                        if let selected, let item = menu.item(withTitle: selected), item.isEnabled {
+                            menu.performActionForItem(at: menu.index(of: item))
+                        }
+                    }
+                }
+                RunLoop.main.add(dismiss, forMode: .eventTracking)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(observation) }
+
+        func click(row: Int?, control: Bool, invoke: String? = nil) async throws -> [String: Any] {
+            let y = row.map { table.rect(ofRow: $0).midY } ?? (table.rect(ofRow: table.numberOfRows - 1).maxY + 25)
+            let location = table.convert(CGPoint(x: 75, y: y), to: nil)
+            menus.removeAll()
+            enabled.removeAll()
+            menuMilliseconds = nil
+            clickedAt = DispatchTime.now().uptimeNanoseconds
+            let beforeClick = allocated()
+            action = invoke
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                try unwrap(NSEvent.mouseEvent(with: type, location: location, modifierFlags: control ? .control : [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1), "Missing project-menu event")
+            }
+            if control {
+                app.postEvent(try event(.leftMouseUp), atStart: true)
+                app.sendEvent(try event(.leftMouseDown))
+            } else {
+                app.sendEvent(try event(.rightMouseDown))
+                app.sendEvent(try event(.rightMouseUp))
+            }
+            try await Task.sleep(for: .milliseconds(65))
+            let commands = ["作为主文件打开", "重命名", "优先显示"]
+            if !baseline {
+                let file = row.map { $0 > 0 } ?? false
+                try require(menus == (file ? [commands] : []), "Wrong menu for project row \(row ?? -1): \(menus)")
+                try require(!file || enabled == [[true, true, true]], "Unexpected disabled commands in a TeX file context menu")
+                try require(table.selectedRow == 1 && rowActivations.isEmpty, "Secondary click changed the project selection")
+            }
+            return ["menus": menus, "enabled": enabled, "selectedRow": table.selectedRow, "openedMilliseconds": menuMilliseconds as Any? ?? NSNull(),
+                    "settledMilliseconds": elapsed(clickedAt), "settledLiveHeap": allocated() - beforeClick]
+        }
+        let locations: [(String, Int?)] = [("folder", 0), ("loaded", 1), ("readOnly", 2), ("externalLink", 3), ("blank", nil)]
+        var results: [String: Any] = [:]
+        for (label, row) in locations {
+            results[label + "Right"] = try await click(row: row, control: false)
+            results[label + "Control"] = try await click(row: row, control: true)
+        }
+        results["priorityRight"] = try await click(row: 2, control: false, invoke: "优先显示")
+        results["entryControl"] = try await click(row: 1, control: true, invoke: "作为主文件打开")
+        results["renameRight"] = try await click(row: 2, control: false, invoke: "重命名")
+        if !baseline {
+            try require(actions == ["priority:readonly.tex", "entry:loaded.tex", "rename:readonly.tex"],
+                        "File actions were missing, duplicated or directed at the wrong row: \(actions)")
+        }
+        results["rowActivations"] = rowActivations
+        results["actions"] = actions
+        results["layoutMilliseconds"] = layoutMilliseconds
+        results["layoutLiveHeap"] = layoutLiveHeap
+        results["visibleControls"] = controls
+
+        return results
     }
 
     private static func run(_ app: NSApplication, baseline: Bool) async throws -> [String: Any] {
