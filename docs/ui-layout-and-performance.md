@@ -1841,6 +1841,14 @@ Windows 原版和 Mac 用同一份带 UTF-8 BOM 及 CRLF 的 Markdown 文稿，�
 
 与构建 29（8e997e9）在同一台 Mac 上交错采七对。刷新三个菜单的同步耗时配对中位差为 +0.003 ms，净在用堆为 +64 B。切换源码的同步耗时配对中位差为 +0.023 ms，包含 65 ms 等待时为 −0.72 ms，净在用堆为 +2,112 B。可见控件由 23 个减至 21 个。 [逐次 Mac 读数](../tests/performance-baselines/macos-markdown-command-state-20261205/native.json)
 
+### macOS PDF 键盘阅读与自动跟踪
+
+同一份三页 TeX 文档实际编译后，先保留源码第 5 行到 PDF 第 1 页的待应用 SyncTeX 结果，再在 PDF 正文分别按 End 或 Control+End。普通 End 横向到右端并保持第 1 页，Control+End 纵向到文末并保持横向位置。两端释放待应用的跟踪结果后都保留新位置。Mac 在右端重复 End 只取消待定位的请求，原位滚动计数仍为零。另核对 Home、Control+Home、文档与倍率、普通源码和嵌入文字焦点。 [两端实测与复测入口](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/)
+
+普通上下键和翻页键保留各自阅读器的原生步长。本轮 Mac 的即时视口位移为向下 9.5 点、向上 10.5 点，向下翻页 612 点、向上翻页 610.5 点。Windows 记录为上下各 16 DIP、翻页各 640 DIP。两端视口尺寸受工作区布局影响。 [Mac 功能样本](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/functional.json) [Windows 原版记录](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/windows-2235abb.json)
+
+Apple M6、macOS 27.2.1 的隐藏 AppKit 窗口与 `0c44dd2` 交错测七对。普通 End、Control+End、右端重复 End 的分发配对中位差分别为 −0.36、−0.93、−0.48 ms，计入释放待定位结果、保存及 60 ms 等待为 −10.49、+361.56、−366.59 ms。Control+End 现在移动并纳入既有的 350 ms 阅读位置保存，右端重复 End 则只取消请求并保持位置，省下旧版误跳后启动的保存。净在用堆差依次为 −120,608、−51,760、−109,824 B，两版均有 36 个可见控件。 [逐次性能样本](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/native.json)
+
 ### macOS 阅读区中键自动滚动
 
 Windows 原版和 Mac 使用相同的 60 页 PDF 及版心文件，在 520 × 640 的预览以 350% 从第 20 页开始。两轴各移动 100 单位后的单向位移，Windows 为 36.05 DIP（104.10 ms），Mac 七次中位数为 34.50 点（100 ms）。反向移动立即反向滚动，回到起点时停止位移并保留中键标记。Mac 原生事件另覆盖 8 和 12 点死区、13 点起动、位置靠近边缘、第二次点击、拖动后松开、滚轮、Esc 和预览隐藏。Esc 先结束自动滚动，圈点仍为原状态。 该夹具在 Windows 中 仍有 20 DIP 横向边距和半个视口的首尾纵向边距；60 页夹具的两轴范围为 138 与 21,194 DIP，Mac 为 100.67 与 20,560.67 点。 [相同版心的范围读数](../tests/performance-baselines/macos-reader-autoscroll-20261205/windows-2235abb-matched-extent.json)
@@ -1894,3 +1902,11 @@ Apple M6、macOS 27.2.1 上与 `9061c64` 交错测七对。滚动事件分发的
 Windows 原版与 Mac 使用同一份含行内公式、两格表单及已有提交的长回答。两端在取消或公式排版失败后都保持锁定和原存盘记录。Mac 另实测了等待期间切换到同轮第二格，保留本次等待。公式完成时保存一次解锁并保留答案和提交历史。Windows 原版实际点击锁定字段，弹窗按钮由 WPF 自动化执行。原版未滚动的补测得到 17 帧同为 180 DIP，先前等待期间滚动的样本为 130 DIP。Mac 往下滚动 50 点后，字段在完成公式前为 130 点，完成后的 15 帧均为 130.1875 点。 [Windows 记录与 Mac 功能样本](../tests/performance-baselines/macos-ai-practice-unlock-20261206/)
 
 用相同已排版夹具与构建 47（`a433aca`）交替测七对，两个进程使用同一份实际生成的公式图与相同的桥接程序。点击弹窗按钮、保存并重新打开字段、延迟布局结束的配对耗时中位差分别约为 +0.005、−5.03、−2.82 毫秒。保存受到桥接进程调度影响，七对差值有增减。两版均保留 27 个可见控件。提示行只在真实等待或失败时创建，普通解锁的净在用堆配对中位增量由提前创建时的 13,216 B 降至 1,776 B。 [最终七对样本](../tests/performance-baselines/macos-ai-practice-unlock-20261206/native-performance.json) · [提前创建提示行的对照](../tests/performance-baselines/macos-ai-practice-unlock-20261206/native-eager-message.json)
+
+### 手动解锁后暂停排队
+
+手动解锁与队列暂停同次保存。Windows 原版和 Mac 用同一张已提交习题及两条排队消息复测，解锁后关闭并重开，待发送的两条消息都保留，点击继续前回环模型均收到零次请求。重填后明确继续，模型按原顺序只收到两条消息。第一条含新作答和原引文，第二条含原附件。原输入草稿及先前提交历史均保留。Windows 私有桌面原生左击输入框和继续按钮，由 WPF 自动化触发弹窗内的解锁按钮，显示「题目已解锁，排队已暂停；填写后可继续。」。AppKit 复核「待处理消息 · 已暂停」「继续排队」和手动解锁提示。 [Windows 运行记录](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/windows-2235abb.json) · [Mac 夹具与记录](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/)
+
+已有暂停原因的保留由 Windows 源码和 Mac 桥接实测分别核实。 [原版手动解锁](../src/TeXeed.App/Controls/AiPanel.FormUnlock.cs) · [Mac 桥接实测](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/bridge-functional.json)
+
+同机以构建 51（`47fea66`）运行七对。点击、保存和延迟布局结束的耗时配对中位差分别为 −0.028、−2.53、−5.29 毫秒，可见控件由 46 增至 48，净在用堆配对中位增加 178,592 B。同一候选再测七对，两组都显示暂停标题及继续按钮，新出现解锁提示的组相对保留旧暂停原因的组增加 121,344 B，包含提示文字排版与相关 AppKit 缓存。两组均为 48 个可见控件，解锁前后字段最大位移为 0.125 点。 [完整对照](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/native-performance.json) · [已有暂停与新暂停的对照](../tests/performance-baselines/macos-ai-practice-unlock-queue-20261206/native-notice-diagnostic.json)

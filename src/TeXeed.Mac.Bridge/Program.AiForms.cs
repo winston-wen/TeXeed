@@ -39,9 +39,16 @@ internal static partial class Program
                 break;
             }
             case BridgeCommand.AiFormUnlock:
+            {
                 if (turn.IsWaitingForInput || !AiForms.Reopen(conversation, turnId))
                     throw new InvalidOperationException("题目已不处于可解锁的状态。");
+                if (conversation.AdditionalData?.ContainsKey(AiFollowUpQueue.StorageKey) == true)
+                {
+                    var queue = AiFollowUpQueue.Load(conversation);
+                    if (queue.PausePendingQueue("题目已解锁，请填写后决定是否继续排队。")) queue.Store(conversation);
+                }
                 break;
+            }
             case BridgeCommand.AiFormCancel:
                 if (!turn.IsWaitingForInput || turn.RevisionRequest is { AwaitingReply: true })
                     throw new InvalidOperationException("题目已结束或不接受在此处结束。");

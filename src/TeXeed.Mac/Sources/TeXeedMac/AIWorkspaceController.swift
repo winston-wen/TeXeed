@@ -687,6 +687,7 @@ import AppKit
         case .unlock: command = "aiFormUnlock"
         }
         let continuation = action == .confirm || action == .retry
+        let wasPaused = conversation?.followUps?.paused == true
         if action != .unlock { view.cancelPracticeUnlock() }
         let generation = queueGeneration
         sendTask = Task { [weak self] in
@@ -727,6 +728,10 @@ import AppKit
                 apply(value, selection: id, replaceDraft: false)
                 if action != .unlock { mayContinueQueue = conversation?.followUps?.canDispatch == true }
                 view.setActivity("", sending: false)
+                if action == .unlock, !wasPaused,
+                   conversation?.followUps?.pauseReason == "题目已解锁，请填写后决定是否继续排队。" {
+                    view.showNotice("题目已解锁，排队已暂停；填写后可继续。")
+                }
             } catch is CancellationError {
                 if self.root == root { await load(root: root) }
             } catch {

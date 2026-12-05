@@ -255,9 +255,21 @@
   }
   function unlockForm(turn) {
     const form = formState(turn); if (!form.locked) return false;
+    const id = current().id, previousPauses = state.pausedFollowups;
+    const pause = !previousPauses?.[id] && (state.followups?.[id] || [])
+      .some(item => item.kind !== 'steer' && (!item.state || item.state === 'pending'));
     const previous = turn.formUnlockedSubmissionId; turn.formUnlockedSubmissionId = form.submissionId;
-    if (save()) return true;
-    turn.formUnlockedSubmissionId = previous; return false;
+    if (pause) state.pausedFollowups = { ...previousPauses, [id]: true };
+    if (!save()) {
+      turn.formUnlockedSubmissionId = previous;
+      if (pause) state.pausedFollowups = previousPauses;
+      return false;
+    }
+    if (pause) {
+      renderFollowups();
+      $('status').textContent = '题目已解锁，排队已暂停；填写后可继续。';
+    }
+    return true;
   }
   let dismissFormUnlock = null, pendingFormUnlock = null;
   function offerFormUnlock(turn, target) {

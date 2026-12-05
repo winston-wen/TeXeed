@@ -799,6 +799,10 @@ import UniformTypeIdentifiers
 
     private func wirePDFAnnotations(_ preview: PDFPreview, for mainPath: String?) {
         preview.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
+        preview.onKeyboardNavigationRequested = { [weak self] in
+            guard let self, let mainPath, state.mainPath == mainPath else { return }
+            syncTask?.cancel()
+        }
         preview.onUserInteraction = { [weak self, weak preview] in
             guard let preview else { return }
             self?.cancelPDFMarking(except: preview)

@@ -20,6 +20,7 @@ final class PDFPreview: NSView {
     var onInverse: ((Int, Double, Double) -> Void)?
     var onUserScroll: (() -> Void)?
     var onUserInteraction: (() -> Void)?
+    var onKeyboardNavigationRequested: (() -> Void)?
     enum ActivationOrigin { case pointer, wheel }
     var onActivate: ((ActivationOrigin) -> Void)?
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
@@ -332,6 +333,14 @@ final class PDFPreview: NSView {
         viewer.autoScales = false
         updatePageSpacing()
         viewer.contextMenu = { [weak self] event in self?.contextMenu(at: event.locationInWindow) }
+        viewer.willNavigateFromKeyboard = { [weak self] in
+            guard let self else { return }
+            pendingReadingState = nil
+            presentingInitialCrop = false
+            onUserInteraction?()
+            onKeyboardNavigationRequested?()
+        }
+        viewer.didScrollFromKeyboard = { [weak self] in self?.noteUserNavigation() }
         viewer.preserveViewportBeforeResize = { [weak self] in
             guard let self, !adjustingViewport, viewer.document != nil else { return nil }
             let anchor = captureViewportAnchor()
@@ -1503,8 +1512,83 @@ private final class PDFAnnotationOverlay: NSView {
 private final class SourcePDFView: PDFView {
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var preserveViewportBeforeResize: (() -> (() -> Void)?)?
+    var willNavigateFromKeyboard: (() -> Void)?
+    var didScrollFromKeyboard: (() -> Void)?
+
+    private enum ReadingKey {
+        case native
+        case edge(vertical: Bool, trailing: Bool)
+    }
 
     override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
+
+    override func keyDown(with event: NSEvent) {
+        guard let key = readingKey(for: event), let scroll = documentView?.enclosingScrollView else {
+            super.keyDown(with: event)
+            return
+        }
+        let clip = scroll.contentView
+        let origin = clip.bounds.origin
+        willNavigateFromKeyboard?()
+        switch key {
+        case .native:
+            super.keyDown(with: event)
+        case let .edge(vertical, trailing):
+            scrollToReadingEdge(in: scroll, vertical: vertical, trailing: trailing)
+        }
+        // PDFKit moves the clip for a reading key without posting a live scroll notification.
+        if movedFrom(origin, to: clip.bounds.origin) { didScrollFromKeyboard?() }
+    }
+
+    private func readingKey(for event: NSEvent) -> ReadingKey? {
+        guard let responder = window?.firstResponder as? NSView,
+              responder === self || responder.isDescendant(of: self),
+              !(responder is NSText), !(responder is NSControl) else { return nil }
+        let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        let function = event.modifierFlags.contains(.function)
+        let home = event.keyCode == 115 || (function && event.keyCode == 123)
+        let end = event.keyCode == 119 || (function && event.keyCode == 124)
+        if home || end {
+            guard modifiers.isEmpty || modifiers == .control else { return nil }
+            return .edge(vertical: modifiers == .control, trailing: end)
+        }
+        guard modifiers.isEmpty else { return nil }
+        switch event.keyCode {
+        case 116, 121, 125, 126: // Page Up, Page Down, Down, Up
+            return .native
+        default:
+            return nil
+        }
+    }
+
+    private func scrollToReadingEdge(in scroll: NSScrollView, vertical: Bool, trailing: Bool) {
+        let clip = scroll.contentView
+        let bounds = clip.bounds
+        let canvas = clip.documentRect
+        let insets = scroll.contentInsets
+        let direction: CGFloat = trailing ? 1 : -1
+        let proposal: NSRect
+        if vertical {
+            let extent = canvas.height + bounds.height + abs(insets.top) + abs(insets.bottom)
+            proposal = bounds.offsetBy(dx: 0, dy: (clip.isFlipped ? direction : -direction) * extent)
+        } else {
+            let extent = canvas.width + bounds.width + abs(insets.left) + abs(insets.right)
+            proposal = bounds.offsetBy(dx: direction * extent, dy: 0)
+        }
+        let edge = clip.constrainBoundsRect(proposal).origin
+        let target = vertical ? NSPoint(x: bounds.minX, y: edge.y) : NSPoint(x: edge.x, y: bounds.minY)
+        guard movedFrom(bounds.origin, to: target) else { return }
+        if vertical, let document, let page = document.page(at: trailing ? document.pageCount - 1 : 0), currentPage !== page {
+            // Let PDFKit update its active page before restoring the stable horizontal offset.
+            go(to: page)
+        }
+        clip.scroll(to: target)
+        scroll.reflectScrolledClipView(clip)
+    }
+
+    private func movedFrom(_ origin: NSPoint, to point: NSPoint) -> Bool {
+        abs(origin.x - point.x) > 0.001 || abs(origin.y - point.y) > 0.001
+    }
 
     override func setFrameSize(_ newSize: NSSize) {
         let reanchor = newSize != frame.size ? preserveViewportBeforeResize?() : nil

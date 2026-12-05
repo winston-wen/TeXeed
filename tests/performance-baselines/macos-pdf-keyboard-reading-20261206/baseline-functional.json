@@ -1,0 +1,133 @@
+{
+  "controlEnd": {
+    "afterKey": [
+      166.6677777777804,
+      -179.166666666668
+    ],
+    "afterRelease": [
+      82.22333333333448,
+      -35.00000000000429
+    ],
+    "before": [
+      166.6677777777804,
+      -179.166666666668
+    ],
+    "cancelledWhileHeld": false,
+    "dispatchMS": 1.5443333250004798,
+    "liveBytesChanged": 82848,
+    "manualReadingAfterKey": false,
+    "pageAfterKey": 1,
+    "pageAfterRelease": 1,
+    "requests": 0,
+    "scrolls": 0,
+    "settledMS": 74.48908333026338,
+    "syncTeXTargetPage": 1,
+    "visibleControls": 36,
+    "zoom": 1.8
+  },
+  "controlHome": {
+    "origin": [
+      344.44666666667035,
+      -94.60777777739204
+    ],
+    "page": 1
+  },
+  "embeddedFieldIgnored": true,
+  "fnFallbackVerified": false,
+  "horizontalLimits": [
+    -11.111111111109494,
+    344.44666666667035
+  ],
+  "modifierIgnored": true,
+  "nativeKeys": [
+    {
+      "clipDeltaY": 5.277777777777715,
+      "key": "Down",
+      "readingCallbacks": 1,
+      "viewportDistancePoints": 9.499999999999886
+    },
+    {
+      "clipDeltaY": 340.0000000000009,
+      "key": "Page Down",
+      "readingCallbacks": 1,
+      "viewportDistancePoints": 612.0000000000016
+    },
+    {
+      "clipDeltaY": -339.16666666667834,
+      "key": "Page Up",
+      "readingCallbacks": 1,
+      "viewportDistancePoints": 610.5000000000211
+    },
+    {
+      "clipDeltaY": -5.8333333333332575,
+      "key": "Up",
+      "readingCallbacks": 1,
+      "viewportDistancePoints": 10.499999999999886
+    }
+  ],
+  "plainEnd": {
+    "afterKey": [
+      166.66777777778387,
+      1609.1666666664903
+    ],
+    "afterRelease": [
+      166.66777777778387,
+      1609.1666666664903
+    ],
+    "before": [
+      166.66777777778387,
+      -179.16666666666794
+    ],
+    "cancelledWhileHeld": true,
+    "dispatchMS": 0.5088750040158629,
+    "liveBytesChanged": 120880,
+    "manualReadingAfterKey": true,
+    "pageAfterKey": 3,
+    "pageAfterRelease": 3,
+    "requests": 1,
+    "scrolls": 1,
+    "settledMS": 421.31099999824073,
+    "syncTeXTargetPage": 1,
+    "visibleControls": 36,
+    "zoom": 1.8
+  },
+  "plainHome": {
+    "origin": [
+      344.44666666667035,
+      -94.60777777739204
+    ],
+    "page": 1
+  },
+  "repeatedEnd": {
+    "afterKey": [
+      344.4466666666822,
+      1609.1666666664903
+    ],
+    "afterRelease": [
+      344.4466666666822,
+      1609.1666666664903
+    ],
+    "before": [
+      344.44666666668223,
+      -179.16666666666794
+    ],
+    "cancelledWhileHeld": true,
+    "dispatchMS": 3.7383333256002516,
+    "liveBytesChanged": 110464,
+    "manualReadingAfterKey": true,
+    "pageAfterKey": 3,
+    "pageAfterRelease": 3,
+    "requests": 1,
+    "scrolls": 1,
+    "settledMS": 432.55704166949727,
+    "syncTeXTargetPage": 1,
+    "visibleControls": 36,
+    "zoom": 1.8
+  },
+  "sourcePageDownIgnored": true,
+  "unchangedDocumentAndZoom": true,
+  "verticalLimits": [
+    -179.16666666667152,
+    2367.6144444444217
+  ]
+}

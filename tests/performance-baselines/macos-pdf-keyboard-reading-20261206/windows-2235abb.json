@@ -1,0 +1,28 @@
+{
+  "reference": "2235abb",
+  "fixture": "workspace-entry-routing/B.tex",
+  "coordinateUnit": "WPF DIP",
+  "turn": "01a24734-0ea2-7c01-ba68-9167258f547f",
+  "relativeRoot": "three-native-parity-win-2235abb-1796491464508",
+  "core": {
+    "file": "pdf-2/events.jsonl",
+    "exitCode": 0,
+    "wallSeconds": 6.92,
+    "syncTeX": {"line": 5, "page": 1},
+    "before": {"page": 1, "x": 109.831151, "y": 0},
+    "plainEndAfterRelease": {"page": 1, "x": 219.662303, "y": 0, "heldSyncCancelled": true},
+    "controlEndAfterRelease": {"page": 3, "x": 109.831151, "y": 3001.452852, "heldSyncCancelled": true},
+    "homeFromBottom": {"page": 3, "x": 0, "y": 3001.452852},
+    "controlHomeFromBottom": {"page": 1, "x": 0, "y": 0}
+  },
+  "finalSupplement": {
+    "file": "formal-pdf-2/events.json",
+    "manifest": "verified-runs.json",
+    "exitCode": 0,
+    "wallSeconds": 8.16,
+    "syncTeX": {"line": 5, "inAppPage": 1, "externalPage": 1},
+    "unmodifiedDeltas": {"Left": [-16, 0], "Right": [16, 0], "Up": [0, -16], "Down": [0, 16], "PageUp": [0, -640], "PageDown": [0, 640]},
+    "sourcePageDown": {"focus": "TextArea", "lineBefore": 5, "lineAfter": 12, "pdfScrollCountBefore": 8, "pdfScrollCountAfter": 8}
+  },
+  "sourceVerified": "PreviewKeyDown announces interaction even at a limit, cancelling pending navigation; UserScrolled requires actual movement."
+}

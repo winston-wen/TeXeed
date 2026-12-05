@@ -164,6 +164,13 @@ internal sealed class AiFollowUpQueue
     internal void Pause(string reason) { _data.Paused = true; _data.PauseReason = reason; }
     internal void Resume() { _data.Paused = false; _data.PauseReason = null; }
 
+    internal bool PausePendingQueue(string reason)
+    {
+        if (IsPaused || !_data.Items.Any(item => item.Kind == "queue" && item.State == "pending")) return false;
+        Pause(reason);
+        return true;
+    }
+
     // Retry is a user decision: an unknown result must never be sent again automatically.
     internal bool Retry(string id)
     {

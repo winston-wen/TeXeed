@@ -101,6 +101,7 @@ import Darwin
         if mode == "measure" {
             try await until("warm-up formula attached") { hasResolvedFormula(in: reader) }
         }
+        let positionBeforeUnlock = fieldY()
         let started = ContinuousClock.now
         let heapBefore = heap()
         let popup = try showUnlock("first")
@@ -157,6 +158,29 @@ import Darwin
             try await until("the bridge reliably saves with ready layout") { textField("first")?.isEnabled == true }
             let end = milliseconds(since: started)
             try await Task.sleep(for: .milliseconds(65))
+            if let queueExpectation = ProcessInfo.processInfo.environment["TEXEED_UNLOCK_QUEUE_EXPECTATION"] {
+                let dock = try require(views(in: pane).compactMap { $0 as? AIFollowUpQueueView }.first, "queue panel")
+                let controls = views(in: dock)
+                let heading = try require(controls.compactMap { $0 as? NSTextField }.first { $0.stringValue.hasPrefix("待处理消息") },
+                                          "queue heading")
+                let resume = try require(controls.compactMap { $0 as? NSButton }.first { $0.title == "继续排队" },
+                                         "resume queue action")
+                let paused = queueExpectation != "ordinary"
+                let expectedHeading = paused ? "待处理消息 · 已暂停" : "待处理消息"
+                try check(heading.stringValue == expectedHeading && resume.isHidden != paused,
+                          "the rendered queue did not match the saved pause state")
+                let notice = views(in: pane).compactMap { $0 as? NSTextField }
+                    .contains { $0.stringValue == "题目已解锁，排队已暂停；填写后可继续。" }
+                try check(notice == (queueExpectation == "paused"), "the status text did not match the manual unlock result")
+                let before = try require(positionBeforeUnlock, "field position before opening")
+                let after = try require(fieldY(), "field position after opening")
+                try check(abs(before - after) <= 2, "queue presentation displaced the exercise")
+                observations["queueHeading"] = heading.stringValue
+                observations["continueVisible"] = !resume.isHidden
+                observations["pauseNoticeVisible"] = notice
+                observations["fieldYBefore"] = before
+                observations["fieldYAfter"] = after
+            }
             observations["pressMilliseconds"] = commandMilliseconds
             observations["savedMilliseconds"] = end
             observations["settledMilliseconds"] = milliseconds(since: started) - 65
