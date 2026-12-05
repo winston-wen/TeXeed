@@ -220,6 +220,7 @@ final class AdditionalPDFDocks: NSView {
     private var palette = Palette(dark: true)
     private var invert = true
     private var autoCrop = true
+    private var compressWhitespace = true
     private var maximumWidth = 30.0
 
     override init(frame frameRect: NSRect) {
@@ -297,10 +298,11 @@ final class AdditionalPDFDocks: NSView {
     func setPDF(path: String, url: URL?) { preview(for: path)?.display(url) }
     func preview(for path: String) -> PDFPreview? { previews[path] }
 
-    func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool, maximumWidth: Double = 30) {
+    func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool, compress: Bool = true, maximumWidth: Double = 30) {
         palette = Palette(dark: dark)
         self.invert = invert
         self.autoCrop = autoCrop
+        compressWhitespace = compress
         self.maximumWidth = maximumWidth
         appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         paint(self, palette.preview)
@@ -311,7 +313,7 @@ final class AdditionalPDFDocks: NSView {
         for pane in panes.values { pane.applyAppearance(palette) }
         for preview in previews.values {
             preview.setMaximumAutomaticWidth(maximumWidth)
-            preview.applyAppearance(dark: dark, invert: invert, autoCrop: autoCrop)
+            preview.applyAppearance(dark: dark, invert: invert, autoCrop: autoCrop, compress: compressWhitespace)
         }
         if let rootView { updateDividers(in: rootView) }
     }
@@ -570,7 +572,7 @@ final class AdditionalPDFDocks: NSView {
             let preview = PDFPreview(frame: .zero)
             wirePreview(preview, path: path)
             preview.setMaximumAutomaticWidth(maximumWidth)
-            preview.applyAppearance(dark: palette.dark, invert: invert, autoCrop: autoCrop)
+            preview.applyAppearance(dark: palette.dark, invert: invert, autoCrop: autoCrop, compress: compressWhitespace)
             previews[path] = preview
         }
         pane.setTabs(group.tabs, active: group.active, preview: previews[group.active])

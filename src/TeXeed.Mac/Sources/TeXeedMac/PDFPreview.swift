@@ -50,6 +50,10 @@ final class PDFPreview: NSView {
     private var invertPage = false
     private weak var filteredDocumentView: NSView?
     private var autoCrop = false
+    private var compressWhitespace = true
+    private var sourceDocument: PDFDocument?
+    private var compactDocument: PDFDocument?
+    private var vectorCrop: PDFVerticalCrop?
     private var automaticWidth = true
     private var widestPageWidth: CGFloat?
     private var cropAnalysis: Task<Void, Never>?
@@ -67,6 +71,7 @@ final class PDFPreview: NSView {
     private var highlight: (page: PDFPage, annotation: PDFAnnotation)?
     private var highlightTimer: Task<Void, Never>?
     private var adjustingViewport = false
+    private var settingPreviewScale = false
     private weak var paddedScroll: NSScrollView?
     private var ordinaryInsets = NSEdgeInsets()
     private var automaticInsets = true
@@ -112,7 +117,7 @@ final class PDFPreview: NSView {
         }
     }
 
-    func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool) {
+    func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool, compress: Bool = true) {
         invertPage = dark && invert
         appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let background: NSColor = dark
@@ -122,11 +127,13 @@ final class PDFPreview: NSView {
         viewer.backgroundColor = background
         updatePaperAppearance()
 
-        guard self.autoCrop != autoCrop else { return }
+        let changed = self.autoCrop != autoCrop || (autoCrop && compressWhitespace != compress)
+        compressWhitespace = compress
+        guard changed else { return }
         self.autoCrop = autoCrop
         viewer.maxScaleFactor = (autoCrop ? 8 : 3) * Self.previewPointsPerPDFPoint
         if autoCrop, let data = originalData {
-            if detectedBoxes != nil { updateCropBoxes() } else { beginCropAnalysis(data) }
+            if vectorCrop != nil || detectedBoxes != nil { updateCropBoxes() } else { beginCropAnalysis(data) }
         } else {
             cropAnalysis?.cancel()
             cropAnalysis = nil
@@ -137,12 +144,15 @@ final class PDFPreview: NSView {
 
     func printDocument() {
         guard let data = originalData else { return }
-        let index = (currentPageNumber ?? 1) - 1
+        let index = captureViewportAnchor().map { $0.document.index(for: $0.page) } ?? ((currentPageNumber ?? 1) - 1)
         var region: CGRect?
         if let page = viewer.document?.page(at: index), let clip = viewer.documentView?.enclosingScrollView?.contentView {
             let viewport = viewer.convert(clip.bounds, from: clip)
             let clipped = viewer.convert(viewport, to: page).intersection(page.bounds(for: viewer.displayBox))
-            if !clipped.isNull, !clipped.isEmpty { region = clipped }
+            if !clipped.isNull, !clipped.isEmpty {
+                let source = sourceRegions(for: clipped, on: index).reduce(CGRect.null) { $0.union($1) }
+                if !source.isNull { region = source }
+            }
         }
         do {
             let snapshot = try PDFPrintSource(data: data, title: displayedURL?.deletingPathExtension().lastPathComponent ?? "TeXeed",
@@ -190,9 +200,10 @@ final class PDFPreview: NSView {
         let zoom = Double(viewer.scaleFactor)
         guard zoom.isFinite, zoom > 0 else { return nil }
         let anchor = captureViewportAnchor()
-        return PDFReadingState(page: anchor.map { $0.document.index(for: $0.page) + 1 } ?? number,
-                               zoom: zoom, fitWidth: automaticWidth,
-                               x: anchor.map { Double($0.point.x) }, y: anchor.map { Double($0.point.y) })
+        guard let anchor else { return PDFReadingState(page: number, zoom: zoom, fitWidth: automaticWidth, x: nil, y: nil) }
+        let index = anchor.document.index(for: anchor.page)
+        let source = cropMap(on: index)?.sourcePoint(for: anchor.point) ?? anchor.point
+        return PDFReadingState(page: index + 1, zoom: zoom, fitWidth: automaticWidth, x: source.x, y: source.y)
     }
 
     func restoreReadingState(_ state: PDFReadingState) {
@@ -230,6 +241,7 @@ final class PDFPreview: NSView {
         resetCropAnalysis()
         displayedURL = key
         originalData = data
+        sourceDocument = document
         widestPageWidth = nil
         viewer.document = document
         updatePaperAppearance()
@@ -248,7 +260,7 @@ final class PDFPreview: NSView {
 
     /// SyncTeX uses 1-based page numbers and a top-left origin in physical page space.
     func showAnnotationRegion(_ region: AIPDFPosition) {
-        guard let page = viewer.document?.page(at: region.page - 1) else { return }
+        guard let page = sourceDocument?.page(at: region.page - 1) else { return }
         let media = page.bounds(for: .mediaBox)
         show(page: region.page, x: region.x - media.minX, y: media.maxY - region.y - region.height,
              width: region.width, height: region.height)
@@ -257,12 +269,13 @@ final class PDFPreview: NSView {
     func show(page pageNumber: Int, x: Double, y: Double, width: Double, height: Double) {
         guard let document = viewer.document, pageNumber > 0, pageNumber <= document.pageCount,
               let page = document.page(at: pageNumber - 1),
+              let original = sourceDocument?.page(at: pageNumber - 1),
               x.isFinite, y.isFinite, width.isFinite, height.isFinite else { return }
 
-        let media = page.bounds(for: .mediaBox)
+        let media = original.bounds(for: .mediaBox)
         let boxHeight = max(3, height)
-        let rect = CGRect(x: media.minX + x, y: media.maxY - y - boxHeight,
-                          width: max(6, width), height: boxHeight)
+        let source = CGRect(x: media.minX + x, y: media.maxY - y - boxHeight, width: max(6, width), height: boxHeight)
+        let rect = (cropMap(on: pageNumber - 1)?.displayRegions(for: source).reduce(CGRect.null) { $0.union($1) } ?? source)
             .intersection(page.bounds(for: viewer.displayBox))
         guard !rect.isEmpty, !rect.isNull else { return }
 
@@ -293,6 +306,7 @@ final class PDFPreview: NSView {
         viewer.minScaleFactor = Self.minimumManualScale
         viewer.maxScaleFactor = 3 * Self.previewPointsPerPDFPoint
         viewer.autoScales = false
+        updatePageSpacing()
         viewer.contextMenu = { [weak self] event in self?.contextMenu(at: event.locationInWindow) }
         viewer.preserveViewportBeforeResize = { [weak self] in
             guard let self, !adjustingViewport, viewer.document != nil else { return nil }
@@ -353,7 +367,7 @@ final class PDFPreview: NSView {
 
         NotificationCenter.default.addObserver(self, selector: #selector(updateControls),
                                                name: .PDFViewPageChanged, object: viewer)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateControls),
+        NotificationCenter.default.addObserver(self, selector: #selector(previewScaleChanged),
                                                name: .PDFViewScaleChanged, object: viewer)
         NotificationCenter.default.addObserver(self, selector: #selector(didScroll(_:)),
                                                name: NSScrollView.didLiveScrollNotification, object: nil)
@@ -380,6 +394,7 @@ final class PDFPreview: NSView {
         pendingReadingState = nil
         displayedURL = nil
         originalData = nil
+        sourceDocument = nil
         viewer.document = nil
         emptyLabel.stringValue = message
         emptyLabel.isHidden = false
@@ -415,14 +430,19 @@ final class PDFPreview: NSView {
         else {
             let minimum = min(CGFloat(position.zoom), Self.minimumManualScale)
             if viewer.minScaleFactor != minimum { viewer.minScaleFactor = minimum }
-            viewer.scaleFactor = CGFloat(position.zoom)
+            applyScale(CGFloat(position.zoom))
         }
-        viewer.go(to: page)
-        guard position.page <= document.pageCount, let x = position.x, let y = position.y,
-              x.isFinite, y.isFinite, let scroll = viewer.documentView?.enclosingScrollView else { return }
-        let viewport = viewer.convert(scroll.contentView.bounds, from: scroll.contentView)
+        guard position.page <= document.pageCount, let x = position.x, let y = position.y, x.isFinite, y.isFinite else {
+            viewer.go(to: page)
+            return
+        }
         let bounds = page.bounds(for: viewer.displayBox)
-        let point = CGPoint(x: min(max(x, bounds.minX), bounds.maxX), y: min(max(y, bounds.minY), bounds.maxY))
+        let source = CGPoint(x: x, y: y)
+        let display = cropMap(on: position.page - 1)?.displayPoint(for: source) ?? source
+        let point = CGPoint(x: min(max(display.x, bounds.minX), bounds.maxX), y: min(max(display.y, bounds.minY), bounds.maxY))
+        viewer.go(to: page)
+        guard let scroll = viewer.documentView?.enclosingScrollView else { return }
+        let viewport = viewer.convert(scroll.contentView.bounds, from: scroll.contentView)
         let center = NSPoint(x: viewport.width / 2, y: viewport.height / 2)
         restoreViewportAnchor(.init(document: document, page: page, point: point, offset: center, viewportSize: viewport.size))
     }
@@ -457,23 +477,47 @@ final class PDFPreview: NSView {
         cropAnalysis = nil
         cropAnalysisID = nil
         originalBoxes = []
+        vectorCrop = nil
+        compactDocument = nil
         detectedBoxes = nil
         pageLayouts = []
     }
 
     private func beginCropAnalysis(_ data: Data) {
-        guard cropAnalysis == nil, let document = viewer.document, let url = displayedURL else { return }
+        guard cropAnalysis == nil, let document = sourceDocument, let url = displayedURL else { return }
         if originalBoxes.isEmpty {
             originalBoxes = (0..<document.pageCount).map { document.page(at: $0)?.bounds(for: .cropBox) ?? .zero }
         }
         let id = UUID()
         cropAnalysisID = id
         cropAnalysis = Task.detached(priority: .utility) { [weak self] in
-            async let layouts = PDFPageLayout.read(for: url)
-            let boxes = PDFEdgeCrop.detect(in: data)
-            let result = await layouts
-            if !Task.isCancelled { await self?.finishCropAnalysis(boxes, layouts: result, id: id) }
+            if let geometry = await PDFVerticalCrop.prepare(data: data, url: url) {
+                await self?.finishCropAnalysis(geometry, id: id)
+            } else if !Task.isCancelled {
+                async let layouts = PDFPageLayout.read(for: url)
+                let boxes = PDFEdgeCrop.detect(in: data)
+                let result = await layouts
+                if !Task.isCancelled { await self?.finishCropAnalysis(boxes, layouts: result, id: id) }
+            }
         }
+    }
+
+    private func finishCropAnalysis(_ geometry: PDFVerticalCrop, id: UUID) {
+        guard cropAnalysisID == id else { return }
+        cropAnalysis = nil
+        cropAnalysisID = nil
+        vectorCrop = geometry
+        if autoCrop { updateCropBoxes(restoring: takePendingReadingState()) }
+    }
+
+    private func cropMap(on index: Int) -> PDFVerticalCrop.Page? {
+        guard compactDocument != nil, viewer.document === compactDocument, let pages = vectorCrop?.pages,
+              pages.indices.contains(index), let page = pages[index], page.removesGaps else { return nil }
+        return page
+    }
+
+    private func sourceRegions(for display: CGRect, on index: Int) -> [CGRect] {
+        cropMap(on: index)?.sourceRegions(for: display) ?? [display]
     }
 
     private func finishCropAnalysis(_ boxes: [CGRect?], layouts: [PDFPageLayout], id: UUID) {
@@ -486,17 +530,25 @@ final class PDFPreview: NSView {
     }
 
     private func updateCropBoxes(restoring requested: PDFReadingState? = nil) {
-        guard let document = viewer.document, originalBoxes.count == document.pageCount else { return }
+        guard let original = sourceDocument, originalBoxes.count == original.pageCount else { return }
         let position = requested ?? readingState()
-        var changed = false
+        if autoCrop, compressWhitespace, compactDocument == nil, let vectorCrop, let originalData {
+            compactDocument = PDFCompactDocument.make(originalData: originalData, crop: vectorCrop)
+        }
+        let document = (autoCrop && compressWhitespace ? compactDocument : nil) ?? original
+        let replacesViewerDocument = viewer.document !== document
+        var changed = replacesViewerDocument
         for (index, original) in originalBoxes.enumerated() {
-            guard !original.isEmpty, let page = document.page(at: index) else { continue }
+            let isCompact = document === compactDocument && vectorCrop?.pages[index]?.removesGaps == true
+            guard !original.isEmpty, !isCompact, let page = document.page(at: index) else { continue }
             var box = original
-            if autoCrop, page.rotation == 0 {
-                if let detectedBoxes, detectedBoxes.indices.contains(index), let candidate = detectedBoxes[index] {
+            if autoCrop {
+                if let pages = vectorCrop?.pages, pages.indices.contains(index), let map = pages[index] {
+                    box = map.edgeBounds
+                } else if let detectedBoxes, detectedBoxes.indices.contains(index), let candidate = detectedBoxes[index] {
                     box = candidate
                 }
-                if pageLayouts.count == document.pageCount,
+                if page.rotation == 0, pageLayouts.count == document.pageCount,
                    let horizontal = pageLayouts[index].horizontalRange(media: page.bounds(for: .mediaBox), original: original) {
                     box.origin.x = horizontal.lowerBound
                     box.size.width = horizontal.upperBound - horizontal.lowerBound
@@ -511,6 +563,15 @@ final class PDFPreview: NSView {
                 changed = true
             }
         }
+        if replacesViewerDocument {
+            clearHighlight()
+            cancelAnnotation()
+            resetViewportPadding()
+            // Detach the old page views before reattaching a cached PDFKit document.
+            viewer.document = nil
+            viewer.document = document
+            updatePaperAppearance()
+        }
         guard changed else {
             if let requested { restore(requested) }
             return
@@ -518,6 +579,7 @@ final class PDFPreview: NSView {
         widestPageWidth = nil
         viewer.layoutDocumentView()
         if let position { restore(position) } else { updateAutomaticScale() }
+        updatePageSpacing()
         updateControls()
     }
 
@@ -566,7 +628,7 @@ final class PDFPreview: NSView {
         noteUserNavigation()
         automaticWidth = false
         if viewer.minScaleFactor != Self.minimumManualScale { viewer.minScaleFactor = Self.minimumManualScale }
-        viewer.scaleFactor = min(max(scale, Self.minimumManualScale), viewer.maxScaleFactor)
+        applyScale(min(max(scale, Self.minimumManualScale), viewer.maxScaleFactor))
         if let anchor { restoreViewportAnchor(anchor) }
         updateControls()
     }
@@ -611,7 +673,42 @@ final class PDFPreview: NSView {
         guard scale.isFinite, scale > 0 else { return }
         let minimum = min(scale, Self.minimumManualScale)
         if viewer.minScaleFactor != minimum { viewer.minScaleFactor = minimum }
-        if abs(viewer.scaleFactor - scale) > 0.0001 { viewer.scaleFactor = scale }
+        applyScale(scale)
+    }
+
+    private func applyScale(_ value: CGFloat) {
+        if abs(viewer.scaleFactor - value) > 0.0001 {
+            settingPreviewScale = true
+            viewer.scaleFactor = value
+            settingPreviewScale = false
+        }
+        updatePageSpacing()
+    }
+
+    private func pageSpacing() -> NSEdgeInsets? {
+        let scale = viewer.scaleFactor
+        guard scale.isFinite, scale > 0 else { return nil }
+        // PDFKit measures margins in page space while the preview gap stays fixed on screen.
+        let vertical = (autoCrop && (vectorCrop != nil || detectedBoxes != nil) ? 4.0 : 9.0) / scale
+        let horizontal = 1 / scale
+        let margins = viewer.pageBreakMargins
+        guard abs(margins.top - vertical) > 0.0001 || abs(margins.left - horizontal) > 0.0001 else { return nil }
+        return NSEdgeInsets(top: vertical, left: horizontal, bottom: vertical, right: horizontal)
+    }
+
+    private func updatePageSpacing() {
+        guard let spacing = pageSpacing() else { return }
+        viewer.pageBreakMargins = spacing
+        if viewer.document != nil { viewer.layoutDocumentView() }
+    }
+
+    @objc private func previewScaleChanged() {
+        if !settingPreviewScale, pageSpacing() != nil {
+            let anchor = captureViewportAnchor()
+            updatePageSpacing()
+            if let anchor { restoreViewportAnchor(anchor) }
+        }
+        updateControls()
     }
 
     private var pointsPerCentimeter: CGFloat {
@@ -893,8 +990,10 @@ final class PDFPreview: NSView {
         let index = document.index(for: page)
         let pagePoint = viewer.convert(viewPoint, to: page)
         guard (0..<document.pageCount).contains(index), page.bounds(for: viewer.displayBox).contains(pagePoint) else { return nil }
-        let media = page.bounds(for: .mediaBox)
-        return SourceLocation(document: document, page: index + 1, x: pagePoint.x - media.minX, y: media.maxY - pagePoint.y)
+        let map = cropMap(on: index)
+        let source = map?.sourcePoint(for: pagePoint) ?? pagePoint
+        let media = map?.sourceMedia ?? page.bounds(for: .mediaBox)
+        return SourceLocation(document: document, page: index + 1, x: source.x - media.minX, y: media.maxY - source.y)
     }
 
     private func captureTextSelection(_ selection: PDFSelection) {
@@ -904,15 +1003,15 @@ final class PDFPreview: NSView {
             return
         }
         var anchor = CGRect.null
-        let regions: [PDFAnnotationRegion] = selection.pages.compactMap { page in
+        let regions: [PDFAnnotationRegion] = selection.pages.flatMap { page -> [PDFAnnotationRegion] in
             let index = document.index(for: page)
-            guard (0..<document.pageCount).contains(index) else { return nil }
+            guard (0..<document.pageCount).contains(index) else { return [] }
             let rect = selection.bounds(for: page).intersection(page.bounds(for: viewer.displayBox))
-            guard !rect.isEmpty, rect.width >= 2, rect.height >= 2 else { return nil }
+            guard !rect.isEmpty, rect.width >= 2, rect.height >= 2 else { return [] }
             anchor = anchor.union(viewer.convert(rect, from: page))
-            return PDFAnnotationRegion(page: index + 1, rect: rect)
+            return sourceRegions(for: rect, on: index).map { PDFAnnotationRegion(page: index + 1, rect: $0) }
         }
-        guard !regions.isEmpty else { return }
+        guard validateAnnotationRegions(regions) else { return }
         setAnnotationAnchor(at: anchor)
         captureAnnotation(data, regions: regions)
     }
@@ -932,18 +1031,28 @@ final class PDFPreview: NSView {
             onAnnotationError?("每个 PDF 区域批注最多跨 3 页。请缩小选区。")
             return
         }
-        let regions: [PDFAnnotationRegion] = (min(a, b)...max(a, b)).compactMap { index in
-            guard let page = document.page(at: index) else { return nil }
+        var firstVisible: CGRect?
+        let regions: [PDFAnnotationRegion] = (min(a, b)...max(a, b)).flatMap { index -> [PDFAnnotationRegion] in
+            guard let page = document.page(at: index) else { return [] }
             let pageBounds = page.bounds(for: viewer.displayBox)
             let visibleRect = viewRect.intersection(viewer.convert(pageBounds, from: page))
-            guard !visibleRect.isEmpty, visibleRect.width >= 2, visibleRect.height >= 2 else { return nil }
-            let originalRect = viewer.convert(visibleRect, to: page).intersection(pageBounds)
-            guard !originalRect.isEmpty else { return nil }
-            return PDFAnnotationRegion(page: index + 1, rect: originalRect)
+            guard !visibleRect.isEmpty, visibleRect.width >= 2, visibleRect.height >= 2 else { return [] }
+            let display = viewer.convert(visibleRect, to: page).intersection(pageBounds)
+            guard !display.isEmpty else { return [] }
+            if firstVisible == nil { firstVisible = visibleRect }
+            return sourceRegions(for: display, on: index).map { PDFAnnotationRegion(page: index + 1, rect: $0) }
         }
-        guard let first = regions.first, let firstPage = document.page(at: first.page - 1) else { return }
-        setAnnotationAnchor(at: viewer.convert(first.rect, from: firstPage))
+        guard let firstVisible, validateAnnotationRegions(regions) else { return }
+        setAnnotationAnchor(at: firstVisible)
         captureAnnotation(data, regions: regions)
+    }
+
+    private func validateAnnotationRegions(_ regions: [PDFAnnotationRegion]) -> Bool {
+        guard regions.count <= 16 else {
+            onAnnotationError?("选区最多跨 3 页、16 个压缩区块，请缩小范围后重选。")
+            return false
+        }
+        return !regions.isEmpty
     }
 
     private func setAnnotationAnchor(at region: CGRect) {
@@ -976,29 +1085,6 @@ final class PDFPreview: NSView {
         case let .failure(error):
             onAnnotationError?(error.localizedDescription)
         }
-    }
-}
-
-private struct PDFPageLayout: Decodable, Sendable {
-    let paperWidth: Double
-    let paperHeight: Double
-    let left: Double
-    let width: Double
-
-    static func read(for url: URL) async -> [Self] {
-        var request = BridgeRequest("pageLayouts")
-        request.pdfPath = url.path
-        return (try? await Bridge.required(request)) ?? []
-    }
-
-    func horizontalRange(media: CGRect, original: CGRect) -> ClosedRange<CGFloat>? {
-        let hasRecordedPaper = paperWidth > 0 || paperHeight > 0
-        if hasRecordedPaper && (abs(media.width - paperWidth) > 2 || abs(media.height - paperHeight) > 2) { return nil }
-        let first = media.minX + left
-        let last = first + width
-        guard first.isFinite, last.isFinite, width > 0,
-              first >= original.minX - 1, last <= original.maxX + 1 else { return nil }
-        return max(original.minX, first - 6)...min(original.maxX, last + 6)
     }
 }
 

@@ -11,7 +11,7 @@ TeXeed uses the following separately licensed components. TeX distributions are 
 | WpfMath / XamlMath.Shared | 2.1.0 | MIT; embedded fonts: Knuth License and OFL-1.1 | https://github.com/ForNeVeR/xaml-math |
 | GitHub Light Default palette (adapted from GitHub Theme) | 6.3.5 | MIT | https://github.com/primer/github-vscode-theme |
 | PDFiumCore | 155.0.8057 | Apache-2.0 | https://github.com/Dtronix/PDFiumCore |
-| PDFium native binaries | resolved by PDFiumCore lock file | BSD-style and bundled third-party notices | https://github.com/bblanchon/pdfium-binaries |
+| PDFium native binaries | 155.0.8057 | BSD-style and bundled third-party notices | https://github.com/bblanchon/pdfium-binaries |
 | .NET / WPF | 10 | MIT and third-party notices | https://github.com/dotnet/wpf |
 | Unicode East Asian Width data | 17.0.0 | Unicode License V3 | https://www.unicode.org/Public/17.0.0/ucd/EastAsianWidth.txt |
 | vscode-icons (selected explorer icons) | 13.0.0 | MIT | https://github.com/vscode-icons/vscode-icons |
@@ -19,7 +19,7 @@ TeXeed uses the following separately licensed components. TeX distributions are 
 | Twemoji artwork | 16.0.1 | CC BY 4.0 | https://github.com/jdecked/twemoji |
 | emoji-datasource (sprite and sequence data) | 16.0.0 | MIT | https://github.com/iamcal/emoji-data |
 
-Exact transitive versions are recorded in `packages.lock.json`. Redistribution notices from the native PDFium package and license texts are included in the application's `licenses` directory when published using this repository's packaging script.
+Exact transitive versions are recorded in `packages.lock.json`. Redistribution notices from the native PDFium package and license texts are included in the Windows `licenses` directory and in `Contents/Resources/Licenses` of the macOS application.
 
 Emoji artwork attribution and license texts are included in `Assets/Emoji` in the published application. The sprites are resized and combined from the Google- and Twitter-specific clean sheets.
 

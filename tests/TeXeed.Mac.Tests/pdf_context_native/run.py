@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--source-dir", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--measure-source-menus", action="store_true")
     parser.add_argument("--zoom-pdf", type=Path, help="Check PDF viewport anchors against this exact fixture")
+    parser.add_argument("--vertical-crop", type=Path, help="Exercise the shared Windows crop fixtures")
     parser.add_argument("--record-zoom", action="store_true", help="Record the old behavior before assertions")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/pdf-context-native")
     args = parser.parse_args()
@@ -36,6 +37,8 @@ def main():
     scenario = ["--measure-source-menus"] if args.measure_source_menus else []
     if args.zoom_pdf:
         scenario += ["--zoom-pdf", str(args.zoom_pdf.resolve())]
+    if args.vertical_crop:
+        scenario += ["--vertical-crop", str(args.vertical_crop.resolve())]
     if args.record_zoom:
         scenario.append("--record-zoom")
     result = subprocess.run([str(probe), str(evidence), *scenario], capture_output=True, text=True, timeout=45)
@@ -44,6 +47,8 @@ def main():
     print(log, end="")
     result.check_returncode()
     success = "PASS native PDF toolbar, pointer wheel and resize anchors" if args.zoom_pdf else "PASS native PDF and text context dispatch"
+    if args.vertical_crop:
+        success = "PASS native PDF vertical compression, crop settings, anchors and annotations"
     if not args.measure_source_menus and success not in result.stdout:
         raise RuntimeError("Native context-menu probe exited before its success check")
 

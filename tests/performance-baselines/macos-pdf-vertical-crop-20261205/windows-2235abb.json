@@ -1,0 +1,308 @@
+[
+  {
+    "phase": "initial-trim-compress",
+    "zoom": 2.7159093418350198,
+    "drawn": {
+      "width": 478,
+      "height": 267.96972172772195
+    },
+    "crop": {
+      "Left": 33.99999086752993,
+      "Width": 131.99998780437105,
+      "Height": 74,
+      "bands": [
+        {
+          "sourceTop": 22,
+          "sourceBottom": 76,
+          "displayTop": 0,
+          "displayBottom": 54
+        },
+        {
+          "sourceTop": 276,
+          "sourceBottom": 296,
+          "displayTop": 54,
+          "displayBottom": 74
+        }
+      ]
+    },
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0.00002752443970166496,
+    "actionToRasterMs": 137.3437,
+    "pageVisuals": 3,
+    "graphicUpper": null,
+    "graphicLower": null,
+    "graphicSeparation": null
+  },
+  {
+    "phase": "edge-only",
+    "zoom": 2.7159093418350198,
+    "drawn": {
+      "width": 478,
+      "height": 992.2122128837271
+    },
+    "crop": {
+      "Left": 33.99999086752993,
+      "Width": 131.99998780437105,
+      "Height": 274,
+      "bands": [
+        {
+          "sourceTop": 22,
+          "sourceBottom": 296,
+          "displayTop": 0,
+          "displayBottom": 274
+        }
+      ]
+    },
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0.00002752443970166496,
+    "actionToRasterMs": 184.9793,
+    "pageVisuals": 2,
+    "graphicUpper": null,
+    "graphicLower": null,
+    "graphicSeparation": null
+  },
+  {
+    "phase": "crop-off-compression-unchecked",
+    "zoom": 1.7925,
+    "drawn": {
+      "width": 478.00000000000006,
+      "height": 717
+    },
+    "crop": null,
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 5.684341886080802e-14,
+    "footerErrorDip": 0.000018234251513149502,
+    "actionToRasterMs": 138.0828,
+    "pageVisuals": 2,
+    "graphicUpper": null,
+    "graphicLower": null,
+    "graphicSeparation": null
+  },
+  {
+    "phase": "trim-compress-restored",
+    "zoom": 2.7159093418350198,
+    "drawn": {
+      "width": 478,
+      "height": 267.96972172772195
+    },
+    "crop": {
+      "Left": 33.99999086752993,
+      "Width": 131.99998780437105,
+      "Height": 74,
+      "bands": [
+        {
+          "sourceTop": 22,
+          "sourceBottom": 76,
+          "displayTop": 0,
+          "displayBottom": 54
+        },
+        {
+          "sourceTop": 276,
+          "sourceBottom": 296,
+          "displayTop": 54,
+          "displayBottom": 74
+        }
+      ]
+    },
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0.00002752443970166496,
+    "actionToRasterMs": 150.0183,
+    "pageVisuals": 3,
+    "graphicUpper": null,
+    "graphicLower": null,
+    "graphicSeparation": null
+  },
+  {
+    "phase": "cancel-restores-starting-settings",
+    "zoom": 2.7159093418350198,
+    "drawn": {
+      "width": 478,
+      "height": 267.96972172772195
+    },
+    "crop": {
+      "Left": 33.99999086752993,
+      "Width": 131.99998780437105,
+      "Height": 74,
+      "bands": [
+        {
+          "sourceTop": 22,
+          "sourceBottom": 76,
+          "displayTop": 0,
+          "displayBottom": 54
+        },
+        {
+          "sourceTop": 276,
+          "sourceBottom": 296,
+          "displayTop": 54,
+          "displayBottom": 74
+        }
+      ]
+    },
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0.00002752443970166502,
+    "actionToRasterMs": 172.8484,
+    "pageVisuals": 3,
+    "graphicUpper": null,
+    "graphicLower": null,
+    "graphicSeparation": null
+  },
+  {
+    "phase": "one-page-protected-graphic",
+    "zoom": 1.7925,
+    "drawn": {
+      "width": 478.00000000000006,
+      "height": 423.03
+    },
+    "crop": {
+      "Left": 0,
+      "Width": 200,
+      "Height": 177,
+      "bands": [
+        {
+          "sourceTop": 39,
+          "sourceBottom": 216,
+          "displayTop": 0,
+          "displayBottom": 177
+        }
+      ]
+    },
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0,
+    "actionToRasterMs": 122.1413,
+    "pageVisuals": 1,
+    "graphicUpper": {
+      "x": 238.9999817657485,
+      "y": 20.315000000000015
+    },
+    "graphicLower": {
+      "x": 238.9999817657485,
+      "y": 402.71500000000003
+    },
+    "graphicSeparation": null
+  },
+  {
+    "phase": "graphic-edge-only",
+    "zoom": 1.7925,
+    "drawn": {
+      "width": 478.00000000000006,
+      "height": 423.03
+    },
+    "crop": {
+      "Left": 0,
+      "Width": 200,
+      "Height": 177,
+      "bands": [
+        {
+          "sourceTop": 39,
+          "sourceBottom": 216,
+          "displayTop": 0,
+          "displayBottom": 177
+        }
+      ]
+    },
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0,
+    "actionToRasterMs": 0,
+    "pageVisuals": 1,
+    "graphicUpper": {
+      "x": 238.9999817657485,
+      "y": 20.315000000000015
+    },
+    "graphicLower": {
+      "x": 238.9999817657485,
+      "y": 402.71500000000003
+    },
+    "graphicSeparation": 382.40000000000003
+  },
+  {
+    "phase": "graphic-off",
+    "zoom": 1.7925,
+    "drawn": {
+      "width": 478.00000000000006,
+      "height": 717
+    },
+    "crop": null,
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0,
+    "actionToRasterMs": 0,
+    "pageVisuals": 1,
+    "graphicUpper": {
+      "x": 238.9999817657485,
+      "y": 113.52500000000002
+    },
+    "graphicLower": {
+      "x": 238.9999817657485,
+      "y": 495.92500000000007
+    },
+    "graphicSeparation": 382.40000000000003
+  },
+  {
+    "phase": "graphic-cancel-compression",
+    "zoom": 1.7925,
+    "drawn": {
+      "width": 478.00000000000006,
+      "height": 423.03
+    },
+    "crop": {
+      "Left": 0,
+      "Width": 200,
+      "Height": 177,
+      "bands": [
+        {
+          "sourceTop": 39,
+          "sourceBottom": 216,
+          "displayTop": 0,
+          "displayBottom": 177
+        }
+      ]
+    },
+    "viewport": [
+      520,
+      640
+    ],
+    "footerErrorPt": 0,
+    "footerErrorDip": 0,
+    "actionToRasterMs": 0,
+    "pageVisuals": 1,
+    "graphicUpper": {
+      "x": 238.9999817657485,
+      "y": 20.315000000000015
+    },
+    "graphicLower": {
+      "x": 238.9999817657485,
+      "y": 402.71500000000003
+    },
+    "graphicSeparation": 382.40000000000003
+  }
+]

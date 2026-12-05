@@ -28,6 +28,8 @@ private struct PDFContextProbe {
             do {
                 if CommandLine.arguments.contains("--measure-source-menus") {
                     try await measureSourceMenus()
+                } else if let crop = CommandLine.arguments.firstIndex(of: "--vertical-crop") {
+                    try await runVerticalCrop(fixtures: URL(fileURLWithPath: CommandLine.arguments[crop + 1]))
                 } else if let zoom = CommandLine.arguments.firstIndex(of: "--zoom-pdf") {
                     try await runZoom(source: URL(fileURLWithPath: CommandLine.arguments[zoom + 1]))
                 } else {
@@ -42,6 +44,236 @@ private struct PDFContextProbe {
         }
         app.run()
         exit(2)
+    }
+
+    static func runVerticalCrop(fixtures: URL) async throws {
+        let body = fixtures.appendingPathComponent("body-footer-60.pdf")
+        let path = fixtures.appendingPathComponent("protected-single-path.pdf")
+        let original = try Data(contentsOf: body)
+        let size = NSSize(width: 520, height: 670)
+        let window = PDFAnchorProbeWindow(contentRect: CGRect(origin: CGPoint(x: -2500, y: 80), size: size),
+                                          styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let preview = PDFPreview(frame: CGRect(origin: .zero, size: size))
+        let host = try unwrap(window.contentView, "Missing crop host")
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(preview)
+        NSLayoutConstraint.activate([
+            preview.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            preview.topAnchor.constraint(equalTo: host.topAnchor),
+            preview.widthAnchor.constraint(equalToConstant: size.width),
+            preview.heightAnchor.constraint(equalToConstant: size.height)
+        ])
+        window.orderFrontRegardless()
+        window.setContentSize(size)
+        host.layoutSubtreeIfNeeded()
+        defer { window.orderOut(nil) }
+        let viewer = try unwrap(preview.subviews.compactMap { $0 as? PDFView }.first, "Missing PDFKit preview")
+        let footer = CGPoint(x: 100, y: 14)
+        var samples: [[String: Any]] = []
+        var started = ContinuousClock.now
+        var statistics = malloc_statistics_t()
+        var initialHeap = 0
+
+        func begin() {
+            malloc_zone_statistics(nil, &statistics)
+            initialHeap = Int(statistics.size_in_use)
+            started = .now
+        }
+
+        func record(_ name: String, page index: Int, width: CGFloat, height: CGFloat) async throws {
+            func actual() -> CGRect { viewer.document?.page(at: index)?.bounds(for: viewer.displayBox) ?? .zero }
+            do {
+                try await until({ abs(actual().width - width) < 0.01 && abs(actual().height - height) < 0.01 }, name)
+            } catch {
+                throw Failure("Missing \(name) page dimensions: \(actual())")
+            }
+            try await Task.sleep(for: .milliseconds(55))
+            viewer.layoutSubtreeIfNeeded()
+            let page = try unwrap(viewer.document?.page(at: index), "Missing \(name) page")
+            let box = page.bounds(for: viewer.displayBox)
+            let display = viewer.convert(box, from: page)
+            let clip = try unwrap(viewer.documentView?.enclosingScrollView?.contentView, "Missing viewport")
+            let viewport = viewer.convert(clip.bounds, from: clip)
+            try require(abs(viewport.width - 520) < 0.01 && abs(viewport.height - 640) < 0.01,
+                        "Shared crop fixture used the wrong viewport: \(viewport)")
+            try require(abs(display.width - 478) < 0.02, "Fitted paper did not keep the 21-point side margins: \(display)")
+            var gap: CGFloat?
+            if let next = viewer.document?.page(at: index + 1) {
+                let nextBounds = viewer.convert(next.bounds(for: viewer.displayBox), from: next)
+                gap = display.minY - nextBounds.maxY
+                try require(abs((gap ?? 0) - (name == "crop-off" ? 18 : 8)) < 0.02,
+                            "Screen spacing after \(name) is \(gap ?? 0) points")
+            }
+            if viewer.visiblePages.isEmpty {
+                try await until({ !viewer.visiblePages.isEmpty }, "PDFKit did not mount the visible pages after \(name)")
+            }
+            let elapsed = (ContinuousClock.now - started).components
+            viewer.documentView?.displayIfNeeded()
+            let image = try unwrap(viewer.bitmapImageRepForCachingDisplay(in: viewer.bounds), "Missing actual preview image")
+            viewer.cacheDisplay(in: viewer.bounds, to: image)
+            let evidence = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent(name + ".png")
+            try image.representation(using: .png, properties: [:])?.write(to: evidence)
+            let painted = try unwrap(image.cgImage, "Missing painted preview pixels")
+            let rgb = try unwrap(CGColorSpace(name: CGColorSpace.sRGB), "Missing sRGB color space")
+            let bitmap = try unwrap(CGContext(data: nil, width: painted.width, height: painted.height,
+                                              bitsPerComponent: 8, bytesPerRow: 0, space: rgb,
+                                              bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+                                                  | CGBitmapInfo.byteOrder32Big.rawValue),
+                                    "Missing preview pixel buffer")
+            bitmap.draw(painted, in: CGRect(x: 0, y: 0, width: painted.width, height: painted.height))
+            let pixels = try unwrap(bitmap.data?.assumingMemoryBound(to: UInt8.self), "Missing RGB bytes")
+            var red = 0
+            var blue = 0
+            for y in stride(from: 3, to: painted.height, by: 8) {
+                for x in stride(from: 3, to: painted.width, by: 8) {
+                    let offset = y * bitmap.bytesPerRow + x * 4
+                    let r = Int(pixels[offset]), g = Int(pixels[offset + 1]), b = Int(pixels[offset + 2])
+                    if r > 166 && r - max(g, b) > 89 { red += 1 }
+                    if b > 166 && b - max(g, r) > 89 { blue += 1 }
+                }
+            }
+            if name == "compressed-load" || name == "recompress-cached" || name == "cancel-restored" {
+                try require(red > 8 && blue > 3, "Visible compressed preview lost its red body or blue footer after \(name): \(red), \(blue)")
+            }
+            if name == "edge-only" || name == "crop-off" {
+                let pageIndices = viewer.visiblePages.compactMap { viewer.document?.index(for: $0) }
+                let state = String(describing: preview.readingState())
+                try require(blue > 3, "The anchored footer disappeared after \(name), visible pages \(pageIndices), \(state)")
+            }
+            malloc_zone_statistics(nil, &statistics)
+            func controls(_ view: NSView) -> Int {
+                guard !view.isHiddenOrHasHiddenAncestor, !view.visibleRect.isEmpty else { return 0 }
+                return (view is NSControl ? 1 : 0) + view.subviews.map(controls).reduce(0, +)
+            }
+            samples.append(["name": name, "box": [box.minX, box.minY, box.width, box.height],
+                            "displaySize": [display.width, display.height], "zoom": preview.previewZoom,
+                            "viewport": [viewport.width, viewport.height], "adjacentGap": gap as Any? ?? NSNull(),
+                            "netHeapBytes": Int(statistics.size_in_use) - initialHeap,
+                            "visibleControls": controls(preview), "paintedRedSamples": red, "paintedBlueSamples": blue,
+                            "settledMilliseconds": Double(elapsed.seconds) * 1_000 + Double(elapsed.attoseconds) / 1e15])
+        }
+
+        func centerFooter() {
+            preview.restoreReadingState(.init(page: 20, zoom: Double(viewer.scaleFactor), fitWidth: true, x: footer.x, y: footer.y))
+        }
+
+        func verifyFooter(_ operation: String) throws {
+            let state = try unwrap(preview.readingState(), "Missing reading position after \(operation)")
+            try require(state.page == 20 && hypot((state.x ?? 0) - footer.x, (state.y ?? 0) - footer.y) < 0.15,
+                        "Footer source position after \(operation): \(state)")
+        }
+
+        func setting(_ name: String, sheet: NSWindow) throws -> NSButton {
+            func buttons(_ view: NSView) -> [NSButton] {
+                ((view as? NSButton).map { [$0] } ?? []) + view.subviews.flatMap(buttons)
+            }
+            return try unwrap(sheet.contentView.flatMap { buttons($0).first { $0.title == name } }, "Missing \(name)")
+        }
+
+        preview.applyAppearance(dark: false, invert: false, autoCrop: true, compress: true)
+        begin()
+        preview.display(body)
+        try await record("compressed-load", page: 19, width: 132, height: 74)
+        centerFooter()
+        try verifyFooter("load")
+        let page = try unwrap(viewer.document?.page(at: 19), "Missing compressed source page")
+        var inverse: [Double] = []
+        var annotations: [AIPDFQuote]?
+        preview.onInverse = { inverse = [Double($0), $1, $2] }
+        preview.onAnnotateSelection = { quotes, _ in annotations = quotes }
+        func mouse(_ type: NSEvent.EventType, _ pt: CGPoint, modifiers: NSEvent.ModifierFlags = []) throws {
+            let local = viewer.convert(viewer.convert(pt, from: page), to: nil)
+            let event = try unwrap(NSEvent.mouseEvent(with: type, location: local, modifierFlags: modifiers,
+                                                      timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                      context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Missing native pointer event")
+            try require(preview.handlePreviewEvent(event), "Preview did not consume \(type)")
+        }
+        try mouse(.leftMouseDown, CGPoint(x: 66, y: 10), modifiers: .command)
+        try require(inverse.count == 3 && inverse[0] == 20 && abs(inverse[1] - 100) < 0.02 && abs(inverse[2] - 286) < 0.02,
+                    "Compressed footer inverse did not recover physical coordinates: \(inverse)")
+        let footerPoint = viewer.convert(viewer.convert(CGPoint(x: 66, y: 10), from: page), to: nil)
+        let menu = preview.contextMenu(at: footerPoint)
+        let jump = try unwrap(menu.items.first { $0.title == "跳转到源码" }, "Missing Windows PDF right-click item")
+        let action = try unwrap(jump.action, "Missing PDF right-click action")
+        let clicked = inverse
+        inverse = []
+        try require(NSApp.sendAction(action, to: jump.target, from: jump) && inverse == clicked,
+                    "The PDF right-click used different source coordinates")
+        preview.beginAnnotation()
+        try mouse(.leftMouseDown, CGPoint(x: 15, y: 64))
+        try mouse(.leftMouseDragged, CGPoint(x: 76, y: 7))
+        try mouse(.leftMouseUp, CGPoint(x: 76, y: 7))
+        try await until({ annotations != nil }, "No annotation for the two cropped bands")
+        let regions = try unwrap(annotations, "Missing two-band annotation")
+        try require(regions.count == 2 && regions.allSatisfy { $0.page == 20 }
+                    && abs(regions[0].y - 32) < 0.1 && abs(regions[1].y - 276) < 0.1,
+                    "The annotation did not split at the original page's removed gap: \(regions.map(\.y))")
+        preview.endAnnotationMode()
+
+        var saved: SettingsPanel.Choice?
+        let panel = SettingsPanel(settings: BridgeSettings(), follow: 2, live: true, invert: false,
+                                  crop: true, compress: true, debounce: 1000, preview: preview) { width, invert, crop, compress in
+            preview.setMaximumAutomaticWidth(width)
+            preview.applyAppearance(dark: false, invert: invert, autoCrop: crop, compress: compress)
+        }
+        panel.begin(for: window) { saved = $0 }
+        try await until({ window.attachedSheet != nil }, "The native crop settings sheet did not open")
+        let sheet = try unwrap(window.attachedSheet, "Missing crop sheet")
+        let compress = try setting("压缩纵向空白", sheet: sheet)
+        let crop = try setting("PDF 自动裁边", sheet: sheet)
+        try require(compress.state == .on && compress.isEnabled, "Compression was not initially enabled")
+        begin()
+        compress.performClick(nil)
+        try await record("edge-only", page: 19, width: 132, height: 274)
+        try verifyFooter("edge only")
+        begin()
+        crop.performClick(nil)
+        try require(!compress.isEnabled && compress.state == .off, "Compression stayed clickable when outer crop was disabled")
+        try await record("crop-off", page: 19, width: 200, height: 300)
+        try verifyFooter("crop off")
+        crop.performClick(nil)
+        begin()
+        compress.performClick(nil)
+        try await record("recompress-cached", page: 19, width: 132, height: 74)
+        try verifyFooter("recompress")
+        crop.performClick(nil)
+        try require(!compress.isEnabled && compress.state == .on, "Disabling crop dropped the checked compression preference")
+        crop.performClick(nil)
+        try require(compress.isEnabled && compress.state == .on, "Re-enabling crop lost the checked compression preference")
+        compress.performClick(nil)
+        begin()
+        try setting("取消", sheet: sheet).performClick(nil)
+        try await until({ window.attachedSheet == nil }, "Cancel did not close the crop sheet")
+        try await record("cancel-restored", page: 19, width: 132, height: 74)
+        try verifyFooter("cancel")
+        try require(saved == nil, "Cancel wrote to settings")
+        try require(Data(contentsOf: body) == original, "Preview modified original PDF bytes")
+        preview.printDocument()
+        let printWindow = try unwrap(NSApp.windows.first { $0.windowController is AdvancedPrintWindow },
+                                     "The compressed preview did not open advanced printing")
+        let printController = try unwrap(printWindow.windowController, "Missing print controller")
+        let printed = try unwrap(Mirror(reflecting: printController).children.first { $0.label == "source" }?.value as? PDFPrintSource,
+                                  "Missing print source snapshot")
+        try require(printed.readingPage == 19 && printed.data == original && printed.sizes.first == CGSize(width: 200, height: 300),
+                    "Advanced printing used compressed dimensions, bytes or the wrong visible page")
+        try require(abs((printed.visibleRegion?.height ?? 0) - 274) < 0.02,
+                    "Current-view printing did not bound both retained bands in original coordinates")
+        printWindow.close()
+
+        begin()
+        preview.display(path)
+        try await record("protected-vector", page: 0, width: 200, height: 177)
+        let graphic = try unwrap(viewer.document?.page(at: 0), "Missing protected graphic")
+        try require(abs(graphic.bounds(for: .cropBox).minY - 84) < 0.01,
+                    "Spacing inside a single vector object was removed")
+
+        let rotated = fixtures.appendingPathComponent("body-rotated-90.pdf")
+        begin()
+        preview.display(rotated)
+        try await record("rotated-vector", page: 0, width: 132, height: 260)
+        let json = try JSONSerialization.data(withJSONObject: samples, options: [.prettyPrinted, .sortedKeys])
+        FileHandle.standardOutput.write(json + Data([10]))
+        print("PASS native PDF vertical compression, crop settings, anchors and annotations")
     }
 
     static func runZoom(source: URL) async throws {
@@ -207,7 +439,7 @@ private struct PDFContextProbe {
             if autoFit { fit.performClick(nil); try await settle() }
             if crop {
                 let originalBounds = page.bounds(for: viewer.displayBox)
-                preview.applyAppearance(dark: false, invert: false, autoCrop: true)
+                preview.applyAppearance(dark: false, invert: false, autoCrop: true, compress: false)
                 try await until({ page.bounds(for: viewer.displayBox) != originalBounds }, "PDF crop analysis did not change page two")
                 let cropped = page.bounds(for: viewer.displayBox)
                 preview.restoreReadingState(.init(page: 2, zoom: Double(viewer.scaleFactor), fitWidth: true,
@@ -267,9 +499,9 @@ private struct PDFContextProbe {
 
         func openSettings() async throws -> NSWindow {
             let panel = SettingsPanel(settings: BridgeSettings(), follow: 2, live: true, invert: false,
-                                      crop: true, debounce: 1000, preview: preview) { width, invert, crop in
+                                      crop: true, compress: false, debounce: 1000, preview: preview) { width, invert, crop, compress in
                 preview.setMaximumAutomaticWidth(width)
-                preview.applyAppearance(dark: false, invert: invert, autoCrop: crop)
+                preview.applyAppearance(dark: false, invert: invert, autoCrop: crop, compress: compress)
             }
             panel.begin(for: window) { saved = $0 }
             try await until({ window.attachedSheet != nil }, "The native preview settings sheet did not open")

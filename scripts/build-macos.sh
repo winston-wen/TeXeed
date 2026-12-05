@@ -37,6 +37,7 @@ cp "$swift_output/TeXeedMac" "$bundle/Contents/MacOS/"
 cp src/TeXeed.Mac/Info.plist "$bundle/Contents/Info.plist"
 cp THIRD-PARTY-NOTICES.md licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.txt,Markdig-LICENSE.txt,GitHub-Theme-LICENSE.txt} \
     "$bundle/Contents/Resources/Licenses/"
+cp -R licenses/PDFium licenses/pdfium-binaries-LICENSE.txt "$bundle/Contents/Resources/Licenses/"
 cp src/TeXeed.App/Assets/Fonts/{IBMPlexSans-Regular.otf,LICENSE-IBM-Plex.txt} "$bundle/Contents/Resources/Assets/Fonts/"
 cp -R examples/ResearchNote prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
 find "$bundle/Contents/Resources/ResearchNote" -name .texeed -type d -prune -exec rm -rf {} +
@@ -51,6 +52,7 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/TeXeed.icns"
 cp "$icon" "$bundle/Contents/Resources/TeXeed.png"
+/usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/libpdfium.dylib"
 /usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/TeXeed.Mac.Bridge"
 /usr/bin/codesign --force --sign - "$bundle"
 /usr/bin/codesign --verify --strict "$bundle"

@@ -2,6 +2,12 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "bblanchon.PDFium.macOS": {
+        "type": "Direct",
+        "requested": "[155.0.8057, )",
+        "resolved": "155.0.8057",
+        "contentHash": "6Y8G3+eZN9kZp6E67PgKADysA9IYllZPnar0iKdqS0YEyTF+fm1zJNFSv8W6L/8euKBnsEXw/OCbAKGdNBSjlg=="
+      },
       "Markdig": {
         "type": "Direct",
         "requested": "[1.1.1, )",
@@ -12,6 +18,13 @@
         "type": "Project"
       }
     },
-    "net10.0/osx-arm64": {}
+    "net10.0/osx-arm64": {
+      "bblanchon.PDFium.macOS": {
+        "type": "Direct",
+        "requested": "[155.0.8057, )",
+        "resolved": "155.0.8057",
+        "contentHash": "6Y8G3+eZN9kZp6E67PgKADysA9IYllZPnar0iKdqS0YEyTF+fm1zJNFSv8W6L/8euKBnsEXw/OCbAKGdNBSjlg=="
+      }
+    }
   }
 }

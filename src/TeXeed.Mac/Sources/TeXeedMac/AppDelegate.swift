@@ -57,6 +57,7 @@ import UniformTypeIdentifiers
     private var wordWrap = true
     private var invert = true
     private var crop = true
+    private var compressWhitespace = true
     private var searchResults: [IndexEntry] = []
     private var searchTask: Task<Void, Never>?
     private var syncTask: Task<Void, Never>?
@@ -1481,11 +1482,12 @@ import UniformTypeIdentifiers
     }
 
     private func restoreSettings() {
-        defaults.register(defaults: ["dark": true, "wrap": true, "invert": true, "crop": true, "live": true, "follow": 2, "debounce": 1000])
+        defaults.register(defaults: ["dark": true, "wrap": true, "invert": true, "crop": true, "compressPdfWhitespace": true, "live": true, "follow": 2, "debounce": 1000])
         dark = defaults.bool(forKey: "dark")
         wordWrap = defaults.bool(forKey: "wrap")
         invert = defaults.bool(forKey: "invert")
         crop = defaults.bool(forKey: "crop")
+        compressWhitespace = defaults.bool(forKey: "compressPdfWhitespace")
         state.livePreview = defaults.bool(forKey: "live")
         state.followMode = defaults.integer(forKey: "follow")
         state.debounceMs = defaults.integer(forKey: "debounce")
@@ -1504,17 +1506,17 @@ import UniformTypeIdentifiers
         workspace.applyTheme(dark: dark)
         aiHistoryPane.applyAppearance(Palette(dark: dark))
         for tab in conversationTabs.values { tab.view.applyTheme(dark: dark) }
-        applyPDFPreviewSettings(width: state.settings.autoWidthMaximumCm, invert: invert, crop: crop)
+        applyPDFPreviewSettings(width: state.settings.autoWidthMaximumCm, invert: invert, crop: crop, compress: compressWhitespace)
         home.update(recents: recents, dark: dark)
         update()
     }
 
-    private func applyPDFPreviewSettings(width: Double, invert: Bool, crop: Bool) {
+    private func applyPDFPreviewSettings(width: Double, invert: Bool, crop: Bool, compress: Bool) {
         for preview in [workspace.preview, workspace.pdfPreview(in: .left)] {
             preview.setMaximumAutomaticWidth(width)
-            preview.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
+            preview.applyAppearance(dark: dark, invert: invert, autoCrop: crop, compress: compress)
         }
-        workspace.additionalDocks.applyAppearance(dark: dark, invert: invert, autoCrop: crop, maximumWidth: width)
+        workspace.additionalDocks.applyAppearance(dark: dark, invert: invert, autoCrop: crop, compress: compress, maximumWidth: width)
     }
 
     private func queueViewPersistence() {
@@ -2007,10 +2009,10 @@ import UniformTypeIdentifiers
     @objc private func preferences() {
         let dialog = SettingsPanel(
             settings: state.settings, follow: state.followMode, live: state.livePreview,
-            invert: invert, crop: crop, debounce: state.debounceMs,
+            invert: invert, crop: crop, compress: compressWhitespace, debounce: state.debounceMs,
             preview: previewForEntry(outputEntry)
-        ) { [weak self] width, invert, crop in
-            self?.applyPDFPreviewSettings(width: width, invert: invert, crop: crop)
+        ) { [weak self] width, invert, crop, compress in
+            self?.applyPDFPreviewSettings(width: width, invert: invert, crop: crop, compress: compress)
         }
         dialog.begin(for: window) { [weak self] choice in
             guard let self else { return }
@@ -2020,12 +2022,14 @@ import UniformTypeIdentifiers
             state.debounceMs = choice.debounce
             invert = choice.invert
             crop = choice.crop
+            compressWhitespace = choice.compress
             defaults.set(try? JSONEncoder().encode(choice.settings), forKey: "bridgeSettings")
             defaults.set(choice.follow, forKey: "follow")
             defaults.set(choice.live, forKey: "live")
             defaults.set(choice.debounce, forKey: "debounce")
             defaults.set(choice.invert, forKey: "invert")
             defaults.set(choice.crop, forKey: "crop")
+            defaults.set(choice.compress, forKey: "compressPdfWhitespace")
             applyTheme()
         }
     }

@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Markdig" Version="1.1.1" />
+    <PackageReference Include="bblanchon.PDFium.macOS" Version="155.0.8057" />
     <ProjectReference Include="../TeXeed.Core/TeXeed.Core.csproj" />
     <Compile Include="../TeXeed.App/AI/*.cs"
              Exclude="../TeXeed.App/AI/AiConnection*.cs;../TeXeed.App/AI/AiCredentials*.cs;../TeXeed.App/AI/AiShell*.cs;../TeXeed.App/AI/AssemblyInfo.cs" />

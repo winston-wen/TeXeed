@@ -7,6 +7,7 @@ import AppKit
         let live: Bool
         let invert: Bool
         let crop: Bool
+        let compress: Bool
         let debounce: Int
     }
 
@@ -20,8 +21,9 @@ import AppKit
     private let synctexPath = NSTextField()
     private let follow = NSPopUpButton()
     private let live = NSButton(checkboxWithTitle: "修改后自动保存并编译", target: nil, action: nil)
-    private let invert = NSButton(checkboxWithTitle: "深色主题转换 PDF 配色", target: nil, action: nil)
-    private let crop = NSButton(checkboxWithTitle: "裁去 PDF 空白边缘", target: nil, action: nil)
+    private let invert = NSButton(checkboxWithTitle: "PDF 反色预览（导出保持原色）", target: nil, action: nil)
+    private let crop = NSButton(checkboxWithTitle: "PDF 自动裁边", target: nil, action: nil)
+    private let compress = NSButton(checkboxWithTitle: "压缩纵向空白", target: nil, action: nil)
     private let manualZoom = NSButton(radioButtonWithTitle: "手动倍率", target: nil, action: nil)
     private let automaticWidth = NSButton(radioButtonWithTitle: "自动宽度", target: nil, action: nil)
     private let zoom = NSTextField()
@@ -35,19 +37,21 @@ import AppKit
     private let originalWidth: Double
     private let originalInvert: Bool
     private let originalCrop: Bool
-    private let applyPDFSettings: (Double, Bool, Bool) -> Void
+    private let originalCompression: Bool
+    private let applyPDFSettings: (Double, Bool, Bool, Bool) -> Void
     private var previewChanged = false
     private var appliedWidth: Double
     private var settings: BridgeSettings
 
-    init(settings: BridgeSettings, follow: Int, live: Bool, invert: Bool, crop: Bool, debounce: Int,
-         preview: PDFPreview?, applyPDFSettings: @escaping (Double, Bool, Bool) -> Void) {
+    init(settings: BridgeSettings, follow: Int, live: Bool, invert: Bool, crop: Bool, compress: Bool, debounce: Int,
+         preview: PDFPreview?, applyPDFSettings: @escaping (Double, Bool, Bool, Bool) -> Void) {
         self.settings = settings
         self.preview = preview
         originalReading = preview?.readingState()
         originalWidth = settings.autoWidthMaximumCm
         originalInvert = invert
         originalCrop = crop
+        originalCompression = compress
         self.applyPDFSettings = applyPDFSettings
         appliedWidth = settings.autoWidthMaximumCm
         super.init()
@@ -62,6 +66,10 @@ import AppKit
         self.live.state = live ? .on : .off
         self.invert.state = invert ? .on : .off
         self.crop.state = crop ? .on : .off
+        self.crop.toolTip = "按正文版心裁去左右边距，裁去页面上下白边；导出保持完整页面。"
+        self.compress.state = compress ? .on : .off
+        self.compress.isEnabled = crop
+        self.compress.toolTip = "进一步压缩正文内部的大段空白，保留图表内部留白。"
         self.debounce.integerValue = debounce
         manualZoom.state = preview?.isAutomaticWidth == false ? .on : .off
         automaticWidth.state = manualZoom.state == .on ? .off : .on
@@ -75,7 +83,7 @@ import AppKit
             button.target = self
             button.action = #selector(zoomModeChanged(_:))
         }
-        for button in [self.invert, self.crop] {
+        for button in [self.invert, self.crop, self.compress] {
             button.target = self
             button.action = #selector(changePDFAppearance(_:))
         }
@@ -95,7 +103,7 @@ import AppKit
         alert.beginTeXeedSheetModal(for: window) { [self] result in
             guard result == .alertFirstButtonReturn else {
                 if previewChanged {
-                    applyPDFSettings(originalWidth, originalInvert, originalCrop)
+                    applyPDFSettings(originalWidth, originalInvert, originalCrop, originalCompression)
                     if let originalReading { preview?.restoreReadingState(originalReading) }
                 }
                 return
@@ -107,7 +115,8 @@ import AppKit
             settings.autoWidthMaximumCm = validMaximumWidth ?? originalWidth
             complete(.init(
                 settings: settings, follow: follow.indexOfSelectedItem, live: live.state == .on,
-                invert: invert.state == .on, crop: crop.state == .on, debounce: min(15000, max(250, debounce.integerValue))
+                invert: invert.state == .on, crop: crop.state == .on, compress: compress.state == .on,
+                debounce: min(15000, max(250, debounce.integerValue))
             ))
         }
     }
@@ -149,8 +158,9 @@ import AppKit
         if button === crop, manualZoom.state == .on, let percent = numeric(zoom), percent / 100 > manualZoomLimit.upperBound {
             zoom.stringValue = formatZoom(manualZoomLimit.upperBound)
         }
+        compress.isEnabled = crop.state == .on
         previewChanged = true
-        applyPDFSettings(appliedWidth, invert.state == .on, crop.state == .on)
+        applyPDFSettings(appliedWidth, invert.state == .on, crop.state == .on, compress.state == .on)
         updateLiveZoom()
     }
 
@@ -171,7 +181,7 @@ import AppKit
         if let width = validMaximumWidth, width != appliedWidth {
             previewChanged = true
             appliedWidth = width
-            applyPDFSettings(width, invert.state == .on, crop.state == .on)
+            applyPDFSettings(width, invert.state == .on, crop.state == .on, compress.state == .on)
         }
         guard let preview, preview.pageCount > 0 else { return }
         let ratio = (numeric(zoom) ?? 100) / 100
@@ -183,7 +193,7 @@ import AppKit
     }
 
     private func form() -> NSView {
-        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: 352))
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: 376))
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -197,6 +207,8 @@ import AppKit
         let widthRow = NSStackView(views: [maximumWidth, NSTextField(labelWithString: "cm")])
         widthRow.spacing = 6
         maximumWidth.widthAnchor.constraint(equalToConstant: 65).isActive = true
+        let compressionRow = NSStackView(views: [compress])
+        compressionRow.edgeInsets = NSEdgeInsets(top: 0, left: 18, bottom: 0, right: 0)
         let grid = NSGridView(views: [
             [label("编译引擎"), engineRow],
             [label("引擎路径"), enginePath],
@@ -207,7 +219,8 @@ import AppKit
             [label("实时预览延迟（毫秒）"), debounce],
             [NSGridCell.emptyContentView, live],
             [NSGridCell.emptyContentView, invert],
-            [NSGridCell.emptyContentView, crop]
+            [NSGridCell.emptyContentView, crop],
+            [NSGridCell.emptyContentView, compressionRow]
         ])
         grid.columnSpacing = 10
         grid.rowSpacing = 6
