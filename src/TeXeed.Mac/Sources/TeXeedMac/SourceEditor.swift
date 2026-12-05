@@ -1511,6 +1511,7 @@ private final class EditorTextView: NSTextView {
     private let documentUndo = UndoManager()
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
+    private var sourceSelectionAnchor: (range: NSRange, offset: Int)?
     private var highlightedSourceLine: NSRange?
     private var sourceLineBackground: NSColor?
     private var applyingCaretEdit = false
@@ -1584,7 +1585,24 @@ private final class EditorTextView: NSTextView {
             if !hasAdditionalCarets { complete(nil) }
             return
         }
+        guard modifiers.contains(.shift) else {
+            super.keyDown(with: event)
+            return
+        }
+        let previous = selectedRange()
+        let anchor = trackedSourceAnchor(for: previous)
         super.keyDown(with: event)
+        let current = selectedRange()
+        guard current != previous else { return }
+        let unchangedEdge = current.location == previous.location ? previous.location : NSMaxRange(previous)
+        rememberSourceAnchor(anchor ?? unchangedEdge, in: current)
+    }
+
+    override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting: Bool) {
+        if let anchor = sourceSelectionAnchor, ranges.count != 1 || ranges.first?.rangeValue != anchor.range {
+            sourceSelectionAnchor = nil
+        }
+        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
     }
 
     override func insertTab(_ sender: Any?) {
@@ -1629,8 +1647,14 @@ private final class EditorTextView: NSTextView {
         if usesTeXCompletion, modifiers.contains(.option), modifiers.isDisjoint(with: [.shift, .control, .command]) {
             beginCaretGesture(event, additive: true)
         } else {
+            let previous = selectedRange()
+            let shiftAnchor = modifiers.contains(.shift) ? trackedSourceAnchor(for: previous) ?? previous.location : nil
             clearAdditionalCarets()
             super.mouseDown(with: event)
+            let current = selectedRange()
+            if current.length > 0, current != previous || trackedSourceAnchor(for: current) == nil {
+                rememberSourceAnchor(shiftAnchor ?? characterIndexForInsertion(at: point), in: current)
+            }
             annotateMarkedSelection()
         }
     }
@@ -1712,10 +1736,26 @@ private final class EditorTextView: NSTextView {
             }
             if hit { return ranges }
         }
-        let location = selectedRange().location
+        let primary = selectedRange()
+        let towardEnd = hasAdditionalCarets || trackedSourceAnchor(for: primary) == primary.location
+        let location = towardEnd ? NSMaxRange(primary) : primary.location
         clearAdditionalCarets()
         setSelectedRange(NSRange(location: location, length: 0))
+        sourceSelectionAnchor = nil
         return []
+    }
+
+    private func trackedSourceAnchor(for selection: NSRange) -> Int? {
+        sourceSelectionAnchor?.range == selection ? sourceSelectionAnchor?.offset : nil
+    }
+
+    private func rememberSourceAnchor(_ offset: Int, in selection: NSRange) {
+        // The text view reports an ordered range; keep the fixed edge for context-menu commands.
+        if selection.length > 0, offset == selection.location || offset == NSMaxRange(selection) {
+            sourceSelectionAnchor = (selection, offset)
+        } else {
+            sourceSelectionAnchor = nil
+        }
     }
 
     private var canUndoDocumentEdit: Bool { isEditable && documentUndo.canUndo }
@@ -1989,6 +2029,7 @@ private final class EditorTextView: NSTextView {
     }
 
     override func didChangeText() {
+        sourceSelectionAnchor = nil
         if !applyingCaretEdit, !isProvisionalComposition { clearAdditionalCarets() }
         super.didChangeText()
     }

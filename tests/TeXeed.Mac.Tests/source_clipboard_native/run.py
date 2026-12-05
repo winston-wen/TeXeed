@@ -21,7 +21,7 @@ FIXTURES = {
 }
 
 
-def build(source, stage, sample):
+def build(source, stage, sample, *, optimized=False):
     inputs = stage / SWIFT
     shutil.copytree(source, inputs)
     source_file = inputs / "SourceEditor.swift"
@@ -36,7 +36,8 @@ def build(source, stage, sample):
     shutil.copy2(HERE / "Probe.swift", stage / "Probe.swift")
     build_probe = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build_probe.__globals__["HERE"] = stage
-    return build_probe(stage, sample, "Probe.swift")
+    flags = ("-O", "-j", "4") if optimized else ()
+    return build_probe(stage, sample, "Probe.swift", flags, foreground=False)
 
 
 def main():
@@ -46,11 +47,23 @@ def main():
     parser.add_argument("--measure", type=int, default=0)
     parser.add_argument("--measure-multicaret", action="store_true", help="Benchmark Copy with two empty carets")
     parser.add_argument("--baseline", default="ecfd5a9")
+    parser.add_argument("--context-caret", action="store_true")
+    parser.add_argument("--context-caret-before", action="store_true")
+    parser.add_argument("--hidden-menu", action="store_true")
+    parser.add_argument("--candidate-probe", type=Path)
+    parser.add_argument("--baseline-probe", type=Path)
+    parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
-    candidate = build(ROOT / SWIFT, run / "candidate-input", run / "candidate")
+    candidate = args.candidate_probe or build(ROOT / SWIFT, run / "candidate-input", run / "candidate", optimized=args.context_caret)
+    if args.build_only:
+        print("Candidate probe:", candidate)
+        if not args.measure:
+            return
+
+    hidden = args.context_caret or args.context_caret_before or args.hidden_menu
 
     def probe(binary, sample, flags=()):
         sample.mkdir()
@@ -61,30 +74,57 @@ def main():
         home.mkdir()
         env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(sample / "core"),
                    TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
-        result = subprocess.run([binary, file, *flags], env=env, text=True, stdout=subprocess.PIPE, timeout=35)
+        hidden_flag = ("--hidden-menu",) if hidden else ()
+        result = subprocess.run([binary.resolve(), file, *flags, *hidden_flag], env=env, text=True, stdout=subprocess.PIPE, timeout=35)
         print(result.stdout, end="", flush=True)
         result.check_returncode()
         assert all((sample / name).read_bytes() == contents for name, contents in FIXTURES.items())
         return result.stdout
 
-    (run / "functional.log").write_text(probe(candidate, run / "functional"), encoding="utf-8")
+    if not args.build_only:
+        scenario = ("--context-caret",) if args.context_caret else ("--context-caret-before",) if args.context_caret_before else ()
+        (run / "functional.log").write_text(probe(candidate, run / "functional", scenario), encoding="utf-8")
     if args.measure:
-        previous = run / "previous"
-        previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, str(SWIFT)], cwd=ROOT)
-        subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
-        baseline = build(previous / SWIFT, run / "baseline-input", run / "baseline")
-        pairs = []
+        baseline = args.baseline_probe
+        if baseline is None:
+            previous = run / "previous"
+            previous.mkdir()
+            archive = subprocess.check_output(["git", "archive", args.baseline, str(SWIFT)], cwd=ROOT)
+            subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
+            baseline = build(previous / SWIFT, run / "baseline-input", run / "baseline", optimized=args.context_caret)
+        if args.build_only:
+            print("Baseline probe:", baseline)
+            return
         variants = [("baseline", baseline), ("candidate", candidate)]
-        mode = "--measure-multicaret" if args.measure_multicaret else "--measure"
-        for index in range(args.measure + 1):
-            pair = {}
-            for name, binary in variants[::(-1 if index % 2 else 1)]:
-                raw = probe(binary, run / f"{index:02}-{name}", (mode,))
-                pair[name] = json.loads(raw)
-            if index:
-                pairs.append(pair)
-        (run / "performance.json").write_text(json.dumps(pairs, indent=2) + "\n", encoding="utf-8")
+
+        def pairs(mode):
+            samples = []
+            for index in range(args.measure + 1):
+                pair = {}
+                for name, binary in variants[::(-1 if index % 2 else 1)]:
+                    raw = probe(binary, run / f"{mode[2:]}-{index:02}-{name}", (mode,))
+                    pair[name] = json.loads(raw)
+                if index:
+                    samples.append(pair)
+            return samples
+
+        if args.context_caret:
+            report = {
+                "baselineCommit": args.baseline,
+                "macOS": subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip(),
+                "hardware": subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip(),
+                "keyboard": pairs("--measure-context-caret"),
+                "mouse": pairs("--measure-context-caret-mouse"),
+            }
+            for scenario in ("keyboard", "mouse"):
+                for pair in report[scenario]:
+                    assert pair["baseline"]["caret"] == 1 and pair["baseline"]["clipboard"] == "甲一文本\r\n"
+                    assert pair["candidate"]["caret"] == 7 and pair["candidate"]["clipboard"] == "乙二文本\r\n"
+                    for field in ("menuItems", "editorVisibleViews", "taggedLine"):
+                        assert pair["baseline"][field] == pair["candidate"][field]
+        else:
+            report = pairs("--measure-multicaret" if args.measure_multicaret else "--measure")
+        (run / "performance.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

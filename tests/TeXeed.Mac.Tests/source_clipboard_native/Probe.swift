@@ -1,7 +1,12 @@
 import AppKit
+import ObjectiveC
 
 @MainActor enum SourceClipboardProbePasteboard {
     static let board = NSPasteboard.withUniqueName()
+}
+
+private final class UnorderedEditorWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
 }
 
 @main @MainActor
@@ -15,32 +20,56 @@ private enum Probe {
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        let hidden = CommandLine.arguments.contains("--hidden-menu")
+        let policy: NSApplication.ActivationPolicy = hidden ? .prohibited : .accessory
+        precondition(app.activationPolicy() == policy || app.setActivationPolicy(policy))
+        let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
         Task {
-            do { try await run(app); exit(0) }
+            do {
+                try await run(app, hidden: hidden)
+                if hidden {
+                    try check(!app.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground,
+                              "The unordered AppKit probe observed a foreground change")
+                }
+                exit(0)
+            }
             catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
         }
         app.run()
     }
 
-    private static func run(_ app: NSApplication) async throws {
+    private static func run(_ app: NSApplication, hidden: Bool) async throws {
         let board = SourceClipboardProbePasteboard.board
-        defer { board.releaseGlobally() }
+        // Native selected Copy/Cut in NSTextView also uses the process's general pasteboard.
+        let getter = try require(class_getClassMethod(NSPasteboard.self, NSSelectorFromString("generalPasteboard")),
+                                 "Could not isolate the native pasteboard getter")
+        let isolated = imp_implementationWithBlock({ _ in board } as @convention(block) (AnyObject) -> NSPasteboard)
+        let originalGetter = method_setImplementation(getter, isolated)
+        defer {
+            method_setImplementation(getter, originalGetter)
+            imp_removeBlock(isolated)
+            board.releaseGlobally()
+        }
+        try check(NSPasteboard.general.name == board.name, "Native actions would use the user's pasteboard")
         let file = URL(fileURLWithPath: CommandLine.arguments[1])
         let saved = try Data(contentsOf: file)
         func decoded(_ bytes: Data) throws -> String {
             try require(String(data: bytes, encoding: .utf16), "Could not read the Windows UTF-16 fixture")
         }
         try check(try decoded(saved) == original, "Windows no-terminal-newline fixture differs")
+        let contextBefore = CommandLine.arguments.contains("--context-caret-before")
+        let measureContextMouse = CommandLine.arguments.contains("--measure-context-caret-mouse")
+        let measureContext = measureContextMouse || CommandLine.arguments.contains("--measure-context-caret")
         let measureMulticaret = CommandLine.arguments.contains("--measure-multicaret")
-        let measure = measureMulticaret || CommandLine.arguments.contains("--measure")
-        let host = TeXeedWindow(contentRect: NSRect(x: -2120, y: -1570, width: 850, height: 650),
-                                styleMask: [.titled], backing: .buffered, defer: false)
+        let measure = measureContext || measureMulticaret || CommandLine.arguments.contains("--measure")
+        let frame = NSRect(x: -2120, y: -1570, width: 850, height: 650)
+        let host = hidden ? UnorderedEditorWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
+            : TeXeedWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         let editor = SourceEditor(frame: .zero)
         host.contentView = editor
         editor.openDocument(path: file.path, text: try decoded(saved))
         editor.focus()
-        host.orderBack(nil)
+        if !hidden { host.orderBack(nil) }
         func nativeSource() throws -> NSTextView {
             try require(views(editor).compactMap { $0 as? NSTextView }.first, "Missing document text view")
         }
@@ -80,6 +109,16 @@ private enum Probe {
             enabled.removeAll(keepingCapacity: true)
             openedAt = nil
             requestedAction = action
+            if hidden {
+                let event = try pointer(.rightMouseDown, point, in: host)
+                let menu = try require(source.menu(for: event), "No document context menu for the AppKit secondary event")
+                openedAt = DispatchTime.now().uptimeNanoseconds
+                enabled = Dictionary(uniqueKeysWithValues: menu.items.filter { !$0.isSeparatorItem }.map { ($0.title, $0.isEnabled) })
+                let item = try require(menu.item(withTitle: action), "Missing source menu item: " + action)
+                try check(item.isEnabled, "Source menu item is disabled: " + action)
+                menu.performActionForItem(at: menu.index(of: item))
+                return
+            }
             app.sendEvent(try pointer(.rightMouseDown, point, in: host))
             app.sendEvent(try pointer(.rightMouseUp, point, in: host))
             try await Task.sleep(for: .milliseconds(28))
@@ -119,9 +158,128 @@ private enum Probe {
             }
         }
 
+        let contextDocument = "甲一文本\n乙二文本\n丙三文本"
+        let contextRange = NSRange(location: 1, length: 6)
+        func selectContextRange(forwards: Bool, mouse: Bool, beforeGesture: () -> Void = {}) throws {
+            let start = forwards ? 1 : 7
+            let end = forwards ? 7 : 1
+            reset(contextDocument, at: mouse ? 0 : start)
+            if mouse {
+                func insertionPoint(_ offset: Int) throws -> NSPoint {
+                    try point(on: NSRange(location: offset, length: 1), in: source, horizontalFraction: 0.10)
+                }
+                let finish = try insertionPoint(end)
+                let across = try insertionPoint(forwards ? 6 : 2)
+                let down = try pointer(.leftMouseDown, insertionPoint(start), in: host)
+                app.postEvent(try pointer(.leftMouseUp, finish, in: host), atStart: true)
+                app.postEvent(try pointer(.leftMouseDragged, finish, in: host), atStart: true)
+                app.postEvent(try pointer(.leftMouseDragged, across, in: host), atStart: true)
+                // NSTextView handles native drag tracking inside mouseDown even for an unordered view.
+                beforeGesture()
+                source.mouseDown(with: down)
+            } else {
+                beforeGesture()
+                for _ in 0..<abs(end - start) {
+                    try key(forwards ? "\u{F703}" : "\u{F702}", code: forwards ? 124 : 123, modifiers: .shift)
+                }
+            }
+            try check(source.selectedRange() == contextRange,
+                      "Unexpected \(mouse ? "mouse" : "key") selection (forwards=\(forwards)): \(source.selectedRange())")
+        }
+
+        if CommandLine.arguments.contains("--context-caret") || contextBefore {
+            for mouse in [false, true] {
+                for forwards in [true, false] {
+                    let active = forwards && !contextBefore ? 7 : 1
+                    let expected = active == 7 ? "乙二文本\r\n" : "甲一文本\r\n"
+                    for action in ["复制", "剪切"] {
+                        try selectContextRange(forwards: forwards, mouse: mouse)
+                        let affinity = source.selectionAffinity == .upstream ? "upstream" : "downstream"
+                        try await menu(action, point: linePoint(12))
+                        try verifyClipboard(expected)
+                        let caret = source.selectedRange()
+                        if action == "复制" {
+                            try check(caret == NSRange(location: active, length: 0) && editor.text == contextDocument,
+                                      "Outside Copy changed the document or missed the active endpoint: \(caret)")
+                        } else {
+                            let expectedDraft = active == 7 ? "甲一文本\n丙三文本" : "乙二文本\n丙三文本"
+                            try check(editor.text == expectedDraft && caret == NSRange(location: active == 7 ? 5 : 0, length: 0),
+                                      "Outside Cut removed the wrong line or left the wrong caret: \(caret)")
+                            try await undoText(contextDocument, selection: NSRange(location: active, length: 0))
+                        }
+                        try log(["gesture": mouse ? "mouse" : "key", "direction": forwards ? "forward" : "backward",
+                                 "action": action, "affinity": affinity, "selection": [contextRange.location, contextRange.length],
+                                 "caret": caret.location, "clipboard": expected, "undo": action == "剪切"])
+                    }
+                }
+            }
+            try selectContextRange(forwards: true, mouse: true)
+            let selectedText = (contextDocument as NSString).substring(with: contextRange)
+            try await menu("复制", point: linePoint(2))
+            try verifyClipboard(selectedText, marked: false)
+            try check(source.selectedRange() == contextRange && editor.text == contextDocument,
+                      "Inside Copy collapsed the native selection")
+            try await menu("剪切", point: linePoint(2))
+            try verifyClipboard(selectedText, marked: false)
+            try check(editor.text == (contextDocument as NSString).replacingCharacters(in: contextRange, with: ""),
+                      "Inside Cut removed more than the selected source")
+            try await undoText(contextDocument)
+            try log(["case": "inside", "selection": [contextRange.location, contextRange.length],
+                     "pasteboard": selectedText, "undo": true])
+
+            reset(contextDocument, at: 0)
+            let first = try point(on: NSRange(location: 0, length: 1), in: source, horizontalFraction: 0.10)
+            let last = try point(on: NSRange(location: 6, length: 1), in: source, horizontalFraction: 0.90)
+            source.mouseDown(with: try pointer(.leftMouseDown, first, in: host, modifiers: .option))
+            source.mouseDragged(with: try pointer(.leftMouseDragged, last, in: host, modifiers: .option))
+            source.mouseUp(with: try pointer(.leftMouseUp, last, in: host, modifiers: .option))
+            try check(source.selectedRange().length > 0, "No nonempty primary range after native Option drag")
+            let primaryBefore = source.selectedRange()
+            try await menu("复制", point: linePoint(12))
+            let multiCaret = contextBefore ? primaryBefore.location : NSMaxRange(primaryBefore)
+            try check(source.selectedRange() == NSRange(location: multiCaret, length: 0),
+                      "Outside multi-selection Copy missed original primary endpoint")
+            try log(["case": "outside-option-selection", "primarySelection": [primaryBefore.location, primaryBefore.length],
+                     "caret": multiCaret, "clipboard": board.string(forType: .string) ?? ""])
+            if hidden {
+                try check(!host.isVisible, "The unordered probe displayed its editor window")
+                try log(["appActive": app.isActive, "hostVisible": host.isVisible])
+            }
+            return
+        }
+
         reset(at: 7)
         let middlePoint = try linePoint(6)
         if measure {
+            if measureContext {
+                var before = 0
+                var start: UInt64 = 0
+                try selectContextRange(forwards: true, mouse: measureContextMouse) {
+                    before = heap()
+                    start = DispatchTime.now().uptimeNanoseconds
+                }
+                let selected = DispatchTime.now().uptimeNanoseconds
+                let outside = try linePoint(12)
+                let menuStart = DispatchTime.now().uptimeNanoseconds
+                try await menu("复制", point: outside)
+                let action = DispatchTime.now().uptimeNanoseconds
+                await withCheckedContinuation { continuation in
+                    DispatchQueue.main.async { continuation.resume() }
+                }
+                editor.layoutSubtreeIfNeeded()
+                let result: [String: Any] = [
+                    "selectionMilliseconds": Double(selected - start) / 1e6,
+                    "menuMilliseconds": Double((openedAt ?? menuStart) - menuStart) / 1e6,
+                    "actionMilliseconds": Double(action - menuStart) / 1e6,
+                    "settledMilliseconds": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6,
+                    "nativeNetHeapBytes": heap() - before,
+                    "editorVisibleViews": views(editor).filter { !$0.isHiddenOrHasHiddenAncestor }.count,
+                    "menuItems": enabled.count, "caret": source.selectedRange().location,
+                    "clipboard": board.string(forType: .string) ?? "", "taggedLine": board.data(forType: marker) == Data([1])
+                ]
+                try log(result)
+                return
+            }
             if measureMulticaret {
                 reset(at: 1)
                 try addCaret(at: middlePoint)
@@ -134,7 +292,8 @@ private enum Probe {
                 "settledMilliseconds": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6,
                 "nativeNetHeapBytes": heap() - before, "menuItems": enabled.count,
                 "canCopy": enabled["复制"] == true, "taggedLine": board.data(forType: marker) == Data([1]),
-                "clipboardUTF16": board.string(forType: .string)?.utf16.count ?? 0
+                "clipboardUTF16": board.string(forType: .string)?.utf16.count ?? 0,
+                "caret": source.selectedRange().location
             ]
             try log(result)
             return

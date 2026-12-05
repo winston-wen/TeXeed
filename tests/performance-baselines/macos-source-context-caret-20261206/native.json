@@ -1,0 +1,373 @@
+{
+  "baselineCommit": "973acd7",
+  "macOS": "27.2.1",
+  "hardware": "Apple M6",
+  "keyboard": [
+    {
+      "candidate": {
+        "actionMilliseconds": 3.058583,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.11975,
+        "nativeNetHeapBytes": 984512,
+        "selectionMilliseconds": 5.06625,
+        "settledMilliseconds": 27.698709,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 3.271416,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.35675,
+        "nativeNetHeapBytes": 966096,
+        "selectionMilliseconds": 4.657666,
+        "settledMilliseconds": 31.937916,
+        "taggedLine": true
+      }
+    },
+    {
+      "baseline": {
+        "actionMilliseconds": 3.061833,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.003292,
+        "nativeNetHeapBytes": 974640,
+        "selectionMilliseconds": 7.180917,
+        "settledMilliseconds": 31.753334,
+        "taggedLine": true
+      },
+      "candidate": {
+        "actionMilliseconds": 3.033666,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.11625,
+        "nativeNetHeapBytes": 983712,
+        "selectionMilliseconds": 4.934958,
+        "settledMilliseconds": 32.120708,
+        "taggedLine": true
+      }
+    },
+    {
+      "candidate": {
+        "actionMilliseconds": 3.248875,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.064833,
+        "nativeNetHeapBytes": 971856,
+        "selectionMilliseconds": 5.338875,
+        "settledMilliseconds": 28.185708,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 2.991125,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.04825,
+        "nativeNetHeapBytes": 976704,
+        "selectionMilliseconds": 5.860667,
+        "settledMilliseconds": 29.187542,
+        "taggedLine": true
+      }
+    },
+    {
+      "baseline": {
+        "actionMilliseconds": 2.950083,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.045208,
+        "nativeNetHeapBytes": 977568,
+        "selectionMilliseconds": 4.738667,
+        "settledMilliseconds": 39.34925,
+        "taggedLine": true
+      },
+      "candidate": {
+        "actionMilliseconds": 3.02075,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.100792,
+        "nativeNetHeapBytes": 964240,
+        "selectionMilliseconds": 4.677541,
+        "settledMilliseconds": 26.259583,
+        "taggedLine": true
+      }
+    },
+    {
+      "candidate": {
+        "actionMilliseconds": 2.867292,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 1.962083,
+        "nativeNetHeapBytes": 971264,
+        "selectionMilliseconds": 6.326584,
+        "settledMilliseconds": 28.800667,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 3.082541,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.153,
+        "nativeNetHeapBytes": 968320,
+        "selectionMilliseconds": 4.5515,
+        "settledMilliseconds": 32.992459,
+        "taggedLine": true
+      }
+    },
+    {
+      "baseline": {
+        "actionMilliseconds": 2.929417,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.014583,
+        "nativeNetHeapBytes": 1014304,
+        "selectionMilliseconds": 8.858083,
+        "settledMilliseconds": 28.447583,
+        "taggedLine": true
+      },
+      "candidate": {
+        "actionMilliseconds": 2.923375,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.013,
+        "nativeNetHeapBytes": 973888,
+        "selectionMilliseconds": 7.888209,
+        "settledMilliseconds": 32.998084,
+        "taggedLine": true
+      }
+    },
+    {
+      "candidate": {
+        "actionMilliseconds": 3.647917,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.277167,
+        "nativeNetHeapBytes": 977632,
+        "selectionMilliseconds": 4.825833,
+        "settledMilliseconds": 32.605625,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 3.065333,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.11975,
+        "nativeNetHeapBytes": 972656,
+        "selectionMilliseconds": 7.37875,
+        "settledMilliseconds": 35.767417,
+        "taggedLine": true
+      }
+    }
+  ],
+  "mouse": [
+    {
+      "candidate": {
+        "actionMilliseconds": 3.295834,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.365625,
+        "nativeNetHeapBytes": 838208,
+        "selectionMilliseconds": 2.948834,
+        "settledMilliseconds": 28.462167,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 3.303333,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.078041,
+        "nativeNetHeapBytes": 792720,
+        "selectionMilliseconds": 2.893625,
+        "settledMilliseconds": 22.74075,
+        "taggedLine": true
+      }
+    },
+    {
+      "baseline": {
+        "actionMilliseconds": 3.309667,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.070209,
+        "nativeNetHeapBytes": 787680,
+        "selectionMilliseconds": 2.862416,
+        "settledMilliseconds": 30.961291,
+        "taggedLine": true
+      },
+      "candidate": {
+        "actionMilliseconds": 3.423459,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.404959,
+        "nativeNetHeapBytes": 799008,
+        "selectionMilliseconds": 2.8735,
+        "settledMilliseconds": 27.09675,
+        "taggedLine": true
+      }
+    },
+    {
+      "candidate": {
+        "actionMilliseconds": 3.28575,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.238958,
+        "nativeNetHeapBytes": 787936,
+        "selectionMilliseconds": 2.969375,
+        "settledMilliseconds": 25.051458,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 4.627708,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 3.37525,
+        "nativeNetHeapBytes": 789088,
+        "selectionMilliseconds": 3.896209,
+        "settledMilliseconds": 29.286084,
+        "taggedLine": true
+      }
+    },
+    {
+      "baseline": {
+        "actionMilliseconds": 3.747042,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.662417,
+        "nativeNetHeapBytes": 833680,
+        "selectionMilliseconds": 3.629917,
+        "settledMilliseconds": 28.116667,
+        "taggedLine": true
+      },
+      "candidate": {
+        "actionMilliseconds": 3.173459,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.217792,
+        "nativeNetHeapBytes": 777568,
+        "selectionMilliseconds": 3.4875,
+        "settledMilliseconds": 30.928208,
+        "taggedLine": true
+      }
+    },
+    {
+      "candidate": {
+        "actionMilliseconds": 4.230917,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.82875,
+        "nativeNetHeapBytes": 794496,
+        "selectionMilliseconds": 3.176375,
+        "settledMilliseconds": 33.576791,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 3.118,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.141125,
+        "nativeNetHeapBytes": 834432,
+        "selectionMilliseconds": 3.265458,
+        "settledMilliseconds": 29.243375,
+        "taggedLine": true
+      }
+    },
+    {
+      "baseline": {
+        "actionMilliseconds": 3.116458,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.133,
+        "nativeNetHeapBytes": 822400,
+        "selectionMilliseconds": 3.597292,
+        "settledMilliseconds": 35.596959,
+        "taggedLine": true
+      },
+      "candidate": {
+        "actionMilliseconds": 5.005584,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 3.378292,
+        "nativeNetHeapBytes": 796880,
+        "selectionMilliseconds": 4.450167,
+        "settledMilliseconds": 29.795042,
+        "taggedLine": true
+      }
+    },
+    {
+      "candidate": {
+        "actionMilliseconds": 4.058625,
+        "caret": 7,
+        "clipboard": "乙二文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.902708,
+        "nativeNetHeapBytes": 828608,
+        "selectionMilliseconds": 3.364417,
+        "settledMilliseconds": 27.835334,
+        "taggedLine": true
+      },
+      "baseline": {
+        "actionMilliseconds": 3.083875,
+        "caret": 1,
+        "clipboard": "甲一文本\r\n",
+        "editorVisibleViews": 13,
+        "menuItems": 13,
+        "menuMilliseconds": 2.130334,
+        "nativeNetHeapBytes": 795600,
+        "selectionMilliseconds": 3.346708,
+        "settledMilliseconds": 29.7785,
+        "taggedLine": true
+      }
+    }
+  ]
+}

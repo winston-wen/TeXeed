@@ -1,0 +1,11 @@
+{"action":"复制","affinity":"downstream","caret":1,"clipboard":"甲一文本\r\n","direction":"forward","gesture":"key","selection":[1,6],"undo":false}
+{"action":"剪切","affinity":"downstream","caret":0,"clipboard":"甲一文本\r\n","direction":"forward","gesture":"key","selection":[1,6],"undo":true}
+{"action":"复制","affinity":"downstream","caret":1,"clipboard":"甲一文本\r\n","direction":"backward","gesture":"key","selection":[1,6],"undo":false}
+{"action":"剪切","affinity":"downstream","caret":0,"clipboard":"甲一文本\r\n","direction":"backward","gesture":"key","selection":[1,6],"undo":true}
+{"action":"复制","affinity":"upstream","caret":1,"clipboard":"甲一文本\r\n","direction":"forward","gesture":"mouse","selection":[1,6],"undo":false}
+{"action":"剪切","affinity":"upstream","caret":0,"clipboard":"甲一文本\r\n","direction":"forward","gesture":"mouse","selection":[1,6],"undo":true}
+{"action":"复制","affinity":"upstream","caret":1,"clipboard":"甲一文本\r\n","direction":"backward","gesture":"mouse","selection":[1,6],"undo":false}
+{"action":"剪切","affinity":"upstream","caret":0,"clipboard":"甲一文本\r\n","direction":"backward","gesture":"mouse","selection":[1,6],"undo":true}
+{"case":"inside","pasteboard":"一文本\n乙二","selection":[1,6],"undo":true}
+{"caret":5,"case":"outside-option-selection","clipboard":"乙二文本\r\n","primarySelection":[5,2]}
+{"appActive":false,"hostVisible":false}

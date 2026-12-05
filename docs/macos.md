@@ -320,6 +320,8 @@ AI 保存项目时会等待 Markdown 表格正在处理的原位输入，再保�
 
 TeX 和 Markdown 文稿没有选区时，「剪切」及「复制」取光标所在的逻辑行，保留该行已有的换行。文档末行原样进入剪贴板。把整行内容粘贴回源码编辑器时，从目标逻辑行开头插入并沿用目标文档的换行格式。撤销和重做时同时恢复相应的光标及选区。只读文稿的整行剪切可以复制该行，但不会编辑文稿。所有光标均无选区时，复制取主光标所在行，剪切处理各光标所在的不同逻辑行。Markdown 单元格的剪贴板命令仍作用于本格输入框。 [原生复测脚本](../tests/TeXeed.Mac.Tests/source_clipboard_native/run.py)
 
+在选区内右键，剪切和复制操作所选文字。在选区外右键会收起选区，光标留在鼠标拖选或 Shift 键扩选的移动端，再执行整行命令。多光标选区收起后取最后一个范围的末端。 [选区方向和撤销复测](../tests/performance-baselines/macos-source-context-caret-20261206/README.md)
+
 ## 源码字体与行号
 
 TeX 和 Markdown 源码默认使用 15 点等距更纱黑体 SC，深色优先 Light，浅色使用 Regular。缺字重时使用已安装的 Regular，缺少整套字体时使用系统等宽字体。行号使用正文的实际字体和首个视觉行的基线，栏宽从两位数字起随文档增长。Markdown 原位排版隐藏行号栏。 [原生字形和折行复测](../tests/TeXeed.Mac.Tests/source_gutter_native/run.py)
