@@ -8,12 +8,14 @@ extension NSAttributedString.Key {
 @MainActor final class AIFormulaGroup: NSObject {
     let specification: AIMathSpec
     let source: String
+    let clipboardTeX: String?
     let wraps: Bool
     fileprivate(set) var isResolved = false
 
-    init(_ specification: AIMathSpec, source: String, wraps: Bool) {
+    init(_ specification: AIMathSpec, source: String, clipboardTeX: String? = nil, wraps: Bool) {
         self.specification = specification
         self.source = source
+        self.clipboardTeX = clipboardTeX
         self.wraps = wraps && !specification.display
     }
 }

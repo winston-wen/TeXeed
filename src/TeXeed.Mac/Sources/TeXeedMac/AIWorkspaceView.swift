@@ -1281,7 +1281,7 @@ enum AIKeychain {
                         let visible = formula.parenthesize == true ? "(" + title + ")" : title
                         output.append(NSAttributedString(string: visible, attributes: linked))
                     } else {
-                        appendFormula(formula.specification, copy: source.substring(with: formula.range), to: output,
+                        appendFormula(formula.specification, copy: source.substring(with: formula.range), clipboardTeX: formula.copyTex, to: output,
                                       attributes: renderedStyle, wraps: !inTable)
                     }
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: output.length - start),
@@ -1415,9 +1415,9 @@ enum AIKeychain {
         appendBody(from: cursor, to: source.length)
     }
 
-    private func appendFormula(_ spec: AIMathSpec, copy: String, to result: NSMutableAttributedString,
+    private func appendFormula(_ spec: AIMathSpec, copy: String, clipboardTeX: String? = nil, to result: NSMutableAttributedString,
                                attributes: [NSAttributedString.Key: Any], wraps: Bool = true) {
-        let group = AIFormulaGroup(spec, source: copy, wraps: wraps)
+        let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps)
         result.append(formulaAssets.attributedFormula(group, color: palette.ink, attributes: attributes))
     }
 
@@ -2224,28 +2224,31 @@ private extension NSAttributedString.Key {
             return table.originalSource
         }
         let source = storage.attributedSubstring(from: selection)
-        var output = ""
+        var output = AIReadingClipboard()
         var customized = false
         var included: Set<ObjectIdentifier> = []
         let characters = source.string as NSString
         source.enumerateAttributes(in: NSRange(location: 0, length: source.length)) { values, range, _ in
             if let table = values[.texeedTableSource] as? String {
                 customized = true
-                output += table
+                output.appendText(table)
             } else if let delimiter = values[.texeedTableBoundary] as? String {
                 customized = true
-                output += delimiter
+                output.appendTableBoundary(delimiter)
             } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil {
                 customized = true
             } else if let formula = values[.texeedFormulaGroup] as? AIFormulaGroup {
                 customized = true
-                if included.insert(ObjectIdentifier(formula)).inserted { output += formula.source }
+                if included.insert(ObjectIdentifier(formula)).inserted {
+                    if let tex = formula.clipboardTeX { output.appendMath(tex, display: formula.specification.display) }
+                    else { output.appendText(formula.source) }
+                }
             } else if let formula = values[.texeedFormulaSource] as? String {
                 customized = true
-                output += formula
-            } else { output += characters.substring(with: range) }
+                output.appendText(formula)
+            } else { output.appendText(characters.substring(with: range)) }
         }
-        return customized ? output : nil
+        return customized ? output.text : nil
     }
 
     func contextParagraph(at offset: Int) -> NSRange? {

@@ -413,7 +413,44 @@ function wholeReadingFormulaRange(range){
  if(to)expanded.setEndAfter(to);
  return expanded;
 }
-function serializeReadingSelection(range){return serialize(wholeReadingFormulaRange(range).cloneContents());}
+function serializeReadingClipboard(root, rootBreak = true) {
+ let output = '', afterInline = false, afterDisplay = false;
+ function appendText(text) {
+  text = text.replace(/\r\n?/g, '\n');
+  if (afterDisplay && text.startsWith('\n')) text = text.slice(1);
+  afterDisplay = false;
+  if (afterInline) text = text.replace(/^[ \t]+/, '');
+  if (text) { output += text; afterInline = false; }
+ }
+ function visit(node, addBreak) {
+  if (node.nodeType === Node.TEXT_NODE) { appendText(node.nodeValue); return; }
+  if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
+  if (node.nodeType === Node.ELEMENT_NODE) {
+   if (node.matches('.margin-notes,.equation-number,.heading-marker,.same-turn-link,svg')) return;
+   if (node.matches('.math[data-tex]')) {
+    const tex = node.dataset.tex.replace(/\r\n?/g, '\n').trim();
+    const display = node.dataset.display === 'true';
+    output = output.replace(/[ \t]+$/, '');
+    if (display) {
+     if (output && !output.endsWith('\n')) output += '\n';
+     output += '$$\n' + tex + '$$\n';
+    } else output += ' $' + tex + '$ ';
+    afterInline = !display;
+    afterDisplay = display;
+    return;
+   }
+  }
+  for (const child of node.childNodes) visit(child, true);
+  if (addBreak && node.nodeType === Node.ELEMENT_NODE && node.matches('p,li,h1,h2,h3,h4,h5,h6,blockquote,.equation,.passage') &&
+      output && !output.endsWith('\n')) {
+   output += '\n';
+   afterInline = false;
+   afterDisplay = false;
+  }
+ }
+ visit(root, rootBreak);
+ return output;
+}
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
  if(!selection)return;
@@ -429,27 +466,31 @@ function showWholeFormulaSelection(target,selectObject=false){
 function targetContext(target,event){
  const p=target.closest('.passage'),answer=target.closest('.answer');if(!p||!answer)return null;
  const sel=window.getSelection(),media=target.closest('.math,img,table'),body=p.querySelector('.passage-body');
- let quote='',selected=false,startBlock=p.id,endBlock,endTextOffset,endMediaIndex,endInMedia=false;
+ let quote='',copyQuote='',selected=false,startBlock=p.id,endBlock,endTextOffset,endMediaIndex,endInMedia=false;
  if(sel?.rangeCount&&!sel.isCollapsed){
   const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement,end=r.endContainer.nodeType===1?r.endContainer:r.endContainer.parentElement;
   const inside=!event||Array.from(r.getClientRects()).some(rect=>event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom);
   if(!inside)sel.removeAllRanges();
   else if(start.closest('.answer')===answer&&end.closest('.answer')===answer){
-   quote=serializeReadingSelection(r);selected=true;startBlock=start.closest('.passage')?.id||p.id;endInMedia=!!media?.contains(r.endContainer);
+   const fragment=wholeReadingFormulaRange(r).cloneContents();
+   quote=serialize(fragment);copyQuote=serializeReadingClipboard(fragment);selected=true;startBlock=start.closest('.passage')?.id||p.id;endInMedia=!!media?.contains(r.endContainer);
    const block=end.closest('.passage'),endBody=block?.querySelector('.passage-body');
    if(endBody?.contains(r.endContainer)){const prefix=document.createRange();prefix.selectNodeContents(endBody);prefix.setEnd(r.endContainer,r.endOffset);const fragment=prefix.cloneContents();fragment.querySelectorAll('.same-turn-link,.heading-marker,.margin-notes,.math,svg').forEach(el=>el.remove());endBlock=block.id;endTextOffset=fragment.textContent.length;}
   }
  }
  const unit=media?.matches('table')?media:target.closest('p,li,blockquote,h1,h2,h3,h4,h5,h6,.equation')||body;
- const cell=target.closest('td,th');let paragraph=cell?(cell.querySelector('input,textarea,select')?.value??serialize(cell).trim()):media?.matches('table')?[...media.rows].map(row=>[...row.cells].map(cell=>cell.querySelector('input,textarea,select')?.value??serialize(cell).trim()).join('\t')).join('\n'):serialize(unit).trim();if(!paragraph&&media?.matches('img'))paragraph=media.alt||'图片';
- if(!selected&&media)quote=media.matches('img')?media.alt||sourceText(p.previousElementSibling||p.nextElementSibling||p).trim().slice(-80)||'图片':serialize(media).trim();
+ const cell=target.closest('td,th');let paragraph=cell?(cell.querySelector('input,textarea,select')?.value??serializeReadingClipboard(cell,false)):media?.matches('table')?[...media.rows].map(row=>[...row.cells].map(cell=>cell.querySelector('input,textarea,select')?.value??serializeReadingClipboard(cell,false)).join('\t')).join('\n'):serializeReadingClipboard(unit,false);if(!paragraph&&media?.matches('img'))paragraph=media.alt||'图片';
+ if(!selected&&media){
+  quote=media.matches('img')?media.alt||sourceText(p.previousElementSibling||p.nextElementSibling||p).trim().slice(-80)||'图片':serialize(media).trim();
+  copyQuote=media.matches('.math')?serializeReadingClipboard(media):quote;
+ }
  if(!quote.trim())quote=serialize(body).trim();
  if(media&&body?.contains(media)&&(!selected||endInMedia)){endBlock=p.id;endMediaIndex=[...body.querySelectorAll('.math,img,table')].indexOf(media);}
  const preview=media?.matches('.math')?{kind:'formula',tex:media.dataset.tex||'',display:media.dataset.display==='true'}:media?.matches('img')?{kind:'image',alt:media.alt||'',src:media.getAttribute('src')||''}:media?.matches('table')?{kind:'table',rows:[...media.rows].map(row=>[...row.cells].map(cell=>cell.querySelector('input,textarea,select')?.value??cell.textContent))}:null;
  const child=target.closest('.passage-body > *'),index=Array.from(body.children).indexOf(child);
  const revisionBlock=index>0?p.id+'-sub'+index:p.id;
  const equationId=media&&(!selected||quote.trim()===serialize(media).trim())?media.closest('.equation')?.id:undefined;
- return {block:startBlock,revisionBlock,equationId,tableObject:!selected&&media?.matches('table'),quote,selected:selected||!!media,turn:answer.dataset.turn,endBlock,endTextOffset,endMediaIndex,paragraph,preview};
+ return {block:startBlock,revisionBlock,equationId,tableObject:!selected&&media?.matches('table'),quote,copyQuote,selected:selected||!!media,turn:answer.dataset.turn,endBlock,endTextOffset,endMediaIndex,paragraph,preview};
 }
 function addAnnotation(ctx){if(!ctx?.selected||!ctx.quote.trim())return;const c=current();const e={id:crypto.randomUUID(),number:c.next++,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id);}
 let answerMarking=false;
@@ -672,7 +713,7 @@ $('annotate').onclick=()=>{const ctx=context;closePopups();if(ctx?.selected)addA
 $('stop-answer-marking').onclick=()=>{closePopups();setAnswerMarking(false);};
 $('thread').addEventListener('pointerup',e=>{if(e.button!==0||e.target.closest('input,textarea,button,a,img'))return;showWholeFormulaSelection(e.target,answerMarking);if(!answerMarking)return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const ctx=targetContext(e.target);if(ctx?.selected)addAnnotation(ctx);});
 $('branch-conversation').onclick=()=>{const ctx=context;closePopups();openBranchFrom(ctx);};
-$('copy-selection').onclick=()=>{if(context)copy(context.quote);closePopups();};
+$('copy-selection').onclick=()=>{if(context)copy(context.copyQuote??context.quote);closePopups();};
 $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();};
 const stopReaderAutoScroll=installReaderAutoScroll($('reader'));
 $('reader').addEventListener('wheel',event=>{
@@ -758,7 +799,7 @@ document.addEventListener('keydown',e=>{
   searchPreviousFocus=null;
  }
 });
-document.addEventListener('copy',e=>{if(e.target.closest('textarea,input'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;if(!start.closest('.answer'))return;e.clipboardData.setData('text/plain',serializeReadingSelection(r));e.preventDefault();});
+document.addEventListener('copy',e=>{if(e.target.closest('textarea,input'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;if(!start.closest('.answer'))return;e.clipboardData.setData('text/plain',serializeReadingClipboard(wholeReadingFormulaRange(r).cloneContents()));e.preventDefault();});
 $('restore').onclick=()=>{for(const id of [...requests.keys()])stopConversation(id);state=fresh();openTabs=[state.active];migrateSnapshots();persist();$('lab').close();showChat();renderConversation();requestAnimationFrame(()=>$('entries').scrollTop=$('entries').scrollHeight);};
 $('close-lab').onclick=()=>$('lab').close();$('close-copy').onclick=()=>$('copy-dialog').close();
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({basis:DATA.basis,provenance:DATA.provenance,scripted:DATA.playback,...state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='texeed-baseline-transcript.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
