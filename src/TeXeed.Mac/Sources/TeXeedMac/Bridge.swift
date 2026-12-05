@@ -154,6 +154,7 @@ struct BridgeRequest: Encodable {
     var attachments: [AIAttachmentInput]?
     var attachmentId: String?
     var attachmentSelected: Bool?
+    var attachmentPreviewIds: [String]?
     var turnId: String?
     var activityId: String?
     var queueAction: String?

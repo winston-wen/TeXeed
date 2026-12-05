@@ -52,7 +52,7 @@ internal static partial class Program
             BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail or
             BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone)
             return await ExecuteAiReferenceAsync(root, request, ct);
-        if (request.Command is BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove)
+        if (request.Command is BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove or BridgeCommand.AiAttachmentThumbnails)
             return await ExecuteAiAttachmentAsync(request, ct);
         if (request.Command is BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or
             BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel)

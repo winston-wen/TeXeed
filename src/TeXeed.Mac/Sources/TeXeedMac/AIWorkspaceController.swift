@@ -161,6 +161,7 @@ import AppKit
         view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
         itemsPopover.behavior = .transient
         itemsPopover.contentViewController = entriesController
+        itemsPopover.delegate = entriesController
         itemsPopover.contentSize = NSSize(width: 410, height: 285)
         annotationPopover.behavior = .applicationDefined
     }
@@ -994,8 +995,9 @@ import AppKit
                     self?.changeEntries("aiAttachmentSelect") { $0.attachmentId = item.id; $0.attachmentSelected = checked }
                 }, actions: [.init(name: "移除") { [weak self] in
                     self?.changeEntries("aiAttachmentRemove") { $0.attachmentId = item.id }
-                }])
-            }, empty: "从加号上传文件、引用项目路径，也可以粘贴文件或图片。")
+                }], previews: item.previews ?? [], grouped: item.fileCount > 1)
+            }, empty: "从加号上传文件、引用项目路径，也可以粘贴文件或图片。",
+               thumbnailScope: root.map { .init(root: $0, conversationId: conversation.id) })
         } else {
             entriesController.display(title: "引用", entries: conversation.references.map { reference in
                 let toggle: ((Bool) -> Void)? = reference.selectionLocked ? nil : { [weak self] checked in

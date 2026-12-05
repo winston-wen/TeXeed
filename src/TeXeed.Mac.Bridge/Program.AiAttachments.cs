@@ -15,6 +15,8 @@ internal static partial class Program
         var notebookRoot = Path.GetFullPath(Required(request.Root, "root"));
         var root = MacAiAttachments.ProjectRoot(notebookRoot);
         var conversationId = Required(request.ConversationId, "conversationId");
+        if (request.Command == BridgeCommand.AiAttachmentThumbnails)
+            return await AttachmentThumbnailsAsync(notebookRoot, conversationId, Required(request.AttachmentPreviewIds, "attachmentPreviewIds"), ct);
         if (request.Command == BridgeCommand.AiAttachmentAdd)
         {
             var inputs = Required(request.Attachments, "attachments");
@@ -132,19 +134,63 @@ internal static partial class Program
     private static object[] AttachmentSnapshot(AiConversation conversation) => conversation.Entries.Where(entry => entry.HasAttachments)
         .Select(entry =>
         {
-            var first = entry.AttachmentItems.FirstOrDefault();
+            var items = entry.AttachmentItems;
+            var first = items.FirstOrDefault();
             var fileCount = entry.Files.Count + (entry.HasAttachmentImages ? entry.Images.Count : 0);
             var singleReference = fileCount == 1 && entry.Files.FirstOrDefault() is { } file && MacAiAttachments.IsReference(file) ? file : null;
             var name = fileCount == 1 ? singleReference?.Name ?? first?.DisplayPath ?? entry.Title : entry.Title;
             var kind = entry.Files.Count == 0 ? "image"
                 : entry.Files.All(MacAiAttachments.IsReference) ? "reference" : "upload";
-            var isFolder = singleReference is not null ? singleReference.ReferenceKind == "directory" : entry.AttachmentItems.Any(item => item.IsFolder);
+            var isFolder = singleReference is not null ? singleReference.ReferenceKind == "directory" : items.Any(item => item.IsFolder);
             return (object)new
             {
                 entry.Id, Name = name, Kind = kind, Selected = entry.AttachmentSelected, FileCount = fileCount,
-                IsFolder = isFolder
+                IsFolder = isFolder, Previews = AttachmentPreviews(entry, items).Select(preview => new { preview.Id, preview.File.Name }).ToArray()
             };
         }).ToArray();
+
+    private static IEnumerable<(string Id, AiAttachedFile File)> AttachmentPreviews(AiEntry entry, IReadOnlyList<AiAttachmentItem> items)
+    {
+        if (entry.HasUnresolvedAttachmentMetadata) yield break;
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            if (!item.IsFolder && item.Files is [{ ReferenceKind: null } file] && file.MimeType.StartsWith("image/", StringComparison.Ordinal))
+                yield return ($"{entry.Id}:{i}", file);
+        }
+    }
+
+    private sealed record AttachmentThumbnail(string Id, string? Path = null, string? Base64 = null);
+
+    private static async Task<AttachmentThumbnail[]> AttachmentThumbnailsAsync(string root, string conversationId, string[] ids, CancellationToken ct)
+    {
+        if (ids.Length > 4) throw new ArgumentException("每次最多读取四张附件缩略图。");
+        var wanted = ids.ToHashSet(StringComparer.Ordinal);
+        (string Id, AiAttachedFile File)[] requested;
+        using (await OpenNotebookLockAsync(root, ct))
+        {
+            var conversation = FindConversation(AiStorage.Load(root), conversationId);
+            requested = conversation.Entries.Where(entry => entry.HasAttachments)
+                .SelectMany(entry => AttachmentPreviews(entry, entry.AttachmentItems))
+                .Where(preview => wanted.Contains(preview.Id)).ToArray();
+        }
+        var sources = new List<AttachmentThumbnail>(requested.Length);
+        foreach (var (id, file) in requested)
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                if (file.BlobId is { Length: > 0 } blobId)
+                {
+                    using var stream = AiAttachmentBlobStore.OpenRead(blobId, ct);
+                    sources.Add(new(id, Path: stream.Name));
+                }
+                else if (!string.IsNullOrEmpty(file.Base64)) sources.Add(new(id, Base64: file.Base64));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { }
+        }
+        return sources.ToArray();
+    }
 
     private static AiEntry[] PrepareAiAttachments(string root, AiConversation conversation, CancellationToken ct)
     {

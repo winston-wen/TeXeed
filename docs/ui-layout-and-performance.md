@@ -1537,6 +1537,16 @@ Windows 原版 `--ai-turn-input-only --offscreen` 和 Mac 原生专项都先保�
 
 Chromium 159 以同一份刚保存的选择测量完成前后的控件，分别预热两次并采七次。构建 15 `e28d596` 至候选的点击耗时中位数为 0.6→0.7 ms，排除模型回放等待的 CPU 时间为 3.11→3.44 ms，JS 采样分配为 76,804→89,580 B，各次样本范围重叠。候选在用户确认后保留两个已锁定的选择控件，状态旁的两个动作收起。处理结束后两版均只有一个可见操作。 [逐次浏览器样本](../tests/performance-baselines/macos-ai-practice-continuation-20261205/browser.json)
 
+### AI 附件快照缩略图和混合粘贴（2026-12-05）
+
+Windows 原版 `--ai-attachment-grouping-only --offscreen` 通过 43 项检查。Windows 原版及 AppKit 专项都以同一张 2 × 2 PNG、文本文件和空目录验证混合粘贴。主编辑框采用剪贴板的文件清单，批注采用同时存在的位图。两端均保留编辑框原有文字。改动磁盘文本后，上传快照仍提供原内容，路径引用提供改动后的内容。Mac 附件列表展示项目相对目录和末尾斜杠。Windows 实测列表用完整路径，输入框中的 `@` 候选插入项目相对路径。 [Mac 原生复测](../tests/TeXeed.Mac.Tests/ai_attachment_thumbnails_native/run.py) · [Windows 原版缩略图专项](../tests/TeXeed.AppTests/AiAttachmentGroupingTests.cs)
+
+原生缩略图为 36 点，打开附件列表后才读取已保存的上传图像。Mac 读取前校验快照，每批最多四张，解码在后台执行。Mac 实测改写项目中的原图后仍显示原快照，同时显示旧 Base64 图像。损坏图像保留文件名，路径引用显示路径。关闭列表后，两端均释放已解码的位图。
+
+Apple M6 上用 850 × 650 点 AppKit 窗口比较 `e525898` 和候选，两版共用同一个 Release 桥接和混合附件夹具。一对预热后交错采五对独立进程。点击到分发的中位耗时为 20.12→21.38 ms。650 ms 后，可见控件为 25→29，已解码缩略图为 0→2。净堆配对增加中位数为 243,520 B，范围 206,720–298,704 B，包含新增图像、文件名控件及 AppKit 缓存。 [逐次原生样本](../tests/performance-baselines/macos-ai-attachment-thumbnails-20261205/native.json)
+
+Chromium 159 在同一组快照和引用上打开及关闭原型附件列表，两次预热后各采七次。点击中位耗时均为 0.60 ms，等待两帧后为 26.20→25.20 ms，JS 采样分配为 21,352→29,532 B。两版打开时都显示两张可解码图像及六个操作。关闭时保留的图像元素由三个降为零，损坏图像的文件名仍可见。 [逐次浏览器样本](../tests/performance-baselines/macos-ai-attachment-thumbnails-20261205/browser.json)
+
 ### macOS 标签条溢出导航（2026-12-05）
 
 Apple M6、macOS 27.2.1，在 1367 × 710 点离屏 AppKit 窗口中将基础预览栏调至 330 点。两版使用 A、B、C 三个相同标题及同样的拖动事件，与提交 `8540e1e` 交错测五对独立进程。记录进入目标的同步耗时、滞留约 320 ms 的位移和原生在用堆字节、结束拖动后的视图状态。按钮和滚轮在动作后等待 45 ms 采样。 [复测脚本](../tests/TeXeed.Mac.Tests/tab_drag_native/run.py) · [逐次样本](../tests/performance-baselines/macos-tab-overflow-20261205/native.json)

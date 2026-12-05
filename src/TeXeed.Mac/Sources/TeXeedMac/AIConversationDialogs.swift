@@ -1,8 +1,13 @@
 import AppKit
 
-@MainActor final class AIEntriesController: NSViewController {
+@MainActor final class AIEntriesController: NSViewController, NSPopoverDelegate {
     private let list = NSStackView()
     private let scroll = NSScrollView()
+    private var thumbnails: [String: NSImageView] = [:]
+    private var thumbnailOrder: [String] = []
+    private var thumbnailScope: AIAttachmentThumbnailScope?
+    private var thumbnailLoading: Task<Void, Never>?
+    private var isOpen = false
 
     override func loadView() {
         let base = NSView(frame: NSRect(x: 0, y: 0, width: 410, height: 285))
@@ -21,8 +26,17 @@ import AppKit
         view = base
     }
 
-    func display(title: String, entries: [Entry], empty: String) {
+    func display(title: String, entries: [Entry], empty: String, thumbnailScope: AIAttachmentThumbnailScope? = nil) {
         _ = self.view
+        let previousScope = self.thumbnailScope
+        let previousOrder = thumbnailOrder
+        let previous = thumbnailScope == previousScope ? thumbnails : [:]
+        self.thumbnailScope = thumbnailScope
+        thumbnails.removeAll(keepingCapacity: true)
+        thumbnailOrder.removeAll(keepingCapacity: true)
+        defer {
+            if thumbnailOrder != previousOrder || thumbnailScope != previousScope { loadThumbnails() }
+        }
         for child in list.arrangedSubviews {
             list.removeArrangedSubview(child)
             child.removeFromSuperview()
@@ -57,8 +71,21 @@ import AppKit
             row.orientation = .vertical
             row.alignment = .leading
             row.spacing = 3
-            row.addArrangedSubview(check)
-            check.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
+            if !entry.grouped, let preview = entry.previews.first {
+                row.addArrangedSubview(previewRow(preview, beside: check, reusing: previous[preview.id]))
+            } else {
+                row.addArrangedSubview(check)
+                check.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
+                for preview in entry.previews {
+                    let label = NSTextField(labelWithString: preview.name)
+                    label.lineBreakMode = .byTruncatingMiddle
+                    label.toolTip = preview.name
+                    row.addArrangedSubview(previewRow(preview, beside: label, reusing: previous[preview.id]))
+                }
+            }
+            for child in row.arrangedSubviews where child is NSStackView {
+                child.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
+            }
             if !entry.detail.isEmpty {
                 row.addArrangedSubview(text)
                 text.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
@@ -69,12 +96,77 @@ import AppKit
         }
     }
 
+    func popoverWillShow(_ notification: Notification) {
+        isOpen = true
+        loadThumbnails()
+    }
+
+    func popoverWillClose(_ notification: Notification) {
+        isOpen = false
+        thumbnailLoading?.cancel()
+        thumbnailLoading = nil
+        for thumbnail in thumbnails.values {
+            thumbnail.image = nil
+            thumbnail.isHidden = true
+        }
+    }
+
+    private func previewRow(_ preview: AIAttachment.Preview, beside label: NSView, reusing existing: NSImageView?) -> NSStackView {
+        let thumbnail: NSImageView
+        if let existing {
+            existing.removeFromSuperview()
+            thumbnail = existing
+        } else {
+            thumbnail = NSImageView()
+            thumbnail.imageScaling = .scaleProportionallyUpOrDown
+            thumbnail.setAccessibilityLabel("图片附件：" + preview.name)
+            thumbnail.isHidden = true
+            thumbnail.widthAnchor.constraint(equalToConstant: 36).isActive = true
+            thumbnail.heightAnchor.constraint(equalToConstant: 36).isActive = true
+        }
+        thumbnails[preview.id] = thumbnail
+        thumbnailOrder.append(preview.id)
+        let row = NSStackView(views: [thumbnail, label])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 8
+        return row
+    }
+
+    private func loadThumbnails() {
+        thumbnailLoading?.cancel()
+        thumbnailLoading = nil
+        guard isOpen, let scope = thumbnailScope else { return }
+        let keys = thumbnailOrder.filter { thumbnails[$0]?.image == nil }
+        guard !keys.isEmpty else { return }
+        thumbnailLoading = Task { [weak self] in
+            for start in stride(from: 0, to: keys.count, by: 4) {
+                do {
+                    try Task.checkCancellation()
+                    var request = BridgeRequest("aiAttachmentThumbnails")
+                    request.root = scope.root
+                    request.conversationId = scope.conversationId
+                    request.attachmentPreviewIds = Array(keys[start..<min(start + 4, keys.count)])
+                    let sources: [AIAttachmentThumbnailSource] = try await Bridge.required(request)
+                    let images = await AIAttachmentThumbnailSource.decode(sources)
+                    guard !Task.isCancelled, let self, isOpen, thumbnailScope == scope else { return }
+                    for (id, image) in images where thumbnails[id] != nil {
+                        thumbnails[id]?.image = NSImage(cgImage: image, size: .zero)
+                        thumbnails[id]?.isHidden = false
+                    }
+                } catch { return }
+            }
+        }
+    }
+
     struct Entry {
         let name: String
         let detail: String
         let selected: Bool
         let toggle: ((Bool) -> Void)?
         var actions: [Action] = []
+        var previews: [AIAttachment.Preview] = []
+        var grouped = false
     }
 
     struct Action {

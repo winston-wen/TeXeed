@@ -203,12 +203,18 @@ struct AIAttachmentInput: Encodable {
 }
 
 struct AIAttachment: Decodable, Equatable {
+    struct Preview: Decodable, Equatable {
+        let id: String
+        let name: String
+    }
+
     let id: String
     let name: String
     let kind: String
     let selected: Bool
     let fileCount: Int
     let isFolder: Bool
+    let previews: [Preview]?
 
     var typeLabel: String {
         switch kind {
