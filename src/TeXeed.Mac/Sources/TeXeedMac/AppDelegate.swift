@@ -2322,6 +2322,7 @@ import UniformTypeIdentifiers
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        guard !(window.attachedSheet?.windowController is AdvancedPrintWindow) else { return false }
         let project = state.entry?.project
         switch item.action {
         case #selector(toggleWrap): item.state = wordWrap ? .on : .off

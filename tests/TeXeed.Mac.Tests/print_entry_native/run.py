@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 
 
-def compile_probe(sources, destination, offscreen=False):
+def compile_probe(sources, destination, offscreen=False, owner_sheet=False):
     source_dir = destination.parent / (destination.name + "-source")
     source_dir.mkdir()
     for source in sources.glob("*.swift"):
@@ -31,13 +31,27 @@ def compile_probe(sources, destination, offscreen=False):
             target.write_text(contents)
         elif offscreen and source.name == "TeXeedWindow.swift":
             target.write_text(source.read_text().replace("class TeXeedWindow: NSWindow {", """class TeXeedWindow: NSWindow {
+    override init(contentRect: NSRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
+        super.init(contentRect: contentRect, styleMask: styleMask, backing: backing, defer: flag)
+        alphaValue = 0
+    }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }""", 1))
         elif offscreen and source.name == "AdvancedPrintWindow.swift":
-            target.write_text(source.read_text().replace("        realWindow.center()",
-                "        realWindow.setFrameOrigin(NSPoint(x: -3000, y: 60))", 1))
+            contents = source.read_text().replace("        realWindow.center()",
+                "        realWindow.setFrameOrigin(NSPoint(x: -3000, y: 60))", 1)
+            if owner_sheet:
+                # Supply a destination without displaying the system save sheet.
+                save_panel = "            let panel = NSSavePanel()"
+                assert contents.count(save_panel) == 1
+                contents = contents.replace(save_panel, """            if let destination = PrintExportProbe.destination {
+                writeExport(to: destination, source: source, faces: output, settings: settings)
+                return
+            }
+""" + save_panel)
+            target.write_text(contents)
         else:
             shutil.copy2(source, target)
-    optimization = ["-O"] if offscreen else []
+    optimization = ["-O", "-j", "6"] if offscreen else []
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *sorted(source_dir.glob("*.swift")),
                     HERE / "Probe.swift", "-o", destination], check=True, timeout=180)
 
@@ -72,9 +86,11 @@ def main():
     parser.add_argument("--controls", action="store_true", help="Replay modal settings, page field and custom scale interactions")
     parser.add_argument("--direct-choices", action="store_true", help="Exercise the native visible range, parity and layout controls")
     parser.add_argument("--source-paper-controls", action="store_true", help="Exercise PDF paper sizing across all layouts offscreen")
+    parser.add_argument("--owner-sheet", action="store_true", help="Verify closing and reopening advanced print from a new reader page or crop")
     comparison.add_argument("--compare-settings", metavar="REVISION", help="Interleave the Page Setup benchmark with a current-UI source revision")
     comparison.add_argument("--compare-choices", metavar="REVISION", help="Interleave direct choices with the prior popup controls")
     comparison.add_argument("--compare-source-paper", metavar="REVISION", help="Interleave the source-paper controls with an earlier release")
+    comparison.add_argument("--compare-owner-sheet", metavar="REVISION", help="Interleave the repeated open workflow with the nonmodal release")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="entry-"))
@@ -82,8 +98,9 @@ def main():
     binaries = []
     direct = args.direct_choices or bool(args.compare_choices)
     source_paper = args.source_paper_controls or bool(args.compare_source_paper)
-    offscreen = direct or source_paper
-    revision = args.compare_choices or args.compare_settings or args.compare_source_paper
+    owner_sheet = args.owner_sheet or bool(args.compare_owner_sheet)
+    offscreen = direct or source_paper or owner_sheet
+    revision = args.compare_choices or args.compare_settings or args.compare_source_paper or args.compare_owner_sheet
     if revision:
         source_snapshot = run / "baseline-source"
         source_snapshot.mkdir()
@@ -91,8 +108,10 @@ def main():
         archive = subprocess.check_output(["git", "archive", revision, source_path], cwd=REPO)
         subprocess.run(["tar", "-x", "-C", source_snapshot], input=archive, check=True)
         before = run / "before"
-        compile_probe(source_snapshot / source_path, before, offscreen=offscreen)
-        if args.compare_source_paper:
+        compile_probe(source_snapshot / source_path, before, offscreen=offscreen, owner_sheet=owner_sheet)
+        if args.compare_owner_sheet:
+            benchmarks = ["--owner-sheet", "--before-owner-sheet"]
+        elif args.compare_source_paper:
             benchmarks = ["--source-paper-controls", "--before-source-paper"]
         elif args.compare_choices:
             benchmarks = ["--direct-choices", "--before-direct"]
@@ -104,7 +123,7 @@ def main():
         compile_probe(args.before_sources, before)
         binaries.append((before, ["--baseline"]))
     candidate = run / "candidate"
-    compile_probe(args.sources, candidate, offscreen=offscreen)
+    compile_probe(args.sources, candidate, offscreen=offscreen, owner_sheet=owner_sheet)
     flags = ["--controls"] if args.controls else []
     if args.second_fixture:
         flags.extend(["--second-fixture", str(args.second_fixture.resolve())])
@@ -114,6 +133,11 @@ def main():
         flags.append("--direct-choices")
     if source_paper:
         flags.append("--source-paper-controls")
+    if owner_sheet:
+        flags.append("--owner-sheet")
+    if offscreen:
+        binaries = [(binary, flags + ["--offscreen"]) for binary, flags in binaries]
+        flags.append("--offscreen")
     binaries.append((candidate, flags))
 
     observations = {
@@ -132,7 +156,11 @@ def main():
         observations["scenario"] += " Offscreen optimized AppKit. Match all visible range, parity and layout choices to their prior popup actions."
     if args.compare_source_paper:
         observations["scenario"] += " Offscreen optimized AppKit. Use PDF page size, change all print layouts, and return to Single."
-    if args.compare_choices or args.compare_source_paper:
+    if owner_sheet:
+        observations["scenario"] = ("Transparent offscreen AppKit windows. Open from page 1, close, open from page 3, "
+                                    "change the reader crop, reopen and export. Compare settled preview rasters, "
+                                    "net live native malloc and visible native controls.")
+    if args.compare_choices or args.compare_source_paper or args.compare_owner_sheet:
         observations["warmupPairs"] = 1
         for binary, flags in binaries:
             run_trial(binary, run / f"{binary.name}-warmup", args.fixture, args.bridge.resolve(), flags)
@@ -143,7 +171,10 @@ def main():
             sample = run_trial(binary, run / f"{binary.name}-{index + 1}", args.fixture, args.bridge.resolve(), flags)
             observations[binary.name].append(sample)
     (run / "native.json").write_text(json.dumps(observations, indent=2, ensure_ascii=False) + "\n")
-    print("PASS real File → Print and preview, Command+P, Command+Shift+P, detail view and live PDF viewport")
+    if owner_sheet:
+        print("PASS print ownership, reopen with a new page, viewport and PDF, nested detail sheet and cropped export")
+    else:
+        print("PASS real File → Print and preview, Command+P, Command+Shift+P, detail view and live PDF viewport")
 
 
 if __name__ == "__main__":

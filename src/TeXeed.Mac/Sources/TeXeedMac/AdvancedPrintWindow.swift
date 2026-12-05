@@ -2,21 +2,18 @@ import AppKit
 import UniformTypeIdentifiers
 
 @MainActor final class AdvancedPrintWindow: NSWindowController, NSWindowDelegate, NSTextFieldDelegate {
-    private static var windowsByOwner: [ObjectIdentifier: AdvancedPrintWindow] = [:]
-
     static func open(source: PDFPrintSource, owner: NSWindow?) {
-        let key = owner.map(ObjectIdentifier.init)
-        if let key, let existing = windowsByOwner[key] {
-            existing.window?.makeKeyAndOrderFront(nil)
-            return
-        }
-        let printWindow = AdvancedPrintWindow(source: source)
+        guard owner?.attachedSheet == nil else { return }
+        let printWindow = AdvancedPrintWindow(source: source, asSheet: owner != nil)
+        guard let window = printWindow.window else { return }
         printWindow.keepAlive = printWindow
-        printWindow.ownerKey = key
-        if let key { windowsByOwner[key] = printWindow }
-        if let owner { printWindow.window?.appearance = owner.appearance }
-        printWindow.showWindow(nil)
-        printWindow.window?.makeKeyAndOrderFront(nil)
+        if let owner {
+            window.appearance = owner.appearance
+            owner.beginSheet(window) { [weak printWindow] _ in printWindow?.close() }
+        } else {
+            printWindow.showWindow(nil)
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     static func open(url: URL, owner: NSWindow?) throws {
@@ -27,7 +24,6 @@ import UniformTypeIdentifiers
 
     private let source: PDFPrintSource
     private var keepAlive: AdvancedPrintWindow?
-    private var ownerKey: ObjectIdentifier?
     private var faces: [PDFPrintFace] = []
     private var options = PDFPrintOptions()
     private var pageSettings = PDFPrintPageSettings()
@@ -84,6 +80,7 @@ import UniformTypeIdentifiers
     private let next = NSButton(title: "下一面", target: nil, action: nil)
     private let printButton = NSButton(title: "打印", target: nil, action: nil)
     private let exportButton = NSButton(title: "保存排版 PDF…", target: nil, action: nil)
+    private let dismissButton = NSButton(title: "取消", target: nil, action: nil)
     private let cancelButton = NSButton(title: "取消当前任务", target: nil, action: nil)
     private let preview = AdvancedPrintPreview()
     private let previewScroll = PrintPreviewScrollView()
@@ -93,7 +90,7 @@ import UniformTypeIdentifiers
     private var posterControls: NSView?
     private var manualControls: NSView?
 
-    init(source: PDFPrintSource) {
+    init(source: PDFPrintSource, asSheet: Bool = false) {
         self.source = source
         pageIndex = source.readingPage
         scope = Self.radioButtons(["全部", "当前页 \(source.readingPage + 1)", "指定页", "当前视图区域"])
@@ -105,12 +102,9 @@ import UniformTypeIdentifiers
         realWindow.isReleasedWhenClosed = false
         realWindow.delegate = self
         realWindow.refresh = { [weak self] in self?.refresh() }
-        realWindow.escape = { [weak self] in
-            guard let self else { return }
-            if busy { cancelOutput() } else { window?.performClose(nil) }
-        }
+        realWindow.escape = { [weak self] in self?.dismiss() }
         realWindow.center()
-        buildUI()
+        buildUI(showsSourceTitle: asSheet)
         updatePrinters()
         refresh()
     }
@@ -118,11 +112,21 @@ import UniformTypeIdentifiers
     required init?(coder: NSCoder) { nil }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard sender.attachedSheet == nil else { return false }
         if busy {
             cancelOutput()
             return false
         }
+        if let owner = sender.sheetParent {
+            owner.endSheet(sender, returnCode: .cancel)
+            return false
+        }
         return true
+    }
+
+    @objc private func dismiss() {
+        guard let window, windowShouldClose(window) else { return }
+        window.close()
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -130,18 +134,17 @@ import UniformTypeIdentifiers
         imageUpdate?.cancel()
         detailPreview?.cancelRendering()
         duplexUpdate?.cancel()
-        if let ownerKey { Self.windowsByOwner[ownerKey] = nil }
         keepAlive = nil
     }
 
     func windowDidResize(_ notification: Notification) { sizePreview() }
 
-    private func buildUI() {
+    private func buildUI(showsSourceTitle: Bool) {
         guard let window else { return }
         let split = NSSplitView()
         split.isVertical = true
         split.dividerStyle = .thin
-        let settings = settingsPane()
+        let settings = settingsPane(showsSourceTitle: showsSourceTitle)
         let paperView = previewPane()
         split.addArrangedSubview(settings)
         split.addArrangedSubview(paperView)
@@ -153,7 +156,7 @@ import UniformTypeIdentifiers
         split.setPosition(407, ofDividerAt: 0)
     }
 
-    private func settingsPane() -> NSView {
+    private func settingsPane(showsSourceTitle: Bool) -> NSView {
         let pane = NSScrollView()
         pane.hasVerticalScroller = true
         pane.autohidesScrollers = true
@@ -184,7 +187,8 @@ import UniformTypeIdentifiers
         let visibleRegion = scope[PDFPrintScope.visibleRegion.rawValue]
         visibleRegion.toolTip = "只打印打开此窗口前，阅读区当前页中可见的局部。"
         visibleRegion.isEnabled = source.visibleRegion != nil
-        group("设备", rows: [row("打印机", device, deviceSettings)])
+        group(showsSourceTitle ? "打印：\(source.fileName)" : "设备",
+              rows: [row("打印机", device, deviceSettings)])
         actualPages.font = .systemFont(ofSize: 11)
         actualPages.textColor = .secondaryLabelColor
         group("页面", rows: [
@@ -267,7 +271,9 @@ import UniformTypeIdentifiers
         cancelButton.target = self
         cancelButton.action = #selector(cancelOutput)
         cancelButton.isHidden = true
-        let footer = NSStackView(views: [NSView(), cancelButton, exportButton, printButton])
+        dismissButton.target = self
+        dismissButton.action = #selector(dismiss)
+        let footer = NSStackView(views: [NSView(), cancelButton, dismissButton, exportButton, printButton])
         footer.spacing = 8
         for view in [toolbar, previewScroll, sheetInfo, status, footer] {
             pane.addArrangedSubview(view)
@@ -288,7 +294,10 @@ import UniformTypeIdentifiers
     private func heading(_ text: String) {
         let field = NSTextField(labelWithString: text)
         field.font = .systemFont(ofSize: 12, weight: .semibold)
+        field.lineBreakMode = .byTruncatingMiddle
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         form.addArrangedSubview(field)
+        field.widthAnchor.constraint(lessThanOrEqualTo: form.widthAnchor, constant: -34).isActive = true
     }
 
     private func separator() -> NSView {
@@ -824,6 +833,7 @@ import UniformTypeIdentifiers
     private func updateButtons() {
         printButton.isEnabled = !busy && !resolvingSelectedDuplex && printable && !faces.isEmpty
         exportButton.isEnabled = !busy && !faces.isEmpty
+        dismissButton.isHidden = busy
         cancelButton.isHidden = !busy
     }
 }
@@ -999,7 +1009,11 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
         close.keyEquivalent = "\u{1B}"
         close.keyEquivalentModifierMask = []
         ratio.setAccessibilityLabel("预览倍率")
-        let toolbar = NSStackView(views: [previous, number, count, next, NSView(), less, more, fit, ratio, close])
+        let title = NSTextField(labelWithString: window.title)
+        title.lineBreakMode = .byTruncatingMiddle
+        title.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let toolbar = NSStackView(views: [previous, number, count, next, title, less, more, fit, ratio, close])
         toolbar.spacing = 5
         scroll.hasHorizontalScroller = true
         scroll.hasVerticalScroller = true

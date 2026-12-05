@@ -2,6 +2,10 @@ import AppKit
 import Darwin
 import PDFKit
 
+@MainActor enum PrintExportProbe {
+    static var destination: URL?
+}
+
 @MainActor @main
 private enum Probe {
     struct Failure: LocalizedError {
@@ -11,7 +15,7 @@ private enum Probe {
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(CommandLine.arguments.contains("--offscreen") ? .prohibited : .accessory)
         Task { @MainActor in
             do {
                 let payload = try await run(app: app, baseline: CommandLine.arguments.contains("--baseline"))
@@ -50,6 +54,13 @@ private enum Probe {
         workspace.preview.applyAppearance(dark: false, invert: false, autoCrop: false)
         workspace.preview.display(pdf)
         try await wait("displaying the same mixed PDF as Windows") { workspace.preview.pageCount == 3 }
+        if CommandLine.arguments.contains("--owner-sheet") {
+            let closeTab = try unwrap(fileMenu.item(withTitle: "关闭当前标签"), "Missing workspace close command")
+            return try await auditOwnerSheet(reader: reader, preview: workspace.preview, sourceURL: pdf,
+                                             ownerCommandsEnabled: { delegate.validateMenuItem(closeTab) }) {
+                fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
+            }
+        }
         let reference = PDFReadingState(page: 2, zoom: 1.8, fitWidth: false, x: 396, y: 306)
         workspace.preview.restoreReadingState(reference)
         try await wait("selecting page two at 180%") {
@@ -150,14 +161,14 @@ private enum Probe {
                 try require(cropped.count == 1 && cropped[0].items.first?.page == 1 && cropped[0].items.first?.source == viewRegion,
                             "Current viewport output is not the captured page-two rectangle")
             }
-            window.close()
+            try await closePrint(window)
             try require(viewer.currentPage === viewer.document?.page(at: 1), "Closing print changed the PDF reading page")
         }
         if CommandLine.arguments.contains("--controls") {
             fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
             let reopened = try unwrap(app.windows.first { $0.title == expectedMainTitle && $0.isVisible }, "Missing reopened print task")
             try verifyTaskDefaults(try unwrap(reopened.windowController as? AdvancedPrintWindow, "Missing reopened print controller"), pages: 3)
-            reopened.close()
+            try await closePrint(reopened)
 
             let arguments = CommandLine.arguments
             let other: URL
@@ -184,11 +195,206 @@ private enum Probe {
             try require(source.readingPage == 0 && source.fileName == other.lastPathComponent && output.count == 2 &&
                         face == 0 && output[face].items.first?.source.size == source.sizes.first,
                         "The second print task reused the first PDF snapshot or face")
-            changed.close()
+            try await closePrint(changed)
             controlsAudit["newTaskRanges"] = ["1-3", "1-2"]
         }
         return ["routes": samples, "viewCrop": [viewRegion.minX, viewRegion.minY, viewRegion.width, viewRegion.height],
                 "zoom": reference.zoom, "detailTitle": expectedDetailTitle, "advancedControls": controlsAudit]
+    }
+
+    private static func closePrint(_ window: NSWindow, usingEscape: Bool = false) async throws {
+        guard let owner = window.sheetParent else { window.close(); return }
+        if usingEscape {
+            let event = try unwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\u{1B}",
+                charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53), "Missing Escape event")
+            window.sendEvent(event)
+        } else {
+            let cancel = try unwrap(views(in: window.contentView).compactMap { $0 as? NSButton }.first { $0.title == "取消" },
+                                    "Missing Cancel in print sheet")
+            try requireVisibleChoice(cancel)
+            cancel.performClick(nil)
+        }
+        try await wait("dismissing the print sheet") { owner.attachedSheet == nil && !window.isVisible }
+    }
+
+    private static func auditOwnerSheet(reader: NSWindow, preview: PDFPreview, sourceURL: URL, ownerCommandsEnabled: () -> Bool,
+                                        openPrint: () -> Void) async throws -> [String: Any] {
+        let before = CommandLine.arguments.contains("--before-owner-sheet")
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        var samples: [String: Any] = [:]
+        let sibling = TeXeedWindow(contentRect: NSRect(x: -3500, y: 60, width: 340, height: 320),
+                                   styleMask: [.titled], backing: .buffered, defer: false)
+        sibling.orderFront(nil)
+        defer { sibling.close() }
+
+        func move(_ page: Int, zoom: Double, x: Double, y: Double) async throws {
+            preview.restoreReadingState(PDFReadingState(page: page, zoom: zoom, fitWidth: false, x: x, y: y))
+            try await wait("reading page \(page) at \(zoom)") {
+                guard let state = preview.readingState() else { return false }
+                return state.page == page && abs(state.zoom - zoom) < 0.01
+            }
+        }
+
+        func open(_ phase: String, title: String, page: Int, color: String) async throws
+            -> (window: NSWindow, controller: AdvancedPrintWindow, surface: NSView, source: PDFPrintSource) {
+            let bytes = liveMallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            openPrint()
+            let dispatch = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let window = try unwrap(NSApp.windows.first { $0.title == "打印：\(title)" && $0.isVisible },
+                                    "Print task did not open from \(phase)")
+            let controller = try unwrap(window.windowController as? AdvancedPrintWindow, "Missing native print controller")
+            let surface = try unwrap(views(in: window.contentView).first { $0.accessibilityLabel() == "打印纸张预览" },
+                                     "Missing native print raster")
+            try await wait("rendering \(phase)") { (value("image", on: surface) as CGImage?) != nil }
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let allocations = liveMallocBytes() - bytes
+            window.contentView?.layoutSubtreeIfNeeded()
+            let visible = views(in: window.contentView).compactMap { $0 as? NSControl }
+                .filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let snapshot: PDFPrintSource = try unwrap(value("source", on: controller), "Missing reader snapshot")
+            try require(snapshot.readingPage == page - 1 && snapshot.fileName == title, "Wrong source for \(phase)")
+            try require((reader.attachedSheet === window && window.sheetParent === reader) == !before,
+                        "Print must block its own reader only")
+            if !before {
+                let heading = try unwrap(views(in: window.contentView).compactMap { $0 as? NSTextField }
+                    .first { $0.stringValue == window.title }, "The print sheet must display the source filename")
+                try requireVisibleChoice(heading)
+            }
+            try require(sibling.attachedSheet == nil && sibling.isVisible, "An unrelated native window was blocked")
+            let raster: CGImage = try unwrap(value("image", on: surface), "Missing initial print raster")
+            let pixels = try colors(in: raster)
+            try require(pixels[color, default: 0] > 100, "Preview did not contain the PDF page's \(color) marker")
+            samples[phase] = ["dispatchMilliseconds": dispatch, "rasterMilliseconds": elapsed,
+                              "netLiveMallocBytes": allocations, "visibleNativeControls": visible,
+                              "pdfPage": page, "colorPixels": pixels]
+            return (window, controller, surface, snapshot)
+        }
+
+        try await move(1, zoom: 1.8, x: 306, y: 396)
+        let first = try await open("initial", title: sourceURL.lastPathComponent, page: 1, color: "red")
+        try choose("当前页 1", in: first.window)
+        try await wait("selecting the current first page") {
+            (value("options", on: first.controller) as PDFPrintOptions?)?.scope == .currentPage
+        }
+        try require(before || !ownerCommandsEnabled(), "A File menu command could change the reader beneath the print sheet")
+        // A programmatic reader update must leave the active print task's snapshot intact.
+        try await move(3, zoom: 2.1, x: 144, y: 216)
+        openPrint()
+        try require(NSApp.windows.filter { $0.title == first.window.title && $0.isVisible }.count == 1,
+                    "Another print task opened while one was active")
+        try require((value("source", on: first.controller) as PDFPrintSource?)?.readingPage == 0,
+                    "The active print task changed its snapshot")
+        try await closePrint(first.window, usingEscape: true)
+
+        let third = try await open("reopenPage", title: sourceURL.lastPathComponent, page: 3, color: "green")
+        try verifyTaskDefaults(third.controller, pages: 3)
+        try choose("当前页 3", in: third.window)
+        try await wait("selecting the third page after reopening") {
+            let output: [PDFPrintFace] = value("faces", on: third.controller) ?? []
+            return output.count == 1 && output.first?.items.first?.page == 2
+        }
+        try await closePrint(third.window)
+
+        try await move(3, zoom: 3.6, x: 155, y: 230)
+        let crop = try await open("reopenCrop", title: sourceURL.lastPathComponent, page: 3, color: "green")
+        let prior = try unwrap(third.source.visibleRegion, "The first page-three snapshot has no visible crop")
+        let region = try unwrap(crop.source.visibleRegion, "The second page-three snapshot has no visible crop")
+        try require(region != prior && region.width <= prior.width && region.height < prior.height,
+                    "Reopening did not capture the new visible area")
+        let previous: CGImage? = value("image", on: crop.surface)
+        try choose("当前视图区域", in: crop.window)
+        try await wait("rendering the new visible crop") {
+            let faces: [PDFPrintFace] = value("faces", on: crop.controller) ?? []
+            let image: CGImage? = value("image", on: crop.surface)
+            return faces.count == 1 && faces[0].items.first?.source == region && image != nil && image !== previous
+        }
+        let point = crop.surface.convert(CGPoint(x: crop.surface.bounds.midX, y: crop.surface.bounds.midY), to: nil)
+        let doubleClick = try unwrap(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: crop.window.windowNumber, context: nil,
+            eventNumber: 0, clickCount: 2, pressure: 1), "Missing detail click")
+        crop.surface.mouseDown(with: doubleClick)
+        let detailSheet = try unwrap(crop.window.attachedSheet, "The detail sheet did not attach to advanced print")
+        try require(detailSheet.sheetParent === crop.window && (reader.attachedSheet === crop.window) == !before,
+                    "Opening the large preview dismissed advanced print")
+        if !before {
+            let heading = try unwrap(views(in: detailSheet.contentView).compactMap { $0 as? NSTextField }
+                .first { $0.stringValue == detailSheet.title }, "The large preview must display the source filename")
+            try requireVisibleChoice(heading)
+        }
+        crop.window.endSheet(detailSheet)
+        try await wait("dismissing the detail sheet") { crop.window.attachedSheet == nil && !detailSheet.isVisible }
+        let destination = sourceURL.deletingLastPathComponent().appendingPathComponent("reopened-crop.pdf")
+        let export = try unwrap(views(in: crop.window.contentView).compactMap { $0 as? NSButton }.first { $0.title == "保存排版 PDF…" },
+                                 "Missing PDF export action")
+        PrintExportProbe.destination = destination
+        defer { PrintExportProbe.destination = nil }
+        export.performClick(nil)
+        try require((value("busy", on: crop.controller) as Bool?) == true, "The export did not start")
+        openPrint()
+        try require((value("source", on: crop.controller) as PDFPrintSource?)?.visibleRegion == region,
+                    "A print command interrupted the current export")
+        try await wait("writing the cropped PDF") {
+            (value("busy", on: crop.controller) as Bool?) == false && FileManager.default.fileExists(atPath: destination.path)
+        }
+        let output = try unwrap(CGDataProvider(url: destination as CFURL).flatMap { CGPDFDocument($0) }, "Could not open exported PDF")
+        let page = try unwrap(output.page(at: 1), "Missing exported PDF page")
+        let pixels = try colors(in: page)
+        try require(output.numberOfPages == 1 && pixels["green", default: 0] > 100 && pixels["red", default: 0] == 0,
+                    "The exported PDF does not contain the new green page-three crop")
+        try await closePrint(crop.window)
+
+        let other = sourceURL.deletingLastPathComponent().appendingPathComponent("another-document.pdf")
+        let onePage = try unwrap(PDFDocument(url: sourceURL), "Could not copy the second page to a separate PDF")
+        onePage.removePage(at: 2)
+        onePage.removePage(at: 0)
+        try require(onePage.write(to: other), "Could not create the separate PDF")
+        preview.display(other)
+        try await wait("reading the separate blue PDF") { preview.pageCount == 1 }
+        try await move(1, zoom: 1.8, x: 396, y: 306)
+        let separate = try await open("reopenDocument", title: other.lastPathComponent, page: 1, color: "blue")
+        try verifyTaskDefaults(separate.controller, pages: 1)
+        try await closePrint(separate.window)
+        try require(front == NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                    "The isolated test changed the foreground app")
+        return ["reopenings": samples, "initialCrop": rectComponents(prior), "updatedCrop": rectComponents(region),
+                "exportedFaces": output.numberOfPages, "exportedColorPixels": pixels, "ownerModal": !before, "physicalJobs": 0]
+    }
+
+    private static func rectComponents(_ rect: CGRect) -> [CGFloat] {
+        [rect.minX, rect.minY, rect.width, rect.height]
+    }
+
+    private static func colors(in image: CGImage) throws -> [String: Int] {
+        try sampleColors { context, bounds in context.draw(image, in: bounds) }
+    }
+
+    private static func colors(in page: CGPDFPage) throws -> [String: Int] {
+        try sampleColors { context, bounds in
+            context.concatenate(page.getDrawingTransform(.mediaBox, rect: bounds, rotate: 0, preserveAspectRatio: false))
+            context.drawPDFPage(page)
+        }
+    }
+
+    private static func sampleColors(_ draw: (CGContext, CGRect) -> Void) throws -> [String: Int] {
+        let width = 128
+        let height = 128
+        let context = try unwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue), "Missing pixel buffer")
+        let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+        context.setFillColor(NSColor.white.cgColor)
+        context.fill(bounds)
+        draw(context, bounds)
+        let bytes = try unwrap(context.data, "Missing print pixels").assumingMemoryBound(to: UInt8.self)
+        var result = ["red": 0, "green": 0, "blue": 0]
+        for offset in stride(from: 0, to: width * height * 4, by: 4) {
+            let red = bytes[offset], green = bytes[offset + 1], blue = bytes[offset + 2]
+            if red > 170 && green < 80 && blue < 80 { result["red", default: 0] += 1 }
+            if green > 120 && red < 80 && blue < 80 { result["green", default: 0] += 1 }
+            if blue > 170 && red < 80 && green < 80 { result["blue", default: 0] += 1 }
+        }
+        return result
     }
 
     private static func verifyTaskDefaults(_ controller: AdvancedPrintWindow, pages: Int) throws {

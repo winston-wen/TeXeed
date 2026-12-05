@@ -96,7 +96,8 @@ extension PDFPreview {
 }
 """
     printing = files["AdvancedPrintWindow.swift"]
-    first = printing.index("        let key = owner.map(ObjectIdentifier.init)")
+    signature = "    static func open(source: PDFPrintSource, owner: NSWindow?) {\n"
+    first = printing.index(signature) + len(signature)
     last = printing.index("    static func open(url: URL", first)
     files["AdvancedPrintWindow.swift"] = printing[:first] + "        PreviewProbeCapture.printSource = source\n    }\n\n" + printing[last:]
     files["Probe.swift"] = (HERE / "Probe.swift").read_text()

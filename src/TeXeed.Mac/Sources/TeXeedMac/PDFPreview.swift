@@ -162,7 +162,7 @@ final class PDFPreview: NSView {
     }
 
     func printDocument() {
-        guard let data = originalData else { return }
+        guard window?.attachedSheet == nil, let data = originalData else { return }
         let index = captureViewportAnchor().map { $0.document.index(for: $0.page) } ?? ((currentPageNumber ?? 1) - 1)
         var region: CGRect?
         if let page = viewer.document?.page(at: index), let clip = viewer.documentView?.enclosingScrollView?.contentView {

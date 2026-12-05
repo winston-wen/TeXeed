@@ -1,0 +1,1065 @@
+{
+  "dateLocal": "2026-12-06",
+  "platform": {
+    "macOS": "27.2.1",
+    "osBuild": "26B7131",
+    "architecture": "arm64",
+    "swift": "6.4.2"
+  },
+  "beforeRevision": "d572628",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Transparent offscreen AppKit windows. Open from page 1, close, open from page 3, change the reader crop, reopen and export. Compare settled preview rasters, net live native malloc and visible native controls.",
+  "before": [
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": false,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 168.797625,
+          "netLiveMallocBytes": 19701680,
+          "pdfPage": 1,
+          "rasterMilliseconds": 198.51025,
+          "visibleNativeControls": 48
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 164.152,
+          "netLiveMallocBytes": 8928256,
+          "pdfPage": 3,
+          "rasterMilliseconds": 171.450042,
+          "visibleNativeControls": 48
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 151.915458,
+          "netLiveMallocBytes": 10749536,
+          "pdfPage": 1,
+          "rasterMilliseconds": 165.376416,
+          "visibleNativeControls": 48
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 178.015834,
+          "netLiveMallocBytes": 8767888,
+          "pdfPage": 3,
+          "rasterMilliseconds": 185.165209,
+          "visibleNativeControls": 48
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": false,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 103.832291,
+          "netLiveMallocBytes": 22327904,
+          "pdfPage": 1,
+          "rasterMilliseconds": 149.526708,
+          "visibleNativeControls": 48
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 125.863291,
+          "netLiveMallocBytes": 9444480,
+          "pdfPage": 3,
+          "rasterMilliseconds": 133.273791,
+          "visibleNativeControls": 48
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 134.275917,
+          "netLiveMallocBytes": 10716064,
+          "pdfPage": 1,
+          "rasterMilliseconds": 141.653417,
+          "visibleNativeControls": 48
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 170.645917,
+          "netLiveMallocBytes": 15310928,
+          "pdfPage": 3,
+          "rasterMilliseconds": 188.656,
+          "visibleNativeControls": 48
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": false,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 121.149958,
+          "netLiveMallocBytes": 14601888,
+          "pdfPage": 1,
+          "rasterMilliseconds": 142.997166,
+          "visibleNativeControls": 48
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 119.418167,
+          "netLiveMallocBytes": 9531568,
+          "pdfPage": 3,
+          "rasterMilliseconds": 126.441917,
+          "visibleNativeControls": 48
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 117.189375,
+          "netLiveMallocBytes": 20100112,
+          "pdfPage": 1,
+          "rasterMilliseconds": 139.649875,
+          "visibleNativeControls": 48
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 183.5465,
+          "netLiveMallocBytes": 8846224,
+          "pdfPage": 3,
+          "rasterMilliseconds": 197.278041,
+          "visibleNativeControls": 48
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": false,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 101.019334,
+          "netLiveMallocBytes": 21249600,
+          "pdfPage": 1,
+          "rasterMilliseconds": 144.436459,
+          "visibleNativeControls": 48
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 86.24725,
+          "netLiveMallocBytes": 16385264,
+          "pdfPage": 3,
+          "rasterMilliseconds": 108.281458,
+          "visibleNativeControls": 48
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 121.754875,
+          "netLiveMallocBytes": 20148912,
+          "pdfPage": 1,
+          "rasterMilliseconds": 141.929,
+          "visibleNativeControls": 48
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 166.973625,
+          "netLiveMallocBytes": 8749856,
+          "pdfPage": 3,
+          "rasterMilliseconds": 173.900834,
+          "visibleNativeControls": 48
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": false,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 122.4195,
+          "netLiveMallocBytes": 15375568,
+          "pdfPage": 1,
+          "rasterMilliseconds": 142.89775,
+          "visibleNativeControls": 48
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 122.320083,
+          "netLiveMallocBytes": 9118080,
+          "pdfPage": 3,
+          "rasterMilliseconds": 129.591708,
+          "visibleNativeControls": 48
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 121.128416,
+          "netLiveMallocBytes": 10831136,
+          "pdfPage": 1,
+          "rasterMilliseconds": 127.462916,
+          "visibleNativeControls": 48
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 166.538,
+          "netLiveMallocBytes": 9096192,
+          "pdfPage": 3,
+          "rasterMilliseconds": 173.913625,
+          "visibleNativeControls": 48
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": false,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 105.778167,
+          "netLiveMallocBytes": 23184768,
+          "pdfPage": 1,
+          "rasterMilliseconds": 155.135458,
+          "visibleNativeControls": 48
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 122.925667,
+          "netLiveMallocBytes": 15460848,
+          "pdfPage": 3,
+          "rasterMilliseconds": 140.44775,
+          "visibleNativeControls": 48
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 122.661792,
+          "netLiveMallocBytes": 10823072,
+          "pdfPage": 1,
+          "rasterMilliseconds": 129.363958,
+          "visibleNativeControls": 48
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 218.845375,
+          "netLiveMallocBytes": 8880624,
+          "pdfPage": 3,
+          "rasterMilliseconds": 226.247958,
+          "visibleNativeControls": 48
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": false,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 100.599875,
+          "netLiveMallocBytes": 22962176,
+          "pdfPage": 1,
+          "rasterMilliseconds": 145.283709,
+          "visibleNativeControls": 48
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 120.56525,
+          "netLiveMallocBytes": 15540368,
+          "pdfPage": 3,
+          "rasterMilliseconds": 140.512541,
+          "visibleNativeControls": 48
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 112.351541,
+          "netLiveMallocBytes": 20170272,
+          "pdfPage": 1,
+          "rasterMilliseconds": 133.74125,
+          "visibleNativeControls": 48
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 169.195709,
+          "netLiveMallocBytes": 15564752,
+          "pdfPage": 3,
+          "rasterMilliseconds": 187.783125,
+          "visibleNativeControls": 48
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": true,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 421.302959,
+          "netLiveMallocBytes": 16147632,
+          "pdfPage": 1,
+          "rasterMilliseconds": 449.808917,
+          "visibleNativeControls": 49
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 405.888125,
+          "netLiveMallocBytes": 8686400,
+          "pdfPage": 3,
+          "rasterMilliseconds": 413.310125,
+          "visibleNativeControls": 49
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 408.191292,
+          "netLiveMallocBytes": 10712752,
+          "pdfPage": 1,
+          "rasterMilliseconds": 418.164167,
+          "visibleNativeControls": 49
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 435.815375,
+          "netLiveMallocBytes": 9154048,
+          "pdfPage": 3,
+          "rasterMilliseconds": 443.049708,
+          "visibleNativeControls": 49
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": true,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 390.484917,
+          "netLiveMallocBytes": 16574336,
+          "pdfPage": 1,
+          "rasterMilliseconds": 417.264167,
+          "visibleNativeControls": 49
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 388.879,
+          "netLiveMallocBytes": 8779296,
+          "pdfPage": 3,
+          "rasterMilliseconds": 396.364875,
+          "visibleNativeControls": 49
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 407.742166,
+          "netLiveMallocBytes": 10560752,
+          "pdfPage": 1,
+          "rasterMilliseconds": 414.500166,
+          "visibleNativeControls": 49
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 435.434167,
+          "netLiveMallocBytes": 9117952,
+          "pdfPage": 3,
+          "rasterMilliseconds": 448.953,
+          "visibleNativeControls": 49
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": true,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 486.746416,
+          "netLiveMallocBytes": 16739408,
+          "pdfPage": 1,
+          "rasterMilliseconds": 513.254625,
+          "visibleNativeControls": 49
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 398.623375,
+          "netLiveMallocBytes": 8736288,
+          "pdfPage": 3,
+          "rasterMilliseconds": 407.072791,
+          "visibleNativeControls": 49
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 395.633417,
+          "netLiveMallocBytes": 10552336,
+          "pdfPage": 1,
+          "rasterMilliseconds": 405.182833,
+          "visibleNativeControls": 49
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 420.668042,
+          "netLiveMallocBytes": 9180592,
+          "pdfPage": 3,
+          "rasterMilliseconds": 436.457292,
+          "visibleNativeControls": 49
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": true,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 375.142709,
+          "netLiveMallocBytes": 17377408,
+          "pdfPage": 1,
+          "rasterMilliseconds": 407.345292,
+          "visibleNativeControls": 49
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 397.515917,
+          "netLiveMallocBytes": 8872688,
+          "pdfPage": 3,
+          "rasterMilliseconds": 404.391208,
+          "visibleNativeControls": 49
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 395.21275,
+          "netLiveMallocBytes": 10624640,
+          "pdfPage": 1,
+          "rasterMilliseconds": 402.101708,
+          "visibleNativeControls": 49
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 407.163792,
+          "netLiveMallocBytes": 9129168,
+          "pdfPage": 3,
+          "rasterMilliseconds": 424.124334,
+          "visibleNativeControls": 49
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": true,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 384.319709,
+          "netLiveMallocBytes": 15726592,
+          "pdfPage": 1,
+          "rasterMilliseconds": 407.529792,
+          "visibleNativeControls": 49
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 362.43,
+          "netLiveMallocBytes": 8696976,
+          "pdfPage": 3,
+          "rasterMilliseconds": 374.229375,
+          "visibleNativeControls": 49
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 389.242917,
+          "netLiveMallocBytes": 10667488,
+          "pdfPage": 1,
+          "rasterMilliseconds": 396.518,
+          "visibleNativeControls": 49
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 421.3235,
+          "netLiveMallocBytes": 9194080,
+          "pdfPage": 3,
+          "rasterMilliseconds": 429.0675,
+          "visibleNativeControls": 49
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": true,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 380.432917,
+          "netLiveMallocBytes": 17185584,
+          "pdfPage": 1,
+          "rasterMilliseconds": 407.015334,
+          "visibleNativeControls": 49
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 410.634333,
+          "netLiveMallocBytes": 8639968,
+          "pdfPage": 3,
+          "rasterMilliseconds": 418.001292,
+          "visibleNativeControls": 49
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 386.008333,
+          "netLiveMallocBytes": 10611184,
+          "pdfPage": 1,
+          "rasterMilliseconds": 393.443208,
+          "visibleNativeControls": 49
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 416.646459,
+          "netLiveMallocBytes": 9242784,
+          "pdfPage": 3,
+          "rasterMilliseconds": 431.740292,
+          "visibleNativeControls": 49
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    },
+    {
+      "exportedColorPixels": {
+        "blue": 0,
+        "green": 13340,
+        "red": 0
+      },
+      "exportedFaces": 1,
+      "initialCrop": [
+        32.45238095238096,
+        64.09523809523807,
+        223.09523809523813,
+        303.80952380952385
+      ],
+      "ownerModal": true,
+      "physicalJobs": 0,
+      "reopenings": {
+        "initial": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 39,
+            "red": 8280
+          },
+          "dispatchMilliseconds": 383.707708,
+          "netLiveMallocBytes": 16306352,
+          "pdfPage": 1,
+          "rasterMilliseconds": 412.41875,
+          "visibleNativeControls": 49
+        },
+        "reopenCrop": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 389.252916,
+          "netLiveMallocBytes": 8757008,
+          "pdfPage": 3,
+          "rasterMilliseconds": 399.146291,
+          "visibleNativeControls": 49
+        },
+        "reopenDocument": {
+          "colorPixels": {
+            "blue": 8280,
+            "green": 0,
+            "red": 0
+          },
+          "dispatchMilliseconds": 389.909208,
+          "netLiveMallocBytes": 10617280,
+          "pdfPage": 1,
+          "rasterMilliseconds": 396.9285,
+          "visibleNativeControls": 49
+        },
+        "reopenPage": {
+          "colorPixels": {
+            "blue": 0,
+            "green": 4756,
+            "red": 0
+          },
+          "dispatchMilliseconds": 423.063708,
+          "netLiveMallocBytes": 9153040,
+          "pdfPage": 3,
+          "rasterMilliseconds": 435.847208,
+          "visibleNativeControls": 49
+        }
+      },
+      "updatedCrop": [
+        89.93055555555549,
+        113.38888888888937,
+        130.1388888888889,
+        177.22222222222194
+      ]
+    }
+  ],
+  "warmupPairs": 1,
+  "conditions": {
+    "measuredPairs": 7,
+    "order": "Alternating baseline-first and candidate-first, one unreported warmup per binary.",
+    "raster": "Actual native raster after the workspace File menu action. Dispatch is the synchronous menu action; raster includes that dispatch and subsequent rendering.",
+    "allocation": "Process net live bytes in the default malloc zones, at first raster compared with immediately before dispatch.",
+    "windows": "Transparent AppKit windows using NSApplication.ActivationPolicy.prohibited, with real document and nested detail sheets.",
+    "export": "Invoke the actual Save Print Layout PDF button; supply only the destination through test injection to bypass the system file picker. Reopen and rasterize the PDF produced by the production export callback.",
+    "visibleControlCount": "NSControl instances with visible geometry and no hidden ancestor. Alpha is zero solely to keep the application in the background.",
+    "readingZoomPercent": {
+      "initial": 180,
+      "reopenPage": 210,
+      "reopenCrop": 360,
+      "separateDocument": 180
+    },
+    "physicalJobsPerRun": 0
+  },
+  "emptySheetTimingMilliseconds": {
+    "default": [
+      276.55175,
+      270.405166,
+      268.663584
+    ],
+    "childAnimationBehaviorNone": [
+      267.8645,
+      268.8555,
+      265.881791
+    ],
+    "defaultAlternatedWithBothOverrides": [
+      275.683042,
+      266.627958,
+      266.400958
+    ],
+    "ownerAndChildAnimationBehaviorNoneInZeroDurationAnimationContext": [
+      267.651542,
+      267.286125,
+      270.899209
+    ],
+    "method": "owner.beginSheet synchronous duration on two otherwise empty AppKit windows with alpha 0 and prohibited activation, alternating variants. Native sheet attachment confirmed for every trial."
+  }
+}
