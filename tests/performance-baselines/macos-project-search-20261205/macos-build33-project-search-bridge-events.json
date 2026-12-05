@@ -1,0 +1,228 @@
+{
+  "macBridgeBuild": 33,
+  "scope": "Packaged C# search command with explicit fixture request. No AppKit coordinator or pointer involved.",
+  "fixture": {
+    "encoding": "UTF-8 no BOM",
+    "endOfLine": "LF",
+    "files": {
+      "main.tex": {
+        "bytes": 126,
+        "sha256": "ae55eea0eb5c3f780827c0050d8b5bb282ef3e4424b42e6f543bf0bbfa33764e"
+      },
+      "other.tex": {
+        "bytes": 49,
+        "sha256": "b8107dfc4a4aaf5b1a493861c1345bcfab8860c65cbdef3dda695c938e516589"
+      },
+      "extras/unlisted.tex": {
+        "bytes": 10494,
+        "sha256": "c89ff9affd8ee396d57826fa05d1a5bb440117daa0cb597489e1bcd212a26fa4"
+      }
+    }
+  },
+  "events": [
+    {
+      "case": "literal-cat",
+      "query": "cat",
+      "retainedPaths": [],
+      "draftPaths": [],
+      "resultCount": 2,
+      "rows": [
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "main.tex",
+          "line": 4,
+          "detail": "main.tex",
+          "location": "main.tex:4"
+        },
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "other.tex",
+          "line": 1,
+          "detail": "other.tex",
+          "location": "other.tex:1"
+        }
+      ]
+    },
+    {
+      "case": "case-invariant",
+      "query": "CAT",
+      "retainedPaths": [],
+      "draftPaths": [],
+      "resultCount": 2,
+      "rows": [
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "main.tex",
+          "line": 4,
+          "detail": "main.tex",
+          "location": "main.tex:4"
+        },
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "other.tex",
+          "line": 1,
+          "detail": "other.tex",
+          "location": "other.tex:1"
+        }
+      ]
+    },
+    {
+      "case": "within-word",
+      "query": "scatter",
+      "retainedPaths": [],
+      "draftPaths": [],
+      "resultCount": 2,
+      "rows": [
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "main.tex",
+          "line": 4,
+          "detail": "main.tex",
+          "location": "main.tex:4"
+        },
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "other.tex",
+          "line": 1,
+          "detail": "other.tex",
+          "location": "other.tex:1"
+        }
+      ]
+    },
+    {
+      "case": "exact-leading-space",
+      "query": "  cat",
+      "retainedPaths": [],
+      "draftPaths": [],
+      "resultCount": 0,
+      "rows": []
+    },
+    {
+      "case": "regex-syntax-as-literal",
+      "query": "[a-z]+",
+      "retainedPaths": [],
+      "draftPaths": [],
+      "resultCount": 0,
+      "rows": []
+    },
+    {
+      "case": "third-not-loaded",
+      "query": "cap-sentinel",
+      "retainedPaths": [],
+      "draftPaths": [],
+      "resultCount": 0,
+      "rows": []
+    },
+    {
+      "case": "third-retained",
+      "query": "cap-sentinel",
+      "retainedPaths": [
+        "extras/unlisted.tex"
+      ],
+      "draftPaths": [],
+      "resultCount": 550,
+      "rows": [
+        {
+          "title": "% cap-sentinel 001",
+          "path": "extras/unlisted.tex",
+          "line": 2,
+          "detail": "extras/unlisted.tex",
+          "location": "unlisted.tex:2"
+        },
+        {
+          "title": "% cap-sentinel 550",
+          "path": "extras/unlisted.tex",
+          "line": 551,
+          "detail": "extras/unlisted.tex",
+          "location": "unlisted.tex:551"
+        }
+      ]
+    },
+    {
+      "case": "unlisted-retained-has-cat",
+      "query": "cat",
+      "retainedPaths": [
+        "extras/unlisted.tex"
+      ],
+      "draftPaths": [],
+      "resultCount": 3,
+      "rows": [
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "main.tex",
+          "line": 4,
+          "detail": "main.tex",
+          "location": "main.tex:4"
+        },
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "other.tex",
+          "line": 1,
+          "detail": "other.tex",
+          "location": "other.tex:1"
+        },
+        {
+          "title": "% cat from unlisted file",
+          "path": "extras/unlisted.tex",
+          "line": 1,
+          "detail": "extras/unlisted.tex",
+          "location": "unlisted.tex:1"
+        }
+      ]
+    },
+    {
+      "case": "draft-snapshot",
+      "query": "localneedle",
+      "retainedPaths": [],
+      "draftPaths": [
+        "other.tex"
+      ],
+      "resultCount": 1,
+      "rows": [
+        {
+          "title": "% localneedle",
+          "path": "other.tex",
+          "line": 1,
+          "detail": "other.tex",
+          "location": "other.tex:1"
+        }
+      ]
+    },
+    {
+      "case": "draft-replaces-stale-result",
+      "query": "cat",
+      "retainedPaths": [],
+      "draftPaths": [
+        "other.tex"
+      ],
+      "resultCount": 1,
+      "rows": [
+        {
+          "title": "% cat Cat scatter cat CAT",
+          "path": "main.tex",
+          "line": 4,
+          "detail": "main.tex",
+          "location": "main.tex:4"
+        }
+      ]
+    },
+    {
+      "case": "far-source-line",
+      "query": "keyword-near-eof",
+      "retainedPaths": [
+        "extras/unlisted.tex"
+      ],
+      "draftPaths": [],
+      "resultCount": 1,
+      "rows": [
+        {
+          "title": "% keyword-near-eof",
+          "path": "extras/unlisted.tex",
+          "line": 552,
+          "detail": "extras/unlisted.tex",
+          "location": "unlisted.tex:552"
+        }
+      ]
+    }
+  ]
+}

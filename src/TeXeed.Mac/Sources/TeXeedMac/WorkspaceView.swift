@@ -409,22 +409,24 @@ struct Palette {
     private let title: NSTextField
     private let note: NSTextField?
     private let icon: NSImageView?
+    private let isSearchResult: Bool
     private var titleViewport: NSView?
 
-    init(row: SidebarRow, color: NSColor) {
+    init(row: SidebarRow, color: NSColor, isSearchResult: Bool = false) {
+        self.isSearchResult = isSearchResult
         indent = CGFloat(row.indent * 11 + 4)
         title = NSTextField(labelWithString: row.title)
         note = row.subtitle.map(NSTextField.init(labelWithString:))
         let symbol = row.group == nil ? row.symbol : row.expanded ? "chevron.down" : "chevron.right"
         icon = symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }.map(NSImageView.init(image:))
         super.init(frame: .zero)
-        toolTip = row.title
+        toolTip = row.tooltip ?? row.title
         title.font = .systemFont(ofSize: 13, weight: row.group == nil ? .regular : .semibold)
         title.lineBreakMode = .byTruncatingTail
         title.textColor = color
         addSubview(title)
         if let note {
-            note.font = .systemFont(ofSize: 10)
+            note.font = .systemFont(ofSize: isSearchResult ? 11 : 10)
             note.lineBreakMode = .byTruncatingTail
             note.textColor = color.withAlphaComponent(0.8)
             addSubview(note)
@@ -482,6 +484,12 @@ struct Palette {
 
     override func layout() {
         super.layout()
+        if isSearchResult {
+            let width = max(0, bounds.width - 20)
+            title.frame = NSRect(x: 10, y: bounds.height - 25.29, width: width, height: 17.29)
+            note?.frame = NSRect(x: 10, y: title.frame.minY - 18.63, width: width, height: 14.63)
+            return
+        }
         let left = indent + (icon == nil ? 0 : 18)
         let width = max(0, bounds.width - left - 3)
         let titleHeight = ceil(title.intrinsicContentSize.height)
@@ -508,6 +516,7 @@ struct SidebarRow: Equatable {
     var group: String? = nil
     var expanded = true
     var symbol: String? = nil
+    var tooltip: String? = nil
 }
 
 enum SidebarMode: Int, CaseIterable {
@@ -547,6 +556,7 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     var filterable: Bool { self == .files || self == .search || self == .bookmarks || self == .labels }
+    var usesProjectSearchField: Bool { self == .search || self == .labels }
 }
 
 @MainActor final class WorkspaceView: NSView, NSTableViewDelegate, NSTableViewDataSource, NSSearchFieldDelegate, WKNavigationDelegate {
@@ -560,7 +570,8 @@ enum SidebarMode: Int, CaseIterable {
     let additionalDocks = AdditionalPDFDocks(frame: NSRect(x: 0, y: 0, width: 380, height: 570))
     private let baseWorkspace = NSView()
     private let primaryPreviewPane = NSView(frame: NSRect(x: 0, y: 0, width: 477, height: 767))
-    let search = NSSearchField()
+    let search = NSTextField()
+    private let listFilter = NSSearchField()
     private(set) var mode = SidebarMode.outline
     private var palette = Palette(dark: true)
     private var rows: [SidebarRow] = []
@@ -577,6 +588,13 @@ enum SidebarMode: Int, CaseIterable {
     private var baseSplitMinimumWidth: NSLayoutConstraint!
     private let rail = NSStackView()
     private let sidebarPane = NSView(frame: NSRect(x: 42, y: 0, width: 252, height: 767))
+    private let sidebarLayout = NSStackView()
+    private let sidebarHeading = NSStackView()
+    private var sidebarHeadingWidth: NSLayoutConstraint!
+    private var projectSearchHeadingHeight: NSLayoutConstraint!
+    private var sidebarListWidth: NSLayoutConstraint!
+    private var sidebarListTop: NSLayoutConstraint!
+    private let sidebarTreeActions = NSStackView()
     private let sidebarTitle = NSTextField(labelWithString: "文档大纲")
     private let priorityZone = PriorityDropZone(frame: NSRect(x: 0, y: 0, width: 245, height: 55))
     private let priorityList = NSStackView()
@@ -660,7 +678,7 @@ enum SidebarMode: Int, CaseIterable {
     var onSidebarOrder: (([SidebarMode]) -> Void)?
     var onWorkspaceGeometry: (() -> Void)?
     var onPreviewDock: ((String, AdditionalPDFDocks.Destination) -> Bool)?
-    var filterText: String { search.stringValue }
+    var filterText: String { mode.usesProjectSearchField ? search.stringValue : listFilter.stringValue }
 
     struct TabDefinition: Equatable {
         let path: String
@@ -1283,13 +1301,25 @@ enum SidebarMode: Int, CaseIterable {
             guard let self, rows.indices.contains(row), let path = rows[row].path else { return nil }
             return fileContextMenu(path)
         } : nil
-        localFilter[mode] = search.stringValue
+        if !mode.usesProjectSearchField { localFilter[mode] = listFilter.stringValue }
         mode = next
         sidebarTitle.stringValue = next == .files ? fileHeading : next.title
         priorityZone.isHidden = next != .files
-        search.isHidden = !next.filterable
-        search.stringValue = localFilter[next] ?? ""
-        search.placeholderString = next == .files ? "搜索文件名…" : next == .bookmarks ? "搜索书签…" : "搜索…"
+        let projectSearch = next.usesProjectSearchField
+        search.isHidden = !projectSearch
+        sidebarLayout.alignment = projectSearch ? .centerX : .leading
+        sidebarLayout.edgeInsets = projectSearch ? NSEdgeInsets(top: 10, left: 0, bottom: 6, right: 0)
+                                                 : NSEdgeInsets(top: 9, left: 9, bottom: 6, right: 8)
+        sidebarHeadingWidth.constant = projectSearch ? -28 : -17
+        projectSearchHeadingHeight.isActive = projectSearch
+        sidebarLayout.setCustomSpacing(projectSearch ? 10 : 6, after: sidebarHeading)
+        sidebarLayout.setCustomSpacing(projectSearch ? 8 : 6, after: search)
+        sidebarListWidth.constant = projectSearch ? -2 : -17
+        sidebarListTop.constant = projectSearch ? 1 : 0
+        sidebarTreeActions.isHidden = next != .outline && next != .files && next != .bookmarks
+        listFilter.isHidden = !next.filterable || next.usesProjectSearchField
+        listFilter.stringValue = localFilter[next] ?? ""
+        listFilter.placeholderString = next == .files ? "搜索文件名…" : "搜索书签…"
         refreshRail()
         if notify {
             onMode?(next)
@@ -1327,31 +1357,44 @@ enum SidebarMode: Int, CaseIterable {
             railButtons.append(button)
             rail.addArrangedSubview(button)
         }
-        let list = NSStackView()
+        let list = sidebarLayout
         list.orientation = .vertical
         list.alignment = .leading
         list.spacing = 6
         list.edgeInsets = NSEdgeInsets(top: 9, left: 9, bottom: 6, right: 8)
         addPinned(list, to: sidebarPane)
-        let heading = NSStackView()
+        let heading = sidebarHeading
+        heading.alignment = .centerY
         heading.orientation = .horizontal
         sidebarTitle.font = .systemFont(ofSize: 13, weight: .semibold)
         heading.addArrangedSubview(sidebarTitle)
         heading.addArrangedSubview(NSView())
         let expand = ActionButton("全部展开", symbol: "chevron.down.2") { [weak self] in self?.onExpandGroups?(true) }
         let collapse = ActionButton("全部收起", symbol: "chevron.up.2") { [weak self] in self?.onExpandGroups?(false) }
-        heading.addArrangedSubview(expand)
-        heading.addArrangedSubview(collapse)
+        sidebarTreeActions.addArrangedSubview(expand)
+        sidebarTreeActions.addArrangedSubview(collapse)
+        sidebarTreeActions.spacing = 8
+        heading.addArrangedSubview(sidebarTreeActions)
         list.addArrangedSubview(heading)
-        heading.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -17).isActive = true
+        sidebarHeadingWidth = heading.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -17)
+        sidebarHeadingWidth.isActive = true
+        projectSearchHeadingHeight = heading.heightAnchor.constraint(equalToConstant: 26)
         search.delegate = self
         search.isHidden = true
-        list.addArrangedSubview(search)
-        search.widthAnchor.constraint(equalTo: heading.widthAnchor).isActive = true
+        search.setAccessibilityLabel("搜索项目中的文字或标签")
+        search.toolTip = "搜索项目中的文字或标签"
+        search.heightAnchor.constraint(equalToConstant: 30.25).isActive = true
+        listFilter.delegate = self
+        listFilter.isHidden = true
+        for field in [search, listFilter] {
+            list.addArrangedSubview(field)
+            field.widthAnchor.constraint(equalTo: heading.widthAnchor).isActive = true
+        }
         configurePriority(in: list, widthOf: heading)
         let listBody = NSView()
         list.addArrangedSubview(listBody)
-        listBody.widthAnchor.constraint(equalTo: heading.widthAnchor).isActive = true
+        sidebarListWidth = listBody.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -17)
+        sidebarListWidth.isActive = true
         listBody.setContentHuggingPriority(.defaultLow, for: .vertical)
 
         let scroll = SidebarListScroll()
@@ -1376,7 +1419,12 @@ enum SidebarMode: Int, CaseIterable {
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.documentView = table
-        addPinned(scroll, to: listBody)
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        listBody.addSubview(scroll)
+        sidebarListTop = scroll.topAnchor.constraint(equalTo: listBody.topAnchor)
+        NSLayoutConstraint.activate([scroll.leadingAnchor.constraint(equalTo: listBody.leadingAnchor),
+                                     scroll.trailingAnchor.constraint(equalTo: listBody.trailingAnchor), sidebarListTop,
+                                     scroll.bottomAnchor.constraint(equalTo: listBody.bottomAnchor)])
         emptyRows.font = .systemFont(ofSize: 12)
         emptyRows.translatesAutoresizingMaskIntoConstraints = false
         listBody.addSubview(emptyRows)
@@ -1710,7 +1758,7 @@ enum SidebarMode: Int, CaseIterable {
     @objc private func openRow() {
         guard rows.indices.contains(table.clickedRow) else { return }
         let row = rows[table.clickedRow]
-        if mode != .files, row.path != nil {
+        if mode != .files, mode != .search, row.path != nil {
             var target = row
             target.group = nil
             onRow?(target)
@@ -1726,17 +1774,25 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     func controlTextDidChange(_ notification: Notification) {
-        onSearch?(search.stringValue)
+        onSearch?(filterText)
     }
 
     func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
 
+    func tableViewSelectionDidChange(_ notification: Notification) {
+        guard mode == .search, rows.indices.contains(table.selectedRow) else { return }
+        let row = rows[table.selectedRow]
+        table.deselectAll(nil)
+        onRow?(row)
+    }
+
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-        rows[row].subtitle == nil ? 27 : 39
+        if mode == .search { return 51.92 }
+        return rows[row].subtitle == nil ? 27 : 39
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        SidebarCell(row: rows[row], color: palette.muted)
+        SidebarCell(row: rows[row], color: palette.muted, isSearchResult: mode == .search)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,

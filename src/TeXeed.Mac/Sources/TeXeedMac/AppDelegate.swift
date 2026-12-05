@@ -59,6 +59,15 @@ import UniformTypeIdentifiers
     private var invert = true
     private var crop = true
     private var compressWhitespace = true
+    private struct SidebarSearch: Equatable {
+        let query: String
+        let scope: Workspace.SearchScope
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.scope == rhs.scope && lhs.query.utf16.elementsEqual(rhs.query.utf16)
+        }
+    }
+    private var sidebarSearch: SidebarSearch?
     private var searchResults: [IndexEntry] = []
     private var searchTask: Task<Void, Never>?
     private var syncTask: Task<Void, Never>?
@@ -301,14 +310,17 @@ import UniformTypeIdentifiers
             guard let self, state.mainPath != nil else { return }
             queueViewPersistence()
         }
-        workspace.onMode = { [weak self] mode in
+        workspace.onMode = { [weak self] _ in
             self?.persistView()
-            if mode == .search { self?.changeSearch(self?.workspace.filterText ?? "") }
-            else { self?.updateRows() }
+            self?.updateRows()
         }
         workspace.onRow = { [weak self] row in self?.choose(row) }
         workspace.onOpenAsEntry = { [weak self] in self?.open($0) }
-        workspace.onSearch = { [weak self] in self?.changeSearch($0) }
+        workspace.onSearch = { [weak self] _ in
+            guard let self else { return }
+            if workspace.mode == .files { collapsedSearchDirectories.removeAll() }
+            updateRows()
+        }
         workspace.onShowMarkdown = { [weak self] in self?.toggleMarkdown() }
         workspace.onBuild = { [weak self] in self?.build() }
         workspace.onStop = { [weak self] in self?.stop() }
@@ -480,6 +492,7 @@ import UniformTypeIdentifiers
             addPinned(aiSettingsPane, to: welcomeSettingsContent)
         }
         guard let project else {
+            cancelSidebarSearch()
             window.title = "TeXeed"
             window.representedURL = nil
             window.isDocumentEdited = false
@@ -1025,6 +1038,9 @@ import UniformTypeIdentifiers
     private func updateRows() {
         guard let project = state.entry?.project else { return }
         let query = workspace.filterText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if workspace.mode == .search, !query.isEmpty, let scope = state.searchScope {
+            refreshSidebarSearch(SidebarSearch(query: workspace.filterText, scope: scope))
+        } else if sidebarSearch != nil { cancelSidebarSearch() }
         let rows: [SidebarRow]
         switch workspace.mode {
         case .files:
@@ -1046,32 +1062,44 @@ import UniformTypeIdentifiers
                 if hasChildren, !open { hiddenBelow = item.level }
             }
             rows = visible
-        case .labels: rows = itemRows(state.index.labels + state.index.citations, filter: query)
+        case .labels: rows = itemRows(state.index.labels + state.index.citations, filter: workspace.filterText)
         case .bookmarks: rows = itemRows(state.index.bookmarks, filter: query)
         case .todos: rows = itemRows(state.index.todos, filter: "")
-        case .search: rows = itemRows(searchResults, filter: "")
+        case .search:
+            rows = searchResults.map { .init(title: $0.title, subtitle: $0.location, path: $0.path, line: $0.line, tooltip: $0.detail) }
         }
-        workspace.setRows(rows, empty: workspace.mode == .search && query.isEmpty ? "输入文字或标签以搜索项目" : "暂无条目")
+        workspace.setRows(rows, empty: workspace.mode == .search && query.isEmpty ? "输入文字，在整个项目中查找" : "暂无条目")
     }
 
-    private func changeSearch(_ query: String) {
+    private func cancelSidebarSearch() {
         searchTask?.cancel()
-        if workspace.mode == .files { collapsedSearchDirectories.removeAll() }
-        guard workspace.mode == .search else { updateRows(); return }
+        searchTask = nil
+        sidebarSearch = nil
         searchResults = []
-        updateRows()
+    }
+
+    private func refreshSidebarSearch(_ search: SidebarSearch) {
+        guard sidebarSearch != search else { return }
+        searchTask?.cancel()
+        let sameQuery = sidebarSearch?.scope.mainPath == search.scope.mainPath &&
+            sidebarSearch?.query.utf16.elementsEqual(search.query.utf16) == true
+        let sourceEdited = sameQuery && sidebarSearch?.scope.revision != search.scope.revision
+        if !sameQuery { searchResults = [] }
+        sidebarSearch = search
         searchTask = Task { [weak self] in
             do {
-                try await Task.sleep(for: .milliseconds(240))
+                if sourceEdited { try await Task.sleep(for: .milliseconds(250)) }
                 guard let self else { return }
-                let result = try await state.search(query.trimmingCharacters(in: .whitespacesAndNewlines))
+                let result = try await state.search(search.query, in: search.scope)
                 try Task.checkCancellation()
+                guard sidebarSearch == search else { return }
                 searchResults = result
                 updateRows()
             } catch is CancellationError {
                 return
             } catch {
-                self?.state.updateStatus("搜索失败")
+                guard !Task.isCancelled, let self, sidebarSearch == search else { return }
+                state.updateStatus("搜索失败")
             }
         }
     }
@@ -1183,7 +1211,7 @@ import UniformTypeIdentifiers
             if workspace.mode == .outline || workspace.mode == .bookmarks {
                 navigateOutline(path: path, line: line)
             } else {
-                navigate(path: path, line: line, column: 1)
+                navigate(path: path, line: line, column: 1, searchResult: workspace.mode == .search)
             }
         } else { selectSource(path) }
     }
@@ -1210,13 +1238,14 @@ import UniformTypeIdentifiers
         }
     }
 
-    private func navigate(path: String, line: Int, column: Int) {
-        if waitForMarkdownEdit({ $0.navigate(path: path, line: line, column: column) }) { return }
-        state.selectSource(path)
+    private func navigate(path: String, line: Int, column: Int, searchResult: Bool = false) {
+        if waitForMarkdownEdit({ $0.navigate(path: path, line: line, column: column, searchResult: searchResult) }) { return }
         let full = URL(fileURLWithPath: path).standardizedFileURL.path
+        requestBaseSelection(WorkspaceView.sourceTabKey(full))
+        state.selectSource(full)
         guard state.activePath == full else { return }
         restoringDocument = true
-        workspace.editor.go(toLine: line, column: max(1, column))
+        workspace.editor.go(toLine: line, column: max(1, column), searchResult: searchResult)
         workspace.editor.focus()
         restoringDocument = false
         workspace.updateCursor(language: language)

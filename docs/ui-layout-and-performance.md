@@ -1739,6 +1739,12 @@ Apple M6 上，两版先打开相同的空文档，再载入 120 行混合源码
 
 同一台 Mac 与构建 32（de6ca07）交错采七对。选中 `cat` 再打开替换栏，同步耗时中位数从 24.19 降至 20.66 ms，计入 175 ms 等待后的中位数从 210.84 降至 198.91 ms。净在用堆的配对中位差为 −196,992 B。可见控件由 7 增至 15，增加全词、正则和独立的替换操作。候选预填选区并显示五处匹配。计时包含高亮和 AppKit 布局，堆读数限于应用进程。 [逐次样本](../tests/performance-baselines/macos-source-find-replace-20261205/native.json)
 
+### macOS 项目全文搜索
+
+两端使用同样的三份源码，检查字面匹配、已加载范围、未保存编辑和单击定位。侧栏宽 252 时，搜索框的横纵起点为 14 和 46，宽 224，Windows 与 Mac 高度差 0.25 个逻辑单位。首条结果的横纵起点差分别为 0 和 0.25，宽与高为 250 和 51.92。匹配第 552 行后，两端把光标放在 UTF-16 偏移 10475。对齐到 551 高的源码视口后，以首行排版区域为原点测得滚动偏移均为 10065.125。Mac 在相同夹具补验切项目时先前查询的延迟结果被取消。 [原版事件、夹具及 AppKit 复测](../tests/performance-baselines/macos-project-search-20261205/) [AvalonEdit 跳转位置](https://raw.githubusercontent.com/icsharpcode/AvalonEdit/v6.3.1/ICSharpCode.AvalonEdit/TextEditor.cs)
+
+在同一台 Mac 上与构建 33（a72f007）交错跑七对。输入 `cat` 的同步中位数为 3.52→4.04 ms，两条结果完成布局的中位数为 325.72→141.45 ms。直接搜索随输入启动，连续的源码编辑仍合并后刷新。采样的可见控件由 12 降到 8。应用净在用堆中位数为 432,800→405,792 B，取各对之差的中位数为 +11,104 B，包含每次 AppKit 初始排版的堆波动。 [七对逐次读数](../tests/performance-baselines/macos-project-search-20261205/native.json)
+
 ### macOS 源码当前行底色（2026-12-05）
 
 两端以三行 CRLF 源码向上移动至第 2 行，再把焦点交给原生查找框。行号保持原样，底色留在正文。Windows 原版第 2 行底色顶边为 32.75 DIP，Mac 的 2× 位图测得 33 点。用同一长行在 251.08 点正文宽排出 12 个视觉片段，两端的底色都是 y=14、高 225 个逻辑单位。Mac 继续验证移至下一逻辑行后底色随光标移动，切换 Markdown 原位排版后隐藏，换用 Menlo 24 后沿用字形实际行框。 [两端原生矩形和复测脚本](../tests/performance-baselines/macos-source-active-line-20261205/)

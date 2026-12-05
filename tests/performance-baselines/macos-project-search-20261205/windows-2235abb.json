@@ -1,0 +1,2359 @@
+{
+  "product": {
+    "app": "TeXeed",
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "fixturePath": "manifest.json",
+  "macPackagedBridgeBaseline": "macos-build33-project-search-bridge-events.json",
+  "windowsNative": {
+    "exit": 0,
+    "wallSeconds": 9.88,
+    "method": [
+      "private HWND pointer messages",
+      "private HWND WM_CHAR to original TextBox / AvalonEdit",
+      "private HWND keyboard messages"
+    ],
+    "units": {
+      "positions": "DIP in specified viewport",
+      "sourceOffsets": "UTF-16 zero-based",
+      "time": "milliseconds"
+    },
+    "numeric": {
+      "logical": [
+        [
+          "query-cat",
+          2
+        ],
+        [
+          "query-CAT",
+          2
+        ],
+        [
+          "query-scatter",
+          2
+        ],
+        [
+          "query-leading-two-spaces-cat",
+          0
+        ],
+        [
+          "query-literal-regex-looking",
+          0
+        ],
+        [
+          "before-import-unlisted",
+          0
+        ],
+        [
+          "before-import-cap",
+          0
+        ],
+        [
+          "after-import-cat",
+          3
+        ],
+        [
+          "after-import-unlisted",
+          1
+        ],
+        [
+          "after-import-cap",
+          550
+        ]
+      ],
+      "draft": [
+        [
+          7.607,
+          2,
+          true
+        ],
+        [
+          239.599,
+          2,
+          true
+        ],
+        [
+          509.357,
+          1,
+          false
+        ]
+      ],
+      "disk": true
+    },
+    "events": [
+      {
+        "step": "fixture",
+        "title": null,
+        "q": null,
+        "n": null,
+        "selected": null,
+        "focus": null,
+        "file": null,
+        "line": null,
+        "caret": null,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "search-icon",
+        "title": "全文搜索",
+        "q": "",
+        "n": 0,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": "输入文字，在整个项目中查找",
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "visible-controls",
+        "title": null,
+        "q": null,
+        "n": null,
+        "selected": null,
+        "focus": null,
+        "file": null,
+        "line": null,
+        "caret": null,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-cat",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-CAT",
+        "title": "全文搜索",
+        "q": "CAT",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-scatter",
+        "title": "全文搜索",
+        "q": "scatter",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-leading-two-spaces-cat",
+        "title": "全文搜索",
+        "q": "  cat",
+        "n": 0,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": "暂无条目",
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-literal-regex-looking",
+        "title": "全文搜索",
+        "q": "[a-z]+",
+        "n": 0,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": "暂无条目",
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-cat-for-keys",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-key-escape",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-key-enter",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-key-down",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "labels-icon",
+        "title": "标签与引用",
+        "q": "cat",
+        "n": 0,
+        "selected": -1,
+        "focus": "Button#[labels]",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": "暂无条目",
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "labels-query-written",
+        "title": "标签与引用",
+        "q": "CAT",
+        "n": 0,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": "暂无条目",
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "return-from-labels",
+        "title": "全文搜索",
+        "q": "CAT",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "cat-before-navigation",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "main.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "cat-cross-file-single",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "cat-repeated-single",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "cat-double-click",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "query-tab",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "ListBoxItem#",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "list-down-after-tab",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "ListBoxItem#",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "list-key-down",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "ListBoxItem#",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "list-key-up",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "ListBoxItem#",
+        "file": "main.tex",
+        "line": 4,
+        "caret": 55,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "list-key-enter",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "ListBoxItem#",
+        "file": "main.tex",
+        "line": 4,
+        "caret": 55,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "other-tab-before-draft",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "draft-native-input",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 13,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "draft-search-0ms",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 13,
+        "status": null,
+        "elapsed": 7.607,
+        "draft": "% localneedle",
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "draft-search-250ms",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 13,
+        "status": null,
+        "elapsed": 239.599,
+        "draft": "% localneedle",
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "draft-search-500ms",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 1,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 13,
+        "status": null,
+        "elapsed": 509.357,
+        "draft": "% localneedle",
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "draft-query-localneedle",
+        "title": "全文搜索",
+        "q": "localneedle",
+        "n": 1,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 13,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "draft-undo",
+        "title": "全文搜索",
+        "q": "localneedle",
+        "n": 0,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 25,
+        "status": "暂无条目",
+        "elapsed": null,
+        "draft": null,
+        "restored": true,
+        "presses": 13,
+        "notes": null
+      },
+      {
+        "step": "before-import-unlisted",
+        "title": "全文搜索",
+        "q": "unlisted",
+        "n": 0,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 25,
+        "status": "暂无条目",
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "before-import-cap",
+        "title": "全文搜索",
+        "q": "cap-sentinel",
+        "n": 0,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 25,
+        "status": "暂无条目",
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "before-import-cat",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 25,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "file-rail",
+        "title": "search-fixture",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "Button#[files]",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 25,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "folder-extras-expanded",
+        "title": "search-fixture",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TreeViewItem#",
+        "file": "other.tex",
+        "line": 1,
+        "caret": 25,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "opened-unlisted-file-tree",
+        "title": "search-fixture",
+        "q": "cat",
+        "n": 2,
+        "selected": -1,
+        "focus": "TreeViewItem#",
+        "file": "extras/unlisted.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "after-import-cat",
+        "title": "全文搜索",
+        "q": "cat",
+        "n": 3,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "extras/unlisted.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "after-import-unlisted",
+        "title": "全文搜索",
+        "q": "unlisted",
+        "n": 1,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "extras/unlisted.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "after-import-cap",
+        "title": "全文搜索",
+        "q": "cap-sentinel",
+        "n": 550,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "extras/unlisted.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "after-import-eof",
+        "title": "全文搜索",
+        "q": "keyword-near-eof",
+        "n": 1,
+        "selected": -1,
+        "focus": "TextBox#SearchBox",
+        "file": "extras/unlisted.tex",
+        "line": 1,
+        "caret": 0,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "click-eof-row",
+        "title": "全文搜索",
+        "q": "keyword-near-eof",
+        "n": 1,
+        "selected": -1,
+        "focus": "AvalonEdit.TextArea",
+        "file": "extras/unlisted.tex",
+        "line": 552,
+        "caret": 10475,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": null
+      },
+      {
+        "step": "final",
+        "title": null,
+        "q": null,
+        "n": null,
+        "selected": null,
+        "focus": null,
+        "file": null,
+        "line": null,
+        "caret": null,
+        "status": null,
+        "elapsed": null,
+        "draft": null,
+        "restored": null,
+        "presses": null,
+        "notes": []
+      }
+    ],
+    "extraNativeState": [
+      {
+        "step": "fixture",
+        "ms": 1.465,
+        "data": {
+          "files": [
+            {
+              "file": "main.tex",
+              "length": 126,
+              "sha256": "ae55eea0eb5c3f780827c0050d8b5bb282ef3e4424b42e6f543bf0bbfa33764e"
+            },
+            {
+              "file": "other.tex",
+              "length": 49,
+              "sha256": "b8107dfc4a4aaf5b1a493861c1345bcfab8860c65cbdef3dda695c938e516589"
+            },
+            {
+              "file": "extras/unlisted.tex",
+              "length": 10494,
+              "sha256": "c89ff9affd8ee396d57826fa05d1a5bb440117daa0cb597489e1bcd212a26fa4"
+            }
+          ],
+          "encoding": "UTF-8 without BOM; LF and final newline",
+          "extraLineCount": 552,
+          "first": "% cat from unlisted file",
+          "sentinelFrom": "% cap-sentinel 001",
+          "sentinelTo": "% cap-sentinel 550",
+          "last": "% keyword-near-eof",
+          "initialProject": "only linked files loaded; other.tex via input"
+        }
+      },
+      {
+        "step": "visible-controls",
+        "ms": 572.144,
+        "data": {
+          "icon": "搜索",
+          "input": {
+            "x": 14,
+            "y": 46,
+            "width": 224,
+            "height": 30.25
+          },
+          "queryTip": "搜索项目中的文字或标签",
+          "defaultText": "",
+          "searchTitle": "全文搜索",
+          "blank": "输入文字，在整个项目中查找",
+          "buttons": [],
+          "menus": 0,
+          "checkboxes": 0,
+          "combos": 0,
+          "inputs": [
+            "SearchBox"
+          ],
+          "visibleTexts": [
+            "输入文字，在整个项目中查找"
+          ]
+        }
+      },
+      {
+        "step": "query-cat",
+        "action": {
+          "route": "private HWND WM_CHAR",
+          "characters": 3,
+          "query": "cat"
+        },
+        "focus": "TextBox#SearchBox",
+        "editor": {
+          "file": "main.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 8,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": [
+          {
+            "realized": true,
+            "IsSelected": false,
+            "IsKeyboardFocusWithin": false,
+            "rect": {
+              "x": 1,
+              "y": 1,
+              "width": 250,
+              "height": 51.92
+            },
+            "texts": [
+              {
+                "text": "% cat Cat scatter cat CAT",
+                "tooltip": "main.tex",
+                "trimming": "CharacterEllipsis",
+                "fontSize": 13,
+                "rect": {
+                  "x": 10,
+                  "y": 8,
+                  "width": 230,
+                  "height": 17.29
+                }
+              },
+              {
+                "text": "main.tex:4",
+                "tooltip": null,
+                "trimming": "None",
+                "fontSize": 11,
+                "rect": {
+                  "x": 10,
+                  "y": 29.29,
+                  "width": 230,
+                  "height": 14.63
+                }
+              }
+            ]
+          },
+          {
+            "realized": true,
+            "IsSelected": false,
+            "IsKeyboardFocusWithin": false,
+            "rect": {
+              "x": 1,
+              "y": 52.92,
+              "width": 250,
+              "height": 51.92
+            },
+            "texts": [
+              {
+                "text": "% cat Cat scatter cat CAT",
+                "tooltip": "other.tex",
+                "trimming": "CharacterEllipsis",
+                "fontSize": 13,
+                "rect": {
+                  "x": 10,
+                  "y": 8,
+                  "width": 230,
+                  "height": 17.29
+                }
+              },
+              {
+                "text": "other.tex:1",
+                "tooltip": null,
+                "trimming": "None",
+                "fontSize": 11,
+                "rect": {
+                  "x": 10,
+                  "y": 29.29,
+                  "width": 230,
+                  "height": 14.63
+                }
+              }
+            ]
+          }
+        ],
+        "selected": -1
+      },
+      {
+        "step": "query-CAT",
+        "action": {
+          "route": "private HWND WM_CHAR",
+          "characters": 3,
+          "query": "CAT"
+        },
+        "focus": "TextBox#SearchBox",
+        "editor": {
+          "file": "main.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 8,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": [
+          {
+            "realized": true,
+            "IsSelected": false,
+            "IsKeyboardFocusWithin": false,
+            "rect": {
+              "x": 1,
+              "y": 1,
+              "width": 250,
+              "height": 51.92
+            },
+            "texts": [
+              {
+                "text": "% cat Cat scatter cat CAT",
+                "tooltip": "main.tex",
+                "trimming": "CharacterEllipsis",
+                "fontSize": 13,
+                "rect": {
+                  "x": 10,
+                  "y": 8,
+                  "width": 230,
+                  "height": 17.29
+                }
+              },
+              {
+                "text": "main.tex:4",
+                "tooltip": null,
+                "trimming": "None",
+                "fontSize": 11,
+                "rect": {
+                  "x": 10,
+                  "y": 29.29,
+                  "width": 230,
+                  "height": 14.63
+                }
+              }
+            ]
+          },
+          {
+            "realized": true,
+            "IsSelected": false,
+            "IsKeyboardFocusWithin": false,
+            "rect": {
+              "x": 1,
+              "y": 52.92,
+              "width": 250,
+              "height": 51.92
+            },
+            "texts": [
+              {
+                "text": "% cat Cat scatter cat CAT",
+                "tooltip": "other.tex",
+                "trimming": "CharacterEllipsis",
+                "fontSize": 13,
+                "rect": {
+                  "x": 10,
+                  "y": 8,
+                  "width": 230,
+                  "height": 17.29
+                }
+              },
+              {
+                "text": "other.tex:1",
+                "tooltip": null,
+                "trimming": "None",
+                "fontSize": 11,
+                "rect": {
+                  "x": 10,
+                  "y": 29.29,
+                  "width": 230,
+                  "height": 14.63
+                }
+              }
+            ]
+          }
+        ],
+        "selected": -1
+      },
+      {
+        "step": "query-scatter",
+        "action": {
+          "route": "private HWND WM_CHAR",
+          "characters": 7,
+          "query": "scatter"
+        },
+        "focus": "TextBox#SearchBox",
+        "editor": {
+          "file": "main.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 8,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "cat-cross-file-single",
+        "action": {
+          "route": "private HWND WM_LBUTTONDOWN / UP",
+          "requestedPoint": {
+            "x": 125,
+            "y": 22
+          },
+          "wpfHit": "TextBlock",
+          "wpf": [
+            {
+              "stage": "cat-cross-file-single",
+              "ev": "WPF list PreviewMouseDown",
+              "ClickCount": 1,
+              "source": "TextBlock"
+            },
+            {
+              "stage": "cat-cross-file-single",
+              "ev": "WPF SelectionChanged",
+              "added": [],
+              "removed": [
+                {
+                  "Title": "% cat Cat scatter cat CAT",
+                  "Detail": "other.tex",
+                  "Location": "other.tex:1",
+                  "path": "other.tex",
+                  "line": 1,
+                  "lineZero": 0
+                }
+              ],
+              "focus": "AvalonEdit.TextArea"
+            },
+            {
+              "stage": "cat-cross-file-single",
+              "ev": "WPF SelectionChanged",
+              "added": [
+                {
+                  "Title": "% cat Cat scatter cat CAT",
+                  "Detail": "other.tex",
+                  "Location": "other.tex:1",
+                  "path": "other.tex",
+                  "line": 1,
+                  "lineZero": 0
+                }
+              ],
+              "removed": [],
+              "focus": "AvalonEdit.TextArea"
+            }
+          ]
+        },
+        "focus": "AvalonEdit.TextArea",
+        "editor": {
+          "file": "other.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 3,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "cat-repeated-single",
+        "action": {
+          "route": "private HWND WM_LBUTTONDOWN / UP",
+          "requestedPoint": {
+            "x": 125,
+            "y": 22
+          },
+          "wpfHit": "TextBlock",
+          "wpf": [
+            {
+              "stage": "cat-repeated-single",
+              "ev": "WPF list PreviewMouseDown",
+              "ClickCount": 2,
+              "source": "TextBlock"
+            },
+            {
+              "stage": "cat-repeated-single",
+              "ev": "WPF SelectionChanged",
+              "added": [],
+              "removed": [
+                {
+                  "Title": "% cat Cat scatter cat CAT",
+                  "Detail": "other.tex",
+                  "Location": "other.tex:1",
+                  "path": "other.tex",
+                  "line": 1,
+                  "lineZero": 0
+                }
+              ],
+              "focus": "AvalonEdit.TextArea"
+            },
+            {
+              "stage": "cat-repeated-single",
+              "ev": "WPF SelectionChanged",
+              "added": [
+                {
+                  "Title": "% cat Cat scatter cat CAT",
+                  "Detail": "other.tex",
+                  "Location": "other.tex:1",
+                  "path": "other.tex",
+                  "line": 1,
+                  "lineZero": 0
+                }
+              ],
+              "removed": [],
+              "focus": "AvalonEdit.TextArea"
+            },
+            {
+              "stage": "cat-repeated-single",
+              "ev": "WPF list MouseDoubleClick",
+              "ClickCount": 1,
+              "Handled": false
+            }
+          ]
+        },
+        "focus": "AvalonEdit.TextArea",
+        "editor": {
+          "file": "other.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 3,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "cat-double-click",
+        "action": {
+          "route": "private HWND WM_LBUTTONDOWN / UP / DBLCLK / UP",
+          "requestedPoint": {
+            "x": 125,
+            "y": 22
+          },
+          "wpfHit": "TextBlock",
+          "wpf": [
+            {
+              "stage": "cat-double-click",
+              "ev": "WPF list PreviewMouseDown",
+              "ClickCount": 1,
+              "source": "TextBlock"
+            },
+            {
+              "stage": "cat-double-click",
+              "ev": "WPF SelectionChanged",
+              "added": [],
+              "removed": [
+                {
+                  "Title": "% cat Cat scatter cat CAT",
+                  "Detail": "other.tex",
+                  "Location": "other.tex:1",
+                  "path": "other.tex",
+                  "line": 1,
+                  "lineZero": 0
+                }
+              ],
+              "focus": "AvalonEdit.TextArea"
+            },
+            {
+              "stage": "cat-double-click",
+              "ev": "WPF SelectionChanged",
+              "added": [
+                {
+                  "Title": "% cat Cat scatter cat CAT",
+                  "Detail": "other.tex",
+                  "Location": "other.tex:1",
+                  "path": "other.tex",
+                  "line": 1,
+                  "lineZero": 0
+                }
+              ],
+              "removed": [],
+              "focus": "AvalonEdit.TextArea"
+            }
+          ]
+        },
+        "focus": "AvalonEdit.TextArea",
+        "editor": {
+          "file": "other.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 3,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "query-tab",
+        "action": {
+          "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+          "vk": 9,
+          "ctrl": false,
+          "wpf": [
+            {
+              "stage": "query-tab",
+              "ev": "WPF PreviewKeyDown",
+              "key": "Tab",
+              "modifiers": "None",
+              "focusBefore": "TextBox#SearchBox",
+              "Handled": false
+            }
+          ]
+        },
+        "focus": "ListBoxItem#",
+        "editor": {
+          "file": "other.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 3,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "list-down-after-tab",
+        "action": {
+          "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+          "vk": 40,
+          "ctrl": false,
+          "wpf": [
+            {
+              "stage": "list-down-after-tab",
+              "ev": "WPF PreviewKeyDown",
+              "key": "Down",
+              "modifiers": "None",
+              "focusBefore": "ListBoxItem#",
+              "Handled": false
+            }
+          ]
+        },
+        "focus": "ListBoxItem#",
+        "editor": {
+          "file": "other.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 3,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "list-key-down",
+        "action": {
+          "via": "natural list focus",
+          "input": {
+            "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+            "vk": 40,
+            "ctrl": false,
+            "wpf": [
+              {
+                "stage": "list-key-down",
+                "ev": "WPF PreviewKeyDown",
+                "key": "Down",
+                "modifiers": "None",
+                "focusBefore": "ListBoxItem#",
+                "Handled": false
+              }
+            ]
+          }
+        },
+        "focus": "ListBoxItem#",
+        "editor": {
+          "file": "other.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 3,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "list-key-up",
+        "action": {
+          "via": "natural list focus",
+          "input": {
+            "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+            "vk": 38,
+            "ctrl": false,
+            "wpf": [
+              {
+                "stage": "list-key-up",
+                "ev": "WPF SelectionChanged",
+                "added": [],
+                "removed": [
+                  {
+                    "Title": "% cat Cat scatter cat CAT",
+                    "Detail": "main.tex",
+                    "Location": "main.tex:4",
+                    "path": "main.tex",
+                    "line": 4,
+                    "lineZero": 3
+                  }
+                ],
+                "focus": "AvalonEdit.TextArea"
+              },
+              {
+                "stage": "list-key-up",
+                "ev": "WPF SelectionChanged",
+                "added": [
+                  {
+                    "Title": "% cat Cat scatter cat CAT",
+                    "Detail": "main.tex",
+                    "Location": "main.tex:4",
+                    "path": "main.tex",
+                    "line": 4,
+                    "lineZero": 3
+                  }
+                ],
+                "removed": [],
+                "focus": "AvalonEdit.TextArea"
+              },
+              {
+                "stage": "list-key-up",
+                "ev": "WPF SelectionChanged",
+                "added": [],
+                "removed": [
+                  {
+                    "Title": "% cat Cat scatter cat CAT",
+                    "Detail": "main.tex",
+                    "Location": "main.tex:4",
+                    "path": "main.tex",
+                    "line": 4,
+                    "lineZero": 3
+                  }
+                ],
+                "focus": "AvalonEdit.TextArea"
+              },
+              {
+                "stage": "list-key-up",
+                "ev": "WPF SelectionChanged",
+                "added": [
+                  {
+                    "Title": "% cat Cat scatter cat CAT",
+                    "Detail": "main.tex",
+                    "Location": "main.tex:4",
+                    "path": "main.tex",
+                    "line": 4,
+                    "lineZero": 3
+                  }
+                ],
+                "removed": [],
+                "focus": "AvalonEdit.TextArea"
+              },
+              {
+                "stage": "list-key-up",
+                "ev": "WPF PreviewKeyDown",
+                "key": "Up",
+                "modifiers": "None",
+                "focusBefore": "ListBoxItem#",
+                "Handled": false
+              }
+            ]
+          }
+        },
+        "focus": "ListBoxItem#",
+        "editor": {
+          "file": "main.tex",
+          "line": 4,
+          "lineZero": 3,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 55,
+          "selection": {
+            "offset": 55,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 8,
+          "screenLineY": 56.25,
+          "windowLineY": 152.25
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "list-key-enter",
+        "action": {
+          "via": "natural list focus",
+          "input": {
+            "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+            "vk": 13,
+            "ctrl": false,
+            "wpf": [
+              {
+                "stage": "list-key-enter",
+                "ev": "WPF PreviewKeyDown",
+                "key": "Return",
+                "modifiers": "None",
+                "focusBefore": "ListBoxItem#",
+                "Handled": false
+              }
+            ]
+          }
+        },
+        "focus": "ListBoxItem#",
+        "editor": {
+          "file": "main.tex",
+          "line": 4,
+          "lineZero": 3,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 55,
+          "selection": {
+            "offset": 55,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 8,
+          "screenLineY": 56.25,
+          "windowLineY": 152.25
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 2,
+        "entries": [
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "main.tex",
+            "Location": "main.tex:4",
+            "path": "main.tex",
+            "line": 4,
+            "lineZero": 3
+          },
+          {
+            "Title": "% cat Cat scatter cat CAT",
+            "Detail": "other.tex",
+            "Location": "other.tex:1",
+            "path": "other.tex",
+            "line": 1,
+            "lineZero": 0
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "after-import-unlisted",
+        "action": {
+          "route": "private HWND WM_CHAR",
+          "characters": 8,
+          "query": "unlisted"
+        },
+        "focus": "TextBox#SearchBox",
+        "editor": {
+          "file": "extras/unlisted.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 30,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex",
+          "extras/unlisted.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "extras/unlisted.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 1,
+        "entries": {
+          "Title": "% cat from unlisted file",
+          "Detail": "extras\\unlisted.tex",
+          "Location": "unlisted.tex:1",
+          "path": "extras/unlisted.tex",
+          "line": 1,
+          "lineZero": 0
+        },
+        "visual": {
+          "realized": true,
+          "IsSelected": false,
+          "IsKeyboardFocusWithin": false,
+          "rect": {
+            "x": 1,
+            "y": 1,
+            "width": 250,
+            "height": 51.92
+          },
+          "texts": [
+            {
+              "text": "% cat from unlisted file",
+              "tooltip": "extras\\unlisted.tex",
+              "trimming": "CharacterEllipsis",
+              "fontSize": 13,
+              "rect": {
+                "x": 10,
+                "y": 8,
+                "width": 230,
+                "height": 17.29
+              }
+            },
+            {
+              "text": "unlisted.tex:1",
+              "tooltip": null,
+              "trimming": "None",
+              "fontSize": 11,
+              "rect": {
+                "x": 10,
+                "y": 29.29,
+                "width": 230,
+                "height": 14.63
+              }
+            }
+          ]
+        },
+        "selected": -1
+      },
+      {
+        "step": "after-import-cap",
+        "action": {
+          "route": "private HWND WM_CHAR",
+          "characters": 12,
+          "query": "cap-sentinel"
+        },
+        "focus": "TextBox#SearchBox",
+        "editor": {
+          "file": "extras/unlisted.tex",
+          "line": 1,
+          "lineZero": 0,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 0,
+          "selection": {
+            "offset": 0,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "viewHeight": 551,
+          "firstVisible": 1,
+          "lastVisible": 30,
+          "screenLineY": 0,
+          "windowLineY": 96
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex",
+          "extras/unlisted.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "extras/unlisted.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 550,
+        "entries": [
+          {
+            "Title": "% cap-sentinel 001",
+            "Detail": "extras\\unlisted.tex",
+            "Location": "unlisted.tex:2",
+            "path": "extras/unlisted.tex",
+            "line": 2,
+            "lineZero": 1
+          },
+          {
+            "Title": "% cap-sentinel 550",
+            "Detail": "extras\\unlisted.tex",
+            "Location": "unlisted.tex:551",
+            "path": "extras/unlisted.tex",
+            "line": 551,
+            "lineZero": 550
+          }
+        ],
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "click-eof-row",
+        "action": {
+          "route": "private HWND WM_LBUTTONDOWN / UP",
+          "requestedPoint": {
+            "x": 125,
+            "y": 22
+          },
+          "wpfHit": "TextBlock",
+          "wpf": [
+            {
+              "stage": "click-eof-row",
+              "ev": "WPF list PreviewMouseDown",
+              "ClickCount": 1,
+              "source": "TextBlock"
+            },
+            {
+              "stage": "click-eof-row",
+              "ev": "WPF SelectionChanged",
+              "added": [],
+              "removed": [
+                {
+                  "Title": "% keyword-near-eof",
+                  "Detail": "extras\\unlisted.tex",
+                  "Location": "unlisted.tex:552",
+                  "path": "extras/unlisted.tex",
+                  "line": 552,
+                  "lineZero": 551
+                }
+              ],
+              "focus": "AvalonEdit.TextArea"
+            },
+            {
+              "stage": "click-eof-row",
+              "ev": "WPF SelectionChanged",
+              "added": [
+                {
+                  "Title": "% keyword-near-eof",
+                  "Detail": "extras\\unlisted.tex",
+                  "Location": "unlisted.tex:552",
+                  "path": "extras/unlisted.tex",
+                  "line": 552,
+                  "lineZero": 551
+                }
+              ],
+              "removed": [],
+              "focus": "AvalonEdit.TextArea"
+            }
+          ]
+        },
+        "focus": "AvalonEdit.TextArea",
+        "editor": {
+          "file": "extras/unlisted.tex",
+          "line": 552,
+          "lineZero": 551,
+          "column": 1,
+          "columnZero": 0,
+          "caretOffset": 10475,
+          "selection": {
+            "offset": 10475,
+            "length": 0,
+            "text": ""
+          },
+          "scroll": {
+            "x": 0,
+            "y": 10065.125
+          },
+          "viewHeight": 551,
+          "firstVisible": 537,
+          "lastVisible": 553,
+          "screenLineY": 266.125,
+          "windowLineY": 362.125
+        },
+        "tabs": [
+          "main.tex",
+          "other.tex",
+          "extras/unlisted.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "other.tex",
+            "IsEditable": true
+          },
+          {
+            "path": "extras/unlisted.tex",
+            "IsEditable": true
+          }
+        ],
+        "rows": 1,
+        "entries": {
+          "Title": "% keyword-near-eof",
+          "Detail": "extras\\unlisted.tex",
+          "Location": "unlisted.tex:552",
+          "path": "extras/unlisted.tex",
+          "line": 552,
+          "lineZero": 551
+        },
+        "visual": null,
+        "selected": -1
+      },
+      {
+        "step": "final",
+        "ms": 6887.09,
+        "data": {
+          "issues": [],
+          "closed": true,
+          "allDiskBytesUnchanged": true
+        }
+      }
+    ],
+    "testLog": [
+      "PASS: all preview follow modes round-trip, with legacy migration, key priority and invalid-value defaults",
+      "OBS fixture",
+      "OBS search-icon",
+      "OBS visible-controls",
+      "OBS query-cat",
+      "OBS query-CAT",
+      "OBS query-scatter",
+      "OBS query-leading-two-spaces-cat",
+      "OBS query-literal-regex-looking",
+      "OBS query-cat-for-keys",
+      "OBS query-key-escape",
+      "OBS query-key-enter",
+      "OBS query-key-down",
+      "OBS labels-icon",
+      "OBS labels-query-written",
+      "OBS return-from-labels",
+      "OBS cat-before-navigation",
+      "OBS cat-cross-file-single",
+      "OBS cat-repeated-single",
+      "OBS cat-double-click",
+      "OBS query-tab",
+      "OBS list-down-after-tab",
+      "OBS list-key-down",
+      "OBS list-key-up",
+      "OBS list-key-enter",
+      "OBS other-tab-before-draft",
+      "OBS draft-native-input",
+      "OBS draft-search-0ms",
+      "OBS draft-search-250ms",
+      "OBS draft-search-500ms",
+      "OBS draft-query-localneedle",
+      "OBS draft-undo",
+      "OBS before-import-unlisted",
+      "OBS before-import-cap",
+      "OBS before-import-cat",
+      "OBS file-rail",
+      "OBS folder-extras-expanded",
+      "OBS opened-unlisted-file-tree",
+      "OBS after-import-cat",
+      "OBS after-import-unlisted",
+      "OBS after-import-cap",
+      "OBS after-import-eof",
+      "OBS click-eof-row",
+      "OBS final",
+      "EXIT 0; wall 9.88 s"
+    ],
+    "positionOrigins": {
+      "visible-controls.input": "Native Box(query, SidebarPanel), top-left inside sidebar after separate 42 DIP rail and below window caption, includes embedded header row",
+      "query-cat.visual.rect": "Native Box(ListBoxItem, IndexList), excluding sidebar header and input field",
+      "query-cat.visual.texts.rect": "Native Box(TextBlock, owning ListBoxItem)",
+      "derivedPanelGeometry": {
+        "headerHost": [
+          14,
+          10,
+          224,
+          26
+        ],
+        "indexListY": 84.25,
+        "firstRow": [
+          1,
+          85.25,
+          250,
+          51.92
+        ],
+        "firstTitleTopY": 93.25,
+        "firstSubtitleTopY": 114.54
+      }
+    }
+  }
+}

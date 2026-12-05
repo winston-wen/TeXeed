@@ -9,6 +9,12 @@ import AppKit
         var compilation: Compilation?
     }
 
+    struct SearchScope: Equatable {
+        let mainPath: String
+        let revision: Int
+        let retainedPaths: [String]
+    }
+
     private(set) var entries: [String: Entry] = [:]
     private(set) var entryOrder: [String] = []
     private(set) var mainPath: String?
@@ -17,6 +23,7 @@ import AppKit
     private(set) var index = ProjectIndex.empty
     private(set) var dirty: [String: String] = [:]
     private(set) var files: [String: ProjectFile] = [:]
+    private var loadedFileOrder: [String] = []
     private(set) var building = false
     private(set) var opening = false
     private(set) var status = "就绪"
@@ -237,7 +244,7 @@ import AppKit
                 request.path = path
                 let file: ProjectFile = try await Bridge.required(request)
                 guard entry?.project.root == root else { return }
-                files[cleaned(file.path)] = file
+                rememberFile(file)
                 selectSource(file.path)
             } catch {
                 onError?(error)
@@ -329,6 +336,7 @@ import AppKit
             entries[path(key)] = value
         }
         if let saved = files.removeValue(forKey: previous) { files[next] = file(saved) }
+        loadedFileOrder = loadedFileOrder.map(path)
         if let draft = dirty.removeValue(forKey: previous) { dirty[next] = draft }
         if queuedMarkdownSaves.remove(previous) != nil { queuedMarkdownSaves.insert(next) }
         mainPath = mainPath.map(path)
@@ -360,7 +368,7 @@ import AppKit
 
     func retainAIFile(_ file: ProjectFile) {
         let path = cleaned(file.path)
-        if files[path] == nil || files[path]?.isEditable == false { files[path] = file }
+        if files[path] == nil || files[path]?.isEditable == false { rememberFile(file) }
         if !tabs.contains(path) { tabs.append(path) }
         onState?()
         scheduleIndex()
@@ -368,7 +376,7 @@ import AppKit
 
     func retainAIEdit(_ content: String, file: ProjectFile) {
         let path = cleaned(file.path)
-        if files[path] == nil || files[path]?.isEditable == false { files[path] = file }
+        if files[path] == nil || files[path]?.isEditable == false { rememberFile(file) }
         if !tabs.contains(path) { tabs.append(path) }
         if path != activePath || !(dirty[path] ?? files[path]?.content ?? file.content).utf16.elementsEqual(content.utf16) {
             applyEdit(content, at: path)
@@ -602,12 +610,19 @@ import AppKit
         onState?()
     }
 
-    func search(_ query: String) async throws -> [IndexEntry] {
-        guard let project = entry?.project, !query.isEmpty else { return [] }
+    var searchScope: SearchScope? {
+        guard let project = entry?.project, !opening else { return nil }
+        let prefix = project.root.hasSuffix("/") ? project.root : project.root + "/"
+        let retainedPaths = loadedFileOrder.filter { $0.hasPrefix(prefix) && files[$0]?.isEditable == true }
+        return SearchScope(mainPath: project.mainPath, revision: syncRevision, retainedPaths: retainedPaths)
+    }
+
+    func search(_ query: String, in scope: SearchScope) async throws -> [IndexEntry] {
+        guard let project = entry?.project, searchScope == scope else { throw CancellationError() }
         var request = BridgeRequest("search", project: project)
         request.query = query
         request.contents = dirty
-        request.retainedPaths = knownFiles(in: project)
+        request.retainedPaths = scope.retainedPaths
         return try await Bridge.required(request)
     }
 
@@ -793,8 +808,13 @@ import AppKit
         else { entries[key]?.project = project }
         for file in project.files {
             let path = cleaned(file.path)
-            if dirty[path] == nil || accepting.contains(path) { files[path] = file }
+            if dirty[path] == nil || accepting.contains(path) { rememberFile(file) }
         }
+    }
+
+    private func rememberFile(_ file: ProjectFile) {
+        let path = cleaned(file.path)
+        if files.updateValue(file, forKey: path) == nil { loadedFileOrder.append(path) }
     }
 
     private func reset() {
@@ -812,6 +832,7 @@ import AppKit
         activePath = nil
         dirty.removeAll()
         files.removeAll()
+        loadedFileOrder.removeAll()
         index = .empty
         status = "就绪"
     }

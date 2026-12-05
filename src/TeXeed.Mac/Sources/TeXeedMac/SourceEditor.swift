@@ -226,7 +226,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         })
     }
 
-    func go(toLine line: Int, column: Int = 1) {
+    func go(toLine line: Int, column: Int = 1, searchResult: Bool = false) {
         let document = activeDocument
         document.textView.clearAdditionalCarets()
         let source = document.textView.string as NSString
@@ -240,8 +240,9 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         if offset < end, (0xDC00...0xDFFF).contains(source.character(at: offset)) { offset -= 1 }
         let target = NSRange(location: offset, length: 0)
         document.textView.setSelectedRange(target)
-        document.textView.scrollRangeToVisible(target)
         focus()
+        if searchResult, !document.isPresentingMarkdown { document.positionSearchResult(target) }
+        document.textView.scrollRangeToVisible(target)
     }
 
     func find(replacing: Bool = false) {
@@ -946,6 +947,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.font = textView.sourceFont
         textView.setAccessibilityLabel("源码编辑器")
 
+        scrollView.contentView = SourceNavigationClipView(frame: scrollView.contentView.frame)
         scrollView.documentView = textView
         scrollView.userInteraction = { [weak textView] in textView?.userInteraction?() }
         NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.willStartLiveScrollNotification, object: scrollView)
@@ -1193,6 +1195,23 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                             horizontalOffset: offset.x, verticalOffset: offset.y)
     }
 
+    func positionSearchResult(_ target: NSRange) {
+        guard target.location < storage.length, let clip = scrollView.contentView as? SourceNavigationClipView else { return }
+        layoutManager.ensureLayout(forCharacterRange: NSRange(location: target.location, length: 1))
+        let glyph = layoutManager.glyphIndexForCharacter(at: target.location)
+        let fragment = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+        let visible = clip.bounds
+        guard visible.height > 0 else { return }
+        let centered = fragment.midY + textView.textContainerOrigin.y - visible.height / 2
+        // Match the original editor's small-scroll threshold and its line-centered jumps.
+        let offset = abs(centered - visible.minY) > 0.3 * visible.height ? max(0, centered) : visible.minY
+        var proposed = visible
+        proposed.origin = NSPoint(x: 0, y: offset)
+        clip.includeNavigationViewport(proposed)
+        clip.scroll(to: clip.constrainBoundsRect(proposed).origin)
+        scrollView.reflectScrolledClipView(clip)
+    }
+
     func restoreNavigation(_ state: SourceEditor.NavigationState) {
         let source = storage.string as NSString
         let start = min(max(state.selectionLocation, 0), source.length)
@@ -1207,6 +1226,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         let textRect = proposed.offsetBy(dx: -textView.textContainerOrigin.x, dy: -textView.textContainerOrigin.y)
         layoutManager.ensureLayout(forBoundingRect: textRect, in: container)
         scrollView.layoutSubtreeIfNeeded()
+        if !isPresentingMarkdown { (clip as? SourceNavigationClipView)?.includeNavigationViewport(proposed) }
         let visible = clip.constrainBoundsRect(NSRect(origin: proposed.origin, size: clip.bounds.size))
         clip.scroll(to: visible.origin)
         scrollView.reflectScrolledClipView(clip)
@@ -1293,6 +1313,30 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                 layoutManager.addTemporaryAttribute(.foregroundColor, value: color, forCharacterRange: match.range(at: rule.capture))
             }
         }
+    }
+}
+
+@MainActor
+private final class SourceNavigationClipView: NSClipView {
+    private var trailingSpace: CGFloat = 0
+
+    override var documentRect: NSRect {
+        var rect = super.documentRect
+        rect.size.height += trailingSpace
+        return rect
+    }
+
+    func includeNavigationViewport(_ proposed: NSRect) {
+        trailingSpace = min(proposed.height / 2, max(0, proposed.maxY - super.documentRect.maxY))
+    }
+
+    override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
+        var bounds = super.constrainBoundsRect(proposedBounds)
+        if trailingSpace > 0 {
+            let limit = max(documentRect.minY, documentRect.maxY - proposedBounds.height)
+            bounds.origin.y = min(max(proposedBounds.minY, documentRect.minY), limit)
+        }
+        return bounds
     }
 }
 

@@ -1,0 +1,18 @@
+{
+  "encoding": "UTF-8 no BOM",
+  "endOfLine": "LF",
+  "files": {
+    "main.tex": {
+      "bytes": 126,
+      "sha256": "ae55eea0eb5c3f780827c0050d8b5bb282ef3e4424b42e6f543bf0bbfa33764e"
+    },
+    "other.tex": {
+      "bytes": 49,
+      "sha256": "b8107dfc4a4aaf5b1a493861c1345bcfab8860c65cbdef3dda695c938e516589"
+    },
+    "extras/unlisted.tex": {
+      "bytes": 10494,
+      "sha256": "c89ff9affd8ee396d57826fa05d1a5bb440117daa0cb597489e1bcd212a26fa4"
+    }
+  }
+}
