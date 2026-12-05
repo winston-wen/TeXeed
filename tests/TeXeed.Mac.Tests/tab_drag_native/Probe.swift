@@ -442,7 +442,7 @@ private struct DockProbe {
             let key = tabs[tabs.focused].active
             guard let key, key.hasPrefix("texeed://ai/"), key != fixture.leftConversation, key != fixture.rightConversation,
                   let child = conversationPane(key, workspace: workspace) else { return false }
-            origin = walk(child).compactMap { $0 as? NSButton }.first { $0.toolTip == "返回追问出处" && !$0.isHidden }
+            origin = walk(child).compactMap { $0 as? NSButton }.first { $0.title == "↑ 上游会话" && $0.isEnabled && !$0.isHidden }
             return origin != nil
         }
         try check(formula() != nil, "Opening the follow-up stripped the formula from the source tab")

@@ -40,9 +40,15 @@ catch { console.log('SKIP relationship tabs browser: Playwright unavailable'); p
     assert.equal(await page.locator('#conversation-toolbar').isHidden(), true);
     assert.equal(await page.locator('[data-node-id]').count(), 3, 'only the current family appears');
     assert.equal(await page.locator('[data-node-id="other"]').count(), 0);
+    await page.reload();
+    await checkView(true);
+    assert.equal(await page.locator('[data-node-id]').count(), 3, 'reload restores the active relationship');
     await page.screenshot({ path: path.join(__dirname, '../../artifacts/branch-relationship-tab.png') });
     await page.locator('#conversation-tab').click();
-    await checkView(false);
+    await page.reload();
+    assert.equal(await map.isHidden(), true, 'reload keeps a background relationship hidden');
+    assert.equal(await page.locator('#relation-tab-wrap').isVisible(), true, 'reload preserves the background tab');
+    assert.equal(await page.locator('#reader-view').isVisible(), true);
     assert.equal(await page.locator('#composer').inputValue(), '主会话草稿');
     await page.setViewportSize({ width: 390, height: 800 });
     await page.screenshot({ path: path.join(__dirname, '../../artifacts/branch-navigation-narrow.png') });
@@ -58,6 +64,17 @@ catch { console.log('SKIP relationship tabs browser: Playwright unavailable'); p
     await page.locator('#child-sessions').click();
     assert.equal(await page.locator('#child-menu button').count(), 2);
     await page.locator('#child-menu button').filter({hasText:'追问'}).first().click();
+    assert.equal(await page.locator('#composer').inputValue(), '追问草稿');
+    await page.locator('#back-source').click();
+    await page.evaluate(() => {
+      const fixture = branchDemo.getState();
+      fixture.sessions = fixture.sessions.filter(session => session.id !== 'sibling');
+      branchDemo.setState(fixture);
+    });
+    await page.locator('#child-sessions').click();
+    assert.equal(await page.locator('#child-menu button').count(), 1);
+    assert.equal((await page.evaluate(() => branchDemo.getState())).active, 'root');
+    await page.locator('#child-menu button').click();
     assert.equal(await page.locator('#composer').inputValue(), '追问草稿');
     await page.locator('#relation-tab-close').click();
     assert.equal(await page.locator('#relation-tab-wrap').isHidden(), true);

@@ -1,0 +1,251 @@
+{
+  "baselineCommit": "b21dee9",
+  "macOS": "27.2.1",
+  "machine": "Apple M6",
+  "window": [
+    420,
+    450
+  ],
+  "pairs": [
+    {
+      "baseline": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 509328,
+          "settledMs": 44.593916,
+          "synchronousMs": 6.213875,
+          "views": 48
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 8560,
+          "settledMs": 40.175209,
+          "synchronousMs": 0.007959,
+          "views": 44
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 39.093959,
+          "synchronousMs": 0.019834,
+          "views": 48
+        }
+      },
+      "candidate": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 882544,
+          "settledMs": 44.999375,
+          "synchronousMs": 6.539584,
+          "views": 47
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 8272,
+          "settledMs": 39.386833,
+          "synchronousMs": 0.008708,
+          "views": 47
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 40.15975,
+          "synchronousMs": 0.007583,
+          "views": 47
+        }
+      }
+    },
+    {
+      "candidate": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 882032,
+          "settledMs": 43.481834,
+          "synchronousMs": 6.542625,
+          "views": 47
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 8480,
+          "settledMs": 40.165208,
+          "synchronousMs": 0.007125,
+          "views": 47
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 39.197,
+          "synchronousMs": 0.007541,
+          "views": 47
+        }
+      },
+      "baseline": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 509648,
+          "settledMs": 46.275083,
+          "synchronousMs": 6.19925,
+          "views": 48
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 8752,
+          "settledMs": 39.21225,
+          "synchronousMs": 0.007875,
+          "views": 44
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 38.352125,
+          "synchronousMs": 0.018375,
+          "views": 48
+        }
+      }
+    },
+    {
+      "baseline": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 492976,
+          "settledMs": 44.911084,
+          "synchronousMs": 6.399875,
+          "views": 48
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 8560,
+          "settledMs": 38.794709,
+          "synchronousMs": 0.008084,
+          "views": 44
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 38.306583,
+          "synchronousMs": 0.028958,
+          "views": 48
+        }
+      },
+      "candidate": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 881712,
+          "settledMs": 46.615958,
+          "synchronousMs": 6.449666,
+          "views": 47
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 8272,
+          "settledMs": 38.474208,
+          "synchronousMs": 0.007417,
+          "views": 47
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 38.743458,
+          "synchronousMs": 0.006375,
+          "views": 47
+        }
+      }
+    },
+    {
+      "candidate": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 887312,
+          "settledMs": 45.523542,
+          "synchronousMs": 6.304,
+          "views": 47
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 76832,
+          "settledMs": 38.031208,
+          "synchronousMs": 0.006166,
+          "views": 47
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 39.834334,
+          "synchronousMs": 0.007375,
+          "views": 47
+        }
+      },
+      "baseline": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 509328,
+          "settledMs": 46.337542,
+          "synchronousMs": 6.195083,
+          "views": 48
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 8624,
+          "settledMs": 39.073958,
+          "synchronousMs": 0.00675,
+          "views": 44
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 40.196708,
+          "synchronousMs": 0.017708,
+          "views": 48
+        }
+      }
+    },
+    {
+      "baseline": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 501264,
+          "settledMs": 45.75625,
+          "synchronousMs": 5.5745,
+          "views": 48
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 89792,
+          "settledMs": 37.192333,
+          "synchronousMs": 0.005958,
+          "views": 44
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 39.849,
+          "synchronousMs": 0.019167,
+          "views": 48
+        }
+      },
+      "candidate": {
+        "edit": {
+          "controls": 16,
+          "netHeapBytes": 887312,
+          "settledMs": 46.357042,
+          "synchronousMs": 6.187125,
+          "views": 47
+        },
+        "empty": {
+          "controls": 16,
+          "netHeapBytes": 76752,
+          "settledMs": 39.097625,
+          "synchronousMs": 0.00675,
+          "views": 47
+        },
+        "scroll": {
+          "controls": 16,
+          "netHeapBytes": 0,
+          "settledMs": 38.99975,
+          "synchronousMs": 0.006625,
+          "views": 47
+        }
+      }
+    }
+  ]
+}

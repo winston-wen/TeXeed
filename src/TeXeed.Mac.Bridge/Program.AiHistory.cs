@@ -17,6 +17,11 @@ internal static partial class Program
 
         using var access = await OpenNotebookLockAsync(root, ct);
         var book = AiStorage.Load(root);
+        if (request.Command == BridgeCommand.AiRelations)
+            return book.Conversations.Select(conversation => new
+            {
+                conversation.Id, conversation.Title, conversation.ParentConversationId
+            }).ToArray();
         if (request.Command == BridgeCommand.AiHistoryRename)
         {
             var title = Required(request.Text, "text").Trim();

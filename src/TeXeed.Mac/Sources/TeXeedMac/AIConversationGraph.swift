@@ -1,5 +1,23 @@
 import AppKit
 
+struct AIConversationRelation: Decodable, Equatable {
+    let id: String
+    let title: String
+    let parentConversationId: String?
+
+    init(_ conversation: AIConversation) {
+        id = conversation.id
+        title = conversation.title
+        parentConversationId = conversation.parentConversationId
+    }
+
+    static func read(root: String) async throws -> [Self] {
+        var request = BridgeRequest("aiRelations")
+        request.root = root
+        return try await Bridge.required(request)
+    }
+}
+
 struct AIConversationGraphLayout {
     struct Node: Equatable { let id: String; let title: String; let rect: CGRect }
     struct Edge: Equatable { let source: String; let target: String }
@@ -9,7 +27,7 @@ struct AIConversationGraphLayout {
     let routes: [Route]
     let size: CGSize
 
-    init(conversations: [AIConversation], focus: String) {
+    init(conversations: [AIConversationRelation], focus: String) {
         let names = Dictionary(conversations.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
         let edges = conversations.compactMap { conversation -> Edge? in
             guard let parent = conversation.parentConversationId, names[parent] != nil else { return nil }
@@ -71,9 +89,11 @@ struct AIConversationGraphLayout {
 
 @MainActor final class AIConversationGraph: NSView {
     private let canvas: Canvas
+    private let current: String
 
-    init(notebook: AINotebook, current: String, open: @escaping (String) -> Void) {
-        let layout = AIConversationGraphLayout(conversations: notebook.conversations, focus: current)
+    init(conversations: [AIConversationRelation], current: String, open: @escaping (String) -> Void) {
+        self.current = current
+        let layout = AIConversationGraphLayout(conversations: conversations, focus: current)
         canvas = Canvas(layout: layout, current: current, open: open)
         super.init(frame: .zero)
         setAccessibilityIdentifier("TeXeed.AIConversationGraph")
@@ -103,9 +123,13 @@ struct AIConversationGraphLayout {
 
     required init?(coder: NSCoder) { nil }
 
+    func update(_ conversations: [AIConversationRelation]) {
+        canvas.update(AIConversationGraphLayout(conversations: conversations, focus: current))
+    }
+
     private final class Canvas: NSView {
-        private let layoutData: AIConversationGraphLayout
-        private let boundsByID: [String: CGRect]
+        private var layoutData: AIConversationGraphLayout
+        private var boundsByID: [String: CGRect]
         private let current: String
         private let open: (String) -> Void
         private var selected: Int
@@ -118,12 +142,25 @@ struct AIConversationGraphLayout {
             selected = layout.nodes.firstIndex { $0.id == current } ?? 0
             super.init(frame: CGRect(origin: .zero, size: layout.size))
             setAccessibilityElement(true)
+            setAccessibilityIdentifier("TeXeed.AIConversationGraph.Canvas")
             setAccessibilityLabel("会话关系图。使用上下键选择，回车打开会话。")
         }
 
         required init?(coder: NSCoder) { nil }
         override var isFlipped: Bool { true }
         override var acceptsFirstResponder: Bool { true }
+        override func accessibilityValue() -> Any? {
+            layoutData.nodes.indices.contains(selected) ? layoutData.nodes[selected].title : nil
+        }
+
+        func update(_ layout: AIConversationGraphLayout) {
+            let priorSelection = layoutData.nodes.indices.contains(selected) ? layoutData.nodes[selected].id : current
+            layoutData = layout
+            boundsByID = Dictionary(uniqueKeysWithValues: layout.nodes.map { ($0.id, $0.rect) })
+            selected = layout.nodes.firstIndex { $0.id == priorSelection } ?? layout.nodes.firstIndex { $0.id == current } ?? 0
+            setFrameSize(layout.size)
+            needsDisplay = true
+        }
 
         override func draw(_ dirtyRect: CGRect) {
             let palette = Palette(dark: effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)

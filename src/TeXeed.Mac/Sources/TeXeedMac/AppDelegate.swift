@@ -66,6 +66,8 @@ import UniformTypeIdentifiers
     private var aiSettingsTabOpen = false
     private var relationshipOrder: [String] = []
     private var relationshipTabs: [String: AIConversationGraph] = [:]
+    private var relationshipMetadata: [AIConversationRelation]?
+    private var relationshipRead: Task<Void, Never>?
     private var pendingBaseSelection: String?
     private var baseTabInteraction = 0
     private var focusedBaseTab: String? { workspace.activeBaseTab(in: workspace.baseTabLayout.focused) }
@@ -375,7 +377,6 @@ import UniformTypeIdentifiers
         controller.onOpenConversation = { [weak self] id, anchor, owner, snapshot in
             self?.openAIConversation(id, revealing: anchor, owner: owner, snapshot: snapshot)
         }
-        controller.onNewConversation = { [weak self] in self?.aiConversation() }
         controller.onExternalReference = { [weak self] reference in self?.openWorkspaceReference(reference) }
         controller.onProjectTool = { [weak self] request in
             guard let self else { throw BridgeError(message: "项目已关闭。") }
@@ -396,6 +397,14 @@ import UniformTypeIdentifiers
 
     private func updateAIConversationTitles(_ notebook: AINotebook, from controller: AIWorkspaceController) {
         guard let project = state.entry?.project, controller.projectRoot == project.root else { return }
+        let metadata = notebook.conversations.map(AIConversationRelation.init)
+        if let relationshipMetadata {
+            if relationshipMetadata != metadata {
+                refreshRelationships(root: project.root)
+            }
+        } else {
+            installRelationshipMetadata(metadata)
+        }
         var changed = false
         if aiTabOpen, controller === implicitAI, let id = controller.currentConversationID {
             _ = ensureConversationTab(id, root: project.root)
@@ -460,8 +469,7 @@ import UniformTypeIdentifiers
             aiHistoryOpen = false
             aiRecent = []
             aiRecentRefresh?.cancel()
-            relationshipTabs.removeAll()
-            relationshipOrder.removeAll()
+            resetRelationships()
             closeAllAIConversations()
             return
         }
@@ -474,8 +482,7 @@ import UniformTypeIdentifiers
             aiHistoryOpen = false
             aiRecent = []
             refreshRecentAI()
-            relationshipTabs.removeAll()
-            relationshipOrder.removeAll()
+            resetRelationships()
             welcomeAISettingsOpen = false
             primaryPreviewEntry = nil
             basePDFEntries.removeAll()
@@ -505,6 +512,9 @@ import UniformTypeIdentifiers
                 if aiHistoryOpen { aiHistoryPane.show(root: project.root) }
                 if aiSettingsTabOpen { aiSettingsPane.open() }
                 let keys = layout.left.tabs + layout.right.tabs
+                var seen = Set<String>()
+                relationshipOrder = keys.filter { Self.relationshipID(for: $0) != nil && seen.insert($0).inserted }
+                refreshRelationships(root: project.root)
                 for id in keys.compactMap(Self.conversationID(for:)) { _ = ensureConversationTab(id, root: project.root) }
                 recentConversationID = layout[layout.focused].active.flatMap(Self.conversationID(for:)) ?? conversationOrder.last
             }
@@ -625,8 +635,8 @@ import UniformTypeIdentifiers
                 workspace.showBaseTab(in: group, view: aiSettingsPane)
             } else if tab == Self.aiHistoryTab {
                 workspace.showBaseTab(in: group, view: aiHistoryPane)
-            } else if let graph = relationshipTabs[tab] {
-                workspace.showBaseTab(in: group, view: graph)
+            } else if let id = Self.relationshipID(for: tab) {
+                workspace.showBaseTab(in: group, view: relationshipGraph(tab, id: id))
             } else {
                 loadBasePDF(group, entry: tab, pdf: state.entries[tab]?.pdfPath)
                 workspace.showBaseTab(in: group, view: workspace.pdfPreview(in: group))
@@ -1157,6 +1167,7 @@ import UniformTypeIdentifiers
     private static let aiSettingsTab = "texeed://ai-settings"
     private static let aiHistoryTab = "texeed://ai-history"
     private static let conversationPrefix = "texeed://ai/"
+    private static let relationshipPrefix = "texeed://ai-relationships/"
 
     private static func conversationKey(_ id: String) -> String { conversationPrefix + id }
 
@@ -1165,13 +1176,23 @@ import UniformTypeIdentifiers
         return String(key.dropFirst(conversationPrefix.count))
     }
 
+    private static func relationshipID(for key: String) -> String? {
+        guard key.hasPrefix(relationshipPrefix), key.count > relationshipPrefix.count else { return nil }
+        return String(key.dropFirst(relationshipPrefix.count))
+    }
+
     private func selectPreview(_ path: String) {
         if waitForMarkdownEdit({ $0.selectPreview(path) }) { return }
         if path == Self.aiTab { requestBaseSelection(path); update(); return }
         if let id = Self.conversationID(for: path) { openAIConversation(id); return }
         if path == Self.aiSettingsTab { aiSettings(); return }
         if path == Self.aiHistoryTab { openAIHistory(); return }
-        if relationshipTabs[path] != nil { requestBaseSelection(path); update(); return }
+        if relationshipOrder.contains(path) {
+            requestBaseSelection(path)
+            update()
+            queueViewPersistence()
+            return
+        }
         persistView()
         if workspace.additionalDocks.paths.contains(path) {
             workspace.additionalDocks.select(path)
@@ -1210,11 +1231,7 @@ import UniformTypeIdentifiers
         }
         if keys.contains(Self.aiHistoryTab) { aiHistoryOpen = false }
         for id in tabs.compactMap(Self.conversationID(for:)) { closeAIConversation(id) }
-        relationshipOrder.removeAll { key in
-            guard keys.contains(key) else { return false }
-            relationshipTabs.removeValue(forKey: key)?.removeFromSuperview()
-            return true
-        }
+        for key in relationshipOrder.filter(keys.contains) { removeRelationship(key) }
         state.closeSources(sourcePaths)
         hiddenPreviews.formUnion(pdfPaths)
         workspace.additionalDocks.close(pdfPaths)
@@ -1467,6 +1484,7 @@ import UniformTypeIdentifiers
         }
         restoringDocument = true
         defer { restoringDocument = false }
+        let layout = (view["baseTabs"] as? Data).flatMap { try? JSONDecoder().decode(WorkspaceTabLayout.self, from: $0) }
         workspace.restoreSidebar(visible: view["sidebarVisible"] as? Bool ?? true, width: view["sidebarWidth"] as? Double)
         hiddenPreviews = Set(view["hiddenPreviews"] as? [String] ?? [])
         if let data = view["pdfReadings"] as? Data,
@@ -1506,11 +1524,13 @@ import UniformTypeIdentifiers
         let tabs = (view["tabs"] as? [String] ?? []).filter { state.files[$0]?.isEditable == true }
         for path in tabs { state.selectSource(path) }
         if let path = view["active"] as? String, state.files[path]?.isEditable == true {
-            if navigation?[path] != nil { selectSource(path) }
+            let savedFocus = layout.flatMap { $0[$0.focused].active }
+            if !relationshipOrder.isEmpty, let savedFocus, WorkspaceView.sourcePath(forTabKey: savedFocus) == nil {
+                state.selectSource(path)
+            } else if navigation?[path] != nil { selectSource(path) }
             else { navigate(path: path, line: view["line"] as? Int ?? 1, column: view["column"] as? Int ?? 1) }
         }
         let generation = baseTabInteraction
-        let layout = (view["baseTabs"] as? Data).flatMap { try? JSONDecoder().decode(WorkspaceTabLayout.self, from: $0) }
         state.restoreOtherEntries(view["mainEntries"] as? [String] ?? []) { [weak self] in
             guard let self, let layout, generation == baseTabInteraction, restoredRoot == project.root else { return }
             workspace.restoreBaseTabLayout(layout)
@@ -1618,13 +1638,75 @@ import UniformTypeIdentifiers
     }
 
     private func showRelationships(_ notebook: AINotebook, id: String) {
-        let key = "texeed://ai-relationships/" + id
-        if relationshipTabs[key] == nil { relationshipOrder.append(key) }
-        relationshipTabs[key] = AIConversationGraph(notebook: notebook, current: id) { [weak self] conversation in
-            self?.openAIConversation(conversation)
+        guard let root = state.entry?.project.root, notebook.conversations.contains(where: { $0.id == id }) else { return }
+        let key = Self.relationshipPrefix + id
+        if !relationshipOrder.contains(key) { relationshipOrder.append(key) }
+        let metadata = notebook.conversations.map(AIConversationRelation.init)
+        if let relationshipMetadata {
+            if relationshipMetadata != metadata { refreshRelationships(root: root) }
+        } else {
+            installRelationshipMetadata(metadata)
         }
         requestBaseSelection(key)
         update()
+        queueViewPersistence()
+    }
+
+    private func relationshipGraph(_ key: String, id: String) -> AIConversationGraph {
+        if let graph = relationshipTabs[key] { return graph }
+        let graph = AIConversationGraph(conversations: relationshipMetadata ?? [], current: id) { [weak self] conversation in
+            self?.openAIConversation(conversation)
+        }
+        relationshipTabs[key] = graph
+        return graph
+    }
+
+    private func refreshRelationships(root: String) {
+        guard !relationshipOrder.isEmpty || !conversationTabs.isEmpty || aiTabOpen else { return }
+        relationshipRead?.cancel()
+        relationshipRead = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let metadata = try await AIConversationRelation.read(root: root)
+                guard !Task.isCancelled, state.entry?.project.root == root else { return }
+                let available = Set(metadata.map(\.id))
+                let removed = relationshipOrder.filter { Self.relationshipID(for: $0).map(available.contains) != true }
+                for key in removed { removeRelationship(key) }
+                installRelationshipMetadata(metadata)
+                if !removed.isEmpty {
+                    update()
+                    queueViewPersistence()
+                }
+            } catch is CancellationError {} catch {
+                if !Task.isCancelled, state.entry?.project.root == root {
+                    state.updateStatus(error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func installRelationshipMetadata(_ metadata: [AIConversationRelation]) {
+        let changed = relationshipMetadata != metadata
+        relationshipMetadata = metadata
+        if changed { for graph in relationshipTabs.values { graph.update(metadata) } }
+        for tab in conversationTabs.values { tab.view.updateBranchNavigation(metadata) }
+        if aiTabOpen { workspace.aiPane.updateBranchNavigation(metadata) }
+    }
+
+    private func removeRelationship(_ key: String) {
+        relationshipTabs.removeValue(forKey: key)?.removeFromSuperview()
+        relationshipOrder.removeAll { $0 == key }
+        if pendingBaseSelection == key { pendingBaseSelection = nil }
+    }
+
+    private func resetRelationships() {
+        relationshipRead?.cancel()
+        relationshipRead = nil
+        for graph in relationshipTabs.values { graph.removeFromSuperview() }
+        relationshipTabs.removeAll()
+        relationshipOrder.removeAll()
+        relationshipMetadata = nil
+        if pendingBaseSelection.flatMap(Self.relationshipID(for:)) != nil { pendingBaseSelection = nil }
     }
 
     @objc private func aiSettings() {
@@ -1663,11 +1745,8 @@ import UniformTypeIdentifiers
 
     private func applyHistoryMutation(_ mutation: AIHistoryMutation) {
         if let renamed = mutation.renamed { conversationTabs[renamed.id]?.title = renamed.title }
-        for id in mutation.deletedIds {
-            let key = "texeed://ai-relationships/" + id
-            relationshipTabs.removeValue(forKey: key)?.removeFromSuperview()
-            relationshipOrder.removeAll { $0 == key }
-        }
+        for id in mutation.deletedIds { removeRelationship(Self.relationshipPrefix + id) }
+        if let root = state.entry?.project.root { refreshRelationships(root: root) }
         update()
         refreshRecentAI()
         queueViewPersistence()

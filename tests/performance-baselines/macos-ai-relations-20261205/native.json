@@ -1,0 +1,244 @@
+{
+  "baseline": "22f7167",
+  "environment": {
+    "processor": "Apple M6",
+    "operatingSystem": "macOS 27.2.1",
+    "swift": "Apple Swift 6.4.2, swiftc test harness without -O",
+    "bridge": ".NET SDK 10.0.404, same Release bridge for both",
+    "contentSizePoints": [
+      1280,
+      795
+    ]
+  },
+  "workflow": {
+    "action": "Open the same relationship from the conversation toolbar repeatedly",
+    "fixture": "Two related conversations with drafts, one unrelated conversation, and a three-page PDF",
+    "warmupPerRun": 2,
+    "samplesPerRun": 7,
+    "settlingIntervalMilliseconds": 500,
+    "heapMetric": "Process-wide malloc bytes in use after settling minus before the action",
+    "visibleMetric": "AppKit views and controls with no hidden ancestor and a nonempty visible rect"
+  },
+  "runs": [
+    {
+      "build6": [
+        {
+          "heapBytesAtSettling": 242768,
+          "retainedGraphs": 3,
+          "synchronousMilliseconds": 4.026125,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 281568,
+          "retainedGraphs": 4,
+          "synchronousMilliseconds": 3.898125,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 256032,
+          "retainedGraphs": 5,
+          "synchronousMilliseconds": 4.059292,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 241824,
+          "retainedGraphs": 6,
+          "synchronousMilliseconds": 4.557834,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 292752,
+          "retainedGraphs": 7,
+          "synchronousMilliseconds": 4.468666,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 269248,
+          "retainedGraphs": 8,
+          "synchronousMilliseconds": 4.648834,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 258304,
+          "retainedGraphs": 9,
+          "synchronousMilliseconds": 4.899875,
+          "visibleControls": 32,
+          "visibleViews": 108
+        }
+      ],
+      "candidate": [
+        {
+          "heapBytesAtSettling": 42080,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.264125,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41216,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.024708,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 46320,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.407375,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41648,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.309125,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 44016,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.028542,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41696,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.053125,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41008,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 2.993208,
+          "visibleControls": 32,
+          "visibleViews": 108
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "heapBytesAtSettling": 41824,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.07675,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 43680,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.23425,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41632,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.302208,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 44960,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.384375,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41408,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.202959,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41024,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.137916,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 41072,
+          "retainedGraphs": 1,
+          "synchronousMilliseconds": 3.216209,
+          "visibleControls": 32,
+          "visibleViews": 108
+        }
+      ],
+      "build6": [
+        {
+          "heapBytesAtSettling": 238192,
+          "retainedGraphs": 3,
+          "synchronousMilliseconds": 4.018625,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 267232,
+          "retainedGraphs": 4,
+          "synchronousMilliseconds": 4.189916,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 249776,
+          "retainedGraphs": 5,
+          "synchronousMilliseconds": 3.92275,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 278896,
+          "retainedGraphs": 6,
+          "synchronousMilliseconds": 4.572917,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 255264,
+          "retainedGraphs": 7,
+          "synchronousMilliseconds": 4.210083,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 262080,
+          "retainedGraphs": 8,
+          "synchronousMilliseconds": 4.628167,
+          "visibleControls": 32,
+          "visibleViews": 108
+        },
+        {
+          "heapBytesAtSettling": 248160,
+          "retainedGraphs": 9,
+          "synchronousMilliseconds": 4.646083,
+          "visibleControls": 32,
+          "visibleViews": 108
+        }
+      ]
+    }
+  ],
+  "restore": {
+    "build6": {
+      "relationshipTabsAfterRestore": 0,
+      "visiblePDFPages": 3
+    },
+    "candidate": {
+      "relationTabsAfterRestore": 2,
+      "visiblePDFPages": 3,
+      "sourceQuoteY": 265.0,
+      "sourceViewportHeight": 530.0
+    }
+  }
+}

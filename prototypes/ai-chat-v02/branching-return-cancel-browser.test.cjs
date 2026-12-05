@@ -42,7 +42,10 @@ catch { console.log('SKIP branch return cancellation browser: Playwright unavail
           window.pendingInputListeners = tracked.reduce((count, entry) => count + [...entry.active.values()].reduce((sum, listeners) => sum + listeners.size, 0), 0);
           for (const entry of tracked) { entry.target.addEventListener = entry.add; entry.target.removeEventListener = entry.remove; }
         };
-        if (toSavedViewport) document.querySelector('#child-sessions').click();
+        if (toSavedViewport) {
+          document.querySelector('#child-sessions').click();
+          document.querySelector('#child-menu button').click();
+        }
         else document.querySelector('#back-source').click();
       }, toSavedViewport);
     }

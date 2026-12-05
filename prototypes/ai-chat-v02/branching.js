@@ -35,7 +35,7 @@
   ];
   const initial = () => ({ version: 1, active: 'root', selected: 'root', pending: null, bookmarks: [], sessions: [{ id: 'root', title: 'Saber OT 的代数结构', parent: null, source: null, draft: '', turns: [{ id: 'root-turn', question: '请给我讲讲 Saber OT 底层的代数结构。', answer: rootBlocks(), demo: true }] }] });
   const readState = () => { try { const value = JSON.parse(localStorage.getItem(KEY) || 'null'); const loaded = value && value.version === 1 && Array.isArray(value.sessions) && value.sessions.length ? value : initial(); loaded.pendingBySession ||= {}; loaded.bookmarks ||= []; if (loaded.pending?.parentId && !loaded.pendingBySession[loaded.pending.parentId]) loaded.pendingBySession[loaded.pending.parentId] = loaded.pending; for (const s of loaded.sessions) { s.references ||= []; s.attachments ||= []; for (const turn of s.turns || []) { if (!turn.answer?.some(item => item.kind === 'exercise')) continue; try { const values = JSON.parse(localStorage.getItem(formKey(s.id, turn.id)) || 'null'); if (values && typeof values === 'object' && !Array.isArray(values)) { if (values.values && typeof values.values === 'object') { turn.formValues = values.values; turn.formInvalidations = values.invalidations || {}; } else turn.formValues = values; } } catch { /* Preserve the rest of the session if a form draft is unreadable. */ } } const references = JSON.parse(localStorage.getItem(referencesKey(s.id)) || 'null'); if (Array.isArray(references)) s.references = references; const viewport = localStorage.getItem(viewportKey(s.id)); if (viewport !== null && Number.isFinite(Number(viewport))) s.viewport = Number(viewport); const draft = JSON.parse(localStorage.getItem(draftKey(s.id)) || 'null'); if (draft) { s.draft = draft.draft; if (draft.attachments) s.attachments = draft.attachments; if (draft.pending) loaded.pendingBySession[s.id] = draft.pending; else delete loaded.pendingBySession[s.id]; } const old = loaded.pendingBySession[s.id]; if (old?.kind === 'quote') { if (!s.references.some(r => r.legacyPending)) s.references.push({ id: uid(), blockId: old.blockId, quote: old.quote, textOffset: old.sourceTextOffset, comment: '', selected: true, attachments: [], legacyPending: old }); delete loaded.pendingBySession[s.id]; } } loaded.pending = loaded.pendingBySession[loaded.active] || null; return loaded; } catch { return initial(); } };
-  let state = readState(), currentSelection = null, currentParagraph = null, focusedBlock = null, bookmarkCandidate = null, editingReference = null, mapOpen = false, relationAnchor = null, pendingFileReads = 0;
+  let state = readState(), currentSelection = null, currentParagraph = null, focusedBlock = null, bookmarkCandidate = null, editingReference = null, mapOpen = false, pendingFileReads = 0;
   let formAttachmentOrigin = null, answerMarking = false, answerMarkingStatusTimer = null;
   function setAnswerMarking(active) {
     const was = answerMarking; answerMarking = active; transcript.classList.toggle('answer-marking', active);
@@ -808,9 +808,10 @@
     const open = document.createElement('button'); open.type = 'button'; open.dataset.mapOpen = s.id; open.textContent = '打开会话'; box.appendChild(open);
     if (s.parent) { const source = document.createElement('button'); source.type = 'button'; source.dataset.mapSource = s.id; source.textContent = '查看提问出处'; box.appendChild(source); }
   }
-  function renderMap() { $('map-tree').replaceChildren(); let root = session(relationAnchor) || current(); const visited = new Set(); while (root.parent && session(root.parent) && !visited.has(root.parent)) { visited.add(root.id); root = session(root.parent); } $('map-tree').appendChild(makeNode(root)); mapDetails(); }
+  function renderMap() { $('map-tree').replaceChildren(); let root = session(state.relationAnchor) || current(); const visited = new Set(); while (root.parent && session(root.parent) && !visited.has(root.parent)) { visited.add(root.id); root = session(root.parent); } $('map-tree').appendChild(makeNode(root)); mapDetails(); }
   function showRelations(open) {
     mapOpen = open;
+    state.relationVisible = open;
     $('conversation-view').hidden = open;
     $('relation-map').hidden = !open;
     $('map-toggle').setAttribute('aria-expanded', String(open));
@@ -819,7 +820,7 @@
   }
   function openMap(fresh = true) {
     persistCurrent();
-    if (fresh || !relationAnchor) { relationAnchor = state.active; state.selected = state.active; }
+    if (fresh || !state.relationAnchor) { state.relationAnchor = state.active; state.selected = state.active; }
     $('relation-tab-wrap').hidden = false;
     $('selection-tools').hidden = true;
     showRelations(true);
@@ -827,16 +828,39 @@
     save();
   }
   function closeMap() { showRelations(false); }
-  $('map-toggle').addEventListener('click', () => openMap()); $('map-close').addEventListener('click', closeMap);
-  $('conversation-tab').addEventListener('click', closeMap); $('relation-tab').addEventListener('click', () => openMap(false));
-  $('relation-tab-close').addEventListener('click', () => { closeMap(); relationAnchor = null; $('relation-tab-wrap').hidden = true; });
+  function restoreRelation() {
+    if (!session(state.relationAnchor)) delete state.relationAnchor;
+    $('relation-tab-wrap').hidden = !state.relationAnchor;
+    showRelations(Boolean(state.relationAnchor && state.relationVisible));
+    if (mapOpen) renderMap();
+  }
+  function selectConversationTab() { closeMap(); save(); }
+  $('map-toggle').addEventListener('click', () => openMap()); $('map-close').addEventListener('click', selectConversationTab);
+  $('conversation-tab').addEventListener('click', selectConversationTab); $('relation-tab').addEventListener('click', () => openMap(false));
+  $('relation-tab-close').addEventListener('click', () => { delete state.relationAnchor; restoreRelation(); save(); });
   $('new-conversation').addEventListener('click', () => { persistCurrent(); trimBlankSessions(); let blank = state.sessions.find(isBlankSession); if (!blank) { blank = { id: uid(), title: '新对话', parent: null, source: null, draft: '', turns: [], references: [], attachments: [], model: defaultModel(), effort: defaultEffort() }; state.sessions.push(blank); } navigate(blank.id); save(); });
   for (const [id, key] of [['conversation-model', 'model'], ['conversation-effort', 'effort']]) $(id).addEventListener('change', () => {
     const target = current(), previous = target[key]; target[key] = $(id).value;
     if (!save()) { if (previous === undefined) delete target[key]; else target[key] = previous; selectStoredValue($(id), key === 'model' ? sessionModel(target) : sessionEffort(target)); }
   });
   $('back-source').addEventListener('click', () => parentSource(current()));
-  $('child-sessions').addEventListener('click', () => { const children = state.sessions.filter(s => s.parent === current().id); if (children.length === 1) { navigate(children[0].id); return; } const menu = $('child-menu'); menu.replaceChildren(); for (const child of children) { const button = document.createElement('button'); button.type = 'button'; button.textContent = child.title; button.addEventListener('click', () => { menu.hidden = true; navigate(child.id); }); menu.appendChild(button); } menu.hidden = !menu.hidden; });
+  function showDownstream(open) {
+    const menu = $('child-menu'), button = $('child-sessions');
+    if (open) {
+      menu.replaceChildren();
+      for (const child of state.sessions.filter(s => s.parent === current().id)) {
+        const choice = document.createElement('button');
+        choice.type = 'button'; choice.textContent = child.title; choice.title = child.title;
+        choice.addEventListener('click', () => { showDownstream(false); navigate(child.id); });
+        menu.appendChild(choice);
+      }
+    }
+    menu.hidden = !open || !menu.childElementCount;
+    button.setAttribute('aria-expanded', String(!menu.hidden));
+  }
+  $('child-sessions').addEventListener('click', () => showDownstream($('child-menu').hidden));
+  document.addEventListener('pointerdown', event => { if (!event.target.closest('#child-menu, #child-sessions')) showDownstream(false); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('child-menu').hidden) { showDownstream(false); $('child-sessions').focus(); } });
   const selectedCopy=()=>currentSelection?.kind==='math'&&currentSelection.math?'$$\n'+currentSelection.math+'\n$$':currentSelection?.quote||'';
   $('selection-tools').addEventListener('pointerdown', e => e.preventDefault()); $('selection-annotate').addEventListener('click',()=>setPending('annotate'));$('selection-branch').addEventListener('click', () => setPending('branch')); $('selection-bookmark').addEventListener('click', () => openBookmark(currentSelection));$('selection-copy').addEventListener('click',()=>copyContextText(selectedCopy()));$('selection-copy-paragraph').addEventListener('click',()=>copyContextText(contextParagraphText(currentParagraph)));
   $('context-menu').addEventListener('pointerdown', e => e.preventDefault()); $('context-annotate').addEventListener('click',()=>setPending('annotate'));$('context-stop-marking').addEventListener('click',()=>{ $('context-menu').hidden = true; setAnswerMarking(false); });$('context-branch').addEventListener('click', () => { $('context-menu').hidden = true; setPending('branch'); }); $('context-bookmark').addEventListener('click', () => { $('context-menu').hidden = true; openBookmark(currentSelection); });$('context-copy').addEventListener('click',()=>copyContextText(selectedCopy()));$('context-copy-paragraph').addEventListener('click',()=>copyContextText(contextParagraphText(currentParagraph)));
@@ -900,11 +924,12 @@
   document.addEventListener('keydown', e => { if (answerMarking && e.key === 'Escape') { setAnswerMarking(false); e.preventDefault(); } });
   window.branchDemo = {
     getState: () => JSON.parse(JSON.stringify(state)),
-    setState: next => { cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = JSON.parse(JSON.stringify(next)); state.bookmarks ||= []; closeMap(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
-    reset: () => { cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = initial(); closeMap(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
+    setState: next => { cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = JSON.parse(JSON.stringify(next)); state.bookmarks ||= []; restoreRelation(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
+    reset: () => { cancelReaderPosition(); for (const s of state.sessions) localStorage.removeItem(draftKey(s.id)); state = initial(); restoreRelation(); renderTranscript(); setComposer(); reader.scrollTop = 0; save(); },
     makeFixture: (turnCount = 120, branchCount = 60) => { const fixture = initial(); const root = fixture.sessions[0]; root.turns = Array.from({ length: turnCount }, (_, i) => ({ id: 'fixture-turn-' + i, question: '测试问题 ' + i, answer: [ { id: 'fixture-block-' + i, kind: 'paragraph', text: '同一阅读场景的固定测试内容。'.repeat(8) } ], demo: true })); for (let i = 0; i < branchCount; i++) fixture.sessions.push({ id: 'fixture-branch-' + i, title: '追问 ' + i, parent: 'root', source: { blockId: 'fixture-block-' + (i % turnCount), quote: '同一阅读场景' }, draft: '', turns: [] }); return fixture; },
     seedPerf: turns => { const fixture = initial(); fixture.sessions[0].turns = turns.map((t, i) => ({ id: t.id || 'fixture-turn-' + i, question: t.question, answer: Array.isArray(t.answer) ? t.answer : [{ id: 'fixture-block-' + i, kind: 'paragraph', text: String(t.answer || '') }], demo: true })); window.branchDemo.setState(fixture); }
   };
   if (!session(state.active)) state.active = state.sessions[0].id;
   renderTranscript(); setComposer(); queueReaderPosition(() => { reader.scrollTop = current().viewport || 0; });
+  restoreRelation();
 })();

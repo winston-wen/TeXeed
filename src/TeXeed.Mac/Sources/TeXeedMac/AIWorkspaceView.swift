@@ -76,7 +76,6 @@ enum AIKeychain {
 
 @MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate {
     var onSelect: ((String) -> Void)?
-    var onNew: (() -> Void)?
     var onDraft: ((String) -> Void)?
     var onSend: ((String) -> Void)?
     var onRetry: ((String) -> Void)?
@@ -84,7 +83,6 @@ enum AIKeychain {
     var onPracticeAttachment: ((String, AIPracticeEdit, String) -> Void)?
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
     var onStop: (() -> Void)?
-    var onSettings: (() -> Void)?
     var onModel: (() -> Void)?
     var onPermissions: (() -> Void)?
     var onRelationships: (() -> Void)?
@@ -103,20 +101,18 @@ enum AIKeychain {
     var onEditAnswer: ((String, String?) -> Void)?
     var onAIRevise: ((String) -> Void)?
     var onRevisionHistory: ((String) -> Void)?
-    private let conversationMenu = NSPopUpButton()
     private let transcript = AIReadingTextView()
     private let reading = NSScrollView()
     private let readerSurface = NSView()
     private weak var revisionSurface: AIRevisionPanel?
     private let composer = AIComposer()
+    private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
     private let mentions = AIMentionPicker()
     private var mentionRoot: String?
     private var mentionContents: [AIMentionCandidate]?
     private var mentionScan: Task<[AIMentionCandidate], Never>?
     private var mentionLookup: Task<Void, Never>?
     private let status = NSTextField(labelWithString: "")
-    private let newButton = ActionButton("新对话", symbol: "plus", fire: {})
-    private let settingsButton = ActionButton("AI 设置", symbol: "gearshape", fire: {})
     private let modelButton = ActionButton("默认模型", fire: {})
     private let sendButton = ActionButton("发送", symbol: "arrow.up.circle.fill", fire: {})
     private let stopButton = ActionButton("停止", symbol: "stop.circle.fill", fire: {})
@@ -124,8 +120,10 @@ enum AIKeychain {
     private let attachmentsButton = ActionButton("附件", fire: {})
     private let referencesButton = ActionButton("引用", fire: {})
     private let bookmarksButton = ActionButton("标签", symbol: "bookmark", fire: {})
-    private let relationButton = ActionButton("会话关系", symbol: "point.3.connected.trianglepath.dotted", fire: {})
-    private let sourceButton = ActionButton("返回追问出处", symbol: "arrow.up.left", fire: {})
+    private let relationButton = ActionButton("会话关系", fire: {})
+    private let sourceButton = ActionButton("↑ 上游会话", fire: {})
+    private let downstreamButton = ActionButton("↓ 下游会话", fire: {})
+    private var downstream: [AIConversationRelation] = []
     private let permissionButton = ActionButton("会话权限", symbol: "lock", fire: {})
     private var visibleReferences: [String: AIReference] = [:]
     private var bodySpans: [BodySpan] = []
@@ -209,8 +207,20 @@ enum AIKeychain {
         composer.backgroundColor = palette.sidebar
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
+        let regular = NSFont(name: "SarasaMonoSC-Regular", size: 15)
+        let font = (dark ? NSFont(name: "SarasaMonoSC-Light", size: 15) : nil)
+            ?? regular ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
+        composer.font = font
+        var typing = composer.typingAttributes
+        typing[.font] = font
+        typing[.foregroundColor] = palette.ink
+        typing[.paragraphStyle] = composer.defaultParagraphStyle
+        composer.typingAttributes = typing
+        composerLines.ink = palette.muted
+        composerLines.paper = palette.sidebar
+        composerLines.needsDisplay = true
         status.textColor = palette.muted
-        for button in [newButton, settingsButton, modelButton, sendButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, permissionButton] {
+        for button in [modelButton, sendButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
@@ -219,16 +229,7 @@ enum AIKeychain {
     func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true) {
         let selected = selectedID ?? notebook?.activeConversationId
         let conversations = notebook?.conversations ?? []
-        conversationMenu.removeAllItems()
-        for item in conversations {
-            let option = NSMenuItem(title: item.title.isEmpty ? "新对话" : item.title, action: nil, keyEquivalent: "")
-            option.representedObject = item.id
-            conversationMenu.menu?.addItem(option)
-        }
         let next = selected.flatMap { id in conversations.first { $0.id == id } } ?? conversations.first
-        if let id = next?.id, let option = conversationMenu.itemArray.first(where: { $0.representedObject as? String == id }) {
-            conversationMenu.select(option)
-        }
         let replacingConversation = next?.id != current?.id
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
@@ -246,7 +247,7 @@ enum AIKeychain {
         if replaceDraft || replacingConversation {
             loadingDraft = true
             let draft = next?.draft ?? ""
-            if composer.string != draft { composer.string = draft }
+            if composer.string != draft { replaceComposerText(draft) }
             loadingDraft = false
         }
         composer.isEditable = next != nil
@@ -254,7 +255,7 @@ enum AIKeychain {
         attachmentsButton.title = "附件" + (next?.attachments.isEmpty == false ? " · \(next!.attachments.count)" : "")
         bookmarksButton.isHidden = next?.bookmarks?.isEmpty != false
         permissionButton.toolTip = next?.permission.label ?? "会话权限"
-        sourceButton.isHidden = next?.branchAnchor == nil
+        updateBranchNavigation(conversations.map(AIConversationRelation.init))
         for control in [referencesButton, attachmentsButton, addAttachment, relationButton, permissionButton] { control.isEnabled = next != nil }
         if transcriptChanged { renderTranscript(scrollToEnd: false) }
         if replacingConversation {
@@ -289,9 +290,7 @@ enum AIKeychain {
         composer.isEditable = current != nil
         stopButton.isHidden = !sending
         sendButton.isHidden = sending
-        newButton.isEnabled = !sending
         modelButton.isEnabled = !sending && current != nil
-        conversationMenu.isEnabled = !sending
         refreshSend()
     }
 
@@ -330,10 +329,17 @@ enum AIKeychain {
         guard composer.string.trimmingCharacters(in: .whitespacesAndNewlines) == submitted.trimmingCharacters(in: .whitespacesAndNewlines)
             else { return false }
         loadingDraft = true
-        composer.string = ""
+        replaceComposerText("")
         loadingDraft = false
         refreshSend()
         return true
+    }
+
+    private func replaceComposerText(_ text: String) {
+        let attributes = composer.typingAttributes
+        composer.textStorage?.setAttributedString(NSAttributedString(string: text, attributes: attributes))
+        composer.typingAttributes = attributes
+        composerLines.textChanged()
     }
 
     private func build() {
@@ -343,11 +349,12 @@ enum AIKeychain {
         root.spacing = 0
         addPinned(root, to: self)
         bookmarksButton.isHidden = true
-        let bar = NSStackView(views: [conversationMenu, NSView(), sourceButton, bookmarksButton, relationButton, newButton, settingsButton])
-        bar.edgeInsets = NSEdgeInsets(top: 4, left: 12, bottom: 4, right: 10)
+        let bar = NSStackView(views: [sourceButton, downstreamButton, NSView(), bookmarksButton, relationButton])
+        bar.edgeInsets = NSEdgeInsets(top: 7, left: 20, bottom: 3, right: 14)
         bar.orientation = .horizontal
         bar.heightAnchor.constraint(equalToConstant: 38).isActive = true
         bar.alignment = .centerY
+        bar.setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
         attach(bar, to: root)
 
         transcript.isEditable = false
@@ -391,20 +398,25 @@ enum AIKeychain {
         input.drawsBackground = false
         composer.isRichText = false
         composer.allowsUndo = true
-        composer.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
-        composer.textContainerInset = NSSize(width: 11, height: 7)
+        let lines = NSMutableParagraphStyle()
+        lines.minimumLineHeight = AIComposerLineNumbers.lineHeight
+        lines.maximumLineHeight = AIComposerLineNumbers.lineHeight
+        composer.defaultParagraphStyle = lines
+        composer.textContainerInset = NSSize(width: 0, height: 12)
+        composer.textContainer?.lineFragmentPadding = 0
         composer.textContainer?.widthTracksTextView = true
         composer.isVerticallyResizable = true
         composer.autoresizingMask = [.width]
         composer.delegate = self
         composer.setAccessibilityLabel("AI 对话输入")
         input.documentView = composer
+        composerLines.attach(to: composer, in: input)
         attach(input, to: root)
         mentions.attach(to: self, above: input)
         mentions.onChoose = { [weak self] in self?.insertMention($0) }
         composer.mentionKey = { [weak self] in self?.mentions.handle($0) ?? false }
         composer.endMentions = { [weak self] in self?.mentions.dismiss() }
-        input.heightAnchor.constraint(equalToConstant: 77).isActive = true
+        input.heightAnchor.constraint(equalToConstant: AIComposerLineNumbers.minimumHeight).isActive = true
 
         let footer = NSStackView(views: [addAttachment, permissionButton, status, NSView(), modelButton, stopButton, sendButton])
         footer.orientation = .horizontal
@@ -415,10 +427,6 @@ enum AIKeychain {
         status.lineBreakMode = .byTruncatingTail
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         attach(footer, to: root)
-        conversationMenu.target = self
-        conversationMenu.action = #selector(selectConversation)
-        newButton.fire = { [weak self] in self?.onNew?() }
-        settingsButton.fire = { [weak self] in self?.onSettings?() }
         bookmarksButton.fire = { [weak self] in self?.showBookmarks() }
         modelButton.fire = { [weak self] in self?.onModel?() }
         stopButton.fire = { [weak self] in self?.onStop?() }
@@ -431,7 +439,14 @@ enum AIKeychain {
         referencesButton.fire = { [weak self] in if let self { onReferences?(referencesButton) } }
         relationButton.fire = { [weak self] in self?.onRelationships?() }
         permissionButton.fire = { [weak self] in self?.onPermissions?() }
+        sourceButton.toolTip = "返回追问出处"
         sourceButton.fire = { [weak self] in self?.onBranchOrigin?() }
+        downstreamButton.fire = { [weak self] in
+            guard let self else { return }
+            let lowerEdge = downstreamButton.isFlipped ? downstreamButton.bounds.maxY : downstreamButton.bounds.minY
+            downstreamButton.menu?.popUp(positioning: nil, at: NSPoint(x: 0, y: lowerEdge), in: downstreamButton)
+        }
+        updateBranchNavigation([])
         stopButton.isHidden = true
     }
 
@@ -1440,12 +1455,31 @@ enum AIKeychain {
     func showNotice(_ message: String) { status.stringValue = message }
     func focusComposer() { window?.makeFirstResponder(composer) }
 
-    @objc private func selectConversation() {
-        if let id = conversationMenu.selectedItem?.representedObject as? String { onSelect?(id) }
+    func updateBranchNavigation(_ conversations: [AIConversationRelation]) {
+        let active = current.flatMap { active in conversations.first { $0.id == active.id } }
+        sourceButton.isEnabled = active?.parentConversationId != nil
+        let children = active.map { active in conversations.filter { $0.parentConversationId == active.id } } ?? []
+        downstreamButton.isEnabled = !children.isEmpty
+        guard children != downstream else { return }
+        downstream = children
+        let menu = NSMenu()
+        for child in children {
+            let choice = NSMenuItem(title: child.title, action: #selector(selectDownstream(_:)), keyEquivalent: "")
+            choice.representedObject = child.id
+            choice.toolTip = child.title
+            choice.target = self
+            menu.addItem(choice)
+        }
+        downstreamButton.menu = menu
+    }
+
+    @objc private func selectDownstream(_ item: NSMenuItem) {
+        if let id = item.representedObject as? String { onSelect?(id) }
     }
 
     func textDidChange(_ notification: Notification) {
         guard notification.object as? NSTextView === composer, !loadingDraft else { return }
+        composerLines.textChanged()
         refreshSend()
         onDraft?(composer.string)
         refreshMentions()
@@ -1516,7 +1550,7 @@ enum AIKeychain {
     func restoreDraft(_ prior: String, ifMatching expected: String) {
         guard composer.string == expected else { return }
         loadingDraft = true
-        composer.string = prior
+        replaceComposerText(prior)
         composer.setSelectedRange(NSRange(location: (prior as NSString).length, length: 0))
         loadingDraft = false
         refreshSend()

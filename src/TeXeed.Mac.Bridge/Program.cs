@@ -61,7 +61,7 @@ internal static partial class Program
         if (request.Command == BridgeCommand.AiProjectCreate)
             return await MacProjectToolSession.CreateSourceAsync(Required(request.Root, "root"), Required(request.Path, "path"),
                 Required(request.Text, "text"), ct);
-        if (request.Command is BridgeCommand.AiHistory or BridgeCommand.AiHistoryRename or BridgeCommand.AiHistoryDelete)
+        if (request.Command is BridgeCommand.AiHistory or BridgeCommand.AiHistoryRename or BridgeCommand.AiHistoryDelete or BridgeCommand.AiRelations)
             return await ExecuteAiHistoryAsync(request, ct);
         if (request.Command == BridgeCommand.AiMathAssets) return await RenderAiMathAsync(Required(request.MathSpecs, "mathSpecs"), ct);
         if (request.Command is BridgeCommand.AiOAuthLogin or BridgeCommand.AiOAuthRefresh)
@@ -196,7 +196,7 @@ internal static partial class Program
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
         AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin,
         AiRevisionDelete, AiRevisionCancel,
-        AiHistory, AiHistoryRename, AiHistoryDelete
+        AiHistory, AiHistoryRename, AiHistoryDelete, AiRelations
     }
     private sealed record DraftChange(string Original, string Content);
     private sealed record BridgeResponse(bool Ok, object? Result, string? Error);

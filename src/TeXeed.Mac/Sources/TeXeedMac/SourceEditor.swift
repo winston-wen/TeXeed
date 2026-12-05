@@ -696,13 +696,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     }
 
     func lineIndex(at offset: Int) -> Int {
-        var lower = 0
-        var upper = lineStarts.count
-        while upper - lower > 1 {
-            let middle = (lower + upper) / 2
-            if lineStarts[middle] <= offset { lower = middle } else { upper = middle }
-        }
-        return lower
+        EditorLineIndex.line(at: offset, starts: lineStarts)
     }
 
     func sourceLocation(at offset: Int) -> (line: Int, column: Int) {
@@ -773,16 +767,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         guard editedMask.contains(.editedCharacters) else { return }
         previouslyPresentedMarkdown = nil
         let source = storage.string as NSString
-        var starts = [0]
-        var offset = 0
-        while offset < source.length {
-            var end = 0
-            var contentsEnd = 0
-            source.getLineStart(nil, end: &end, contentsEnd: &contentsEnd, for: NSRange(location: offset, length: 0))
-            if end > contentsEnd { starts.append(end) }
-            offset = end
-        }
-        lineStarts = starts
+        lineStarts = EditorLineIndex.starts(in: source)
 
         let lower = min(editedRange.location, source.length)
         let upper = min(NSMaxRange(editedRange), source.length)

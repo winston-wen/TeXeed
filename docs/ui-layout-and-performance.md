@@ -1336,3 +1336,15 @@ Apple M6、macOS 27.2.1，同一右栏打开五个源码、PDF 和设置标签�
 | ⇧⌘P 打开 | 136.33／130.96 ms | −13.51 到 +9.38 MB | 52／52 |
 
 每组的三种入口按表格顺序操作。旧版先栅格化纵向第 1 页，候选版先栅格化横向第 2 页。净堆差按原生 `malloc` 在用字节统计，五对样本的增减方向混合，未拆分 PDFKit、AppKit 缓存及栅格的实际影响。 [复测脚本](../tests/TeXeed.Mac.Tests/print_entry_native/run.py) · [原始样本](../tests/performance-baselines/macos-print-entry-20261205/native.json)
+
+### macOS 会话关系标签（2026-12-05）
+
+Apple M6、macOS 27.2.1，使用 1280 × 795 点的原生窗口、同一个 .NET Release 桥接和未经优化的 Swift 测试程序。夹具包含两条有关联的会话、一条无关会话和三页 PDF。构建 6 `22f7167` 与候选各运行两次，第二次颠倒先后顺序。每次预热两次后记录同一个关系视图的七次打开操作。净堆取操作前与点击后 500 ms 的原生 `malloc` 在用字节差，覆盖视图状态的延迟保存。 [逐次样本](../tests/performance-baselines/macos-ai-relations-20261205/native.json)
+
+点击并完成同步布局的中位数从 4.21–4.47 ms 降至 3.05–3.22 ms，两次净堆中位数从 255,264–258,304 B 降至 41,632–41,696 B。构建 6 重开时累计持有 3 至 9 个关系视图，候选复用同一视图。两版均显示 108 个原生视图和 32 个控件。同一保存状态在构建 6 丢失两个关系标签，候选恢复两个标签、活动分栏和三页 PDF。Mac 回源选区中心为 265.0／530.0 点，Windows 为 235.225／470.45 DIP。
+
+执行 `python3 tests/TeXeed.Mac.Tests/ai_relations_native/run.py --bridge /绝对路径/TeXeed.Mac.Bridge` 验证恢复、焦点、改名和上下游操作。添加 `--measure` 重复打开关系图，用 `--sources` 指定构建 6 的 Swift 源码可复测对照组。 [原生复测脚本](../tests/TeXeed.Mac.Tests/ai_relations_native/run.py)
+
+### macOS AI 输入区行号（2026-12-05）
+
+Apple M6、macOS 27.2.1，420 × 450 点的独立 AppKit 窗口，构建 7 `b21dee9` 和候选均用同一桥接包。预热后交错测量五对进程，录入长首行和后续逻辑行，再滚到末尾。计时含两轮各 18 ms 的延迟布局。两版录入同步中位数为 6.20→6.45 ms，稳定耗时 45.76→45.52 ms，滚动稳定耗时 39.09→39.20 ms。录入闭合后 AppKit 净堆中位数 0.51→0.88 MB，包含 15 点输入字形、固定行框和行号布局。滚动阶段净堆中位数均为 0 B。输入区稳定时两版本均为 16 个控件，候选可见视图 47 个，构建 7 空栏为 44 个、录入后为 48 个。 [复测程序及逐次样本](../tests/performance-baselines/macos-ai-composer-20261205/)

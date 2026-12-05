@@ -46,7 +46,6 @@ import AppKit
     var onSettingsRequested: (() -> Void)?
     var onRelationshipRequested: ((AINotebook, String) -> Void)?
     var onOpenConversation: ((String, AIAnswerAnchor?, String?, AINotebook?) -> Void)?
-    var onNewConversation: (() -> Void)?
     var onNotebookChange: ((AINotebook) -> Void)?
     var currentConversationID: String? { selectedID }
     var projectRoot: String? { root }
@@ -95,7 +94,6 @@ import AppKit
         self.view = view
         self.window = window
         view.onSelect = { [weak self] in self?.select($0) }
-        view.onNew = { [weak self] in self?.newConversation() }
         view.onDraft = { [weak self] in self?.draftChanged($0) }
         view.onSend = { [weak self] in self?.send($0) }
         view.onRetry = { [weak self] id in
@@ -106,7 +104,6 @@ import AppKit
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
         view.onPracticeAction = { [weak self] turn, action in self?.performPractice(turn: turn, action: action) }
-        view.onSettings = { [weak self] in self?.settings() }
         view.onModel = { [weak self] in self?.chooseModel() }
         view.onPermissions = { [weak self] in self?.changePermissions() }
         view.onRelationships = { [weak self] in self?.showRelationships() }
@@ -489,22 +486,6 @@ import AppKit
                 guard self.root == root else { return }
                 apply(value, selection: id)
                 if let anchor { view.reveal(anchor, owner: owner) }
-            } catch { alert(error) }
-        }
-    }
-
-    private func newConversation() {
-        if let onNewConversation { onNewConversation(); return }
-        guard sendTask == nil, let root else { return }
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await flushDraft()
-                try await closeRevisionPanel()
-                var request = BridgeRequest("aiNew")
-                request.root = root
-                let value: AINotebook = try await Bridge.required(request)
-                if self.root == root { apply(value) }
             } catch { alert(error) }
         }
     }
