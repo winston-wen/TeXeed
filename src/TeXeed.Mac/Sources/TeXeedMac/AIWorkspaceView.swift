@@ -580,8 +580,9 @@ enum AIKeychain {
         }
         for (button, minimum, maximum) in [(modelButton, 94.0, 190.0), (effortButton, 48.0, 112.0), (permissionButton, 65.0, 122.0)] {
             let width = button.widthAnchor.constraint(greaterThanOrEqualToConstant: minimum)
-            width.priority = .defaultHigh
+            width.priority = .defaultLow
             width.isActive = true
+            button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             button.widthAnchor.constraint(lessThanOrEqualToConstant: maximum).isActive = true
         }
         modelButton.fire = { [weak self] in if let self { onModel?(.model, modelButton) } }
