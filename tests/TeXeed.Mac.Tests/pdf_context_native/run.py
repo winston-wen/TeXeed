@@ -16,6 +16,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--measure-source-menus", action="store_true")
+    parser.add_argument("--zoom-pdf", type=Path, help="Check PDF viewport anchors against this exact fixture")
+    parser.add_argument("--record-zoom", action="store_true", help="Record the old behavior before assertions")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/pdf-context-native")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -26,18 +28,23 @@ def main():
         if path.name != "AppDelegate.swift":
             shutil.copy2(path, sources)
     probe = evidence / "Probe"
-    optimization = ["-O"] if args.measure_source_menus else []
+    optimization = ["-O"] if args.measure_source_menus or args.zoom_pdf else []
     subprocess.run(["swiftc", *optimization, "-swift-version", "5", "-parse-as-library",
                     *map(str, sorted(sources.glob("*.swift"))), str(HERE / "Probe.swift"), "-o", str(probe)],
                    check=True, timeout=240)
     print(f"Evidence: {evidence}", flush=True)
     scenario = ["--measure-source-menus"] if args.measure_source_menus else []
+    if args.zoom_pdf:
+        scenario += ["--zoom-pdf", str(args.zoom_pdf.resolve())]
+    if args.record_zoom:
+        scenario.append("--record-zoom")
     result = subprocess.run([str(probe), str(evidence), *scenario], capture_output=True, text=True, timeout=45)
     log = result.stdout + result.stderr
     (evidence / "probe.log").write_text(log)
     print(log, end="")
     result.check_returncode()
-    if not args.measure_source_menus and "PASS native PDF and text context dispatch" not in result.stdout:
+    success = "PASS native PDF toolbar, pointer wheel and resize anchors" if args.zoom_pdf else "PASS native PDF and text context dispatch"
+    if not args.measure_source_menus and success not in result.stdout:
         raise RuntimeError("Native context-menu probe exited before its success check")
 
 

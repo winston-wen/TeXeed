@@ -10,6 +10,10 @@ import PDFKit
     }
 }
 
+@MainActor private final class PDFAnchorProbeWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+}
+
 @main @MainActor
 private struct PDFContextProbe {
     struct Failure: LocalizedError {
@@ -24,6 +28,8 @@ private struct PDFContextProbe {
             do {
                 if CommandLine.arguments.contains("--measure-source-menus") {
                     try await measureSourceMenus()
+                } else if let zoom = CommandLine.arguments.firstIndex(of: "--zoom-pdf") {
+                    try await runZoom(source: URL(fileURLWithPath: CommandLine.arguments[zoom + 1]))
                 } else {
                     try await run()
                 }
@@ -36,6 +42,200 @@ private struct PDFContextProbe {
         }
         app.run()
         exit(2)
+    }
+
+    static func runZoom(source: URL) async throws {
+        let recording = CommandLine.arguments.contains("--record-zoom")
+        let initial = NSSize(width: 520, height: 670)
+        let window = PDFAnchorProbeWindow(contentRect: NSRect(origin: NSPoint(x: -2500, y: 50), size: initial),
+                                          styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let preview = PDFPreview(frame: NSRect(origin: .zero, size: initial))
+        let host = try unwrap(window.contentView, "Missing native host")
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(preview)
+        let previewWidth = preview.widthAnchor.constraint(equalToConstant: initial.width)
+        NSLayoutConstraint.activate([
+            preview.leadingAnchor.constraint(equalTo: host.leadingAnchor), previewWidth,
+            preview.topAnchor.constraint(equalTo: host.topAnchor), preview.heightAnchor.constraint(equalToConstant: initial.height)
+        ])
+        window.orderFrontRegardless()
+        defer { window.orderOut(nil) }
+        window.setContentSize(initial)
+        preview.display(source)
+        host.layoutSubtreeIfNeeded()
+        let viewer = try unwrap(preview.subviews.first { $0 is PDFView } as? PDFView, "Missing PDFKit view")
+        let document = try unwrap(viewer.document, "Missing PDF test document")
+        let page = try unwrap(document.page(at: 1), "Missing landscape second page")
+        let clip = try unwrap(viewer.documentView?.enclosingScrollView?.contentView, "Missing PDF scroll viewport")
+        let pageBounds = page.bounds(for: viewer.displayBox)
+        let center = NSPoint(x: pageBounds.midX, y: pageBounds.midY)
+        let windowsManualScale = 0.65 * 96 / 72
+        let buttons = preview.subviews.compactMap { $0 as? NSStackView }.flatMap(\.arrangedSubviews).compactMap { $0 as? NSButton }
+        let zoomIn = try unwrap(buttons.first { $0.toolTip == "放大" }, "Missing print preview zoom-in button")
+        let zoomOut = try unwrap(buttons.first { $0.toolTip == "缩小" }, "Missing print preview zoom-out button")
+        let fit = try unwrap(buttons.first { $0.toolTip == "适合宽度" }, "Missing fit-width button")
+        var samples: [[String: Any]] = []
+        var started = ContinuousClock.now
+        var heapBefore = 0
+
+        func heap() -> Int {
+            var statistics = malloc_statistics_t()
+            malloc_zone_statistics(nil, &statistics)
+            return Int(statistics.size_in_use)
+        }
+
+        func beginAction() {
+            heapBefore = heap()
+            started = .now
+        }
+
+        func controlCount(_ view: NSView) -> Int {
+            if view.isHiddenOrHasHiddenAncestor || view.visibleRect.isEmpty { return 0 }
+            return (view is NSControl ? 1 : 0) + view.subviews.map(controlCount).reduce(0, +)
+        }
+
+        func settle() async throws {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(54))
+            host.layoutSubtreeIfNeeded()
+        }
+
+        func centerPage(_ zoom: Double) async throws {
+            preview.restoreReadingState(.init(page: 2, zoom: zoom, fitWidth: false, x: center.x, y: center.y))
+            try await settle()
+        }
+
+        func screenPoint(_ point: NSPoint, on page: PDFPage) -> NSPoint {
+            let local = viewer.convert(point, from: page)
+            let viewport = viewer.convert(clip.bounds, from: clip)
+            return NSPoint(x: local.x - viewport.minX, y: local.y - viewport.minY)
+        }
+
+        func report(_ name: String, point: NSPoint, page: PDFPage, before: NSPoint, beforeZoom: CGFloat,
+                    adjustment: NSPoint = .zero, handled: Bool? = nil, factor: CGFloat? = nil) throws {
+            let after = screenPoint(point, on: page)
+            let delta = hypot(after.x - before.x - adjustment.x, after.y - before.y - adjustment.y)
+            let viewport = viewer.convert(clip.bounds, from: clip)
+            let elapsed = (ContinuousClock.now - started).components
+            let milliseconds = Double(elapsed.seconds) * 1000 + Double(elapsed.attoseconds) / 1e15
+            let extraHeap = heap() - heapBefore
+            samples.append(["operation": name, "page": document.index(for: page) + 1, "documentPoint": [point.x, point.y],
+                            "currentPage": preview.currentPageNumber ?? 0, "settledMilliseconds": milliseconds,
+                            "visibleControls": controlCount(preview), "netHeapBytes": extraHeap,
+                            "viewport": [viewport.width, viewport.height], "preview": [preview.bounds.width, preview.bounds.height],
+                            "before": [before.x, before.y], "after": [after.x, after.y],
+                            "adjustment": [adjustment.x, adjustment.y], "error": delta, "oldScale": beforeZoom, "newScale": viewer.scaleFactor,
+                            "handled": handled as Any? ?? NSNull()])
+            if !recording {
+                try require(delta < 1.1, "\(name) moved the selected page point: \(before) → \(after), target shift \(adjustment)")
+                if let handled { try require(handled, "\(name) failed to consume the modifier wheel") }
+                if let factor { try require(abs(viewer.scaleFactor - beforeZoom * factor) < 0.005, "\(name) used the wrong zoom step") }
+            }
+        }
+
+        func wheel(at viewPoint: NSPoint, direction: Int32) throws -> Bool {
+            let quartz = try unwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1,
+                                            wheel1: direction, wheel2: 0, wheel3: 0), "Cannot make native scroll event")
+            let screen = window.convertPoint(toScreen: viewer.convert(viewPoint, to: nil))
+            quartz.location = NSPoint(x: screen.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - screen.y)
+            quartz.flags = .maskControl
+            return preview.handlePreviewEvent(try unwrap(NSEvent(cgEvent: quartz), "Missing native Control-wheel event"))
+        }
+
+        try await centerPage(windowsManualScale)
+        let viewport = viewer.convert(clip.bounds, from: clip)
+        try require(abs(viewport.width - initial.width) <= 2,
+                    "Unexpected viewport \(viewport.size), preview \(preview.frame), host \(host.frame), viewer \(viewer.frame)")
+        for (button, name, step) in [(zoomIn, "toolbar-in", CGFloat(1.15)), (zoomOut, "toolbar-out", CGFloat(1 / 1.15))] {
+            let old = viewer.scaleFactor
+            let before = screenPoint(center, on: page)
+            beginAction()
+            button.performClick(nil)
+            try await settle()
+            try report(name, point: center, page: page, before: before, beforeZoom: old, factor: step)
+        }
+
+        try await centerPage(windowsManualScale)
+        let pointerPagePoint = NSPoint(x: 263.884605, y: pageBounds.maxY - 247.153846)
+        for direction: Int32 in [1, -1] {
+            let old = viewer.scaleFactor
+            let before = screenPoint(pointerPagePoint, on: page)
+            let point = viewer.convert(pointerPagePoint, from: page)
+            beginAction()
+            let handled = try wheel(at: point, direction: direction)
+            try await settle()
+            try report(direction > 0 ? "wheel-in-interior" : "wheel-out-interior", point: pointerPagePoint, page: page,
+                       before: before, beforeZoom: old, handled: handled, factor: direction > 0 ? 1.1 : 1 / 1.1)
+        }
+
+        let thirdPage = try unwrap(document.page(at: 2), "Missing smaller third page")
+        let thirdPageBounds = thirdPage.bounds(for: viewer.displayBox)
+        preview.restoreReadingState(.init(page: 3, zoom: windowsManualScale, fitWidth: false,
+                                          x: thirdPageBounds.midX, y: thirdPageBounds.midY))
+        try await settle()
+        let thirdPoint = NSPoint(x: 54, y: thirdPageBounds.maxY - 164.076919)
+        let thirdBefore = screenPoint(thirdPoint, on: thirdPage)
+        let thirdZoom = viewer.scaleFactor
+        beginAction()
+        let handledThird = try wheel(at: viewer.convert(thirdPoint, from: thirdPage), direction: 1)
+        try await settle()
+        try report("wheel-third-page", point: thirdPoint, page: thirdPage, before: thirdBefore, beforeZoom: thirdZoom,
+                   handled: handledThird, factor: 1.1)
+
+        preview.restoreReadingState(.init(page: 2, zoom: windowsManualScale, fitWidth: false, x: center.x, y: pageBounds.maxY - 45))
+        try await settle()
+        let firstPage = try unwrap(document.page(at: 0), "Missing portrait first page")
+        let secondBounds = viewer.convert(pageBounds, from: page)
+        let firstBounds = viewer.convert(firstPage.bounds(for: viewer.displayBox), from: firstPage)
+        let firstBelow = firstBounds.midY < secondBounds.midY
+        let edge = firstBelow ? secondBounds.minY : secondBounds.maxY
+        let firstEdge = firstBelow ? firstBounds.maxY : firstBounds.minY
+        let gap = NSPoint(x: secondBounds.midX, y: edge + (firstEdge - edge) / 3)
+        let edgePoint = viewer.convert(NSPoint(x: gap.x, y: edge), to: page)
+        try require(viewer.page(for: gap, nearest: false) == nil, "The wheel fixture did not hit a gap")
+        let beforeGap = screenPoint(edgePoint, on: page)
+        let gapZoom = viewer.scaleFactor
+        beginAction()
+        let handledGap = try wheel(at: gap, direction: 1)
+        try await settle()
+        try report("wheel-nearest-gap", point: edgePoint, page: page, before: beforeGap, beforeZoom: gapZoom,
+                   handled: handledGap, factor: 1.1)
+
+        for (name, autoFit, crop) in [("resize-manual", false, false), ("resize-fit", true, false),
+                                     ("resize-cropped-fit", true, true)] {
+            try await centerPage(windowsManualScale)
+            if autoFit { fit.performClick(nil); try await settle() }
+            if crop {
+                let originalBounds = page.bounds(for: viewer.displayBox)
+                preview.applyAppearance(dark: false, invert: false, autoCrop: true)
+                try await until({ page.bounds(for: viewer.displayBox) != originalBounds }, "PDF crop analysis did not change page two")
+                let cropped = page.bounds(for: viewer.displayBox)
+                preview.restoreReadingState(.init(page: 2, zoom: Double(viewer.scaleFactor), fitWidth: true,
+                                                  x: cropped.midX, y: cropped.midY))
+                try await settle()
+            }
+            let oldClip = clip.bounds
+            let readingCenter = NSPoint(x: oldClip.midX, y: oldClip.midY)
+            let viewerPoint = viewer.convert(readingCenter, from: clip)
+            let originalPage = try unwrap(viewer.page(for: viewerPoint, nearest: false), "Reading center missed its original page")
+            let readingPoint = viewer.convert(viewerPoint, to: originalPage)
+            for width in [420.0, 330.0, initial.width] {
+                let before = screenPoint(readingPoint, on: originalPage)
+                let oldSize = viewer.convert(clip.bounds, from: clip).size
+                let oldZoom = viewer.scaleFactor
+                beginAction()
+                window.setContentSize(NSSize(width: width, height: initial.height))
+                previewWidth.constant = width
+                try await settle()
+                let size = viewer.convert(clip.bounds, from: clip).size
+                let adjustment = NSPoint(x: (size.width - oldSize.width) / 2, y: (size.height - oldSize.height) / 2)
+                try report(name, point: readingPoint, page: originalPage, before: before,
+                           beforeZoom: oldZoom, adjustment: adjustment, factor: autoFit ? nil : 1)
+            }
+        }
+        let json = try JSONSerialization.data(withJSONObject: samples, options: [.prettyPrinted, .sortedKeys])
+        FileHandle.standardOutput.write(json + Data([10]))
+        print("PASS native PDF toolbar, pointer wheel and resize anchors")
     }
 
     static func run() async throws {

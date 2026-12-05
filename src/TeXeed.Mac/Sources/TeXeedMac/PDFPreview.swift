@@ -59,6 +59,10 @@ final class PDFPreview: NSView {
     private var secondaryMenu: Task<Void, Never>?
     private var highlight: (page: PDFPage, annotation: PDFAnnotation)?
     private var highlightTimer: Task<Void, Never>?
+    private var adjustingViewport = false
+    private weak var paddedScroll: NSScrollView?
+    private var ordinaryInsets = NSEdgeInsets()
+    private var automaticInsets = true
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -169,17 +173,13 @@ final class PDFPreview: NSView {
     }
 
     func readingState() -> PDFReadingState? {
-        guard let number = currentPageNumber, let page = viewer.currentPage else { return nil }
+        guard let number = currentPageNumber else { return nil }
         let zoom = Double(viewer.scaleFactor)
         guard zoom.isFinite, zoom > 0 else { return nil }
-        let point = (viewer.documentView?.enclosingScrollView?.contentView).flatMap { clip -> CGPoint? in
-            guard !clip.bounds.isEmpty else { return nil }
-            let center = CGPoint(x: clip.bounds.midX, y: clip.bounds.midY)
-            let point = viewer.convert(viewer.convert(center, from: clip), to: page)
-            return point.x.isFinite && point.y.isFinite ? point : nil
-        }
-        return PDFReadingState(page: number, zoom: zoom, fitWidth: viewer.autoScales,
-                               x: point.map { Double($0.x) }, y: point.map { Double($0.y) })
+        let anchor = captureViewportAnchor()
+        return PDFReadingState(page: anchor.map { $0.document.index(for: $0.page) + 1 } ?? number,
+                               zoom: zoom, fitWidth: viewer.autoScales,
+                               x: anchor.map { Double($0.point.x) }, y: anchor.map { Double($0.point.y) })
     }
 
     func restoreReadingState(_ state: PDFReadingState) {
@@ -213,6 +213,7 @@ final class PDFPreview: NSView {
 
         cancelAnnotation()
         clearHighlight()
+        resetViewportPadding()
         resetCropAnalysis()
         displayedURL = key
         originalData = data
@@ -278,6 +279,10 @@ final class PDFPreview: NSView {
         viewer.maxScaleFactor = 3
         viewer.autoScales = true
         viewer.contextMenu = { [weak self] event in self?.contextMenu(at: event.locationInWindow) }
+        viewer.preserveViewportBeforeResize = { [weak self] in
+            guard let self, !adjustingViewport, let anchor = captureViewportAnchor() else { return nil }
+            return { [weak self] in self?.restoreViewportAnchor(anchor, followViewportCenter: true) }
+        }
         annotationOverlay.viewer = viewer
 
         emptyLabel.textColor = .secondaryLabelColor
@@ -352,6 +357,7 @@ final class PDFPreview: NSView {
     }
 
     private func clear(message: String) {
+        resetViewportPadding()
         cancelAnnotation()
         clearHighlight()
         resetCropAnalysis()
@@ -393,13 +399,11 @@ final class PDFPreview: NSView {
         viewer.go(to: page)
         guard position.page <= document.pageCount, let x = position.x, let y = position.y,
               x.isFinite, y.isFinite, let scroll = viewer.documentView?.enclosingScrollView else { return }
-        let clip = scroll.contentView
+        let viewport = viewer.convert(scroll.contentView.bounds, from: scroll.contentView)
         let bounds = page.bounds(for: viewer.displayBox)
         let point = CGPoint(x: min(max(x, bounds.minX), bounds.maxX), y: min(max(y, bounds.minY), bounds.maxY))
-        let pointInClip = clip.convert(viewer.convert(point, from: page), from: viewer)
-        let origin = CGPoint(x: pointInClip.x - clip.bounds.width / 2, y: pointInClip.y - clip.bounds.height / 2)
-        clip.scroll(to: clip.constrainBoundsRect(CGRect(origin: origin, size: clip.bounds.size)).origin)
-        scroll.reflectScrolledClipView(clip)
+        let center = NSPoint(x: viewport.width / 2, y: viewport.height / 2)
+        restoreViewportAnchor(.init(document: document, page: page, point: point, offset: center, viewportSize: viewport.size))
     }
 
     private func updatePaperAppearance() {
@@ -528,20 +532,118 @@ final class PDFPreview: NSView {
 
     @objc private func previousPage() { noteUserNavigation(); viewer.goToPreviousPage(self) }
     @objc private func nextPage() { noteUserNavigation(); viewer.goToNextPage(self) }
-    @objc private func fitWidth() { noteUserNavigation(); viewer.autoScales = true; updateControls() }
+    @objc private func fitWidth() {
+        let anchor = captureViewportAnchor()
+        noteUserNavigation()
+        viewer.autoScales = true
+        if let anchor { restoreViewportAnchor(anchor) }
+        updateControls()
+    }
     @objc private func zoomOut() { setZoom(viewer.scaleFactor / 1.15) }
     @objc private func zoomIn() { setZoom(viewer.scaleFactor * 1.15) }
 
-    private func setZoom(_ scale: CGFloat) {
+    private func setZoom(_ scale: CGFloat, at point: NSPoint? = nil) {
+        let anchor = captureViewportAnchor(at: point)
         noteUserNavigation()
         viewer.autoScales = false
-        viewer.scaleFactor = scale
+        viewer.scaleFactor = min(max(scale, viewer.minScaleFactor), viewer.maxScaleFactor)
+        if let anchor { restoreViewportAnchor(anchor) }
         updateControls()
+    }
+
+    private struct ViewportAnchor {
+        let document: PDFDocument
+        let page: PDFPage
+        let point: NSPoint
+        let offset: NSPoint
+        let viewportSize: NSSize
+    }
+
+    private func captureViewportAnchor(at input: NSPoint? = nil) -> ViewportAnchor? {
+        guard let document = viewer.document, let clip = viewer.documentView?.enclosingScrollView?.contentView else { return nil }
+        let viewport = viewer.convert(clip.bounds, from: clip)
+        guard viewport.width > 0, viewport.height > 0 else { return nil }
+        let point = input ?? NSPoint(x: viewport.midX, y: viewport.midY)
+        guard let nearest = viewer.page(for: point, nearest: true) else { return nil }
+        let index = document.index(for: nearest)
+        guard index < document.pageCount else { return nil }
+        // In a continuous column the nearest content may be the adjoining page at a gutter.
+        var best: (page: PDFPage, screenPoint: NSPoint, distance: CGFloat)?
+        for candidate in max(0, index - 1)...min(document.pageCount - 1, index + 1) {
+            guard let page = document.page(at: candidate) else { continue }
+            let rect = viewer.convert(page.bounds(for: viewer.displayBox), from: page)
+            let clamped = NSPoint(x: min(max(point.x, rect.minX), rect.maxX), y: min(max(point.y, rect.minY), rect.maxY))
+            let distance = hypot(clamped.x - point.x, clamped.y - point.y)
+            if let best, distance >= best.distance { continue }
+            best = (page, clamped, distance)
+        }
+        guard let best else { return nil }
+        let pagePoint = viewer.convert(best.screenPoint, to: best.page)
+        guard pagePoint.x.isFinite, pagePoint.y.isFinite else { return nil }
+        return ViewportAnchor(document: document, page: best.page, point: pagePoint,
+                              offset: NSPoint(x: best.screenPoint.x - viewport.minX, y: best.screenPoint.y - viewport.minY),
+                              viewportSize: viewport.size)
+    }
+
+    private func resetViewportPadding() {
+        guard let scroll = paddedScroll else { return }
+        paddedScroll = nil
+        scroll.contentInsets = ordinaryInsets
+        scroll.automaticallyAdjustsContentInsets = automaticInsets
+    }
+
+    private func restoreViewportAnchor(_ anchor: ViewportAnchor, followViewportCenter: Bool = false) {
+        guard viewer.document === anchor.document, !adjustingViewport else { return }
+        adjustingViewport = true
+        defer { adjustingViewport = false }
+        resetViewportPadding()
+        viewer.layoutSubtreeIfNeeded()
+        guard let scroll = viewer.documentView?.enclosingScrollView else { return }
+        let clip = scroll.contentView
+        let viewport = viewer.convert(clip.bounds, from: clip)
+        guard clip.bounds.width > 0, clip.bounds.height > 0, viewport.width > 0, viewport.height > 0 else { return }
+        let shiftX = followViewportCenter ? (viewport.width - anchor.viewportSize.width) / 2 : 0
+        let shiftY = followViewportCenter ? (viewport.height - anchor.viewportSize.height) / 2 : 0
+        let target = NSPoint(x: min(max(anchor.offset.x + shiftX, 0), viewport.width) + viewport.minX,
+                             y: min(max(anchor.offset.y + shiftY, 0), viewport.height) + viewport.minY)
+        for _ in 0..<5 {
+            let desired = clip.convert(target, from: viewer)
+            let actual = clip.convert(viewer.convert(anchor.point, from: anchor.page), from: viewer)
+            let dx = actual.x - desired.x, dy = actual.y - desired.y
+            let physicalX = viewport.width / clip.bounds.width, physicalY = viewport.height / clip.bounds.height
+            if abs(dx * physicalX) < 0.05 && abs(dy * physicalY) < 0.05 { break }
+            let proposal = clip.bounds.offsetBy(dx: dx, dy: dy)
+            let constrained = clip.constrainBoundsRect(proposal)
+            let missingX = (proposal.minX - constrained.minX) * physicalX
+            let missingY = (proposal.minY - constrained.minY) * physicalY * (clip.isFlipped ? 1 : -1)
+            if abs(missingX) > 0.05 || abs(missingY) > 0.05 {
+                addViewportPadding(to: scroll, x: missingX, y: missingY)
+                continue
+            }
+            clip.scroll(to: constrained.origin)
+            scroll.reflectScrolledClipView(clip)
+        }
+        annotationOverlay.refreshAfterScroll()
+    }
+
+    private func addViewportPadding(to scroll: NSScrollView, x: CGFloat, y: CGFloat) {
+        if paddedScroll == nil {
+            paddedScroll = scroll
+            ordinaryInsets = scroll.contentInsets
+            automaticInsets = scroll.automaticallyAdjustsContentInsets
+            scroll.automaticallyAdjustsContentInsets = false
+        }
+        var insets = scroll.contentInsets
+        insets.left += max(0, -x)
+        insets.right += max(0, x)
+        insets.top += max(0, -y)
+        insets.bottom += max(0, y)
+        scroll.contentInsets = insets
     }
 
     @objc private func didScroll(_ notification: Notification) {
         guard let scroll = notification.object as? NSScrollView,
-              scroll === viewer.documentView?.enclosingScrollView else { return }
+              scroll === viewer.documentView?.enclosingScrollView, !adjustingViewport else { return }
         noteUserNavigation()
     }
 
@@ -565,7 +667,12 @@ final class PDFPreview: NSView {
     // PDFKit's document view owns its own cursor menus. Resolve the preview under
     // the pointer before AppKit forwards the event to any of those subviews.
     func handlePreviewEvent(_ event: NSEvent) -> Bool {
-        guard let window, event.window === window, !isHiddenOrHasHiddenAncestor else { return false }
+        guard let window, !isHiddenOrHasHiddenAncestor else { return false }
+        let windowPoint: NSPoint
+        if event.window === window { windowPoint = event.locationInWindow }
+        else if event.type == .scrollWheel, event.window == nil, window.isKeyWindow {
+            windowPoint = window.convertPoint(fromScreen: event.locationInWindow)
+        } else { return false }
         switch event.type {
         case .cursorUpdate:
             guard marking, eventHitsViewer(event) else { return false }
@@ -578,8 +685,14 @@ final class PDFPreview: NSView {
             clearAnnotationSelection()
             return true
         case .scrollWheel:
-            if event.momentumPhase.isEmpty, eventHitsViewer(event) { onUserInteraction?() }
-            return false
+            guard event.momentumPhase.isEmpty, eventHitsViewer(at: windowPoint) else { return false }
+            onUserInteraction?()
+            let modifiers = event.modifierFlags.intersection([.control, .command, .shift, .option])
+            guard (modifiers == .control || modifiers == .command), viewer.document != nil,
+                  event.scrollingDeltaY != 0 else { return false }
+            let factor: CGFloat = event.scrollingDeltaY > 0 ? 1.1 : 1 / 1.1
+            setZoom(viewer.scaleFactor * factor, at: viewer.convert(windowPoint, from: nil))
+            return true
         case .rightMouseDown, .leftMouseDown:
             guard eventHitsViewer(event) else { return false }
             onUserInteraction?()
@@ -625,9 +738,13 @@ final class PDFPreview: NSView {
     }
 
     private func eventHitsViewer(_ event: NSEvent) -> Bool {
-        guard viewer.bounds.contains(viewer.convert(event.locationInWindow, from: nil)),
+        eventHitsViewer(at: event.locationInWindow)
+    }
+
+    private func eventHitsViewer(at location: NSPoint) -> Bool {
+        guard viewer.bounds.contains(viewer.convert(location, from: nil)),
               let content = window?.contentView else { return false }
-        let point = content.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+        let point = content.superview?.convert(location, from: nil) ?? location
         guard let hit = content.hitTest(point), !(hit is NSScroller) else { return false }
         return hit === viewer || hit.isDescendant(of: viewer) || hit === emptyLabel
     }
@@ -1075,6 +1192,13 @@ private final class PDFAnnotationOverlay: NSView {
 @MainActor
 private final class SourcePDFView: PDFView {
     var contextMenu: ((NSEvent) -> NSMenu?)?
+    var preserveViewportBeforeResize: (() -> (() -> Void)?)?
 
     override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        let reanchor = newSize != frame.size ? preserveViewportBeforeResize?() : nil
+        super.setFrameSize(newSize)
+        reanchor?()
+    }
 }
