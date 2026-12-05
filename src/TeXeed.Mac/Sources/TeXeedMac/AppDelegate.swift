@@ -187,7 +187,10 @@ import UniformTypeIdentifiers
         fullscreenMenu = nil
     }
 
-    func windowDidResignKey(_ notification: Notification) { fullscreenMenu?.close() }
+    func windowDidResignKey(_ notification: Notification) {
+        fullscreenMenu?.close()
+        window.cancelCaptionAdjustment()
+    }
 
     private func configureWindow() {
         window.title = "TeXeed"
@@ -198,6 +201,9 @@ import UniformTypeIdentifiers
         window.isReleasedWhenClosed = false
         window.center()
         window.setFrameAutosaveName("TeXeed Main")
+        window.enableCaptionMenu(maximized: defaults.bool(forKey: "captionMaximized")) { [weak self] maximized in
+            self?.defaults.set(maximized, forKey: "captionMaximized")
+        }
         let container = DropSurface(frame: NSRect(origin: .zero, size: window.contentRect(forFrameRect: window.frame).size))
         container.autoresizingMask = [.width, .height]
         container.onFile = { [weak self] in self?.open($0.path) }

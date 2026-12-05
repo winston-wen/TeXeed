@@ -51,10 +51,22 @@ enum TeXeedTextContextMenu {
 @MainActor
 class TeXeedWindow: NSWindow {
     private let textContext = TeXeedTextContextRouter()
+    private var captionMenu: CaptionWindowMenu?
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
 
+    func enableCaptionMenu(maximized: Bool, onMaximizedChange: @escaping (Bool) -> Void) {
+        captionMenu = CaptionWindowMenu(window: self, wasMaximized: maximized, onMaximizedChange: onMaximizedChange)
+    }
+
+    func cancelCaptionAdjustment() { captionMenu?.cancelAdjustment() }
+
+    override func zoom(_ sender: Any?) {
+        if captionMenu?.toggleMaximized() != true { super.zoom(sender) }
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        if captionMenu?.handle(event) == true { return }
         if event.type == .keyDown, event.keyCode == 53, onCancelPointerGesture?() == true { return }
         if event.type == .leftMouseDown, !event.modifierFlags.contains(.control) {
             onPrimaryPointer?(event.locationInWindow)
