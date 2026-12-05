@@ -278,6 +278,8 @@ enum AIKeychain {
     private var isSending = false
     private var followsLiveReply = false
     private var readingResize: Task<Void, Never>?
+    private var readingLaneRefresh: Task<Void, Never>?
+    private var renderedReadingInsets: AIReadingLanes.Insets?
     private var practiceWidthAnchor: (editor: NSTextView, conversation: String?, range: NSRange, screenY: CGFloat)?
     private enum PendingReadingSegment {
         case text(String)
@@ -979,11 +981,25 @@ enum AIKeychain {
     @objc private func readingSizeChanged() {
         if historyRevealPending { revealHistoryRow() }
         if let revisionSurface { scheduleRevisionResize(revisionSurface) }
+        scheduleReadingLaneRefresh()
         guard followsLiveReply, readingResize == nil else { return }
         readingResize = Task { [weak self] in
             guard let self else { return }
             readingResize = nil
             if followsLiveReply { scrollToReadingTail() }
+        }
+    }
+
+    private func scheduleReadingLaneRefresh() {
+        guard let renderedReadingInsets, renderedReadingInsets != readingLanes.insets,
+              readingLaneRefresh == nil else { return }
+        readingLaneRefresh = Task { [weak self] in
+            guard let self else { return }
+            readingLaneRefresh = nil
+            guard self.renderedReadingInsets != readingLanes.insets else { return }
+            let anchor = followsLiveReply ? nil : practiceReadingAnchor()
+            renderTranscript(scrollToEnd: followsLiveReply)
+            if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
         }
     }
 
@@ -1084,14 +1100,16 @@ enum AIKeychain {
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
         let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.ink, .paragraphStyle: style]
-        let citationStyle = NSMutableParagraphStyle()
-        citationStyle.minimumLineHeight = AIReadingTypography.lineHeight
-        // The original citation lane includes the reading rails, the question margins and FlowDocument padding.
-        let citationMargins: CGFloat = 109
-        let textInsets = 2 * (transcript.textContainerInset.width + (transcript.textContainer?.lineFragmentPadding ?? 0))
-        citationStyle.tailIndent = -max(0, citationMargins - textInsets)
+        let lanes = readingLanes
+        renderedReadingInsets = lanes.insets
+        var answerBody = body
+        answerBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight)
+        let citationStyle = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, citation: true)
         var citationBody = body
         citationBody[.paragraphStyle] = citationStyle
+        let citationWithOrdinal = citationStyle.mutableCopy() as! NSMutableParagraphStyle
+        citationWithOrdinal.firstLineHeadIndent = 0
+        citationWithOrdinal.tabStops = [NSTextTab(textAlignment: .left, location: lanes.insets.leading)]
         let metadataLine = NSMutableParagraphStyle()
         metadataLine.minimumLineHeight = 26.5
         let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13),
@@ -1111,7 +1129,7 @@ enum AIKeychain {
                                             range: NSRange(location: start, length: result.length - start))
             append("\n", metadata)
             if let panel = openActivities[key] {
-                let width = tableViewportWidth
+                let width = metadataViewportWidth
                 if live { activityDetails[key] = details }
                 let content = activityDetails[key]
                 let height = panel.display(time: record.displayTime, details: content, palette: palette, width: width)
@@ -1122,7 +1140,7 @@ enum AIKeychain {
         func appendPending(turn: String) {
             for id in pendingOrder {
                 switch pendingSegments[id] {
-                case let .text(text): append(text + "\n", body)
+                case let .text(text): append(text + "\n", answerBody)
                 case let .activity(record, details): appendActivity(record, turn: turn, live: true, details: details)
                 case nil: break
                 }
@@ -1190,12 +1208,16 @@ enum AIKeychain {
                 }
                 continue
             }
-            append("[\(number + 1)]  ", question)
             let userText = turn.questionText ?? turn.prompt ?? turn.question
+            let citationOnly = userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+                turn.sentQuestion?.rows.isEmpty == false
+            var ordinalStyle = question
+            if citationOnly { ordinalStyle[.paragraphStyle] = citationWithOrdinal }
+            append("[\(number + 1)]" + (citationOnly ? "\t" : "  "), ordinalStyle)
             if !userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 questionSpans.append((turn.id, NSRange(location: result.length, length: userText.utf16.count)))
                 append(userText + "\n", body)
-            } else if turn.sentQuestion == nil {
+            } else if !citationOnly {
                 append("\n", body)
             }
             if let sentQuestion = turn.sentQuestion {
@@ -1259,12 +1281,12 @@ enum AIKeychain {
                 let fields = turn.form?.blocks.first(where: { $0.segmentId == segment.id })?.fields ?? []
                 appendAnswer(turn: turn.id, turnNumber: number + 1, headingNumbers: &headingNumbers,
                              collapsedSections: turn.collapsedSections, segment: segment,
-                             links: links, fields: fields, practice: practice, revision: editing, to: result, attributes: body)
-                if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10 { append("\n", body) }
+                             links: links, fields: fields, practice: practice, revision: editing, to: result, attributes: answerBody)
+                if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10 { append("\n", answerBody) }
             }
             if segments.isEmpty, editing?.revision.userDraft == nil, !turn.answer.isEmpty {
                 appendDivider()
-                append(turn.answer + "\n", body)
+                append(turn.answer + "\n", answerBody)
             }
             for activity in process[nil] ?? [] { appendActivity(activity, turn: turn.id) }
             if turn.id == retryingTurn, continuingPractice {
@@ -1272,7 +1294,7 @@ enum AIKeychain {
             }
             answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
             if let practice, practice.needsFooter {
-                let size = NSSize(width: tableViewportWidth, height: 34)
+                let size = NSSize(width: metadataViewportWidth, height: 34)
                 if practice.replacesAnswerTime {
                     foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: 1), label: nil, hint: nil))
                 }
@@ -1366,7 +1388,7 @@ enum AIKeychain {
         let glyph = min(manager.glyphIndex(for: firstLine, in: container), manager.numberOfGlyphs - 1)
         let line = NSRange(location: manager.characterIndexForGlyph(at: glyph), length: 1)
         let previous = foldTextRect(line, line: true)?.minY
-        let width = tableViewportWidth
+        let width = metadataViewportWidth
         let height = panel.display(time: row.record.displayTime, details: details, palette: palette, width: width)
         updateReadingPlacement(entry, width: width, height: height, storage: storage)
         if let previous, let updated = foldTextRect(line, line: true)?.minY, previous != updated {
@@ -1621,9 +1643,21 @@ enum AIKeychain {
         return attachment
     }
 
-    private var tableViewportWidth: CGFloat {
-        max(10, reading.contentSize.width - transcript.textContainerInset.width * 2 -
-            (transcript.textContainer?.lineFragmentPadding ?? 0) * 2 - 1)
+    private var readingTextInset: CGFloat {
+        transcript.textContainerInset.width + (transcript.textContainer?.lineFragmentPadding ?? 0)
+    }
+
+    private var readingLanes: AIReadingLanes {
+        let turns = current?.turns ?? []
+        let hasUncommittedTurn = pendingQuestion != nil && !turns.contains { $0.id == acceptedTurnID }
+        return AIReadingLanes(panelWidth: readerSurface.bounds.width, viewportWidth: reading.contentSize.width,
+                              textInset: readingTextInset, turnCount: turns.count + (hasUncommittedTurn ? 1 : 0))
+    }
+
+    private var tableViewportWidth: CGFloat { readingLanes.answerWidth }
+
+    private var metadataViewportWidth: CGFloat {
+        max(10, reading.contentSize.width - 2 * readingTextInset - 1)
     }
 
     private func readingTable(key: TableIdentity) -> AIReadingTable {
@@ -1714,8 +1748,9 @@ enum AIKeychain {
     private func resizePracticeFields() {
         let changes: [(Int, NSSize)] = practicePlacements.indices.compactMap { index in
             let placement = practicePlacements[index]
-            guard let field = placement.view as? AIPracticeControl, field.hasMultiline else { return nil }
-            let width = placement.followsReadingWidth ? max(230, reading.contentSize.width - 40) : placement.size.width
+            guard let field = placement.view as? AIPracticeControl,
+                  field.hasMultiline || placement.followsReadingWidth else { return nil }
+            let width = placement.followsReadingWidth ? tableViewportWidth : placement.size.width
             let size = NSSize(width: width, height: field.preferredHeight(forWidth: width))
             return size != placement.size ? (index, size) : nil
         }
@@ -1759,11 +1794,12 @@ enum AIKeychain {
         let width = tableViewportWidth
         resizePracticeFields()
         if let storage = transcript.textStorage {
-            for index in practicePlacements.indices where abs(practicePlacements[index].size.width - width) >= 0.5 {
+            let metadataWidth = metadataViewportWidth
+            for index in practicePlacements.indices where abs(practicePlacements[index].size.width - metadataWidth) >= 0.5 {
                 if let detail = practicePlacements[index].view as? AIActivityDetailView {
-                    updateReadingPlacement(index, width: width, height: detail.resize(to: width), storage: storage)
+                    updateReadingPlacement(index, width: metadataWidth, height: detail.resize(to: metadataWidth), storage: storage)
                 } else if practicePlacements[index].view is AIPracticePanel {
-                    updateReadingPlacement(index, width: width, height: practicePlacements[index].size.height, storage: storage)
+                    updateReadingPlacement(index, width: metadataWidth, height: practicePlacements[index].size.height, storage: storage)
                 }
             }
         }
@@ -1985,11 +2021,10 @@ enum AIKeychain {
                     appendText(NSRange(location: cursor, length: candidate.range.location - cursor), style)
                     let span = source.lineRange(for: candidate.range)
                     let ownLine = source.substring(with: span).trimmingCharacters(in: .whitespacesAndNewlines) == candidate.field.token
-                    let available = max(230, reading.contentSize.width - 40)
+                    let followsReadingWidth = !inTable && (ownLine || candidate.field.type == "textarea")
                     let width: CGFloat = inTable ? (candidate.field.type == "textarea" ? 140 : 115) :
-                        (ownLine || candidate.field.type == "textarea" ? available : 165)
+                        (followsReadingWidth ? tableViewportWidth : min(165, tableViewportWidth))
                     let start = output.length
-                    let followsReadingWidth = !inTable && control.hasMultiline
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth)
@@ -2007,8 +2042,9 @@ enum AIKeychain {
                         }
                         let paragraph = (style[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
                             ?? NSMutableParagraphStyle()
-                        paragraph.firstLineHeadIndent = 72
-                        paragraph.headIndent = 72
+                        paragraph.firstLineHeadIndent += 72
+                        paragraph.headIndent += 72
+                        paragraph.tailIndent = 0
                         paragraph.tabStops = [NSTextTab(textAlignment: .right, location: max(130, reading.contentSize.width - 38))]
                         renderedStyle[.paragraphStyle] = paragraph
                     }
@@ -2086,12 +2122,15 @@ enum AIKeychain {
                 let buffer = NSMutableAttributedString()
                 output = buffer
                 nested = view.textView as? AIReadingTextView
+                let cellParagraph = NSMutableParagraphStyle()
+                cellParagraph.minimumLineHeight = AIReadingTypography.lineHeight
                 var cellRanges: [[AIReadingTable.Cell]] = []
                 for (row, cells) in table.rows.enumerated() {
                     var rowRanges: [AIReadingTable.Cell] = []
                     for (column, cell) in cells.enumerated() {
                         let start = buffer.length
                         var cellAttributes = attributes
+                        cellAttributes[.paragraphStyle] = cellParagraph
                         if row == 0 { cellAttributes[.font] = NSFont.systemFont(ofSize: 18, weight: .semibold) }
                         if cell.start >= table.start, NSMaxRange(cell.range) <= NSMaxRange(table.range) {
                             appendInline(cell.range, cellAttributes, inTable: true)

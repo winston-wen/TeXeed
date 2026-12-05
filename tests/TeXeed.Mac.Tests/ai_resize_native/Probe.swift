@@ -70,7 +70,7 @@ private struct AIResizeProbe {
         let reader = try getView("AI 回答阅读区", inside: pane)
         let composer = try getView("AI 对话输入", inside: pane)
         let outer = try unwrap(reader.enclosingScrollView, "The transcript has no outer scroll view")
-        if matchedWidths { resizeReader(to: 922, window, pane, reader) }
+        resizeReader(to: 922, window, pane, reader)
         let start = ContinuousClock.now, openingHeap = heap()
         owner.show(root: root)
 
@@ -78,7 +78,9 @@ private struct AIResizeProbe {
             try await until("The fresh process did not reopen the child") { reader.string.contains(childAnswer) }
             let state = try await notebook(root)
             try verifyChild(in: state, parent: parentID)
-            resize(228, window, pane, reader)
+            if matchedWidths { resizeReader(to: 282, window, pane, reader) }
+            else { resize(228, window, pane, reader) }
+            try await settle(pane, reader)
             try clickLink("texeed-reference:", in: reader, pane: pane)
             try await assertReturn(reader, root: root, parent: parentID)
             try snapshot(pane, root: root, name: "reopened-return.png")
@@ -104,8 +106,7 @@ private struct AIResizeProbe {
         // The original WPF fixture uses the prose advance and 60% of the intact
         // formula width so the intermediate size exercises the remaining line.
         let middle = fixedMiddle ?? ceil(window.contentView!.bounds.width
-            - (reader.textContainer?.containerSize.width ?? reader.bounds.width)
-            + first.bounds.minX - reader.textContainerOrigin.x
+            - effectiveWidth(of: reader) + first.bounds.minX - readingLeft(at: first.range.location, in: reader)
             + original.reduce(0) { $0 + $1.bounds.width } * 0.60)
         if !historical {
             try check(lineCount(original) == 1, "The 950 pt window split the initial ring")
@@ -114,7 +115,8 @@ private struct AIResizeProbe {
         }
         if !measureOnly, !historical { try snapshot(pane, root: root, name: "macro-wide.png") }
 
-        for (op, windowWidth, readerWidth) in [("line-end", middle, 510.0), ("narrow", 228.0, 282.0), ("wide-again", 950.0, 922.0)] {
+        for (op, windowWidth, readerWidth) in [("line-end", middle, 510.0), ("narrow", 228.0, 282.0),
+                                                          ("wide-again", window.contentView!.bounds.width, 922.0)] {
             let before = ContinuousClock.now, bytes = heap()
             if matchedWidths { resizeReader(to: readerWidth, window, pane, reader) }
             else { resize(windowWidth, window, pane, reader) }
@@ -145,7 +147,8 @@ private struct AIResizeProbe {
                 if abs(effectiveWidth(of: reader) - 282) < 0.5 {
                     try verifyMatchedFormulaLayout(in: reader, ringPieces: glyphs, sumCounts: [4, 6], ringStart: 130.25)
                 }
-                let edge = effectiveWidth(of: reader) + (reader.textContainer?.lineFragmentPadding ?? 0) + reader.textContainerOrigin.x
+                let firstSum = try unwrap(long.first, "Missing first long-sum fragment")
+                let edge = readingLeft(at: firstSum.range.location, in: reader) + effectiveWidth(of: reader)
                 try check(long.allSatisfy { $0.bounds.maxX <= edge + 2 }, "A sum attachment crosses reading edge \(edge)")
                 try unbrokenGroups(reader)
             default:
@@ -164,8 +167,9 @@ private struct AIResizeProbe {
         }
         if measureOnly || historical { return }
 
-        try await checkTable(window: window, pane: pane, reader: reader, outer: outer, root: root, middle: middle)
-        resize(middle, window, pane, reader)
+        let interactionWidth = matchedWidths ? window.contentView!.bounds.width + 510 - effectiveWidth(of: reader) : middle
+        try await checkTable(window: window, pane: pane, reader: reader, outer: outer, root: root, middle: interactionWidth)
+        resize(interactionWidth, window, pane, reader)
         try await settle(pane, reader)
         let continuation = try lastContinuation(of: ring, reader)
         reader.scrollRangeToVisible(continuation.range)
@@ -188,7 +192,8 @@ private struct AIResizeProbe {
                   "Mixed prose/formula copy lost or duplicated the complete formula")
         #endif
 
-        resize(228, window, pane, reader)
+        if matchedWidths { resizeReader(to: 282, window, pane, reader) }
+        else { resize(228, window, pane, reader) }
         try await settle(pane, reader)
         for piece in pieces(of: sum, reader) {
             reader.scrollRangeToVisible(piece.range)
@@ -233,14 +238,15 @@ private struct AIResizeProbe {
         }
         try await send(childPrompt, composer: composer, window: window, pane: pane)
         try await until("Native branch response was not rendered") { reader.string.contains(childAnswer) }
-        resize(950, window, pane, reader)
+        resizeReader(to: 922, window, pane, reader)
         try await settle(pane, reader)
         try clickLink("texeed-reference:", in: reader, pane: pane)
         try await assertReturn(reader, root: root, parent: parentID)
         try check(lineCount(pieces(of: sum, reader)) == 1, "Return to a wider window incorrectly remained wrapped")
         try clickLink("texeed-branch:", in: reader, pane: pane)
         try await until("The parent marker did not reopen the child") { reader.string.contains(childAnswer) }
-        resize(228, window, pane, reader)
+        if matchedWidths { resizeReader(to: 282, window, pane, reader) }
+        else { resize(228, window, pane, reader) }
         try await settle(pane, reader)
         try clickLink("texeed-reference:", in: reader, pane: pane)
         try await assertReturn(reader, root: root, parent: parentID)
@@ -294,8 +300,8 @@ private struct AIResizeProbe {
         let width = table.contentSize.width
         let nativeTableWidth = inner.bounds.width
         let rightmost = right.bounds.midX
-        let fit = ceil(nativeTableWidth) + 110
-        resize(max(1400, fit), window, pane, reader)
+        resizeReader(to: max(1_300, ceil(nativeTableWidth) + 2), window, pane, reader)
+        let fittedWindowWidth = window.contentView!.bounds.width
         try await settle(pane, reader)
         let fitted = try unwrap(tableView(in: pane), "Widening removed the table reader")
         try check(!fitted.hasHorizontalScroller && abs(fitted.contentView.bounds.minX) < 0.5,
@@ -305,7 +311,7 @@ private struct AIResizeProbe {
         let narrowed = try unwrap(tableView(in: pane), "Repeated narrowing removed the table")
         try check(narrowed.hasHorizontalScroller && abs(narrowed.contentView.bounds.minX - offset) < 2,
                   "The table's horizontal scroll position did not return on narrowing")
-        log("TABLE viewport=\(width) content=\(nativeTableWidth) offset=\(offset) rightCell=\(rightmost) outerDelta=\(outerDelta) markerDelta=\(markerDelta) refit=\(max(1400, fit)) narrowedOffset=\(narrowed.contentView.bounds.minX)")
+        log("TABLE viewport=\(width) content=\(nativeTableWidth) offset=\(offset) rightCell=\(rightmost) outerDelta=\(outerDelta) markerDelta=\(markerDelta) refit=\(fittedWindowWidth) narrowedOffset=\(narrowed.contentView.bounds.minX)")
         log("PASS wide table scrolls independently, reaches rightmost data and hides its scrollbar when it fits")
     }
 
@@ -354,7 +360,19 @@ private struct AIResizeProbe {
 
     private static func effectiveWidth(of reader: NSTextView) -> CGFloat {
         guard let container = reader.textContainer else { return reader.bounds.width }
+        #if !TEXEED_RESIZE_BASELINE
+        if let scroll = reader.enclosingScrollView {
+            let inset = reader.textContainerInset.width + container.lineFragmentPadding
+            return AIReadingLanes(panelWidth: scroll.bounds.width, viewportWidth: scroll.contentSize.width,
+                                  textInset: inset, turnCount: 2).answerWidth
+        }
+        #endif
         return container.containerSize.width - container.lineFragmentPadding * 2
+    }
+
+    private static func readingLeft(at offset: Int, in reader: NSTextView) -> CGFloat {
+        let paragraph = reader.textStorage?.attribute(.paragraphStyle, at: offset, effectiveRange: nil) as? NSParagraphStyle
+        return reader.textContainerOrigin.x + (reader.textContainer?.lineFragmentPadding ?? 0) + (paragraph?.firstLineHeadIndent ?? 0)
     }
 
     private static func requireReaderWidth(_ target: CGFloat, _ reader: NSTextView) throws {
@@ -364,13 +382,13 @@ private struct AIResizeProbe {
 
     private static func verifyMatchedFormulaLayout(in reader: NSTextView, ringPieces: [Piece],
                                                    sumCounts: [Int], ringStart: CGFloat) throws {
-        let left = reader.textContainerOrigin.x + (reader.textContainer?.lineFragmentPadding ?? 0)
         // Compare with the native WPF fragments for the shared conversation at each effective width.
         for (items, counts, start) in [(ringPieces, [2, 1], ringStart), (pieces(of: sum, reader), sumCounts, 112.25)] {
             let lines = Dictionary(grouping: items, by: { $0.line.minY }).sorted { $0.key < $1.key }
             try check(lines.map { $0.value.count } == counts, "Formula split differs from WPF at \(effectiveWidth(of: reader)) points")
             let first = try unwrap(lines.first?.value.first, "Missing first formula fragment")
             let continued = try unwrap(lines.last?.value.first, "Missing continuing formula fragment")
+            let left = readingLeft(at: first.range.location, in: reader)
             try check(abs(first.bounds.minX - left - start) < 0.1 && abs(continued.bounds.minX - left) < 0.1,
                       "Formula advance differs from the WPF reading line")
             try check(abs(continued.line.minY - first.line.minY - 28.125) < 0.1,

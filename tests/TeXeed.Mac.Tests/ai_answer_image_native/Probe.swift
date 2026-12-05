@@ -199,7 +199,14 @@ import Darwin
                           abs(size.height * CGFloat(sample.width) / CGFloat(sample.height) - size.width) < 1,
                           "Picture overflowed or stretched at \(width): \(size)")
                 measurements[sample.kind] = [Double(size.width), Double(size.height)]
-                positions[sample.kind] = horizontal(reader.convert(try glyphBox(rendered.range, reader: reader), to: nil))
+                let box = reader.convert(try glyphBox(rendered.range, reader: reader), to: nil)
+                positions[sample.kind] = horizontal(box)
+                if width == 620 || width == 430 {
+                    let expected = min(CGFloat(sample.width), CGFloat(width - 135))
+                    try check(abs(box.minX - pane.convert(pane.bounds, to: nil).minX - 56) < 0.5 &&
+                              abs(size.width - expected) < 0.5 && abs(box.width - expected) < 0.5,
+                              "Picture did not stay in the Windows-aligned answer lane at \(width): \(box)")
+                }
             }
             sizes[String(width)] = measurements
             geometry[String(width)] = positions

@@ -1858,3 +1858,9 @@ AI 首次按中键，七对同步耗时差中位数为 +0.848 ms，净在用堆�
 ### AI 回答图片的延迟布局
 
 正文图片以单个文本附着对象参与选择及回源。读取集中在当前可见区附近，解码在后台进行。图片完成后复用原字符位置，按当前阅读位置补偿对象高度的变化。用构建 41 和同一个本地图片夹具测量首次正文、实际解码及延迟布局，并保留可见控件数和净在用堆。[Windows 对照与 AppKit 配对样本](../tests/performance-baselines/macos-ai-answer-image-20261205/)
+
+### AI 回答、表格与引文的横向基准
+
+同一个 AI 面板从 620 缩到 430 点再拉宽，Windows 和 AppKit 的普通回答首字、表格和图像均从面板左侧第 56 点排列，正文及表格视口宽度依次为 485、295、485 点。已发送引文保留 511、321、511 点的独立折行宽度，带提问和只有引文的同段中文分别折成三行、四行、三行。两类引文的右键标签、复制和全选作用于该处引文。宽表格的实际内容宽度维持 645 点，表格控制自己的横向滚动。 [隐藏 AppKit 夹具](../tests/TeXeed.Mac.Tests/ai_reading_lanes_native/run.py) · [原生布局和菜单](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-geometry.json) · [原生图片](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-images.json) · [原型同宽对照](../tests/performance-baselines/macos-ai-reading-lanes-20261205/browser-geometry.json)
+
+在相同隐藏 AppKit 夹具中，与构建 42 的 `a393dcc` 交替运行五对优化构建。每个进程先测 620 再测 430 点，首对用作预热。构建 43 未改阅读区源码。实例可见控件均为 26 个。620/430 点的每对首次排版耗时中位差为 +0.40/+0.07 毫秒，包含延后布局并扣除固定等待后的中位差为 +0.04/+1.77 毫秒。净在用堆配对中位差为 +1,376/−2,416 字节，各次测量随字体及排版分配波动。430 点的样本共用同一进程的字体缓存，净在用堆也包含前一窗口释放的对象。 [原始配对样本](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-performance.json)

@@ -109,8 +109,15 @@ final class AIReadingPictureAttachment: NSTextAttachment {
 
     override func attachmentBounds(for textContainer: NSTextContainer?, proposedLineFragment line: NSRect,
                                    glyphPosition position: NSPoint, characterIndex: Int) -> NSRect {
-        let width = max(1, line.width)
-        let factor = min(1, width / bounds.width)
+        var width = line.width
+        if let storage = textContainer?.layoutManager?.textStorage,
+           characterIndex >= 0, characterIndex < storage.length,
+           let paragraph = storage.attribute(.paragraphStyle, at: characterIndex, effectiveRange: nil) as? NSParagraphStyle {
+            // TextKit's proposed fragment precedes the paragraph's indents.
+            let trailing = paragraph.tailIndent > 0 ? min(line.width, paragraph.tailIndent) : line.width + paragraph.tailIndent
+            width = trailing - max(paragraph.firstLineHeadIndent, paragraph.headIndent)
+        }
+        let factor = min(1, max(1, width) / bounds.width)
         return NSRect(x: 0, y: 0, width: bounds.width * factor, height: bounds.height * factor)
     }
 }

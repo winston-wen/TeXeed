@@ -1,0 +1,83 @@
+[
+  {
+    "width": 620,
+    "body": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 485
+    },
+    "table": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 504
+    },
+    "citation": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "footer": {
+      "left": 56,
+      "width": 524,
+      "client": 524,
+      "scroll": 524
+    }
+  },
+  {
+    "width": 430,
+    "body": {
+      "left": 56,
+      "width": 295,
+      "client": 295,
+      "scroll": 295
+    },
+    "table": {
+      "left": 56,
+      "width": 295,
+      "client": 295,
+      "scroll": 504
+    },
+    "citation": {
+      "left": 56,
+      "width": 321,
+      "client": 321,
+      "scroll": 321
+    },
+    "footer": {
+      "left": 56,
+      "width": 334,
+      "client": 334,
+      "scroll": 334
+    }
+  },
+  {
+    "width": 620,
+    "body": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 485
+    },
+    "table": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 504
+    },
+    "citation": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "footer": {
+      "left": 56,
+      "width": 524,
+      "client": 524,
+      "scroll": 524
+    }
+  }
+]
