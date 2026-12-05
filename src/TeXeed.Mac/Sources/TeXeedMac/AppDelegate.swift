@@ -1450,8 +1450,8 @@ import UniformTypeIdentifiers
                 parent = (parent as NSString).deletingLastPathComponent
             }
         }
-        let catalog = FileCatalog(files: files.sorted { $0.localizedStandardCompare($1) == .orderedAscending },
-                                  directories: directories, linkedDirectories: linkedDirectories)
+        let catalog = FileCatalog(files: FilenameOrdinalSearch.ordered(files), directories: directories,
+                                  linkedDirectories: linkedDirectories)
         sidebarCache = (project.root, Date(), catalog)
         sidebarCatalogDirty = false
         return catalog
@@ -1471,7 +1471,7 @@ import UniformTypeIdentifiers
                     if folders[name] == nil { folders[name] = [] }
                 } else { files.append(name) }
             }
-            let sorted = folders.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            let sorted = FilenameOrdinalSearch.ordered(folders.keys)
             var result: [SidebarRow] = []
             for name in sorted {
                 let relative = prefix + name

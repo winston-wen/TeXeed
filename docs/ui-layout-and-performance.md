@@ -1689,6 +1689,23 @@ Windows 原版 `2235abb` 的真实项目树显示空目录和 NTFS 目录联接�
 
 输入文件名时，候选从空结果布局两行，基准从已有三行移除一行。此阶段在用净堆的配对中位差为 +234,000 B。合计两个筛选阶段后，配对中位差为 +50,544 B，各对为 +13,664 至 +80,448 B。将清空也计入后，同步耗时总和的配对中位差为 −1.39 ms，净堆变化之和仍有 +58,736 B 的中位差。采样包含原生行布局和 AppKit 缓存，未按调用栈拆分剩余净堆差。
 
+### macOS 项目树同级顺序（2026-12-06）
+
+Windows 原版 `2235abb` 与 Mac AppKit 用同级目录 `dir10`、`dir2` 和文件 `chapter10.tex`、`chapter2.tex` 复测。未筛选和筛选 `chapter` 时，目录组和根层文件组均按字符比较，数字 1 排在 2 前。输入 `order` 时，`Λ-order.tex` 排在 `µ-order.tex` 前。输入 `plane` 时，U+E000 开头的文件排在 U+10400 开头的文件前。清空查询后，Mac 恢复手动展开的 `dir2`。 [Windows 原生样本](../tests/performance-baselines/macos-project-tree-order-20261206/windows-2235abb.json) · [Mac 原生样本](../tests/performance-baselines/macos-project-tree-order-20261206/native-functional.json)
+
+排序生成器按 Windows `StringComparer.OrdinalIgnoreCase` 排列所有合法 Unicode 标量对应的字符串。为每个相等组选择一个严格大于上一组的成员，并生成 121 个与搜索代表值不同的排序覆盖。生成器同时复核搜索数据摘要和 100,000 个多标量字符串对。Mac 在构造目录清单时生成文件键，构造可见目录行时生成目录键，再按 UTF-8 字节排列。UTF-8 字节序保留标量顺序。 [原版顺序覆盖表](../tests/performance-baselines/macos-project-tree-order-20261206/windows-order-overrides.tsv) · [比较器生成器](../tests/TeXeed.Mac.Tests/workspace_native/ProjectTreeOrderOracle.cs) · [.NET 10 的标量比较](https://github.com/dotnet/runtime/blob/v10.0.15/src/libraries/System.Private.CoreLib/src/System/Globalization/OrdinalCasing.Icu.cs#L173-L265)
+
+在 Apple M6、macOS 27.2.1 对照构建 63（`bc93756`），用同一个 Release 桥接和含 1,800 个真实文件的离屏 AppKit 窗口交错测七对。窗口为 1260 × 767 点，命中 450 个文件及一个父目录。计时至同步布局，待 70 ms 后读取在用净堆和可见控件。 [逐次样本](../tests/performance-baselines/macos-project-tree-order-20261206/native.json)
+
+| 操作 | 同步耗时中位数 | 在用净堆中位数 | 可见控件 |
+| --- | ---: | ---: | ---: |
+| 首次进入目录 | 58.12→54.29 ms | 619,312→627,648 B | 13→13 |
+| 筛选命中文件 | 10.78→10.76 ms | 2,107,952→2,134,480 B | 56→56 |
+| 筛选无匹配 | 3.62→3.39 ms | −2,024,304→−2,020,352 B | 11→11 |
+| 清空 | 3.77→3.56 ms | 147,072→145,248 B | 13→13 |
+
+首次进入目录的同步耗时配对中位差为 −4.15 ms，筛选和清空的配对中位差在 0.12 ms 内。命中阶段的在用净堆配对中位差为 +29,936 B，各对为 −58,624 至 +42,176 B。排序键在排序调用期间存活，采样同时覆盖原生文件行布局和 AppKit 缓存。
+
 ### macOS 项目文件名 Unicode 匹配（2026-12-06）
 
 文件名筛选按 .NET 的 `OrdinalIgnoreCase` 等价类生成一个标量键，查询只生成一次键，再对文件名键做字面子串比较。查询两端按原版 `String.Trim()` 的字符集合处理。Swift 数据来自 Windows 原版 `2235abb` 使用的 .NET 10.0.15 和系统 ICU，包含 1,470 个等价项和 25 个首尾空白字符。同版本的 Mac .NET 多出八个等价项，原生夹具覆盖了其中的西里尔 Tje 差异。在临时目录用 `dotnet run --file OrdinalFilenameOracle.cs -- hash` 读取版本和数据摘要，省去 `-- hash` 可输出原始表。用 `dotnet run --file OrdinalFilenameOracle.cs -- swift ordinal.tsv` 生成 Swift 数据。独立 Swift 验证器读同一原始表，逐一核对所有合法 Unicode 标量的匹配键和查询首尾处理。 [参考实现与生成器](../tests/TeXeed.Mac.Tests/workspace_native/OrdinalFilenameOracle.cs) · [逐标量验证](../tests/TeXeed.Mac.Tests/workspace_native/VerifyFilenameOrdinal.swift) · [Windows 原生样本及摘要](../tests/performance-baselines/macos-filename-ordinal-20261206/windows-2235abb.json) · [Windows 原始表](../tests/performance-baselines/macos-filename-ordinal-20261206/windows-ordinal.tsv)

@@ -54,6 +54,20 @@ def filename_ordinal_fixture(run, measure):
     return main
 
 
+def file_order_fixture(run):
+    project = run / "FileOrder"
+    project.mkdir()
+    main = project / "main.tex"
+    main.write_text("\\documentclass{article}\n\\begin{document}\nFile order.\n\\end{document}\n", encoding="utf-8")
+    filenames = ["chapter2.tex", "chapter10.tex", "dir2/chapter2.tex", "dir10/chapter10.tex",
+                 "Λ-order.tex", "µ-order.tex", "\uE000-plane.tex", "\U00010400-plane.tex"]
+    for filename in filenames:
+        file = project / filename
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.touch()
+    return main
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
@@ -68,6 +82,7 @@ def main():
     parser.add_argument("--file-filter", choices=("before", "check"), help="Compare project file filtering on a ResearchNote copy")
     parser.add_argument("--filename-ordinal", choices=("before", "check", "measure"),
                         help="Verify Unicode filename filtering or measure a 1,800-file project")
+    parser.add_argument("--file-order", choices=("before", "check"), help="Verify ordering in the native project tree")
     parser.add_argument("--binary", type=Path, help="Use a compiled native probe")
     args = parser.parse_args()
     if args.catalogue_before and not args.catalogue_only:
@@ -89,7 +104,7 @@ def main():
                 start = code.index("@main struct TeXeedMain")
                 end = code.index("@MainActor final class AppDelegate")
                 code = code[:start] + code[end:]
-                offscreen = args.file_filter or args.filename_ordinal
+                offscreen = args.file_filter or args.filename_ordinal or args.file_order
                 if args.catalogue_only or args.divider_history or offscreen:
                     code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
                 if offscreen:
@@ -100,7 +115,7 @@ def main():
         binary = run / "TeXeedWorkspaceProbe"
         probe = run / "Probe.swift"
         shutil.copy2(HERE / "Probe.swift", probe)
-        optimization = ["-O"] if args.catalogue_only or args.file_filter or args.filename_ordinal else []
+        optimization = ["-O"] if args.catalogue_only or args.file_filter or args.filename_ordinal or args.file_order else []
         subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *map(str, source.glob("*.swift")),
                         str(probe), "-o", str(binary)], check=True)
 
@@ -113,7 +128,10 @@ def main():
         other = run / "SecondNote"
         shutil.copytree(REPO / "examples/ResearchNote", other, ignore=shutil.ignore_patterns(".texeed"))
         env["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"] = str(other / "main.tex")
-    if args.filename_ordinal:
+    if args.file_order:
+        env["TEXEED_WORKSPACE_PROBE"] = str(file_order_fixture(run))
+        env["TEXEED_WORKSPACE_PROBE_FILE_ORDER"] = args.file_order
+    elif args.filename_ordinal:
         env["TEXEED_WORKSPACE_PROBE"] = str(filename_ordinal_fixture(run, args.filename_ordinal == "measure"))
         env["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"] = args.filename_ordinal
     elif args.catalogue_only:

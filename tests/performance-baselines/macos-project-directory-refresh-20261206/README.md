@@ -14,6 +14,8 @@ Apple M6、macOS 27.2.1 上用同一个 B62 发布桥和两份优化的 Swift �
 
 构建 64 按当前文件树中实际显示并展开的目录决定是否立即刷新。筛选暂时隐藏目录时，新文件等待下一次筛选或展开才显示。原生复测同时确认跨项目、连续新增、隐藏行及既有文件的内容更新。与构建 62 再取七对，打开侧栏和展开的配对中位差为 +1.44 和 +2.67 ms。观察到新增行的用时中位为 341.47 ms，旧版在等长窗口内始终未显示。打开阶段的控件仍增加 4 个，净在用堆增加 354,928 B。新增后增加 6 个控件及 91,984 B。只改内容的净在用堆配对中位差仍为 −32 B。 [构建 64 原生结果](build64-functional.json) · [最终七对](build64-native.json)
 
+Windows 用同一场景补测被筛选隐藏的目录。创建文件后观察约 588 ms，目录只标记为待刷新，原快照和无匹配状态保持。追加 `.txt` 后约 285 ms 显示目录及新文件。Mac 在 350 ms 观察期内保留原快照，修改查询后页面显示同一目录和新文件。两端清空筛选均保留先前展开的目录。 [Windows 筛选边界实测](windows-filter-deferred-2235abb.json)
+
 ```sh
 python3 tests/TeXeed.Mac.Tests/project_directory_refresh_native/run.py \
   --bridge /path/to/TeXeed.app/Contents/Resources/Runtime/TeXeed.Mac.Bridge \

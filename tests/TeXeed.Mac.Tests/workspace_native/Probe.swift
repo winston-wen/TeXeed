@@ -16,7 +16,8 @@ struct WorkspaceMenuProbe {
         let app = NSApplication.shared
         let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
-        app.setActivationPolicy(fileFilter == nil && filenameOrdinal == nil ? .accessory : .prohibited)
+        let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
+        app.setActivationPolicy(fileFilter == nil && filenameOrdinal == nil && fileOrder == nil ? .accessory : .prohibited)
         Task { @MainActor in
             do {
                 try await run(app)
@@ -37,7 +38,8 @@ struct WorkspaceMenuProbe {
         let catalogueMode = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_CATALOGUE"]
         let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
-        let projectCatalogue = catalogueMode != nil || fileFilter != nil || filenameOrdinal != nil
+        let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
+        let projectCatalogue = catalogueMode != nil || fileFilter != nil || filenameOrdinal != nil || fileOrder != nil
         let historyTarget = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"]
         if renameOnly || projectCatalogue || historyTarget != nil { UserDefaults.standard.set(false, forKey: "live") }
         let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
@@ -60,6 +62,10 @@ struct WorkspaceMenuProbe {
         }
         if let filenameOrdinal {
             try await filenameOrdinalWorkflow(window, workspace: workspace, mode: filenameOrdinal, file: file)
+            return
+        }
+        if let fileOrder {
+            try fileOrderWorkflow(window, workspace: workspace, baseline: fileOrder == "before")
             return
         }
         if let comparison = catalogueMode ?? fileFilter {
@@ -179,6 +185,52 @@ struct WorkspaceMenuProbe {
                   abs(workspace.baseSplitLeftFraction - secondFraction) < 0.001,
                   "Second project did not restore its own saved divider layout")
         print("PASS new projects inherit current dividers and saved projects restore their own widths")
+    }
+
+    static func fileOrderWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool) throws {
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let panel = try identified("TeXeed.SidebarPanel", in: workspace)
+        func rows() -> [SidebarRow] {
+            Mirror(reflecting: workspace).children.first { $0.label == "rows" }?.value as? [SidebarRow] ?? []
+        }
+        func titles() -> [String] {
+            rows().map { String(repeating: "  ", count: $0.indent) + $0.title }
+        }
+        workspace.changeMode(.files)
+        workspace.layoutSubtreeIfNeeded()
+        let ordinary = titles()
+        let expected = ["dir10", "dir2", "chapter10.tex", "chapter2.tex", "main.tex · 主文件",
+                        "Λ-order.tex", "µ-order.tex", "\u{E000}-plane.tex", "𐐀-plane.tex"]
+        if !baseline { try check(ordinary == expected, "Unexpected root project order: \(ordinary)") }
+        let folder = try require(rows().first { $0.title == "dir2" && $0.group != nil }, "Missing dir2")
+        workspace.onRow?(folder)
+        let manuallyExpanded = titles()
+        let search = try require(views(panel).compactMap { $0 as? NSTextField }.first { $0.placeholderString == "搜索文件名…" },
+                                 "Missing project file search")
+        func filter(_ query: String) {
+            search.stringValue = query
+            workspace.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: search))
+            workspace.layoutSubtreeIfNeeded()
+        }
+        filter("chapter")
+        let numericSearch = titles()
+        filter("order")
+        let bmpSearch = titles()
+        filter("plane")
+        let planeSearch = titles()
+        filter("")
+        let cleared = titles()
+        try check(cleared == manuallyExpanded, "Clearing the filter lost the prior directory expansion")
+        if !baseline {
+            try check(numericSearch == ["dir10", "  chapter10.tex", "dir2", "  chapter2.tex", "chapter10.tex", "chapter2.tex"],
+                      "Directory or file order changed during the numeric basename search")
+            try check(bmpSearch == ["Λ-order.tex", "µ-order.tex"], "The equality key was used to order the micro sign")
+            try check(planeSearch == ["\u{E000}-plane.tex", "𐐀-plane.tex"], "A supplementary-plane file sorted ahead of BMP")
+        }
+        try check(!window.isVisible && NSApp.activationPolicy() == .prohibited &&
+                  front == NSWorkspace.shared.frontmostApplication?.processIdentifier, "The native order probe changed the foreground")
+        let evidence = ["ordinary": ordinary, "chapter": numericSearch, "order": bmpSearch, "plane": planeSearch, "cleared": cleared]
+        print("FILE_ORDER " + String(decoding: try JSONSerialization.data(withJSONObject: evidence, options: .sortedKeys), as: UTF8.self))
     }
 
     static func filenameOrdinalWorkflow(_ window: NSWindow, workspace: WorkspaceView, mode: String, file: String) async throws {
