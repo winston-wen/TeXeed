@@ -338,6 +338,10 @@ import UniformTypeIdentifiers
             self?.update()
             self?.schedulePendingWheelActivation()
         }
+        state.onProjectFileStatus = { [weak self] status in
+            guard let self else { return }
+            workspace.setStatus(status, building: state.building, available: state.entry?.project.isMarkdown == false)
+        }
         state.onError = { [weak self] in self?.present($0) }
         state.onPreview = { [weak self] path in
             guard let self, let entry = state.mainPath else { return }
@@ -1506,7 +1510,7 @@ import UniformTypeIdentifiers
             } else {
                 navigate(path: path, line: line, column: 1, searchResult: workspace.mode == .search)
             }
-        } else { selectSource(path, focusEditor: workspace.mode != .files) }
+        } else { selectSource(path, fromProjectFiles: workspace.mode == .files) }
     }
 
     private func navigateOutline(path: String, line: Int) {
@@ -1544,11 +1548,17 @@ import UniformTypeIdentifiers
         workspace.updateCursor(language: language)
     }
 
-    private func selectSource(_ path: String, focusEditor: Bool = true) {
-        if waitForMarkdownEdit({ $0.selectSource(path, focusEditor: focusEditor) }) { return }
+    private func selectSource(_ path: String, fromProjectFiles: Bool = false) {
+        if waitForMarkdownEdit({ $0.selectSource(path, fromProjectFiles: fromProjectFiles) }) { return }
+        if fromProjectFiles {
+            state.selectSource(path, willActivateFromProjectFiles: { [weak self] source in
+                self?.requestBaseSelection(WorkspaceView.sourceTabKey(source))
+            })
+            return
+        }
         requestBaseSelection(WorkspaceView.sourceTabKey(path))
         state.selectSource(path)
-        if focusEditor { workspace.editor.focus() }
+        workspace.editor.focus()
     }
 
     private func correspondingEntry(_ path: String) -> String? {

@@ -53,6 +53,7 @@ import AppKit
     var followMode = 2
     var debounceMs = 1000
     var onState: (() -> Void)?
+    var onProjectFileStatus: ((String) -> Void)?
     var onPreview: ((String?) -> Void)?
     var onAICompilePreview: ((String, String) -> Bool)?
     var onError: ((Error) -> Void)?
@@ -79,6 +80,11 @@ import AppKit
     func updateStatus(_ text: String) {
         status = text
         onState?()
+    }
+
+    private func updateProjectFileStatus(_ text: String) {
+        status = text
+        onProjectFileStatus?(text)
     }
 
     func opensMarkdownInCurrentWorkspace(_ path: String) -> Bool {
@@ -237,14 +243,17 @@ import AppKit
         scheduleIndex()
     }
 
-    func selectSource(_ rawPath: String) {
+    func selectSource(_ rawPath: String, willActivateFromProjectFiles: ((String) -> Void)? = nil) {
         sourceSelectionRevision += 1
         let path = cleaned(rawPath)
+        let fromProjectFiles = willActivateFromProjectFiles != nil
         if let file = files[path] {
             if !file.isEditable {
-                NSWorkspace.shared.open(URL(fileURLWithPath: path))
+                if fromProjectFiles { updateProjectFileStatus("项目资源：\(file.relativePath)") }
+                else { NSWorkspace.shared.open(URL(fileURLWithPath: path)) }
                 return
             }
+            willActivateFromProjectFiles?(path)
             if !tabs.contains(path) { tabs.append(path) }
             activePath = path
             onState?()
@@ -259,15 +268,21 @@ import AppKit
                 !opening && projectSession == session && sourceSelectionRevision == revision && entry?.project.root == root
             }
             do {
-                var request = BridgeRequest("read")
+                var request = BridgeRequest(fromProjectFiles ? "readProjectFileSelection" : "read")
                 request.root = root
                 request.path = path
                 let file: ProjectFile = try await Bridge.required(request)
                 guard isCurrent() else { return }
+                if fromProjectFiles && !file.isEditable {
+                    updateProjectFileStatus("项目资源：\(file.relativePath)")
+                    return
+                }
                 rememberFile(file)
-                selectSource(file.path)
+                selectSource(file.path, willActivateFromProjectFiles: willActivateFromProjectFiles)
             } catch {
-                if isCurrent() { onError?(error) }
+                guard isCurrent() else { return }
+                if fromProjectFiles { updateProjectFileStatus("无法打开项目文件：\(error.localizedDescription)") }
+                else { onError?(error) }
             }
         }
     }

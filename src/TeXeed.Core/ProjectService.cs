@@ -23,7 +23,14 @@ public sealed class ProjectService
     };
 
     /// <summary>Reads an explicitly opened text file even when the current entry does not reference it.</summary>
-    public async Task<ProjectFile> ReadEditableFileAsync(string root, string path, CancellationToken ct = default)
+    public Task<ProjectFile> ReadEditableFileAsync(string root, string path, CancellationToken ct = default) =>
+        ReadFileAsync(root, path, listResource: false, ct);
+
+    /// <summary>Resolves a project file selection without reading the contents of an unsupported resource.</summary>
+    public Task<ProjectFile> ReadProjectFileSelectionAsync(string root, string path, CancellationToken ct = default) =>
+        ReadFileAsync(root, path, listResource: true, ct);
+
+    private async Task<ProjectFile> ReadFileAsync(string root, string path, bool listResource, CancellationToken ct)
     {
         root = Path.GetFullPath(root);
         path = Path.GetFullPath(path, root);
@@ -38,8 +45,13 @@ public sealed class ProjectService
             ".bib" => ProjectFileKind.Bibliography,
             ".md" or ".markdown" => ProjectFileKind.Markdown,
             _ when DetachedTextExtensions.Contains(extension) || Path.GetFileName(path).ToUpperInvariant() is "MAKEFILE" or "README" or "LICENSE" => ProjectFileKind.Style,
-            _ => throw new InvalidOperationException($"不支持编辑此文件类型：{relative}")
+            _ => ProjectFileKind.Asset
         };
+        if (kind == ProjectFileKind.Asset)
+        {
+            if (listResource) return new ProjectFile(path, relative, kind, string.Empty);
+            throw new InvalidOperationException($"不支持编辑此文件类型：{relative}");
+        }
         await using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         var length = stream.Length;
         if (length > MaximumTextFileBytes) throw new InvalidDataException($"文本文件不能超过 8 MB：{relative}");

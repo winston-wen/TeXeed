@@ -91,6 +91,8 @@ internal static partial class Program
         var projectService = new ProjectService();
         if (request.Command == BridgeCommand.Read)
             return await projectService.ReadEditableFileAsync(Required(request.Root, "root"), Required(request.Path, "path"), ct);
+        if (request.Command == BridgeCommand.ReadProjectFileSelection)
+            return await projectService.ReadProjectFileSelectionAsync(Required(request.Root, "root"), Required(request.Path, "path"), ct);
         var mainPath = Required(request.MainPath, "mainPath");
         if (request.AiCompileEntry is not null && request.Command is BridgeCommand.Open or BridgeCommand.Compile)
         {
@@ -203,7 +205,7 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
+        Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
         AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiBookmarkUpdate, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
