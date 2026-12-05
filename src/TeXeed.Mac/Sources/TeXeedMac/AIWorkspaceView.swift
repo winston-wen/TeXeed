@@ -82,7 +82,7 @@ enum AIKeychain {
     }
 }
 
-@MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate {
+@MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate, NSPopoverDelegate {
     var onSelect: ((String) -> Void)?
     var onDraft: ((String) -> Void)?
     var onSend: ((String) -> Void)?
@@ -184,6 +184,8 @@ enum AIKeychain {
     private let equationPopover = NSPopover()
     private weak var equationImage: NSImageView?
     private var equationDestinations: [String: AIFormulaTarget] = [:]
+    private var historicalEquationLinks: [String: AIAnswerFormula] = [:]
+    private var openHistoricalEquationLink: String?
     private var formulaRun: Task<Void, Never>?
     private var practicePanels: [String: AIPracticePanel] = [:]
     private weak var practiceUnlockPanel: AIPracticePanel?
@@ -354,6 +356,7 @@ enum AIKeychain {
         formulaAssets.onReady = { [weak self] specs in self?.refreshFormulaAttachments(specs) }
         pictureAssets.onReady = { [weak self] url, asset in self?.refreshPictureAttachments(url, asset: asset) }
         equationPopover.behavior = .transient
+        equationPopover.delegate = self
         applyTheme(dark: true)
     }
 
@@ -1084,11 +1087,16 @@ enum AIKeychain {
 
     func displayHistory(_ page: AIRevisionHistoryPage) {
         ReadingAutoScroll.stop(in: reading)
+        equationPopover.close()
+        equationPopover.contentViewController = nil
+        openHistoricalEquationLink = nil
+        equationImage = nil
         historyPage = page
         hasPictures = false
         bodySpans.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
         equationDestinations.removeAll(keepingCapacity: true)
+        historicalEquationLinks.removeAll(keepingCapacity: true)
         tablePlacements.removeAll(keepingCapacity: true)
         for table in tableViews.values { table.removeFromSuperview() }
         tableViews.removeAll(keepingCapacity: true)
@@ -2389,7 +2397,12 @@ enum AIKeychain {
                         formulaGroup = nil
                         var linked = renderedStyle
                         let targetID = "\(turn)/\(segment.id)/\(formula.start)"
-                        if let target = formula.target {
+                        if formula.historicalPreview != nil {
+                            historicalEquationLinks[targetID] = formula
+                            linked[.link] = "texeed-history-equation:" + targetID
+                            linked[.foregroundColor] = palette.accent
+                            if formula.target == nil { linked[.toolTip] = "预览此历史版本保存时引用的公式。" }
+                        } else if let target = formula.target {
                             equationDestinations[targetID] = target
                             linked[.link] = "texeed-equation:" + targetID
                         }
@@ -3394,11 +3407,16 @@ enum AIKeychain {
             }
             return true
         }
-        if key.hasPrefix("texeed-equation:"),
-           let target = equationDestinations[String(key.dropFirst("texeed-equation:".count))] {
+        if key.hasPrefix("texeed-history-equation:") {
+            return activateHistoricalEquation(key, at: charIndex, in: reader, jump: false)
+        }
+        if key.hasPrefix("texeed-equation:") {
             let event = NSApp.currentEvent
             let mouseClick = event?.type == .leftMouseUp || event?.type == .leftMouseDown
-            openEquation(target, from: charIndex, in: reader, jump: mouseClick && (event?.clickCount ?? 0) > 1)
+            let jump = mouseClick && (event?.clickCount ?? 0) > 1
+            let id = String(key.dropFirst("texeed-equation:".count))
+            guard let target = equationDestinations[id] else { return false }
+            openEquation(target, from: charIndex, in: reader, jump: jump)
             return true
         }
         if key.hasPrefix("texeed-retry:") { onRetry?(String(key.dropFirst("texeed-retry:".count))); return true }
@@ -3430,6 +3448,29 @@ enum AIKeychain {
         return false
     }
 
+    func activateHistoricalEquation(_ key: String, at character: Int, in reader: AIReadingTextView, jump: Bool) -> Bool {
+        let prefix = "texeed-history-equation:"
+        guard key.hasPrefix(prefix), let history = historicalEquationLinks[String(key.dropFirst(prefix.count))],
+              let preview = history.historicalPreview else { return false }
+        if jump, let target = history.target {
+            openHistoricalEquationLink = nil
+            equationImage = nil
+            openEquation(target, from: character, in: reader, jump: true)
+            equationPopover.contentViewController = nil
+        } else if openHistoricalEquationLink != key {
+            openHistoricalEquationLink = key
+            let spec = preview.source.map { AIMathSpec(source: $0, display: true) }
+            showEquationPreview(spec, caption: preview.caption, accessibleTeX: preview.source, from: character, in: reader)
+        }
+        return true
+    }
+
+    func popoverWillClose(_ notification: Notification) {
+        guard openHistoricalEquationLink != nil else { return }
+        openHistoricalEquationLink = nil
+        equationImage = nil
+    }
+
     func previewFormula(_ anchor: AIAnswerAnchor, ready: @escaping (NSImage?) -> Void) {
         guard anchor.previewKind == "formula", let source = anchor.previewSource else { ready(nil); return }
         let display = anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\[")
@@ -3453,27 +3494,40 @@ enum AIKeychain {
             }
             return
         }
-        let box = NSView(frame: NSRect(x: 0, y: 0, width: 360, height: 108))
-        let image = NSImageView()
-        image.image = formulaAssets.attachment(formula.specification, color: palette.ink, maximumWidth: 320).image
-        equationImage = image
-        formulaAssets.preview(formula.specification) { [weak self, weak image] loaded in
-            guard let self, let image, equationImage === image, loaded != nil else { return }
-            image.image = formulaAssets.attachment(formula.specification, color: palette.ink, maximumWidth: 320).image
+        showEquationPreview(formula.specification, caption: formula.number, accessibleTeX: formula.copyTex,
+                            from: character, in: reader)
+    }
+
+    private func showEquationPreview(_ spec: AIMathSpec?, caption: String?, accessibleTeX: String?,
+                                     from character: Int, in reader: AIReadingTextView) {
+        let box = NSView(frame: NSRect(x: 0, y: 0, width: 360, height: spec == nil ? 40 : 108))
+        let line: NSStackView
+        if let spec {
+            let image = NSImageView()
+            image.image = formulaAssets.attachment(spec, color: palette.ink, maximumWidth: 320).image
+            equationImage = image
+            formulaAssets.preview(spec) { [weak self, weak image] loaded in
+                guard let self, let image, equationImage === image, loaded != nil else { return }
+                image.image = formulaAssets.attachment(spec, color: palette.ink, maximumWidth: 320).image
+            }
+            image.imageScaling = .scaleProportionallyDown
+            image.setAccessibilityLabel(accessibleTeX)
+            let number = NSTextField(labelWithString: caption.map { "(" + $0 + ")" } ?? "")
+            number.font = NSFont(name: "Times New Roman", size: 18)
+            line = NSStackView(views: [image, number])
+        } else {
+            equationImage = nil
+            line = NSStackView(views: [NSTextField(labelWithString: "未找到引用的公式")])
         }
-        image.imageScaling = .scaleProportionallyDown
-        image.setAccessibilityLabel(formula.copyTex)
-        let number = NSTextField(labelWithString: formula.number.map { "(" + $0 + ")" } ?? "")
-        number.font = NSFont(name: "Times New Roman", size: 18)
-        let line = NSStackView(views: [image, number])
         line.orientation = .horizontal
         line.edgeInsets = NSEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
         addPinned(line, to: box)
         let controller = NSViewController()
         controller.view = box
         equationPopover.contentViewController = controller
+        guard let window, window.isVisible else { return }
         let screen = reader.firstRect(forCharacterRange: NSRange(location: character, length: 1), actualRange: nil)
-        if let window, !screen.isEmpty {
+        if !screen.isEmpty {
             equationPopover.show(relativeTo: reader.convert(window.convertFromScreen(screen), from: nil), of: reader, preferredEdge: .maxY)
         }
     }
@@ -3956,6 +4010,11 @@ private extension NSAttributedString.Key {
     override func mouseDown(with event: NSEvent) {
         if !annotationMarking, foldClick?(event) == true { return }
         let point = convert(event.locationInWindow, from: nil)
+        if !annotationMarking, event.clickCount == 2,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+           let index = characterIndex(at: point),
+           let link = textStorage?.attribute(.link, at: index, effectiveRange: nil) as? String,
+           (delegate as? AIWorkspaceView)?.activateHistoricalEquation(link, at: index, in: self, jump: true) == true { return }
         let picture = pictureIndex(at: point)
         if annotationMarking, let picture {
             setSelectedRange(NSRange(location: picture, length: 1))

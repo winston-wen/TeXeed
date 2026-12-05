@@ -1,0 +1,33 @@
+{
+  "assetMilliseconds": 75.500916,
+  "assetSize": [
+    246.1435211,
+    63.11352079999999
+  ],
+  "caption": "(2:3)",
+  "crossDoubleKeptPreview": true,
+  "dispatchMilliseconds": 0.694583,
+  "handled": true,
+  "localDoubleRevealedFormula": true,
+  "localOffsets": [
+    0,
+    0
+  ],
+  "localTargetViewportFrame": [
+    86,
+    77.2500182390213,
+    150.0599999,
+    28.125
+  ],
+  "missingStayedMissing": true,
+  "netLiveHeapBytes": 297072,
+  "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+  "previewControls": 2,
+  "referenceViewportY": [
+    14,
+    14
+  ],
+  "scrollOffset": 0,
+  "settledMilliseconds": 156.917166,
+  "switchReloadedPreview": true
+}

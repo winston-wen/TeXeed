@@ -1,0 +1,24 @@
+{
+  "before": "ef29d2d",
+  "fixtureSHA256": "bc5577dc14b63b187ea2cb6c898ac1b54968be6dcac3f31aa782eeb6267c89dc",
+  "function": {
+    "baseline": false,
+    "bothSaveStages": true,
+    "caretAfter": 16,
+    "caretBefore": 12,
+    "inPlaceNewline": "\r\n  ",
+    "millisecondsThroughTextAndLayout": 224.241917,
+    "modeSwitch": true,
+    "netLiveMallocBytes": 206176,
+    "otherEditors": {
+      "compositionResult": "  稿\n",
+      "compositionRetainedMark": false,
+      "texMultiple": true,
+      "texSingle": true
+    },
+    "rawSelectionReplacement": "\r\n \t  ",
+    "tableExit": true,
+    "undoRedo": true,
+    "visibleSourceControls": 0
+  }
+}

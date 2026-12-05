@@ -220,6 +220,8 @@ Mac 的对话气泡显示为 Apple Color Emoji 的 💬。行内追问链接、�
 
 编辑历史默认显示本轮最新保存稿，可以切换到历次用户稿、AI 稿和原答。历史版本中的相对图片从打开的项目目录读取，切换版本后展示该版引用的图片。 [历史插图原生复测](../tests/TeXeed.Mac.Tests/ai_revision_history_picture_native/run.py)
 
+点击历史稿里的跨轮公式引用，原位显示该版本保存的公式和编号。当前目标改号、换稿或删除后，历史仍可预览保存的公式。双击同一历史稿内的公式引用会关闭预览并定位公式。 [两端历史公式复测](../tests/performance-baselines/macos-ai-history-equation-20261206/)
+
 右键点已发送引文的序号、文字或其他折行，菜单保留原有选区。全选只选当前引文块，复制时省略序号。引文标签保存与 Windows 一致的来源块和偏移，重开后定位到相应引文。两端在 620 和 430 宽度的窗口实测了折行、复制和重开定位。 [原版事件与 AppKit 复测](../tests/performance-baselines/macos-ai-sent-citation-20261205/README.md)
 
 答复结束时用本机 TeX 引擎校验公式。回环夹具送来 `\frac{x^2^3}{2}`，由 TeX 实际报告双重上标。修正请求带上诊断，修正版 `\frac{x^{2^3}}{2}` 通过后保存并生成可复用的公式图形。长会话切换或重开时复用版本仍匹配的历史摘要；旧答改过后按当前内容重做摘要。 [公式校验复测](../tests/TeXeed.Mac.Tests/ai_answer_math_proof_bridge.py) [摘要和追问复测](../tests/TeXeed.Mac.Tests/ai_context_memory_bridge.py)
@@ -307,6 +309,12 @@ TeX 和 Markdown 源码默认使用 15 点等距更纱黑体 SC，深色优先 L
 ## Markdown 原位编辑对照
 
 Markdown 在同一个源码标签内就地排版。右键「格式化文档」在 Markdown 中保留当前内容；TeX 标签从原菜单执行格式化。光标进入粗体、斜体或公式时，当前范围显示原始写法，移开后恢复排版。用「编辑 → 切换到 Markdown 源码」或 ⌘/ 查看全篇源码，菜单随后显示「切换到就地编辑」。独立 Markdown 项目隐藏编译输出入口，「文件」菜单显示「保存」。切换保留文档草稿、撤销记录、光标和顶部可见行。文档大纲使用 Markdown 标题，修改后跟随草稿更新。
+
+在原位排版和 Markdown 源码中，Return 沿用物理行的空格和 Tab 缩进。拆分文本或替换选区后，光标停在新一行的缩进末尾。换行沿用所在行的分隔符，未以换行结尾的末行沿用上一行。同一次撤销恢复换行、缩进和原选区。原位表格沿用单元格内的 Enter 操作。两端用两份 UTF-8 BOM 和 CRLF 夹具实测了嵌套列表里新增同级子项，以及源码中用 Shift+Return 替换选区并保留 Tab、空格和剩余文字。两份文件保存后的 SHA-256 均一致。重做选区换行时，两端都选中新插入的换行。Mac 实测 CRLF 夹具仅选中两个 UTF-16 单元，按向右键将光标放在新行开头的偏移 9。LF 夹具仅选中一个单元。 [Windows 事件记录](../tests/performance-baselines/macos-markdown-newline-20261206/windows-2235abb.json) · [Mac 重做与文件字节](../tests/performance-baselines/macos-markdown-newline-20261206/matching-fixtures-redo-appkit.json)
+
+七对样本中，从 Return 到异步排版完成的用时中位数为 225.65 → 224.58 ms，净存活堆内存的配对差中位数为 −174,352 字节，可见源码控件数未变。 [原生回归](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) · [原始字节与配对样本](../tests/performance-baselines/macos-markdown-newline-20261206/)
+
+CRLF 夹具的七对源码重做样本中，从重做到完成源码布局的用时中位数为 1.14 → 1.42 ms。重做时额外绘制换行选区，可见源码控件数未变，净存活堆内存的配对差中位数为 −704 字节。 [重做配对样本](../tests/performance-baselines/macos-markdown-newline-20261206/redo-paired.json)
 
 单击表格进入单元格。Tab 和 Shift+Tab 移动并选中相邻单元格的内容，Enter 或 Esc 立即返回表格后的正文并保留输入。接着点击另一张表或正文时，焦点和光标留在新位置，先前的单元格内容继续写入草稿。表格沿用整篇文档的撤销、重做和保存。缩窄窗口时，单元格中的长输入换行，其他单元格保持排版。 [双表焦点复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)
 

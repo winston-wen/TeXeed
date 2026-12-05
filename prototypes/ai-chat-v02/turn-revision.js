@@ -990,11 +990,66 @@
    if(previous.some(history=>history!==undefined&&(!Array.isArray(history)||history.some(version=>!Array.isArray(version?.rows))))){
      status('该轮的版本记录来自其他版本，无法保存。');return false;
    }
+   const originalSnapshots=edits.map(({turn})=>turn.originalEquationPreviews);
+   for(const {turn} of edits)if(!turn.readingRevisions?.length&&turn.originalEquationPreviews===undefined){
+     const previews=captureHistoryEquations(turn);
+     if(previews)turn.originalEquationPreviews=previews;
+   }
    for(const {turn,rows} of edits)turn.readingRevisions=[...(turn.readingRevisions||[]),
      {id:crypto.randomUUID(),author,at:new Date().toISOString(),rows:structuredClone(rows)}];
+   for(const {turn} of edits){
+     const revision=turn.readingRevisions.at(-1);
+     const previews=captureHistoryEquations(turn,revision.rows);
+     if(previews)revision.equationPreviews=previews;
+   }
    if(persist())return true;
-   edits.forEach(({turn},i)=>{if(previous[i]===undefined)delete turn.readingRevisions;else turn.readingRevisions=previous[i];});
+   edits.forEach(({turn},i)=>{
+     if(previous[i]===undefined)delete turn.readingRevisions;else turn.readingRevisions=previous[i];
+     if(originalSnapshots[i]===undefined)delete turn.originalEquationPreviews;else turn.originalEquationPreviews=originalSnapshots[i];
+   });
    return false;
+ }
+ const crossTurnEquations=/(?<!\\)\\(eqref|ref)\{([1-9]\d*:[^{}\r\n]+)\}/g;
+ const hasCrossTurnEquation=new RegExp(crossTurnEquations.source);
+ function historyEquationText(root){
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),found=[];
+   while(walker.nextNode()){
+     const node=walker.currentNode;
+     if(node.parentElement?.closest('.math,code,button,a,.equation-number'))continue;
+     const matches=[...node.data.matchAll(crossTurnEquations)];
+     if(matches.length)found.push({node,matches});
+   }
+   return found;
+ }
+ function captureHistoryEquations(turn,rows){
+   if(!hasCrossTurnEquation.test(turn.answer)&&!rows?.some(row=>row.parts.some(part=>
+     hasCrossTurnEquation.test(isText(part)?part:part.equation??part.tableSource??''))))return;
+   const markup=rows?html(turn,rows):svgHtml(turn);
+   if(!markup)return;
+   const root=rootOf(markup),local=equationIndex(turn.id,root.querySelectorAll('.equation .math')),previews=new Map();
+   for(const {matches} of historyEquationText(root))for(const [, ,label] of matches){
+     if(previews.has(label))continue;
+     const target=resolveEquationReference(label,turn.id,local);
+     if(target?.turnId===turn.id)continue;
+     previews.set(label,{caption:target?.tag??label+' ?',tex:target?.math.dataset.tex??null});
+   }
+   return previews.size?Object.fromEntries(previews):undefined;
+ }
+ function linkHistoryEquations(preview,equations){
+   if(!equations)return;
+   for(const {node,matches} of historyEquationText(preview)){
+     const replacement=document.createDocumentFragment();let offset=0;
+     for(const match of matches){
+       const snapshot=equations[match[2]];
+       if(!snapshot)continue;
+       const caption=match[1]==='eqref'?'('+snapshot.caption+')':snapshot.caption;
+       const link=button(caption,()=>previewEquation(link,snapshot));
+       link.className='equation-ref history-equation-ref';link.dataset.historyEquation='true';link.setAttribute('aria-expanded','false');
+       link.title='预览此历史版本保存时引用的公式。';
+       replacement.append(node.data.slice(offset,match.index),link);offset=match.index+match[0].length;
+     }
+     if(offset){replacement.append(node.data.slice(offset));node.replaceWith(replacement);}
+   }
  }
  function modal(name){
    const box=make('dialog','revision-dialog');box.setAttribute('aria-label',name);const head=make('header');
@@ -1006,7 +1061,7 @@
    select.add(new Option('原答 · AI','0'));
    revisions.forEach((v,i)=>select.add(new Option((i+1)+' · '+v.author+' · '+time(v.at),String(i+1))));
    select.value=String(version??revisions.length);
-   function display(){const i=Number(select.value);preview.innerHTML=i?html(turn,revisions[i-1].rows):svgHtml(turn);const nums=Array(6).fill(0);for(const h of preview.querySelectorAll('h1,h2,h3,h4,h5,h6')){const depth=Number(h.tagName[1]);nums[depth-1]++;nums.fill(0,depth);h.prepend(make('span','revision-number','['+(current().turns.indexOf(turn)+1)+':'+nums.slice(0,depth).join('.')+'] '));}
+   function display(){closeEquationPreview();const i=Number(select.value);preview.innerHTML=i?html(turn,revisions[i-1].rows):svgHtml(turn);const nums=Array(6).fill(0);for(const h of preview.querySelectorAll('h1,h2,h3,h4,h5,h6')){const depth=Number(h.tagName[1]);nums[depth-1]++;nums.fill(0,depth);h.prepend(make('span','revision-number','['+(current().turns.indexOf(turn)+1)+':'+nums.slice(0,depth).join('.')+'] '));}
    if(anchor&&i===version){
      const passage=[...preview.querySelectorAll('.passage')].find(el=>el.id===anchor.rowId);
      const formula=anchor.formula&&[...preview.querySelectorAll('.equation .math')].find(el=>el.dataset.tex===anchor.formula.tex&&(!passage||passage.contains(el)));
@@ -1014,7 +1069,12 @@
      if(target){target.classList.add('citation-history-target');requestAnimationFrame(()=>{if(dialog.open)target.scrollIntoView({block:'center'});});}
    }
    preview.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));preview.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);
+   linkHistoryEquations(preview,i?revisions[i-1].equationPreviews:turn.originalEquationPreviews);
    prepareReadingMath(preview);}
+   dialog.addEventListener('close',closeEquationPreview);
+   dialog.addEventListener('keydown',event=>{
+     if(event.key==='Escape'&&dialog.querySelector('#equation-preview')){event.preventDefault();event.stopPropagation();closeEquationPreview();}
+   });
    select.onchange=display;dialog.append(select,preview);dialog.showModal();display();
  }
  // The prototype models an exact replacement. Give this writer the same TeX

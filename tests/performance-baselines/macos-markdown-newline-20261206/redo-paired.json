@@ -1,0 +1,195 @@
+{
+  "method": "Exact two-character CRLF fixture in Markdown source mode. The task starts at native UndoManager.redo and ends after AppKit has laid out the source view. Seven pairs with a discarded warmup and alternating order.",
+  "memory": "Net live AppKit malloc-zone bytes over the recorded interval.",
+  "measures": {
+    "millisecondsThroughLayout": {
+      "beforeMedian": 1.144041,
+      "candidateMedian": 1.416792,
+      "pairedDeltaMedian": 0.384209
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 96112,
+      "candidateMedian": 95200,
+      "pairedDeltaMedian": -704
+    },
+    "visibleSourceControls": {
+      "beforeMedian": 0,
+      "candidateMedian": 0,
+      "pairedDeltaMedian": 0
+    }
+  },
+  "beforeRevision": "b021292",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "activeEndUTF16": 12,
+      "millisecondsThroughLayout": 1.144041,
+      "netLiveMallocBytes": 96112,
+      "rangeUTF16": [
+        12,
+        0
+      ],
+      "rightArrowCaretUTF16": 12,
+      "selectedText": "",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 12,
+      "millisecondsThroughLayout": 1.00975,
+      "netLiveMallocBytes": 96112,
+      "rangeUTF16": [
+        12,
+        0
+      ],
+      "rightArrowCaretUTF16": 12,
+      "selectedText": "",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 12,
+      "millisecondsThroughLayout": 1.8915,
+      "netLiveMallocBytes": 95904,
+      "rangeUTF16": [
+        12,
+        0
+      ],
+      "rightArrowCaretUTF16": 12,
+      "selectedText": "",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 12,
+      "millisecondsThroughLayout": 1.032583,
+      "netLiveMallocBytes": 96112,
+      "rangeUTF16": [
+        12,
+        0
+      ],
+      "rightArrowCaretUTF16": 12,
+      "selectedText": "",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 12,
+      "millisecondsThroughLayout": 1.591333,
+      "netLiveMallocBytes": 96912,
+      "rangeUTF16": [
+        12,
+        0
+      ],
+      "rightArrowCaretUTF16": 12,
+      "selectedText": "",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 12,
+      "millisecondsThroughLayout": 1.000459,
+      "netLiveMallocBytes": 68992,
+      "rangeUTF16": [
+        12,
+        0
+      ],
+      "rightArrowCaretUTF16": 12,
+      "selectedText": "",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 12,
+      "millisecondsThroughLayout": 1.217291,
+      "netLiveMallocBytes": 96112,
+      "rangeUTF16": [
+        12,
+        0
+      ],
+      "rightArrowCaretUTF16": 12,
+      "selectedText": "",
+      "visibleSourceControls": 0
+    }
+  ],
+  "candidate": [
+    {
+      "activeEndUTF16": 9,
+      "millisecondsThroughLayout": 1.603916,
+      "netLiveMallocBytes": 77088,
+      "rangeUTF16": [
+        7,
+        2
+      ],
+      "rightArrowCaretUTF16": 9,
+      "selectedText": "\r\n",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 9,
+      "millisecondsThroughLayout": 1.459416,
+      "netLiveMallocBytes": 95408,
+      "rangeUTF16": [
+        7,
+        2
+      ],
+      "rightArrowCaretUTF16": 9,
+      "selectedText": "\r\n",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 9,
+      "millisecondsThroughLayout": 1.257125,
+      "netLiveMallocBytes": 95408,
+      "rangeUTF16": [
+        7,
+        2
+      ],
+      "rightArrowCaretUTF16": 9,
+      "selectedText": "\r\n",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 9,
+      "millisecondsThroughLayout": 1.416792,
+      "netLiveMallocBytes": 95408,
+      "rangeUTF16": [
+        7,
+        2
+      ],
+      "rightArrowCaretUTF16": 9,
+      "selectedText": "\r\n",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 9,
+      "millisecondsThroughLayout": 1.124625,
+      "netLiveMallocBytes": 68288,
+      "rangeUTF16": [
+        7,
+        2
+      ],
+      "rightArrowCaretUTF16": 9,
+      "selectedText": "\r\n",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 9,
+      "millisecondsThroughLayout": 1.369583,
+      "netLiveMallocBytes": 95200,
+      "rangeUTF16": [
+        7,
+        2
+      ],
+      "rightArrowCaretUTF16": 9,
+      "selectedText": "\r\n",
+      "visibleSourceControls": 0
+    },
+    {
+      "activeEndUTF16": 9,
+      "millisecondsThroughLayout": 1.675542,
+      "netLiveMallocBytes": 69248,
+      "rangeUTF16": [
+        7,
+        2
+      ],
+      "rightArrowCaretUTF16": 9,
+      "selectedText": "\r\n",
+      "visibleSourceControls": 0
+    }
+  ]
+}

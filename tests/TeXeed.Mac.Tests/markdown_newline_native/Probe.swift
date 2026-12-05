@@ -1,0 +1,350 @@
+import AppKit
+import Darwin
+
+@MainActor private final class MarkdownProbeWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
+    override func order(_ place: OrderingMode, relativeTo otherWin: Int) {}
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor private enum Probe {
+    struct Failure: LocalizedError { let errorDescription: String? }
+
+    static func main() {
+        let app = NSApplication.shared
+        guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else { exit(2) }
+        Task {
+            do {
+                let samples = try await (CommandLine.arguments.contains("--windows-fixtures") ? compareWindowsFixtures(app) : run(app))
+                let data = try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys])
+                print(String(decoding: data, as: UTF8.self))
+                exit(0)
+            } catch {
+                fputs(error.localizedDescription + "\n", stderr)
+                exit(1)
+            }
+        }
+        app.run()
+    }
+
+    static func run(_ app: NSApplication) async throws -> [String: Any] {
+        let baseline = CommandLine.arguments.contains("--before")
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let file = URL(fileURLWithPath: CommandLine.arguments[1])
+        let original = try Data(contentsOf: file)
+        let bom = Data([0xEF, 0xBB, 0xBF])
+        let authored = try need(String(data: original.dropFirst(bom.count), encoding: .utf8), "Missing UTF-8 fixture")
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4200, y: 50, width: 1100, height: 760),
+                                         styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let delegate = AppDelegate(window: window)
+        delegate.openMarkdownIndentFixture(file.path)
+        let workspace: WorkspaceView = try await until("standalone Markdown document") {
+            guard window.representedURL?.path == file.path else { return nil }
+            return views(window.contentView).compactMap { $0 as? WorkspaceView }.first
+        }
+        let editor = workspace.editor
+        let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
+        try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
+        let menus = NSApp.mainMenu
+        let returnKey = try key(36, "\r", window: window)
+        let switchKey = try key(44, "/", modifiers: .command, window: window)
+        func switchMode(_ live: Bool) throws {
+            try check(menus?.performKeyEquivalent(with: switchKey) == true && editor.isPresentingMarkdown == live,
+                      "The command-slash key did not switch the same Markdown document")
+            try check(window.firstResponder === textView, "Mode change moved focus to a different editor")
+        }
+        func save(_ expected: String) async throws {
+            let files = menus?.item(withTitle: "文件")?.submenu
+            files?.update()
+            let save = try need(files?.item(withTitle: "保存"), "Missing actual document Save")
+            try check(NSApp.sendAction(try need(save.action, "Missing Save action"), to: save.target, from: save),
+                      "The document save action did not run")
+            _ = try await until("matching saved UTF-8 BOM and line endings") {
+                try Data(contentsOf: file) == bom + Data(expected.utf8) ? true : nil
+            }
+        }
+        func diskEquals(_ data: Data) throws -> Bool { try Data(contentsOf: file) == data }
+        func ready(_ fragment: String) async throws {
+            let storage = try need(textView.layoutManager, "Missing AppKit layout manager")
+            _ = try await until("layout glyphs at " + fragment) { () -> Bool? in
+                let range = (textView.string as NSString).range(of: fragment)
+                guard range.location != NSNotFound else { return nil }
+                storage.ensureLayout(forCharacterRange: range)
+                return storage.isValidGlyphIndex(storage.glyphIndexForCharacter(at: range.location)) ? true : nil
+            }
+        }
+
+        try await ready("子项")
+        try await waitForMarkdownLayout(editor, view: textView)
+        let childEnd = NSMaxRange((authored as NSString).range(of: "  - 子项"))
+        let caretBefore = NSRange(location: childEnd, length: 0)
+        try check(window.makeFirstResponder(textView), "Could not focus the original document")
+        textView.setSelectedRange(caretBefore)
+        let nativeEOL = baseline ? "\n" : "\r\n"
+        let indent = baseline ? "" : "  "
+        let insert = nativeEOL + indent
+        let afterReturn = (authored as NSString).replacingCharacters(in: caretBefore, with: insert)
+        let caretAfter = NSRange(location: childEnd + insert.utf16.count, length: 0)
+        let startBytes = mallocBytes()
+        let started = DispatchTime.now().uptimeNanoseconds
+        textView.keyDown(with: returnKey)
+        try check(exact(textView.string, afterReturn) && textView.selectedRange() == caretAfter,
+                  "Live Return lost the line ending, indentation or caret: \(String(reflecting: textView.string)), \(textView.selectedRange())")
+        // Include the delayed reparse and glyph refresh in the measurement.
+        try await waitForMarkdownLayout(editor, view: textView)
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
+        let liveBytes = mallocBytes() - startBytes
+        let controls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let timing: [String: Any] = ["baseline": baseline, "inPlaceNewline": insert, "caretBefore": caretBefore.location,
+            "caretAfter": caretAfter.location, "millisecondsThroughTextAndLayout": elapsed,
+            "netLiveMallocBytes": liveBytes, "visibleSourceControls": controls]
+        if CommandLine.arguments.contains("--measure") {
+            return timing.merging(["otherEditors": try checkOtherEditors()]) { _, value in value }
+        }
+        let undo = try need(textView.undoManager, "Missing shared document undo")
+        undo.undo()
+        try check(exact(textView.string, authored) && (baseline || textView.selectedRange() == caretBefore),
+                  "One undo did not restore the original text and caret")
+        undo.redo()
+        try check(exact(textView.string, afterReturn) && (baseline || textView.selectedRange() == caretAfter),
+                  "One redo did not restore the complete newline and indent")
+        let inserted = "- 新子项"
+        textView.insertText(inserted, replacementRange: caretAfter)
+        let firstSaved = (afterReturn as NSString).replacingCharacters(in: caretAfter, with: inserted)
+        try check(try exact(textView.string, firstSaved) && diskEquals(original),
+                  "Editing the nested list changed the file before Save")
+        try await save(firstSaved)
+        let firstBytes = bom + Data(firstSaved.utf8)
+
+        try switchMode(false)
+        let mixed = (firstSaved as NSString).range(of: "混排")
+        try check(mixed.location != NSNotFound, "Missing mixed Tab and space line")
+        textView.setSelectedRange(mixed)
+        let replacement = baseline ? "\n" : "\r\n \t  "
+        let replacedRange = NSRange(location: mixed.location, length: mixed.length + (baseline ? 0 : 3))
+        let afterMixed = (firstSaved as NSString).replacingCharacters(in: replacedRange, with: replacement)
+        let mixedCaret = NSRange(location: mixed.location + replacement.utf16.count, length: 0)
+        textView.keyDown(with: returnKey)
+        try check(exact(textView.string, afterMixed) && textView.selectedRange() == mixedCaret,
+                  "Raw mode Return lost mixed Tab whitespace, selection replacement or the caret: \(String(reflecting: textView.string))")
+        try await Task.sleep(for: .milliseconds(20))
+        try switchMode(true)
+        try await waitForMarkdownLayout(editor, view: textView)
+        let beforeUndo = textView.string
+        undo.undo()
+        try check(exact(textView.string, firstSaved),
+                  "Undo after mode switch. Before: \(String(reflecting: beforeUndo)). After: \(String(reflecting: textView.string))")
+        if !baseline { try check(textView.selectedRange() == mixed, "Undo did not restore the exact selected text range") }
+        undo.redo()
+        let mixedRedo = baseline ? mixedCaret : NSRange(location: mixed.location, length: 2)
+        try check(exact(textView.string, afterMixed) && textView.selectedRange() == mixedRedo,
+                  "Redo after switching mode lost the atomic newline or its selection")
+        try check(try diskEquals(firstBytes), "Raw selection replacement wrote before the second Save")
+        try await save(afterMixed)
+
+        let table: MarkdownNativeTable = try await until("native table in the same project") {
+            views(editor).compactMap { $0 as? MarkdownNativeTable }.first
+        }
+        let tableText = try need(views(table).compactMap { $0 as? NSTextView }.first, "Missing read-only native table")
+        let cell = (tableText.string as NSString).range(of: "cell-A")
+        let screen = tableText.firstRect(forCharacterRange: cell, actualRange: nil)
+        let point = window.convertPoint(fromScreen: NSPoint(x: screen.midX, y: screen.midY))
+        let click = try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+            timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1),
+                             "Could not create the cell click")
+        tableText.mouseDown(with: click)
+        let input = try need(window.firstResponder as? NSTextView, "The cell did not focus its original native input")
+        try check(input !== textView && input.string == "cell-A", "The ordinary Return handler took the cell focus")
+        input.keyDown(with: returnKey)
+        _ = try await until("table Return restores document focus") { window.firstResponder === textView ? true : nil }
+        try check(exact(textView.string, afterMixed), "Returning from the native cell inserted a source newline")
+        let boundaries = try checkOtherEditors()
+        try check(front == NSWorkspace.shared.frontmostApplication?.processIdentifier && app.activationPolicy() == .prohibited,
+                  "The test changed the foreground")
+        return ["baseline": baseline, "inPlaceNewline": insert, "rawSelectionReplacement": replacement,
+                "caretBefore": caretBefore.location, "caretAfter": caretAfter.location,
+                "modeSwitch": true, "undoRedo": true, "bothSaveStages": true, "tableExit": true, "otherEditors": boundaries,
+                "millisecondsThroughTextAndLayout": elapsed, "netLiveMallocBytes": liveBytes, "visibleSourceControls": controls]
+    }
+
+    private static func compareWindowsFixtures(_ app: NSApplication) async throws -> [String: Any] {
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let folder = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        let beforeRedo = CommandLine.arguments.contains("--redo-before")
+        let bom = Data([0xef, 0xbb, 0xbf])
+        let fixtures = [
+            ("A", "- 父项\r\n  - 子项\r\n\r\n末行\r\n", "子项", "- 父项\r\n  - 子项\r\n  - 新子项\r\n\r\n末行\r\n"),
+            ("B", "上段\r\n\t  混合缩进\r\n结束准则\r\n", "混合", "上段\r\n\t  \r\n\t  缩进\r\n结束准则\r\n"),
+            ("B-LF", "上段\n\t  混合缩进\n结束准则\n", "混合", "上段\n\t  \n\t  缩进\n结束准则\n")
+        ]
+        var data: [String: Any] = [:]
+        for (name, original, mark, expected) in fixtures {
+            let file = folder.appendingPathComponent(name + ".md")
+            let authored = bom + Data(original.utf8)
+            let exported = bom + Data(expected.utf8)
+            try check(try Data(contentsOf: file) == authored, "Wrong Windows fixture " + name)
+            let window = MarkdownProbeWindow(contentRect: NSRect(x: -4200, y: 50, width: 1100, height: 760),
+                                             styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+            window.alphaValue = 0
+            let delegate = AppDelegate(window: window)
+            delegate.openMarkdownIndentFixture(file.path)
+            let editor: SourceEditor = try await until("Windows fixture " + name) {
+                guard window.representedURL?.path == file.path else { return nil }
+                return views(window.contentView).compactMap { $0 as? WorkspaceView }.first?.editor
+            }
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing native Markdown text")
+            window.makeFirstResponder(view)
+            let keyModifiers: NSEvent.ModifierFlags = name == "A" ? [] : .shift
+            let enter = try key(36, "\r", modifiers: keyModifiers, window: window)
+            let toggle = try key(44, "/", modifiers: .command, window: window)
+            let target = (original as NSString).range(of: mark)
+            var redo: [String: Any] = [:]
+            if name == "A" {
+                try await waitForMarkdownLayout(editor, view: view)
+                view.setSelectedRange(NSRange(location: NSMaxRange(target), length: 0))
+                view.keyDown(with: enter)
+                view.insertText("- 新子项", replacementRange: view.selectedRange())
+                try check(app.mainMenu?.performKeyEquivalent(with: toggle) == true && !editor.isPresentingMarkdown,
+                          "The A capture could not inspect the source")
+            } else {
+                try check(app.mainMenu?.performKeyEquivalent(with: toggle) == true && !editor.isPresentingMarkdown,
+                          "The B capture did not enter source mode")
+                view.setSelectedRange(target)
+                view.keyDown(with: enter)
+                let afterReturn = view.selectedRange()
+                let undo = try need(view.undoManager, "Missing document undo for B")
+                undo.undo()
+                try check(exact(view.string, original) && view.selectedRange() == target,
+                          "Undo did not restore B's original selection and byte content")
+                let beforeBytes = mallocBytes()
+                let start = DispatchTime.now().uptimeNanoseconds
+                undo.redo()
+                editor.layoutSubtreeIfNeeded()
+                if let container = view.textContainer { view.layoutManager?.ensureLayout(for: container) }
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                let bytes = mallocBytes() - beforeBytes
+                let controls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                let delimiter = name == "B-LF" ? "\n" : "\r\n"
+                let selected = view.selectedRange()
+                let expected = beforeRedo ? afterReturn : NSRange(location: target.location, length: delimiter.utf16.count)
+                try check(selected == expected, "Redo restored \(selected), expected \(expected)")
+                let selectedText = (view.string as NSString).substring(with: selected)
+                try check(selectedText == (beforeRedo ? "" : delimiter), "Redo selected text outside the line break")
+                let activeEnd = NSMaxRange(selected)
+                if !beforeRedo {
+                    view.keyDown(with: try key(124, "\u{F703}", window: window))
+                    try check(view.selectedRange() == NSRange(location: activeEnd, length: 0),
+                              "A right arrow did not collapse the line break selection at its right end")
+                }
+                redo = ["rangeUTF16": [selected.location, selected.length], "activeEndUTF16": activeEnd,
+                        "selectedText": selectedText, "rightArrowCaretUTF16": view.selectedRange().location,
+                        "millisecondsThroughLayout": elapsed, "netLiveMallocBytes": bytes, "visibleSourceControls": controls]
+            }
+            try check(try exact(view.string, expected) && Data(contentsOf: file) == authored,
+                      "The native edit did not leave the expected document and original on-disk bytes for " + name)
+            let files = app.mainMenu?.item(withTitle: "文件")?.submenu
+            files?.update()
+            let save = try need(files?.item(withTitle: "保存"), "Missing real Save command")
+            try check(NSApp.sendAction(try need(save.action, "Missing Save selector"), to: save.target, from: save),
+                      "Could not save Windows fixture " + name)
+            _ = try await until("the exact Windows saved bytes for " + name) {
+                try Data(contentsOf: file) == exported ? true : nil
+            }
+            data[name] = ["savedUTF8BOM": true, "savedLineEnding": name == "B-LF" ? "LF" : "CRLF",
+                          "after": expected, "caret": view.selectedRange().location,
+                          "sourceSelectionUTF16": [target.location, target.length], "redo": redo]
+        }
+        try check(front == NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                  "The compatibility fixtures changed the foreground")
+        return data
+    }
+
+    private static func checkOtherEditors() throws -> [String: Any] {
+        let window = MarkdownProbeWindow(contentRect: NSRect(x: -4300, y: 30, width: 640, height: 380),
+                                         styleMask: [.titled], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let editor = SourceEditor(frame: window.contentLayoutRect)
+        window.contentView = editor
+        let original = "  One\n    Two"
+        editor.openDocument(path: "/fixture/unchanged.tex", text: original)
+        func currentTextView() throws -> NSTextView {
+            try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing auxiliary source text view")
+        }
+        let tex = try currentTextView()
+        window.makeFirstResponder(tex)
+        let keyEvent = try key(36, "\r", window: window)
+        tex.setSelectedRange(NSRange(location: 5, length: 0))
+        tex.keyDown(with: keyEvent)
+        try check(exact(tex.string, "  One\n\n    Two"), "Markdown Return changed regular TeX Return")
+        editor.text = original
+        tex.setSelectedRange(NSRange(location: 5, length: 0))
+        let last = (original as NSString).length - 1
+        let screen = tex.firstRect(forCharacterRange: NSRange(location: last, length: 1), actualRange: nil)
+        let point = window.convertPoint(fromScreen: NSPoint(x: screen.maxX - 0.5, y: screen.midY))
+        func optionClick(_ type: NSEvent.EventType) throws -> NSEvent {
+            try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: .option, timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1),
+                "Missing multi-caret pointer")
+        }
+        tex.mouseDown(with: try optionClick(.leftMouseDown))
+        tex.mouseUp(with: try optionClick(.leftMouseUp))
+        try check(editor.probeAdditionalCarets, "The regular TeX editor did not create its additional caret")
+        tex.keyDown(with: keyEvent)
+        try check(exact(tex.string, "  One\n  \n    Two\n    "), "Markdown Return changed TeX multi-caret text: \(tex.string)")
+
+        editor.openDocument(path: "/fixture/composition.md", text: "  稿")
+        let markdown = try currentTextView()
+        window.makeFirstResponder(markdown)
+        markdown.setSelectedRange(NSRange(location: 3, length: 0))
+        markdown.setMarkedText("中", selectedRange: NSRange(location: 1, length: 0), replacementRange: markdown.selectedRange())
+        try check(markdown.hasMarkedText(), "The native Markdown input did not create marked text")
+        markdown.keyDown(with: keyEvent)
+        return ["texSingle": true, "texMultiple": true, "compositionResult": markdown.string,
+                "compositionRetainedMark": markdown.hasMarkedText()]
+    }
+
+    private static func waitForMarkdownLayout(_ editor: SourceEditor, view: NSTextView) async throws {
+        // The native presentation debounces parse requests. Its completed layout is the readiness witness.
+        _ = try await until("updated Markdown layout") { () -> Bool? in
+            editor.layoutSubtreeIfNeeded()
+            return editor.probeMarkdownLayoutReady && view.layoutManager != nil ? true : nil
+        }
+    }
+
+    private static func until<T>(_ reason: String, _ read: () throws -> T?) async throws -> T {
+        for _ in 0..<250 {
+            if let result = try read() { return result }
+            try await Task.sleep(for: .milliseconds(8))
+        }
+        throw Failure(errorDescription: "Timed out waiting for " + reason)
+    }
+
+    private static func need<T>(_ value: T?, _ reason: String) throws -> T {
+        guard let value else { throw Failure(errorDescription: reason) }
+        return value
+    }
+
+    private static func check(_ condition: Bool, _ reason: String) throws {
+        guard condition else { throw Failure(errorDescription: reason) }
+    }
+
+    private static func exact(_ a: String, _ b: String) -> Bool { a.utf16.elementsEqual(b.utf16) }
+
+    private static func views(_ root: NSView?) -> [NSView] {
+        guard let root else { return [] }
+        return [root] + root.subviews.flatMap(views)
+    }
+
+    private static func key(_ code: UInt16, _ text: String, modifiers: NSEvent.ModifierFlags = [], window: NSWindow) throws -> NSEvent {
+        try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
+            windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text,
+            isARepeat: false, keyCode: code), "Missing native key event")
+    }
+
+    private static func mallocBytes() -> Int {
+        var sample = malloc_statistics_t()
+        malloc_zone_statistics(nil, &sample)
+        return sample.size_in_use
+    }
+}

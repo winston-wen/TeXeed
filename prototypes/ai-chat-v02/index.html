@@ -1834,27 +1834,40 @@ function closeEquationPreview(){
  equationPreviewLink.setAttribute('aria-expanded','false');equationPreviewLink=null;equationPreviewAnchor=null;
  $('equation-preview')?.remove();
 }
-function previewEquation(link){
- if(equationPreviewLink===link){closeEquationPreview();return;}
+function previewEquation(link,snapshot){
+ if(equationPreviewLink===link){if(!snapshot)closeEquationPreview();return;}
  closeEquationPreview();
- const target=$(link.dataset.equationRef),turn=current().turns.find(t=>t.id===link.dataset.equationTurn);
- const original=(target?.matches('.math')?target:target?.querySelector('.math'))||
-  (turn&&publishedEquationIndex(turn).entries.find(eq=>eq.id===link.dataset.equationRef)?.math);
- if(!original)return;
- const popup=document.createElement('aside'),content=original.cloneNode(true);
+ const host=snapshot?link.closest('dialog'):document.body;
+ if(!host)return;
+ let original;
+ if(snapshot){
+  if(snapshot.tex){
+   const source=document.createElement('template');
+   source.innerHTML=renderRevisionFormula({tex:snapshot.tex,display:true,raw:'$$'+snapshot.tex+'$$'});
+   original=source.content.firstElementChild;
+  }
+ }else{
+  const target=$(link.dataset.equationRef),turn=current().turns.find(t=>t.id===link.dataset.equationTurn);
+  original=(target?.matches('.math')?target:target?.querySelector('.math'))||
+   (turn&&publishedEquationIndex(turn).entries.find(eq=>eq.id===link.dataset.equationRef)?.math);
+  if(!original)return;
+ }
+ const popup=document.createElement('aside');
  popup.id='equation-preview';popup.setAttribute('aria-label','公式预览');
- content.removeAttribute('id');content.removeAttribute('tabindex');content.dataset.display='true';
- if(content.querySelector('.render-fallback'))content.innerHTML=renderRichText('$$'+content.dataset.tex.replace(/\\(?:label|tag\*?)\{[^{}]+\}/g,'').trim()+'$$',true);
- // SVG glyphs must resolve within the preview even when their original heading is folded.
- for(const def of content.querySelectorAll('svg [id]'))def.id='equation-preview-'+def.id;
- for(const use of content.querySelectorAll('svg use'))for(const attr of use.attributes)
-  if(attr.localName==='href'&&attr.value.startsWith('#'))attr.value='#equation-preview-'+attr.value.slice(1);
- const body=document.createElement('div'),number=document.createElement('span');
- body.className='equation-preview-body';body.append(content);
- number.className='equation-number';number.textContent=link.textContent.replace('（','(').replace('）',')');
- popup.append(body,number);document.body.append(popup);
- prepareReadingMath(body);
- const anchor=link.getBoundingClientRect(),reader=$('reader').getBoundingClientRect(),gap=6;
+ if(original){
+  const content=original.cloneNode(true);
+  content.removeAttribute('id');content.removeAttribute('tabindex');content.dataset.display='true';
+  if(content.querySelector('.render-fallback'))content.innerHTML=renderRichText('$$'+content.dataset.tex.replace(/\\(?:label|tag\*?)\{[^{}]+\}/g,'').trim()+'$$',true);
+  // SVG glyphs must resolve within the preview even when their original heading is folded.
+  for(const def of content.querySelectorAll('svg [id]'))def.id='equation-preview-'+def.id;
+  for(const use of content.querySelectorAll('svg use'))for(const attr of use.attributes)
+   if(attr.localName==='href'&&attr.value.startsWith('#'))attr.value='#equation-preview-'+attr.value.slice(1);
+  const body=document.createElement('div'),number=document.createElement('span');
+  body.className='equation-preview-body';body.append(content);
+  number.className='equation-number';number.textContent=snapshot?'('+snapshot.caption+')':link.textContent.replace('（','(').replace('）',')');
+  popup.append(body,number);host.append(popup);prepareReadingMath(body);
+ }else{popup.textContent='未找到引用的公式';host.append(popup);}
+ const anchor=link.getBoundingClientRect(),reader=(snapshot?host:$('reader')).getBoundingClientRect(),gap=6;
  popup.style.maxWidth=Math.max(1,reader.width-2*gap)+'px';
  const above=anchor.top-reader.top-gap,below=reader.bottom-anchor.bottom-gap;
  const showAbove=popup.offsetHeight>below&&above>below;
@@ -1879,7 +1892,7 @@ $('thread').addEventListener('keydown',event=>{
  const link=event.target.closest('[data-equation-ref]');if(link&&event.ctrlKey&&event.key==='Enter'){event.preventDefault();jumpToEquation(link);}
 });
 document.addEventListener('pointerdown',event=>{
- if(equationPreviewLink&&!event.target.closest('#equation-preview,[data-equation-ref]'))closeEquationPreview();
+ if(equationPreviewLink&&!event.target.closest('#equation-preview,[data-equation-ref],[data-history-equation]'))closeEquationPreview();
 });
 document.addEventListener('focusin',event=>{
  if(equationPreviewLink&&event.target!==equationPreviewLink&&!event.target.closest('#equation-preview'))closeEquationPreview();

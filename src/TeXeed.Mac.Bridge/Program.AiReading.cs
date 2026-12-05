@@ -1,4 +1,5 @@
 using Markdig;
+using System.Text.Json.Serialization;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
@@ -16,7 +17,8 @@ internal static partial class Program
         MacFormulaTarget? Target = null, string? ImageAlternative = null);
     private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength);
     private sealed record MacReadingFormula(int Start, int Length, string Source, string CopyTex, bool Display,
-        string? Number, string? Reference, bool Parenthesize, string? Label, MacFormulaTarget? Target = null);
+        string? Number, string? Reference, bool Parenthesize, string? Label, MacFormulaTarget? Target = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AiHistoricalEquation? HistoricalPreview = null);
     private sealed record MacFormulaTarget(string TurnId, string SegmentId, int Offset, int Length);
     private sealed record MacReadingTable(int Start, int Length, MacReadingCell[][] Rows);
     private sealed record MacReadingCell(int Start, int Length, string Text, string? Alignment);

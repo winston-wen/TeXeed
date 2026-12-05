@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Exercise native Markdown Return, source mode, and saved byte boundaries."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+from statistics import median
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SWIFT = Path("src/TeXeed.Mac/Sources/TeXeedMac")
+FIXTURE = "- 父项\r\n  - 子项\r\n\r\n \t  混排  \t后文\r\n\r\n| A | B |\r\n| --- | --- |\r\n| cell-A | cell-B |\r\n\r\n末行\r\n"
+WINDOWS_FIXTURES = {
+    "A": "- 父项\r\n  - 子项\r\n\r\n末行\r\n",
+    "B": "上段\r\n\t  混合缩进\r\n结束准则\r\n",
+    "B-LF": "上段\n\t  混合缩进\n结束准则\n",
+}
+MEASURES = ["millisecondsThroughTextAndLayout", "netLiveMallocBytes", "visibleSourceControls"]
+
+
+def build(source, folder, jobs):
+    copies = folder / "sources"
+    shutil.copytree(source, copies)
+    delegate = copies / "AppDelegate.swift"
+    content = delegate.read_text().replace("@main struct TeXeedMain", "struct TeXeedMain", 1)
+    content += '''
+@MainActor extension AppDelegate {
+    func openMarkdownIndentFixture(_ path: String) {
+        configureMenu()
+        configureWindow()
+        connect()
+        state.livePreview = false
+        state.open(path)
+    }
+}
+'''
+    delegate.write_text(content)
+    editor = copies / "SourceEditor.swift"
+    editor.write_text(editor.read_text() + '''
+@MainActor extension SourceEditor {
+    var probeMarkdownLayoutReady: Bool { activeDocument.markdownPresentation?.verifiedLayout != nil }
+    var probeAdditionalCarets: Bool { activeDocument.textView.hasAdditionalCarets }
+}
+''')
+    binary = folder / "probe"
+    subprocess.run(["swiftc", "-Onone", "-j", str(jobs), "-swift-version", "5", "-parse-as-library",
+                    *sorted(copies.glob("*.swift")), HERE / "Probe.swift", "-o", binary], check=True, timeout=150)
+    return binary
+
+
+def replay(binary, bridge, directory, baseline, measure=False):
+    source = directory / "原位.MARKDOWN"
+    home = directory / "home"
+    home.mkdir(parents=True)
+    source.write_bytes(FIXTURE.encode("utf-8-sig"))
+    env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
+               TEXEED_MAC_BRIDGE=str(bridge))
+    flags = ["--measure"] if measure else []
+    result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
+                            text=True, env=env, timeout=25)
+    (directory / "probe.log").write_text(result.stdout + result.stderr, encoding="utf-8")
+    if result.returncode:
+        raise RuntimeError(result.stderr or result.stdout)
+    return json.loads(result.stdout)
+
+
+def compare_windows_fixtures(binary, bridge, directory, before=False):
+    home = directory / "home"
+    home.mkdir(parents=True)
+    for name, raw in WINDOWS_FIXTURES.items():
+        (directory / (name + ".md")).write_bytes(raw.encode("utf-8-sig"))
+    env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
+               TEXEED_MAC_BRIDGE=str(bridge))
+    flags = ["--redo-before"] if before else []
+    result = subprocess.run([binary, directory, "--windows-fixtures", *flags], capture_output=True,
+                            text=True, env=env, timeout=25)
+    (directory / "probe.log").write_text(result.stdout + result.stderr)
+    if result.returncode:
+        raise RuntimeError(result.stderr or result.stdout)
+    output = json.loads(result.stdout)
+    for name, raw in WINDOWS_FIXTURES.items():
+        output[name]["sourceSHA256"] = sha256(raw.encode("utf-8-sig")).hexdigest()
+        output[name]["savedSHA256"] = sha256((directory / (name + ".md")).read_bytes()).hexdigest()
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bridge", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=ROOT / "artifacts/markdown-newline-native")
+    parser.add_argument("--compare")
+    parser.add_argument("--samples", type=int, default=1)
+    parser.add_argument("--candidate-probe", type=Path)
+    parser.add_argument("--before-probe", type=Path)
+    parser.add_argument("--windows-fixtures-only", action="store_true")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix="newline-indent-", dir=args.output.resolve()))
+    print("Evidence:", run, flush=True)
+
+    old = args.before_probe
+    new = args.candidate_probe
+    if args.compare and old is None:
+        base = run / "baseline"
+        base.mkdir()
+        archive = subprocess.check_output(["git", "archive", args.compare, str(SWIFT)], cwd=ROOT)
+        subprocess.run(["tar", "-x", "-C", base], input=archive, check=True)
+        if new is None:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                before = pool.submit(build, base / SWIFT, run / "build-before", 3)
+                candidate = pool.submit(build, ROOT / SWIFT, run / "build-candidate", 3)
+                old, new = before.result(), candidate.result()
+        else:
+            old = build(base / SWIFT, run / "build-before", 6)
+    if new is None:
+        new = build(ROOT / SWIFT, run / "build-candidate", 6)
+
+    bridge = args.bridge.resolve()
+    if args.windows_fixtures_only:
+        if old:
+            result = {"beforeRevision": args.compare, "warmupPairs": 1, "before": [], "candidate": []}
+            variants = [("before", old.resolve()), ("candidate", new.resolve())]
+            for index in range(args.samples + 1):
+                for label, binary in variants if index % 2 == 0 else reversed(variants):
+                    data = compare_windows_fixtures(binary, bridge, run / f"{label}-{index}", before=label == "before")
+                    if index:
+                        result[label].append(data["B"]["redo"])
+        else:
+            result = compare_windows_fixtures(new.resolve(), bridge, run / "windows-fixtures")
+        (run / "windows-fixtures.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+        print("PASS both byte-exact Windows fixtures and LF redo in AppKit")
+        return
+    runs = [("candidate", new.resolve())]
+    if old:
+        runs.insert(0, ("before", old.resolve()))
+    data = dict(beforeRevision=args.compare, sourceSHA256=sha256(FIXTURE.encode("utf-8-sig")).hexdigest(),
+                warmupPairs=int(bool(old)), before=[], candidate=[])
+    for index in range(args.samples + data["warmupPairs"]):
+        for label, binary in runs if index % 2 == 0 else list(reversed(runs)):
+            row = replay(binary, bridge, run / f"{label}-{index}", baseline=label == "before", measure=bool(old))
+            if index >= data["warmupPairs"]:
+                data[label].append(row)
+    if old:
+        assert all(a["otherEditors"] == b["otherEditors"] for a, b in zip(data["before"], data["candidate"], strict=True))
+        data["measures"] = {}
+        for key in MEASURES:
+            a = [entry[key] for entry in data["before"]]
+            b = [entry[key] for entry in data["candidate"]]
+            data["measures"][key] = dict(beforeMedian=median(a), candidateMedian=median(b),
+                                         pairedDeltaMedian=median(y - x for x, y in zip(a, b)))
+    (run / "native.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("PASS native Markdown Return, source toggling, undo and redo, cell exit and exact staged save bytes")
+
+
+if __name__ == "__main__":
+    main()

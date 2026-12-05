@@ -1029,6 +1029,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         }
 
         textView.hasSourceDocument = !path.isEmpty
+        textView.copiesMarkdownIndentOnReturn = language == .markdown
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.isVerticallyResizable = true
@@ -1101,6 +1102,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         let next = SourceLanguage(path: path)
         guard language != next else { return }
         language = next
+        textView.copiesMarkdownIndentOnReturn = next == .markdown
         setMarkdownPresentation(next == .markdown)
         textView.usesTeXCompletion = usesTeXCommands
         recolor(NSRange(location: 0, length: storage.length))
@@ -1500,6 +1502,7 @@ private final class EditorTextView: NSTextView {
         didSet { window?.invalidateCursorRects(for: self) }
     }
     var usesTeXCompletion = false
+    var copiesMarkdownIndentOnReturn = false
     var sourceFont = SourceFontPreferences.defaults.font(dark: false) {
         didSet { if sourceFont != oldValue { sourceFontChanged?() } }
     }
@@ -1803,7 +1806,54 @@ private final class EditorTextView: NSTextView {
     }
 
     override func insertNewline(_ sender: Any?) {
-        if hasAdditionalCarets { editAdditionalCarets(.newline) } else { super.insertNewline(sender) }
+        if hasAdditionalCarets {
+            editAdditionalCarets(.newline)
+        } else if copiesMarkdownIndentOnReturn, isEditable, !hasMarkedText(), !isProvisionalComposition {
+            insertMarkdownLineBreak()
+        } else {
+            super.insertNewline(sender)
+        }
+    }
+
+    private func insertMarkdownLineBreak() {
+        let source = string as NSString
+        let selection = selectedRange()
+        let start = selection.location
+        let end = NSMaxRange(selection)
+        let first = source.lineRange(for: NSRange(location: start, length: 0)).location
+        let indentEnd = endOfIndentation(in: source, from: first, through: start)
+        let suffixEnd = endOfIndentation(in: source, from: end, through: source.length)
+        let caretLine = source.lineRange(for: NSRange(location: end, length: 0))
+        let delimiter = lineDelimiter(at: end, in: source)
+            ?? (caretLine.location > 0 ? lineDelimiter(at: caretLine.location - 1, in: source) : nil)
+            ?? Self.sourceClipboardNewline
+        let indent = source.substring(with: NSRange(location: first, length: indentEnd - first))
+        let replacement = delimiter + indent
+        breakUndoCoalescing()
+        // Keep the break and its indentation together, apart from previous typing.
+        let separateUndoGroup = documentUndo.groupsByEvent && documentUndo.groupingLevel <= 1
+        if separateUndoGroup {
+            if documentUndo.groupingLevel == 1 { documentUndo.endUndoGrouping() }
+            documentUndo.beginUndoGrouping()
+        }
+        defer { if separateUndoGroup { documentUndo.endUndoGrouping() } }
+        let historySelections: (undo: NSRange, redo: NSRange)? = selection.length > 0
+            ? (selection, NSRange(location: start, length: delimiter.utf16.count))
+            : nil
+        // The whitespace after the break becomes the new line's indentation.
+        replaceSourceRange(NSRange(location: start, length: suffixEnd - start), with: replacement,
+                           selection: NSRange(location: start + replacement.utf16.count, length: 0),
+                           historySelections: historySelections)
+    }
+
+    private func endOfIndentation(in source: NSString, from start: Int, through end: Int) -> Int {
+        var offset = start
+        while offset < end {
+            let unit = source.character(at: offset)
+            guard unit == 32 || unit == 9 else { break }
+            offset += 1
+        }
+        return offset
     }
 
     override func copy(_ sender: Any?) {
@@ -1896,10 +1946,11 @@ private final class EditorTextView: NSTextView {
     }
 
     @discardableResult
-    func replaceSourceRange(_ range: NSRange, with text: String, selection: NSRange) -> Bool {
+    func replaceSourceRange(_ range: NSRange, with text: String, selection: NSRange,
+                            historySelections: (undo: NSRange, redo: NSRange)? = nil) -> Bool {
         guard let storage = textStorage else { return false }
         let previous = (storage.string as NSString).substring(with: range)
-        let previousSelection = selectedRange()
+        let previousSelection = historySelections?.undo ?? selectedRange()
         breakUndoCoalescing()
         // NSTextView's default undo selects the restored text. Keep the original caret and selection.
         documentUndo.disableUndoRegistration()
@@ -1909,7 +1960,8 @@ private final class EditorTextView: NSTextView {
         let replacement = NSRange(location: range.location, length: text.utf16.count)
         documentUndo.registerUndo(withTarget: self) { editor in
             MainActor.assumeIsolated {
-                editor.replaceSourceRange(replacement, with: previous, selection: previousSelection)
+                editor.replaceSourceRange(replacement, with: previous, selection: previousSelection,
+                                          historySelections: historySelections.map { ($0.redo, $0.undo) })
             }
         }
         storage.replaceCharacters(in: range, with: text)

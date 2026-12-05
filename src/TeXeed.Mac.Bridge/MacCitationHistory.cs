@@ -79,8 +79,14 @@ internal static partial class Program
         {
             var formulas = layout.Formulas.Select(formula => formula.Reference is not null &&
                 previews.TryGetValue(formula.Start, out var preview) && preview.Reference == formula.Reference
-                ? formula with { Number = preview.Caption, Target = layout.Formulas.FirstOrDefault(item => item.Start == preview.LocalOffset) is { } target
-                    ? new(turn.Id, segment.Id, target.Start, target.Length) : null }
+                ? formula with
+                {
+                    Number = preview.Caption,
+                    HistoricalPreview = preview,
+                    Target = layout.Formulas.FirstOrDefault(item => item.Display && item.Start == preview.LocalOffset &&
+                                                                     item.Source == preview.Source) is { } target
+                        ? new(turn.Id, segment.Id, target.Start, target.Length) : null
+                }
                 : formula).ToArray();
             segment = segment with { Presentation = layout with { Formulas = formulas } };
         }

@@ -137,9 +137,15 @@ struct AIAnswerFormula: Decodable, Equatable {
     let reference: String?
     let parenthesize: Bool?
     let target: AIFormulaTarget?
+    let historicalPreview: AIHistoricalEquationPreview?
 
     var range: NSRange { NSRange(location: start, length: length) }
     var specification: AIMathSpec { .init(source: source, display: display) }
+}
+
+struct AIHistoricalEquationPreview: Decodable, Equatable {
+    let source: String?
+    let caption: String
 }
 
 struct AIFormulaTarget: Decodable, Equatable {

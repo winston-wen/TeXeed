@@ -1,0 +1,26 @@
+{
+  "A": {
+    "after": "- 父项\r\n  - 子项\r\n  - 新子项\r\n\r\n末行\r\n",
+    "caret": 21,
+    "savedBOMCRLF": true,
+    "sourceSelectionUTF16": [
+      10,
+      2
+    ],
+    "undoRedo": false,
+    "sourceSHA256": "dba67a4091dde0e3e84b3df7b705d326a4ecb149a16769088ee8960a449a1485",
+    "savedSHA256": "1d3f2ade09425e947240cee824b641ef8fd0aa63a9112224309a94fda67dd0f7"
+  },
+  "B": {
+    "after": "上段\r\n\t  \r\n\t  缩进\r\n结束准则\r\n",
+    "caret": 12,
+    "savedBOMCRLF": true,
+    "sourceSelectionUTF16": [
+      7,
+      2
+    ],
+    "undoRedo": true,
+    "sourceSHA256": "5c0fb311567111bf5e64b160a4a0bc30b757c8caeb80a7ce6db9dced075a7679",
+    "savedSHA256": "b7b48b50af47a3a88603ec449d55770d3f246e15127ab0f43135cd374c5f6dde"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "activeTurn": "origin",
+  "historicalCaption": "2:3",
+  "liveCaption": "1:2",
+  "single": "z^x=\\operatorname{Rec}(w',c_x)",
+  "multi": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+  "answerPrefix": "由公式\\eqref{2:eq:decode}、\\eqref{2:2}和\\eqref{2:eq-2}说明。缺失\\eqref{66:1}。本轮\\eqref{40:example}。"
+}
