@@ -56,6 +56,7 @@ import AppKit
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
         let measuring = CommandLine.arguments.contains("--measure")
         let historical = CommandLine.arguments.contains("--historical")
+        let checkContext = CommandLine.arguments.contains("--check-context")
         let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 1030, height: 640), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
         #if TEXEED_MODEL_CANDIDATE
@@ -84,6 +85,12 @@ import AppKit
             }
         }
         let catalogMs = clock() - openStart
+        if checkContext {
+            try check(label("当前工作区", left.view)?.stringValue == "两个测试模型" &&
+                      label("当前工作区", right.view)?.stringValue == "两个测试模型", "the two panes show the wrong active connection")
+            try check(label("上下文使用百分比", left.view)?.stringValue == "0.0%" &&
+                      label("上下文使用百分比", right.view)?.stringValue == "—", "initial usage ignores model capacity")
+        }
         try await Task.sleep(for: .milliseconds(250))
         var readings = ["openMs": openMs, "catalogMs": catalogMs, "openLiveBytes": Double(heap() - openHeap), "idleControls": Double(controls(stack))]
         let model = try require("model control", left.model ?? button("fixture-alpha · low", left.view))
@@ -101,6 +108,17 @@ import AppKit
         }
         try await Task.sleep(for: .milliseconds(250))
         readings["menuLiveBytes"] = Double(heap() - popupHeap)
+        if measuring {
+            let resizeStart = clock(), resizeHeap = heap()
+            window.setContentSize(NSSize(width: 760, height: 640))
+            stack.layoutSubtreeIfNeeded()
+            readings["narrowLayoutMs"] = clock() - resizeStart
+            try await Task.sleep(for: .milliseconds(70))
+            readings["narrowSettledMs"] = clock() - resizeStart
+            readings["narrowLiveBytes"] = Double(heap() - resizeHeap)
+            readings["narrowControls"] = Double(controls(stack))
+            readings["narrowPaneWidth"] = left.view.bounds.width
+        }
         try JSONSerialization.data(withJSONObject: readings, options: .sortedKeys).write(to: output.appendingPathComponent("metrics.json"))
         if measuring {
             for pane in [left, right] { pane.controller.close(); await pane.controller.finishCleanup() }
@@ -132,6 +150,11 @@ import AppKit
         }
         try Data().write(to: output.appendingPathComponent("release-0"))
         try await until("reply saved and controls re-enabled") { model.isEnabled && left.input?.string.isEmpty == true }
+        if checkContext {
+            let usage = try require("usage after Beta", label("上下文使用百分比", left.view))
+            try check(usage.stringValue == "—" && usage.toolTip?.contains("105 tokens") == true,
+                      "Beta usage invented a percentage or dropped the measured tokens")
+        }
 
         _ = try menu(leftEffort, ["默认·中", "中", "低"], checked: "默认·中", choose: "低")
         try await until("Beta explicit low saved") { leftEffort.title == "低" && model.isEnabled }
@@ -162,6 +185,33 @@ import AppKit
         }
         _ = try menu(model, ["模型 A", "模型 B"], checked: "模型 B", choose: "模型 A")
         try await until("Alpha keeps supported low") { leftEffort.title == "低" && model.title == "模型 A" && model.isEnabled }
+        if checkContext {
+            let usage = try require("usage after selecting Alpha", label("上下文使用百分比", left.view))
+            try check(usage.stringValue == "0.0%", "Alpha incorrectly reused Beta's usage")
+            let input = try require("left composer", left.input)
+            window.makeFirstResponder(input)
+            input.insertText("测量模型 A 的占用", replacementRange: NSRange(location: 0, length: 0))
+            try require("send Alpha turn", button("发送", left.view)).performClick(nil)
+            try await until("Alpha request left the app") { exists("request-1", output) }
+            try Data().write(to: output.appendingPathComponent("release-1"))
+            try await until("measured use 105 of 1000") {
+                usage.stringValue == "10.5%" && usage.toolTip?.contains("105 tokens") == true && model.isEnabled
+            }
+            try check(label("上下文使用百分比", right.view)?.stringValue == "—", "usage leaked into another pane")
+            left.controller.close()
+            await left.controller.finishCleanup()
+            left.controller.show(root: project, selecting: "left")
+            try await until("measured usage survived reopen") { usage.stringValue == "10.5%" }
+            window.setContentSize(NSSize(width: 760, height: 640))
+            stack.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(70))
+            let rowControls: [NSView] = [model, leftEffort, permission, usage, try require("send at 380 points", button("发送", left.view))]
+            try check(rowControls.allSatisfy { left.view.bounds.contains(left.view.convert($0.bounds, from: $0)) && !$0.visibleRect.isEmpty },
+                      "380 point footer loses a model, effort, permission, usage or send control")
+            let footer = try require("responsive footer", walk(left.view).first { NSStringFromClass(type(of: $0)).hasSuffix("AIComposerFooter") })
+            try check(abs(left.view.bounds.width - 376.0) <= 6 && footer.bounds.height > 32,
+                      "380 point pane did not reflow the input controls: pane \(left.view.bounds.width), footer \(footer.bounds.height)")
+        }
         for pane in [left, right] { pane.controller.close(); await pane.controller.finishCleanup() }
     }
 
@@ -204,6 +254,10 @@ import AppKit
     static func require<T>(_ label: String, _ item: T?) throws -> T {
         guard let item else { throw Failure(errorDescription: "Missing \(label)") }
         return item
+    }
+
+    static func label(_ name: String, _ view: NSView) -> NSTextField? {
+        walk(view).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == name }
     }
 
     static func button(_ name: String, _ view: NSView) -> NSButton? {

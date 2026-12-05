@@ -297,7 +297,8 @@ internal static partial class Program
         {
             output?.Publish(new("accepted", "", pending.Id));
             if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, pending.Id));
-            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, output, ct, retrying, projectTools, steering);
+            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, output, ct, retrying, projectTools, steering,
+                ModelContextWindow(request, pending.Model));
         }
         var segments = result.Segments;
         var answer = FormAnswer(segments);
@@ -320,6 +321,7 @@ internal static partial class Program
         finished = FinishSteering(current, finished, result.Reason is null);
         current.Turns[index] = result.Waiting && result.Reason is null ? AiTurnInput.WithQuestion(finished, segments) : finished;
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
+        if (result.Usage is { } usage) current.ContextUsage = usage;
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();
@@ -364,6 +366,12 @@ internal static partial class Program
     private static string Redact(string text, string bearer) => bearer.Length == 0 ? text
         : text.Replace(bearer, "[已隐藏凭据]", StringComparison.Ordinal);
 
+    private static long? ModelContextWindow(BridgeRequest request, string model) =>
+        request.ModelContextWindows?.TryGetValue(model, out var capacity) == true && capacity > 0 ? capacity : null;
+
+    private static object ContextUsageSnapshot(AiContextUsage usage) =>
+        new { usage.Model, usage.Display, usage.Description };
+
     private static object NotebookSnapshot(AiNotebook book, string? renderedConversationId = null, string? branchConversationId = null) => new
     {
         book.ActiveConversationId,
@@ -373,6 +381,7 @@ internal static partial class Program
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,
             conversation.ModelPreferenceExplicit, conversation.Permission, conversation.ParentConversationId, conversation.BranchAnchor,
             conversation.Bookmarks,
+            ContextUsage = conversation.ContextUsage is { } usage ? ContextUsageSnapshot(usage) : null,
             PendingRevision = PendingRevisionClarification(conversation),
             Children = BranchLinks(book, conversation),
             References = conversation.Entries.Where(entry => entry.HasReference).Select(entry => ReferenceSnapshot(book, conversation, entry)),

@@ -67,6 +67,7 @@
     const model = sessionModel();
     prototypeComposerModels.setOptions($('conversation-model'), fixtureModels, model);
     prototypeComposerModels.setOptions($('conversation-effort'), prototypeComposerModels.effortOptions(model), sessionEffort());
+    prototypeComposerModels.renderUsage($('context-usage'), model, current().contextUsage);
   }
   function isBlankSession(s) { return s.title === '新对话' && !s.parent && !s.source && !(s.turns || []).length && !s.draft && !(s.references || []).length && !(s.attachments || []).length && (!s.model || s.model === defaultModel()) && (!s.effort || s.effort === defaultEffort()) && !state.pendingBySession?.[s.id] && !(state.followups?.[s.id] || []).length && !(state.bookmarks || []).some(b => b.sessionId === s.id) && !state.sessions.some(child => child.parent === s.id) && Object.keys(s).every(k => ['id','title','parent','source','draft','turns','references','attachments','viewport','model','effort'].includes(k)); }
   function trimBlankSessions() {

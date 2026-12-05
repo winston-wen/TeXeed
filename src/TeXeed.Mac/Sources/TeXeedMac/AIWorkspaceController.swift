@@ -690,6 +690,7 @@ import AppKit
                     let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                     guard let profile = profiles.active else { throw BridgeError(message: "请先在 AI 设置中启用一个连接。") }
                     request.profileId = profile.id
+                    request.modelContextWindows = composerModels.contextWindows(for: profile)
                     request.bearer = try await AIOAuth.bearer(for: profile)
                     let mailbox = try projectMailbox(for: root)
                     defer { mailbox?.finish() }
@@ -802,6 +803,7 @@ import AppKit
                 request.turnId = retryID
                 request.queueItemId = queued?.id
                 request.profileId = profile.id
+                request.modelContextWindows = composerModels.contextWindows(for: profile)
                 request.bearer = try await AIOAuth.bearer(for: profile)
                 let mailbox = try projectMailbox(for: root)
                 defer { mailbox?.finish() }

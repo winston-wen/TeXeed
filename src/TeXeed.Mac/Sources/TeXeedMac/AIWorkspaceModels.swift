@@ -268,6 +268,12 @@ struct AITurn: Decodable, Equatable {
     }
 }
 
+struct AIContextUsage: Decodable {
+    let model: String
+    let display: String
+    let description: String
+}
+
 struct AIConversation: Decodable {
     let id: String
     let title: String
@@ -275,6 +281,7 @@ struct AIConversation: Decodable {
     var turns: [AITurn]
     let selectedModelId: String?
     let selectedReasoningEffort: String?
+    let contextUsage: AIContextUsage?
     let permission: AIConversationPermission
     let parentConversationId: String?
     let branchAnchor: AIAnswerAnchor?

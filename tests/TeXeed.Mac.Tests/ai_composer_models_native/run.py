@@ -34,7 +34,7 @@ def build(source, output, historical=False):
     return binary
 
 
-def run(binary, bridge, output, measuring=False, historical=False):
+def run(binary, bridge, output, measuring=False, historical=False, check_context=False):
     directory = Path(tempfile.mkdtemp(prefix='run-', dir=output))
     project = directory / 'project'
     project.mkdir()
@@ -51,7 +51,7 @@ def run(binary, bridge, output, measuring=False, historical=False):
 
     requests = []
     catalog = [
-        dict(id='fixture-alpha', display_name='模型 A', supported_reasoning_levels=['low', 'high'], default_reasoning_level='low'),
+        dict(id='fixture-alpha', display_name='模型 A', supported_reasoning_levels=['low', 'high'], default_reasoning_level='low', context_window=1000),
         dict(id='fixture-beta', display_name='模型 B', supported_reasoning_levels=['medium', 'low'], default_reasoning_level='medium'),
     ]
 
@@ -78,7 +78,7 @@ def run(binary, bridge, output, measuring=False, historical=False):
                 if (directory / f'release-{index}').exists():
                     break
                 time.sleep(.03)
-            result = dict(type='response.completed', response=dict(output=[
+            result = dict(type='response.completed', response=dict(usage=dict(input_tokens=100, output_tokens=5), output=[
                 dict(type='message', role='assistant', content=[dict(type='output_text', text='模型 B 的模拟答复')])
             ]))
             self.respond(('data: ' + json.dumps(result, ensure_ascii=False) + '\n\n').encode(), 'text/event-stream')
@@ -106,17 +106,23 @@ def run(binary, bridge, output, measuring=False, historical=False):
             args.append('--measure')
         if historical:
             args.append('--historical')
+        if check_context:
+            args.append('--check-context')
         env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()), CFFIXED_USER_HOME=str(home))
         subprocess.run(args, check=True, env=env, timeout=55)
         if not measuring:
-            assert len(requests) == 1 and requests[0]['model'] == 'fixture-beta'
+            assert len(requests) == (2 if check_context else 1) and requests[0]['model'] == 'fixture-beta'
             assert 'reasoning' not in requests[0] and 'effort' not in requests[0]
             left, right = json.loads(saved.read_text())['Conversations']
             assert (left['SelectedModelId'], left['SelectedReasoningEffort'], left['Permission']) == (
                 'fixture-alpha', 'low', 1)
             assert (right['SelectedModelId'], right['SelectedReasoningEffort'], right['Draft']) == (
                 'fixture-beta', 'medium', '右栏未发送草稿 B-47')
-            assert len(left['Turns']) == 1 and len(right.get('Turns', [])) == 0
+            assert len(left['Turns']) == (2 if check_context else 1) and len(right.get('Turns', [])) == 0
+            if check_context:
+                assert requests[1]['model'] == 'fixture-alpha' and requests[1]['reasoning']['effort'] == 'low'
+                assert left['ContextUsage'] == dict(Model='fixture-alpha', InputTokens=100, OutputTokens=5, ContextWindow=1000)
+                assert right.get('ContextUsage') is None
         return json.loads((directory / 'metrics.json').read_text())
     finally:
         server.shutdown()
@@ -129,16 +135,17 @@ def compare(args):
     previous.mkdir()
     tar = subprocess.check_output(['git', 'archive', args.baseline, 'src/TeXeed.Mac'], cwd=ROOT)
     subprocess.run(['tar', '-x', '-C', previous], input=tar, check=True)
+    baseline_dialog = not (previous / 'src/TeXeed.Mac/Sources/TeXeedMac/AIComposerCatalog.swift').is_file()
     with ThreadPoolExecutor(2) as pool:
         candidate = pool.submit(build, ROOT, args.output / 'candidate')
-        baseline = pool.submit(build, previous, args.output / 'baseline', True)
+        baseline = pool.submit(build, previous, args.output / 'baseline', baseline_dialog)
         binaries = dict(candidate=candidate.result(), baseline=baseline.result())
     rows = []
     for sample in range(1, args.rounds + 2):
         order = ('candidate', 'baseline') if sample % 2 else ('baseline', 'candidate')
         for version in order:
             old = version == 'baseline'
-            result = run(binaries[version], args.baseline_bridge if old else args.bridge, args.output, True, old)
+            result = run(binaries[version], args.baseline_bridge if old else args.bridge, args.output, True, old and baseline_dialog)
             rows.append(dict(version=version, sample=sample, warmup=sample == 1, **result))
     medians = {}
     for version in binaries:
@@ -157,6 +164,7 @@ if __name__ == '__main__':
     parser.add_argument('bridge', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/ai-models-native')
     parser.add_argument('--binary', type=Path)
+    parser.add_argument('--check-context', action='store_true', help='Assert live and reopened context usage on both models')
     parser.add_argument('--baseline')
     parser.add_argument('--baseline-bridge', type=Path)
     parser.add_argument('--rounds', type=int, default=5)
@@ -168,4 +176,4 @@ if __name__ == '__main__':
         compare(args)
     else:
         binary = args.binary or build(ROOT, args.output / 'probe')
-        run(binary, args.bridge, args.output)
+        run(binary, args.bridge, args.output, check_context=args.check_context)

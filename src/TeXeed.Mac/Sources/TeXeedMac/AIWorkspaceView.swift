@@ -23,6 +23,7 @@ struct AIModelChoice: Decodable {
     let name: String
     let reasoningEfforts: [String]?
     let defaultReasoningEffort: String?
+    let contextWindow: Int64?
     let effortChoices: [AIReasoningChoice]?
 }
 
@@ -135,6 +136,10 @@ enum AIKeychain {
     private var mentionScan: Task<[AIMentionCandidate], Never>?
     private var mentionLookup: Task<Void, Never>?
     private let status = NSTextField(labelWithString: "")
+    private let contextUsage = NSTextField(labelWithString: "—")
+    private let connectionName = NSTextField(labelWithString: "未激活连接")
+    private var liveContextUsage: AIContextUsage?
+    private var composerFooter: AIComposerFooter?
     private let modelButton = ActionButton("默认模型", fire: {})
     private let effortButton = ActionButton("服务端默认", fire: {})
     private var composerCatalog: AIComposerCatalog?
@@ -275,7 +280,7 @@ enum AIKeychain {
         composerLines.ink = palette.muted
         composerLines.paper = palette.sidebar
         composerLines.needsDisplay = true
-        status.textColor = palette.muted
+        for label in [status, contextUsage, connectionName] { label.textColor = palette.muted }
         for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton ? palette.accent : palette.muted
         }
@@ -299,7 +304,11 @@ enum AIKeychain {
             cancelAnnotation()
         }
         current = next
-        if replacingConversation { steerDispatches.removeAll(); steerReceipts.removeAll() }
+        if replacingConversation {
+            steerDispatches.removeAll()
+            steerReceipts.removeAll()
+            liveContextUsage = nil
+        }
         showFollowUps(next?.followUps, reset: replacingConversation)
         updateComposerPreferences()
         if replaceDraft || replacingConversation {
@@ -330,6 +339,7 @@ enum AIKeychain {
         status.stringValue = text
         let previousSending = isSending
         isSending = sending
+        if sending != previousSending { liveContextUsage = nil }
         if !sending { acceptedTurnID = nil }
         if previousSending != sending {
             for turn in current?.turns ?? [] {
@@ -356,6 +366,13 @@ enum AIKeychain {
     }
 
     func receive(_ progress: BridgeProgress) {
+        if progress.event == "contextUsage" {
+            guard isSending, let payload = progress.text, let data = payload.data(using: .utf8),
+                  let usage = try? JSONDecoder().decode(AIContextUsage.self, from: data) else { return }
+            liveContextUsage = usage
+            updateComposerContext()
+            return
+        }
         switch progress.event {
         case "status":
             status.stringValue = progress.text ?? ""
@@ -560,14 +577,18 @@ enum AIKeychain {
             requestedComposerHeight = composerHeight.constant
         }
 
-        let footer = NSStackView(views: [addAttachment, permissionButton, status, NSView(), modelButton, effortButton, stopButton, sendButton])
-        footer.orientation = .horizontal
-        footer.alignment = .centerY
-        footer.edgeInsets = NSEdgeInsets(top: 3, left: 12, bottom: 3, right: 9)
-        footer.heightAnchor.constraint(equalToConstant: 32).isActive = true
-        status.font = .systemFont(ofSize: 11)
-        status.lineBreakMode = .byTruncatingTail
+        for label in [status, contextUsage, connectionName] {
+            label.font = .systemFont(ofSize: 11)
+            label.lineBreakMode = .byTruncatingTail
+        }
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        connectionName.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        connectionName.widthAnchor.constraint(lessThanOrEqualToConstant: 118).isActive = true
+        contextUsage.setAccessibilityLabel("上下文使用百分比")
+        connectionName.setAccessibilityLabel("当前工作区")
+        let footer = AIComposerFooter(left: [addAttachment, permissionButton], status: status,
+                                      right: [contextUsage, connectionName, modelButton, effortButton, stopButton, sendButton])
+        composerFooter = footer
         attach(footer, to: root)
         bookmarksButton.fire = { [weak self] in self?.showBookmarks() }
         modelButton.setAccessibilityLabel("AI 对话模型")
@@ -1943,6 +1964,27 @@ enum AIKeychain {
         updateComposerPreferences()
     }
 
+    func showComposerConnection(_ name: String?) {
+        connectionName.stringValue = name ?? "未激活连接"
+        connectionName.toolTip = connectionName.stringValue
+        composerFooter?.refreshSize()
+    }
+
+    private func updateComposerContext() {
+        let model = composerCatalog?.model(for: current)
+        if let model, let usage = liveContextUsage ?? current?.contextUsage, usage.model == model.id {
+            contextUsage.stringValue = usage.display
+            contextUsage.toolTip = usage.description
+        } else if (model?.contextWindow ?? 0) > 0 {
+            contextUsage.stringValue = "0.0%"
+            contextUsage.toolTip = "尚无本模型请求用量；发送后按服务端返回的实际 token 数更新。"
+        } else {
+            contextUsage.stringValue = "—"
+            contextUsage.toolTip = "模型目录尚未提供上下文窗口大小；有实际用量和窗口大小后显示百分比。"
+        }
+        composerFooter?.refreshSize()
+    }
+
     func setPreferencesBusy(_ busy: Bool) {
         preferencesBusy = busy
         updateComposerPreferences()
@@ -1967,6 +2009,7 @@ enum AIKeychain {
     }
 
     private func updateComposerPreferences() {
+        defer { updateComposerContext() }
         let canChoose = current != nil && !isSending && !preferencesBusy && !savingFollowUps
         modelButton.isEnabled = canChoose
         effortButton.isEnabled = canChoose

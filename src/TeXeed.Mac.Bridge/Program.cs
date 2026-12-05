@@ -235,6 +235,7 @@ internal static partial class Program
         public string[]? HistoryIds { get; init; }
         public string[]? HistoryOpenIds { get; init; }
         public string? Model { get; init; }
+        public Dictionary<string, long>? ModelContextWindows { get; init; }
         public string? ReasoningEffort { get; init; }
         public bool? ActivateProfile { get; init; }
         public bool? ReuseEmptyConversation { get; init; }

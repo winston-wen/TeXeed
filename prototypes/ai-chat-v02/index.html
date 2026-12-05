@@ -398,7 +398,6 @@ dialog textarea { width:100%; height:220px }
  .app-tab .tab-label { max-width:10em }
  .models select { max-width:142px }
  .models .effort { max-width:74px }
- .usage { display:none }
 }
 @media(prefers-reduced-motion:reduce) {
  .thinking-dot { animation:thinking-blink 1s steps(1,end) infinite }
@@ -422,7 +421,7 @@ dialog textarea { width:100%; height:220px }
    <div class="composer-toolbar">
     <button class="icon-button" id="options-button" aria-label="添加圈点与对话操作" title="添加圈点与对话操作"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
     <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select><button id="entries-button" aria-label="编辑本次圈点">圈点 · 0</button><span class="toolbar-space"></span>
-    <div class="models" id="models"><span class="usage">6.6%</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
+    <div class="models" id="models"><span class="usage" id="context-usage" aria-label="上下文使用百分比">—</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
     <button class="icon-button send" id="send" aria-label="发送问题" title="发送 · Ctrl+Enter"><svg class="icon" viewBox="0 0 16 16"><path d="M8,15 V1 M2,7 L8,1 14,7"/></svg></button><button class="icon-button send stop" id="stop" aria-label="停止回答" title="停止回答" hidden><svg class="icon" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg></button>
    </div>
   </div>
@@ -603,9 +602,10 @@ function conversationModel(c=current()){return c.model||defaultModel();}
 function conversationEffort(c=current()){return c.effort ?? (conversationModel(c)===defaultModel()?defaultEffort():prototypeComposerModels.serverDefault);}
 let catalogProvider='responses';
 function renderComposerModelChoices(){
- const model=conversationModel();
- prototypeComposerModels.setOptions($('model'),prototypeModels(catalogProvider),model);
+ const model=conversationModel(), models=prototypeModels(catalogProvider);
+ prototypeComposerModels.setOptions($('model'),models,model);
  prototypeComposerModels.setOptions($('effort'),prototypeComposerModels.effortOptions(model),conversationEffort());
+ prototypeComposerModels.renderUsage($('context-usage'),models.some(([id])=>id===model)?model:'',current().contextUsage);
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));return true;}catch{status('浏览器不允许持久保存；本次页面内仍可试用。');return false;}}
 function record(action,detail={}){state.events.push({at:new Date().toISOString(),action,...detail});state.events=state.events.slice(-250);persist();}
@@ -1205,7 +1205,8 @@ function send(retryTurn=null){
     results:['正方形的四条边长度相同。周长是四条边之和，所以周长等于边长的四倍。','取一个具体例子：正方形边长为 3，周长就是 4 × 3 = 12。']});
   }
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}
-  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
+  if(t.answeredAt)c.contextUsage={model:t.request.model,tokens:105};
+  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();prototypeComposerModels.renderUsage($('context-usage'),conversationModel(c),c.contextUsage);if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
  };
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));

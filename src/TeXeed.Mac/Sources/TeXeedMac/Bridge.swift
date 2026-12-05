@@ -140,6 +140,7 @@ struct BridgeRequest: Encodable {
     var historyIds: [String]?
     var historyOpenIds: [String]?
     var model: String?
+    var modelContextWindows: [String: Int64]?
     var reasoningEffort: String?
     var bearer: String?
     var oauthAccount: AIOAuthAccount?

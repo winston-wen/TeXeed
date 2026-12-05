@@ -99,7 +99,7 @@ struct AIComposerCatalog {
          "high": "高", "xhigh": "很高", "max": "最高"][id] ?? fallback
     }
 
-    private func model(for conversation: AIConversation?) -> AIModelChoice? {
+    func model(for conversation: AIConversation?) -> AIModelChoice? {
         let selected = selectedID(.model, for: conversation)
         return models.first { $0.id == selected }
     }
@@ -110,22 +110,35 @@ struct AIComposerCatalog {
     private let panes = NSHashTable<AIWorkspaceView>.weakObjects()
     private var pending: Task<AIComposerCatalog?, Error>?
     private(set) var catalog: AIComposerCatalog?
+    private var profile: AIProfile?
     private(set) var revision = 0
 
     func attach(_ pane: AIWorkspaceView) {
         panes.add(pane)
         pane.showComposerCatalog(catalog)
+        pane.showComposerConnection(profile?.name)
+    }
+
+    func contextWindows(for profile: AIProfile) -> [String: Int64]? {
+        guard let catalog, profile == catalog.profile else { return nil }
+        let windows = catalog.models.compactMap { model -> (String, Int64)? in
+            guard let window = model.contextWindow, window > 0 else { return nil }
+            return (model.id, window)
+        }
+        return windows.isEmpty ? nil : Dictionary(uniqueKeysWithValues: windows)
     }
 
     func profileChanged(_ profile: AIProfile?, credentialsChanged: Bool) {
-        guard credentialsChanged || catalog?.profile != profile || pending != nil else { return }
+        guard credentialsChanged || self.profile != profile || pending != nil else { return }
         cancelLoad()
+        publishProfile(profile)
         publish(nil)
         if profile != nil, panes.allObjects.contains(where: { $0.window != nil }) { _ = load() }
     }
 
     func adoptCatalog(_ catalog: AIComposerCatalog) {
         cancelLoad()
+        publishProfile(catalog.profile)
         publish(catalog)
     }
 
@@ -136,6 +149,8 @@ struct AIComposerCatalog {
         let task = Task<AIComposerCatalog?, Error> { [weak self] in
             defer { if let self, revision == attempt { pending = nil } }
             let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+            try Task.checkCancellation()
+            if let self, revision == attempt { publishProfile(profiles.active) }
             guard let profile = profiles.active else { return nil }
             var request = BridgeRequest("aiModels")
             request.profileId = profile.id
@@ -154,6 +169,12 @@ struct AIComposerCatalog {
         revision += 1
         pending?.cancel()
         pending = nil
+    }
+
+    private func publishProfile(_ profile: AIProfile?) {
+        guard self.profile != profile else { return }
+        self.profile = profile
+        for pane in panes.allObjects { pane.showComposerConnection(profile?.name) }
     }
 
     private func publish(_ catalog: AIComposerCatalog?) {

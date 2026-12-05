@@ -29,9 +29,10 @@ function conversationModel(c=current()){return c.model||defaultModel();}
 function conversationEffort(c=current()){return c.effort ?? (conversationModel(c)===defaultModel()?defaultEffort():prototypeComposerModels.serverDefault);}
 let catalogProvider='responses';
 function renderComposerModelChoices(){
- const model=conversationModel();
- prototypeComposerModels.setOptions($('model'),prototypeModels(catalogProvider),model);
+ const model=conversationModel(), models=prototypeModels(catalogProvider);
+ prototypeComposerModels.setOptions($('model'),models,model);
  prototypeComposerModels.setOptions($('effort'),prototypeComposerModels.effortOptions(model),conversationEffort());
+ prototypeComposerModels.renderUsage($('context-usage'),models.some(([id])=>id===model)?model:'',current().contextUsage);
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));return true;}catch{status('浏览器不允许持久保存；本次页面内仍可试用。');return false;}}
 function record(action,detail={}){state.events.push({at:new Date().toISOString(),action,...detail});state.events=state.events.slice(-250);persist();}
@@ -631,7 +632,8 @@ function send(retryTurn=null){
     results:['正方形的四条边长度相同。周长是四条边之和，所以周长等于边长的四倍。','取一个具体例子：正方形边长为 3，周长就是 4 × 3 = 12。']});
   }
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}
-  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
+  if(t.answeredAt)c.contextUsage={model:t.request.model,tokens:105};
+  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();prototypeComposerModels.renderUsage($('context-usage'),conversationModel(c),c.contextUsage);if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
  };
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
