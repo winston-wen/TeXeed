@@ -20,3 +20,16 @@ e=event(1,'one');tabs.onauxclick(e);assert(e.prevented);assert.equal(c.openTabs.
 assert.equal(c.state.conversations[0].draft,'未发送的输入');assert.equal(c.state.conversations[0].entries[0].question,'可继续修改');
 assert(node('closed').hidden===false);assert.equal(c.persisted,2);assert.deepEqual(Array.from(c.stopped),['two','one']);
 console.log('Middle-click tabs: native close path, inactive/active tabs, non-middle/blank protection and retained conversation/input passed.');
+
+const blank={id:'blank',title:'新对话',draft:'',entries:[],turns:[],permission:'完全访问',model:'default',effort:'高'};
+let next=1;
+const newTab=vm.createContext({$:()=>({focus(){}}),state:{conversations:[blank]},requests:new Map(),
+  defaultModel:()=> 'default',defaultEffort:()=> '高',crypto:{randomUUID:()=> 'fresh-'+next++},
+  saveReading(){},record(){},openConversation(id){newTab.state.active=id;}});
+vm.runInContext(app.slice(app.indexOf('function newConversation(){'),app.indexOf('function search(){')),newTab);
+newTab.newConversation();assert.equal(newTab.state.active,'blank');assert.equal(newTab.state.conversations.length,1);
+blank.draft='尚未发送';newTab.newConversation();assert.equal(newTab.state.active,'fresh-1');assert.equal(blank.draft,'尚未发送');
+newTab.newConversation();assert.equal(newTab.state.active,'fresh-1');assert.equal(newTab.state.conversations.length,2);
+newTab.state.conversations[1].modelPreferenceExplicit=true;
+newTab.newConversation();assert.equal(newTab.state.active,'fresh-2');assert.equal(newTab.state.conversations.length,3);
+console.log('New tabs: reuse a pristine conversation, keep drafts and remember explicit model preferences.');

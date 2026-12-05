@@ -271,6 +271,7 @@ struct AIConversation: Decodable {
 struct AINotebook: Decodable {
     let activeConversationId: String
     let conversations: [AIConversation]
+    let branchConversationId: String?
 }
 
 struct AIRevisionPart: Codable, Equatable {

@@ -51,7 +51,7 @@ internal static partial class Program
         ct.ThrowIfCancellationRequested();
         conversation.UpdatedAt = DateTimeOffset.UtcNow;
         AiStorage.Save(root, book);
-        return NotebookSnapshot(book);
+        return NotebookSnapshot(book, conversation.Id);
     }
 
     private static object? FormSnapshot(AiConversation conversation, AiTurn turn)
@@ -281,7 +281,7 @@ internal static partial class Program
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();
-        return NotebookSnapshot(saved);
+        return NotebookSnapshot(saved, conversationId);
     }
 
     private static string FormAnswer(IEnumerable<AiSegment> segments) =>

@@ -87,7 +87,7 @@ internal static partial class Program
             mutate(FindConversation(book, conversationId));
             ct.ThrowIfCancellationRequested();
             AiStorage.Save(notebookRoot, book);
-            return NotebookSnapshot(book);
+            return NotebookSnapshot(book, conversationId);
         }
     }
 

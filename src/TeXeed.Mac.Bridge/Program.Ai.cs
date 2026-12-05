@@ -64,11 +64,26 @@ internal static partial class Program
         using var access = await OpenNotebookLockAsync(root, ct);
         var existed = File.Exists(AiStorage.NotebookPath(root));
         var book = AiStorage.Load(root);
-        if (!existed) book.Active.Permission = AiPermission.ReadOnly;
+        if (!existed)
+        {
+            var first = book.Active;
+            if (request.ReuseEmptyConversation != true) first.Permission = AiPermission.ReadOnly;
+        }
         switch (request.Command)
         {
+            case BridgeCommand.AiFocusConversation:
+            {
+                var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
+                if (book.ActiveConversationId != conversation.Id || book.RequiresSave)
+                {
+                    book.ActiveConversationId = conversation.Id;
+                    AiStorage.Save(root, book);
+                }
+                return true;
+            }
             case BridgeCommand.AiNotebook when request.ConversationId is { } selected:
-                book.ActiveConversationId = FindConversation(book, selected).Id;
+                _ = FindConversation(book, selected);
+                if (request.PreserveActiveConversation != true) book.ActiveConversationId = selected;
                 break;
             case BridgeCommand.AiRevisionTarget:
             {
@@ -78,14 +93,24 @@ internal static partial class Program
                 return new { TurnId = revision is { Cancelled: false } ? revision.TargetTurnId : null, Notice = notice };
             }
             case BridgeCommand.AiNew:
-                if (existed) book.NewConversation().Permission = AiPermission.ReadOnly;
+                if (!existed) break;
+                var reusable = request.ReuseEmptyConversation == true
+                    ? book.Conversations.FirstOrDefault(item => book.IsEmptyNewConversation(item) &&
+                        !(request.ExcludedConversationIds?.Contains(item.Id, StringComparer.Ordinal) ?? false))
+                    : null;
+                if (reusable is null)
+                {
+                    var conversation = book.NewConversation();
+                    if (request.ReuseEmptyConversation != true) conversation.Permission = AiPermission.ReadOnly;
+                }
+                else book.ActiveConversationId = reusable.Id;
                 break;
             case BridgeCommand.AiDraft:
             {
                 var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
                 conversation.Draft = ValidateDraft(Required(request.Text, "text"));
                 UpdateDraftMentions(conversation, conversation.Draft);
-                book.ActiveConversationId = conversation.Id;
+                if (request.PreserveActiveConversation != true) book.ActiveConversationId = conversation.Id;
                 break;
             }
             case BridgeCommand.AiPreference:
@@ -98,9 +123,10 @@ internal static partial class Program
                 break;
             }
         }
-        if (!existed || book.RequiresSave || request.Command != BridgeCommand.AiNotebook || request.ConversationId is not null)
+        if (!existed || book.RequiresSave || request.Command != BridgeCommand.AiNotebook ||
+            (request.ConversationId is not null && request.PreserveActiveConversation != true))
             AiStorage.Save(root, book);
-        return NotebookSnapshot(book);
+        return NotebookSnapshot(book, request.ConversationId);
     }
 
     private static async Task<object> AiModelsAsync(BridgeRequest request, CancellationToken ct)
@@ -201,7 +227,7 @@ internal static partial class Program
             }
             foreach (var form in forms)
                 batch.Add(new AiEntry { Title = "用户填写的控件", Question = "本次提交消息标识：" + pending.Id + "\n" + AiForms.Describe(form) });
-            book.ActiveConversationId = conversation.Id;
+            if (request.PreserveActiveConversation != true) book.ActiveConversationId = conversation.Id;
             AiStorage.Save(root, book);
         }
 
@@ -230,7 +256,7 @@ internal static partial class Program
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();
-        return NotebookSnapshot(saved);
+        return NotebookSnapshot(saved, current.Id);
     }
 
     private static List<AiEntry> SnapshotSelectedEntries(string root, AiConversation conversation, CancellationToken ct)
@@ -271,9 +297,10 @@ internal static partial class Program
     private static string Redact(string text, string bearer) => bearer.Length == 0 ? text
         : text.Replace(bearer, "[已隐藏凭据]", StringComparison.Ordinal);
 
-    private static object NotebookSnapshot(AiNotebook book) => new
+    private static object NotebookSnapshot(AiNotebook book, string? renderedConversationId = null, string? branchConversationId = null) => new
     {
         book.ActiveConversationId,
+        BranchConversationId = branchConversationId,
         Conversations = book.Conversations.Select(conversation => new
         {
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,
@@ -287,7 +314,8 @@ internal static partial class Program
             {
                 turn.Id, turn.Question, turn.Prompt, Answer = CurrentAnswer(turn), turn.CreatedAt, Incomplete = turn.IsIncomplete,
                 turn.EndReason, turn.SentTime, turn.AnswerTime, CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
-                Segments = conversation.Id == book.ActiveConversationId ? RenderAnswerSegments(conversation, turn) : AnswerSegments(turn),
+                Segments = conversation.Id == (renderedConversationId ?? book.ActiveConversationId)
+                    ? RenderAnswerSegments(conversation, turn) : AnswerSegments(turn),
                 Form = FormSnapshot(conversation, turn),
                 HasRevisions = turn.RevisionHistory is { Count: > 0 }, HasRevisionDraft = turn.UserRevisionDraft is not null,
                 References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)

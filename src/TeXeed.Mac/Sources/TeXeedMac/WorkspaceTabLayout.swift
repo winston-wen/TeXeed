@@ -2,6 +2,24 @@ enum WorkspaceTabGroup: String, CaseIterable, Codable {
     case left, right
 }
 
+struct WorkspaceTabReorder {
+    let from: Int
+    let to: Int
+
+    init?(key: String, before slot: Int, tabs: [String]) {
+        guard let from = tabs.firstIndex(of: key) else { return nil }
+        let to = min(max(slot > from ? slot - 1 : slot, 0), tabs.count - 1)
+        guard to != from else { return nil }
+        self.from = from
+        self.to = to
+    }
+
+    func apply<Element>(to tabs: inout [Element]) {
+        let moved = tabs.remove(at: from)
+        tabs.insert(moved, at: to)
+    }
+}
+
 struct WorkspaceTabLayout: Codable, Equatable {
     struct Group: Codable, Equatable {
         var tabs: [String] = []

@@ -118,6 +118,9 @@ internal sealed class AiTurnCheckpoint
             Trace.TraceWarning("Deferred conversation journal enumeration: {0}", ex.Message);
         }
     }
+    internal static bool HasPending(string project, IReadOnlySet<string> conversationIds) =>
+        PathsFor(project).Any(path => ReadPending(path) is { } pending && conversationIds.Contains(pending.ConversationId));
+
     internal static void Recover(string project, AiNotebook book)
     {
         foreach (var path in PathsFor(project))

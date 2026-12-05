@@ -370,6 +370,10 @@ enum SidebarMode: Int, CaseIterable {
         addPinned(additionalDocks, to: self)
         additionalDocks.setBaseWorkspace(baseWorkspace)
         additionalDocks.onDrop = { [weak self] path, target in self?.onPreviewDock?(path, target) ?? false }
+        additionalDocks.onBaseReorder = { [weak self] path, group, index in
+            self?.reorderBaseTab(path, in: group, before: index) == true
+        }
+        additionalDocks.onBaseReorderFinished = { [weak self] group in self?.refreshBaseTabMenus(in: group) }
         additionalDocks.canDrag = { [weak self] path in
             guard let self else { return false }
             return path.hasPrefix("/") && (additionalDocks.paths.contains(path) || previewCatalog.contains { $0.path == path })
@@ -582,6 +586,14 @@ enum SidebarMode: Int, CaseIterable {
 
     func activeBaseTab(in group: WorkspaceTabGroup) -> String? { baseTabLayout[group].active }
 
+    func activeTab(atWindowPoint point: NSPoint) -> String? {
+        for (group, body) in [(WorkspaceTabGroup.left, editorBody), (.right, previewBody)]
+        where !body.isHiddenOrHasHiddenAncestor && body.bounds.contains(body.convert(point, from: nil)) {
+            return activeBaseTab(in: group)
+        }
+        return nil
+    }
+
     @discardableResult
     func activateBaseTab(_ path: String) -> WorkspaceTabGroup? {
         guard let group = baseTabLayout.activate(path) else { return nil }
@@ -608,6 +620,41 @@ enum SidebarMode: Int, CaseIterable {
         primaryPreviewOrder = baseTabLayout.right.tabs
         if Self.sourcePath(forTabKey: path) != nil { lastSourceGroup = group }
         renderBaseTabHeaders()
+    }
+
+    private func reorderBaseTab(_ path: String, in group: WorkspaceTabGroup, before index: Int) -> Bool {
+        let keys = baseTabLayout[group].tabs
+        let strip = group == .left ? leftTabs : rightTabs
+        let arranged = strip.arrangedSubviews
+        guard arranged.count == keys.count, let move = WorkspaceTabReorder(key: path, before: index, tabs: keys) else { return false }
+        let chip = arranged[move.from]
+        strip.removeArrangedSubview(chip)
+        strip.insertArrangedSubview(chip, at: move.to)
+        move.apply(to: &baseTabLayout[group].tabs)
+        if group == .left {
+            move.apply(to: &leftTabDefinitions)
+        } else {
+            move.apply(to: &rightTabDefinitions)
+            primaryPreviewOrder = baseTabLayout.right.tabs
+        }
+        strip.layoutSubtreeIfNeeded()
+        return true
+    }
+
+    private func refreshBaseTabMenus(in group: WorkspaceTabGroup) {
+        let keys = baseTabLayout[group].tabs
+        let strip = group == .left ? leftTabs : rightTabs
+        for (position, view) in strip.arrangedSubviews.enumerated() where keys.indices.contains(position) {
+            guard let chip = view as? NSStackView else { continue }
+            let menu = baseTabMenu(keys: keys, position: position) { [weak self] key in self?.closeBaseTab(key) }
+            chip.menu = menu
+            for button in chip.arrangedSubviews { button.menu = menu }
+        }
+    }
+
+    private func closeBaseTab(_ key: String) {
+        if let source = Self.sourcePath(forTabKey: key) { closeSourceTab?(source) }
+        else { closePreviewTab?(key) }
     }
 
     func renameBaseTab(_ old: String, to next: String) {
@@ -692,11 +739,8 @@ enum SidebarMode: Int, CaseIterable {
                 activateBaseTab(path)
                 if let source = Self.sourcePath(forTabKey: path) { selectSourceTab?(source) }
                 else { selectPreviewTab?(path) }
-            }, close: { [weak self] path in
-                guard let self else { return }
-                if let source = Self.sourcePath(forTabKey: path) { closeSourceTab?(source) }
-                else { closePreviewTab?(path) }
-            }, show: { [weak self] path in self?.showSourceTabPreview?(path) })
+            }, close: { [weak self] key in self?.closeBaseTab(key) },
+                       show: { [weak self] path in self?.showSourceTabPreview?(path) })
         }
     }
 

@@ -1132,7 +1132,19 @@ function send(retryTurn=null){
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
 function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
-function newConversation(){saveReading();const c={id:crypto.randomUUID(),title:'新对话',updatedAt:new Date().toISOString(),turns:[],entries:[],next:1,draft:'',permission:'完全访问',model:defaultModel(),effort:defaultEffort()};state.conversations.push(c);openConversation(c.id);record('new-conversation');$('composer').focus();}
+function newConversation(){
+ saveReading();
+ let c=state.conversations.find(item=>item.title==='新对话'&&item.draft===''&&!item.turns.length&&!item.entries.length&&
+  !item.bookmarks?.length&&!item.lastSentAt&&!item.branchSource&&!item.inheritedContext&&!item.reading?.top&&
+  !item.reading?.anchor&&item.permission==='完全访问'&&!item.modelPreferenceExplicit&&
+  (!item.model||item.model===defaultModel())&&(!item.effort||item.effort===defaultEffort())&&
+  !requests.has(item.id)&&!state.conversations.some(child=>child.branchSource?.parentId===item.id));
+ if(!c){
+  c={id:crypto.randomUUID(),title:'新对话',updatedAt:new Date().toISOString(),turns:[],entries:[],next:1,draft:'',permission:'完全访问',model:defaultModel(),effort:defaultEffort()};
+  state.conversations.push(c);record('new-conversation');
+ }
+ openConversation(c.id);$('composer').focus();
+}
 function search(){const q=$('search-input').value.trim().toLowerCase();matches=q?current().turns.filter(t=>(t.question+' '+t.answer).toLowerCase().includes(q)):[];matchIndex=0;showMatch();}
 function showMatch(){if(!matches.length){$('search-count').textContent='0';return;}matchIndex=(matchIndex+matches.length)%matches.length;$('search-count').textContent=(matchIndex+1)+'/'+matches.length;const turn=matches[matchIndex];if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'start');saveReading();}
 function tabTitle(title){const chars=[...new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(title)].map(x=>x.segment);return chars.slice(0,15).join('')+(chars.length>15?'…':'');}
@@ -1225,8 +1237,14 @@ $('send').onclick=()=>send();$('stop').onclick=()=>stopConversation();
 $('options-button').onclick=()=>{const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);};
 $('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');$('entries-dialog').showModal();refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
-$('model').onchange=()=>{const c=current(),before=c.model;c.model=$('model').value;if(!persist()){c.model=before;selectStoredValue($('model'),conversationModel(c));return;}record('model',{value:c.model});};
-$('effort').onchange=()=>{const c=current(),before=c.effort;c.effort=$('effort').value;if(!persist()){c.effort=before;selectStoredValue($('effort'),conversationEffort(c));return;}record('effort',{value:c.effort});};
+function setModelPreference(field){
+ const c=current(),before=c[field],wasExplicit=c.modelPreferenceExplicit,select=$(field);
+ c[field]=select.value;c.modelPreferenceExplicit=true;
+ if(!persist()){c[field]=before;c.modelPreferenceExplicit=wasExplicit;selectStoredValue(select,field==='model'?conversationModel(c):conversationEffort(c));return;}
+ record(field,{value:c[field]});
+}
+$('model').onchange=()=>setModelPreference('model');
+$('effort').onchange=()=>setModelPreference('effort');
 
 function prototypeModels(provider) {
  return provider === 'magpie' ? [['codex/gpt-6.1-sol','codex/gpt-6.1-sol']] :

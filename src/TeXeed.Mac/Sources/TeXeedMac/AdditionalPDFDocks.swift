@@ -184,6 +184,8 @@ final class AdditionalPDFDocks: NSView {
     var onUserScroll: ((String) -> Void)?
     var onLayoutChange: (() -> Void)?
     var onDrop: ((String, Destination) -> Bool)?
+    var onBaseReorder: ((String, WorkspaceTabGroup, Int) -> Bool)?
+    var onBaseReorderFinished: ((WorkspaceTabGroup) -> Void)?
     var canDrag: ((String) -> Bool)?
     var baseTarget: ((CGPoint) -> (group: WorkspaceTabGroup, index: Int?, frame: CGRect)?)?
     var baseOwner: ((String) -> WorkspaceTabGroup?)?
@@ -198,6 +200,12 @@ final class AdditionalPDFDocks: NSView {
     private var base: NSView?
     private var rootView: NSView?
     private let cue = DockDropCue()
+    private enum Strip: Equatable {
+        case base(WorkspaceTabGroup)
+        case dock(String)
+    }
+    private var reorderedStrip: Strip?
+    private var lastStripPoint: CGPoint?
     private var palette = Palette(dark: true)
     private var invert = true
     private var autoCrop = true
@@ -307,18 +315,67 @@ final class AdditionalPDFDocks: NSView {
             cue.isHidden = true
             return []
         }
+        if reorderInOriginalStrip(path, destination: target.destination, at: sender.draggingLocation) {
+            cue.isHidden = true
+            return .move
+        }
+        lastStripPoint = nil
         cue.frame = target.frame.insetBy(dx: 3, dy: 3)
         cue.isHidden = false
         return .move
     }
 
-    override func draggingExited(_ sender: (any NSDraggingInfo)?) { cue.isHidden = true }
-    override func draggingEnded(_ sender: any NSDraggingInfo) { cue.isHidden = true }
+    override func draggingExited(_ sender: (any NSDraggingInfo)?) { finishDrag() }
+    override func draggingEnded(_ sender: any NSDraggingInfo) { finishDrag() }
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-        cue.isHidden = true
+        defer { finishDrag() }
         guard let path = draggedPath(sender), let target = destination(for: path, at: sender.draggingLocation) else { return false }
+        if reorderInOriginalStrip(path, destination: target.destination, at: sender.draggingLocation) { return true }
         return onDrop?(path, target.destination) == true
+    }
+
+    private func reorderInOriginalStrip(_ path: String, destination: Destination, at point: CGPoint) -> Bool {
+        let strip: Strip
+        let slot: Int
+        switch destination {
+        case let .base(group, index?, false) where baseOwner?(path) == group:
+            strip = .base(group)
+            slot = index
+        case let .dock(id, index?) where layoutState?.group(containing: path)?.id == id:
+            strip = .dock(id)
+            slot = index
+        default:
+            return false
+        }
+
+        guard point != lastStripPoint else { return true }
+        lastStripPoint = point
+        switch strip {
+        case let .base(group):
+            if onBaseReorder?(path, group, slot) == true { reorderedStrip = strip }
+        case let .dock(id):
+            if let layoutState, var group = layoutState.group(id: id),
+               let move = WorkspaceTabReorder(key: path, before: slot, tabs: group.tabs),
+               panes[id]?.reorderTabs(move) == true {
+                move.apply(to: &group.tabs)
+                self.layoutState = layoutState.updating(group)
+                reorderedStrip = strip
+            }
+        }
+        return true
+    }
+
+    private func finishDrag() {
+        cue.isHidden = true
+        lastStripPoint = nil
+        guard let strip = reorderedStrip else { return }
+        reorderedStrip = nil
+        switch strip {
+        case let .base(group): onBaseReorderFinished?(group)
+        case let .dock(id): panes[id]?.refreshTabMenus()
+        }
+        onLayoutChange?()
     }
 
     func destination(for path: String, at location: CGPoint) -> (destination: Destination, frame: CGRect)? {
@@ -587,6 +644,17 @@ private final class AdditionalPDFPane: NSView {
         return strip.arrangedSubviews.firstIndex { point.x < $0.frame.midX } ?? tabs.count
     }
 
+    func reorderTabs(_ move: WorkspaceTabReorder) -> Bool {
+        let arranged = strip.arrangedSubviews
+        guard arranged.indices.contains(move.from), arranged.indices.contains(move.to) else { return false }
+        let chip = arranged[move.from]
+        strip.removeArrangedSubview(chip)
+        strip.insertArrangedSubview(chip, at: move.to)
+        move.apply(to: &tabs)
+        strip.layoutSubtreeIfNeeded()
+        return true
+    }
+
     func setTabs(_ paths: [String], active: String, preview: PDFPreview?) {
         if mountedPreview !== preview {
             if mountedPreview?.superview === self { mountedPreview?.removeFromSuperview() }
@@ -631,6 +699,15 @@ private final class AdditionalPDFPane: NSView {
             chip.layer?.cornerRadius = 4
             tab.setTitleColor(selected ? palette.accent : palette.muted)
             (chip.arrangedSubviews.last as? ActionButton)?.contentTintColor = palette.muted
+        }
+    }
+
+    func refreshTabMenus() {
+        for (position, view) in strip.arrangedSubviews.enumerated() {
+            guard let chip = view as? NSStackView else { continue }
+            let menu = closeMenu(position: position)
+            chip.menu = menu
+            for button in chip.arrangedSubviews { button.menu = menu }
         }
     }
 

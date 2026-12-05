@@ -59,13 +59,15 @@ internal static partial class Program
         if (request.Command == BridgeCommand.AiProjectCreate)
             return await MacProjectToolSession.CreateSourceAsync(Required(request.Root, "root"), Required(request.Path, "path"),
                 Required(request.Text, "text"), ct);
+        if (request.Command is BridgeCommand.AiHistory or BridgeCommand.AiHistoryRename or BridgeCommand.AiHistoryDelete)
+            return await ExecuteAiHistoryAsync(request, ct);
         if (request.Command == BridgeCommand.AiMathAssets) return await RenderAiMathAsync(Required(request.MathSpecs, "mathSpecs"), ct);
         if (request.Command is BridgeCommand.AiOAuthLogin or BridgeCommand.AiOAuthRefresh)
             return await ExecuteAiOAuthAsync(request, output, ct);
         if (request.Command == BridgeCommand.PageLayouts) return TexPageLayout.Read(Required(request.PdfPath, "pdfPath"));
         if (request.Command == BridgeCommand.RenameProjectFile) return await RenameProjectFileAsync(request, ct);
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
-            or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiDraft or BridgeCommand.AiNew
+            or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiBranch or BridgeCommand.AiPermission
             or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
@@ -184,13 +186,15 @@ internal static partial class Program
     private enum BridgeCommand
     {
         Open, Read, Save, Index, Search, Format, Markdown, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, RenameProjectFile,
-        AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiNotebook, AiDraft, AiNew, AiPreference, AiSend,
+        AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh,
+        AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend,
         AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove,
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
         AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin,
-        AiRevisionDelete, AiRevisionCancel
+        AiRevisionDelete, AiRevisionCancel,
+        AiHistory, AiHistoryRename, AiHistoryDelete
     }
     private sealed record DraftChange(string Original, string Content);
     private sealed record BridgeResponse(bool Ok, object? Result, string? Error);
@@ -222,9 +226,15 @@ internal static partial class Program
         public string? Bearer { get; init; }
         public MacChatGptCredential? OAuthAccount { get; init; }
         public string? ConversationId { get; init; }
+        public bool HistoryRecentOnly { get; init; }
+        public string[]? HistoryIds { get; init; }
+        public string[]? HistoryOpenIds { get; init; }
         public string? Model { get; init; }
         public string? ReasoningEffort { get; init; }
         public bool? ActivateProfile { get; init; }
+        public bool? ReuseEmptyConversation { get; init; }
+        public bool? PreserveActiveConversation { get; init; }
+        public string[]? ExcludedConversationIds { get; init; }
         public bool Stream { get; init; }
         public TeXeed.App.AI.AiPermission? Permission { get; init; }
         public MacAnswerSelection? AnswerSelection { get; init; }

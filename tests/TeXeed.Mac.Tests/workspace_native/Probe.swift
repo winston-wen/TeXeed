@@ -104,6 +104,7 @@ struct WorkspaceMenuProbe {
         try await until("Double-clicking blank rail did not restore sidebar") { workspace.sidebarVisible }
         try await layoutSettings(window)
         try await aiSettings(window, workspace: workspace)
+        try await openHistory(window, workspace: workspace)
         try sourceMenus(window, workspace: workspace)
         print("PASS ResearchNote: rail toggles, preserved 42pt rail, flexible sidebar rows, layout settings, AI settings tab and source menus")
         try await renameWorkflow(window, workspace: workspace, main: file)
@@ -183,6 +184,24 @@ struct WorkspaceMenuProbe {
         try check(tabMenu.items.map(\.title) == ["全部关闭", "关闭其他标签", "关闭左侧标签", "关闭右侧标签"],
                   "Source tab context menu differs from Windows")
         try check(tabMenu.items.map(\.isEnabled) == [true, false, false, false], "Source tab close scopes disagree with a one-tab strip")
+    }
+
+    static func openHistory(_ window: NSWindow, workspace: WorkspaceView) async throws {
+        let recent = try require(NSApp.mainMenu?.item(withTitle: "AI")?.submenu?.item(withTitle: "AI 历史")?.submenu,
+                                 "Missing AI history submenu")
+        try check(recent.item(withTitle: "暂无发送记录") != nil, "Unsent project populated the history's recent menu")
+        let manage = try require(recent.item(withTitle: "管理 AI 会话历史"), "Missing management command")
+        try check(NSApp.sendAction(try require(manage.action, "Missing history action"), to: manage.target, from: manage),
+                  "History command did not dispatch")
+        var history: AIHistoryView?
+        try await until("Management command did not mount the actual history tab") {
+            history = views(workspace).compactMap { $0 as? AIHistoryView }.first { !$0.isHiddenOrHasHiddenAncestor }
+            return history != nil && workspace.activeBaseTab(in: .right) == "texeed://ai-history"
+        }
+        try check(window.attachedSheet == nil, "History opened a modal sheet")
+        try trigger("文件", "关闭当前标签")
+        try await until("History did not close as the active tab") { history?.isHiddenOrHasHiddenAncestor != false }
+        print("PASS AI history submenu and management tab opened and closed through the real workspace")
     }
 
     static func renameWorkflow(_ window: NSWindow, workspace: WorkspaceView, main: String) async throws {

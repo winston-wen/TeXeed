@@ -35,6 +35,8 @@ private struct DockProbe {
     struct PersistedFixture: Codable {
         let layout: AdditionalPDFDocks.Layout
         let sourceGroup: WorkspaceTabGroup
+        let leftConversation: String
+        let rightConversation: String
     }
 
     struct Failure: LocalizedError {
@@ -76,6 +78,20 @@ private struct DockProbe {
             try check(workspace.baseTabLayout.group(owning: WorkspaceView.sourceTabKey(c)) == fixture.sourceGroup,
                       "Reopening lost the source's base group")
             log("PASS fresh process restored outer layout/divider, independently selected PDF pages and scale, and source group")
+            try await until("Reopening did not restore the original conversation tabs and drafts") {
+                guard workspace.activeBaseTab(in: .left) == fixture.leftConversation,
+                      workspace.activeBaseTab(in: .right) == fixture.rightConversation,
+                      let left = conversationPane(fixture.leftConversation, workspace: workspace),
+                      let right = conversationPane(fixture.rightConversation, workspace: workspace),
+                      !left.isHiddenOrHasHiddenAncestor, !right.isHiddenOrHasHiddenAncestor else { return false }
+                return (try? conversationComposer(left).string) == "第一条未发送草稿 · 更新"
+                    && (try? conversationComposer(right).string) == "第二条未发送草稿"
+            }
+            let history = try await AIHistoryService.catalog(root: project.path, recentOnly: true)
+            try check(history.activeConversationId.map { "texeed://ai/" + $0 } == fixture.rightConversation,
+                      "A later write from the other tab replaced the focused conversation on disk")
+            log("PASS fresh process restored both visible conversation tabs, their drafts and the last focused conversation")
+            try await checkBranch(window: window, workspace: workspace, fixture: fixture)
             try Data().write(to: project.appendingPathComponent("reopened"))
             return
         }
@@ -127,10 +143,26 @@ private struct DockProbe {
         }
         let cChip = try need(try header(c, workspace).superview, "Missing C tab container")
         let cTabRight = cChip.convert(NSPoint(x: cChip.bounds.midX + 1, y: cChip.bounds.midY), to: nil)
-        try drop(b, at: cTabRight, into: workspace)
-        try assertGroup(firstID, tabs: [a, c, b], active: b, in: docks)
-        try check(docks.preview(for: b) === bPreview && bPreview.superview != nil, "Reorder lost the existing PDF view")
-        log("PASS tab midpoint insertion, page-body append, same-group reorder, independent active page and hidden background PDF")
+        if CommandLine.arguments.contains("--measure-hover") {
+            let event = DockDrag(source: try header(b, workspace), point: cTabRight)
+            let result = try await measureHover(event, in: workspace, groupID: firstID, expected: [a, c, b], active: c)
+            try result.write(to: project.appendingPathComponent("hover.json"))
+            return
+        }
+        let draggedPDF = try header(b, workspace)
+        let pdfHover = DockDrag(source: draggedPDF, point: cTabRight)
+        let previousBaseFocus = workspace.baseTabLayout.focused
+        try check(docks.draggingEntered(pdfHover) == .move, "The PDF strip rejected its own tab")
+        try assertGroup(firstID, tabs: [a, c, b], active: c, in: docks)
+        let hoveredPDF = try header(b, workspace)
+        try check(hoveredPDF === draggedPDF && draggedPDF.window === window,
+                  "Hover replaced or detached the native drag source")
+        try check(docks.draggingUpdated(pdfHover) == .move && docks.performDragOperation(pdfHover),
+                  "A stationary pointer or release canceled the same-strip reorder")
+        try assertGroup(firstID, tabs: [a, c, b], active: c, in: docks)
+        try check(docks.preview(for: b) === bPreview && bPreview.superview == nil && workspace.baseTabLayout.focused == previousBaseFocus,
+                  "Same-strip reorder changed the active PDF or base focus")
+        log("PASS tab midpoint insertion, page-body append, live same-group reorder, unchanged native tab/active page and hidden background PDF")
 
         workspace.layoutSubtreeIfNeeded()
         let oldLayout = docks.layoutState
@@ -159,7 +191,26 @@ private struct DockProbe {
         log("PASS return to the primary group, activation, PDF state and removal of the last grid")
 
         let sourceA = WorkspaceView.sourceTabKey(a)
+        let sourceB = WorkspaceView.sourceTabKey(b)
         let sourceC = WorkspaceView.sourceTabKey(c)
+        try click(header(sourceA, workspace))
+        workspace.sourceEditor(in: .left).focus()
+        let sourceResponder = window.firstResponder
+        let nativeSource = try header(sourceB, workspace)
+        let sourceChip = try need(try header(sourceC, workspace).superview, "Missing source C tab container")
+        let sourceHover = DockDrag(source: nativeSource, point: sourceChip.convert(
+            NSPoint(x: sourceChip.bounds.midX + 1, y: sourceChip.bounds.midY), to: nil
+        ))
+        try check(docks.draggingEntered(sourceHover) == .move && workspace.baseTabLayout.left.tabs.suffix(3) == [sourceA, sourceC, sourceB],
+                  "Source strip did not reorder before release")
+        let hoveredSource = try header(sourceB, workspace)
+        try check(hoveredSource === nativeSource && nativeSource.window === window && window.firstResponder === sourceResponder
+                  && workspace.baseTabLayout.focused == .left && workspace.activeBaseTab(in: .left) == sourceA,
+                  "Source-strip hover replaced its button or changed focus/selection")
+        docks.draggingExited(sourceHover)
+        try check(workspace.baseTabLayout.left.tabs.suffix(3) == [sourceA, sourceC, sourceB],
+                  "Outside cancellation incorrectly rolled back WPF's completed live reorder")
+        log("PASS base strip reorders live while keeping the previous active document, and outside cancellation preserves the order without moving groups")
         try click(header(sourceC, workspace))
         let oldEditor = workspace.sourceEditor(in: .left)
         let input = try need(walk(oldEditor).compactMap { $0 as? NSTextView }.first { $0.isEditable && $0.string.contains("article-gamma") },
@@ -186,23 +237,61 @@ private struct DockProbe {
 
         try trigger("AI", "AI 对话")
         try await until("Opening a conversation with a relations button") {
-            workspace.activeBaseTab(in: .right) == "texeed://ai" && walk(workspace.aiPane)
-                .compactMap { $0 as? NSButton }.contains { $0.toolTip == "会话关系" && $0.isEnabled }
+            guard let key = workspace.activeBaseTab(in: .right), key.hasPrefix("texeed://ai/"),
+                  let pane = conversationPane(key, workspace: workspace) else { return false }
+            return walk(pane).compactMap { $0 as? NSButton }.contains { $0.toolTip == "会话关系" && $0.isEnabled }
         }
-        let relationButton = try need(walk(workspace.aiPane).compactMap { $0 as? NSButton }.first { $0.toolTip == "会话关系" },
+        let firstConversation = try need(workspace.activeBaseTab(in: .right), "Conversation tab key missing")
+        let firstPane = try need(conversationPane(firstConversation, workspace: workspace), "Conversation tab has no view")
+        let relationButton = try need(walk(firstPane).compactMap { $0 as? NSButton }.first { $0.toolTip == "会话关系" },
                                       "No conversation relations button")
         try click(relationButton)
         try await until("Opening the real relationship tab") {
             workspace.activeBaseTab(in: .right)?.hasPrefix("texeed://ai-relationships/") == true
         }
         let relationship = try need(workspace.activeBaseTab(in: .right), "No saved relationship tab key")
-        for key in ["texeed://ai", relationship] {
+        for key in [firstConversation, relationship] {
             try drop(key, at: leftTarget.convert(NSPoint(x: leftTarget.bounds.midX, y: leftTarget.bounds.midY), to: nil), into: workspace)
             try check(workspace.activeBaseTab(in: .left) == key, "Moving \(key) left did not activate its frame")
             try drop(key, at: rightTarget.convert(NSPoint(x: rightTarget.bounds.midX, y: rightTarget.bounds.midY), to: nil), into: workspace)
             try check(workspace.activeBaseTab(in: .right) == key, "Moving \(key) right did not activate its frame")
         }
         log("PASS AI conversation and relationship tabs move and activate in both base groups")
+
+        try click(header(firstConversation, workspace))
+        try trigger("AI", "AI 对话")
+        let newConversationItem = try need(NSApp.mainMenu?.item(withTitle: "AI")?.submenu?.item(withTitle: "AI 对话"), "AI menu missing")
+        try await until("The new-conversation action did not settle") { delegate.validateMenuItem(newConversationItem) }
+        try check(workspace.baseTabLayout.right.tabs.filter { $0.hasPrefix("texeed://ai/") } == [firstConversation],
+                  "The Windows new-conversation command duplicated an empty conversation")
+        let firstComposer = try conversationComposer(firstPane)
+        firstComposer.insertText("第一条未发送草稿", replacementRange: NSRange(location: 0, length: 0))
+        try trigger("AI", "AI 对话")
+        do {
+            try await until("A draft-bearing conversation did not open a different tab") {
+                guard let key = workspace.activeBaseTab(in: .right), key.hasPrefix("texeed://ai/"), key != firstConversation,
+                      let pane = conversationPane(key, workspace: workspace) else { return false }
+                return (try? conversationComposer(pane).isEditable) == true
+            }
+        } catch {
+            let panes = walk(workspace).compactMap { $0 as? AIWorkspaceView }.map {
+                [String(describing: $0.accessibilityIdentifier()), String($0.isHiddenOrHasHiddenAncestor),
+                 String(describing: try? conversationComposer($0).isEditable)]
+            }
+            log("Conversation state: \(workspace.baseTabLayout), panes \(panes)")
+            throw error
+        }
+        let secondConversation = try need(workspace.activeBaseTab(in: .right), "Second conversation key missing")
+        let secondPane = try need(conversationPane(secondConversation, workspace: workspace), "Second conversation has no view")
+        let secondComposer = try conversationComposer(secondPane)
+        secondComposer.insertText("第二条未发送草稿", replacementRange: NSRange(location: 0, length: 0))
+        try drop(firstConversation, at: leftTarget.convert(NSPoint(x: leftTarget.bounds.midX, y: leftTarget.bounds.midY), to: nil), into: workspace)
+        try check(workspace.activeBaseTab(in: .left) == firstConversation && workspace.activeBaseTab(in: .right) == secondConversation &&
+                  !firstPane.isHiddenOrHasHiddenAncestor && !secondPane.isHiddenOrHasHiddenAncestor,
+                  "Two independent conversation panes did not stay open side by side")
+        try check(firstComposer.string == "第一条未发送草稿" && secondComposer.string == "第二条未发送草稿",
+                  "Opening a second conversation overwrote a draft or editor")
+        log("PASS blank tab reuse and side-by-side conversation tabs preserve independent native drafts")
 
         try drop(b, at: edge(docks, x: 0.7, y: 0.005), into: workspace)
         try drop(c, at: edge(docks, x: 0.995, y: 0.55), into: workspace)
@@ -221,11 +310,115 @@ private struct DockProbe {
         outer.setPosition(extent * 0.64, ofDividerAt: 0)
         try await until("Moving the outer divider did not update persisted geometry") { abs((docks.layoutState?.outerRatio ?? 0) - 0.64) < 0.03 }
         let saved = try need(docks.layoutState, "No layout to reopen")
-        let fixture = PersistedFixture(layout: saved, sourceGroup: .right)
+        try click(header(firstConversation, workspace))
+        firstComposer.insertText(" · 更新", replacementRange: NSRange(location: firstComposer.string.utf16.count, length: 0))
+        try click(header(secondConversation, workspace))
+        let fixture = PersistedFixture(layout: saved, sourceGroup: .right,
+                                       leftConversation: firstConversation, rightConversation: secondConversation)
         try JSONEncoder().encode(fixture).write(to: project.appendingPathComponent("dock-state.json"))
         try await Task.sleep(for: .milliseconds(500))
         UserDefaults.standard.synchronize()
         try Data().write(to: project.appendingPathComponent("verified"))
+    }
+
+    private static func measureHover(_ event: DockDrag, in workspace: WorkspaceView, groupID: String,
+                                     expected: [String], active: String) async throws -> Data {
+        let docks = workspace.additionalDocks
+        let hover = try await measureLayout(in: workspace) { docks.draggingEntered(event) == .move }
+        let reorderedOnHover = docks.layoutState?.group(id: groupID)?.tabs == expected
+        let release = try await measureLayout(in: workspace) { docks.performDragOperation(event) }
+        let group = docks.layoutState?.group(id: groupID)
+        try check(group?.tabs == expected, "Release gave an invalid order")
+        return try JSONSerialization.data(withJSONObject: [
+            "hover": hover.statistics, "release": release.statistics,
+            "hoverCounts": hover.counts, "releaseCounts": release.counts,
+            "reorderedOnHover": reorderedOnHover, "preservedActiveAtRelease": group?.active == active,
+        ], options: [.sortedKeys])
+    }
+
+    private static func measureLayout(in workspace: WorkspaceView, _ operation: () -> Bool) async throws
+        -> (statistics: [String: Double], counts: [String: Int]) {
+        let bytes = heapInUse()
+        let start = ContinuousClock.now
+        try check(operation(), "Native drag operation was rejected")
+        workspace.layoutSubtreeIfNeeded()
+        let synchronous = milliseconds(since: start)
+        for _ in 0..<2 {
+            try await Task.sleep(for: .milliseconds(18))
+            workspace.layoutSubtreeIfNeeded()
+        }
+        let settled = milliseconds(since: start)
+        let change = heapInUse() - bytes
+        let views = walk(workspace).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        return (["synchronousMilliseconds": synchronous, "settledMilliseconds": settled, "netHeapBytes": Double(change)],
+                ["views": views.count, "controls": views.filter { $0 is NSControl }.count])
+    }
+
+    private static func heapInUse() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+
+    private static func milliseconds(since start: ContinuousClock.Instant) -> Double {
+        let duration = (ContinuousClock.now - start).components
+        return Double(duration.seconds) * 1000 + Double(duration.attoseconds) / 1e15
+    }
+
+    private static func conversationPane(_ key: String, workspace: WorkspaceView) -> AIWorkspaceView? {
+        let id = key.dropFirst("texeed://ai/".count)
+        return walk(workspace).compactMap { $0 as? AIWorkspaceView }.first { $0.accessibilityIdentifier() == "TeXeed.AIConversation." + id }
+    }
+
+    private static func conversationComposer(_ pane: AIWorkspaceView) throws -> NSTextView {
+        try need(walk(pane).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }, "AI composer missing")
+    }
+
+    private static func checkBranch(window: NSWindow, workspace: WorkspaceView, fixture: PersistedFixture) async throws {
+        let parent = try need(conversationPane(fixture.leftConversation, workspace: workspace), "Missing parent conversation")
+        let reader = try need(walk(parent).compactMap { $0 as? AIReadingTextView }.first {
+            $0.accessibilityLabel() == "AI 回答阅读区"
+        }, "Missing parent answer")
+        func formula() -> NSRange? {
+            guard let text = reader.textStorage else { return nil }
+            var result: NSRange?
+            text.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: text.length)) { value, range, stop in
+                if let group = value as? AIFormulaGroup, group.specification.source == "x^2", group.isResolved {
+                    result = range
+                    stop.pointee = true
+                }
+            }
+            return result
+        }
+        try await until("The parent formula never rendered while another conversation was focused") { formula() != nil }
+        let range = try need(formula(), "The parent formula is unavailable")
+        try click(header(fixture.leftConversation, workspace))
+        reader.scrollRangeToVisible(range)
+        let screen = reader.firstRect(forCharacterRange: range, actualRange: nil)
+        let point = window.convertPoint(fromScreen: NSPoint(x: screen.midX, y: screen.midY))
+        let event = try need(NSEvent.mouseEvent(with: .rightMouseDown, location: point, modifierFlags: [], timestamp: 0,
+                                             windowNumber: window.windowNumber, context: nil, eventNumber: 1,
+                                             clickCount: 1, pressure: 1), "Cannot right-click the inline formula")
+        let branch = try need(reader.menu(for: event)?.item(withTitle: "开辟新会话"), "Missing follow-up on the selected formula")
+        let action = try need(branch.action, "Follow-up action missing")
+        try check(branch.isEnabled && NSApp.sendAction(action, to: branch.target, from: branch), "Follow-up action failed")
+        var origin: NSButton?
+        try await until("Formula follow-up did not open in a distinct workspace tab") {
+            let tabs = workspace.baseTabLayout
+            let key = tabs[tabs.focused].active
+            guard let key, key.hasPrefix("texeed://ai/"), key != fixture.leftConversation, key != fixture.rightConversation,
+                  let child = conversationPane(key, workspace: workspace) else { return false }
+            origin = walk(child).compactMap { $0 as? NSButton }.first { $0.toolTip == "返回追问出处" && !$0.isHidden }
+            return origin != nil
+        }
+        try check(formula() != nil, "Opening the follow-up stripped the formula from the source tab")
+        try click(need(origin, "Missing branch return button"))
+        try await until("Go to origin did not activate the original tab and select the complete formula") {
+            let tabs = workspace.baseTabLayout
+            guard tabs[tabs.focused].active == fixture.leftConversation, let range = formula() else { return false }
+            return !parent.isHiddenOrHasHiddenAncestor && NSIntersectionRange(range, reader.selectedRange()) == range
+        }
+        log("PASS right-click formula opens a separate follow-up tab and returns to the original rendered selection")
     }
 
     private static func header(_ path: String, _ workspace: WorkspaceView) throws -> PDFDockTab {

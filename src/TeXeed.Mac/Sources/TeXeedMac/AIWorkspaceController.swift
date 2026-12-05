@@ -45,6 +45,13 @@ import AppKit
     var onProjectTool: ((AIProjectToolRequest) async throws -> AIProjectToolReply)?
     var onSettingsRequested: (() -> Void)?
     var onRelationshipRequested: ((AINotebook, String) -> Void)?
+    var onOpenConversation: ((String, AIAnswerAnchor?, String?, AINotebook?) -> Void)?
+    var onNewConversation: (() -> Void)?
+    var onNotebookChange: ((AINotebook) -> Void)?
+    var currentConversationID: String? { selectedID }
+    var projectRoot: String? { root }
+    var preventsBlankReuse: Bool { sendTask != nil || draftEdit?.text.isEmpty == false || pendingAnnotation != nil }
+    private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?)?
 
     private struct AnnotationDraft: Equatable {
         let root: String
@@ -52,11 +59,17 @@ import AppKit
         let id: String
         let text: String
         let images: [AIPastedQuoteImage]
+        let preserveActive: Bool
     }
 
     var hasCleanup: Bool { !cleanupTasks.isEmpty }
     var canRenameProjectFile: Bool {
         !renamingProjectFile && sendTask == nil && !openingRevision && revisionPanel == nil
+    }
+
+    func flushForHistory() async throws {
+        try await flushDraft()
+        try await flushAnnotation()
     }
 
     func withProjectFileRename(root projectRoot: String, operation: () async throws -> Void) async throws {
@@ -75,6 +88,7 @@ import AppKit
         let root: String
         let conversation: String
         let text: String
+        let preserveActive: Bool
     }
 
     init(view: AIWorkspaceView, window: NSWindow) {
@@ -119,16 +133,22 @@ import AppKit
         annotationPopover.behavior = .applicationDefined
     }
 
-    func show(root newRoot: String) {
-        if root == newRoot { return }
-        retireActiveWork()
+    func show(root newRoot: String, selecting id: String? = nil, snapshot: AINotebook? = nil) {
+        if root == newRoot, id == nil || id == selectedID { return }
+        if root != nil { retireActiveWork() }
+        queuedReveal = nil
         root = newRoot
         view.setMentionRoot(newRoot)
-        selectedID = nil
+        selectedID = id
         notebook = nil
+        if let snapshot {
+            apply(snapshot, selection: id)
+            view.setActivity("", sending: false)
+            return
+        }
         view.show(nil)
         view.setActivity("正在读取会话…", sending: false)
-        loadTask = Task { [weak self] in await self?.load(root: newRoot) }
+        loadTask = Task { [weak self] in await self?.load(root: newRoot, selecting: id) }
     }
 
     private func settings() { onSettingsRequested?() }
@@ -139,6 +159,7 @@ import AppKit
         root = nil
         view.setMentionRoot(nil)
         selectedID = nil
+        queuedReveal = nil
         notebook = nil
         view.show(nil)
     }
@@ -205,10 +226,12 @@ import AppKit
         draftEdit = nil
     }
 
-    private func load(root: String) async {
+    private func load(root: String, selecting id: String? = nil) async {
         do {
             var request = BridgeRequest("aiNotebook")
             request.root = root
+            request.conversationId = id ?? (onOpenConversation != nil ? selectedID : nil)
+            request.preserveActiveConversation = onOpenConversation != nil
             let value: AINotebook = try await Bridge.required(request)
             guard self.root == root, !Task.isCancelled else { return }
             apply(value, selection: selectedID, replaceDraft: draftEdit == nil)
@@ -225,11 +248,23 @@ import AppKit
         selectedID = selection ?? value.activeConversationId
         view.show(value, selectedID: selectedID, replaceDraft: replaceDraft)
         refreshEntries()
+        if let queuedReveal {
+            self.queuedReveal = nil
+            view.reveal(queuedReveal.anchor, owner: queuedReveal.owner)
+        }
+        onNotebookChange?(value)
+    }
+
+    func focusConversation(revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil) {
+        if let anchor {
+            if notebook == nil { queuedReveal = (anchor, owner) }
+            else { view.reveal(anchor, owner: owner) }
+        } else { view.focusComposer() }
     }
 
     private func draftChanged(_ text: String) {
         guard let root, let selectedID else { return }
-        let draft = DraftEdit(root: root, conversation: selectedID, text: text)
+        let draft = DraftEdit(root: root, conversation: selectedID, text: text, preserveActive: onOpenConversation != nil)
         draftEdit = draft
         draftTask?.cancel()
         draftTask = Task { [weak self] in
@@ -252,6 +287,7 @@ import AppKit
         request.root = draft.root
         request.conversationId = draft.conversation
         request.text = draft.text
+        request.preserveActiveConversation = draft.preserveActive
         return request
     }
 
@@ -432,11 +468,12 @@ import AppKit
     }
 
     private func select(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil) {
-        guard sendTask == nil else { return }
         if id == selectedID {
-            if let anchor { view.reveal(anchor, owner: owner) }
+            if let anchor { focusConversation(revealing: anchor, owner: owner) }
             return
         }
+        if let onOpenConversation { onOpenConversation(id, anchor, owner, nil); return }
+        guard sendTask == nil else { return }
         Task { [weak self] in
             guard let self else { return }
             do {
@@ -457,6 +494,7 @@ import AppKit
     }
 
     private func newConversation() {
+        if let onNewConversation { onNewConversation(); return }
         guard sendTask == nil, let root else { return }
         Task { [weak self] in
             guard let self else { return }
@@ -504,6 +542,7 @@ import AppKit
                 var request = BridgeRequest("aiSend")
                 request.root = root
                 request.conversationId = conversation
+                request.preserveActiveConversation = onOpenConversation != nil
                 request.text = retryID == nil ? text : nil
                 request.turnId = retryID
                 request.profileId = profile.id
@@ -549,11 +588,18 @@ import AppKit
                 request.root = root
                 request.conversationId = id
                 request.answerSelection = selection
+                request.preserveActiveConversation = onOpenConversation != nil
                 let result: AINotebook = try await Bridge.required(request)
                 guard self.root == root, selectedID == id else { return }
                 annotationPopover.close()
-                apply(result)
-                view.focusComposer()
+                if let onOpenConversation {
+                    guard let child = result.branchConversationId else { throw BridgeError(message: "找不到新开的追问会话。") }
+                    apply(result, selection: id, replaceDraft: false)
+                    onOpenConversation(child, nil, nil, result)
+                } else {
+                    apply(result)
+                    view.focusComposer()
+                }
             } catch { alert(error) }
         }
     }
@@ -583,6 +629,7 @@ import AppKit
                     var request = BridgeRequest("aiBookmarkAdd")
                     request.root = root
                     request.conversationId = id
+                    request.preserveActiveConversation = onOpenConversation != nil
                     request.answerSelection = selection
                     request.text = label
                     let result: AINotebook = try await Bridge.required(request)
@@ -698,6 +745,7 @@ import AppKit
                 var request = BridgeRequest(command)
                 request.root = root
                 request.conversationId = id
+                request.preserveActiveConversation = onOpenConversation != nil
                 configure(&request)
                 let result: AINotebook = try await Bridge.required(request)
                 guard self.root == root, selectedID == id else { return }
@@ -750,6 +798,7 @@ import AppKit
                 var request = BridgeRequest("aiAnnotationAdd")
                 request.root = projectRoot
                 request.conversationId = id
+                request.preserveActiveConversation = onOpenConversation != nil
                 request.annotation = input
                 let prior = Set(conversation?.references.map { $0.id } ?? [])
                 let result: AINotebook = try await Bridge.required(request)
@@ -776,11 +825,12 @@ import AppKit
                 let detail: AIAnnotationDetail = try await Bridge.required(request)
                 guard self.root == root, selectedID == id, anchor.window != nil else { return }
                 let editor = AIAnnotationEditor(detail: detail)
+                let preserveActive = onOpenConversation != nil
                 editor.onDraft = { [weak self] text, images in
-                    self?.stageAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images))
+                    self?.stageAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images, preserveActive: preserveActive))
                 }
                 editor.onDone = { [weak self] text, images in
-                    self?.finishAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images))
+                    self?.finishAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images, preserveActive: preserveActive))
                 }
                 editor.onRemove = { [weak self] in
                     self?.annotationTask?.cancel()
@@ -864,6 +914,7 @@ import AppKit
 
     private static func persistAnnotation(_ draft: AnnotationDraft, selected: Bool?) async throws -> AINotebook {
         var request = BridgeRequest("aiAnnotationUpdate")
+        request.preserveActiveConversation = draft.preserveActive
         request.root = draft.root
         request.conversationId = draft.conversation
         request.referenceId = draft.id
@@ -895,8 +946,6 @@ import AppKit
         guard let notebook, let current = conversation else { return }
         onRelationshipRequested?(notebook, current.id)
     }
-
-    func chooseConversation(_ id: String) { select(id) }
 
 
     var isEditingAnswer: Bool { revisionPanel != nil }
@@ -1213,7 +1262,8 @@ import AppKit
         guard self.root == root, selectedID == id,
               view.draft.trimmingCharacters(in: .whitespacesAndNewlines) == instruction.trimmingCharacters(in: .whitespacesAndNewlines)
               else { return }
-        _ = try await writeComposer(Self.draftRequest(.init(root: root, conversation: id, text: ""))).value
+        let empty = DraftEdit(root: root, conversation: id, text: "", preserveActive: onOpenConversation != nil)
+        _ = try await writeComposer(Self.draftRequest(empty)).value
         if view.clearDraft(ifMatching: instruction) {
             draftTask?.cancel()
             draftEdit = nil

@@ -129,7 +129,13 @@ struct BridgeRequest: Encodable {
     var aiProfile: AIProfile?
     var profileId: String?
     var activateProfile: Bool?
+    var reuseEmptyConversation: Bool?
+    var preserveActiveConversation: Bool?
+    var excludedConversationIds: [String]?
     var conversationId: String?
+    var historyRecentOnly: Bool?
+    var historyIds: [String]?
+    var historyOpenIds: [String]?
     var model: String?
     var reasoningEffort: String?
     var bearer: String?

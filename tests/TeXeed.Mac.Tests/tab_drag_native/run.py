@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Exercise the real AppKit workspace's native tab drag destinations in an isolated project."""
 import argparse
+from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import shutil
@@ -16,6 +18,7 @@ def main():
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
     parser.add_argument("--sources", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-tab-drag")
+    parser.add_argument("--measure-hover", action="store_true")
     args = parser.parse_args()
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not bridge.is_file():
@@ -48,9 +51,23 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     print("Evidence:", run, flush=True)
+    if args.measure_hover:
+        subprocess.run([binary, "--probe", project, "--measure-hover"], env=env, check=True, timeout=180)
+        print((project / "hover.json").read_text())
+        return
     subprocess.run([binary, "--probe", project], env=env, check=True, timeout=180)
     if not (project / "verified").is_file():
         raise RuntimeError("The native app process ended before verifying the drag workflow")
+    keys = json.loads((project / "dock-state.json").read_text())
+    notebook = run / "core/ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
+    book = json.loads(notebook.read_text())
+    parent = next(row for row in book["Conversations"] if row["Id"] == keys["leftConversation"].split("/")[-1])
+    answer = "保留左栏的公式 $x^2$，可以从追问返回。"
+    time = "2026-12-05T02:00:00Z"
+    parent["Turns"] = [{"Id": "split-answer", "Question": "独立会话来源", "Answer": answer,
+                        "CreatedAt": time, "SentAt": time, "AnsweredAt": time,
+                        "Segments": [{"Id": "split-answer-body", "Kind": "final", "Text": answer, "CreatedAt": time}]}]
+    notebook.write_text(json.dumps(book, ensure_ascii=False))
     subprocess.run([binary, "--probe", project, "--reopen"], env=env, check=True, timeout=70)
     if not (project / "reopened").is_file():
         raise RuntimeError("The fresh app process ended before verifying restored tabs")

@@ -136,8 +136,13 @@ with tempfile.TemporaryDirectory(prefix="texeed-rich-reading-") as temporary:
     assert [part["kind"] for part in mixed_note["previewParts"]] == ["text", "formula", "text"]
     assert mixed_note["previewParts"][1]["text"] == "x^2"
 
-    born = call("aiBranch", answerSelection=select(segment, equation["start"], equation["length"]))
-    branch_id = born["activeConversationId"]
+    born = call("aiBranch", answerSelection=select(segment, equation["start"], equation["length"]), preserveActiveConversation=True)
+    branch_id = born["branchConversationId"]
+    assert born["activeConversationId"] == "fixture-root"
+    still_rendered = first(born)["turns"][0]["segments"][0]
+    assert still_rendered["presentation"] == details
+    link = next(link for link in first(born)["children"] if link["id"] == branch_id)
+    assert link["anchor"]["offset"] == equation["start"]
     branch = next(conversation for conversation in born["conversations"] if conversation["id"] == branch_id)
     assert branch["references"][0]["protected"] and branch["branchAnchor"]["previewSource"] == equation["source"]
     print("PASS partial atomic annotation, complete table and mixed formula snapshots, and formula branch creation")

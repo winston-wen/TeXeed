@@ -187,8 +187,12 @@ final class PDFPreview: NSView {
         }
 
         let key = url.standardizedFileURL
+        let incoming = try? Data(contentsOf: url)
+        // Selecting or recompiling can publish the same PDF more than once.
+        // Keep its PDFKit document and any page draws it already queued.
+        if key == displayedURL, let incoming, incoming == originalData { return }
         // PDFKit can recover enough of a truncated PDF to report a positive page count.
-        guard let data = try? Data(contentsOf: url),
+        guard let data = incoming,
               data.suffix(1024).range(of: Data("%%EOF".utf8)) != nil,
               let document = PDFDocument(data: data), !document.isLocked, document.pageCount > 0 else {
             if key != displayedURL {

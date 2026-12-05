@@ -89,10 +89,15 @@ internal static partial class Program
                 conversation.Permission = request.Permission ?? throw new ArgumentException("请选择会话权限。");
                 break;
         }
-        book.ActiveConversationId = conversation.Id;
+        if (request.PreserveActiveConversation != true) book.ActiveConversationId = conversation.Id;
         conversation.UpdatedAt = DateTimeOffset.UtcNow;
         AiStorage.Save(root, book);
-        return NotebookSnapshot(book);
+        if (request.Command == BridgeCommand.AiBranch)
+        {
+            var rendered = request.PreserveActiveConversation == true ? request.ConversationId : conversation.Id;
+            return NotebookSnapshot(book, rendered, branchConversationId: conversation.Id);
+        }
+        return NotebookSnapshot(book, conversation.Id);
     }
 
     private static AiEntry FindReferenceEntry(AiConversation conversation, string? id) =>

@@ -1,0 +1,139 @@
+{
+  "comparison": "3bc6224 vs byte-identical PDF publication guard",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "fixtureSha256": "70ddb1f415066fe5a12594c33b0e5033ea3feed80cbb87d1444a13ff8fcd5b89",
+  "method": "900×720 point AppKit preview, dark/inverted, auto-crop off, same TeX-generated 3-page file, one warm-up per variant and five alternating process pairs. Each sample performs 40 publications at the same URL and forces synchronous layout, then measures after two 18-ms delays and layouts. Net heap is the active-byte delta summed across native malloc zones in the probe process.",
+  "samples": {
+    "baseline": [
+      {
+        "controls": 9,
+        "documentReplacements": 40,
+        "netHeapBytes": 14857088,
+        "settledMilliseconds": 101.629,
+        "synchronousMilliseconds": 57.6155,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 40,
+        "netHeapBytes": 15068816,
+        "settledMilliseconds": 100.434,
+        "synchronousMilliseconds": 54.671959,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 40,
+        "netHeapBytes": 15030224,
+        "settledMilliseconds": 97.430166,
+        "synchronousMilliseconds": 53.930708,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 40,
+        "netHeapBytes": 9521568,
+        "settledMilliseconds": 89.892125,
+        "synchronousMilliseconds": 51.3955,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 40,
+        "netHeapBytes": 15839488,
+        "settledMilliseconds": 118.300417,
+        "synchronousMilliseconds": 71.605292,
+        "visibleViews": 33
+      }
+    ],
+    "candidate": [
+      {
+        "controls": 9,
+        "documentReplacements": 0,
+        "netHeapBytes": 14573456,
+        "settledMilliseconds": 41.153,
+        "synchronousMilliseconds": 1.464334,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 0,
+        "netHeapBytes": 14569824,
+        "settledMilliseconds": 39.69475,
+        "synchronousMilliseconds": 1.4055,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 0,
+        "netHeapBytes": 14548944,
+        "settledMilliseconds": 39.994583,
+        "synchronousMilliseconds": 1.385667,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 0,
+        "netHeapBytes": 9848032,
+        "settledMilliseconds": 38.772417,
+        "synchronousMilliseconds": 1.372667,
+        "visibleViews": 33
+      },
+      {
+        "controls": 9,
+        "documentReplacements": 0,
+        "netHeapBytes": 13661504,
+        "settledMilliseconds": 41.686958,
+        "synchronousMilliseconds": 1.534167,
+        "visibleViews": 33
+      }
+    ]
+  },
+  "fullFlowWarningControl": {
+    "original": [
+      {
+        "verified": true,
+        "pdfKitWarnings": 1,
+        "unchangedDocumentsRetained": 0
+      },
+      {
+        "verified": true,
+        "pdfKitWarnings": 1,
+        "unchangedDocumentsRetained": 0
+      },
+      {
+        "verified": true,
+        "pdfKitWarnings": 1,
+        "unchangedDocumentsRetained": 0
+      },
+      {
+        "verified": true,
+        "pdfKitWarnings": 1,
+        "unchangedDocumentsRetained": 0
+      }
+    ],
+    "dedup": [
+      {
+        "verified": true,
+        "pdfKitWarnings": 0,
+        "unchangedDocumentsRetained": 7
+      },
+      {
+        "verified": true,
+        "pdfKitWarnings": 0,
+        "unchangedDocumentsRetained": 7
+      },
+      {
+        "verified": true,
+        "pdfKitWarnings": 0,
+        "unchangedDocumentsRetained": 7
+      },
+      {
+        "verified": true,
+        "pdfKitWarnings": 0,
+        "unchangedDocumentsRetained": 7
+      }
+    ]
+  }
+}

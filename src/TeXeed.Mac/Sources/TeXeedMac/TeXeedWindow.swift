@@ -46,8 +46,12 @@ enum TeXeedTextContextMenu {
 @MainActor
 class TeXeedWindow: NSWindow {
     private let textContext = TeXeedTextContextRouter()
+    var onPrimaryPointer: ((NSPoint) -> Void)?
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, !event.modifierFlags.contains(.control) {
+            onPrimaryPointer?(event.locationInWindow)
+        }
         if !textContext.handle(event, in: self) { super.sendEvent(event) }
     }
 }

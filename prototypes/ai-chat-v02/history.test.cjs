@@ -8,6 +8,7 @@ assert.equal(m.pages,7);assert.equal(m.visible.length,12);assert.equal(m.maximum
 m.scroll(24);const first=m.visible[0].id;m.resize(6);assert.equal(m.visible[0].id,first);
 m.scroll(74);m.resize(20);assert.equal(m.visible[0].id,'id74');assert.equal(m.maximum,74);
 m.goto(999);assert.equal(m.page,m.pages);m.goto(-5);assert.equal(m.page,1);
+m.refresh('问题_74 回答_74',true);assert.equal(m.matches.length,0,'History search spans unrelated fields');
 m.selected.add('id0');m.refresh('回答_74',true);assert.equal(m.visible[0].id,'id74');assert(m.selected.has('id0'));
 m.selected.add('id74');data=data.filter(c=>!m.selected.has(c.id));m.refresh('');assert.equal(m.selected.size,0);assert.equal(m.matches.length,73);
 data[0].title='改名_<b>_&';m.refresh('改名_<b>_&',true);assert.equal(m.matches.length,1);assert.equal(m.matches[0].title,'改名_<b>_&');

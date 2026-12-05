@@ -13,13 +13,41 @@ import UniformTypeIdentifiers
     }
 }
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation, NSMenuDelegate {
     private let state = Workspace()
     private lazy var home = WelcomeView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
     private lazy var workspace = WorkspaceView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
     private let window: TeXeedWindow
-    private lazy var ai = AIWorkspaceController(view: workspace.aiPane, window: window)
+    private struct ConversationTab {
+        let view: AIWorkspaceView
+        let controller: AIWorkspaceController
+        var title = "新对话"
+    }
+    private lazy var implicitAI = makeAIController(for: workspace.aiPane)
+    private var conversationTabs: [String: ConversationTab] = [:]
+    private var conversationOrder: [String] = []
+    private var retiringConversations: [String: AIWorkspaceController] = [:]
+    private var conversationCleanup: [String: Task<Void, Never>] = [:]
+    private struct ConversationFocusWrite {
+        let id: String
+        let token: UUID
+        let task: Task<Void, Never>
+    }
+    private var conversationFocusWrites: [String: ConversationFocusWrite] = [:]
+    private var recentConversationID: String?
+    private var openingNewConversation = false
+    private var ai: AIWorkspaceController {
+        if let focusedBaseTab, let id = Self.conversationID(for: focusedBaseTab), let tab = conversationTabs[id] { return tab.controller }
+        return recentConversationID.flatMap { conversationTabs[$0]?.controller } ?? implicitAI
+    }
     private let aiSettingsPane = AISettingsView()
+    private let aiHistoryPane = AIHistoryView(frame: .zero)
+    private let aiHistoryMenu = NSMenu(title: "AI 历史")
+    private var aiHistoryOpen = false
+    private var aiHistoryClosing = false
+    private var finishingHistoryEdit = false
+    private var aiRecent: [AIHistoryEntry] = []
+    private var aiRecentRefresh: Task<Void, Never>?
     private let welcomeSettings = NSView()
     private let welcomeSettingsContent = NSView()
     private let recentsMenu = NSMenu(title: "最近打开")
@@ -45,7 +73,7 @@ import UniformTypeIdentifiers
     private var pendingBaseSelection: String?
     private var baseTabInteraction = 0
     private var focusedBaseTab: String? { workspace.activeBaseTab(in: workspace.baseTabLayout.focused) }
-    private var showingAI: Bool { focusedBaseTab == Self.aiTab }
+    private var showingAI: Bool { focusedBaseTab == Self.aiTab || focusedBaseTab.flatMap(Self.conversationID(for:)) != nil }
     private var showingAISettings: Bool { state.entry == nil ? welcomeAISettingsOpen : focusedBaseTab == Self.aiSettingsTab }
     private var hiddenPreviews: Set<String> = []
     private var primaryPreviewEntry: String?
@@ -99,12 +127,18 @@ import UniformTypeIdentifiers
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if waitForHistoryEdit({ _ in sender.terminate(nil) }) { return .terminateCancel }
         if waitForMarkdownEdit({ _ in sender.terminate(nil) }) { return .terminateCancel }
         persistView()
         guard state.closeProject(afterSaving: { sender.terminate(nil) }) else { return .terminateCancel }
-        if ai.hasCleanup {
+        let cleanup = aiControllers.filter(\.hasCleanup)
+        let retiring = Array(conversationCleanup.values)
+        let focusWrites = conversationFocusWrites.values.map(\.task)
+        if !cleanup.isEmpty || !retiring.isEmpty || !focusWrites.isEmpty {
             Task {
-                await ai.finishCleanup()
+                for task in focusWrites { await task.value }
+                for task in retiring { await task.value }
+                for controller in cleanup { await controller.finishCleanup() }
                 sender.reply(toApplicationShouldTerminate: true)
             }
             return .terminateLater
@@ -113,6 +147,7 @@ import UniformTypeIdentifiers
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if waitForHistoryEdit({ [weak sender] _ in sender?.performClose(nil) }) { return false }
         if waitForMarkdownEdit({ [weak sender] _ in sender?.performClose(nil) }) { return false }
         persistView()
         return state.closeProject(afterSaving: { [weak sender] in sender?.performClose(nil) })
@@ -165,6 +200,13 @@ import UniformTypeIdentifiers
     }
 
     private func connect() {
+        window.onPrimaryPointer = { [weak self] point in
+            guard let self, let root = state.entry?.project.root,
+                  let key = workspace.activeTab(atWindowPoint: point), key != focusedBaseTab else { return }
+            requestBaseSelection(key)
+            if let id = Self.conversationID(for: key) { rememberConversationFocus(id, root: root) }
+            queueViewPersistence()
+        }
         home.onOpen = { [weak self] in self?.openPanel() }
         home.onNew = { [weak self] in self?.newDocument() }
         home.onOpenRecent = { [weak self] in self?.open($0, separate: true) }
@@ -175,8 +217,17 @@ import UniformTypeIdentifiers
         }
         home.onOpenExample = { [weak self] in self?.openExample() }
         home.onAISettings = { [weak self] in self?.aiSettings() }
-        ai.onSettingsRequested = { [weak self] in self?.aiSettings() }
-        ai.onRelationshipRequested = { [weak self] notebook, id in self?.showRelationships(notebook, id: id) }
+        aiHistoryPane.openConversationIDs = { [weak self] in
+            guard let self else { return [] }
+            return Set(conversationOrder).union(retiringConversations.keys)
+        }
+        aiHistoryPane.onOpenConversation = { [weak self] id in self?.openAIConversation(id) }
+        aiHistoryPane.beforeMutation = { [weak self] in
+            guard let self, let root = state.entry?.project.root else { return }
+            await conversationFocusWrites[root]?.task.value
+            for controller in aiControllers { try await controller.flushForHistory() }
+        }
+        aiHistoryPane.onMutation = { [weak self] mutation in self?.applyHistoryMutation(mutation) }
         state.onState = { [weak self] in self?.update() }
         state.onError = { [weak self] in self?.present($0) }
         state.onPreview = { [weak self] path in
@@ -192,17 +243,7 @@ import UniformTypeIdentifiers
         workspace.onCloseSourceTabs = { [weak self] paths in self?.closeSourceTabs(paths) }
         workspace.onMarkdownTableRefresh = { [weak self] in self?.renderMarkdown() }
         workspace.onMarkdownTableError = { [weak self] message in self?.state.updateStatus(message) }
-        workspace.aiPane.onAnnotationModeChanged = { [weak self] in
-            guard let self else { return }
-            cancelSourceMarking()
-            cancelPDFMarking()
-        }
         wirePDFAnnotations(workspace.preview, for: nil)
-        ai.onExternalReference = { [weak self] reference in self?.openWorkspaceReference(reference) }
-        ai.onProjectTool = { [weak self] request in
-            guard let self else { throw BridgeError(message: "项目已关闭。") }
-            return try await self.performAIProjectTool(request)
-        }
         for group in WorkspaceTabGroup.allCases {
             let pdf = workspace.pdfPreview(in: group)
             pdf.onUserScroll = { [weak self] in
@@ -249,7 +290,7 @@ import UniformTypeIdentifiers
         workspace.onPriority = { [weak self] path, add in self?.setPriority(path, add: add) }
         workspace.canRenameFile = { [weak self] in
             guard let self else { return false }
-            return state.entry != nil && !state.opening && !state.building && ai.canRenameProjectFile
+            return state.entry != nil && !state.opening && !state.building && aiControllers.allSatisfy(\.canRenameProjectFile)
         }
         workspace.onRenameFile = { [weak self] path in self?.renameProjectFile(path) }
         workspace.onSidebarOrder = { [weak self] order in
@@ -316,7 +357,7 @@ import UniformTypeIdentifiers
         editor.onAnnotationModeChanged = { [weak self, weak editor] enabled in
             guard enabled, let self else { return }
             cancelSourceMarking(except: editor)
-            workspace.aiPane.cancelAnnotation()
+            cancelAnswerMarking()
             cancelPDFMarking()
         }
         editor.onAnnotateSelection = { [weak self, weak editor] selection in
@@ -324,6 +365,61 @@ import UniformTypeIdentifiers
             ai.createAnnotation(.init(kind: "source", sources: selection), root: root, anchor: editor,
                                 position: editor.annotationAnchor ?? NSRect(x: 12, y: editor.bounds.midY, width: 100, height: 17))
         }
+    }
+
+    private var aiControllers: [AIWorkspaceController] {
+        var seen = Set<ObjectIdentifier>()
+        return ([implicitAI] + conversationTabs.values.map(\.controller) + Array(retiringConversations.values))
+            .filter { seen.insert(ObjectIdentifier($0)).inserted }
+    }
+
+    private func makeAIController(for view: AIWorkspaceView) -> AIWorkspaceController {
+        let controller = AIWorkspaceController(view: view, window: window)
+        controller.onSettingsRequested = { [weak self] in self?.aiSettings() }
+        controller.onRelationshipRequested = { [weak self] notebook, id in self?.showRelationships(notebook, id: id) }
+        controller.onOpenConversation = { [weak self] id, anchor, owner, snapshot in
+            self?.openAIConversation(id, revealing: anchor, owner: owner, snapshot: snapshot)
+        }
+        controller.onNewConversation = { [weak self] in self?.aiConversation() }
+        controller.onExternalReference = { [weak self] reference in self?.openWorkspaceReference(reference) }
+        controller.onProjectTool = { [weak self] request in
+            guard let self else { throw BridgeError(message: "项目已关闭。") }
+            return try await performAIProjectTool(request)
+        }
+        controller.onNotebookChange = { [weak self, weak controller] notebook in
+            guard let controller else { return }
+            self?.updateAIConversationTitles(notebook, from: controller)
+        }
+        view.onAnnotationModeChanged = { [weak self, weak view] in
+            guard let self else { return }
+            cancelSourceMarking()
+            cancelPDFMarking()
+            cancelAnswerMarking(except: view)
+        }
+        return controller
+    }
+
+    private func updateAIConversationTitles(_ notebook: AINotebook, from controller: AIWorkspaceController) {
+        guard let project = state.entry?.project, controller.projectRoot == project.root else { return }
+        var changed = false
+        if aiTabOpen, controller === implicitAI, let id = controller.currentConversationID {
+            _ = ensureConversationTab(id, root: project.root)
+            recentConversationID = id
+            workspace.renameBaseTab(Self.aiTab, to: Self.conversationKey(id))
+            aiTabOpen = false
+            changed = true
+        }
+        for item in notebook.conversations where conversationTabs[item.id] != nil && conversationTabs[item.id]?.title != item.title {
+            conversationTabs[item.id]?.title = item.title
+            changed = true
+        }
+        if aiHistoryOpen && !aiHistoryPane.isHiddenOrHasHiddenAncestor { aiHistoryPane.refresh() }
+        if changed { updateTabs(project); queueViewPersistence() }
+    }
+
+    private func cancelAnswerMarking(except remaining: AIWorkspaceView? = nil) {
+        let views = [workspace.aiPane] + conversationTabs.values.map(\.view)
+        for view in views where view !== remaining { view.cancelAnnotation() }
     }
 
     private func selectSourceFromEditor(_ path: String) {
@@ -367,14 +463,23 @@ import UniformTypeIdentifiers
             waitForSourceGesture = false
             aiTabOpen = false
             aiSettingsTabOpen = false
+            aiHistoryOpen = false
+            aiRecent = []
+            aiRecentRefresh?.cancel()
             relationshipTabs.removeAll()
             relationshipOrder.removeAll()
-            ai.close()
+            closeAllAIConversations()
             return
         }
 
         if restoredRoot != project.root {
+            closeAllAIConversations()
             restoredRoot = project.root
+            aiTabOpen = false
+            aiSettingsTabOpen = false
+            aiHistoryOpen = false
+            aiRecent = []
+            refreshRecentAI()
             relationshipTabs.removeAll()
             relationshipOrder.removeAll()
             welcomeAISettingsOpen = false
@@ -391,7 +496,6 @@ import UniformTypeIdentifiers
                 workspace.setPriority(favorites)
                 workspace.setSidebarOrder(preferences.loadOrder())
             }
-            if aiTabOpen { ai.show(root: project.root) }
             collapsed.removeAll()
             hiddenPreviews.removeAll()
             sidebarCache = nil
@@ -403,9 +507,14 @@ import UniformTypeIdentifiers
             if let layout {
                 aiTabOpen = layout.group(owning: Self.aiTab) != nil
                 aiSettingsTabOpen = layout.group(owning: Self.aiSettingsTab) != nil
+                aiHistoryOpen = layout.group(owning: Self.aiHistoryTab) != nil
+                if aiHistoryOpen { aiHistoryPane.show(root: project.root) }
                 if aiSettingsTabOpen { aiSettingsPane.open() }
+                let keys = layout.left.tabs + layout.right.tabs
+                for id in keys.compactMap(Self.conversationID(for:)) { _ = ensureConversationTab(id, root: project.root) }
+                recentConversationID = layout[layout.focused].active.flatMap(Self.conversationID(for:)) ?? conversationOrder.last
             }
-            if aiTabOpen { ai.show(root: project.root) }
+            if aiTabOpen { implicitAI.show(root: project.root) }
             if let mode = savedView(project.mainPath)?["sidebar"] as? Int, let sidebarMode = SidebarMode(rawValue: mode) {
                 workspace.changeMode(sidebarMode, notify: false)
             } else {
@@ -489,9 +598,16 @@ import UniformTypeIdentifiers
         if aiTabOpen {
             previews.append(.init(path: Self.aiTab, title: "AI 对话", selected: showingAI))
         }
+        previews += conversationOrder.compactMap { id in
+            guard let tab = conversationTabs[id] else { return nil }
+            let key = Self.conversationKey(id)
+            let title = tab.title.count > 15 ? String(tab.title.prefix(15)) + "…" : tab.title
+            return .init(path: key, title: title, selected: key == focusedBaseTab, tooltip: tab.title)
+        }
         if aiSettingsTabOpen {
             previews.append(.init(path: Self.aiSettingsTab, title: "AI 设置", selected: showingAISettings))
         }
+        if aiHistoryOpen { previews.append(.init(path: Self.aiHistoryTab, title: "AI 会话历史", selected: focusedBaseTab == Self.aiHistoryTab)) }
         previews += relationshipOrder.map { .init(path: $0, title: "会话关系", selected: focusedBaseTab == $0) }
         workspace.setPreviewTabs(previews, selection: { [weak self] path in
             self?.selectPreview(path)
@@ -522,8 +638,12 @@ import UniformTypeIdentifiers
                                         wrap: wordWrap, editable: !state.opening)
             } else if tab == Self.aiTab {
                 workspace.showBaseTab(in: group, view: workspace.aiPane)
+            } else if let id = Self.conversationID(for: tab), let conversation = conversationTabs[id] {
+                workspace.showBaseTab(in: group, view: conversation.view)
             } else if tab == Self.aiSettingsTab {
                 workspace.showBaseTab(in: group, view: aiSettingsPane)
+            } else if tab == Self.aiHistoryTab {
+                workspace.showBaseTab(in: group, view: aiHistoryPane)
             } else if let graph = relationshipTabs[tab] {
                 workspace.showBaseTab(in: group, view: graph)
             } else {
@@ -573,7 +693,7 @@ import UniformTypeIdentifiers
         preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
             guard enabled, let self else { return }
             cancelSourceMarking()
-            workspace.aiPane.cancelAnnotation()
+            cancelAnswerMarking()
             cancelPDFMarking(except: preview)
         }
         preview.onAnnotateSelection = { [weak self, weak preview] blocks, revision in
@@ -805,7 +925,7 @@ import UniformTypeIdentifiers
 
     private func performProjectFileRename(_ path: String, name: String, root: String) async throws {
         var preferenceError: Error?
-        try await ai.withProjectFileRename(root: root) {
+        try await withAIRenameGuards(aiControllers[...], root: root) {
             guard self.state.entry?.project.root == root else { throw BridgeError(message: "当前项目已切换。") }
             try await self.state.renameProjectFile(path, name: name) { previous, next in
                 preferenceError = self.rebindRenamedFile(previous, to: next)
@@ -813,6 +933,14 @@ import UniformTypeIdentifiers
         }
         persistView()
         if let preferenceError { state.updateStatus("已重命名，优先显示设置暂未保存。" + preferenceError.localizedDescription) }
+    }
+
+    private func withAIRenameGuards(_ controllers: ArraySlice<AIWorkspaceController>, root: String,
+                                    operation: () async throws -> Void) async throws {
+        guard let controller = controllers.first else { try await operation(); return }
+        try await controller.withProjectFileRename(root: root) {
+            try await withAIRenameGuards(controllers.dropFirst(), root: root, operation: operation)
+        }
     }
 
     private func rebindRenamedFile(_ previous: String, to next: String) -> Error? {
@@ -1047,11 +1175,22 @@ import UniformTypeIdentifiers
 
     private static let aiTab = "texeed://ai"
     private static let aiSettingsTab = "texeed://ai-settings"
+    private static let aiHistoryTab = "texeed://ai-history"
+    private static let conversationPrefix = "texeed://ai/"
+
+    private static func conversationKey(_ id: String) -> String { conversationPrefix + id }
+
+    private static func conversationID(for key: String) -> String? {
+        guard key.hasPrefix(conversationPrefix) else { return nil }
+        return String(key.dropFirst(conversationPrefix.count))
+    }
 
     private func selectPreview(_ path: String) {
         if waitForMarkdownEdit({ $0.selectPreview(path) }) { return }
-        if path == Self.aiTab { aiConversation(); return }
+        if path == Self.aiTab { requestBaseSelection(path); update(); return }
+        if let id = Self.conversationID(for: path) { openAIConversation(id); return }
         if path == Self.aiSettingsTab { aiSettings(); return }
+        if path == Self.aiHistoryTab { openAIHistory(); return }
         if relationshipTabs[path] != nil { requestBaseSelection(path); update(); return }
         persistView()
         if workspace.additionalDocks.paths.contains(path) {
@@ -1073,6 +1212,11 @@ import UniformTypeIdentifiers
             update()
             return
         }
+        if let id = Self.conversationID(for: path), conversationTabs[id] != nil {
+            closeAIConversation(id)
+            update()
+            return
+        }
         if path == Self.aiSettingsTab {
             aiSettingsTabOpen = false
             welcomeAISettingsOpen = false
@@ -1081,6 +1225,7 @@ import UniformTypeIdentifiers
             update()
             return
         }
+        if path == Self.aiHistoryTab { closeAIHistory(); return }
         if relationshipTabs.removeValue(forKey: path) != nil {
             relationshipOrder.removeAll { $0 == path }
             if pendingBaseSelection == path { pendingBaseSelection = nil }
@@ -1184,6 +1329,7 @@ import UniformTypeIdentifiers
     }
 
     private func open(_ path: String, separate: Bool = false, restore: Bool = true) {
+        if waitForHistoryEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         if waitForMarkdownEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         persistView()
         let cleaned = URL(fileURLWithPath: path).standardizedFileURL.path
@@ -1298,6 +1444,8 @@ import UniformTypeIdentifiers
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.backgroundColor = Palette(dark: dark).sidebar
         workspace.applyTheme(dark: dark)
+        aiHistoryPane.applyAppearance(Palette(dark: dark))
+        for tab in conversationTabs.values { tab.view.applyTheme(dark: dark) }
         workspace.preview.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
         workspace.pdfPreview(in: .left).applyAppearance(dark: dark, invert: invert, autoCrop: crop)
         workspace.additionalDocks.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
@@ -1420,20 +1568,104 @@ import UniformTypeIdentifiers
     }
 
     @objc private func aiConversation() {
+        guard let root = state.entry?.project.root, !openingNewConversation else { return }
+        openingNewConversation = true
+        Task { [weak self] in
+            guard let self else { return }
+            defer { openingNewConversation = false }
+            do {
+                var request = BridgeRequest("aiNew")
+                request.root = root
+                request.reuseEmptyConversation = true
+                let busy = conversationOrder.filter { self.conversationTabs[$0]?.controller.preventsBlankReuse == true }
+                request.excludedConversationIds = busy + Array(retiringConversations.keys)
+                let book: AINotebook = try await Bridge.required(request)
+                if state.entry?.project.root == root { openAIConversation(book.activeConversationId, snapshot: book) }
+            } catch { present(error) }
+        }
+    }
+
+    private func ensureConversationTab(_ id: String, root: String, snapshot: AINotebook? = nil) -> ConversationTab {
+        if let existing = conversationTabs[id] { return existing }
+        let view = AIWorkspaceView(frame: .zero)
+        view.setAccessibilityIdentifier("TeXeed.AIConversation." + id)
+        if !dark { view.applyTheme(dark: false) }
+        let controller = makeAIController(for: view)
+        let tab = ConversationTab(view: view, controller: controller)
+        conversationTabs[id] = tab
+        conversationOrder.append(id)
+        controller.show(root: root, selecting: id, snapshot: snapshot)
+        return tab
+    }
+
+    private func openAIConversation(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
+                                    snapshot: AINotebook? = nil) {
         guard let root = state.entry?.project.root else { return }
-        aiTabOpen = true
-        requestBaseSelection(Self.aiTab)
-        ai.show(root: root)
+        guard retiringConversations[id] == nil else {
+            state.updateStatus("该会话正在关闭并保存，请稍后再打开。")
+            return
+        }
+        let tab = ensureConversationTab(id, root: root, snapshot: snapshot)
+        if let title = snapshot?.conversations.first(where: { $0.id == id })?.title { conversationTabs[id]?.title = title }
+        if snapshot?.activeConversationId == id && conversationFocusWrites[root] == nil { recentConversationID = id }
+        else { rememberConversationFocus(id, root: root) }
+        requestBaseSelection(Self.conversationKey(id))
         update()
+        tab.controller.focusConversation(revealing: anchor, owner: owner)
+        queueViewPersistence()
+    }
+
+    private func rememberConversationFocus(_ id: String, root: String) {
+        recentConversationID = id
+        let earlier = conversationFocusWrites[root]
+        guard earlier?.id != id else { return }
+        let token = UUID()
+        let task = Task { [weak self] in
+            await earlier?.task.value
+            guard let self, conversationFocusWrites[root]?.token == token else { return }
+            defer { if conversationFocusWrites[root]?.token == token { conversationFocusWrites.removeValue(forKey: root) } }
+            do {
+                var request = BridgeRequest("aiFocusConversation")
+                request.root = root
+                request.conversationId = id
+                let _: Bool = try await Bridge.required(request)
+                if state.entry?.project.root == root && aiHistoryOpen && !aiHistoryPane.isHiddenOrHasHiddenAncestor {
+                    aiHistoryPane.refresh()
+                }
+            } catch {
+                if state.entry?.project.root == root && recentConversationID == id { state.updateStatus(error.localizedDescription) }
+            }
+        }
+        conversationFocusWrites[root] = .init(id: id, token: token, task: task)
+    }
+
+    private func closeAIConversation(_ id: String) {
+        guard let tab = conversationTabs.removeValue(forKey: id) else { return }
+        conversationOrder.removeAll { $0 == id }
+        if recentConversationID == id { recentConversationID = conversationOrder.last }
+        if pendingBaseSelection == Self.conversationKey(id) { pendingBaseSelection = nil }
+        tab.controller.close()
+        tab.view.removeFromSuperview()
+        if tab.controller.hasCleanup {
+            retiringConversations[id] = tab.controller
+            conversationCleanup[id] = Task { [weak self, controller = tab.controller] in
+                await controller.finishCleanup()
+                self?.retiringConversations.removeValue(forKey: id)
+                self?.conversationCleanup.removeValue(forKey: id)
+            }
+        }
+    }
+
+    private func closeAllAIConversations() {
+        for id in conversationOrder { closeAIConversation(id) }
+        implicitAI.close()
     }
 
     private func showRelationships(_ notebook: AINotebook, id: String) {
         let key = "texeed://ai-relationships/" + id
         if relationshipTabs[key] == nil { relationshipOrder.append(key) }
         relationshipTabs[key] = AIConversationGraph(notebook: notebook, current: id) { [weak self] conversation in
-            guard let self else { return }
-            aiConversation()
-            ai.chooseConversation(conversation)
+            self?.openAIConversation(conversation)
         }
         requestBaseSelection(key)
         update()
@@ -1448,6 +1680,103 @@ import UniformTypeIdentifiers
         }
         update()
         aiSettingsPane.open()
+    }
+
+    @objc private func openAIHistory() {
+        guard let root = state.entry?.project.root, !aiHistoryClosing else { return }
+        if waitForMarkdownEdit({ $0.openAIHistory() }) { return }
+        aiHistoryOpen = true
+        requestBaseSelection(Self.aiHistoryTab)
+        update()
+        aiHistoryPane.show(root: root)
+        queueViewPersistence()
+    }
+
+    private func closeAIHistory() {
+        guard aiHistoryOpen, !aiHistoryClosing else { return }
+        aiHistoryClosing = true
+        let root = state.entry?.project.root
+        Task { [weak self] in
+            guard let self else { return }
+            defer { aiHistoryClosing = false }
+            do {
+                try await aiHistoryPane.finishEditing()
+                guard state.entry?.project.root == root else { return }
+                aiHistoryOpen = false
+                if pendingBaseSelection == Self.aiHistoryTab { pendingBaseSelection = nil }
+                update()
+                queueViewPersistence()
+            } catch { present(error) }
+        }
+    }
+
+    private func waitForHistoryEdit(_ action: @escaping (AppDelegate) -> Void) -> Bool {
+        guard aiHistoryPane.hasTitleEdit else { return false }
+        guard !finishingHistoryEdit else { return true }
+        finishingHistoryEdit = true
+        Task { [weak self] in
+            guard let self else { return }
+            defer { finishingHistoryEdit = false }
+            do { try await aiHistoryPane.finishEditing(); action(self) }
+            catch { present(error) }
+        }
+        return true
+    }
+
+    private func applyHistoryMutation(_ mutation: AIHistoryMutation) {
+        if let renamed = mutation.renamed { conversationTabs[renamed.id]?.title = renamed.title }
+        for id in mutation.deletedIds {
+            let key = "texeed://ai-relationships/" + id
+            relationshipTabs.removeValue(forKey: key)?.removeFromSuperview()
+            relationshipOrder.removeAll { $0 == key }
+        }
+        update()
+        refreshRecentAI()
+        queueViewPersistence()
+    }
+
+    private func refreshRecentAI() {
+        aiRecentRefresh?.cancel()
+        guard let root = state.entry?.project.root else { installRecentItems(); return }
+        aiRecentRefresh = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let value = try await AIHistoryService.catalog(root: root, recentOnly: true)
+                guard !Task.isCancelled, state.entry?.project.root == root else { return }
+                aiRecent = value.recent
+                installRecentItems()
+            } catch is CancellationError {} catch {
+                if state.entry?.project.root == root { installRecentItems() }
+            }
+        }
+    }
+
+    private func installRecentItems() {
+        aiHistoryMenu.removeAllItems()
+        if aiRecent.isEmpty {
+            let empty = NSMenuItem(title: "暂无发送记录", action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            aiHistoryMenu.addItem(empty)
+        }
+        for entry in aiRecent {
+            let item = NSMenuItem(title: entry.tabTitle, action: #selector(openRecentAIConversation(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = entry.id
+            item.toolTip = [entry.title, entry.lastSendCaption.map { "最后发送：" + $0 }].compactMap { $0 }.joined(separator: "\n")
+            aiHistoryMenu.addItem(item)
+        }
+        aiHistoryMenu.addItem(.separator())
+        let manage = NSMenuItem(title: "管理 AI 会话历史", action: #selector(openAIHistory), keyEquivalent: "")
+        manage.target = self
+        aiHistoryMenu.addItem(manage)
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        if menu === aiHistoryMenu { refreshRecentAI() }
+    }
+
+    @objc private func openRecentAIConversation(_ item: NSMenuItem) {
+        if let id = item.representedObject as? String { openAIConversation(id) }
     }
 
     @objc private func save() {
@@ -1494,6 +1823,7 @@ import UniformTypeIdentifiers
         else { closePreview(focusedBaseTab) }
     }
     @objc private func closeWorkspace() {
+        if waitForHistoryEdit({ $0.closeWorkspace() }) { return }
         if waitForMarkdownEdit({ $0.closeWorkspace() }) { return }
         persistView()
         _ = state.closeProject()
@@ -1671,6 +2001,11 @@ import UniformTypeIdentifiers
         let aiMenu = menu("AI")
         add(aiMenu, "AI 对话", #selector(aiConversation))
         add(aiMenu, "AI 设置", #selector(aiSettings))
+        let history = NSMenuItem(title: "AI 历史", action: nil, keyEquivalent: "")
+        history.submenu = aiHistoryMenu
+        aiHistoryMenu.delegate = self
+        aiMenu.addItem(history)
+        installRecentItems()
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
@@ -1697,7 +2032,9 @@ import UniformTypeIdentifiers
         case #selector(find), #selector(replace), #selector(complete), #selector(indent), #selector(outdent):
             return state.activePath != nil
         case #selector(format): return state.activePath != nil && language == "LaTeX"
-        case #selector(reload), #selector(closeWorkspace), #selector(toggleLogs), #selector(aiConversation): return project != nil
+        case #selector(aiConversation): return project != nil && !openingNewConversation
+        case #selector(openAIHistory), #selector(openRecentAIConversation(_:)): return project != nil
+        case #selector(reload), #selector(closeWorkspace), #selector(toggleLogs): return project != nil
         default: break
         }
         return true

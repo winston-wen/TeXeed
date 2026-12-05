@@ -150,7 +150,25 @@ private struct PDFContextProbe {
         try require(primaryMarkings == [true, false] && primary.contextMenu(at: point).items.count == 2,
                     "Secondary double-click must end marking without opening a menu")
 
+        let view = try unwrap(primary.subviews.first { $0 is PDFView } as? PDFView, "Missing primary PDF view")
+        let shown = try unwrap(view.document, "Missing loaded PDF")
+        primary.restoreReadingState(.init(page: 1, zoom: 1.37, fitWidth: false, x: nil, y: nil))
         primary.display(pdf)
+        try require(view.document === shown && abs((primary.readingState()?.zoom ?? 0) - 1.37) < 0.01,
+                    "Republishing identical PDF bytes replaced the document or moved its zoom")
+        let rebuilt = root.appendingPathComponent("rebuilt.pdf")
+        guard let writer = CGContext(rebuilt as CFURL, mediaBox: &paper, nil) else { throw Failure("Cannot make rebuilt PDF") }
+        for _ in 0..<2 {
+            writer.beginPDFPage(nil)
+            writer.setFillColor(CGColor(gray: 0.4, alpha: 1))
+            writer.fill(CGRect(x: 30, y: 50, width: 80, height: 100))
+            writer.endPDFPage()
+        }
+        writer.closePDF()
+        try Data(contentsOf: rebuilt).write(to: pdf, options: .atomic)
+        primary.display(pdf)
+        try require(view.document !== shown && primary.pageCount == 2,
+                    "Changed PDF bytes at the same URL did not load")
         menu.performActionForItem(at: 0)
         try require(inverse.count == 2, "An old menu navigated a replaced PDF")
 

@@ -182,7 +182,6 @@ enum AIKeychain {
         }
     }
     private var current: AIConversation?
-    private var displayedIDs: [String] = []
     private var loadingDraft = false
     private var pendingQuestion: String?
     private var retryingTurn: String?
@@ -219,14 +218,17 @@ enum AIKeychain {
 
     func show(_ notebook: AINotebook?, selectedID: String? = nil, replaceDraft: Bool = true) {
         let selected = selectedID ?? notebook?.activeConversationId
-        displayedIDs = notebook?.conversations.map(\.id) ?? []
+        let conversations = notebook?.conversations ?? []
         conversationMenu.removeAllItems()
-        for item in notebook?.conversations ?? [] {
-            conversationMenu.addItem(withTitle: item.title.isEmpty ? "新对话" : item.title)
+        for item in conversations {
+            let option = NSMenuItem(title: item.title.isEmpty ? "新对话" : item.title, action: nil, keyEquivalent: "")
+            option.representedObject = item.id
+            conversationMenu.menu?.addItem(option)
         }
-        if let selected, let index = displayedIDs.firstIndex(of: selected) { conversationMenu.selectItem(at: index) }
-        let chosen = conversationMenu.indexOfSelectedItem
-        let next = chosen >= 0 ? notebook?.conversations[chosen] : nil
+        let next = selected.flatMap { id in conversations.first { $0.id == id } } ?? conversations.first
+        if let id = next?.id, let option = conversationMenu.itemArray.first(where: { $0.representedObject as? String == id }) {
+            conversationMenu.select(option)
+        }
         let replacingConversation = next?.id != current?.id
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
@@ -1439,8 +1441,7 @@ enum AIKeychain {
     func focusComposer() { window?.makeFirstResponder(composer) }
 
     @objc private func selectConversation() {
-        let index = conversationMenu.indexOfSelectedItem
-        if displayedIDs.indices.contains(index) { onSelect?(displayedIDs[index]) }
+        if let id = conversationMenu.selectedItem?.representedObject as? String { onSelect?(id) }
     }
 
     func textDidChange(_ notification: Notification) {
