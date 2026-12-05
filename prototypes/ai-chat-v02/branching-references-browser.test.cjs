@@ -307,6 +307,7 @@ const artifact = name => path.join(__dirname, '../../artifacts', name);
     },Array.from(png));
     await page.waitForFunction(() => branchDemo.getState().sessions[0].attachments.length === 4);
     assert.equal(await page.locator('#composer').inputValue(),'分组草稿');
+    assert.match(await page.locator('#status').textContent(), /原型无法重新读取本机文件夹/);
     await page.locator('#attachments-toggle').click();
     const batches = page.locator('#attachment-list .attachment-batch'), mixed = batches.nth(1);
     assert.equal(await batches.count(), 2);

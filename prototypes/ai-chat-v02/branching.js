@@ -980,7 +980,9 @@
         localStorage.removeItem(referencesKey(originSession)); localStorage.removeItem(draftKey(originSession));
       } else if (ref) renderReferenceEditor();
       else renderMainAttachments();
-      $('status').textContent = '附件已保存在此浏览器的示例会话中。';
+      $('status').textContent = staged.some(attachment => attachment.referenceKind === 'directory')
+        ? '已保存文件夹路径引用示例。原型无法重新读取本机文件夹。'
+        : '附件已保存在此浏览器的示例会话中。';
     }
     catch { for (const file of staged) { const i = target.indexOf(file); if (i >= 0) target.splice(i, 1); } $('status').textContent = '无法保存附件；文件可能超过浏览器存储容量。'; }
     finally { pendingFileReads--; $('send').disabled = pendingFileReads > 0 || running.has(current().id); }

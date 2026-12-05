@@ -1,0 +1,42 @@
+{
+  "reference": "2235abb",
+  "rawJob": "pdf-outline-directory-win-2235abb-1796498308602",
+  "rawEvents": "directory-native-1/events.jsonl",
+  "exitCode": 0,
+  "durationSeconds": 4.55,
+  "attachment": {
+    "folder": "outside/live-dir/",
+    "previewDragOverEffect": "Copy",
+    "previewDropEffect": "Copy",
+    "completeSystemDragExercised": false,
+    "nativeWorkspaceReopenedAfterClosingTab": true,
+    "referenceKind": "directory",
+    "blobId": null,
+    "absolutePathPreserved": true,
+    "attachmentIdPreserved": true,
+    "directoryHandlePreserved": true
+  },
+  "read": {
+    "child": "read.txt",
+    "originalDiskText": "OUTSIDE-DIR-OLD",
+    "editedDiskText": "OUTSIDE-DIR-NEW",
+    "listAttachmentsReusedDirectoryHandle": true,
+    "listDirectoryReturnedChildHandle": true,
+    "readAttachmentText": "OUTSIDE-DIR-NEW",
+    "liveReference": true
+  },
+  "boundary": {
+    "unselectedSiblingListed": false,
+    "readWithFilenameAsHandleError": "unknown_handle",
+    "unselectedSiblingSearchMatches": 0,
+    "fileSymlinkPrivilegeAvailable": false,
+    "directoryJunctionError": "reparse_point",
+    "directoryJunctionChildHandle": null,
+    "directoryJunctionSearchSkipped": 1,
+    "directoryJunctionRemoved": true
+  },
+  "loopback": {
+    "getModelsRequests": 1,
+    "responsesRequests": 4
+  }
+}

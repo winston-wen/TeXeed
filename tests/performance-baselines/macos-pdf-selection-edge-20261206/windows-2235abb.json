@@ -1,0 +1,54 @@
+{
+  "revision": "2235abb",
+  "fixtureSHA256": "58ec2d87aa28ad7c0e83dc737114041f87b8f3b3787d6584feac8d9868029337",
+  "fixturePageSizePoints": [200, 300],
+  "viewportDIP": [520, 640],
+  "source": {
+    "kind": "Windows Codex report of the native WPF run",
+    "rawEvents": "C:/Users/wojtek/Documents/Codex/2026-12-04/new-chat/work/pdf-outline-directory-win-2235abb-1796498308602/pdf-native-2-final/events.jsonl",
+    "exitCode": 0,
+    "runSeconds": 21.15
+  },
+  "workflow": {
+    "initialPage": 20,
+    "nativeMouseCaptureTrials": 20,
+    "firstTopTrialRetried": true,
+    "pointerMeasurement": "Mouse.GetPosition(_scroll)",
+    "insetsDIP": [20, 28, 31, 32, 36],
+    "heldMillisecondsRange": [419, 434],
+    "firstStepMillisecondsRange": [32.2, 56.3],
+    "stepIntervalMillisecondsRange": [40.0, 61.6],
+    "stepDIP": 24,
+    "stepPhysicalPixels": 48,
+    "frozenAfterRelease": true
+  },
+  "fullPage": {
+    "zoomPercent": 300,
+    "topScrollDIPByInset": {"20": -192, "28": -192, "31": -192, "32": 0, "36": 0},
+    "bottomScrollDIPByInset": {"20": 192, "28": 192, "31": 192, "32": 0, "36": 0},
+    "topAnnotationPages": [19, 20],
+    "bottomAnnotationPages": [20, 21],
+    "crossPageImageCount": 2,
+    "top20OriginalRegionsNormalized": [
+      {"page": 19, "x": 0.4013, "y": 0.7825, "width": 0.1625, "height": 0.2175},
+      {"page": 20, "x": 0.4013, "y": 0.0, "width": 0.1625, "height": 0.1775}
+    ]
+  },
+  "compressed": {
+    "zoomPercent": 350,
+    "topScrollDIPByInset": {"20": -192, "28": -192, "31": -192, "32": 0, "36": 0},
+    "bottomScrollDIPByInset": {"20": 192, "28": 192, "31": 216, "32": 0, "36": 0},
+    "topAnnotationPages": [19, 20],
+    "bottomAnnotationPages": [20, 21],
+    "crossPageImageCountRange": [2, 4]
+  },
+  "macComparison": {
+    "sampleFile": "native.json",
+    "macBottom28PairedTotalPoints": 240,
+    "windowsBottom28TotalDIP": 192,
+    "windowsBottom28Steps": 8,
+    "macBottom28Steps": 10,
+    "macBottom28PaperPositionSamples": "Polls of rendered page position; Windows intervals are measured timer steps.",
+    "coordinateComparison": "The actual pointer origin and drag width differed. Coordinates describe the individual captures and the common source pages."
+  }
+}

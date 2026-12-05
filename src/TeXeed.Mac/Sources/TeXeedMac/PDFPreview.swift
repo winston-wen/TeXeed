@@ -1472,7 +1472,8 @@ private final class PDFAnnotationOverlay: NSView {
     func dragSelection(to windowPoint: CGPoint) {
         lastDragLocation = windowPoint
         updateSelection(at: windowPoint)
-        if selectedRegion != nil && scrollDirection(at: windowPoint) != 0 {
+        if selectedRegion != nil, let clip = viewer?.documentView?.enclosingScrollView?.contentView,
+           scrollDirection(at: windowPoint, in: clip) != 0 {
             if autoScroll == nil {
                 let timer = Timer(timeInterval: 0.04, target: self, selector: #selector(scrollAtEdge), userInfo: nil, repeats: true)
                 autoScroll = timer
@@ -1521,10 +1522,12 @@ private final class PDFAnnotationOverlay: NSView {
         needsDisplay = true
     }
 
-    private func scrollDirection(at location: CGPoint) -> CGFloat {
+    private func scrollDirection(at location: CGPoint, in clip: NSClipView) -> CGFloat {
+        let viewport = convert(clip.bounds, from: clip)
         let point = convert(location, from: nil)
-        if point.y < bounds.minY + 25 { return 1 }
-        if point.y > bounds.maxY - 25 { return -1 }
+        let edge: CGFloat = 32
+        if point.y < viewport.minY + edge { return 1 }
+        if point.y > viewport.maxY - edge { return -1 }
         return 0
     }
 
@@ -1534,7 +1537,13 @@ private final class PDFAnnotationOverlay: NSView {
             return
         }
         let clip = scroll.contentView
-        let amount = scrollDirection(at: point) * (clip.isFlipped ? 20 : -20)
+        let direction = scrollDirection(at: point, in: clip)
+        guard direction != 0 else {
+            stopAutoScroll()
+            return
+        }
+        let step = abs(clip.convert(NSSize(width: 0, height: 24), from: self).height)
+        let amount = direction * (clip.isFlipped ? step : -step)
         let target = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: amount))
         clip.scroll(to: target.origin)
         scroll.reflectScrolledClipView(clip)

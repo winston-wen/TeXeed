@@ -12,6 +12,12 @@ private enum Probe {
         let changedOutsideText: String
         let draft: String
     }
+    struct DirectoryFixture: Decodable {
+        let folder: String
+        let file: String
+        let changedText: String
+        let draft: String
+    }
 
     static func main() {
         let app = NSApplication.shared
@@ -30,6 +36,10 @@ private enum Probe {
     static func run() async throws -> [String: Any] {
         let args = CommandLine.arguments
         let root = URL(fileURLWithPath: args[1], isDirectory: true)
+        if args.contains("--external-directory") {
+            let fixture = try JSONDecoder().decode(DirectoryFixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
+            return try await externalDirectory(root: root, fixture: fixture, measuring: args.contains("--measure"))
+        }
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
         let own = root.appendingPathComponent(fixture.projectFile)
         let outside = root.deletingLastPathComponent().appendingPathComponent(fixture.outsideFile)
@@ -197,6 +207,110 @@ private enum Probe {
                 "sameNamePasteRowsDistinct": true, "removedOnlySecond": true, "independentGroupSelection": true,
                 "escapingSymlinkRejected": true, "inputAndSelectionPreserved": true]
         #endif
+    }
+
+    static func externalDirectory(root: URL, fixture: DirectoryFixture, measuring: Bool) async throws -> [String: Any] {
+        let directory = root.deletingLastPathComponent().appendingPathComponent(fixture.folder, isDirectory: true)
+        let beforeFront = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let window = NSWindow(contentRect: NSRect(x: -30_000, y: -30_000, width: 820, height: 620),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: NSRect(x: 0, y: 0, width: 820, height: 620))
+        window.contentView = view
+        let controller = AIWorkspaceController(view: view, window: window)
+        defer { controller.close() }
+        controller.show(root: root.path, selecting: "fixture")
+        try await until("preexisting draft") { view.draft == fixture.draft }
+        let text = try require(views(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" })
+        text.setSelectedRange(NSRange(location: 2, length: 2))
+        let selection = text.selectedRange()
+        let drag = Drag(window: window, source: nil, operations: .copy)
+        defer { drag.draggingPasteboard.releaseGlobally() }
+        try expect(drag.draggingPasteboard.writeObjects([directory as NSURL]), "Missing Finder directory URL")
+        try expect(text.draggingEntered(drag) == .copy, "Native composer did not accept the Finder directory")
+
+        func request(_ command: String, conversation: String = "fixture",
+                     fill: (inout BridgeRequest) -> Void = { _ in }) async throws -> AINotebook {
+            var query = BridgeRequest(command)
+            query.root = root.path
+            query.conversationId = conversation
+            fill(&query)
+            return try await Bridge.required(query)
+        }
+        func countIs(_ value: Int) -> Bool {
+            let title = value == 0 ? "附件" : "附件 · \(value)"
+            return views(view).compactMap { $0 as? NSButton }.contains { $0.title == title }
+        }
+        func verify(_ attached: AIAttachment) throws {
+            let row = try require(attached.rows?.first)
+            try expect(attached.kind == "reference" && attached.isFolder && attached.fileCount == 1 && row.isFolder &&
+                       row.referencePath == directory.path + "/" && row.displayPath(in: root.path) == directory.path + "/",
+                       "The selected directory did not retain its path and native folder row")
+        }
+        func send(_ prompt: String, conversation: String = "fixture") async throws {
+            let latest = try await request("aiSend", conversation: conversation) {
+                $0.text = prompt
+                $0.profileId = "drop-fixture"
+            }
+            try expect(latest.conversations.first { $0.id == conversation }?.turns.last?.answer == "目录读取完成。", "The selected directory was not read")
+        }
+
+        if measuring {
+            let composer = try require(text as? AIComposer)
+            var captured: [AIAttachmentInput] = []
+            composer.addAttachments = { captured = $0 }
+            let beforeHeap = heap()
+            let start = ContinuousClock.now
+            try expect(composer.performDragOperation(drag), "Finder directory drop did not reach the native editor")
+            let dispatch = elapsed(start)
+            let stored: AINotebook?
+            do { stored = try await request("aiAttachmentAdd") { $0.attachments = captured } }
+            catch {
+                guard error.localizedDescription.contains("实时引用只能访问当前项目") else { throw error }
+                stored = nil
+            }
+            let afterBridge = elapsed(start)
+            if let stored { view.show(stored, selectedID: "fixture", replaceDraft: false) }
+            try await Task.sleep(for: .milliseconds(50))
+            view.layoutSubtreeIfNeeded()
+            let settled = elapsed(start)
+            let delta = heap() - beforeHeap
+            let controls = views(view).filter { $0 is NSControl && !$0.visibleRect.isEmpty && !$0.isHiddenOrHasHiddenAncestor }.count
+            try expect(captured.count == 1 && countIs(stored == nil ? 0 : 1) && view.draft == fixture.draft &&
+                       text.selectedRange() == selection && !window.isVisible && !NSApp.isActive, "Paired drop changed an unrelated native state")
+            return ["dispatchMilliseconds": dispatch, "bridgeMilliseconds": afterBridge, "settledMilliseconds": settled,
+                    "netLiveHeapBytes": delta, "visibleControls": controls, "stored": stored != nil]
+        }
+
+        try expect(text.performDragOperation(drag), "Finder directory drop did not reach the native controller")
+        try await until("native attachment count increases") { countIs(1) }
+        try expect(view.draft == fixture.draft && text.selectedRange() == selection, "Dropping a directory changed the draft or selection")
+        let before = try require(try await request("aiNotebook").conversations.first { $0.id == "fixture" })
+        try verify(try require(before.attachments.first))
+        let originalId = before.attachments.first?.id
+        controller.close()
+        controller.show(root: root.path, selecting: "fixture")
+        try await until("reopened native attachment count") { countIs(1) && view.draft == fixture.draft }
+        let reopened = try require(try await request("aiNotebook").conversations.first { $0.id == "fixture" })
+        try verify(try require(reopened.attachments.first))
+        try expect(reopened.attachments.first?.id == originalId && reopened.draft == fixture.draft, "Reopening altered the attachment or draft")
+
+        let checks = [(directory.appendingPathComponent(fixture.file).path, "其他实时引用"),
+                      ("../" + fixture.folder, "其他实时引用"),
+                      (directory.deletingLastPathComponent().appendingPathComponent("linked-dir").path, "符号链接")]
+        for (path, message) in checks {
+            var rejected = false
+            do { _ = try await request("aiAttachmentAdd") { $0.attachments = [.init(kind: "reference", path: path)] } }
+            catch { rejected = error.localizedDescription.contains(message) }
+            try expect(rejected, "The bridge did not reject an external file, relative path or followed link")
+        }
+        try await send(fixture.draft)
+        try Data(fixture.changedText.utf8).write(to: directory.appendingPathComponent(fixture.file))
+        try await send("再次读取前一轮引用的文件夹。")
+        try await send("在旧会话中读取同一文件夹。", conversation: "legacy")
+        try expect(!window.isVisible && !NSApp.isActive &&
+                   NSWorkspace.shared.frontmostApplication?.processIdentifier == beforeFront, "The directory probe exposed a window or changed focus")
+        return ["savedAndReopened": true, "draftAndSelectionPreserved": true, "relativeAndFileReferencesRejected": true,
+                "linkedDirectoryRejected": true, "newAndLegacyRequestsCompleted": true]
     }
 
     static func views(_ root: NSView) -> [NSView] { [root] + root.subviews.flatMap(views) }

@@ -316,6 +316,7 @@ struct Palette {
 
 @MainActor private final class SidebarTable: NSTableView {
     var revealsClippedTitles = true
+    var handleOutlineKey: ((NSEvent) -> Bool)?
     var projectFileMenu: ((Int) -> NSMenu?)? {
         didSet { updateProjectContextMonitor() }
     }
@@ -333,6 +334,10 @@ struct Palette {
         if revealsClippedTitles && event.modifierFlags.contains(.control) {
             revealTitle(with: event, until: .leftMouseUp)
         } else { super.mouseDown(with: event) }
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if handleOutlineKey?(event) != true { super.keyDown(with: event) }
     }
 
     override func rightMouseUp(with event: NSEvent) {
@@ -588,6 +593,7 @@ enum SidebarMode: Int, CaseIterable {
     private(set) var mode = SidebarMode.outline
     private var palette = Palette(dark: true)
     private var rows: [SidebarRow] = []
+    private var outlineMouseClick: SidebarRow?
     private var localFilter: [SidebarMode: String] = [:]
     private lazy var split = WorkspaceSplitView(left: editorPane, right: previewPane)
     private static let railWidth: CGFloat = 42
@@ -1308,6 +1314,7 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     func changeMode(_ next: SidebarMode, notify: Bool = true) {
+        outlineMouseClick = nil
         table.stopRevealingTitle()
         table.revealsClippedTitles = next == .outline || next == .bookmarks
         table.projectFileMenu = next == .files ? { [weak self] row in
@@ -1428,6 +1435,7 @@ enum SidebarMode: Int, CaseIterable {
         table.target = self
         table.action = #selector(chooseRow)
         table.doubleAction = #selector(openRow)
+        table.handleOutlineKey = { [weak self] event in self?.handleOutlineKey(event) == true }
         table.setDraggingSourceOperationMask(.link, forLocal: true)
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
@@ -1763,23 +1771,72 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     @objc private func chooseRow() {
-        guard rows.indices.contains(table.clickedRow) else { return }
+        guard rows.indices.contains(table.clickedRow) else {
+            outlineMouseClick = nil
+            return
+        }
         let row = rows[table.clickedRow]
+        outlineMouseClick = mode == .outline && row.group != nil ? row : nil
         if row.group != nil || mode == .files { onRow?(row) }
     }
 
     @objc private func openRow() {
-        guard rows.indices.contains(table.clickedRow) else { return }
+        let firstClick = outlineMouseClick
+        outlineMouseClick = nil
+        guard mode != .files, mode != .search, rows.indices.contains(table.clickedRow) else { return }
         let row = rows[table.clickedRow]
-        if mode != .files, mode != .search, row.path != nil {
-            var target = row
-            target.group = nil
-            onRow?(target)
+        guard row.path != nil else { return }
+        if mode == .outline, let firstClick, row.group == firstClick.group, row.path == firstClick.path,
+           row.line == firstClick.line, row.expanded != firstClick.expanded {
+            // The first click has already changed the branch. Restore it before navigation.
+            onRow?(row)
         }
+        navigateSidebarRow(row)
+    }
+
+    private func navigateSidebarRow(_ row: SidebarRow) {
+        var target = row
+        target.group = nil
+        onRow?(target)
+    }
+
+    private func handleOutlineKey(_ event: NSEvent) -> Bool {
+        let selected = table.selectedRow
+        guard mode == .outline, rows.indices.contains(selected),
+              event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty else { return false }
+        outlineMouseClick = nil
+        let row = rows[selected]
+        switch event.keyCode {
+        case 36, 76:
+            navigateSidebarRow(row)
+        case 123, 124:
+            let expand = event.keyCode == 124
+            if row.group != nil, row.expanded != expand {
+                onRow?(row)
+                if table.selectedRow != selected {
+                    table.selectRowIndexes(IndexSet(integer: selected), byExtendingSelection: false)
+                }
+            } else {
+                let target: Int?
+                if expand {
+                    let next = selected + 1
+                    target = rows.indices.contains(next) && rows[next].indent > row.indent ? next : nil
+                } else {
+                    target = rows[..<selected].lastIndex(where: { $0.indent < row.indent })
+                }
+                if let target {
+                    table.selectRowIndexes(IndexSet(integer: target), byExtendingSelection: false)
+                    table.scrollRowToVisible(target)
+                }
+            }
+        default:
+            return false
+        }
+        return true
     }
 
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 36, rows.indices.contains(table.selectedRow) {
+        if mode != .outline, event.keyCode == 36, rows.indices.contains(table.selectedRow) {
             onRow?(rows[table.selectedRow])
         } else {
             super.keyDown(with: event)

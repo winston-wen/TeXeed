@@ -44,14 +44,15 @@ internal static class MacAiAttachments
             var isDirectory = (attributes & FileAttributes.Directory) != 0;
             if (attachment.Kind == "reference" || isDirectory)
             {
-                var relative = ContainedPath(root, path);
-                if (isDirectory) relative = relative.TrimEnd('/') + "/";
-                var reference = new AiAttachedFile(relative, isDirectory ? DirectoryReference : FileReference, "")
+                var explicitDirectory = isDirectory && attachment.MentionToken is null && Path.IsPathFullyQualified(attachment.Path);
+                var label = ReferenceLabel(root, path, explicitDirectory);
+                if (isDirectory) label = DirectoryLabel(label);
+                var reference = new AiAttachedFile(label, isDirectory ? DirectoryReference : FileReference, "")
                 {
-                    ReferenceKind = isDirectory ? "directory" : "file", ReferencePath = relative,
-                    FolderPath = isDirectory ? relative : null
+                    ReferenceKind = isDirectory ? "directory" : "file", ReferencePath = label,
+                    FolderPath = isDirectory ? label : null
                 };
-                entries.Add(new AiEntry { Title = "路径引用：" + relative, EntryKind = "attachment", Files = [reference] });
+                entries.Add(new AiEntry { Title = "路径引用：" + label, EntryKind = "attachment", Files = [reference] });
                 continue;
             }
 
@@ -70,16 +71,6 @@ internal static class MacAiAttachments
 
     internal static bool IsReference(AiAttachedFile file) => file.ReferenceKind is "file" or "directory";
 
-    internal static string ReadReferencePath(string root, AiAttachedFile file)
-    {
-        if (string.IsNullOrWhiteSpace(file.ReferencePath)) throw new ArgumentException("引用缺少有效路径。");
-        var path = Path.TrimEndingDirectorySeparator(FullPath(file.ReferencePath, root));
-        _ = ContainedPath(root, path);
-        var isDirectory = (OrdinaryAttributes(path) & FileAttributes.Directory) != 0;
-        if (isDirectory != (file.ReferenceKind == "directory")) throw new IOException("引用对象的类型已改变，请重新添加附件。");
-        return path;
-    }
-
     internal static AiEntry ForTransport(string root, AiEntry source)
     {
         var entry = source.Snapshot();
@@ -94,18 +85,22 @@ internal static class MacAiAttachments
             if (!IsReference(file)) continue;
             try
             {
-                var path = ReadReferencePath(root, file);
-                var relative = ContainedPath(root, path);
+                if (string.IsNullOrWhiteSpace(file.ReferencePath)) throw new ArgumentException("引用缺少有效路径。");
+                var path = Path.TrimEndingDirectorySeparator(FullPath(file.ReferencePath, root));
+                var directory = file.ReferenceKind == "directory";
+                // An absolute saved directory is the root chosen with the picker or by dropping it.
+                var label = ReferenceLabel(root, path, directory && Path.IsPathFullyQualified(file.ReferencePath));
+                var isDirectory = (OrdinaryAttributes(path) & FileAttributes.Directory) != 0;
+                if (isDirectory != directory) throw new IOException("引用对象的类型已改变，请重新添加附件。");
                 entry.Files[i] = file with
                 {
-                    Name = relative, ReferencePath = path,
-                    FolderPath = file.ReferenceKind == "directory" ? relative.TrimEnd('/') + "/" : null
+                    Name = label, ReferencePath = path,
+                    FolderPath = directory ? DirectoryLabel(label) : null
                 };
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
-                // Keep inaccessible historical references in the notebook. The catalog
-                // reports them unavailable without receiving an out-of-project pathname.
+                // Keep unavailable historical references in the notebook and omit their filesystem paths from the catalog.
                 var label = file.Name.Replace('\\', '/').TrimEnd('/');
                 entry.Files[i] = file with { Name = Path.GetFileName(label), ReferencePath = null, FolderPath = null };
             }
@@ -144,11 +139,14 @@ internal static class MacAiAttachments
         };
     }
 
-    private static string ContainedPath(string root, string full)
+    private static string DirectoryLabel(string path) => path.TrimEnd('/') + "/";
+
+    private static string ReferenceLabel(string root, string full, bool allowExternalDirectory)
     {
-        if (!string.Equals(root, Path.TrimEndingDirectorySeparator(full), StringComparison.Ordinal) && !AiAttachmentCatalog.IsWithinDirectory(root, full))
-            throw new UnauthorizedAccessException("实时引用只能访问当前项目内的文件或目录。");
-        return Path.GetRelativePath(root, full);
+        if (string.Equals(root, Path.TrimEndingDirectorySeparator(full), StringComparison.Ordinal) || AiAttachmentCatalog.IsWithinDirectory(root, full))
+            return Path.GetRelativePath(root, full);
+        if (allowExternalDirectory) return full;
+        throw new UnauthorizedAccessException("请直接选择项目外的文件夹。其他实时引用只能访问当前项目。");
     }
 
     private static string FullPath(string path, string? root = null)

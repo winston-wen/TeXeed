@@ -96,6 +96,10 @@ Mac 队列与正文使用同一次文档保存交接消息。两端以本地模�
 
 右键或双指轻点 PDF，菜单就地提供「跳转到源码」和「AI 圈点」。圈点模式增加「结束 AI 圈点」。先框选再右键确认，或先进入圈点模式再框选，都在发起的预览中打开批注。项目、源码、对话与标签条各自处理右键。系统打开和保存对话框保留系统行为。 [AppKit 事件与隔离窗口复测](../tests/TeXeed.Mac.Tests/pdf_context_native/run.py)
 
+框选 PDF 时，指针停在距阅读视口上缘或下缘不足 32 点的位置，选区会随滚动继续延伸。每 40 毫秒移动 24 个视口点，缩放时保持同样的屏幕步幅。松开鼠标后停止，跨页所选区块按原 PDF 的页码和坐标保存。 [原生框选复测](../tests/TeXeed.Mac.Tests/pdf_selection_edge_native/run.py)
+
+Windows 与 Mac 用同一 60 页 PDF 验证了 24 点步幅、32 点触边阈值和松手后停止。完整页面下，距边缘 28 点停留约 420 ms，Windows 移动 192 点，Mac 移动 240 点。两端向上圈到第 19、20 页，向下圈到第 20、21 页。 [Windows 样本](../tests/performance-baselines/macos-pdf-selection-edge-20261206/windows-2235abb.json) · [Mac 样本](../tests/performance-baselines/macos-pdf-selection-edge-20261206/native.json)
+
 多栏同时显示 PDF 时，点选、滚动或打开另一栏的右键菜单会退出上一栏的圈点。其他栏中待右键确认的框选可继续在原栏确认，已确认的截图仍归入发起的预览。 [多预览原生复测](../tests/TeXeed.Mac.Tests/tab_drag_native/run.py)
 
 PDF 待发送批注在所选区域左上方附近显示编号。点击编号就地续写，按 Ctrl+Enter 或「✓ 完成」保存此条批注。编号随滚动和缩放移动，离开视口时裁切，回到原区域时恢复。重开项目，即使 AI 面板仍未打开，也可以直接点击原 PDF 上的编号。不同 PDF 按各自的文件指纹匹配。 [Windows 与 Mac 实测](../tests/performance-baselines/macos-pdf-annotation-pins-20261206/)
@@ -116,6 +120,8 @@ Win 0.6.20（`2235abb`）与 Mac 在 520 × 640 的阅读区打开 SHA-256 一�
 
 
 在「文档大纲」和「书签」中，按住被省略标题所在行的鼠标右键，或按住 Control 和鼠标主键，标题会在原行内横向滚动。松开恢复省略状态，并保留原有选中项和展开状态。 [侧栏和相邻右键入口复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
+
+单击大纲父标题可展开或收起其子标题。双击标题定位到对应位置，保留该标题原有的折叠状态。焦点在大纲时，可用方向键选择标题和折展分支，按 Return 定位所选标题。 [大纲鼠标与键盘复测](../tests/TeXeed.Mac.Tests/outline_navigation_native/run.py)
 
 拖动左栏图标可按行重排，放到图标条下方的空白处会移到末尾。拖出图标条再松手或拖动时按 Esc 会恢复原顺序。成功放置后的顺序随项目保存，各主文件共享。 [图标拖动复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
 

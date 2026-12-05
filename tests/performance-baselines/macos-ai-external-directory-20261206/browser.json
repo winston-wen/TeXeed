@@ -1,0 +1,198 @@
+{
+  "chromium": "159.0.8154.6",
+  "viewport": [
+    1000,
+    800
+  ],
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.29999999701976776,
+        "pendingMilliseconds": 0.3999999910593033,
+        "settledMilliseconds": 93.19999998807907,
+        "controls": 19,
+        "heapDelta": 34473,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "已保存文件夹路径引用示例。原型无法重新读取本机文件夹。",
+        "draft": "保留草稿并重新读取目录。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.5,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 92.29999999701977,
+        "controls": 19,
+        "heapDelta": 34175,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "保留草稿并重新读取目录。"
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.4000000059604645,
+        "pendingMilliseconds": 0.4000000059604645,
+        "settledMilliseconds": 86.09999999403954,
+        "controls": 19,
+        "heapDelta": 34175,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "保留草稿并重新读取目录。"
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.4000000059604645,
+        "pendingMilliseconds": 0.4000000059604645,
+        "settledMilliseconds": 92.6000000089407,
+        "controls": 19,
+        "heapDelta": 34461,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "已保存文件夹路径引用示例。原型无法重新读取本机文件夹。",
+        "draft": "保留草稿并重新读取目录。"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.5,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 90.79999999701977,
+        "controls": 19,
+        "heapDelta": 34473,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "已保存文件夹路径引用示例。原型无法重新读取本机文件夹。",
+        "draft": "保留草稿并重新读取目录。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.5,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 90.79999999701977,
+        "controls": 19,
+        "heapDelta": 34175,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "保留草稿并重新读取目录。"
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.4000000059604645,
+        "pendingMilliseconds": 0.4000000059604645,
+        "settledMilliseconds": 79.29999999701977,
+        "controls": 19,
+        "heapDelta": 34235,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "保留草稿并重新读取目录。"
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.3999999910593033,
+        "pendingMilliseconds": 0.5999999940395355,
+        "settledMilliseconds": 91.3999999910593,
+        "controls": 19,
+        "heapDelta": 34473,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "已保存文件夹路径引用示例。原型无法重新读取本机文件夹。",
+        "draft": "保留草稿并重新读取目录。"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.6000000089406967,
+        "pendingMilliseconds": 0.6000000089406967,
+        "settledMilliseconds": 92.70000000298023,
+        "controls": 19,
+        "heapDelta": 34473,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "已保存文件夹路径引用示例。原型无法重新读取本机文件夹。",
+        "draft": "保留草稿并重新读取目录。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.4000000059604645,
+        "pendingMilliseconds": 0.4000000059604645,
+        "settledMilliseconds": 90.6000000089407,
+        "controls": 19,
+        "heapDelta": 34175,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "保留草稿并重新读取目录。"
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.5,
+        "pendingMilliseconds": 0.5999999940395355,
+        "settledMilliseconds": 92.19999998807907,
+        "controls": 19,
+        "heapDelta": 34163,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "保留草稿并重新读取目录。"
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.4000000059604645,
+        "pendingMilliseconds": 0.4000000059604645,
+        "settledMilliseconds": 93.79999999701977,
+        "controls": 19,
+        "heapDelta": 34473,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "已保存文件夹路径引用示例。原型无法重新读取本机文件夹。",
+        "draft": "保留草稿并重新读取目录。"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.5,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 92.1000000089407,
+        "controls": 19,
+        "heapDelta": 34449,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "已保存文件夹路径引用示例。原型无法重新读取本机文件夹。",
+        "draft": "保留草稿并重新读取目录。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.30000001192092896,
+        "pendingMilliseconds": 0.30000001192092896,
+        "settledMilliseconds": 90.80000001192093,
+        "controls": 19,
+        "heapDelta": 34175,
+        "kind": "directory",
+        "data": "",
+        "path": "live-dir/",
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "保留草稿并重新读取目录。"
+      }
+    }
+  ],
+  "pairedMedians": {
+    "dispatchMilliseconds": 0,
+    "pendingMilliseconds": 0,
+    "settledMilliseconds": 1.6000000089406967,
+    "controls": 0,
+    "heapDelta": 298
+  }
+}
