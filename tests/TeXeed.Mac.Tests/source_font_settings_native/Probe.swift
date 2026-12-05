@@ -288,7 +288,7 @@ private enum Probe {
         let positions = x.map { layout.location(forGlyphAt: $0).x }
         let w = positions[1] - positions[0]
         let i = positions[2] - positions[1]
-        try check(w > i + 2, "The actual proportional source glyphs did not use their native widths")
+        try check(abs(w - 7.75) < 0.05 && abs(i - 7.75) < 0.05, "The native Arial caret did not follow the fixed half-em grid")
         try printJSON(["font": "ArialMT", "size": 15.5, "capitalWAdvance": w, "lowercaseIAdvance": i])
     }
 

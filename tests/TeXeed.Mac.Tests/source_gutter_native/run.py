@@ -27,7 +27,11 @@ def main():
     print("Evidence:", run, flush=True)
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
-    candidate = build(ROOT, run / "candidate", "Probe.swift")
+    def source_flags(root):
+        preferences = root / "src/TeXeed.Mac/Sources/TeXeedMac/SourceFontPreferences.swift"
+        return ("-D", "SOURCE_FONT_PREFERENCES") if preferences.is_file() else ()
+
+    candidate = build(ROOT, run / "candidate", "Probe.swift", source_flags(ROOT))
 
     def sample(binary, directory, mode):
         directory.mkdir()
@@ -47,7 +51,7 @@ def main():
         previous.mkdir()
         archive = subprocess.check_output(["git", "archive", args.baseline, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
-        baseline = build(previous, run / "baseline", "Probe.swift")
+        baseline = build(previous, run / "baseline", "Probe.swift", source_flags(previous))
         pairs = []
         mode = "--measure-highlight" if args.highlight else "--measure"
         versions = [("baseline", baseline, mode), ("candidate", candidate, mode)]

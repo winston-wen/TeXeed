@@ -209,7 +209,11 @@ private enum Probe {
 
         editor.text = "123\r\n123\r\n123"
         let custom = try require(NSFont(name: "Menlo-Regular", size: 24), "Missing custom-test Menlo face")
+        #if SOURCE_FONT_PREFERENCES
+        editor.applySourceFont(.init(family: "Menlo", pointSize: custom.pointSize))
+        #else
         source.font = custom
+        #endif
         let width = 17 + ("99" as NSString).size(withAttributes: [.font: custom]).width
         try check(abs(ruler.ruleThickness - width) < 0.1, "Selecting a custom font did not update the gutter immediately")
         source.setSelectedRange(NSRange(location: 5, length: 2))

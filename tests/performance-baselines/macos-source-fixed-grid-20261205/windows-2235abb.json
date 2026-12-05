@@ -1,0 +1,562 @@
+{
+  "version": "0.6.20",
+  "sourceCommit": "2235abb",
+  "targetedNativePositionsStatus": 0,
+  "originalEditorTestsStatus": 1,
+  "samples": [
+    {
+      "label": "Default Sarasa 15",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 555,
+        "textOrigin": 32,
+        "FontSize": 15,
+        "fontFamily": "Sarasa Mono SC, Cascadia Code, Consolas, Microsoft YaHei",
+        "weight": 300,
+        "GridCellWidth": 7.5,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": [
+        {
+          "Row": 1,
+          "Start": 0,
+          "End": 5,
+          "LogicalStart": 0,
+          "Width": 52.5,
+          "source": "i\t中\tW"
+        }
+      ],
+      "positions": [
+        {
+          "offset": 0,
+          "x": 0,
+          "y": 9.375,
+          "documentLine": 1,
+          "documentColumn": 1,
+          "gridColumn": 0
+        },
+        {
+          "offset": 1,
+          "x": 7.500000000000001,
+          "y": 9.375,
+          "documentLine": 1,
+          "documentColumn": 2,
+          "gridColumn": 1
+        },
+        {
+          "offset": 2,
+          "x": 15.000000000000002,
+          "y": 9.375,
+          "documentLine": 1,
+          "documentColumn": 3,
+          "gridColumn": 2
+        },
+        {
+          "offset": 3,
+          "x": 30.000000000000004,
+          "y": 9.375,
+          "documentLine": 1,
+          "documentColumn": 4,
+          "gridColumn": 4
+        },
+        {
+          "offset": 4,
+          "x": 45,
+          "y": 9.375,
+          "documentLine": 1,
+          "documentColumn": 5,
+          "gridColumn": 6
+        },
+        {
+          "offset": 5,
+          "x": 52.5,
+          "y": 9.375,
+          "documentLine": 1,
+          "documentColumn": 6,
+          "gridColumn": 7
+        }
+      ],
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": null,
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": null,
+      "final": null
+    },
+    {
+      "label": "Default Sarasa 15",
+      "dims": {
+        "host": 205,
+        "editor": 192,
+        "textView": 160,
+        "textOrigin": 32,
+        "FontSize": 15,
+        "fontFamily": "Sarasa Mono SC, Cascadia Code, Consolas, Microsoft YaHei",
+        "weight": 300,
+        "GridCellWidth": 7.5,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": [
+        {
+          "Row": 1,
+          "Start": 0,
+          "End": 21,
+          "LogicalStart": 0,
+          "Width": 157.5,
+          "source": "WW WW WW WW WW WW WW "
+        },
+        {
+          "Row": 2,
+          "Start": 21,
+          "End": 37,
+          "LogicalStart": 21,
+          "Width": 120.00000000000001,
+          "source": "WW WW WW WW Wi\tX"
+        }
+      ],
+      "positions": null,
+      "tabUtf16": [
+        35,
+        36
+      ],
+      "rowUtf16": [
+        21,
+        37
+      ],
+      "rowLogicalStart": 21,
+      "before": {
+        "offset": 35,
+        "x": 105,
+        "y": 28.125,
+        "documentLine": 1,
+        "documentColumn": 36,
+        "gridColumn": 35
+      },
+      "after": {
+        "offset": 36,
+        "x": 112.50000000000001,
+        "y": 28.125,
+        "documentLine": 1,
+        "documentColumn": 37,
+        "gridColumn": 36
+      },
+      "widthCells": 1.000000000000002,
+      "logicalExpectedCells": 1,
+      "rowLocalCounterfactualCells": 2,
+      "text": null,
+      "final": null
+    },
+    {
+      "label": "Default Sarasa 15",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 555,
+        "textOrigin": 32,
+        "FontSize": 15,
+        "fontFamily": "Sarasa Mono SC, Cascadia Code, Consolas, Microsoft YaHei",
+        "weight": 300,
+        "GridCellWidth": 7.5,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": null,
+      "positions": null,
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": {
+        "offset": 3,
+        "x": 22.5,
+        "y": 9.375,
+        "documentLine": 1,
+        "documentColumn": 4,
+        "gridColumn": 3
+      },
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": "Wiii",
+      "final": {
+        "offset": 4,
+        "x": 30.000000000000004,
+        "y": 9.375,
+        "documentLine": 1,
+        "documentColumn": 5,
+        "gridColumn": 4
+      }
+    },
+    {
+      "label": "Default Sarasa 15",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 555,
+        "textOrigin": 32,
+        "FontSize": 15,
+        "fontFamily": "Sarasa Mono SC, Cascadia Code, Consolas, Microsoft YaHei",
+        "weight": 300,
+        "GridCellWidth": 7.5,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": null,
+      "positions": null,
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": {
+        "offset": 4,
+        "x": 30.000000000000004,
+        "y": 9.375,
+        "documentLine": 1,
+        "documentColumn": 5,
+        "gridColumn": 4
+      },
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": "Wiii\r\n",
+      "final": {
+        "offset": 6,
+        "x": 0,
+        "y": 28.125,
+        "documentLine": 2,
+        "documentColumn": 1,
+        "gridColumn": 0
+      }
+    },
+    {
+      "label": "Default Sarasa 15",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 555,
+        "textOrigin": 32,
+        "FontSize": 15,
+        "fontFamily": "Sarasa Mono SC, Cascadia Code, Consolas, Microsoft YaHei",
+        "weight": 300,
+        "GridCellWidth": 7.5,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": null,
+      "positions": null,
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": {
+        "offset": 1,
+        "x": 7.500000000000001,
+        "y": 9.375,
+        "documentLine": 1,
+        "documentColumn": 2,
+        "gridColumn": 1
+      },
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": "W😀",
+      "final": {
+        "offset": 3,
+        "x": 22.5,
+        "y": 9.375,
+        "documentLine": 1,
+        "documentColumn": 4,
+        "gridColumn": 3
+      }
+    },
+    {
+      "label": "Arial 15.5",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 552.76,
+        "textOrigin": 34.24,
+        "FontSize": 15.5,
+        "fontFamily": "Arial",
+        "weight": 400,
+        "GridCellWidth": 7.75,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": [
+        {
+          "Row": 1,
+          "Start": 0,
+          "End": 5,
+          "LogicalStart": 0,
+          "Width": 54.25,
+          "source": "i\t中\tW"
+        }
+      ],
+      "positions": [
+        {
+          "offset": 0,
+          "x": 0,
+          "y": 8.911666666666667,
+          "documentLine": 1,
+          "documentColumn": 1,
+          "gridColumn": 0
+        },
+        {
+          "offset": 1,
+          "x": 7.750000000000001,
+          "y": 8.911666666666667,
+          "documentLine": 1,
+          "documentColumn": 2,
+          "gridColumn": 1
+        },
+        {
+          "offset": 2,
+          "x": 15.500000000000002,
+          "y": 8.911666666666667,
+          "documentLine": 1,
+          "documentColumn": 3,
+          "gridColumn": 2
+        },
+        {
+          "offset": 3,
+          "x": 31.000000000000004,
+          "y": 8.911666666666667,
+          "documentLine": 1,
+          "documentColumn": 4,
+          "gridColumn": 4
+        },
+        {
+          "offset": 4,
+          "x": 46.5,
+          "y": 8.911666666666667,
+          "documentLine": 1,
+          "documentColumn": 5,
+          "gridColumn": 6
+        },
+        {
+          "offset": 5,
+          "x": 54.25,
+          "y": 8.911666666666667,
+          "documentLine": 1,
+          "documentColumn": 6,
+          "gridColumn": 7
+        }
+      ],
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": null,
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": null,
+      "final": null
+    },
+    {
+      "label": "Arial 15.5",
+      "dims": {
+        "host": 210,
+        "editor": 197,
+        "textView": 162.76,
+        "textOrigin": 34.24,
+        "FontSize": 15.5,
+        "fontFamily": "Arial",
+        "weight": 400,
+        "GridCellWidth": 7.75,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": [
+        {
+          "Row": 1,
+          "Start": 0,
+          "End": 21,
+          "LogicalStart": 0,
+          "Width": 162.75,
+          "source": "WW WW WW WW WW WW WW "
+        },
+        {
+          "Row": 2,
+          "Start": 21,
+          "End": 37,
+          "LogicalStart": 21,
+          "Width": 124.00000000000001,
+          "source": "WW WW WW WW Wi\tX"
+        }
+      ],
+      "positions": null,
+      "tabUtf16": [
+        35,
+        36
+      ],
+      "rowUtf16": [
+        21,
+        37
+      ],
+      "rowLogicalStart": 21,
+      "before": {
+        "offset": 35,
+        "x": 108.5,
+        "y": 26.735,
+        "documentLine": 1,
+        "documentColumn": 36,
+        "gridColumn": 35
+      },
+      "after": {
+        "offset": 36,
+        "x": 116.25000000000001,
+        "y": 26.735,
+        "documentLine": 1,
+        "documentColumn": 37,
+        "gridColumn": 36
+      },
+      "widthCells": 1.0000000000000018,
+      "logicalExpectedCells": 1,
+      "rowLocalCounterfactualCells": 2,
+      "text": null,
+      "final": null
+    },
+    {
+      "label": "Arial 15.5",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 552.76,
+        "textOrigin": 34.24,
+        "FontSize": 15.5,
+        "fontFamily": "Arial",
+        "weight": 400,
+        "GridCellWidth": 7.75,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": null,
+      "positions": null,
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": {
+        "offset": 3,
+        "x": 23.25,
+        "y": 8.911666666666667,
+        "documentLine": 1,
+        "documentColumn": 4,
+        "gridColumn": 3
+      },
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": "Wiii",
+      "final": {
+        "offset": 4,
+        "x": 31.000000000000004,
+        "y": 8.911666666666667,
+        "documentLine": 1,
+        "documentColumn": 5,
+        "gridColumn": 4
+      }
+    },
+    {
+      "label": "Arial 15.5",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 552.76,
+        "textOrigin": 34.24,
+        "FontSize": 15.5,
+        "fontFamily": "Arial",
+        "weight": 400,
+        "GridCellWidth": 7.75,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": null,
+      "positions": null,
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": {
+        "offset": 4,
+        "x": 31.000000000000004,
+        "y": 8.911666666666667,
+        "documentLine": 1,
+        "documentColumn": 5,
+        "gridColumn": 4
+      },
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": "Wiii\r\n",
+      "final": {
+        "offset": 6,
+        "x": 0,
+        "y": 26.735,
+        "documentLine": 2,
+        "documentColumn": 1,
+        "gridColumn": 0
+      }
+    },
+    {
+      "label": "Arial 15.5",
+      "dims": {
+        "host": 600,
+        "editor": 587,
+        "textView": 552.76,
+        "textOrigin": 34.24,
+        "FontSize": 15.5,
+        "fontFamily": "Arial",
+        "weight": 400,
+        "GridCellWidth": 7.75,
+        "IndentationSize": 2,
+        "WordWrap": true,
+        "scale": 2
+      },
+      "rows": null,
+      "positions": null,
+      "tabUtf16": null,
+      "rowUtf16": null,
+      "rowLogicalStart": null,
+      "before": {
+        "offset": 1,
+        "x": 7.750000000000001,
+        "y": 8.911666666666667,
+        "documentLine": 1,
+        "documentColumn": 2,
+        "gridColumn": 1
+      },
+      "after": null,
+      "widthCells": null,
+      "logicalExpectedCells": null,
+      "rowLocalCounterfactualCells": null,
+      "text": "W😀",
+      "final": {
+        "offset": 3,
+        "x": 23.25,
+        "y": 8.911666666666667,
+        "documentLine": 1,
+        "documentColumn": 4,
+        "gridColumn": 3
+      }
+    }
+  ]
+}

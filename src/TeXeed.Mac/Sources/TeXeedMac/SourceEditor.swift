@@ -437,7 +437,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         let editor = activeDocument.textView
         let selection = editor.selectedRange()
         if !outdent, selection.length == 0 {
-            let count = 2 - (location.column - 1) % 2
+            let count = SourceGridUnicode.tabWidth(after: editor.gridColumn(at: selection.location))
             editor.insertText(String(repeating: " ", count: count), replacementRange: selection)
         } else {
             indent(outdent: outdent)
@@ -522,13 +522,14 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     var markdownError: ((String) -> Void)?
     private var preferredWrap = true
     private let storage = NSTextStorage()
-    private let layoutManager = NSLayoutManager()
+    private let layoutManager = SourceFixedGridLayout()
     private let container = NSTextContainer()
     private var palette = EditorPalette(dark: false)
     private var fontPreferences: SourceFontPreferences
-    private var customSourceFont: NSFont?
     private var didApplyPalette = false
     private var uncoloredRange: NSRange?
+    private var ungriddedRange: NSRange?
+    private var undoGridRange: NSRange?
     private var wrapsLines: Bool?
 
     init(path: String, fontPreferences: SourceFontPreferences = .defaults) {
@@ -544,6 +545,10 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         layoutManager.addTextContainer(container)
         storage.addLayoutManager(layoutManager)
         storage.delegate = self
+        for event in [Notification.Name.NSUndoManagerDidUndoChange, Notification.Name.NSUndoManagerDidRedoChange] {
+            NotificationCenter.default.addObserver(self, selector: #selector(restoreGridAfterUndo(_:)),
+                                                   name: event, object: textView.undoManager)
+        }
 
         textView.hasSourceDocument = !path.isEmpty
         textView.minSize = .zero
@@ -590,18 +595,20 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.drawMarkdownObjects = { [weak self] rect in self?.markdownPresentation?.draw(in: rect) }
         textView.openMarkdownLink = { [weak self] point in self?.markdownPresentation?.openLink(at: point) == true }
         textView.revealMarkdownObject = { [weak self] point in self?.markdownPresentation?.revealObject(at: point) == true }
-        textView.markdownCompositionEnded = { [weak self] in self?.markdownPresentation?.compositionEnded() }
+        textView.compositionEnded = { [weak self] in
+            if let presentation = self?.markdownPresentation { presentation.compositionEnded() }
+            else { self?.recolorEditedText() }
+        }
     }
 
     func load(_ source: String) {
         guard textView.committedText != source else { return }
-        rememberSourceFont()
         isLoading = true
         textView.clearAdditionalCarets()
         let oldOffset = textView.selectedRange().location
         textView.breakUndoCoalescing()
         textView.string = source
-        if !isPresentingMarkdown, textView.font != textView.sourceFont { textView.font = textView.sourceFont }
+        if !isPresentingMarkdown { textView.font = textView.sourceFont }
         updateTypingStyle()
         recolorEditedText()
         textView.undoManager?.removeAllActions()
@@ -629,13 +636,13 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
     private func setMarkdownPresentation(_ enabled: Bool) {
         guard enabled != isPresentingMarkdown else { return }
-        rememberSourceFont()
         let anchor = MarkdownSourceViewport.capture(in: textView)
         let previous = previouslyPresentedMarkdown
         previouslyPresentedMarkdown = nil
         scrollView.rulersVisible = !enabled
         updateMarkdownInset(live: enabled)
         if enabled {
+            layoutManager.clear(in: storage)
             let presentation = MarkdownTextPresentation(textView: textView, manager: layoutManager, storage: storage,
                                                         container: container, path: path,
                                                         sourceFontSize: textView.sourceFont.pointSize, math: markdownMath)
@@ -706,7 +713,6 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     func setPalette(_ colors: EditorPalette) {
         guard !didApplyPalette || palette.dark != colors.dark else { return }
         didApplyPalette = true
-        rememberSourceFont()
         palette = colors
         updateSourceFont()
         textView.backgroundColor = colors.background
@@ -727,18 +733,24 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         guard preferences != fontPreferences else { return }
         let anchor = MarkdownSourceViewport.capture(in: textView)
         fontPreferences = preferences
-        customSourceFont = nil
         updateSourceFont()
         markdownPresentation?.updateSourceFontSize(textView.sourceFont.pointSize)
         updateTypingStyle()
+        if !isPresentingMarkdown { applySourceGrid(in: NSRange(location: 0, length: storage.length)) }
         ruler.updateWidth()
+        updateCurrentSourceLine()
         anchor?.restore(in: textView)
     }
 
     private func updateSourceFont() {
-        let font = customSourceFont ?? fontPreferences.font(dark: palette.dark)
+        let font = fontPreferences.font(dark: palette.dark)
+        guard textView.sourceFont != font else { return }
         textView.sourceFont = font
-        if !isPresentingMarkdown, textView.font != font { textView.font = font }
+        if !isPresentingMarkdown { textView.font = font }
+    }
+
+    private func applySourceGrid(in range: NSRange) {
+        layoutManager.apply(to: range, in: storage, font: textView.sourceFont)
     }
 
     private func updateTypingStyle() {
@@ -749,32 +761,15 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         }
 
         let font = textView.sourceFont
-        var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: palette.foreground]
-        let style: NSParagraphStyle?
-        if font.fontName.hasPrefix("Sarasa-Mono-SC-") {
-            let sarasa = NSMutableParagraphStyle()
-            sarasa.minimumLineHeight = font.ascender - font.descender
-            style = sarasa
-            attributes[.paragraphStyle] = sarasa
-        } else {
-            style = nil
-        }
-        textView.defaultParagraphStyle = style ?? .default
-        textView.typingAttributes = attributes
+        let style = NSMutableParagraphStyle()
+        style.tabStops = []
+        style.defaultTabInterval = font.pointSize
+        if font.fontName.hasPrefix("Sarasa-Mono-SC-") { style.minimumLineHeight = font.ascender - font.descender }
+        textView.defaultParagraphStyle = style
+        textView.typingAttributes = [.font: font, .foregroundColor: palette.foreground, .paragraphStyle: style]
 
         guard storage.length > 0, storage.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle != style else { return }
-        let content = NSRange(location: 0, length: storage.length)
-        if let style {
-            storage.addAttribute(.paragraphStyle, value: style, range: content)
-        } else {
-            storage.removeAttribute(.paragraphStyle, range: content)
-        }
-    }
-
-    private func rememberSourceFont() {
-        guard !isPresentingMarkdown, let font = textView.font, font != textView.sourceFont else { return }
-        customSourceFont = font
-        textView.sourceFont = font
+        storage.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: storage.length))
     }
 
     func lineIndex(at offset: Int) -> Int {
@@ -868,26 +863,52 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
         let lower = min(editedRange.location, source.length)
         let upper = min(NSMaxRange(editedRange), source.length)
-        uncoloredRange = uncoloredRange == nil
-            ? source.lineRange(for: NSRange(location: lower, length: upper - lower))
-            : NSRange(location: 0, length: source.length)
+        let changed = NSRange(location: lower, length: upper - lower)
+        uncoloredRange = uncoloredRange == nil ? source.lineRange(for: changed) : NSRange(location: 0, length: source.length)
+        if !isPresentingMarkdown {
+            let first = max(0, lower - 1)
+            let end = min(source.length, upper + 1)
+            let grid = NSRange(location: first, length: end - first)
+            let full = NSRange(location: 0, length: source.length)
+            if let undo = textView.undoManager, undo.isUndoing || undo.isRedoing {
+                undoGridRange = undoGridRange == nil ? grid : full
+            } else {
+                ungriddedRange = ungriddedRange == nil ? grid : full
+            }
+        }
         markdownPresentation?.textChanged(in: editedRange, delta: delta)
+    }
+
+    @objc private func restoreGridAfterUndo(_ event: Notification) {
+        guard let range = undoGridRange else { return }
+        undoGridRange = nil
+        guard !isPresentingMarkdown else { return }
+        // TextKit restores archived text attributes during Undo. Recalculate grid advances from the restored text.
+        applySourceGrid(in: range)
+        updateCurrentSourceLine()
     }
 
     func recolorEditedText() {
         guard let range = uncoloredRange else { return }
+        if !isPresentingMarkdown, textView.hasMarkedText() { return }
         uncoloredRange = nil
+        let pendingGrid = ungriddedRange
+        ungriddedRange = nil
         // Layout-manager glyph ranges are current after NSTextStorage finishes the edit.
         if let markdownPresentation {
             if !textView.hasMarkedText() { markdownPresentation.updateAfterEdit(in: range) }
-        } else { recolor(range) }
+        } else {
+            if let pendingGrid { applySourceGrid(in: pendingGrid) }
+            recolor(range, refreshGrid: false)
+        }
         ruler.updateWidth()
         ruler.needsDisplay = true
         if !isLoading { updateCurrentSourceLine() }
     }
 
-    private func recolor(_ range: NSRange) {
+    private func recolor(_ range: NSRange, refreshGrid: Bool = true) {
         guard range.length > 0, markdownPresentation == nil else { return }
+        if refreshGrid { applySourceGrid(in: range) }
         let source = storage.string
         layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: range)
         for rule in language.rules {
@@ -926,16 +947,15 @@ private final class EditorTextView: NSTextView {
     var drawMarkdownObjects: ((NSRect) -> Void)?
     var openMarkdownLink: ((NSPoint) -> Bool)?
     var revealMarkdownObject: ((NSPoint) -> Bool)?
-    var markdownCompositionEnded: (() -> Void)?
+    var compositionEnded: (() -> Void)?
     var isAnnotationMarking = false {
         didSet { window?.invalidateCursorRects(for: self) }
     }
     var usesTeXCompletion = false
-    var sourceFont = SourceFontPreferences.defaults.font(dark: false)
-    var sourceFontChanged: (() -> Void)?
-    override var font: NSFont? {
-        didSet { if font != oldValue { sourceFontChanged?() } }
+    var sourceFont = SourceFontPreferences.defaults.font(dark: false) {
+        didSet { if sourceFont != oldValue { sourceFontChanged?() } }
     }
+    var sourceFontChanged: (() -> Void)?
     private let documentUndo = UndoManager()
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
@@ -1216,7 +1236,7 @@ private final class EditorTextView: NSTextView {
         guard let composition, !restoringNativeComposition else {
             let marked = hasMarkedText()
             super.unmarkText()
-            if marked { markdownCompositionEnded?() }
+            if marked { compositionEnded?() }
             return
         }
         let marked = markedRange()
@@ -1522,8 +1542,15 @@ private final class EditorTextView: NSTextView {
         caretGesture = nil
     }
 
-    private var spaceWidth: CGFloat {
-        (" " as NSString).size(withAttributes: [.font: sourceFont]).width
+    private var spaceWidth: CGFloat { sourceFont.pointSize / 2 }
+
+    func gridColumn(at offset: Int) -> Int {
+        let source = string as NSString
+        let point = min(max(offset, 0), source.length)
+        let caret = point < source.length ? source.rangeOfComposedCharacterSequence(at: point).location : point
+        var first = 0
+        source.getLineStart(&first, end: nil, contentsEnd: nil, for: NSRange(location: caret, length: 0))
+        return SourceGridUnicode.column(in: source.substring(with: NSRange(location: first, length: caret - first)))
     }
 
     private func row(at vertical: CGFloat) -> EditorRow {
@@ -1821,10 +1848,7 @@ private extension EditorTextView {
             let text = newline + indent
             return plan(caret.range, text, location: (text as NSString).length)
         case .tab:
-            let point = insertionPosition(at: start)
-            let left = textContainerOrigin.x + (textContainer?.lineFragmentPadding ?? 0)
-            let column = max(0, Int(((point.x - left) / max(1, spaceWidth)).rounded())) + padding
-            let count = 2 - column % 2
+            let count = SourceGridUnicode.tabWidth(after: SourceGridUnicode.column(in: linePrefix) + padding)
             return plan(caret.range, String(repeating: " ", count: count), location: count)
         case let .insert(value, pair):
             if pair, value == "{" || value == "[" || value == "}" || value == "]",
@@ -1950,7 +1974,7 @@ private final class SourceLineRuler: NSRulerView {
 
     func updateWidth() {
         guard let document, !document.isPresentingMarkdown else { return }
-        let font = document.textView.font ?? document.textView.sourceFont
+        let font = document.textView.sourceFont
         let digits = max(2, String(document.lineStarts.count).count)
         guard font != measuredFont || digits != measuredDigits else { return }
         measuredFont = font
@@ -1967,7 +1991,7 @@ private final class SourceLineRuler: NSRulerView {
               let container = document.textView.textContainer,
               let context = NSGraphicsContext.current?.cgContext else { return }
         let view = document.textView
-        let font = view.font ?? view.sourceFont
+        let font = view.sourceFont
         let origin = view.textContainerOrigin
         let visible = scrollView.contentView.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: palette.lineNumber]
