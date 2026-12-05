@@ -22,7 +22,18 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  await page.waitForSelector('#origin-main-p0 .user-bookmark-marker',{state:'attached'});
  assert.equal(await page.locator('#origin-main-p0 .review-mark').textContent(),'需要解释');
  for(const selector of ['#origin-main-p1 .math + .same-turn-link','#origin-main-p2 img + .same-turn-link','#origin-main-p3 table + .same-turn-link'])assert.equal(await page.locator(selector).count(),1,selector);
- for(const link of await page.locator('#origin-main-p0 .same-turn-link').all())assert.equal(await link.textContent(),'🗨️ [2]');
+ for(const link of await page.locator('#origin-main-p0 .same-turn-link').all())assert.equal(await link.textContent(),(await page.evaluate(()=>window.readingChatBubble||'🗨️'))+' [2]');
+ const bubble=await page.locator('#origin-main-p0 .reading-bubble').first().evaluate(node=>{
+   const style=getComputedStyle(node);
+   return {apple:/^mac/i.test(navigator.userAgentData?.platform||navigator.platform),emoji:node.textContent,
+     typeface:style.fontFamily,background:style.backgroundImage,axis:style.getPropertyValue('--reading-bubble-axis')};
+ });
+ if(bubble.apple){
+   assert.equal(bubble.emoji,'💬');
+   assert.match(bubble.typeface,/Apple Color Emoji/);
+   assert.equal(bubble.background,'none');
+   assert.ok(Number.isFinite(parseFloat(bubble.axis)));
+ }else assert.match(bubble.background,/reading-speech-bubble/);
  assert.equal(await page.evaluate(()=>serialize(document.querySelector('#origin-main-p0 .passage-body')).trim()),'第一处与第二处需要解释。');
  assert.equal(await page.evaluate(()=>{const p=document.querySelector('#origin-main-p0 p'),r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);const data=new DataTransfer(),event=new ClipboardEvent('copy',{bubbles:true,cancelable:true,clipboardData:data});p.dispatchEvent(event);s.removeAllRanges();return data.getData('text/plain').trim();}),'第一处与第二处需要解释。');
  await page.evaluate(()=>{const p=document.querySelector('#origin-main-p0 p'),r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)});await page.waitForTimeout(50);await page.locator('#review-comment').click();await page.locator('dialog.review-dialog textarea').fill('新评论');await page.locator('dialog.review-dialog button[value="save"]').click();await page.waitForFunction(()=>current().turns[0].reviewDraft.comments.some(comment=>comment.text==='新评论'));

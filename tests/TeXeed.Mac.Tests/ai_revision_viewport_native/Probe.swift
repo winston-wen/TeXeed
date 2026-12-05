@@ -197,6 +197,11 @@ import AppKit
         })
         try await until("same Windows protected-link fixture") { reader.string.contains("命题甲") && reader.string.contains("承接段。") }
         pane.layoutSubtreeIfNeeded()
+        let reading = try require("lettering in the answer", reader.textStorage)
+        try checkBubbleTypeface(in: reading, bubble: "💬")
+        let literal = AIReadingTypography.chatText("字💬🗨️", attributes: [.font: AIReadingTypography.body])
+        try checkBubbleTypeface(in: literal, bubble: "💬")
+        try checkBubbleTypeface(in: literal, bubble: "🗨️")
 
         func editor() -> NSTextView? {
             walk(pane).compactMap { $0 as? NSTextView }.first {
@@ -237,8 +242,9 @@ import AppKit
 
         try click("命题甲", secondary: true)
         let starting = try await source("命题甲")
-        let marker = "🗨️"
+        let marker = "💬"
         try check(starting.string == "命题甲\(marker)与乙\(marker)。", "source did not contain the two protected atoms")
+        try checkBubbleTypeface(in: try require("editable source lettering", starting.textStorage), bubble: marker)
         let typedAt = (starting.string as NSString).range(of: "与").location
         starting.setSelectedRange(NSRange(location: typedAt, length: 0))
         starting.insertText("中", replacementRange: starting.selectedRange())
@@ -302,6 +308,21 @@ import AppKit
             editor()?.string == "承接段。" && window.firstResponder === editor()
         }
         print("PASS two protected references, actual Ctrl+Z after split, Backspace, clearing a row, and forward Delete")
+    }
+
+    static func checkBubbleTypeface(in text: NSAttributedString, bubble: String) throws {
+        let raw = text.string as NSString
+        let emoji = raw.range(of: bubble, options: .literal)
+        try check(emoji.location != NSNotFound, "missing chat bubble \(bubble)")
+        let face = text.attribute(.font, at: emoji.location, effectiveRange: nil) as? NSFont
+        try check(face?.fontName == "AppleColorEmoji", "chat bubble used \(face?.fontName ?? "no explicit font")")
+        if emoji.location > 0 {
+            let neighbour = text.attribute(.font, at: emoji.location - 1, effectiveRange: nil) as? NSFont
+            let before = raw.substring(with: raw.rangeOfComposedCharacterSequence(at: emoji.location - 1))
+            if before != "💬" && before != "🗨️" {
+                try check(neighbour?.fontName != "AppleColorEmoji", "the bubble font changed the neighbouring text")
+            }
+        }
     }
 
     static func caretPixels(in editor: NSTextView, window: NSWindow, output: URL, name: String) throws -> Int {

@@ -132,6 +132,10 @@ Windows 的完整公式批注专项及同夹具流程均通过。另两项扩展
 
 Mac 从仓库根目录运行 `python3 tests/TeXeed.Mac.Tests/ai_resize_native/run.py`，使用打包版桥接和 AppKit 窗口复测。桥接和 SVG 像素断言的入口为 `tests/TeXeed.Mac.Tests/ai_math_breaks_bridge.py`。 [性能对照和方法](ui-layout-and-performance.md#macos-ai-长公式折行和宽表格滚动2026-12-05)
 
+Mac 的对话气泡显示为 Apple Color Emoji 的 💬。行内追问链接、引用预览和编辑段落中的气泡使用同一系统字形，并保留原有链接和正文内容。
+
+用原生阅读区和整理段落确认字形与原有引用操作。Mac Chromium 的两条追问链接夹具对照构建 18，七次配对测量中，连续十二次渲染及布局稳定的中位耗时由 20.3 ms 变为 20.1 ms，净保留的 JavaScript 堆用量由 135,096 字节变为 139,100 字节，可见控件均为 5 个。深色主题里正文与气泡的可见中线相差 0.5 CSS 像素。[样本和测量入口](../tests/performance-baselines/macos-ai-emoji-20261205/)
+
 ### 会话查找、表格链接与公式校验
 
 焦点在 AI 会话时，⌘F 打开会话查找。用向上、向下按钮在命中轮次之间跳转，Esc 返回输入框。表格内的普通链接与公式引用在单元格内就地操作。三张表的原生复测覆盖选字、行内链接、公式预览、草稿提交及解锁，核对相邻正文的屏幕位置。 [复测脚本](../tests/TeXeed.Mac.Tests/ai_reader_interactions_native/run.py)

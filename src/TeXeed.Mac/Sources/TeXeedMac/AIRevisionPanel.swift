@@ -222,8 +222,8 @@ import AppKit
                 var held = attributes
                 held[.texeedRevisionPart] = RevisionPartBox(part)
                 held[.foregroundColor] = palette.muted
-                let token = part.source?.isEmpty == false ? part.source! : "🗨️"
-                storage.append(NSAttributedString(string: token, attributes: held))
+                let token = part.source?.isEmpty == false ? part.source! : AIReadingTypography.chatBubble
+                storage.append(AIReadingTypography.chatText(token, attributes: held))
             } else {
                 storage.append(NSAttributedString(string: part.value, attributes: attributes))
             }
@@ -554,7 +554,7 @@ import AppKit
         }
         return parts[..<end].reduce(0) { count, part in
             if part.kind == "text" { return count + part.value.utf16.count }
-            return count + (part.source?.isEmpty == false ? part.source! : "🗨️").utf16.count
+            return count + (part.source?.isEmpty == false ? part.source! : AIReadingTypography.chatBubble).utf16.count
         }
     }
 }

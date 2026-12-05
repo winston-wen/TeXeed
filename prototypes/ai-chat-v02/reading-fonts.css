@@ -65,6 +65,13 @@
   color: transparent;
   background: url('assets/reading-speech-bubble.png') center / contain no-repeat;
 }
+[data-reading-bubbles="apple"] .reading-bubble {
+  color: inherit;
+  background: none;
+  font-family: 'Apple Color Emoji';
+  line-height: 1;
+  vertical-align: calc(var(--reading-ink-axis) - var(--reading-bubble-axis, .5em));
+}
 
 .katex, .katex * { font-feature-settings: normal; }
 .katex .cjk_fallback {

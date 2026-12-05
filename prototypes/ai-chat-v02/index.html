@@ -843,7 +843,7 @@ function addSameTurnLinks(){
  for(const [id,links] of positions){const body=$(id)?.querySelector('.passage-body');if(!body)continue;links.sort((a,b)=>(b.offset??-1)-(a.offset??-1)||b.index-a.index);
   for(const item of links){const nodes=sourceTextNodes(body);let n=item.offset,target=null;if(!item.media){for(const node of nodes){if(n<=node.length){target=node;break;}n-=node.length;}if(!target)continue;}
    const link=document.createElement('button');link.type='button';link.className='same-turn-link';link.dataset.revisionRef=item.key;link.dataset.sourceBlock=id;if(item.media)link.dataset.sourceMedia=[...body.querySelectorAll('.math,img,table')].indexOf(item.media);else link.dataset.sourceOffset=item.offset;if(item.child){link.dataset.openChild=item.child.id;link.title=item.child.title;}else{link.dataset.openTurn=item.turn.id;link.title='跳转到第 '+(item.index+1)+' 轮';}
-   const icon=document.createElement('span');icon.className='reading-bubble';icon.textContent='🗨️';link.append(icon,item.child?' '+item.child.title:' ['+(item.index+1)+']');
+   const icon=document.createElement('span');icon.className='reading-bubble';icon.textContent=window.readingChatBubble||'🗨️';link.append(icon,item.child?' '+item.child.title:' ['+(item.index+1)+']');
    if(item.media)item.media.after(link);else{const tail=target.splitText(n);tail.parentNode.insertBefore(link,tail);}
   }
  }

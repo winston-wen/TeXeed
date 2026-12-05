@@ -206,7 +206,7 @@
     const last = pieces.at(-1), leading = text.length - text.trimStart().length;
     return text.slice(leading).startsWith(last) ? leading + last.length : null;
   }
-  function branchLink(child) { const link = document.createElement('button'); link.type = 'button'; link.className = 'associated'; const icon = document.createElement('span'); icon.className = 'reading-bubble'; icon.textContent = '🗨️'; link.append(icon, document.createTextNode(' ' + child.title)); link.title = child.title; link.dataset.openSession = child.id; return link; }
+  function branchLink(child) { const link = document.createElement('button'); link.type = 'button'; link.className = 'associated'; const icon = document.createElement('span'); icon.className = 'reading-bubble'; icon.textContent = window.readingChatBubble || '🗨️'; link.append(icon, document.createTextNode(' ' + child.title)); link.title = child.title; link.dataset.openSession = child.id; return link; }
   let sameSessionLinks = new Map();
   function indexSameSessionLinks() {
     const owners = new Map(), sourceTurns = new Map(), here = current();
@@ -227,7 +227,7 @@
   }
   function turnLink(target) {
     const link = document.createElement('button'); link.type = 'button'; link.className = 'associated';
-    const icon = document.createElement('span'); icon.className = 'reading-bubble'; icon.textContent = '🗨️';
+    const icon = document.createElement('span'); icon.className = 'reading-bubble'; icon.textContent = window.readingChatBubble || '🗨️';
     link.append(icon, document.createTextNode(' [' + target.number + ']')); link.title = '跳转到第 ' + target.number + ' 轮'; link.dataset.openTurn = target.turnId; return link;
   }
   function refreshLocalSources(references) {

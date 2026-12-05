@@ -852,7 +852,7 @@ enum AIKeychain {
             .foregroundColor: palette.muted, .paragraphStyle: metadataLine]
         let question: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.accent, .paragraphStyle: style]
         func append(_ content: String, _ attributes: [NSAttributedString.Key: Any]) {
-            result.append(NSAttributedString(string: content, attributes: attributes))
+            result.append(AIReadingTypography.chatText(content, attributes: attributes))
         }
         func appendActivity(_ record: AIActivityRecord, turn: String, live: Bool = false, details: String? = nil) {
             let key = turn + "/" + record.id
@@ -1542,10 +1542,10 @@ enum AIKeychain {
             bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: output.length, length: raw.length), source: raw, reader: nested))
             let kept = source.substring(with: raw)
             if selectedRanges.isEmpty {
-                output.append(NSAttributedString(string: kept, attributes: style))
+                output.append(AIReadingTypography.chatText(kept, attributes: style))
                 return
             }
-            let text = NSMutableAttributedString(string: kept, attributes: style)
+            let text = NSMutableAttributedString(attributedString: AIReadingTypography.chatText(kept, attributes: style))
             for range in selectedRanges {
                 let intersection = NSIntersectionRange(raw, range)
                 if intersection.length > 0 {
@@ -1560,7 +1560,9 @@ enum AIKeychain {
             var linked = style
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
             linked[.texeedBranchMarker] = true
-            output.append(NSAttributedString(string: branch.targetTurnId == nil ? " 🗨️" : " 🗨️ " + branch.title, attributes: linked))
+            let bubble = " " + AIReadingTypography.chatBubble
+            let title = branch.targetTurnId == nil ? bubble : bubble + " " + branch.title
+            output.append(AIReadingTypography.chatText(title, attributes: linked))
         }
 
         func appendEditor() {
@@ -1837,10 +1839,10 @@ enum AIKeychain {
                 if part.kind == "formula" {
                     appendFormula(.init(source: part.text, display: part.display == true), copy: part.copyTex ?? part.text,
                                   to: result, attributes: attributes)
-                } else { result.append(NSAttributedString(string: part.text, attributes: attributes)) }
+                } else { result.append(AIReadingTypography.chatText(part.text, attributes: attributes)) }
             }
         } else {
-            result.append(NSAttributedString(string: anchor.quote, attributes: attributes))
+            result.append(AIReadingTypography.chatText(anchor.quote, attributes: attributes))
         }
     }
 

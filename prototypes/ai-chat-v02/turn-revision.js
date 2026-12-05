@@ -213,7 +213,7 @@
    const link=make('button','same-turn-link');link.type='button';link.dataset.revisionRef=part.ref;
    if(part.child){link.dataset.openChild=part.child;link.title=state.conversations.find(c=>c.id===part.child)?.title||part.label;}
    else {link.dataset.openTurn=part.turn;link.title=part.label;}
-   link.append(make('span','reading-bubble','🗨️'), ' '+(part.child?link.title:part.label));
+   link.append(make('span','reading-bubble',window.readingChatBubble||'🗨️'), ' '+(part.child?link.title:part.label));
    if(editing){link.dataset.reference=part.ref;link.contentEditable='false';link.tabIndex=-1;}
    return link;
  }
@@ -265,7 +265,7 @@
      while(child.parentElement&&child.parentElement!==body)child=child.parentElement;
      const childIndex=body?Array.from(body.children).indexOf(child):0,id=childIndex>0&&rows.some(r=>r.id===base+'-sub'+childIndex)?base+'-sub'+childIndex:base;
      const row=rows.find(r=>r.id===id);if(!row)continue;
-     const label=link.textContent.replace(/^🗨️\s*/,'');
+     const label=link.textContent.replace(/^(?:🗨️|💬)\s*/,'');
      const part=link.dataset.openChild?{ref,child:link.dataset.openChild,label}:{ref,turn:link.dataset.openTurn,label};
      let position=0,remaining=Number(link.dataset.sourceOffset??Infinity);
      if(id!==base&&Number.isFinite(remaining)){
