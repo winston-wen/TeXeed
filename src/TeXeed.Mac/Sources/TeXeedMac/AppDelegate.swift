@@ -1493,6 +1493,7 @@ import UniformTypeIdentifiers
         if let settings = defaults.data(forKey: "bridgeSettings"),
            let decoded = try? JSONDecoder().decode(BridgeSettings.self, from: settings) {
             state.settings = decoded
+            if !(1...200).contains(state.settings.autoWidthMaximumCm) { state.settings.autoWidthMaximumCm = 30 }
         }
         saveRecents()
     }
@@ -1503,11 +1504,17 @@ import UniformTypeIdentifiers
         workspace.applyTheme(dark: dark)
         aiHistoryPane.applyAppearance(Palette(dark: dark))
         for tab in conversationTabs.values { tab.view.applyTheme(dark: dark) }
-        workspace.preview.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
-        workspace.pdfPreview(in: .left).applyAppearance(dark: dark, invert: invert, autoCrop: crop)
-        workspace.additionalDocks.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
+        applyPDFPreviewSettings(width: state.settings.autoWidthMaximumCm, invert: invert, crop: crop)
         home.update(recents: recents, dark: dark)
         update()
+    }
+
+    private func applyPDFPreviewSettings(width: Double, invert: Bool, crop: Bool) {
+        for preview in [workspace.preview, workspace.pdfPreview(in: .left)] {
+            preview.setMaximumAutomaticWidth(width)
+            preview.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
+        }
+        workspace.additionalDocks.applyAppearance(dark: dark, invert: invert, autoCrop: crop, maximumWidth: width)
     }
 
     private func queueViewPersistence() {
@@ -2000,8 +2007,11 @@ import UniformTypeIdentifiers
     @objc private func preferences() {
         let dialog = SettingsPanel(
             settings: state.settings, follow: state.followMode, live: state.livePreview,
-            invert: invert, crop: crop, debounce: state.debounceMs
-        )
+            invert: invert, crop: crop, debounce: state.debounceMs,
+            preview: previewForEntry(outputEntry)
+        ) { [weak self] width, invert, crop in
+            self?.applyPDFPreviewSettings(width: width, invert: invert, crop: crop)
+        }
         dialog.begin(for: window) { [weak self] choice in
             guard let self else { return }
             state.settings = choice.settings

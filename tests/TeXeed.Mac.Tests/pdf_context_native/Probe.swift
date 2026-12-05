@@ -231,11 +231,114 @@ private struct PDFContextProbe {
                 let adjustment = NSPoint(x: (size.width - oldSize.width) / 2, y: (size.height - oldSize.height) / 2)
                 try report(name, point: readingPoint, page: originalPage, before: before,
                            beforeZoom: oldZoom, adjustment: adjustment, factor: autoFit ? nil : 1)
+                if autoFit && !crop && !recording {
+                    let expected = (width - 42) / 792
+                    try require(abs(viewer.scaleFactor - expected) < 0.005,
+                                "Auto width \(width) did not leave the original 21-point side margins: \(viewer.scaleFactor) vs \(expected)")
+                    let exposed = viewer.convert(pageBounds, from: page).width
+                    try require(abs(exposed - (width - 42)) < 1, "Widest displayed page did not fill its fitted area")
+                }
             }
+        }
+        if !recording {
+            let readingCenter = NSPoint(x: 396, y: 331)
+            preview.restoreReadingState(.init(page: 2, zoom: Double(viewer.scaleFactor), fitWidth: true,
+                                              x: readingCenter.x, y: readingCenter.y))
+            try await settle()
+            let original = viewer.scaleFactor
+            preview.setMaximumAutomaticWidth(10)
+            try await settle()
+            try require(preview.isAutomaticWidth && preview.maximumAutomaticWidth == 10 && viewer.scaleFactor < original,
+                        "Physical width cap did not reduce the fitted viewport")
+            preview.setMaximumAutomaticWidth(30)
+            try await settle()
+            try require(abs(viewer.scaleFactor - original) < 0.005, "Returning to the original cap did not restore fitted width")
+            try await runPreviewSettings(in: window, preview: preview)
         }
         let json = try JSONSerialization.data(withJSONObject: samples, options: [.prettyPrinted, .sortedKeys])
         FileHandle.standardOutput.write(json + Data([10]))
         print("PASS native PDF toolbar, pointer wheel and resize anchors")
+    }
+
+    private static func runPreviewSettings(in window: NSWindow, preview: PDFPreview) async throws {
+        preview.setPreviewZoom(automatic: false, ratio: 0.65)
+        let initial = try unwrap(preview.readingState(), "Missing reading position for settings replay")
+        var saved: SettingsPanel.Choice?
+
+        func openSettings() async throws -> NSWindow {
+            let panel = SettingsPanel(settings: BridgeSettings(), follow: 2, live: true, invert: false,
+                                      crop: true, debounce: 1000, preview: preview) { width, invert, crop in
+                preview.setMaximumAutomaticWidth(width)
+                preview.applyAppearance(dark: false, invert: invert, autoCrop: crop)
+            }
+            panel.begin(for: window) { saved = $0 }
+            try await until({ window.attachedSheet != nil }, "The native preview settings sheet did not open")
+            return try unwrap(window.attachedSheet, "Missing preview settings sheet")
+        }
+
+        func views(in view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views(in:)) }
+
+        func control<T: NSControl>(_ type: T.Type, in sheet: NSWindow, label: String) throws -> T {
+            let root = try unwrap(sheet.contentView, "Missing sheet content")
+            return try unwrap(views(in: root).compactMap { $0 as? T }.first { control in
+                control.accessibilityLabel() == label || (control as? NSButton)?.title == label
+            }, "Missing settings control \(label)")
+        }
+
+        func enter(_ text: String, into field: NSTextField, in sheet: NSWindow) throws {
+            try require(sheet.makeFirstResponder(field), "Could not focus \(field.accessibilityLabel() ?? "settings value")")
+            let editor = try unwrap(field.currentEditor() as? NSTextView, "Missing settings field editor")
+            editor.insertText(text, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        }
+
+        func close(_ sheet: NSWindow, action: String) async throws {
+            try control(NSButton.self, in: sheet, label: action).performClick(nil)
+            try await until({ window.attachedSheet == nil }, "The settings sheet did not close after \(action)")
+        }
+
+        func checkReading(_ action: String) throws {
+            let updated = try unwrap(preview.readingState(), "Preview lost its reading position after \(action)")
+            let distance = hypot((updated.x ?? 0) - (initial.x ?? 0), (updated.y ?? 0) - (initial.y ?? 0))
+            try require(updated.page == initial.page && distance < 1,
+                        "\(action) moved the reading position: \(initial) → \(updated)")
+        }
+
+        let manual = try await openSettings()
+        try control(NSButton.self, in: manual, label: "放大").performClick(nil)
+        let zoom = try control(NSTextField.self, in: manual, label: "PDF 缩放倍率")
+        let value = zoom.stringValue.trimmingCharacters(in: CharacterSet(charactersIn: "%％")).replacingOccurrences(of: ",", with: ".")
+        try require(!preview.isAutomaticWidth && abs(preview.previewZoom - 0.7475) < 0.0001 && Double(value) == 74.75,
+                    "The live plus button did not update both the draft field and preview")
+        try checkReading("live plus")
+        try await close(manual, action: "取消")
+        try require(abs(preview.previewZoom - 0.65) < 0.0001, "Cancel did not restore the original zoom")
+        try checkReading("cancel manual zoom")
+
+        for commit in [false, true] {
+            let automatic = try await openSettings()
+            try control(NSButton.self, in: automatic, label: "自动宽度").performClick(nil)
+            let normal = preview.previewZoom
+            let width = try control(NSTextField.self, in: automatic, label: "自动宽度上限（厘米）")
+            try enter("1", into: width, in: automatic)
+            try require(preview.maximumAutomaticWidth == 1 && preview.previewZoom < 0.2,
+                        "Automatic width incorrectly used the manual minimum at a 1 cm cap")
+            try checkReading("one centimeter cap")
+            let field = try unwrap(width.currentEditor() as? NSTextView, "Live auto width moved focus away from the field")
+            field.insertText("0", replacementRange: NSRange(location: field.string.utf16.count, length: 0))
+            try require(preview.isAutomaticWidth && width.currentEditor() === field && preview.maximumAutomaticWidth == 10 && preview.previewZoom < normal,
+                        "The physical cap did not apply live")
+            try checkReading("ten centimeter cap")
+            try await close(automatic, action: commit ? "保存" : "取消")
+            if commit {
+                try require(saved?.settings.autoWidthMaximumCm == 10 && preview.maximumAutomaticWidth == 10,
+                            "Saving lost the accepted width cap")
+            } else {
+                try require(saved == nil && preview.maximumAutomaticWidth == 30 && !preview.isAutomaticWidth && abs(preview.previewZoom - 0.65) < 0.0001,
+                            "Cancelling auto width changed saved settings or left the preview in auto mode")
+                try checkReading("cancel cap change")
+            }
+        }
+        print("PASS native typesetting settings live zoom, width cap, cancel rollback and save")
     }
 
     static func run() async throws {

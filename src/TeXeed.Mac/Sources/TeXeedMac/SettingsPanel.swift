@@ -1,6 +1,6 @@
 import AppKit
 
-@MainActor final class SettingsPanel: NSObject {
+@MainActor final class SettingsPanel: NSObject, NSTextFieldDelegate {
     struct Choice {
         let settings: BridgeSettings
         let follow: Int
@@ -22,12 +22,34 @@ import AppKit
     private let live = NSButton(checkboxWithTitle: "修改后自动保存并编译", target: nil, action: nil)
     private let invert = NSButton(checkboxWithTitle: "深色主题转换 PDF 配色", target: nil, action: nil)
     private let crop = NSButton(checkboxWithTitle: "裁去 PDF 空白边缘", target: nil, action: nil)
+    private let manualZoom = NSButton(radioButtonWithTitle: "手动倍率", target: nil, action: nil)
+    private let automaticWidth = NSButton(radioButtonWithTitle: "自动宽度", target: nil, action: nil)
+    private let zoom = NSTextField()
+    private let maximumWidth = NSTextField()
+    private let smaller = NSButton(title: "−", target: nil, action: nil)
+    private let larger = NSButton(title: "+", target: nil, action: nil)
     private let debounce = NSTextField()
     private let detected = NSTextField(wrappingLabelWithString: "")
+    private let preview: PDFPreview?
+    private let originalReading: PDFReadingState?
+    private let originalWidth: Double
+    private let originalInvert: Bool
+    private let originalCrop: Bool
+    private let applyPDFSettings: (Double, Bool, Bool) -> Void
+    private var previewChanged = false
+    private var appliedWidth: Double
     private var settings: BridgeSettings
 
-    init(settings: BridgeSettings, follow: Int, live: Bool, invert: Bool, crop: Bool, debounce: Int) {
+    init(settings: BridgeSettings, follow: Int, live: Bool, invert: Bool, crop: Bool, debounce: Int,
+         preview: PDFPreview?, applyPDFSettings: @escaping (Double, Bool, Bool) -> Void) {
         self.settings = settings
+        self.preview = preview
+        originalReading = preview?.readingState()
+        originalWidth = settings.autoWidthMaximumCm
+        originalInvert = invert
+        originalCrop = crop
+        self.applyPDFSettings = applyPDFSettings
+        appliedWidth = settings.autoWidthMaximumCm
         super.init()
         engine.addItems(withTitles: Self.engines.map(\.0))
         engine.selectItem(at: Self.engines.firstIndex(where: { $0.1 == settings.engine }) ?? 0)
@@ -41,18 +63,48 @@ import AppKit
         self.invert.state = invert ? .on : .off
         self.crop.state = crop ? .on : .off
         self.debounce.integerValue = debounce
+        manualZoom.state = preview?.isAutomaticWidth == false ? .on : .off
+        automaticWidth.state = manualZoom.state == .on ? .off : .on
+        zoom.stringValue = formatZoom(preview?.previewZoom ?? 1)
+        maximumWidth.stringValue = appliedWidth.formatted(.number.precision(.fractionLength(0...2)))
+        zoom.setAccessibilityLabel("PDF 缩放倍率")
+        maximumWidth.setAccessibilityLabel("自动宽度上限（厘米）")
+        zoom.delegate = self
+        maximumWidth.delegate = self
+        for button in [manualZoom, automaticWidth] {
+            button.target = self
+            button.action = #selector(zoomModeChanged(_:))
+        }
+        for button in [self.invert, self.crop] {
+            button.target = self
+            button.action = #selector(changePDFAppearance(_:))
+        }
+        for (button, label) in [(smaller, "缩小"), (larger, "放大")] {
+            button.target = self
+            button.action = #selector(stepZoom(_:))
+            button.setAccessibilityLabel(label)
+        }
         alert.messageText = "排版设置"
         alert.addButton(withTitle: "保存")
         alert.addButton(withTitle: "取消")
         alert.accessoryView = form()
+        updateZoomEntry()
     }
 
     func begin(for window: NSWindow, complete: @escaping (Choice) -> Void) {
         alert.beginTeXeedSheetModal(for: window) { [self] result in
-            guard result == .alertFirstButtonReturn else { return }
+            guard result == .alertFirstButtonReturn else {
+                if previewChanged {
+                    applyPDFSettings(originalWidth, originalInvert, originalCrop)
+                    if let originalReading { preview?.restoreReadingState(originalReading) }
+                }
+                return
+            }
+            updateLiveZoom()
             settings.engine = Self.engines[max(0, engine.indexOfSelectedItem)].1
             settings.enginePath = enginePath.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             settings.synctexPath = synctexPath.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            settings.autoWidthMaximumCm = validMaximumWidth ?? originalWidth
             complete(.init(
                 settings: settings, follow: follow.indexOfSelectedItem, live: live.state == .on,
                 invert: invert.state == .on, crop: crop.state == .on, debounce: min(15000, max(250, debounce.integerValue))
@@ -60,8 +112,78 @@ import AppKit
         }
     }
 
+    private var validMaximumWidth: Double? {
+        numeric(maximumWidth).flatMap { (1...200).contains($0) ? $0 : nil }
+    }
+
+    private var manualZoomLimit: ClosedRange<Double> { 0.2...(crop.state == .on ? 8 : 3) }
+
+    private func numeric(_ field: NSTextField) -> Double? {
+        let source = (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
+        let text = source.trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "%％"))
+            .replacingOccurrences(of: ",", with: ".")
+        guard let number = Double(text), number.isFinite else { return nil }
+        return number
+    }
+
+    private func formatZoom(_ ratio: Double) -> String {
+        (ratio * 100).formatted(.number.precision(.fractionLength(0...2))) + "%"
+    }
+
+    @objc private func zoomModeChanged(_ button: NSButton) {
+        automaticWidth.state = button === automaticWidth ? .on : .off
+        manualZoom.state = button === manualZoom ? .on : .off
+        updateLiveZoom()
+    }
+
+    @objc private func stepZoom(_ button: NSButton) {
+        let ratio = preview?.previewZoom ?? (numeric(zoom) ?? 100) / 100
+        let step = button === larger ? 1.15 : 1 / 1.15
+        let next = min(max(ratio * step, manualZoomLimit.lowerBound), manualZoomLimit.upperBound)
+        zoom.stringValue = formatZoom(next)
+        zoomModeChanged(manualZoom)
+    }
+
+    @objc private func changePDFAppearance(_ button: NSButton) {
+        if button === crop, manualZoom.state == .on, let percent = numeric(zoom), percent / 100 > manualZoomLimit.upperBound {
+            zoom.stringValue = formatZoom(manualZoomLimit.upperBound)
+        }
+        previewChanged = true
+        applyPDFSettings(appliedWidth, invert.state == .on, crop.state == .on)
+        updateLiveZoom()
+    }
+
+    func controlTextDidChange(_ notification: Notification) { updateLiveZoom() }
+
+    private func updateZoomEntry() {
+        let auto = automaticWidth.state == .on
+        zoom.isEnabled = !auto
+        maximumWidth.isEnabled = auto
+        let manual = numeric(zoom).map { manualZoomLimit.contains($0 / 100) } ?? false
+        alert.buttons.first?.isEnabled = auto ? validMaximumWidth != nil : manual
+    }
+
+    private func updateLiveZoom() {
+        updateZoomEntry()
+        let auto = automaticWidth.state == .on
+        guard alert.buttons.first?.isEnabled == true else { return }
+        if let width = validMaximumWidth, width != appliedWidth {
+            previewChanged = true
+            appliedWidth = width
+            applyPDFSettings(width, invert.state == .on, crop.state == .on)
+        }
+        guard let preview, preview.pageCount > 0 else { return }
+        let ratio = (numeric(zoom) ?? 100) / 100
+        if auto != preview.isAutomaticWidth || (!auto && abs(preview.previewZoom - ratio) > 0.00005) {
+            previewChanged = true
+            preview.setPreviewZoom(automatic: auto, ratio: ratio)
+        }
+        if auto { zoom.stringValue = formatZoom(preview.previewZoom) }
+    }
+
     private func form() -> NSView {
-        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: 296))
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: 352))
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -69,11 +191,19 @@ import AppKit
         let detect = NSButton(title: "检测引擎", target: self, action: #selector(detectTools))
         let engineRow = NSStackView(views: [engine, detect])
         engineRow.spacing = 8
+        let zoomRow = NSStackView(views: [manualZoom, smaller, zoom, larger, automaticWidth])
+        zoomRow.spacing = 5
+        zoom.widthAnchor.constraint(equalToConstant: 65).isActive = true
+        let widthRow = NSStackView(views: [maximumWidth, NSTextField(labelWithString: "cm")])
+        widthRow.spacing = 6
+        maximumWidth.widthAnchor.constraint(equalToConstant: 65).isActive = true
         let grid = NSGridView(views: [
             [label("编译引擎"), engineRow],
             [label("引擎路径"), enginePath],
             [label("SyncTeX 路径"), synctexPath],
             [label("预览跟随"), follow],
+            [label("PDF 预览"), zoomRow],
+            [label("自动宽度上限"), widthRow],
             [label("实时预览延迟（毫秒）"), debounce],
             [NSGridCell.emptyContentView, live],
             [NSGridCell.emptyContentView, invert],

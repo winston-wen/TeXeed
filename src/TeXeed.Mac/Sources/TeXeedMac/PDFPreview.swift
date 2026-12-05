@@ -15,6 +15,8 @@ struct PDFReadingState: Codable, Equatable {
 
 @MainActor
 final class PDFPreview: NSView {
+    private static let previewPointsPerPDFPoint: CGFloat = 96 / 72
+    private static let minimumManualScale = 0.2 * previewPointsPerPDFPoint
     var onInverse: ((Int, Double, Double) -> Void)?
     var onUserScroll: (() -> Void)?
     var onUserInteraction: (() -> Void)?
@@ -23,6 +25,9 @@ final class PDFPreview: NSView {
     var onAnnotationError: ((String) -> Void)?
     private(set) var annotationAnchor: NSRect?
     var pageCount: Int { viewer.document?.pageCount ?? 0 }
+    var isAutomaticWidth: Bool { automaticWidth }
+    var previewZoom: Double { Double(viewer.scaleFactor / Self.previewPointsPerPDFPoint) }
+    private(set) var maximumAutomaticWidth: Double = 30
     var currentPageNumber: Int? {
         guard let document = viewer.document, let page = viewer.currentPage else { return nil }
         let index = document.index(for: page)
@@ -45,6 +50,8 @@ final class PDFPreview: NSView {
     private var invertPage = false
     private weak var filteredDocumentView: NSView?
     private var autoCrop = false
+    private var automaticWidth = true
+    private var widestPageWidth: CGFloat?
     private var cropAnalysis: Task<Void, Never>?
     private var cropAnalysisID: UUID?
     private var originalBoxes: [CGRect] = []
@@ -82,6 +89,9 @@ final class PDFPreview: NSView {
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if let window {
+            NotificationCenter.default.removeObserver(self, name: NSWindow.didChangeScreenNotification, object: window)
+        }
         if let pointerMonitor { NSEvent.removeMonitor(pointerMonitor) }
         pointerMonitor = nil
         secondaryMenu?.cancel()
@@ -92,7 +102,9 @@ final class PDFPreview: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        guard window != nil else { return }
+        guard let window else { return }
+        NotificationCenter.default.addObserver(self, selector: #selector(previewScreenChanged),
+                                               name: NSWindow.didChangeScreenNotification, object: window)
         pointerMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged,
                                                                     .leftMouseUp, .rightMouseDown,
                                                                     .rightMouseUp, .scrollWheel, .keyDown, .cursorUpdate]) { [weak self] event in
@@ -112,6 +124,7 @@ final class PDFPreview: NSView {
 
         guard self.autoCrop != autoCrop else { return }
         self.autoCrop = autoCrop
+        viewer.maxScaleFactor = (autoCrop ? 8 : 3) * Self.previewPointsPerPDFPoint
         if autoCrop, let data = originalData {
             if detectedBoxes != nil { updateCropBoxes() } else { beginCropAnalysis(data) }
         } else {
@@ -178,7 +191,7 @@ final class PDFPreview: NSView {
         guard zoom.isFinite, zoom > 0 else { return nil }
         let anchor = captureViewportAnchor()
         return PDFReadingState(page: anchor.map { $0.document.index(for: $0.page) + 1 } ?? number,
-                               zoom: zoom, fitWidth: viewer.autoScales,
+                               zoom: zoom, fitWidth: automaticWidth,
                                x: anchor.map { Double($0.point.x) }, y: anchor.map { Double($0.point.y) })
     }
 
@@ -217,6 +230,7 @@ final class PDFPreview: NSView {
         resetCropAnalysis()
         displayedURL = key
         originalData = data
+        widestPageWidth = nil
         viewer.document = document
         updatePaperAppearance()
         emptyLabel.isHidden = true
@@ -224,7 +238,8 @@ final class PDFPreview: NSView {
         if let position = positions[key] {
             restore(position)
         } else {
-            viewer.autoScales = true
+            automaticWidth = true
+            updateAutomaticScale()
         }
         if autoCrop { beginCropAnalysis(data) }
         if let pending = takePendingReadingState() { restoreReadingState(pending) }
@@ -275,13 +290,14 @@ final class PDFPreview: NSView {
         wantsLayer = true
         viewer.displayMode = .singlePageContinuous
         viewer.backgroundColor = .underPageBackgroundColor
-        viewer.minScaleFactor = 0.2
-        viewer.maxScaleFactor = 3
-        viewer.autoScales = true
+        viewer.minScaleFactor = Self.minimumManualScale
+        viewer.maxScaleFactor = 3 * Self.previewPointsPerPDFPoint
+        viewer.autoScales = false
         viewer.contextMenu = { [weak self] event in self?.contextMenu(at: event.locationInWindow) }
         viewer.preserveViewportBeforeResize = { [weak self] in
-            guard let self, !adjustingViewport, let anchor = captureViewportAnchor() else { return nil }
-            return { [weak self] in self?.restoreViewportAnchor(anchor, followViewportCenter: true) }
+            guard let self, !adjustingViewport, viewer.document != nil else { return nil }
+            let anchor = captureViewportAnchor()
+            return { [weak self] in self?.refreshAutomaticWidth(retaining: anchor, followingViewportCenter: true) }
         }
         annotationOverlay.viewer = viewer
 
@@ -394,8 +410,13 @@ final class PDFPreview: NSView {
     private func restore(_ position: PDFReadingState) {
         guard let document = viewer.document, document.pageCount > 0,
               let page = document.page(at: min(position.page, document.pageCount) - 1) else { return }
-        viewer.autoScales = position.fitWidth
-        if !position.fitWidth { viewer.scaleFactor = CGFloat(position.zoom) }
+        automaticWidth = position.fitWidth
+        if position.fitWidth { updateAutomaticScale() }
+        else {
+            let minimum = min(CGFloat(position.zoom), Self.minimumManualScale)
+            if viewer.minScaleFactor != minimum { viewer.minScaleFactor = minimum }
+            viewer.scaleFactor = CGFloat(position.zoom)
+        }
         viewer.go(to: page)
         guard position.page <= document.pageCount, let x = position.x, let y = position.y,
               x.isFinite, y.isFinite, let scroll = viewer.documentView?.enclosingScrollView else { return }
@@ -494,10 +515,9 @@ final class PDFPreview: NSView {
             if let requested { restore(requested) }
             return
         }
-        let fit = viewer.autoScales
-        if fit { viewer.autoScales = false }
+        widestPageWidth = nil
         viewer.layoutDocumentView()
-        if let position { restore(position) } else { viewer.autoScales = fit }
+        if let position { restore(position) } else { updateAutomaticScale() }
         updateControls()
     }
 
@@ -513,10 +533,10 @@ final class PDFPreview: NSView {
         pageCountLabel.stringValue = count > 0 ? "/ \(count)" : ""
         previousButton.isEnabled = viewer.canGoToPreviousPage
         nextButton.isEnabled = viewer.canGoToNextPage
-        zoomOutButton.isEnabled = count > 0 && (viewer.canZoomOut || viewer.autoScales)
-        zoomInButton.isEnabled = count > 0 && (viewer.canZoomIn || viewer.autoScales)
+        zoomOutButton.isEnabled = count > 0 && (viewer.canZoomOut || automaticWidth)
+        zoomInButton.isEnabled = count > 0 && (viewer.canZoomIn || automaticWidth)
         fitButton.isEnabled = count > 0
-        zoomLabel.stringValue = count > 0 ? Double(viewer.scaleFactor).formatted(.percent.precision(.fractionLength(0))) : ""
+        zoomLabel.stringValue = count > 0 ? previewZoom.formatted(.percent.precision(.fractionLength(0))) : ""
     }
 
     @objc private func goToTypedPage() {
@@ -535,9 +555,8 @@ final class PDFPreview: NSView {
     @objc private func fitWidth() {
         let anchor = captureViewportAnchor()
         noteUserNavigation()
-        viewer.autoScales = true
-        if let anchor { restoreViewportAnchor(anchor) }
-        updateControls()
+        automaticWidth = true
+        refreshAutomaticWidth(retaining: anchor)
     }
     @objc private func zoomOut() { setZoom(viewer.scaleFactor / 1.15) }
     @objc private func zoomIn() { setZoom(viewer.scaleFactor * 1.15) }
@@ -545,10 +564,61 @@ final class PDFPreview: NSView {
     private func setZoom(_ scale: CGFloat, at point: NSPoint? = nil) {
         let anchor = captureViewportAnchor(at: point)
         noteUserNavigation()
-        viewer.autoScales = false
-        viewer.scaleFactor = min(max(scale, viewer.minScaleFactor), viewer.maxScaleFactor)
+        automaticWidth = false
+        if viewer.minScaleFactor != Self.minimumManualScale { viewer.minScaleFactor = Self.minimumManualScale }
+        viewer.scaleFactor = min(max(scale, Self.minimumManualScale), viewer.maxScaleFactor)
         if let anchor { restoreViewportAnchor(anchor) }
         updateControls()
+    }
+
+    func setPreviewZoom(automatic: Bool, ratio: Double) {
+        if automatic { fitWidth() }
+        else if ratio.isFinite { setZoom(CGFloat(ratio) * Self.previewPointsPerPDFPoint) }
+    }
+
+    func setMaximumAutomaticWidth(_ centimeters: Double) {
+        guard centimeters.isFinite, (1...200).contains(centimeters), centimeters != maximumAutomaticWidth else { return }
+        maximumAutomaticWidth = centimeters
+        if automaticWidth && viewer.document != nil { refreshAutomaticWidth(retaining: captureViewportAnchor()) }
+    }
+
+    @objc private func previewScreenChanged() {
+        if automaticWidth { refreshAutomaticWidth(retaining: captureViewportAnchor()) }
+    }
+
+    private func refreshAutomaticWidth(retaining anchor: ViewportAnchor?, followingViewportCenter: Bool = false) {
+        updateAutomaticScale()
+        if let anchor { restoreViewportAnchor(anchor, followViewportCenter: followingViewportCenter) }
+        updateControls()
+    }
+
+    private func updateAutomaticScale() {
+        guard automaticWidth, let document = viewer.document, let scroll = viewer.documentView?.enclosingScrollView,
+              viewer.bounds.width > 42 else { return }
+        if widestPageWidth == nil {
+            var widest: CGFloat = 0
+            for index in 0..<document.pageCount {
+                guard let page = document.page(at: index) else { continue }
+                let size = page.bounds(for: viewer.displayBox).size
+                widest = max(widest, page.rotation.isMultiple(of: 180) ? size.width : size.height)
+            }
+            widestPageWidth = widest
+        }
+        guard let width = widestPageWidth, width > 0 else { return }
+        let viewportWidth = viewer.convert(scroll.contentView.bounds, from: scroll.contentView).width
+        let physicalLimit = pointsPerCentimeter * CGFloat(maximumAutomaticWidth)
+        let scale = min(min(viewportWidth - 42, physicalLimit) / width, viewer.maxScaleFactor)
+        guard scale.isFinite, scale > 0 else { return }
+        let minimum = min(scale, Self.minimumManualScale)
+        if viewer.minScaleFactor != minimum { viewer.minScaleFactor = minimum }
+        if abs(viewer.scaleFactor - scale) > 0.0001 { viewer.scaleFactor = scale }
+    }
+
+    private var pointsPerCentimeter: CGFloat {
+        guard let screen = window?.screen,
+              let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return 72 / 2.54 }
+        let millimeters = CGDisplayScreenSize(id.uint32Value).width
+        return millimeters.isFinite && millimeters > 0 ? screen.frame.width * 10 / millimeters : 72 / 2.54
     }
 
     private struct ViewportAnchor {
@@ -617,7 +687,12 @@ final class PDFPreview: NSView {
             let missingX = (proposal.minX - constrained.minX) * physicalX
             let missingY = (proposal.minY - constrained.minY) * physicalY * (clip.isFlipped ? 1 : -1)
             if abs(missingX) > 0.05 || abs(missingY) > 0.05 {
-                addViewportPadding(to: scroll, x: missingX, y: missingY)
+                // A short document is centered, so extending one edge shifts its center by half as much.
+                let content = clip.documentView?.frame.size ?? .zero
+                let insets = clip.contentInsets
+                let centeredX = content.width + insets.left + insets.right < clip.bounds.width
+                let centeredY = content.height + insets.top + insets.bottom < clip.bounds.height
+                addViewportPadding(to: scroll, x: missingX * (centeredX ? 2 : 1), y: missingY * (centeredY ? 2 : 1))
                 continue
             }
             clip.scroll(to: constrained.origin)
