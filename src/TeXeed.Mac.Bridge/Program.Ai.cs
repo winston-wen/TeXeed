@@ -226,6 +226,7 @@ internal static partial class Program
         // Serialize sends in one conversation without blocking draft saves or other conversations.
         using var send = await MacAiProfiles.LockAsync(HistorySendLock(root, conversationId), ct);
         AiTurn pending;
+        AiTurnContext context;
         MacProjectToolSession? projectTools;
         AiTurn[] history;
         List<AiEntry> batch;
@@ -313,6 +314,7 @@ internal static partial class Program
             foreach (var form in forms)
                 batch.Add(new AiEntry { Title = "用户填写的控件", Question = "本次提交消息标识：" + pending.Id + "\n" + AiForms.Describe(form) });
             if (request.PreserveActiveConversation != true) book.ActiveConversationId = conversation.Id;
+            context = new(ModelContextWindow(request, pending.Model), conversation.ContextMemory, conversation.ParentConversationId is not null);
             ct.ThrowIfCancellationRequested();
             AiStorage.Save(root, book);
         }
@@ -322,8 +324,7 @@ internal static partial class Program
         {
             output?.Publish(new("accepted", "", pending.Id));
             if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, pending.Id));
-            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, output, ct, retrying, projectTools, steering,
-                ModelContextWindow(request, pending.Model));
+            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, context, output, ct, retrying, projectTools, steering);
         }
         var segments = result.Segments;
         var answer = FormAnswer(segments);
@@ -346,7 +347,7 @@ internal static partial class Program
         finished = FinishSteering(current, finished, result.Reason is null);
         current.Turns[index] = result.Waiting && result.Reason is null ? AiTurnInput.WithQuestion(finished, segments) : finished;
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
-        if (result.Usage is { } usage) current.ContextUsage = usage;
+        SaveRequestContext(current, context, result);
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();

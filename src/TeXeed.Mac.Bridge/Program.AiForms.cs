@@ -197,6 +197,7 @@ internal static partial class Program
         using var send = await MacAiProfiles.LockAsync(AiStorage.NotebookPath(root) + ".send-" + AiStorage.Hash(conversationId), ct);
         var confirm = request.Command == BridgeCommand.AiFormConfirm;
         AiTurn running;
+        AiTurnContext context;
         MacProjectToolSession? projectTools;
         AiTurn[] history;
         AiInputReply reply;
@@ -247,6 +248,7 @@ internal static partial class Program
                 .Where(item => !item.IsIncomplete && !item.IsWaitingForInput)
                 .Select(item => item with { Answer = CurrentAnswer(item) }).Append(running)
                 .Select(item => AiSteeringHistory.WithContext(item, steeringHistory)).ToArray();
+            context = new(ModelContextWindow(request, running.Model), conversation.ContextMemory, conversation.ParentConversationId is not null);
             conversation.UpdatedAt = DateTimeOffset.UtcNow;
             AiStorage.Save(root, book);
         }
@@ -263,8 +265,8 @@ internal static partial class Program
         {
             output?.Publish(new("accepted", "", running.Id));
             if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, running.Id));
-            result = await ReceiveFormResponseAsync(root, profile, bearer, running, batch, history, output, ct,
-                retrying: !confirm, projectTools: projectTools, steering: steering, contextWindow: ModelContextWindow(request, running.Model));
+            result = await ReceiveFormResponseAsync(root, profile, bearer, running, batch, history, context, output, ct,
+                retrying: !confirm, projectTools: projectTools, steering: steering);
         }
 
         using var savedAccess = await OpenNotebookLockAsync(root, CancellationToken.None);
@@ -286,7 +288,7 @@ internal static partial class Program
         if (result.Waiting && result.Reason is null) next = AiTurnInput.WithQuestion(next, fresh);
         current.Turns[index] = AiTurnInput.AppendToRevisions(current, authoritative, next);
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
-        if (result.Usage is { } usage) current.ContextUsage = usage;
+        SaveRequestContext(current, context, result);
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();
@@ -302,12 +304,21 @@ internal static partial class Program
             AiFormGrading.Apply(conversation, finished, sources, out _);
     }
 
+    private sealed record AiTurnContext(long? Window, AiContextMemory? Memory, bool IsBranch);
+
     private sealed record FormResponse(List<AiSegment> Segments, bool Waiting, string? Reason, DateTimeOffset Finished,
-        IReadOnlySet<string> GradingSources, AiContextUsage? Usage);
+        IReadOnlySet<string> GradingSources, AiContextUsage? Usage, AiContextMemory? Memory);
+
+    private static void SaveRequestContext(AiConversation conversation, AiTurnContext started, FormResponse result)
+    {
+        if (result.Usage is { } usage) conversation.ContextUsage = usage;
+        if (result.Memory is { } memory && conversation.ContextMemory?.Fingerprint == started.Memory?.Fingerprint)
+            conversation.ContextMemory = memory;
+    }
 
     private static async Task<FormResponse> ReceiveFormResponseAsync(string root, MacAiProfile profile, string bearer, AiTurn pending,
-        IReadOnlyList<AiEntry> batch, IReadOnlyList<AiTurn> history, BridgeOutput? output, CancellationToken ct, bool retrying = false,
-        MacProjectToolSession? projectTools = null, MacSteeringSession? steering = null, long? contextWindow = null)
+        IReadOnlyList<AiEntry> batch, IReadOnlyList<AiTurn> history, AiTurnContext context, BridgeOutput? output, CancellationToken ct,
+        bool retrying = false, MacProjectToolSession? projectTools = null, MacSteeringSession? steering = null)
     {
         var buffer = new AiStreamBuffer();
         var progress = output is null ? null : new AiProgress(output, bearer);
@@ -316,6 +327,7 @@ internal static partial class Program
         string? reason = null;
         string? failure = null;
         AiContextUsage? usage = null;
+        AiContextMemory? memory = null;
         void ObserveUsage(AiContextUsage measured)
         {
             usage = measured;
@@ -330,8 +342,8 @@ internal static partial class Program
         try
         {
             await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, Observe,
-                ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources,
-                projectTools: projectTools, steering: steering?.Controller, contextWindow: contextWindow, usage: ObserveUsage);
+                context, ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources,
+                projectTools: projectTools, steering: steering?.Controller, usage: ObserveUsage, compacted: summary => memory = summary);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { reason = "user"; failure = "已停止。"; }
         catch (Exception error) when (error is InvalidOperationException or IOException or InvalidDataException
@@ -354,6 +366,6 @@ internal static partial class Program
         }
         var now = DateTimeOffset.UtcNow;
         if (failure is not null) segments.Add(new AiSegment { Id = "failure", Kind = "activity", Text = failure, CreatedAt = now });
-        return new FormResponse(segments, waiting, reason, now, grading, usage);
+        return new FormResponse(segments, waiting, reason, now, grading, usage, memory);
     }
 }

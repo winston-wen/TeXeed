@@ -168,9 +168,10 @@ internal static partial class Program
     }
 
     private static async Task RunAiResponseWithAttachmentsAsync(string root, MacAiProfile profile, string bearer, AiTurn pending,
-        IReadOnlyList<AiEntry> selectedEntries, IReadOnlyList<AiTurn> history, Action<AiStreamEvent> activity, CancellationToken ct, bool retrying = false,
+        IReadOnlyList<AiEntry> selectedEntries, IReadOnlyList<AiTurn> history, Action<AiStreamEvent> activity, AiTurnContext context,
+        CancellationToken ct, bool retrying = false,
         Action? waitForInput = null, Action<IReadOnlySet<string>>? gradingAvailable = null, MacProjectToolSession? projectTools = null,
-        AiSteeringController? steering = null, long? contextWindow = null, Action<AiContextUsage>? usage = null)
+        AiSteeringController? steering = null, Action<AiContextUsage>? usage = null, Action<AiContextMemory>? compacted = null)
     {
         root = MacAiAttachments.ProjectRoot(root);
         var entries = selectedEntries.Select(entry => MacAiAttachments.ForTransport(root, entry)).ToArray();
@@ -203,7 +204,7 @@ internal static partial class Program
             permission: projectTools?.Permission ?? AiPermission.ReadOnly, resuming: retrying, waitForInput: waitForInput,
             formSourceIds: prior.Select(turn => turn.Id).ToHashSet(StringComparer.Ordinal),
             formCurrentSubmissions: AiForms.AllFromTurn(pending), formCurrentSubmissionId: pending.Id, formGradingAvailable: gradingAvailable,
-            steering: steering, contextWindow: contextWindow, usage: usage,
+            steering: steering, contextWindow: context.Window, usage: usage, memory: context.Memory, compacted: compacted, isBranch: context.IsBranch,
             projectCompilationAvailable: canCompile);
     }
 }
