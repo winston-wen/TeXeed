@@ -319,7 +319,7 @@ import Darwin
                           "Sibling undo changed main's draft or focus")
                 evidence["independentHistories"] = true
             }
-        case "undo-table":
+        case "undo-table", "undo-tab-order", "undo-tab-single", "undo-tab-save":
             let source = try require(editor(), "Markdown source missing")
             func openCell(_ text: String) async throws -> NSTextView {
                 let initial = try await until("visible table cell") {
@@ -339,6 +339,79 @@ import Darwin
                           cell.string == text else { return nil }
                     return cell
                 }
+            }
+            if phase != "undo-table" {
+                let gate = URL(fileURLWithPath: try require(environment["TEXEED_MARKDOWN_WORKSPACE_GATE"], "Cell gate missing"))
+                let fileManager = FileManager.default
+                let state = try require(Mirror(reflecting: delegate).children.first { $0.label == "state" }?.value as? Workspace,
+                                        "Workspace model missing")
+                func gateReached(_ name: String) -> Bool { fileManager.fileExists(atPath: gate.appendingPathComponent(name).path) }
+                func nativeTab(_ url: URL) throws {
+                    window.contentView?.layoutSubtreeIfNeeded()
+                    let tab = try require(views(workspace).compactMap { $0 as? PDFDockTab }.first {
+                        $0.tabKey == WorkspaceView.sourceTabKey(url.path) && !$0.visibleRect.isEmpty
+                    }, "Visible source tab missing: " + url.lastPathComponent)
+                    let center = tab.convert(NSPoint(x: tab.bounds.midX, y: tab.bounds.midY), to: nil)
+                    app.postEvent(try mouse(.leftMouseUp, at: center), atStart: true)
+                    tab.mouseDown(with: try mouse(.leftMouseDown, at: center))
+                }
+                delegate.application(app, open: [sibling])
+                _ = try await until("sibling tab available") { workspace.editor.documentPath == sibling.path ? true : nil }
+                try nativeTab(main)
+                _ = try await until("main selected through its tab") { workspace.editor.documentPath == main.path ? true : nil }
+                let cell = try await openCell("原样")
+                app.mainMenu?.item(withTitle: "编辑")?.submenu?.update()
+                let selectAll = try key(0, modifiers: .maskCommand)
+                try check(app.mainMenu?.performKeyEquivalent(with: selectAll) == true &&
+                          cell.selectedRange() == NSRange(location: 0, length: 2), "Command+A did not select the cell alone")
+                cell.insertText("已", replacementRange: NSRange(location: NSNotFound, length: 0))
+                _ = try await until("first cell request in flight") { gateReached("first-started") ? true : nil }
+                cell.insertText("改", replacementRange: NSRange(location: NSNotFound, length: 0))
+                try check(cell.string == "已改", "Native cell did not receive both character commits")
+                cell.keyDown(with: try key(53))
+                _ = try await until("Escape returns to the source") { window.firstResponder === source ? true : nil }
+                let saveRequested = phase == "undo-tab-save"
+                if saveRequested { try saveWithKey() }
+                try nativeTab(sibling)
+                try check(state.activePath == main.path, "The first tab request did not wait for the native cell")
+                try Data().write(to: gate.appendingPathComponent("first-release"))
+                _ = try await until("first edit applied and second still blocked") {
+                    source.string.contains("| 已 |") && gateReached("second-started") ? true : nil
+                }
+                evidence["visibleDuringSecondRequest"] = workspace.editor.documentPath.map { URL(fileURLWithPath: $0).lastPathComponent }
+                evidence["modelDuringSecondRequest"] = state.activePath.map { URL(fileURLWithPath: $0).lastPathComponent }
+                try check(workspace.editor.documentPath == (before ? sibling.path : main.path) && state.activePath == main.path,
+                          "Unexpected editor/model during the pending edit")
+                let single = phase == "undo-tab-single"
+                if !single { try nativeTab(main) }
+                try check(!source.string.contains("| 已改 |"), "Both edits completed before the second tab choice")
+                let final = before || single ? sibling : main
+                let draft = authored.replacingOccurrences(of: "| 原样 |", with: "| 已改 |")
+                evidence["navigation"] = try await metric {
+                    try Data().write(to: gate.appendingPathComponent("second-release"))
+                    _ = try await until("complete cell draft and stable tab request") {
+                        workspace.editor.documentPath == final.path && state.activePath == final.path && source.string == draft ? true : nil
+                    }
+                }
+                try await Task.sleep(for: .milliseconds(180))
+                try check(workspace.editor.documentPath == final.path && state.activePath == final.path,
+                          "An obsolete tab selection changed the editor after settlement")
+                try check(source.string == draft && tabs() == ["main.md", "sibling.md"], "Edits or workspace tabs were lost")
+                evidence["finalSource"] = final.lastPathComponent
+                evidence["allCellChangesPreserved"] = true
+                evidence["tabSelections"] = single ? ["sibling.md"] : ["sibling.md", "main.md"]
+                evidence["sourceCaret"] = source.selectedRange().location
+                if saveRequested {
+                    if !before {
+                        _ = try await until("the separate pending save reaches disk") {
+                            (try? Data(contentsOf: main)) == Data(draft.utf8) && !window.isDocumentEdited ? true : nil
+                        }
+                    }
+                    let after = try Data(contentsOf: main)
+                    try check(after == original || after == Data(draft.utf8), "The independent save lost part of the cell edit")
+                    evidence["savedOnDisk"] = after == Data(draft.utf8)
+                }
+                break
             }
             let cell = try await openCell("原样")
             let end = NSRange(location: cell.string.utf16.count, length: 0)
@@ -508,6 +581,8 @@ import Darwin
         if phase == "tree" {
             try check(mainBytes == Data(edited.utf8) && siblingBytes == siblingOriginal && siblingTime == siblingNow,
                       "Saving main touched a Markdown sibling or lost its edit")
+        } else if phase == "undo-tab-save" {
+            try check(siblingBytes == siblingOriginal && siblingTime == siblingNow, "The separate save changed a sibling")
         } else if phase == "undo-table" {
             let expected = authored.replacingOccurrences(of: "| 原样 |", with: "| 原样改 |")
             try check(mainBytes == Data(expected.utf8) && siblingBytes == siblingOriginal && siblingTime == siblingNow,

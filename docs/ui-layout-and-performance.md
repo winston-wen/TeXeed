@@ -1259,6 +1259,12 @@ Windows `2235abb` 与 Mac 使用同一份 Markdown 主稿，输入「新」后�
 
 与构建 68 在相同 AppKit 条件交错采七对。构建 68 的 ⌘Z 未进入编辑器，候选执行真实文档撤销。直接操作至排版的配对中位差为 +13.89 ms，切回后为 +4.70 ms。后续 520 ms 内计入异步索引更新，净在用堆配对中位差分别为 −151,584 B、−178,976 B，可见控件保持 19、22。新路由复用右键原有的文档撤销历史。 [逐对读数](../tests/performance-baselines/macos-source-undo-routing-20261206/appkit-paired.json)
 
+### macOS Markdown 表格输入期间切换源码标签
+
+在原位格逐字输入「已改」，第一字进入主稿、第二字待桥接时依次点 sibling 和 main，预期最终留在 main。两版均保留两个标签和完整草稿，构建 71 在最后一次选择后仍会跳回 sibling，候选稳定留在 main。单击一次 sibling 时，也会等输入完成后正常切换。另在输入处理中按 ⌘S，两版都保存完整主稿。 [原版观察与 AppKit 复测](../tests/performance-baselines/macos-markdown-tab-switch-order-20261206/)
+
+同机交错七对，从释放第二个桥接请求测到草稿和编辑器布局落定。耗时配对中位差 +0.68 ms，70 ms 后的进程净在用堆差 −128,960 B，可见控件均为 22。再等 180 ms 验证最终标签。 [逐对样本](../tests/performance-baselines/macos-markdown-tab-switch-order-20261206/appkit-paired.json)
+
 ### macOS Markdown 单元格退出后的焦点
 
 同一台 Apple M6、macOS 27.2.1 上，与构建 47 `a433aca` 在隐藏 AppKit 窗口交错测七对。使用同一份双表 Markdown，键入第一张表的 `A11-edited` 后分别按 Esc 点击第二张表、按 Enter 点击末段，以及只按 Esc。候选保留新输入框或末段所点的字符，单独 Esc 则立刻返回第一张表下方。两版都保留草稿，磁盘字节保持原样。 [共用夹具与原生复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)

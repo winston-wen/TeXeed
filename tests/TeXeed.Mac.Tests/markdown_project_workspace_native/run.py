@@ -12,6 +12,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
+TAB_PHASES = ("undo-tab-order", "undo-tab-single", "undo-tab-save")
 
 
 def build(source_root, directory):
@@ -38,7 +39,7 @@ def trial(binary, bridge, directory, phase, before=False):
     project = directory / "project"
     (project / "assets").mkdir(parents=True)
     main = "# 主文稿\n\n正文 **原样**。\n"
-    if phase == "undo-table":
+    if phase == "undo-table" or phase in TAB_PHASES:
         main += "\n| A |\n|---|\n| 原样 |\n"
     (project / "main.md").write_bytes(main.encode())
     (project / "sibling.md").write_bytes("# 同目录\n\n第二份 Markdown。\n".encode())
@@ -48,10 +49,11 @@ def trial(binary, bridge, directory, phase, before=False):
     env = dict(os.environ, TEXEED_HOME=str(directory / "core"), CFFIXED_USER_HOME=str(home),
                TEXEED_MAC_BRIDGE=str(bridge), TEXEED_MARKDOWN_WORKSPACE_PROJECT=str(project),
                TEXEED_MARKDOWN_WORKSPACE_PHASE=phase)
-    if phase == "race":
+    if phase == "race" or phase in TAB_PHASES:
         gate = directory / "gate"
         gate.mkdir()
-        env.update(TEXEED_MAC_BRIDGE=str(HERE / "read_gate.py"), TEXEED_MARKDOWN_REAL_BRIDGE=str(bridge),
+        script = "read_gate.py" if phase == "race" else "table_edit_gate.py"
+        env.update(TEXEED_MAC_BRIDGE=str(HERE / script), TEXEED_MARKDOWN_REAL_BRIDGE=str(bridge),
                    TEXEED_MARKDOWN_WORKSPACE_GATE=str(gate))
     command = [binary, "--before"] if before else [binary]
     result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=35)
@@ -61,10 +63,7 @@ def trial(binary, bridge, directory, phase, before=False):
     return json.loads(result.stdout)
 
 
-def measure(candidate, baseline, bridge, directory, count, *, source_undo=False):
-    metrics = {"undo-edit": "shortcut", "undo-tabs": "shortcut"} if source_undo else {
-        "catalogue": "directory", "open": "open", "save": "save"
-    }
+def measure(candidate, baseline, bridge, directory, count, metrics):
     pairs = []
     for index in range(count):
         pair = {}
@@ -101,6 +100,7 @@ def main():
     scenario = parser.add_mutually_exclusive_group()
     scenario.add_argument("--save-attribution", action="store_true")
     scenario.add_argument("--source-undo", action="store_true")
+    scenario.add_argument("--tab-order", action="store_true")
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/markdown-project-workspace")
     args = parser.parse_args()
@@ -114,7 +114,13 @@ def main():
     binary = args.binary.resolve() if args.binary else build(args.source_root.resolve(), directory)
     bridge = args.bridge.resolve()
     if args.paired_before:
-        evidence = measure(binary, args.paired_before.resolve(), bridge, directory, args.samples, source_undo=args.source_undo)
+        if args.tab_order:
+            metrics = {"undo-tab-order": "navigation"}
+        elif args.source_undo:
+            metrics = {"undo-edit": "shortcut", "undo-tabs": "shortcut"}
+        else:
+            metrics = {"catalogue": "directory", "open": "open", "save": "save"}
+        evidence = measure(binary, args.paired_before.resolve(), bridge, directory, args.samples, metrics)
         print(json.dumps(evidence["medians"], ensure_ascii=False, indent=2, sort_keys=True))
     elif args.save_attribution:
         evidence = {"saveAttribution": [
@@ -123,7 +129,9 @@ def main():
         ]}
         print(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True))
     else:
-        if args.source_undo:
+        if args.tab_order:
+            phases = TAB_PHASES
+        elif args.source_undo:
             phases = ("undo-edit", "undo-tabs", "undo-table")
         else:
             phases = ("catalogue", "open", "save", "race") if args.before else ("catalogue", "open", "dirty-open", "save", "tree", "race")

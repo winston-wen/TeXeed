@@ -726,9 +726,13 @@ import UniformTypeIdentifiers
             return .init(path: path, title: file.name, selected: path == state.activePath,
                          changed: state.dirty[path] != nil, tooltip: file.relativePath, showsPreview: preview)
         }
-        workspace.setTabs(tabs, selection: { [weak self] path in self?.selectSource(path) },
-                          close: { [weak self] path in self?.closeSource(path) },
-                          show: { [weak self] path in self?.showSourcePreview(from: path) })
+        workspace.setTabs(tabs, selection: { [weak self] path in
+            guard let self else { return }
+            pendingWheelActivation = nil
+            baseTabInteraction += 1
+            selectSource(path, tabInteraction: baseTabInteraction)
+        }, close: { [weak self] path in self?.closeSource(path) },
+           show: { [weak self] path in self?.showSourcePreview(from: path) })
         var previews = state.entryOrder.compactMap { path -> WorkspaceView.TabDefinition? in
             guard state.entries[path]?.project.isMarkdown == false, !hiddenPreviews.contains(path),
                   !workspace.additionalDocks.paths.contains(path) else { return nil }
@@ -1552,8 +1556,9 @@ import UniformTypeIdentifiers
         workspace.updateCursor(language: language)
     }
 
-    private func selectSource(_ path: String, fromProjectFiles: Bool = false) {
-        if waitForMarkdownEdit({ $0.selectSource(path, fromProjectFiles: fromProjectFiles) }) { return }
+    private func selectSource(_ path: String, fromProjectFiles: Bool = false, tabInteraction: Int? = nil) {
+        if let tabInteraction, tabInteraction != baseTabInteraction { return }
+        if waitForMarkdownEdit({ $0.selectSource(path, fromProjectFiles: fromProjectFiles, tabInteraction: tabInteraction) }) { return }
         if fromProjectFiles {
             state.selectSource(path, willActivateFromProjectFiles: { [weak self] source in
                 self?.requestBaseSelection(WorkspaceView.sourceTabKey(source))

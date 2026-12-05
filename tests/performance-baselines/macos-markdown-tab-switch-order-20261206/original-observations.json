@@ -1,0 +1,826 @@
+{
+  "macVersion": "68ab991, B71",
+  "windowsVersion": "2235abb",
+  "fixture": {
+    "main.md": "# 主文稿\n\n正文 **原样**。\n",
+    "sibling.md": "# 同目录\n\n第二份 Markdown。\n"
+  },
+  "mainTableSuffix": "\n| A |\n|---|\n| 原样 |\n",
+  "input": {
+    "mac": "Two separate calls to the active native NSTextInputClient.insertText (已, then 改), system Edit-menu Command+A to select one cell, Quartz Escape and Command+Z; complete native tab mouseDown/mouseUp tracking, never send Save.",
+    "windows": "Select all in the original cell, type 已 and 改 as two native character events, then Escape and switch away and back"
+  },
+  "windowsEvents": {
+    "source": "markdown-native-undo-win-2235abb-1796503692975/source-verified/events.jsonl",
+    "cell": "markdown-native-undo-win-2235abb-1796503692975/table-cell/events.jsonl",
+    "document": "markdown-native-undo-win-2235abb-1796503692975/table-document/events.jsonl"
+  },
+  "windowsTable": {
+    "input": "Select all in the original cell, type 已 and 改 as two native character events, then Escape and switch away and back",
+    "undoKeys": [
+      "Ctrl+Z",
+      "Ctrl+Z"
+    ],
+    "observed": [
+      "已改",
+      "已",
+      "原样"
+    ],
+    "completedInSourceAndReopenedCell": true,
+    "macFixtureDifference": "Mac appends one character 改 to the original cell and verifies one undo and one redo after saving",
+    "documentCaretOnReturn": 38,
+    "documentCaretAfterSecondUndo": 0,
+    "cellCaretAfterSecondUndo": 0
+  },
+  "macResults": {
+    "B71 fast independent text commits": {
+      "undo-table-cell": {
+        "issuedSave": false,
+        "bridgeAcknowledgementsAwaited": "neither",
+        "valueSequence": [
+          "已改",
+          "原样",
+          "原样"
+        ],
+        "extraClickWasNeededForUndo": true,
+        "mainDiskBefore": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505817.2331426,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "mainDiskAfter": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505817.2331426,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "siblingDiskBefore": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505817.2332125,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "siblingDiskAfter": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505817.2332125,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "events": [
+          {
+            "stage": "escape-back-to-source",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": true,
+            "anyPendingVisibleTableEdit": true,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "switched-to-sibling",
+            "focus": "sibling-source",
+            "activeDocument": "sibling.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已",
+            "rawCell": "",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 37,
+            "mainPendingTableWork": true,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "return-to-main",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已",
+            "rawCell": "已",
+            "activeCaretUtf16": 37,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 37,
+            "mainPendingTableWork": true,
+            "anyPendingVisibleTableEdit": true,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "after-late-cell-work",
+            "focus": "sibling-source",
+            "activeDocument": "sibling.md",
+            "modelActiveDocument": "sibling.md",
+            "mainRawCell": "已改",
+            "rawCell": "",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "explicit-extra-recovery-click",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "reopen-edited-cell",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-1",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-2",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          }
+        ]
+      },
+      "undo-table-document": {
+        "issuedSave": false,
+        "bridgeAcknowledgementsAwaited": "neither",
+        "valueSequence": [
+          "已改",
+          "原样",
+          "原样"
+        ],
+        "extraClickWasNeededForUndo": true,
+        "mainDiskBefore": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505814.1181579,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "mainDiskAfter": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505814.1181579,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "siblingDiskBefore": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505814.1182296,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "siblingDiskAfter": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505814.1182296,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "events": [
+          {
+            "stage": "escape-back-to-source",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": true,
+            "anyPendingVisibleTableEdit": true,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "switched-to-sibling",
+            "focus": "sibling-source",
+            "activeDocument": "sibling.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已",
+            "rawCell": "",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 37,
+            "mainPendingTableWork": true,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "return-to-main",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已",
+            "rawCell": "已",
+            "activeCaretUtf16": 37,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 37,
+            "mainPendingTableWork": true,
+            "anyPendingVisibleTableEdit": true,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "after-late-cell-work",
+            "focus": "sibling-source",
+            "activeDocument": "sibling.md",
+            "modelActiveDocument": "sibling.md",
+            "mainRawCell": "已改",
+            "rawCell": "",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "explicit-extra-recovery-click",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-1",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 33,
+            "activeSelectionLength": 2,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-2",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 33,
+            "activeSelectionLength": 2,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          }
+        ]
+      }
+    },
+    "B71 settled independent text commits": {
+      "undo-table-cell": {
+        "issuedSave": false,
+        "bridgeAcknowledgementsAwaited": "both",
+        "valueSequence": [
+          "已改",
+          "原样",
+          "原样"
+        ],
+        "mainDiskBefore": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505718.7199764,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "mainDiskAfter": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505718.7199764,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "siblingDiskBefore": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505718.7201183,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "siblingDiskAfter": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505718.7201183,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "events": [
+          {
+            "stage": "escape-back-to-source",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38
+          },
+          {
+            "stage": "switched-to-sibling",
+            "focus": "other",
+            "activeDocument": "sibling.md",
+            "rawCell": "第二份 Markdown。",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38
+          },
+          {
+            "stage": "return-to-main",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38
+          },
+          {
+            "stage": "reopen-edited-cell",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "rawCell": "已改",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38
+          },
+          {
+            "stage": "undo-1",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "rawCell": "原样",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 33
+          },
+          {
+            "stage": "undo-2",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "rawCell": "原样",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 33
+          }
+        ]
+      },
+      "undo-table-document": {
+        "issuedSave": false,
+        "bridgeAcknowledgementsAwaited": "both",
+        "valueSequence": [
+          "已改",
+          "原样",
+          "原样"
+        ],
+        "mainDiskBefore": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505716.6172647,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "mainDiskAfter": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505716.6172647,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "siblingDiskBefore": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505716.6173656,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "siblingDiskAfter": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505716.6173656,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "events": [
+          {
+            "stage": "escape-back-to-source",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38
+          },
+          {
+            "stage": "switched-to-sibling",
+            "focus": "other",
+            "activeDocument": "sibling.md",
+            "rawCell": "第二份 Markdown。",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38
+          },
+          {
+            "stage": "return-to-main",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38
+          },
+          {
+            "stage": "undo-1",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "rawCell": "原样",
+            "activeCaretUtf16": 33,
+            "activeSelectionLength": 2,
+            "sourceCaretUtf16": 33
+          },
+          {
+            "stage": "undo-2",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "rawCell": "原样",
+            "activeCaretUtf16": 33,
+            "activeSelectionLength": 2,
+            "sourceCaretUtf16": 33
+          }
+        ]
+      }
+    },
+    "B71 settled Quartz Unicode keyDown controls": {
+      "undo-table-cell": {
+        "issuedSave": false,
+        "bridgeAcknowledgementsAwaited": "both",
+        "valueSequence": [
+          "已改",
+          "原样",
+          "原样"
+        ],
+        "extraClickWasNeededForUndo": false,
+        "mainDiskBefore": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505846.21259,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "mainDiskAfter": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505846.21259,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "siblingDiskBefore": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505846.2127607,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "siblingDiskAfter": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505846.2127607,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "events": [
+          {
+            "stage": "escape-back-to-source",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "switched-to-sibling",
+            "focus": "sibling-source",
+            "activeDocument": "sibling.md",
+            "modelActiveDocument": "sibling.md",
+            "mainRawCell": "已改",
+            "rawCell": "",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "return-to-main",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "reopen-edited-cell",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-1",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-2",
+            "focus": "cell",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 1,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          }
+        ]
+      },
+      "undo-table-document": {
+        "issuedSave": false,
+        "bridgeAcknowledgementsAwaited": "both",
+        "valueSequence": [
+          "已改",
+          "原样",
+          "原样"
+        ],
+        "extraClickWasNeededForUndo": false,
+        "mainDiskBefore": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505843.989676,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "mainDiskAfter": {
+          "bytes": 58,
+          "mtimeEpochSeconds": 1796505843.989676,
+          "sha256": "67F6EFF8C4A3D2892F50A89A269AF34A051A79474050A65146792EBABBC0DDBD"
+        },
+        "siblingDiskBefore": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505843.989771,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "siblingDiskAfter": {
+          "bytes": 35,
+          "mtimeEpochSeconds": 1796505843.989771,
+          "sha256": "59E35FC41C500CDB649DF0A84430D3807DCAA02815965FDD29C1ECAB4D959FFE"
+        },
+        "events": [
+          {
+            "stage": "escape-back-to-source",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "switched-to-sibling",
+            "focus": "sibling-source",
+            "activeDocument": "sibling.md",
+            "modelActiveDocument": "sibling.md",
+            "mainRawCell": "已改",
+            "rawCell": "",
+            "activeCaretUtf16": 0,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "return-to-main",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "已改",
+            "rawCell": "已改",
+            "activeCaretUtf16": 38,
+            "activeSelectionLength": 0,
+            "sourceCaretUtf16": 38,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 1,
+            "sourceUndoAvailable": true,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-1",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 33,
+            "activeSelectionLength": 2,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          },
+          {
+            "stage": "undo-2",
+            "focus": "source",
+            "activeDocument": "main.md",
+            "modelActiveDocument": "main.md",
+            "mainRawCell": "原样",
+            "rawCell": "原样",
+            "activeCaretUtf16": 33,
+            "activeSelectionLength": 2,
+            "sourceCaretUtf16": 33,
+            "mainPendingTableWork": false,
+            "anyPendingVisibleTableEdit": false,
+            "sourceUndoGroupingLevel": 0,
+            "sourceUndoAvailable": false,
+            "tabs": [
+              "main.md",
+              "sibling.md"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

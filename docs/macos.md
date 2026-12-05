@@ -336,6 +336,8 @@ Markdown 在同一个源码标签内就地排版。右键「格式化文档」�
 
 源码的「编辑」菜单、右键菜单和 ⌘Z／⌘⇧Z 共用当前文件的撤销与重做记录。切到另一文件再回来，仍可继续本文件的撤销和重做。Markdown 原位表格也沿用所属文档的撤销与重做记录。 [原生复测，使用 --source-undo](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)
 
+Markdown 表格的输入尚在提交时，切换源码标签会等这次输入完成。连续点按多个源码标签后，打开最后所点的标签，原格输入仍保留在主稿草稿中。 [原生复测，使用 --tab-order](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)
+
 原位排版的链接随主题使用强调色并保留下划线。行内代码使用等宽字体，底色沿用主题面板色。深浅主题切换保持原有光标和源码内容。 [原生颜色与切换记录](../tests/performance-baselines/macos-markdown-inline-theme-20261206/)
 
 在原位排版和 Markdown 源码中，Return 沿用物理行的空格和 Tab 缩进。拆分文本或替换选区后，光标停在新一行的缩进末尾。换行沿用所在行的分隔符，未以换行结尾的末行沿用上一行。同一次撤销恢复换行、缩进和原选区。原位表格沿用单元格内的 Enter 操作。两端用两份 UTF-8 BOM 和 CRLF 夹具实测了嵌套列表里新增同级子项，以及源码中用 Shift+Return 替换选区并保留 Tab、空格和剩余文字。两份文件保存后的 SHA-256 均一致。重做选区换行时，两端都选中新插入的换行。Mac 实测 CRLF 夹具仅选中两个 UTF-16 单元，按向右键将光标放在新行开头的偏移 9。LF 夹具仅选中一个单元。 [Windows 事件记录](../tests/performance-baselines/macos-markdown-newline-20261206/windows-2235abb.json) · [Mac 重做与文件字节](../tests/performance-baselines/macos-markdown-newline-20261206/matching-fixtures-redo-appkit.json)

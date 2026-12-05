@@ -1179,9 +1179,11 @@ enum SidebarMode: Int, CaseIterable {
             let strip = group == .left ? leftTabs : rightTabs
             renderTabs(next, in: strip, selection: { [weak self] path in
                 guard let self else { return }
-                activateBaseTab(path)
                 if let source = Self.sourcePath(forTabKey: path) { selectSourceTab?(source) }
-                else { selectPreviewTab?(path) }
+                else {
+                    activateBaseTab(path)
+                    selectPreviewTab?(path)
+                }
             }, close: { [weak self] key in self?.closeBaseTab(key) },
                        show: { [weak self] path in self?.showSourceTabPreview?(path) })
             if let index = next.firstIndex(where: { $0.selected }),
