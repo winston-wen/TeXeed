@@ -142,7 +142,9 @@ Mac 从仓库根目录运行 `python3 tests/TeXeed.Mac.Tests/ai_resize_native/ru
 
 AI 可读当前项目的编辑缓冲区、局部替换、新建 TeX、BibTeX 和样式源码，并沿用应用的保存冲突检查。在「完全访问」和「执行前询问」下，项目源码编辑按 Windows 原规则执行。「只读」仍可读取项目资料。路径跨根目录、经符号链接越界和基于过期内容写入均被拒绝。
 
-两端用隔离项目验证 `notes.md` 从 `Original note.` 改为 `Full edit.` 再改成 `Ask-mode edit.`，保存后重开，并在只读状态核对写入拒绝和 `../outside.md` 保持原样。另在两端新建 `chapters/new.tex`，核对 `\section{Tool-created section}` 及末尾一个 LF，重复新建同一路径后原文件字节保持一致。Mac 另核对了读取未保存的草稿、源码撤销及保存后保留 BOM 和 CRLF。Mac 的项目工具目前覆盖读取、替换、新建和保存。
+两端用隔离项目验证 `notes.md` 从 `Original note.` 改为 `Full edit.` 再改成 `Ask-mode edit.`，保存后重开，并在只读状态核对写入拒绝和 `../outside.md` 保持原样。另在两端新建 `chapters/new.tex`，核对 `\section{Tool-created section}` 及末尾一个 LF，重复新建同一路径后原文件字节保持一致。Mac 另核对了读取未保存的草稿、源码撤销及保存后保留 BOM 和 CRLF。Mac 的项目工具还可编译当前入口或指定的项目内 TeX 入口。
+
+两端加载同一份 ResearchNote 和相同草稿，由 TeX Live 实际编译。默认入口输出两页，备用入口输出三页。备用 PDF 保有自己的 SyncTeX，跳转源文不会更改当前默认入口。再编译带故意错误的 `validation/broken.tex`，定位第 3 行，保留此前可用的 PDF。新建和保存的测试源码按字节核对，只读及越界请求均被拦截。 [Windows 原夹具和 AppKit 复测](../tests/TeXeed.Mac.Tests/ai_project_compile_native/run.py)
 
 ### AI 阅读区性能
 
