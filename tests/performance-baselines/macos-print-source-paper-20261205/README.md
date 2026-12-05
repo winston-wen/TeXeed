@@ -10,4 +10,4 @@ python3 tests/TeXeed.Mac.Tests/print_entry_native/run.py \
 
 每版预热一个进程，随后交错运行七对。使用优化版离屏 AppKit，依次勾选 PDF 纸张尺寸，切换每张多页、小册子、海报及单页。动作单独计时。栅格计时从动作分发结束至新栅格和视图布局完成，包括 130 ms 的合并刷新。净在用堆包含栅格及 AppKit 缓存。使用同一窗口对照禁用选项、输出尺寸和回到单页后的原勾选。试验只读取 PDF 并显示预览。
 
-[逐次样本](native.json)
+[逐次 Mac 样本](native.json) · [Windows 原版的原生控件与纸面读数](windows-2235abb.json)
