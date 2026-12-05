@@ -1,0 +1,33 @@
+{
+  "createAutomaticMS": null,
+  "createObservedMS": 4607.883167,
+  "expandedDirectoryPreserved": true,
+  "hiddenChild": false,
+  "hiddenDirectory": false,
+  "hiddenFile": false,
+  "initialRows": [
+    "watched",
+    "main.tex · 主文件"
+  ],
+  "removeAutomaticMS": null,
+  "removeObservedMS": 4616.388625,
+  "rowsAfterCreate": [
+    "watched",
+    "keep.txt",
+    "main.tex · 主文件"
+  ],
+  "rowsAfterExplicitExpand": [
+    "watched",
+    "keep.txt",
+    "main.tex · 主文件"
+  ],
+  "rowsAfterRemove": [
+    "watched",
+    "added.txt",
+    "keep.txt",
+    "main.tex · 主文件"
+  ],
+  "windowStayedHidden": true,
+  "originalBytesAndMtimePreserved": true,
+  "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+}

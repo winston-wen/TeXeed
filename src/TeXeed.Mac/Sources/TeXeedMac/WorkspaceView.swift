@@ -843,6 +843,10 @@ enum SidebarMode: Int, CaseIterable {
         emptyRows.isHidden = !rows.isEmpty
     }
 
+    func showsExpandedFileDirectory(_ path: String) -> Bool {
+        rows.contains { $0.group == path && $0.expanded }
+    }
+
     func setFileHeading(_ name: String) {
         fileHeading = name
         if mode == .files { sidebarTitle.stringValue = name }

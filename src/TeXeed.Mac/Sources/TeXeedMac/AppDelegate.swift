@@ -111,10 +111,32 @@ import UniformTypeIdentifiers
     private var lastRestoredProject: String?
     private var lastRestoredWindowSession: Int?
     private struct FileCatalog {
+        enum Kind { case file, directory, linkedDirectory }
+        static let resourceKeys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey]
         var files: [String] = []
         var directories: Set<String> = []
+        var linkedDirectories: Set<String> = []
+
+        func kind(of relative: String) -> Kind? {
+            if linkedDirectories.contains(relative) { return .linkedDirectory }
+            if directories.contains(relative) { return .directory }
+            return files.contains(relative) ? .file : nil
+        }
+
+        static func kind(at url: URL) -> Kind? {
+            guard let info = try? url.resourceValues(forKeys: resourceKeys) else { return nil }
+            if info.isSymbolicLink == true {
+                var directory: ObjCBool = false
+                guard FileManager.default.fileExists(atPath: url.path, isDirectory: &directory), directory.boolValue else { return nil }
+                return .linkedDirectory
+            }
+            return info.isDirectory == true ? .directory : .file
+        }
     }
     private var sidebarCache: (root: String, date: Date, catalog: FileCatalog)?
+    private var sidebarCatalogDirty = false
+    private var directoryObserver: ProjectDirectoryObserver?
+    private var directoryRefresh: Task<Void, Never>?
     private var pendingURLs: [URL] = []
     private var restoringDocument = false
 
@@ -410,7 +432,11 @@ import UniformTypeIdentifiers
                 present(error)
             }
         }
-        workspace.onWorkspaceGeometry = { [weak self] in self?.queueViewPersistence() }
+        workspace.onWorkspaceGeometry = { [weak self] in
+            guard let self else { return }
+            queueViewPersistence()
+            if workspace.mode == .files, workspace.sidebarVisible, sidebarCache == nil || sidebarCatalogDirty { updateRows() }
+        }
         workspace.onExpandGroups = { [weak self] expanded in
             guard let self else { return }
             switch workspace.mode {
@@ -576,6 +602,7 @@ import UniformTypeIdentifiers
             window.representedURL = nil
             window.isDocumentEdited = false
             restoredRoot = nil
+            observeProjectDirectory(nil)
             lastRestoredProject = nil
             primaryPreviewEntry = nil
             basePDFEntries.removeAll()
@@ -628,7 +655,7 @@ import UniformTypeIdentifiers
             expandedFileDirectories.removeAll()
             collapsedSearchDirectories.removeAll()
             hiddenPreviews.removeAll()
-            sidebarCache = nil
+            observeProjectDirectory(project)
             lastRestoredProject = nil
             workspace.restorePrimaryPreviewOrder(savedView(project.mainPath)?["primaryPreviewOrder"] as? [String] ?? [])
             let saved = savedView(project.mainPath)?["baseTabs"] as? Data
@@ -1332,30 +1359,78 @@ import UniformTypeIdentifiers
             .map { .init(title: $0.title, subtitle: $0.location, path: $0.path, line: $0.line) }
     }
 
+    private func observeProjectDirectory(_ project: Project?) {
+        directoryRefresh?.cancel()
+        directoryRefresh = nil
+        directoryObserver = nil
+        sidebarCache = nil
+        sidebarCatalogDirty = false
+        guard let project, !project.isMarkdown else { return }
+        let root = project.root
+        directoryObserver = ProjectDirectoryObserver(root: root) { [weak self] changes in
+            self?.projectDirectoryChanged(changes, in: root)
+        }
+    }
+
+    private func projectDirectoryChanged(_ changes: ProjectDirectoryObserver.Change, in root: String) {
+        guard state.entry?.project.root == root else { return }
+        let affectedParents: Set<String>?
+        if case let .paths(paths) = changes {
+            let base = URL(fileURLWithPath: root, isDirectory: true)
+            let catalog = sidebarCache?.catalog
+            // FSEvents can report an earlier creation flag again when the same file is edited.
+            let changed = paths.filter { path in
+                guard let catalog else { return true }
+                return catalog.kind(of: path) != FileCatalog.kind(at: base.appendingPathComponent(path))
+            }
+            guard !changed.isEmpty else { return }
+            affectedParents = Set(changed.map { ($0 as NSString).deletingLastPathComponent })
+        } else {
+            affectedParents = nil
+        }
+        sidebarCatalogDirty = true
+        guard workspace.mode == .files, workspace.sidebarVisible else { return }
+        if let affectedParents {
+            guard affectedParents.contains(where: { $0.isEmpty || workspace.showsExpandedFileDirectory($0) }) else { return }
+        }
+        directoryRefresh?.cancel()
+        directoryRefresh = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(250)) }
+            catch { return }
+            guard let self else { return }
+            directoryRefresh = nil
+            guard state.entry?.project.root == root, workspace.mode == .files, workspace.sidebarVisible,
+                  sidebarCatalogDirty else { return }
+            updateRows()
+        }
+    }
+
     private func currentFileCatalog() -> FileCatalog {
         guard let project = state.entry?.project else { return FileCatalog() }
-        if let cache = sidebarCache, cache.root == project.root, Date().timeIntervalSince(cache.date) < 4 { return cache.catalog }
+        if let cache = sidebarCache, !sidebarCatalogDirty, cache.root == project.root,
+           Date().timeIntervalSince(cache.date) < 4 { return cache.catalog }
         let base = URL(fileURLWithPath: project.root, isDirectory: true).resolvingSymlinksInPath()
         let prefix = base.path.hasSuffix("/") ? base.path : base.path + "/"
         var files = Set(project.files.map(\.relativePath))
         var unscannedFiles = files
         var directories = Set<String>()
-        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey]
+        var linkedDirectories = Set<String>()
         if !project.isMarkdown,
-           let walker = FileManager.default.enumerator(at: base, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles, .skipsPackageDescendants]) {
+           let walker = FileManager.default.enumerator(at: base, includingPropertiesForKeys: Array(FileCatalog.resourceKeys),
+                                                       options: [.skipsPackageDescendants]) {
             while files.count < 1800, let file = walker.nextObject() as? URL {
                 let path = file.path.hasPrefix(prefix) ? file.path : file.standardizedFileURL.path
-                guard path.hasPrefix(prefix), let info = try? file.resourceValues(forKeys: keys) else { continue }
+                guard path.hasPrefix(prefix), let kind = FileCatalog.kind(at: file) else { continue }
                 let relative = String(path.dropFirst(prefix.count))
-                if info.isSymbolicLink == true {
-                    // Foundation enumerates links as leaves. Read only target metadata to choose the row type.
-                    var isDirectory: ObjCBool = false
-                    if directories.count < 1800, FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue {
+                switch kind {
+                case .linkedDirectory:
+                    if directories.count < 1800 {
                         directories.insert(relative)
+                        linkedDirectories.insert(relative)
                     }
-                } else if info.isDirectory == true {
+                case .directory:
                     if directories.count < 1800 { directories.insert(relative) }
-                } else {
+                case .file:
                     files.insert(relative)
                     unscannedFiles.remove(relative)
                 }
@@ -1375,8 +1450,10 @@ import UniformTypeIdentifiers
                 parent = (parent as NSString).deletingLastPathComponent
             }
         }
-        let catalog = FileCatalog(files: files.sorted { $0.localizedStandardCompare($1) == .orderedAscending }, directories: directories)
+        let catalog = FileCatalog(files: files.sorted { $0.localizedStandardCompare($1) == .orderedAscending },
+                                  directories: directories, linkedDirectories: linkedDirectories)
         sidebarCache = (project.root, Date(), catalog)
+        sidebarCatalogDirty = false
         return catalog
     }
 

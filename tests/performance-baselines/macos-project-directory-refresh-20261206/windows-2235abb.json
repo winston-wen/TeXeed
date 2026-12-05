@@ -1,0 +1,30 @@
+{
+  "reference": "2235abb",
+  "rawJob": "ole-files-launch-win-2235abb-1796500112209",
+  "rawEvents": "watch-r1/events.jsonl",
+  "nativeArguments": ["--external-file-watch-only"],
+  "durationSeconds": 6.89,
+  "exitCode": 0,
+  "visible": {
+    "directory": "watched",
+    "createdFile": "watched/added.txt",
+    "createEventToVisibleMSApprox": 260,
+    "deleteEventToInvisibleMSApprox": 242,
+    "debounceMS": 250,
+    "remainedExpanded": true,
+    "sourceFocusPreserved": true,
+    "sourceCaret": {"line": 3, "column": 8, "utf16": 48}
+  },
+  "collapsed": {
+    "observedWithoutChildrenMS": 750,
+    "childrenOnNextExpansion": ["added.txt", "keep.txt"],
+    "sourceCaretUTF16": 48
+  },
+  "hidden": {
+    "unfilteredIncludes": [".notes", ".notes/inside.txt", ".note.txt", "watched", "watched/keep.txt", "main.tex", "hidden.txt"],
+    "filterDotNote": [".note.txt"],
+    "filterInside": [".notes", ".notes/inside.txt"]
+  },
+  "directoryLinkVisible": true,
+  "directoryLinkDescendantsDisplayed": false
+}

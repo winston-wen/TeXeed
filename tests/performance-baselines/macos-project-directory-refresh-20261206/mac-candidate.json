@@ -1,0 +1,54 @@
+{
+  "additionalChecks": {
+    "collapsedDirectoryDeferredRefresh": true,
+    "contentWriteKeptCache": true,
+    "linkedDirectoryIsALeaf": true,
+    "newProjectObservationActive": true,
+    "oldProjectObservationCancelled": true,
+    "twoCreatedFilesAppearedTogether": true
+  },
+  "createAutomaticMS": 276.864334,
+  "createObservedMS": 276.865,
+  "expandedDirectoryPreserved": true,
+  "hiddenChild": true,
+  "hiddenDirectory": true,
+  "hiddenFile": true,
+  "initialRows": [
+    ".notes",
+    "watched",
+    ".note.txt",
+    "main.tex · 主文件"
+  ],
+  "removeAutomaticMS": 259.504209,
+  "removeObservedMS": 259.504834,
+  "rowsAfterCreate": [
+    ".notes",
+    "inside.txt",
+    "watched",
+    "added-second.txt",
+    "added.txt",
+    "keep.txt",
+    ".note.txt",
+    "main.tex · 主文件"
+  ],
+  "rowsAfterExplicitExpand": [
+    ".notes",
+    "inside.txt",
+    "watched",
+    "keep.txt",
+    ".note.txt",
+    "main.tex · 主文件"
+  ],
+  "rowsAfterRemove": [
+    ".notes",
+    "inside.txt",
+    "watched",
+    "keep.txt",
+    ".note.txt",
+    "main.tex · 主文件"
+  ],
+  "sourceCaretPreservedUTF16": 48,
+  "windowStayedHidden": true,
+  "originalBytesAndMtimePreserved": true,
+  "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+}
