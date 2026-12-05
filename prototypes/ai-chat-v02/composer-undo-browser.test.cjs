@@ -1,0 +1,135 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const undo = process.platform === 'darwin' ? 'Meta+z' : 'Control+z';
+  const redo = process.platform === 'darwin' ? 'Meta+Shift+z' : 'Control+Shift+z';
+  const selectAll = process.platform === 'darwin' ? 'Meta+a' : 'Control+a';
+  const fixture = name => pathToFileURL(path.join(__dirname, name)).href + '?test=1';
+  try {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+    page.setDefaultTimeout(3500);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const composer = page.locator('#composer');
+
+    async function append(text) {
+      await composer.focus();
+      await page.keyboard.press('End');
+      await page.keyboard.type(text);
+    }
+
+    async function erase() {
+      await page.keyboard.press(selectAll);
+      await page.keyboard.press('Backspace');
+      assert.equal(await composer.inputValue(), '');
+      await page.keyboard.press(undo);
+      assert.equal(await composer.inputValue(), 'ab');
+      await page.keyboard.press(redo);
+      assert.equal(await composer.inputValue(), '');
+    }
+
+    await page.goto(fixture('index.html'));
+    await page.evaluate(() => {
+      state.conversations = [
+        { id: 'left', title: '左栏会话', draft: '左栏原稿', turns: [], entries: [], next: 1 },
+        { id: 'right', title: '另一会话', draft: '左栏原稿ab', turns: [], entries: [], next: 1 }
+      ];
+      state.active = 'left';
+      state.reviewPinnedTurns = [];
+      state.reviewTemporaryTurns = [];
+      renderConversation();
+      persist();
+    });
+    await append('ab');
+    await page.evaluate(() => renderConversation());
+    await page.keyboard.press(undo);
+    assert.match(await composer.inputValue(), /^左栏原稿a?$/);
+    await page.keyboard.press(redo);
+    assert.equal(await composer.inputValue(), '左栏原稿ab');
+    await page.evaluate(() => openConversation('right'));
+    await composer.focus();
+    await page.keyboard.press(undo);
+    assert.equal(await composer.inputValue(), '左栏原稿ab');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem(KEY)).conversations.map(row => row.draft)),
+      ['左栏原稿ab', '左栏原稿ab']);
+
+    await page.evaluate(() => {
+      state.conversations.forEach(row => { row.draft = ''; });
+      openConversation('left');
+    });
+    await append('ab');
+    await erase();
+    await page.evaluate(() => openConversation('right'));
+    assert.equal(await composer.evaluate(editor => editor === document.activeElement), true);
+    await page.keyboard.press(undo);
+    assert.equal(await composer.inputValue(), '');
+    await append('xy');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem(KEY)).conversations.map(row => row.draft)),
+      ['', 'xy']);
+    await page.locator('#send').click();
+    assert.equal(await composer.inputValue(), '', await page.locator('#status').textContent());
+    await composer.focus();
+    await page.keyboard.press(undo);
+    assert.equal(await composer.inputValue(), '');
+
+    await page.goto(fixture('branching.html'));
+    await page.evaluate(() => {
+      const fixture = branchDemo.getState();
+      fixture.sessions = [
+        { id: 'root', title: '上游', draft: '左栏原稿ab', parent: null, source: null, turns: [
+          { id: 'root-turn', question: '问题', answer: [{ id: 'source', kind: 'paragraph', text: '来源文字。' }] }
+        ] },
+        { id: 'child', title: '追问', draft: '左栏原稿', parent: 'root', turns: [],
+          source: { blockId: 'source', endBlockId: 'source', textOffset: 0, endTextOffset: 2, quote: '来源' } }
+      ];
+      fixture.active = fixture.selected = 'child';
+      fixture.pending = null;
+      fixture.bookmarks = [];
+      branchDemo.setState(fixture);
+    });
+    await append('ab');
+    await page.locator('#back-source').click();
+    await composer.focus();
+    await page.keyboard.press(undo);
+    assert.equal(await composer.inputValue(), '左栏原稿ab');
+    assert.deepEqual(await page.evaluate(() => branchDemo.getState().sessions.map(row => row.draft)),
+      ['左栏原稿ab', '左栏原稿ab']);
+    await page.evaluate(() => {
+      const fixture = branchDemo.getState();
+      fixture.sessions.forEach(row => { row.draft = ''; });
+      fixture.active = fixture.selected = 'child';
+      branchDemo.setState(fixture);
+    });
+    await append('ab');
+    await erase();
+    await page.locator('#back-source').click();
+    await composer.focus();
+    await page.keyboard.press(undo);
+    assert.equal(await composer.inputValue(), '');
+    await append('xy');
+    assert.deepEqual(await page.evaluate(() => branchDemo.getState().sessions.map(row => row.draft)), ['xy', '']);
+    await composer.evaluate(editor => {
+      const data = new DataTransfer();
+      data.items.add(new File(['附件正文'], 'fixture.txt', { type: 'text/plain' }));
+      editor.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await page.waitForFunction(() => branchDemo.getState().sessions[0].attachments?.some(file => file.name === 'fixture.txt'));
+    assert.equal(await composer.inputValue(), 'xy');
+    await page.locator('#send').click();
+    assert.equal(await composer.inputValue(), '', await page.locator('#status').textContent());
+    await composer.focus();
+    await page.keyboard.press(undo);
+    assert.equal(await composer.inputValue(), '');
+
+    assert.deepEqual(errors, []);
+    console.log('PASS composer undo after refresh and draft changes with equal text or no text');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

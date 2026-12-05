@@ -608,10 +608,17 @@
     if (pending) { const text = document.createElement('div'); text.className = 'context-text'; const strong = document.createElement('strong'); strong.textContent = pending.kind === 'branch' ? '新开追问型会话' : '引用到当前会话'; text.append(strong, document.createTextNode('　' + pending.quote)); if (pending.sourceKind === 'math') renderReferencePreview(text, { kind: 'math', quote: pending.quote, svg: pending.svg, large: pending.large }); box.appendChild(text); const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = '取消'; cancel.id = 'cancel-context'; box.appendChild(cancel); }
     composer.placeholder = pending && pending.kind === 'branch' ? '写下追问；发送后创建追问会话……' : '继续当前会话……';
   }
+  let composerDraftConversation, composerDraftIsBranch;
   function setComposer() {
     $('mention-menu').hidden = true;
     const pending = state.pending && state.pending.parentId === state.active ? state.pending : null;
-    composer.value = pending && pending.kind === 'branch' ? (pending.draft || '') : (current().draft || '');
+    const isBranch = pending?.kind === 'branch';
+    const draft = (isBranch ? pending.draft : current().draft) || '';
+    if (composerDraftConversation !== undefined &&
+        (composerDraftConversation !== state.active || composerDraftIsBranch !== isBranch)) loadComposerDraft(composer, draft);
+    else composer.value = draft;
+    composerDraftConversation = state.active;
+    composerDraftIsBranch = isBranch;
     renderModelChoices();
     renderComposerContext(); renderReferencesButton(); renderMainAttachments(); renderFollowups();
   }
@@ -1025,7 +1032,8 @@
     if (!save()) { state = JSON.parse(previousState); $('status').textContent = '无法保存本次问题，输入内容已保留。'; composer.focus(); return; }
     mentionUndo.delete(previousSessionId); mentionUndo.delete(previousSessionId + ':branch'); mentionHistoryInput = false;
     if (branching) { try { localStorage.removeItem(draftKey(previousSessionId)); localStorage.removeItem(referencesKey(previousSessionId)); } catch { /* The sent snapshot has already been saved. */ } }
-    composer.value = ''; if (branching || hadInitialSource || formResponses.length || formAssessment) renderTranscript(); else { refreshLocalSources(sentReferences); transcript.appendChild(renderTurn(current().turns.at(-1), current().turns.length - 1)); refreshReferenceClips(); } setComposer();
+    if (!branching) loadComposerDraft(composer, '');
+    if (branching || hadInitialSource || formResponses.length || formAssessment) renderTranscript(); else { refreshLocalSources(sentReferences); transcript.appendChild(renderTurn(current().turns.at(-1), current().turns.length - 1)); refreshReferenceClips(); } setComposer();
     queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; });
     $('status').textContent = gradingPaused ? gradePausedMessage : '已保存示例问题和附件；下方是预设答复，未连接 AI。';
   }

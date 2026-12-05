@@ -1,0 +1,274 @@
+{
+  "contextMenus" : [
+    {
+      "focusOther" : true,
+      "hitComposer" : true,
+      "items" : [
+        {
+          "enabled" : true,
+          "targetsClickedEditor" : true,
+          "title" : "剪切"
+        },
+        {
+          "enabled" : true,
+          "targetsClickedEditor" : true,
+          "title" : "复制"
+        },
+        {
+          "enabled" : false,
+          "targetsClickedEditor" : true,
+          "title" : "粘贴"
+        }
+      ],
+      "pane" : "left",
+      "selectionLength" : 2
+    },
+    {
+      "focusOther" : true,
+      "hitComposer" : true,
+      "items" : [
+        {
+          "enabled" : true,
+          "targetsClickedEditor" : true,
+          "title" : "剪切"
+        },
+        {
+          "enabled" : true,
+          "targetsClickedEditor" : true,
+          "title" : "复制"
+        },
+        {
+          "enabled" : false,
+          "targetsClickedEditor" : true,
+          "title" : "粘贴"
+        }
+      ],
+      "pane" : "right",
+      "selectionLength" : 2
+    }
+  ],
+  "frontmostAppUnchanged" : true,
+  "leftUsesWindowManager" : false,
+  "redoEvent" : [
+    "z",
+    "Z"
+  ],
+  "rightUsesWindowManager" : false,
+  "sharedTextManagers" : false,
+  "snapshots" : [
+    {
+      "disk" : {
+        "conversation-a" : "左栏原稿",
+        "conversation-b" : "右栏原稿",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "左栏原稿",
+      "leftCanRedo" : false,
+      "leftCanUndo" : false,
+      "leftCaret" : 4,
+      "phase" : "loaded",
+      "redoEnabled" : false,
+      "redoTarget" : "left",
+      "right" : "右栏原稿",
+      "rightCanRedo" : false,
+      "rightCanUndo" : false,
+      "rightCaret" : 4,
+      "undoEnabled" : false,
+      "undoTarget" : "left"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "左栏原稿ab",
+        "conversation-b" : "右栏原稿",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "左栏原稿ab",
+      "leftCanRedo" : false,
+      "leftCanUndo" : true,
+      "leftCaret" : 6,
+      "phase" : "left-typed",
+      "redoEnabled" : false,
+      "redoTarget" : "left",
+      "right" : "右栏原稿",
+      "rightCanRedo" : false,
+      "rightCanUndo" : false,
+      "rightCaret" : 4,
+      "undoEnabled" : true,
+      "undoTarget" : "left"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "左栏原稿ab",
+        "conversation-b" : "右栏原稿xy",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "左栏原稿ab",
+      "leftCanRedo" : false,
+      "leftCanUndo" : true,
+      "leftCaret" : 6,
+      "phase" : "both-typed",
+      "redoEnabled" : false,
+      "redoTarget" : "left",
+      "right" : "右栏原稿xy",
+      "rightCanRedo" : false,
+      "rightCanUndo" : true,
+      "rightCaret" : 6,
+      "undoEnabled" : true,
+      "undoTarget" : "left"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "左栏原稿",
+        "conversation-b" : "右栏原稿xy",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "左栏原稿",
+      "leftCanRedo" : true,
+      "leftCanUndo" : false,
+      "leftCaret" : 4,
+      "phase" : "quartz-command-z",
+      "redoEnabled" : true,
+      "redoTarget" : "left",
+      "right" : "右栏原稿xy",
+      "rightCanRedo" : false,
+      "rightCanUndo" : true,
+      "rightCaret" : 6,
+      "undoEnabled" : false,
+      "undoTarget" : "left"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "左栏原稿ab",
+        "conversation-b" : "右栏原稿xy",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "左栏原稿ab",
+      "leftCanRedo" : false,
+      "leftCanUndo" : true,
+      "leftCaret" : 6,
+      "phase" : "quartz-shift-command-z",
+      "redoEnabled" : false,
+      "redoTarget" : "left",
+      "right" : "右栏原稿xy",
+      "rightCanRedo" : false,
+      "rightCanUndo" : true,
+      "rightCaret" : 6,
+      "undoEnabled" : true,
+      "undoTarget" : "left"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "左栏原稿ab",
+        "conversation-b" : "右栏原稿",
+        "conversation-c" : "ab"
+      },
+      "focus" : "right",
+      "left" : "左栏原稿ab",
+      "leftCanRedo" : false,
+      "leftCanUndo" : true,
+      "leftCaret" : 0,
+      "phase" : "quartz-right-undo",
+      "redoEnabled" : true,
+      "redoTarget" : "right",
+      "right" : "右栏原稿",
+      "rightCanRedo" : true,
+      "rightCanUndo" : false,
+      "rightCaret" : 4,
+      "undoEnabled" : false,
+      "undoTarget" : "right"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "左栏原稿ab",
+        "conversation-b" : "右栏原稿xy",
+        "conversation-c" : "ab"
+      },
+      "focus" : "right",
+      "left" : "左栏原稿ab",
+      "leftCanRedo" : false,
+      "leftCanUndo" : true,
+      "leftCaret" : 0,
+      "phase" : "quartz-right-redo",
+      "redoEnabled" : false,
+      "redoTarget" : "right",
+      "right" : "右栏原稿xy",
+      "rightCanRedo" : false,
+      "rightCanUndo" : true,
+      "rightCaret" : 6,
+      "undoEnabled" : true,
+      "undoTarget" : "right"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "",
+        "conversation-b" : "右栏原稿xy",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "",
+      "leftCanRedo" : false,
+      "leftCanUndo" : false,
+      "leftCaret" : 0,
+      "phase" : "accepted-send-kept-other-history",
+      "redoEnabled" : false,
+      "redoTarget" : "left",
+      "right" : "右栏原稿xy",
+      "rightCanRedo" : false,
+      "rightCanUndo" : true,
+      "rightCaret" : 6,
+      "undoEnabled" : false,
+      "undoTarget" : "left"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "ab",
+        "conversation-b" : "右栏原稿xy",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "ab",
+      "leftCanRedo" : false,
+      "leftCanUndo" : false,
+      "leftCaret" : 2,
+      "phase" : "same-text-conversation-switch",
+      "redoEnabled" : false,
+      "redoTarget" : "left",
+      "right" : "右栏原稿xy",
+      "rightCanRedo" : false,
+      "rightCanUndo" : true,
+      "rightCaret" : 6,
+      "undoEnabled" : false,
+      "undoTarget" : "left"
+    },
+    {
+      "disk" : {
+        "conversation-a" : "ab",
+        "conversation-b" : "右栏原稿xy",
+        "conversation-c" : "ab"
+      },
+      "focus" : "left",
+      "left" : "ab",
+      "leftCanRedo" : false,
+      "leftCanUndo" : false,
+      "leftCaret" : 2,
+      "phase" : "right-reopened",
+      "redoEnabled" : false,
+      "redoTarget" : "left",
+      "right" : "右栏原稿xy",
+      "rightCanRedo" : false,
+      "rightCanUndo" : false,
+      "rightCaret" : 6,
+      "undoEnabled" : false,
+      "undoTarget" : "left"
+    }
+  ],
+  "undoEvent" : [
+    "z",
+    "z"
+  ]
+}

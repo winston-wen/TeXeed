@@ -539,6 +539,7 @@ enum AIKeychain {
             if composer.string != draft { replaceComposerText(draft) }
             loadingDraft = false
         }
+        if replacingConversation { composer.resetDraftUndo() }
         composer.isEditable = next != nil && !savingFollowUps
         referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
         let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
@@ -756,6 +757,7 @@ enum AIKeychain {
             else { return false }
         loadingDraft = true
         replaceComposerText("")
+        composer.resetDraftUndo()
         loadingDraft = false
         refreshSend()
         return true
@@ -4247,10 +4249,28 @@ private extension NSAttributedString.Key {
     var attachmentProject: ExplorerPreferences?
     var mentionKey: ((NSEvent) -> Bool)?
     var endMentions: (() -> Void)?
+    private let draftUndo = UndoManager()
+
+    override var undoManager: UndoManager? { draftUndo }
+
+    func resetDraftUndo() {
+        breakUndoCoalescing()
+        draftUndo.removeAllActions()
+    }
+
+    @objc private func undo(_ sender: Any?) {
+        if isEditable, draftUndo.canUndo { draftUndo.undo() }
+    }
+
+    @objc private func redo(_ sender: Any?) {
+        if isEditable, draftUndo.canRedo { draftUndo.redo() }
+    }
 
     override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(undo(_:)) { return isEditable && draftUndo.canUndo }
+        if item.action == #selector(redo(_:)) { return isEditable && draftUndo.canRedo }
         if item.action == #selector(paste(_:)), isEditable,
            NSPasteboard.general.availableType(from: [.fileURL, .png, .tiff]) != nil { return true }
         return super.validateUserInterfaceItem(item)
