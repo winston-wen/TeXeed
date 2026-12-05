@@ -432,14 +432,17 @@ final class PDFPreview: NSView {
             if viewer.minScaleFactor != minimum { viewer.minScaleFactor = minimum }
             applyScale(CGFloat(position.zoom))
         }
-        guard position.page <= document.pageCount, let x = position.x, let y = position.y, x.isFinite, y.isFinite else {
-            viewer.go(to: page)
-            return
-        }
         let bounds = page.bounds(for: viewer.displayBox)
-        let source = CGPoint(x: x, y: y)
-        let display = cropMap(on: position.page - 1)?.displayPoint(for: source) ?? source
-        let point = CGPoint(x: min(max(display.x, bounds.minX), bounds.maxX), y: min(max(display.y, bounds.minY), bounds.maxY))
+        let point: CGPoint
+        if position.page <= document.pageCount, let x = position.x, let y = position.y, x.isFinite, y.isFinite {
+            let source = CGPoint(x: x, y: y)
+            let display = cropMap(on: position.page - 1)?.displayPoint(for: source) ?? source
+            point = CGPoint(x: min(max(display.x, bounds.minX), bounds.maxX),
+                            y: min(max(display.y, bounds.minY), bounds.maxY))
+        } else {
+            // A saved page without a point must still put that page at the reading center.
+            point = CGPoint(x: bounds.midX, y: bounds.midY)
+        }
         viewer.go(to: page)
         guard let scroll = viewer.documentView?.enclosingScrollView else { return }
         let viewport = viewer.convert(scroll.contentView.bounds, from: scroll.contentView)
@@ -605,15 +608,39 @@ final class PDFPreview: NSView {
         if let number = Int(pageField.stringValue), number > 0,
            let document = viewer.document, number <= document.pageCount,
            let page = document.page(at: number - 1) {
-            noteUserNavigation()
-            viewer.go(to: page)
+            navigateFromToolbar(to: page, in: document)
         }
         window?.makeFirstResponder(viewer)
         updateControls()
     }
 
-    @objc private func previousPage() { noteUserNavigation(); viewer.goToPreviousPage(self) }
-    @objc private func nextPage() { noteUserNavigation(); viewer.goToNextPage(self) }
+    @objc private func previousPage() { navigateFromToolbar(by: -1) }
+    @objc private func nextPage() { navigateFromToolbar(by: 1) }
+
+    private func navigateFromToolbar(by offset: Int) {
+        guard let document = viewer.document, let current = viewer.currentPage else { return }
+        let currentIndex = document.index(for: current)
+        guard (0..<document.pageCount).contains(currentIndex) else { return }
+        let index = currentIndex + offset
+        guard (0..<document.pageCount).contains(index), let page = document.page(at: index) else { return }
+        navigateFromToolbar(to: page, in: document)
+        updateControls()
+    }
+
+    private func navigateFromToolbar(to page: PDFPage, in document: PDFDocument) {
+        noteUserNavigation()
+        viewer.go(to: page)
+        guard let clip = viewer.documentView?.enclosingScrollView?.contentView else { return }
+        let viewport = viewer.convert(clip.bounds, from: clip)
+        let bounds = viewer.convert(page.bounds(for: viewer.displayBox), from: page)
+        guard bounds.height <= viewport.height,
+              let anchor = captureViewportAnchor(), anchor.page !== page else { return }
+        // When several short pages fit, PDFKit may select a page without moving the viewport.
+        let point = viewer.convert(CGPoint(x: viewport.midX, y: bounds.midY), to: page)
+        let center = CGPoint(x: viewport.width / 2, y: viewport.height / 2)
+        restoreViewportAnchor(.init(document: document, page: page, point: point, offset: center, viewportSize: viewport.size))
+    }
+
     @objc private func fitWidth() {
         let anchor = captureViewportAnchor()
         noteUserNavigation()

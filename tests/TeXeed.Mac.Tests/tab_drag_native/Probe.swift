@@ -16,17 +16,23 @@ private struct DockProbe {
         init(_ message: String) { errorDescription = message }
     }
 
-    static func main() async {
-        do { try await run() }
-        catch {
-            FileHandle.standardError.write(Data("FAIL: \(error.localizedDescription)\n".utf8))
-            exit(1)
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do {
+                try await run()
+                exit(0)
+            } catch {
+                FileHandle.standardError.write(Data("FAIL: \(error.localizedDescription)\n".utf8))
+                exit(1)
+            }
         }
+        app.run()
     }
 
     private static func run() async throws {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
         let delegate = AppDelegate()
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try need(app.windows.first { $0.title == "TeXeed" }, "The app did not open its window")
@@ -43,11 +49,16 @@ private struct DockProbe {
         let docks = workspace.additionalDocks
         if CommandLine.arguments.contains("--reopen") {
             let fixture = try JSONDecoder().decode(PersistedFixture.self, from: Data(contentsOf: project.appendingPathComponent("dock-state.json")))
-            try await until("Reopening independent PDFs with both reading positions") {
-                docks.layoutState == fixture.layout
-                    && docks.preview(for: b)?.currentPageNumber == 2 && docks.preview(for: c)?.currentPageNumber == 3
-                    && abs((docks.preview(for: b)?.readingState()?.zoom ?? 0) - 1.17) < 0.03
-                    && abs((docks.preview(for: c)?.readingState()?.zoom ?? 0) - 1.28) < 0.03
+            do {
+                try await until("Reopening independent PDFs with both reading positions") {
+                    docks.layoutState == fixture.layout
+                        && previewMatches(docks.preview(for: b), page: 2, scale: 1.17)
+                        && previewMatches(docks.preview(for: c), page: 3, scale: 1.28)
+                }
+            } catch {
+                log("Reopened PDF readings beta \(String(describing: docks.preview(for: b)?.readingState())), "
+                    + "gamma \(String(describing: docks.preview(for: c)?.readingState()))")
+                throw error
             }
             try check(workspace.baseTabLayout.group(owning: WorkspaceView.sourceTabKey(c)) == fixture.sourceGroup,
                       "Reopening lost the source's base group")
@@ -291,6 +302,17 @@ private struct DockProbe {
         let extent = outer.isVertical ? outer.bounds.width : outer.bounds.height
         outer.setPosition(extent * 0.64, ofDividerAt: 0)
         try await until("Moving the outer divider did not update persisted geometry") { abs((docks.layoutState?.outerRatio ?? 0) - 0.64) < 0.03 }
+        do {
+            try await until("Divider changes preserved each PDF's explicitly restored page center") {
+                previewMatches(secondPreview, page: 2, scale: 1.17)
+                    && previewMatches(thirdPreview, page: 3, scale: 1.28)
+            }
+        } catch {
+            log("PDF readings before save beta \(String(describing: secondPreview.readingState())), "
+                + "gamma \(String(describing: thirdPreview.readingState()))")
+            throw error
+        }
+        try await verifyDockedPDFToolbar(thirdPreview, in: window, scale: 1.28)
         let saved = try need(docks.layoutState, "No layout to reopen")
         try click(header(firstConversation, workspace))
         firstComposer.insertText(" · 更新", replacementRange: NSRange(location: firstComposer.string.utf16.count, length: 0))
@@ -300,7 +322,60 @@ private struct DockProbe {
         try JSONEncoder().encode(fixture).write(to: project.appendingPathComponent("dock-state.json"))
         try await Task.sleep(for: .milliseconds(500))
         UserDefaults.standard.synchronize()
+        let projects = try need(UserDefaults.standard.dictionary(forKey: "projectViews"), "Missing saved project view")
+        let savedView = try need(projects[a] as? [String: Any], "Missing saved view for the first project entry")
+        let savedPDFs = try need(savedView["pdfReadings"] as? Data, "Missing saved PDF positions")
+        let readings = try JSONDecoder().decode([String: PDFReadingState].self, from: savedPDFs)
+        try check(readings[b]?.page == 2 && readings[c]?.page == 3
+                    && abs((readings[b]?.zoom ?? 0) - 1.17) < 0.03 && abs((readings[c]?.zoom ?? 0) - 1.28) < 0.03,
+                  "Saved beta/gamma positions differ before the fresh process: \(readings)")
+        log("PASS saved each docked PDF's independent page and zoom before the fresh process")
         try Data().write(to: project.appendingPathComponent("verified"))
+    }
+
+    private static func previewMatches(_ preview: PDFPreview?, page: Int, scale: Double) -> Bool {
+        guard let preview, let reading = preview.readingState() else { return false }
+        return preview.currentPageNumber == page && reading.page == page && abs(reading.zoom - scale) < 0.03
+    }
+
+    private static func verifyDockedPDFToolbar(_ preview: PDFPreview, in window: NSWindow, scale: Double) async throws {
+        let controls = walk(preview)
+        let viewer = try need(controls.compactMap { $0 as? PDFView }.first, "Missing docked PDFKit view")
+        let pageField = try need(controls.compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "PDF 页码" },
+                                 "Missing docked page field")
+        func button(_ label: String) throws -> NSButton {
+            try need(controls.compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == label }, "Missing \(label)")
+        }
+        let previous = try button("上一页")
+        let next = try button("下一页")
+        try await until("The compressed three-page dock fits vertically") {
+            guard let document = viewer.document, let documentView = viewer.documentView,
+                  let clip = documentView.enclosingScrollView?.contentView else { return false }
+            return document.pageCount == 3 && documentView.bounds.height < clip.bounds.height
+        }
+        func expect(_ page: Int, after operation: String) async throws {
+            try await until("\(operation) kept the selected page in the PDF reading state") {
+                previewMatches(preview, page: page, scale: scale) && pageField.stringValue == String(page)
+            }
+        }
+        for (control, page) in [(previous, 2), (previous, 1), (next, 2), (next, 3)] {
+            try check(control.isEnabled, "\(control.title) is unavailable in the short PDF")
+            control.performClick(nil)
+            try await expect(page, after: control.title)
+        }
+        for page in [1, 3] {
+            try check(window.makeFirstResponder(pageField), "Could not focus the actual docked page field")
+            let editor = try need(pageField.currentEditor() as? NSTextView, "Missing native page field editor")
+            editor.insertText(String(page), replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+            let enter = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                  windowNumber: window.windowNumber, context: nil, characters: "\r",
+                                                  charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36),
+                                 "Could not make Return for the page field")
+            editor.keyDown(with: enter)
+            try check(pageField.currentEditor() == nil, "Return did not submit the docked page field")
+            try await expect(page, after: "Entering page \(page)")
+        }
+        log("PASS real PDF page field and previous/next buttons preserve the selected short page and manual zoom")
     }
 
     private static func measureHover(_ event: DockDrag, in workspace: WorkspaceView, groupID: String,
