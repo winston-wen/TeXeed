@@ -898,7 +898,12 @@
     if (!saveDraft()) { target.splice(target.length - added.length, added.length); return; }
     renderMainAttachments(); $('status').textContent = '已添加路径引用示例；原型不能读取本机路径。';
   }
-  const mentionExamples = [{ path: 'main.tex', kind: 'file' }, { path: 'chapters/', kind: 'directory' }, { path: 'chapters/introduction.tex', kind: 'file' }];
+  const projectFileDropType = 'application/x-texeed-project-file';
+  const mentionExamples = [
+    { path: 'main.tex', kind: 'file', sample: '\\documentclass{article}\n\\begin{document}\n示例项目。\n\\end{document}\n' },
+    { path: 'chapters/', kind: 'directory' },
+    { path: 'chapters/introduction.tex', kind: 'file', sample: '\\section{引言}\n这是项目里的示例章节。\n' }
+  ];
   let mentionSelection = 0, mentionHistoryInput = false;
   const mentionUndo = new Map();
   function mentionQuery() {
@@ -911,7 +916,16 @@
     const items = mentionExamples.filter(item => item.path.toLowerCase().includes(query.query));
     if (!items.length) { menu.hidden = true; return; }
     mentionSelection = Math.min(mentionSelection, items.length - 1);
-    items.forEach((item, index) => { const button = document.createElement('button'); button.type = 'button'; button.textContent = item.path; button.setAttribute('role', 'option'); button.setAttribute('aria-selected', String(index === mentionSelection)); button.addEventListener('mousedown', event => event.preventDefault()); button.addEventListener('click', () => insertMention(item)); menu.appendChild(button); });
+    items.forEach((item, index) => {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = item.path;
+      button.setAttribute('role', 'option'); button.setAttribute('aria-selected', String(index === mentionSelection));
+      button.draggable = true;
+      button.addEventListener('dragstart', event => {
+        event.dataTransfer.setData(projectFileDropType, item.path);
+        event.dataTransfer.effectAllowed = 'copy';
+      });
+      button.addEventListener('click', () => insertMention(item)); menu.appendChild(button);
+    });
     menu.hidden = false;
   }
   function insertMention(item) {
@@ -1153,9 +1167,8 @@
     if (!image) return;
     e.preventDefault(); appendFiles([image], referenceId);
   }
-  function transferAttachments(data, pathsOnly = false) {
+  function transferAttachments(data) {
     const files = Array.from(data.files || []), unused = new Set(files), rows = [];
-    const fileRow = file => pathsOnly ? {name:file.name,referenceKind:'file'} : file;
     for (const item of Array.from(data.items || [])) {
       if (item.kind !== 'file') continue;
       let entry = null;
@@ -1170,10 +1183,10 @@
       const match = file && (unused.has(file) ? file : files.find(candidate => unused.has(candidate) &&
         candidate.name === file.name && candidate.type === file.type && candidate.size === file.size));
       if (match || file && !files.length) {
-        rows.push(fileRow(match || file)); unused.delete(match);
+        rows.push(match || file); unused.delete(match);
       }
     }
-    return [...rows, ...Array.from(unused, fileRow)];
+    return [...rows, ...unused];
   }
   function pasteMain(e) {
     const data = e.clipboardData;
@@ -1185,12 +1198,19 @@
     }
   }
   composer.addEventListener('paste', pasteMain); $('reference-comment').addEventListener('paste', e => pasteImages(e, editingReference));
-  composer.addEventListener('dragover', e => { if (Array.from(e.dataTransfer?.types || []).includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  function hasAttachmentDrag(data) {
+    return Array.from(data?.types || []).some(type => type === 'Files' || type === projectFileDropType);
+  }
+  composer.addEventListener('dragover', e => { if (hasAttachmentDrag(e.dataTransfer)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
   composer.addEventListener('drop', e => {
     const data = e.dataTransfer;
-    if (!data || !Array.from(data.types || []).includes('Files')) return;
+    if (!hasAttachmentDrag(data)) return;
     e.preventDefault();
-    const files = transferAttachments(data, e.shiftKey);
+    const projectPath = data.getData(projectFileDropType);
+    const item = mentionExamples.find(example => example.path === projectPath);
+    const files = !item ? transferAttachments(data) : item.kind === 'directory' || e.shiftKey
+      ? [{ name: item.path.replace(/\/$/, ''), referenceKind: item.kind }]
+      : [new File([item.sample], item.path.split('/').at(-1), { type: 'text/plain' })];
     if (files.length) appendFiles(files);
   });
   function toggleAttachmentMenu() {

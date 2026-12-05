@@ -1,0 +1,52 @@
+{
+  "clear": {
+    "layoutMilliseconds": 4.7775,
+    "netLiveHeap": 882944,
+    "visibleControls": 23
+  },
+  "clearedRows": [
+    "sections",
+    "introduction.tex",
+    "method.tex",
+    "main.tex · 主文件",
+    "note-style.sty",
+    "other.tex",
+    "references.bib"
+  ],
+  "emptyMessage": true,
+  "fileQuery": {
+    "layoutMilliseconds": 2.170292,
+    "netLiveHeap": 166944,
+    "visibleControls": 14
+  },
+  "fileRows": [
+    "sections",
+    "method.tex"
+  ],
+  "folderQuery": {
+    "layoutMilliseconds": 1.653208,
+    "netLiveHeap": -544656,
+    "visibleControls": 11
+  },
+  "folderRows": [],
+  "secondMainRows": [
+    "sections",
+    "introduction.tex",
+    "method.tex",
+    "main.tex",
+    "note-style.sty",
+    "other.tex · 主文件",
+    "references.bib"
+  ],
+  "sourceCaret": [
+    7,
+    3
+  ],
+  "treeSelection": [
+    "method.tex",
+    null,
+    null,
+    null
+  ],
+  "macBuild": 61
+}

@@ -1,0 +1,10 @@
+{
+  "projectFile": "parts/notes.txt",
+  "outsideFile": "outside/notes.txt",
+  "directory": "empty",
+  "originalProjectText": "DROP-PROJECT-A1",
+  "changedProjectText": "DROP-PROJECT-A2",
+  "originalOutsideText": "DROP-OUTSIDE-B1",
+  "changedOutsideText": "DROP-OUTSIDE-B2",
+  "draft": "已有草稿，继续编辑。"
+}

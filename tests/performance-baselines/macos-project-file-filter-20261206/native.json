@@ -1,0 +1,674 @@
+{
+  "baselineVersion": "0.6.20 build 59 (c8121da)",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "candidateVersion": "0.6.20 build 59, basename filtering",
+  "fixture": "ResearchNote plus other.tex, 1260×767 AppKit content area",
+  "host": "Apple M6, macOS 27.2.1",
+  "measurementLimits": "Net live heap is the change within each measured stage, with visible AppKit table rows and caches. The sum is not a direct memory reading across the full workflow.",
+  "medians": {
+    "clear": {
+      "layoutMilliseconds": {
+        "baseline": 4.254,
+        "candidate": 4.748333,
+        "pairedDelta": 0.143084
+      },
+      "netLiveHeap": {
+        "baseline": 418976,
+        "candidate": 435360,
+        "pairedDelta": 14944
+      },
+      "visibleControls": {
+        "baseline": 23,
+        "candidate": 23,
+        "pairedDelta": 0
+      }
+    },
+    "fileQuery": {
+      "layoutMilliseconds": {
+        "baseline": 1.539458,
+        "candidate": 1.548417,
+        "pairedDelta": -0.06795799999999996
+      },
+      "netLiveHeap": {
+        "baseline": -68928,
+        "candidate": 165584,
+        "pairedDelta": 234000
+      },
+      "visibleControls": {
+        "baseline": 14,
+        "candidate": 14,
+        "pairedDelta": 0
+      }
+    },
+    "folderQuery": {
+      "layoutMilliseconds": {
+        "baseline": 2.550875,
+        "candidate": 1.590375,
+        "pairedDelta": -0.9311659999999999
+      },
+      "netLiveHeap": {
+        "baseline": -376752,
+        "candidate": -547264,
+        "pairedDelta": -178784
+      },
+      "visibleControls": {
+        "baseline": 16,
+        "candidate": 11,
+        "pairedDelta": -5
+      }
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "clear": {
+          "layoutMilliseconds": 3.895,
+          "netLiveHeap": 415712,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": false,
+        "fileQuery": {
+          "layoutMilliseconds": 1.440541,
+          "netLiveHeap": -70336,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 2.851083,
+          "netLiveHeap": -385120,
+          "visibleControls": 16
+        },
+        "folderRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex"
+        ],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 3.536834,
+          "netLiveHeap": 447584,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": true,
+        "fileQuery": {
+          "layoutMilliseconds": 1.372583,
+          "netLiveHeap": 160896,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 1.515083,
+          "netLiveHeap": -535904,
+          "visibleControls": 11
+        },
+        "folderRows": [],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "layoutMilliseconds": 3.75675,
+          "netLiveHeap": 427680,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": false,
+        "fileQuery": {
+          "layoutMilliseconds": 1.539458,
+          "netLiveHeap": -62960,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 2.278708,
+          "netLiveHeap": -394624,
+          "visibleControls": 16
+        },
+        "folderRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex"
+        ],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.850625,
+          "netLiveHeap": 435568,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": true,
+        "fileQuery": {
+          "layoutMilliseconds": 1.618417,
+          "netLiveHeap": 166256,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 1.347542,
+          "netLiveHeap": -553984,
+          "visibleControls": 11
+        },
+        "folderRows": [],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "layoutMilliseconds": 4.254,
+          "netLiveHeap": 423840,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": false,
+        "fileQuery": {
+          "layoutMilliseconds": 1.657,
+          "netLiveHeap": -63952,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 2.547417,
+          "netLiveHeap": -357264,
+          "visibleControls": 16
+        },
+        "folderRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex"
+        ],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 3.71,
+          "netLiveHeap": 429216,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": true,
+        "fileQuery": {
+          "layoutMilliseconds": 1.548417,
+          "netLiveHeap": 165376,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 1.483625,
+          "netLiveHeap": -536048,
+          "visibleControls": 11
+        },
+        "folderRows": [],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "layoutMilliseconds": 3.625541,
+          "netLiveHeap": 418976,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": false,
+        "fileQuery": {
+          "layoutMilliseconds": 1.514167,
+          "netLiveHeap": -81264,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 2.550875,
+          "netLiveHeap": -333168,
+          "visibleControls": 16
+        },
+        "folderRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex"
+        ],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.783167,
+          "netLiveHeap": 436240,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": true,
+        "fileQuery": {
+          "layoutMilliseconds": 1.719583,
+          "netLiveHeap": 165584,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 1.828875,
+          "netLiveHeap": -553792,
+          "visibleControls": 11
+        },
+        "folderRows": [],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "layoutMilliseconds": 4.355833,
+          "netLiveHeap": 413168,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": false,
+        "fileQuery": {
+          "layoutMilliseconds": 1.679334,
+          "netLiveHeap": -68928,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 3.331833,
+          "netLiveHeap": -348816,
+          "visibleControls": 16
+        },
+        "folderRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex"
+        ],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.748333,
+          "netLiveHeap": 435360,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": true,
+        "fileQuery": {
+          "layoutMilliseconds": 1.470917,
+          "netLiveHeap": 166064,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 1.590375,
+          "netLiveHeap": -547264,
+          "visibleControls": 11
+        },
+        "folderRows": [],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "layoutMilliseconds": 4.607833,
+          "netLiveHeap": 419648,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": false,
+        "fileQuery": {
+          "layoutMilliseconds": 2.044791,
+          "netLiveHeap": -69696,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 2.757125,
+          "netLiveHeap": -376752,
+          "visibleControls": 16
+        },
+        "folderRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex"
+        ],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.72425,
+          "netLiveHeap": 434592,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": true,
+        "fileQuery": {
+          "layoutMilliseconds": 1.411125,
+          "netLiveHeap": 166064,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 1.884708,
+          "netLiveHeap": -598848,
+          "visibleControls": 11
+        },
+        "folderRows": [],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "layoutMilliseconds": 4.80675,
+          "netLiveHeap": 418384,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": false,
+        "fileQuery": {
+          "layoutMilliseconds": 1.478583,
+          "netLiveHeap": -68640,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 2.367125,
+          "netLiveHeap": -388480,
+          "visibleControls": 16
+        },
+        "folderRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex"
+        ],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.949834,
+          "netLiveHeap": 432064,
+          "visibleControls": 23
+        },
+        "clearedRows": [
+          "sections",
+          "introduction.tex",
+          "method.tex",
+          "main.tex · 主文件",
+          "note-style.sty",
+          "other.tex",
+          "references.bib"
+        ],
+        "emptyMessage": true,
+        "fileQuery": {
+          "layoutMilliseconds": 1.564292,
+          "netLiveHeap": 165360,
+          "visibleControls": 14
+        },
+        "fileRows": [
+          "sections",
+          "method.tex"
+        ],
+        "folderQuery": {
+          "layoutMilliseconds": 2.018584,
+          "netLiveHeap": -545712,
+          "visibleControls": 11
+        },
+        "folderRows": [],
+        "sourceCaret": [
+          7,
+          3
+        ]
+      }
+    }
+  ],
+  "schedule": "Seven alternating pairs with fresh process, project copy and preferences",
+  "summedStageDeltas": {
+    "directoryThenFile": {
+      "layoutMilliseconds": {
+        "baseline": 4.204416999999999,
+        "candidate": 3.061292,
+        "deltas": [
+          -1.4039580000000003,
+          -0.8522069999999999,
+          -1.1723749999999997,
+          -0.5165839999999999,
+          -1.9498750000000005,
+          -1.5060830000000003,
+          -0.26283199999999995
+        ],
+        "pairedDelta": -1.1723749999999997
+      },
+      "netLiveHeap": {
+        "baseline": -446448,
+        "candidate": -381200,
+        "deltas": [
+          80448,
+          69856,
+          50544,
+          26224,
+          36544,
+          13664,
+          76768
+        ],
+        "pairedDelta": 50544
+      }
+    },
+    "throughClear": {
+      "layoutMilliseconds": {
+        "baseline": 8.458416999999999,
+        "candidate": 7.816584,
+        "deltas": [
+          -1.762124,
+          0.24166799999999977,
+          -1.7163749999999993,
+          0.6410419999999988,
+          -1.5573749999999995,
+          -1.389666,
+          -0.11974799999999952
+        ],
+        "pairedDelta": -1.389666
+      },
+      "netLiveHeap": {
+        "baseline": -26800,
+        "candidate": 51712,
+        "deltas": [
+          112320,
+          77744,
+          55920,
+          43488,
+          58736,
+          28608,
+          90448
+        ],
+        "pairedDelta": 58736
+      }
+    }
+  },
+  "timing": "Search-field change through synchronous AppKit layout in ms. Net retained malloc bytes and visible native controls after an additional 70 ms.",
+  "warmup": "One independent full functional run per build; excluded from the seven pairs."
+}

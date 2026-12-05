@@ -14,7 +14,8 @@ struct WorkspaceMenuProbe {
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
+        app.setActivationPolicy(fileFilter == nil ? .accessory : .prohibited)
         Task { @MainActor in
             do {
                 try await run(app)
@@ -33,19 +34,20 @@ struct WorkspaceMenuProbe {
     static func run(_ app: NSApplication) async throws {
         let renameOnly = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_RENAME"] == "1"
         let catalogueMode = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_CATALOGUE"]
+        let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
         let historyTarget = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"]
-        if renameOnly || catalogueMode != nil || historyTarget != nil { UserDefaults.standard.set(false, forKey: "live") }
+        if renameOnly || catalogueMode != nil || fileFilter != nil || historyTarget != nil { UserDefaults.standard.set(false, forKey: "live") }
         let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
                                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: workspaceWindow)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try require(app.windows.first { $0.title == "TeXeed" }, "Welcome window missing")
-        if !renameOnly && catalogueMode == nil && historyTarget == nil {
+        if !renameOnly && catalogueMode == nil && fileFilter == nil && historyTarget == nil {
             try await layoutSettings(window)
             try await aiSettings(window, workspace: nil)
         }
         guard let configuredFile = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE"] else { return }
-        let file = catalogueMode == nil ? configuredFile : URL(fileURLWithPath: configuredFile).standardizedFileURL.path
+        let file = catalogueMode == nil && fileFilter == nil ? configuredFile : URL(fileURLWithPath: configuredFile).standardizedFileURL.path
         delegate.application(app, open: [URL(fileURLWithPath: file)])
         try await until("Workspace fixture did not open") { window.representedURL?.path == file }
         let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "No workspace view")
@@ -53,9 +55,10 @@ struct WorkspaceMenuProbe {
             try await dividerHistory(app, delegate: delegate, window: window, workspace: workspace, first: file, second: historyTarget)
             return
         }
-        if let catalogueMode {
+        if let comparison = catalogueMode ?? fileFilter {
             window.setFrameOrigin(NSPoint(x: -2500, y: 60))
-            try await catalogueWorkflow(window, workspace: workspace, baseline: catalogueMode == "before", file: file)
+            try await catalogueWorkflow(window, workspace: workspace, baseline: comparison == "before", file: file,
+                                        researchNote: fileFilter != nil)
             return
         }
         if renameOnly {
@@ -171,15 +174,16 @@ struct WorkspaceMenuProbe {
         print("PASS new projects inherit current dividers and saved projects restore their own widths")
     }
 
-    static func catalogueWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool, file: String) async throws {
+    static func catalogueWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool, file: String,
+                                  researchNote: Bool) async throws {
         let panel = try identified("TeXeed.SidebarPanel", in: workspace)
         let table = try require(views(panel).compactMap { $0 as? NSTableView }.first, "No native project table")
         func rows() -> [SidebarRow] {
             Mirror(reflecting: workspace).children.first { $0.label == "rows" }?.value as? [SidebarRow] ?? []
         }
         func named(_ name: String) -> SidebarRow? { rows().first { $0.title == name } }
-        func toggle(_ name: String) throws {
-            let row = try require(rows().firstIndex { $0.title == name && $0.group != nil }, "Missing directory \(name)")
+        func activateRow(_ name: String) throws {
+            let row = try require(rows().firstIndex { $0.title == name }, "Missing file tree row \(name)")
             table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
             let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
                 windowNumber: window.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r",
@@ -211,14 +215,92 @@ struct WorkspaceMenuProbe {
             return ["layoutMilliseconds": elapsed, "netLiveHeap": liveHeap, "visibleControls": controls]
         }
 
+        if researchNote {
+            let root = URL(fileURLWithPath: file).deletingLastPathComponent()
+            let method = root.appendingPathComponent("sections/method.tex").path
+            let other = root.appendingPathComponent("other.tex").path
+            func selectEntry(_ path: String) throws {
+                let tab = try require(views(workspace).compactMap { $0 as? PDFDockTab }.first {
+                    $0.tabKey == path && !$0.isHiddenOrHasHiddenAncestor
+                }, "Missing main-file preview tab \(path)")
+                let action = try require(tab.action, "Main-file preview tab has no action")
+                try check(NSApp.sendAction(action, to: tab.target, from: tab), "Main-file preview tab did not dispatch")
+            }
+            func fileNames() -> [String] { rows().map(\.title) }
+            func selectedName() -> String? { rows().indices.contains(table.selectedRow) ? rows()[table.selectedRow].title : nil }
+            func editorIsEditable() -> Bool {
+                views(workspace.editor).contains { ($0 as? NSTextView)?.isEditable == true && !$0.isHiddenOrHasHiddenAncestor }
+            }
+            workspace.changeMode(.files)
+            try activateRow("sections")
+            try activateRow("method.tex")
+            try await until("Method source did not open") { workspace.editor.documentPath == method && editorIsEditable() }
+            workspace.editor.go(toLine: 7, column: 3)
+            let original = fileNames()
+            let originalSelection = selectedName()
+            try check(originalSelection == "method.tex", "Opening the file did not select its project row")
+            let folderQuery = try await measure { try filter("sections") }
+            let folderResults = fileNames()
+            let folderSelection = selectedName()
+            let emptyMessage = views(panel).compactMap { $0 as? NSTextField }.first {
+                !$0.isHiddenOrHasHiddenAncestor && $0.stringValue == "没有匹配的文件"
+            } != nil
+            try check(folderResults == (baseline ? ["sections", "introduction.tex", "method.tex"] : []),
+                      "Wrong rows for a directory-name query: \(folderResults)")
+            try check(emptyMessage == !baseline, "Wrong no-matches state")
+            let fileQuery = try await measure { try filter("method.tex") }
+            let fileResults = fileNames()
+            let fileSelection = selectedName()
+            try check(fileResults == ["sections", "method.tex"] && named("method.tex")?.indent == 1
+                      && named("sections")?.expanded == true, "Filename search did not preserve just the matching file and its parent")
+            let clear = try await measure { try filter("") }
+            let caret = workspace.editor.location
+            let clearSelection = selectedName()
+            try check(fileNames() == original && workspace.editor.documentPath == method
+                      && caret.line == 7 && caret.column == 3, "Clearing changed expanded folders, the active source, or its caret")
+            try filter(" METHOD.TEX ")
+            try check(fileNames() == fileResults, "Filename search lost trimming or case insensitivity")
+            var evidence: [String: Any] = ["folderRows": folderResults, "fileRows": fileResults, "clearedRows": original,
+                                           "sourceCaret": [caret.line, caret.column], "emptyMessage": emptyMessage,
+                                           "folderQuery": folderQuery, "fileQuery": fileQuery, "clear": clear,
+                                           "treeSelection": [originalSelection, folderSelection, fileSelection, clearSelection]
+                                               .map { $0.map { $0 as Any } ?? NSNull() }]
+            if !baseline {
+                try check(folderSelection == nil && fileSelection == nil && clearSelection == nil,
+                          "The project tree reselected a file after its row was filtered away")
+            }
+            if ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILTER_PERFORMANCE"] != "1" {
+                workspace.onOpenAsEntry?(other)
+                try await until("Second main file did not finish opening") {
+                    window.representedURL?.path == other && fileNames() == fileResults && editorIsEditable()
+                }
+                try selectEntry(file)
+                try await until("Returning to ResearchNote lost the filter") {
+                    window.representedURL?.path == file && fileNames() == fileResults
+                }
+                try selectEntry(other)
+                try await until("Returning to the second main file lost the filter") {
+                    window.representedURL?.path == other && fileNames() == fileResults
+                }
+                try filter("")
+                let switched = fileNames()
+                try check(switched.filter { $0.hasSuffix(" · 主文件") } == ["other.tex · 主文件"]
+                          && named("sections")?.expanded == true && named("method.tex") != nil,
+                          "Changing the main file lost the directory state or showed the wrong main file")
+                evidence["secondMainRows"] = switched
+            }
+            print("FILE_FILTER " + String(decoding: try JSONSerialization.data(withJSONObject: evidence, options: .sortedKeys), as: UTF8.self))
+            return
+        }
+
         let outside = URL(fileURLWithPath: file).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("outside/outside-only.tex")
         let originalOutside = try Data(contentsOf: outside)
         let enter = try await measure { workspace.changeMode(.files) }
         try check(named("sections") != nil, "Project catalogue did not include the sections folder")
         let initiallyExpanded = named("sections")?.expanded == true
-        if initiallyExpanded { try toggle("sections") }
-        let expand = try await measure { try toggle("sections") }
+        if initiallyExpanded { try activateRow("sections") }
+        let expand = try await measure { try activateRow("sections") }
         try check(named("opened.tex") != nil && named("readonly.tex") != nil, "Loaded and read-only TeX rows were not catalogued")
         let visible = rows().map(\.title)
         let search = try await measure { try filter("opened") }
@@ -232,16 +314,16 @@ struct WorkspaceMenuProbe {
             try check(named(name)?.group != nil && named(name)?.path == nil && named(name)?.expanded == false,
                       "\(name) is missing or has file-only commands")
             let beforeExpansion = rows().count
-            try toggle(name)
+            try activateRow(name)
             try check(named(name)?.expanded == true && rows().count == beforeExpansion,
                       "Expanding \(name) catalogued descendants")
         }
         try check(!initiallyExpanded, "The directory should start collapsed like the Windows tree")
         try check(named("outside-only.tex") == nil && named("inside-only.tex") == nil, "A linked target leaked into the tree")
-        try toggle("inside")
+        try activateRow("inside")
         try check(rows().filter { $0.title == "inside-only.tex" }.count == 1, "Internal file must appear under its physical directory only")
 
-        try toggle("sections")
+        try activateRow("sections")
         try check(named("opened.tex") == nil, "The sections folder did not collapse")
         try filter("opened")
         try check(named("sections")?.expanded == true && named("opened.tex") != nil && named("empty") == nil,
@@ -250,7 +332,7 @@ struct WorkspaceMenuProbe {
         try check(rows().isEmpty, "Search discovered an external linked file")
         try filter("")
         try check(named("sections")?.expanded == false && named("opened.tex") == nil, "Clearing search lost the manual collapse")
-        try toggle("sections")
+        try activateRow("sections")
         try check(named("empty")?.expanded == true && named("junction")?.expanded == true, "Parent collapse lost its children's expansion")
         workspace.changeMode(.outline)
         workspace.changeMode(.files)

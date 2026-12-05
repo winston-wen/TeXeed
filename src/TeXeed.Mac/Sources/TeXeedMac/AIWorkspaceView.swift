@@ -870,6 +870,7 @@ enum AIKeychain {
             input.trailingAnchor.constraint(equalTo: editorArea.trailingAnchor)
         ])
         composer.isRichText = false
+        composer.registerForDraggedTypes(composer.registeredDraggedTypes + AIComposer.attachmentDropTypes)
         composer.allowsUndo = true
         let lines = NSMutableParagraphStyle()
         lines.minimumLineHeight = AIComposerLineNumbers.lineHeight
@@ -3827,6 +3828,7 @@ enum AIKeychain {
         mentionLookup?.cancel()
         mentionContents = nil
         projectRoot = root
+        composer.attachmentProject = root.map { ExplorerPreferences(root: URL(fileURLWithPath: $0, isDirectory: true).standardizedFileURL) }
         mentions.dismiss()
     }
 
@@ -4231,9 +4233,11 @@ private extension NSAttributedString.Key {
     }
 }
 
-@MainActor private final class AIComposer: NSTextView {
+@MainActor final class AIComposer: NSTextView {
+    static let attachmentDropTypes: [NSPasteboard.PasteboardType] = [.texeedProjectFile, .fileURL, .png, .tiff]
     var submit: (() -> Void)?
     var addAttachments: (([AIAttachmentInput]) -> Void)?
+    var attachmentProject: ExplorerPreferences?
     var mentionKey: ((NSEvent) -> Bool)?
     var endMentions: (() -> Void)?
 
@@ -4256,29 +4260,56 @@ private extension NSAttributedString.Key {
     }
 
     override func paste(_ sender: Any?) {
-        let inputs = Self.inputs(from: NSPasteboard.general)
-        if inputs.isEmpty { super.paste(sender) }
-        else { addAttachments?(inputs) }
+        if !acceptPastedAttachments(NSPasteboard.general) { super.paste(sender) }
     }
 
-    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        let board = sender.draggingPasteboard
-        return board.availableType(from: [.fileURL, .png, .tiff]) != nil ? .copy : super.draggingEntered(sender)
-    }
-
-    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-        let items = Self.inputs(from: sender.draggingPasteboard)
-        guard !items.isEmpty else { return super.performDragOperation(sender) }
+    func acceptPastedAttachments(_ board: NSPasteboard) -> Bool {
+        let items = Self.inputs(from: board)
+        guard !items.isEmpty else { return false }
         addAttachments?(items)
         return true
     }
 
-    private static func inputs(from board: NSPasteboard) -> [AIAttachmentInput] {
-        if let paths = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
-           !paths.isEmpty {
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        attachmentDropOperation(sender) ?? super.draggingEntered(sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        attachmentDropOperation(sender) ?? super.draggingUpdated(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        acceptAttachmentDrop(sender.draggingPasteboard, modifiers: NSEvent.modifierFlags) || super.performDragOperation(sender)
+    }
+
+    private func attachmentDropOperation(_ sender: NSDraggingInfo) -> NSDragOperation? {
+        guard sender.draggingPasteboard.availableType(from: Self.attachmentDropTypes) != nil else { return nil }
+        let operations = sender.draggingSourceOperationMask
+        if operations.contains(.copy) { return .copy }
+        return operations.intersection(.link)
+    }
+
+    func acceptAttachmentDrop(_ board: NSPasteboard, modifiers: NSEvent.ModifierFlags) -> Bool {
+        let project = modifiers.contains(.shift) ? attachmentProject : nil
+        let items = Self.inputs(from: board, project: project, includesProjectDrag: true)
+        guard !items.isEmpty else { return false }
+        addAttachments?(items)
+        return true
+    }
+
+    private static func inputs(from board: NSPasteboard, project: ExplorerPreferences? = nil,
+                               includesProjectDrag: Bool = false) -> [AIAttachmentInput] {
+        let paths: [URL]
+        if includesProjectDrag, let path = board.string(forType: .texeedProjectFile), !path.isEmpty {
+            paths = [URL(fileURLWithPath: path)]
+        } else {
+            paths = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        }
+        if !paths.isEmpty {
             return paths.map { url in
                 let folder = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
-                return .init(kind: folder ? "reference" : "upload", path: url.path)
+                let reference = folder || project?.readableFile(url) != nil
+                return .init(kind: reference ? "reference" : "upload", path: url.path)
             }
         }
         if let png = aiPNG(from: board) { return [.init(kind: "image", mimeType: "image/png", base64: png.base64EncodedString())] }

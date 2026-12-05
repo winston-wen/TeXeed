@@ -1286,7 +1286,10 @@ import UniformTypeIdentifiers
         case .search:
             rows = searchResults.map { .init(title: $0.title, subtitle: $0.location, path: $0.path, line: $0.line, tooltip: $0.detail) }
         }
-        workspace.setRows(rows, empty: workspace.mode == .search && query.isEmpty ? "输入文字，在整个项目中查找" : "暂无条目")
+        var empty = "暂无条目"
+        if workspace.mode == .search && query.isEmpty { empty = "输入文字，在整个项目中查找" }
+        if workspace.mode == .files && !query.isEmpty { empty = "没有匹配的文件" }
+        workspace.setRows(rows, empty: empty)
     }
 
     private func cancelSidebarSearch() {
@@ -1405,7 +1408,10 @@ import UniformTypeIdentifiers
             }
             return result
         }
-        let files = filtering ? catalog.files.filter { $0.localizedCaseInsensitiveContains(query) } : catalog.files
+        let files = filtering ? catalog.files.filter { path in
+            let nameStart = path.lastIndex(of: "/").map { path.index(after: $0) } ?? path.startIndex
+            return path[nameStart...].localizedCaseInsensitiveContains(query)
+        } : catalog.files
         let directories: [Entry] = filtering ? [] : catalog.directories.map { ($0[...], true) }
         return collect(directories + files.map { ($0[...], false) }, prefix: "", depth: 0)
     }

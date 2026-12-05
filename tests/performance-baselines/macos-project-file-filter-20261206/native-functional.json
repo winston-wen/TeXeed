@@ -1,0 +1,74 @@
+{
+  "baseline": {
+    "folderRows": [
+      "sections",
+      "introduction.tex",
+      "method.tex"
+    ],
+    "fileRows": [
+      "sections",
+      "method.tex"
+    ],
+    "clearedRows": [
+      "sections",
+      "introduction.tex",
+      "method.tex",
+      "main.tex · 主文件",
+      "note-style.sty",
+      "other.tex",
+      "references.bib"
+    ],
+    "emptyMessage": false,
+    "sourceCaret": [
+      7,
+      3
+    ],
+    "secondMainRows": [
+      "sections",
+      "introduction.tex",
+      "method.tex",
+      "main.tex",
+      "note-style.sty",
+      "other.tex · 主文件",
+      "references.bib"
+    ]
+  },
+  "candidate": {
+    "folderRows": [],
+    "fileRows": [
+      "sections",
+      "method.tex"
+    ],
+    "clearedRows": [
+      "sections",
+      "introduction.tex",
+      "method.tex",
+      "main.tex · 主文件",
+      "note-style.sty",
+      "other.tex",
+      "references.bib"
+    ],
+    "emptyMessage": true,
+    "sourceCaret": [
+      7,
+      3
+    ],
+    "secondMainRows": [
+      "sections",
+      "introduction.tex",
+      "method.tex",
+      "main.tex",
+      "note-style.sty",
+      "other.tex · 主文件",
+      "references.bib"
+    ],
+    "treeSelection": [
+      "method.tex",
+      null,
+      null,
+      null
+    ]
+  },
+  "fixture": "ResearchNote plus other.tex",
+  "method": "Offscreen AppKit search-field change, file-row Return, and main-file preview-tab actions"
+}

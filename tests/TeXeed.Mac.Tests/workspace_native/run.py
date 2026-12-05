@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--divider-history", action="store_true", help="Check pane widths across project switches and saved history")
     parser.add_argument("--catalogue-only", action="store_true", help="Check the native project tree with empty and linked directories")
     parser.add_argument("--catalogue-before", action="store_true", help="Measure the catalogue before directory rows were supported")
+    parser.add_argument("--file-filter", choices=("before", "check"), help="Compare project file filtering on a ResearchNote copy")
     args = parser.parse_args()
     if args.catalogue_before and not args.catalogue_only:
         parser.error("--catalogue-before requires --catalogue-only")
@@ -62,15 +63,17 @@ def main():
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
             code = code[:start] + code[end:]
-            if args.catalogue_only or args.divider_history:
+            if args.catalogue_only or args.divider_history or args.file_filter:
                 code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
+            if args.file_filter:
+                code = code.replace("        window.makeKeyAndOrderFront(nil)\n", "", 1)
             (source / original.name).write_text(code)
         else:
             shutil.copy2(original, source / original.name)
     binary = run / "TeXeedWorkspaceProbe"
     probe = run / "Probe.swift"
     shutil.copy2(HERE / "Probe.swift", probe)
-    optimization = ["-O"] if args.catalogue_only else []
+    optimization = ["-O"] if args.catalogue_only or args.file_filter else []
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *map(str, source.glob("*.swift")),
                     str(probe), "-o", str(binary)], check=True)
 
@@ -90,6 +93,9 @@ def main():
         project = run / "ResearchNote"
         shutil.copytree(REPO / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
         env["TEXEED_WORKSPACE_PROBE"] = str(project / "main.tex")
+        if args.file_filter:
+            (project / "other.tex").write_text("\\documentclass{article}\n\\begin{document}\nSecond entry.\n\\end{document}\n")
+            env["TEXEED_WORKSPACE_PROBE_FILE_FILTER"] = args.file_filter
     result = subprocess.run([binary, "--probe"], env=env, timeout=90, text=True, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT)
     (run / "probe.log").write_text(result.stdout)

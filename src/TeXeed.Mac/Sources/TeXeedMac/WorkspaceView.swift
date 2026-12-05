@@ -1542,7 +1542,7 @@ enum SidebarMode: Int, CaseIterable {
     func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (any NSPasteboardWriting)? {
         guard mode == .files, rows.indices.contains(row), let path = rows[row].path else { return nil }
         let item = NSPasteboardItem()
-        item.setString(path, forType: PriorityDropZone.internalType)
+        item.setString(path, forType: .texeedProjectFile)
         return item
     }
 
@@ -1867,13 +1867,16 @@ extension WorkspaceView: NSMenuDelegate {
     }
 }
 
+extension NSPasteboard.PasteboardType {
+    static let texeedProjectFile = Self("org.texeed.project-file")
+}
+
 @MainActor private final class PriorityDropZone: NSView {
-    static let internalType = NSPasteboard.PasteboardType("org.texeed.project-file")
     var acceptPath: ((String) -> Void)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        registerForDraggedTypes([Self.internalType, .fileURL])
+        registerForDraggedTypes([.texeedProjectFile, .fileURL])
     }
 
     required init?(coder: NSCoder) { nil }
@@ -1889,7 +1892,7 @@ extension WorkspaceView: NSMenuDelegate {
     }
 
     private func draggedPaths(_ sender: NSDraggingInfo) -> [String] {
-        if let local = sender.draggingPasteboard.string(forType: Self.internalType) { return [local] }
+        if let local = sender.draggingPasteboard.string(forType: .texeedProjectFile) { return [local] }
         let files = sender.draggingPasteboard.readObjects(
             forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]
         ) as? [URL]

@@ -179,9 +179,29 @@ const artifact = name => path.join(__dirname, '../../artifacts', name);
     await page.locator('#composer').evaluate(element => { const data = new DataTransfer(); data.items.add(new File(['drag'], 'drag.txt', { type: 'text/plain' })); element.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true })); });
     await page.waitForFunction(() => branchDemo.getState().sessions[0].attachments.some(a => a.name === 'drag.txt' && a.data));
     await page.locator('#attachments-toggle').click(); await page.locator('#attachment-list .attachment-chip').filter({ hasText: 'drag.txt' }).locator('button').click(); await page.locator('#attachments-close').click();
-    await page.locator('#composer').evaluate(element => { const data = new DataTransfer(); data.items.add(new File(['drag'], 'ref-drag.txt', { type: 'text/plain' })); element.dispatchEvent(new DragEvent('drop', { dataTransfer: data, shiftKey: true, bubbles: true, cancelable: true })); });
-    assert.ok((await session()).attachments.some(a => a.name === 'ref-drag.txt' && a.referenceKind === 'file'), 'Shift 拖放演示路径引用');
-    await page.locator('#attachments-toggle').click(); await page.locator('#attachment-list .attachment-chip').filter({ hasText: 'ref-drag.txt' }).locator('button').click(); await page.locator('#attachments-close').click();
+    await page.locator('#composer').fill('保留拖放草稿 @main');
+    for (const shiftKey of [false, true]) {
+      if (shiftKey) await page.keyboard.down('Shift');
+      try { await page.getByRole('option', { name: 'main.tex', exact: true }).dragTo(page.locator('#composer')); }
+      finally { if (shiftKey) await page.keyboard.up('Shift'); }
+      await page.waitForFunction(shiftKey => branchDemo.getState().sessions[0].attachments.some(item =>
+        item.name === 'main.tex' && (shiftKey ? item.referenceKind === 'file' : item.data)), shiftKey);
+    }
+    await page.locator('#composer').evaluate(element => {
+      const data = new DataTransfer(); data.items.add(new File(['B1'], 'main.tex', { type: 'text/plain' }));
+      element.dispatchEvent(new DragEvent('drop', { dataTransfer: data, shiftKey: true, bubbles: true, cancelable: true }));
+    });
+    await page.waitForFunction(() => branchDemo.getState().sessions[0].attachments.filter(a => a.name === 'main.tex').length === 3);
+    const drops = (await session()).attachments.filter(a => a.name === 'main.tex');
+    assert.equal(new Set(drops.map(item => item.id)).size, 3, '同名行保留独立身份');
+    assert.ok(drops[0].data && !drops[0].referenceKind && drops[1].referenceKind === 'file' && !drops[1].data &&
+      atob(drops[2].data.split(',')[1]) === 'B1' && !drops[2].referenceKind, '只有 Shift 拖入项目文件才切换到实时路径');
+    assert.equal(await page.locator('#composer').inputValue(), '保留拖放草稿 @main');
+    await page.locator('#attachments-toggle').click();
+    while (await page.locator('#attachment-list .attachment-chip').filter({ hasText: 'main.tex' }).count()) {
+      await page.locator('#attachment-list .attachment-chip').filter({ hasText: 'main.tex' }).first().locator('button').click();
+    }
+    await page.locator('#attachments-close').click();
     await page.locator('#composer').fill('保留文本草稿');
     await select(page.locator('.passage').filter({ hasText: '先看一个较简单的模型' })); await closeRef('同时保留的评论');
     await page.locator('#file-input').setInputFiles([{ name: '图.png', mimeType: 'image/png', buffer: Buffer.from(png) }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }, { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('invalid') }]);
