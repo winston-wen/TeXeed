@@ -111,6 +111,9 @@ private enum Probe {
             if route == "fileMenu", CommandLine.arguments.contains("--direct-choices") {
                 samples["directChoices"] = try await auditDirectChoices(window, controller: controller, source: snapshot, surface: surface)
             }
+            if route == "fileMenu", CommandLine.arguments.contains("--source-paper-controls") {
+                samples["sourcePaper"] = try await auditSourcePaper(window, controller: controller, source: snapshot, surface: surface)
+            }
             if route == "fileMenu", CommandLine.arguments.contains("--measure-settings") {
                 let setup = try unwrap(controls.compactMap { $0 as? NSButton }.first { $0.title == "页面设置…" }, "Missing Page Setup")
                 let setupBeforeBytes = liveMallocBytes()
@@ -342,6 +345,73 @@ private enum Probe {
         try await select("全部") { options()?.scope == .all && pages() == [[1], [2], [3]] }
         try require(range.stringValue == mixed, "Switching scope lost the typed range")
         return ["exposedChoices": directVisibility, "actions": samples, "exportedFaces": output.pageCount, "physicalJobs": 0]
+    }
+
+    private static func auditSourcePaper(_ window: NSWindow, controller: AdvancedPrintWindow,
+                                         source: PDFPrintSource, surface: NSView) async throws -> [String: Any] {
+        let checkbox = try unwrap(views(in: window.contentView).compactMap { $0 as? NSButton }
+            .first(where: { $0.title == "按 PDF 页面尺寸选择纸张" }), "Missing the PDF paper-size checkbox")
+        let beforeChange = CommandLine.arguments.contains("--before-source-paper")
+        let a4 = PDFPrintPaper.a4Dimensions
+        let standard = CGSize(width: a4.width * 72 / 25.4, height: a4.height * 72 / 25.4)
+        func near(_ first: CGSize, _ second: CGSize) -> Bool {
+            abs(first.width - second.width) < 0.05 && abs(first.height - second.height) < 0.05
+        }
+        var observations: [String: Any] = [:]
+        func measure(_ phase: String, mode: PDFPrintMode, usingSourcePaper: Bool,
+                     action: () throws -> Void) async throws {
+            let beforeImage: CGImage? = value("image", on: surface)
+            let beforeBytes = liveMallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try action()
+            let actionEnd = DispatchTime.now().uptimeNanoseconds
+            try await wait("rendering \(phase)") {
+                guard let options: PDFPrintOptions = value("options", on: controller),
+                      let image: CGImage = value("image", on: surface) else { return false }
+                return image !== beforeImage && options.mode == mode
+            }
+            window.contentView?.layoutSubtreeIfNeeded()
+            let settled = DispatchTime.now().uptimeNanoseconds
+            let bytes = liveMallocBytes() - beforeBytes
+            let visible = views(in: window.contentView).filter {
+                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+            let faces: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing paper layout for \(phase)")
+            let options: PDFPrintOptions = try unwrap(value("options", on: controller), "Missing paper option for \(phase)")
+            let paperSizes = faces.map(\.layout.paper)
+            if usingSourcePaper {
+                try require(paperSizes.count == source.sizes.count && zip(paperSizes, source.sizes).allSatisfy { near($0.0, $0.1) },
+                            "Source PDF paper sizes changed in \(phase): \(paperSizes)")
+            } else {
+                try require(!paperSizes.isEmpty && paperSizes.allSatisfy {
+                    near($0, standard) || near($0, CGSize(width: standard.height, height: standard.width))
+                }, "A different layout unexpectedly used the source PDF paper: \(paperSizes)")
+            }
+            let single = mode == .single
+            try require(checkbox.state == .on && checkbox.isHiddenOrHasHiddenAncestor == (!single && beforeChange) &&
+                        checkbox.isEnabled == (single || beforeChange),
+                        "Paper-size control did not preserve the checked state and availability for \(phase)")
+            if !beforeChange { try require(options.sourcePaper == usingSourcePaper, "Effective source-paper option differs for \(phase)") }
+            observations[phase] = ["actionMilliseconds": Double(actionEnd - start) / 1e6,
+                                   "rasterMilliseconds": Double(settled - actionEnd) / 1e6,
+                                   "netLiveMallocBytes": bytes, "visibleNativeControls": visible,
+                                   "checkboxVisible": !checkbox.isHiddenOrHasHiddenAncestor, "checkboxEnabled": checkbox.isEnabled,
+                                   "checked": checkbox.state == .on, "usesSourcePaper": options.sourcePaper,
+                                   "paperSizes": paperSizes.map { [Double($0.width), Double($0.height)] }]
+        }
+        try require(checkbox.state == .off && checkbox.isEnabled, "New print task should start with PDF paper sizing available but off")
+        try await measure("sourcePaper", mode: .single, usingSourcePaper: true) { checkbox.performClick(nil) }
+        try await measure("fourUp", mode: .multiple, usingSourcePaper: false) { try choose("每张多页", in: window) }
+        if !beforeChange {
+            try require(!checkbox.visibleRect.isEmpty && !checkbox.isAccessibilityEnabled(),
+                        "Disabled paper option was clipped or reported enabled to AppKit")
+            checkbox.performClick(nil)
+            try require(checkbox.state == .on, "Native activation of a disabled checkbox changed its value")
+        }
+        try await measure("booklet", mode: .booklet, usingSourcePaper: false) { try choose("小册子", in: window) }
+        try await measure("poster", mode: .poster, usingSourcePaper: false) { try choose("海报", in: window) }
+        try await measure("backToSingle", mode: .single, usingSourcePaper: true) { try choose("单页", in: window) }
+        return observations
     }
 
     private static func auditControls(parent: NSWindow, detail: NSWindow, controller: AdvancedPrintWindow,

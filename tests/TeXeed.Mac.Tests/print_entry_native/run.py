@@ -71,15 +71,19 @@ def main():
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--controls", action="store_true", help="Replay modal settings, page field and custom scale interactions")
     parser.add_argument("--direct-choices", action="store_true", help="Exercise the native visible range, parity and layout controls")
+    parser.add_argument("--source-paper-controls", action="store_true", help="Exercise PDF paper sizing across all layouts offscreen")
     comparison.add_argument("--compare-settings", metavar="REVISION", help="Interleave the Page Setup benchmark with a current-UI source revision")
     comparison.add_argument("--compare-choices", metavar="REVISION", help="Interleave direct choices with the prior popup controls")
+    comparison.add_argument("--compare-source-paper", metavar="REVISION", help="Interleave the source-paper controls with an earlier release")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="entry-"))
     print(f"Evidence: {run}", flush=True)
     binaries = []
     direct = args.direct_choices or bool(args.compare_choices)
-    revision = args.compare_choices or args.compare_settings
+    source_paper = args.source_paper_controls or bool(args.compare_source_paper)
+    offscreen = direct or source_paper
+    revision = args.compare_choices or args.compare_settings or args.compare_source_paper
     if revision:
         source_snapshot = run / "baseline-source"
         source_snapshot.mkdir()
@@ -87,15 +91,20 @@ def main():
         archive = subprocess.check_output(["git", "archive", revision, source_path], cwd=REPO)
         subprocess.run(["tar", "-x", "-C", source_snapshot], input=archive, check=True)
         before = run / "before"
-        compile_probe(source_snapshot / source_path, before, offscreen=direct)
-        benchmarks = ["--direct-choices", "--before-direct"] if args.compare_choices else ["--measure-settings"]
+        compile_probe(source_snapshot / source_path, before, offscreen=offscreen)
+        if args.compare_source_paper:
+            benchmarks = ["--source-paper-controls", "--before-source-paper"]
+        elif args.compare_choices:
+            benchmarks = ["--direct-choices", "--before-direct"]
+        else:
+            benchmarks = ["--measure-settings"]
         binaries.append((before, benchmarks))
     elif args.before_sources:
         before = run / "before"
         compile_probe(args.before_sources, before)
         binaries.append((before, ["--baseline"]))
     candidate = run / "candidate"
-    compile_probe(args.sources, candidate, offscreen=direct)
+    compile_probe(args.sources, candidate, offscreen=offscreen)
     flags = ["--controls"] if args.controls else []
     if args.second_fixture:
         flags.extend(["--second-fixture", str(args.second_fixture.resolve())])
@@ -103,6 +112,8 @@ def main():
         flags.append("--measure-settings")
     if direct:
         flags.append("--direct-choices")
+    if source_paper:
+        flags.append("--source-paper-controls")
     binaries.append((candidate, flags))
 
     observations = {
@@ -119,6 +130,9 @@ def main():
         observations["warmupPairs"] = 1
     if args.compare_choices:
         observations["scenario"] += " Offscreen optimized AppKit. Match all visible range, parity and layout choices to their prior popup actions."
+    if args.compare_source_paper:
+        observations["scenario"] += " Offscreen optimized AppKit. Use PDF page size, change all print layouts, and return to Single."
+    if args.compare_choices or args.compare_source_paper:
         observations["warmupPairs"] = 1
         for binary, flags in binaries:
             run_trial(binary, run / f"{binary.name}-warmup", args.fixture, args.bridge.resolve(), flags)

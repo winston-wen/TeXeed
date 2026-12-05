@@ -474,7 +474,7 @@ import UniformTypeIdentifiers
         bookletControls?.isHidden = selected != .booklet
         posterControls?.isHidden = selected != .poster
         scale.isEnabled = !busy && selected == .single
-        sourcePaper.isHidden = selected != .single
+        sourcePaper.isEnabled = selected == .single
     }
 
     private func refresh() {
@@ -547,7 +547,7 @@ import UniformTypeIdentifiers
         settings.paper = preset.presetDimensions == pageSettings.dimensions ? preset : .custom
         settings.customPaper = pageSettings.dimensions
         settings.margins = pageSettings.margins
-        settings.sourcePaper = sourcePaper.state == .on
+        settings.sourcePaper = settings.mode == .single && sourcePaper.state == .on
         settings.nUp = [2, 4, 6, 9, 16][max(0, nUp.indexOfSelectedItem)]
         settings.columnOrder = order.indexOfSelectedItem == 1
         settings.pageBorder = border.state == .on
