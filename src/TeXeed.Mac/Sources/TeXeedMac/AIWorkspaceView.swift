@@ -182,6 +182,7 @@ enum AIKeychain {
     private weak var menuReader: AIReadingTextView?
     private var practiceLayout: Task<Void, Never>?
     private var answerSpans: [(id: String, range: NSRange)] = []
+    private var replyFooters: [(id: String, range: NSRange)] = []
     private var viewportByConversation: [String: NSPoint] = [:]
     private var turnMenuAnchor = 0
     private var questionSpans: [(turn: String, range: NSRange)] = []
@@ -634,6 +635,7 @@ enum AIKeychain {
             if historyOnly { return TeXeedTextContextMenu.atPointer(event.locationInWindow, in: transcript) }
             return answerMenu(event)
         }
+        transcript.footerMenuKey = { [weak self] in self?.openFocusedReplyFooterMenu() == true }
         transcript.onRevisionCommand = { [weak self] command in
             guard let self, let panel = revisionSurface,
                   answerSpans.contains(where: { $0.id == panel.revision.turnId &&
@@ -1037,6 +1039,7 @@ enum AIKeychain {
         let activePractice = Set((current?.turns ?? []).filter { $0.form != nil }.map(\.id))
         practicePanels = practicePanels.filter { activePractice.contains($0.key) }
         answerSpans.removeAll(keepingCapacity: true)
+        replyFooters.removeAll(keepingCapacity: true)
         questionSpans.removeAll(keepingCapacity: true)
         foldControls.removeAll(keepingCapacity: true)
         foldedRows.removeAll(keepingCapacity: true)
@@ -1229,6 +1232,7 @@ enum AIKeychain {
                 appendReadingSpacer(practice, size: size, to: result, attributes: body)
                 append("\n", body)
             }
+            let replyFooterStart = result.length
             if practice?.replacesAnswerTime != true {
                 let answerStamp = turn.answerTime
                 foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: answerStamp.utf16.count),
@@ -1241,6 +1245,9 @@ enum AIKeychain {
                 append("重试本轮\n", retry)
             }
             appendDivider(footer: true)
+            if canReviseAnswer(turn), replyFooterStart < result.length {
+                replyFooters.append((turn.id, NSRange(location: replyFooterStart, length: result.length - replyFooterStart)))
+            }
         }
         if let pendingQuestion, retryingTurn == nil, !renderedAcceptedTurn {
             append(pendingQuestion + "\n\n", question)
@@ -1620,6 +1627,7 @@ enum AIKeychain {
         if reader === transcript {
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
             for index in answerSpans.indices { answerSpans[index].range = transform(answerSpans[index].range) }
+            for index in replyFooters.indices { replyFooters[index].range = transform(replyFooters[index].range) }
             foldControls = foldControls.map { control in
                 FoldControl(id: control.id, target: transform(control.target),
                             label: control.label.map(transform), hint: control.hint.map(transform))
@@ -2347,6 +2355,9 @@ enum AIKeychain {
     private func answerMenu(_ event: NSEvent, in target: AIReadingTextView? = nil) -> NSMenu? {
         let reader = target ?? transcript
         let localPoint = reader.convert(event.locationInWindow, from: nil)
+        if reader === transcript, let id = replyFooter(at: localPoint) {
+            return makeReplyFooterMenu(id)
+        }
         let formula = reader.contextFormula(at: localPoint)
         let offset = formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
         let selected = reader.selectedRange()
@@ -2400,13 +2411,52 @@ enum AIKeychain {
         let paragraph = reader.contextParagraph(at: offset)
         addMenuItem(menu, "复制所在段落", #selector(AIReadingTextView.copyContextRange(_:)), target: reader, enabled: paragraph != nil)
             .representedObject = paragraph.map(NSValue.init(range:))
-        if !turn.incomplete, turn.endReason != "input", !turn.segments.isEmpty {
+        if canReviseAnswer(turn), !turn.segments.isEmpty {
             menu.addItem(.separator())
-            addMenuItem(menu, "整理这一段", #selector(editAnswer(_:)), target: self, value: turnId)
-            addMenuItem(menu, "请 AI 改这一轮", #selector(reviseAnswer(_:)), target: self, value: turnId)
-            addMenuItem(menu, "编辑历史", #selector(revisionHistory(_:)), target: self, value: turnId)
+            addRevisionItems(to: menu, turn: turnId, paragraph: true)
         }
         return menu
+    }
+
+    private func canReviseAnswer(_ turn: AITurn) -> Bool {
+        !turn.incomplete && turn.endReason != "input"
+    }
+
+    private func addRevisionItems(to menu: NSMenu, turn: String, paragraph: Bool) {
+        addMenuItem(menu, paragraph ? "整理这一段" : "整理这一轮",
+                    paragraph ? #selector(editAnswer(_:)) : #selector(editTurn(_:)), target: self, value: turn)
+        addMenuItem(menu, "请 AI 改这一轮", #selector(reviseAnswer(_:)), target: self, value: turn)
+        addMenuItem(menu, "编辑历史", #selector(revisionHistory(_:)), target: self, value: turn)
+    }
+
+    private func replyFooter(at point: NSPoint) -> String? {
+        let offset = transcript.characterIndexForInsertion(at: point)
+        for footer in replyFooters where footer.range.location <= offset && offset <= NSMaxRange(footer.range) {
+            let first = NSRange(location: footer.range.location, length: 1)
+            let last = NSRange(location: NSMaxRange(footer.range) - 1, length: 1)
+            if let top = foldTextRect(first, line: true), let bottom = foldTextRect(last, line: true),
+               top.union(bottom).contains(point) {
+                return footer.id
+            }
+        }
+        return nil
+    }
+
+    private func makeReplyFooterMenu(_ id: String) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        addRevisionItems(to: menu, turn: id, paragraph: false)
+        return menu
+    }
+
+    private func openFocusedReplyFooterMenu() -> Bool {
+        let selection = transcript.selectedRange()
+        guard selection.length == 0,
+              let footer = replyFooters.first(where: { NSLocationInRange(selection.location, $0.range) }),
+              let rect = foldTextRect(NSRange(location: footer.range.location, length: 1), line: true),
+              rect.intersects(transcript.visibleRect) else { return false }
+        makeReplyFooterMenu(footer.id).popUp(positioning: nil, at: NSPoint(x: rect.minX, y: rect.maxY), in: transcript)
+        return true
     }
 
     @discardableResult
@@ -2519,6 +2569,10 @@ enum AIKeychain {
             return AIRevisionLocation(segmentID: span.segment.id, sourceOffset: raw.location, windowTop: screenTop)
         }
         onEditAnswer?(id, location)
+    }
+
+    @objc private func editTurn(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? String { onEditAnswer?(id, nil) }
     }
 
     private func revisionReadingTop(at position: Int, in reader: AIReadingTextView) -> CGFloat? {
@@ -3017,6 +3071,7 @@ private extension NSAttributedString.Key {
 @MainActor final class AIReadingTextView: NSTextView, NSLayoutManagerDelegate {
     var onVerticalNavigation: ((Bool) -> Void)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
+    var footerMenuKey: (() -> Bool)?
     var annotationSelected: (() -> Void)?
     var annotationCancelled: (() -> Void)?
     var onLayout: (() -> Void)?
@@ -3067,6 +3122,8 @@ private extension NSAttributedString.Key {
     }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == 109, event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
+           footerMenuKey?() == true { return }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
            let command = event.charactersIgnoringModifiers, ["s", "z"].contains(command),
            onRevisionCommand?(command) == true { return }

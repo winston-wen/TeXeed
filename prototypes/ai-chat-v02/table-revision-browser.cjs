@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 
+async function editFromFooter(page, id){
+  const footer=page.locator('#'+id+' .turn-footer');
+  await footer.scrollIntoViewIfNeeded();
+  await footer.click({button:'right'});
+  await page.getByRole('button',{name:'整理这一轮',exact:true}).click();
+}
+
 const oldTable='| 问题 | 要求攻击者输出什么 |\n| :--- | :--- |\n| 搜索型 | 原列甲 |\n| 判定型 | 原列乙 |';
 const newTable=String.raw`| 问题 | 攻击者求解什么 |
 | :--- | :--- |
@@ -54,7 +61,7 @@ module.exports=async function checkTableRevision(page){
   const history=page.getByRole('dialog',{name:'本轮版本历史'});
   await history.locator('select').selectOption('0');assert((await history.locator('th').last().textContent()).includes('要求攻击者'));
   await history.getByRole('button',{name:'关闭'}).click();
-  await page.locator('[data-revise="table-turn"]').click();
+  await editFromFooter(page,'table-turn');
   assert.equal(await body.locator('.revision-locked table').count(),1);assert.equal(await body.locator('table [contenteditable=true]').count(),0);
   await page.keyboard.press('Control+s');await page.reload();
   dialog=await openWriter(page);
@@ -98,7 +105,7 @@ module.exports=async function checkTableRevision(page){
   await note.locator('.source-updated').click();assert.equal(await history.locator('td').last().textContent(),'原列乙');
   await history.getByRole('button',{name:'关闭'}).click();
   await setup(page);
-  await page.locator('[data-revise="table-turn"]').click();
+  await editFromFooter(page,'table-turn');
   const draft=page.locator('#table-turn [data-id="table-turn-p1"] .words');
   await draft.click();await page.keyboard.insertText('草稿');await page.reload();
   dialog=await openWriter(page);await submit(dialog,'把「原列甲」改为「草稿之后的新值」');

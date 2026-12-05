@@ -198,9 +198,8 @@ function turnHtml(t,index=0,turns=[t]){
  const sent='<div class="turn-time sent-time"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" title="双击收起本轮"':'')+'>'+(t.sentAt?'<time datetime="'+esc(t.sentAt)+'">'+esc(time(t.sentAt))+'</time>':'未记录')+' 发送</div>';
  const answerTime=thinking?pendingStatusHtml(running):t.decision?'<span role="status">等待你确认答案</span>':(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' <span'+(end.incomplete?' class="incomplete-label"':'')+'>'+end.action+'</span>';
  const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
- const revise=!thinking&&!t.decision&&t.answer?'<button type="button" class="revision-open" data-revise="'+esc(t.id)+'">整理本轮</button>':'';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
- const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮；键盘 Enter / 空格切换"':'')+'><div class="turn-time answer-time">'+answerTime+retry+revise+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
+ const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
  return '<article class="turn" id="'+t.id+'"><div class="question" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
 }
 function transcriptRows(turns){
@@ -601,7 +600,7 @@ annotationHeader.addEventListener('pointercancel',()=>{annotationDrag=null;});
 $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 
-function closePopups(closeEditor=false){for(const id of ['options','answer-menu'])$(id).hidden=true;if(closeEditor)commitAnnotation();}
+function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu'])$(id).hidden=true;if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function setBusy(value){$('send').hidden=value;$('stop').hidden=!value;for(const id of ['permission','model','effort'])$(id).disabled=value;renderEntries();}
 const playbackResponseMs=1700;
@@ -745,7 +744,31 @@ $('delete-annotation').ondblclick=()=>{if(annotationCanDrag)return;deleteKeyboar
 function canReviseTurn(turn){
  return !!turn&&!turn.incomplete&&turn.endReason!=='input'&&!turn.decision&&running?.turn.id!==turn.id;
 }
+function showContextAt(menu,x,y,flip=false){
+ menu.hidden=false;menu.style.left=Math.min(x,innerWidth-menu.offsetWidth-6)+'px';
+ menu.style.top=(flip&&y+menu.offsetHeight>innerHeight?Math.max(0,y-menu.offsetHeight):Math.min(y,innerHeight-menu.offsetHeight-6))+'px';
+}
+function showAnswerMenu(ctx,x,y){
+ const turn=current().turns.find(turn=>turn.id===ctx.turn);
+ closePopups();context=ctx;
+ $('stop-answer-marking').hidden=!answerMarking;
+ const revisable=canReviseTurn(turn);
+ for(const id of ['revision-menu-divider','revise-here','revision-ai','revision-history'])$(id).hidden=!revisable;
+ $('branch-conversation').disabled=!ctx.selected||!!running;
+ $('copy-selection').disabled=!ctx.selected;
+ showContextAt($('answer-menu'),x,y);
+}
+function showReplyFooterMenu(footer,x,y){
+ const id=footer.closest('.turn')?.id,turn=current().turns.find(turn=>turn.id===id);
+ if(!canReviseTurn(turn))return;
+ closePopups();context={turn:id};showContextAt($('reply-footer-menu'),x,y,true);
+}
+$('thread').addEventListener('mousedown',event=>{
+ if(event.button===2&&event.target.closest('.turn-footer'))event.preventDefault();
+});
 $('thread').addEventListener('contextmenu',e=>{
+ const footer=e.target.closest('.turn-footer:not(.folded)');
+ if(footer){e.preventDefault();showReplyFooterMenu(footer,e.clientX,e.clientY);return;}
  const equation=e.target.closest('.equation-number,.math[data-display="true"]')
   ?.closest('.answer .equation')?.querySelector(':scope > .math');
  if(equation){
@@ -756,13 +779,13 @@ $('thread').addEventListener('contextmenu',e=>{
  if(!ctx)return;
  e.preventDefault();context=ctx;
  if(ctx.preview?.kind==='formula')showWholeFormulaSelection(equation||e.target,true);
- closePopups();const menu=$('answer-menu');
- $('stop-answer-marking').hidden=!answerMarking;
- const revisable=canReviseTurn(current().turns.find(turn=>turn.id===ctx.turn));
- for(const id of ['revision-menu-divider','revise-here','revision-ai','revision-history'])$(id).hidden=!revisable;
- $('branch-conversation').disabled=!ctx.selected||!!running;
- $('copy-selection').disabled=!ctx.selected;
- menu.hidden=false;menu.style.left=Math.min(e.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(e.clientY,innerHeight-menu.offsetHeight-6)+'px';
+ showAnswerMenu(ctx,e.clientX,e.clientY);
+});
+$('thread').addEventListener('keydown',event=>{
+ const footer=event.target.closest('.turn-footer:not(.folded)');
+ if(!footer||!(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey))return;
+ event.preventDefault();const rect=footer.getBoundingClientRect();
+ showReplyFooterMenu(footer,rect.left,rect.bottom);
 });
 $('thread').addEventListener('click',e=>{const b=e.target.closest('[data-bubble]');if(b)openEditor(b.dataset.bubble);});
 $('annotate').onclick=()=>{const ctx=context;closePopups();if(ctx?.selected)addAnnotation(ctx);else setAnswerMarking(true);};
@@ -782,7 +805,7 @@ $('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&
 $('reader').onscroll=()=>{
  const correction=chromeScrollOffset;chromeScrollOffset=null;
  if(correction===$('reader').scrollTop)return;
- commitAnnotation();$('answer-menu').hidden=true;
+ commitAnnotation();$('answer-menu').hidden=true;$('reply-footer-menu').hidden=true;
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,160);}
 };
 window.addEventListener('pagehide',saveReading);
@@ -838,7 +861,7 @@ const historyDialog=createHistoryManager({getConversations:()=>state.conversatio
 });
 $('reopen').onclick=showChat;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ai-menu,#ai-history-menu,#ai-menu-button'))hideAiMenu();});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#options-button'))$('options').hidden=true;if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#options-button'))$('options').hidden=true;if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(!e.target.closest('#reply-footer-menu'))$('reply-footer-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
 document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if(e.ctrlKey&&e.altKey&&key==='t'){e.preventDefault();openLab();}

@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'), path=require('node:path'), {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
 
+async function editFromFooter(page, id){
+  const footer=page.locator('#'+id+' .turn-footer');
+  await footer.scrollIntoViewIfNeeded();
+  await footer.click({button:'right'});
+  await page.getByRole('button',{name:'整理这一轮',exact:true}).click();
+}
+
 async function checkEditedStrong(page){
  const source=String.raw`要点： \eqref{eq:recover} 用的是 $w'$，却能恢复从 $w_1$ 提取的位。 看公式 \eqref{eq:products} 的第一行和最后一行。`;
  await page.evaluate(source=>{
@@ -11,7 +18,7 @@ async function checkEditedStrong(page){
    renderConversation();persist();
  },source);
  const field=page.locator('[data-id="bold-p0"] .words'),reading=page.locator('#bold-p0 p');
- await page.locator('[data-revise="bold"]').click();
+ await editFromFooter(page,'bold');
  assert.equal(await field.locator('.revision-equation-ref[contenteditable=false]').count(),2);
  async function insertAfter(text){
    await field.evaluate((el,text)=>{
@@ -47,7 +54,7 @@ async function checkEditedStrong(page){
  }),edited.slice(0,edited.indexOf('提取的位')),'点击引用和两条公式之后的强调文字应回到该字的源码位置');
  await page.keyboard.press('Escape');
  await page.reload();
- await page.locator('[data-revise="bold"]').click();
+ await editFromFooter(page,'bold');
  assert.equal(await field.textContent(),edited,'草稿重开可继续修改原始标记');
  await page.keyboard.press('Control+s');
  await check(reading);
@@ -85,7 +92,7 @@ async function checkRevisionFinish(page){
    renderConversation();persist();
  });
  await page.waitForFunction(()=>!restoring);
- await page.locator('[data-revise="first-edit"]').click();
+ await editFromFooter(page,'first-edit');
  await placeAtParagraphEnd(page.locator('#first-edit .words[contenteditable=true]'));
  await page.keyboard.insertText('尚未完成。');
  const id='second-edit-p26',reading=page.locator('#'+id+' p');
@@ -391,10 +398,10 @@ async function checkCaretBlink(page,editor,dir){
   await caret(words.last(),'end');await page.keyboard.insertText('新增草稿');await page.keyboard.press('Control+s');
   assert.equal(await edgeEditor.count(),0,'Ctrl+S 应完成整理并恢复阅读');
   assert.deepEqual(await page.evaluate(()=>[current().turns.at(-1).readingRevisions.map(v=>v.author),current().turns.at(-1).readingRevisionDraft]),[['用户'],undefined]);
-  await page.reload();await page.locator('[data-revise="edges"]').click();assert.match(await words.last().textContent(),/新增草稿/);
+  await page.reload();await editFromFooter(page,'edges');assert.match(await words.last().textContent(),/新增草稿/);
   await save();
   assert.equal(await page.evaluate(()=>current().turns.at(-1).readingRevisions.length),1,'未改动时完成整理不重复写入');
-  await page.locator('[data-revise="edges"]').click();await caret(words.last(),'end');await page.keyboard.insertText('放弃改动');
+  await editFromFooter(page,'edges');await caret(words.last(),'end');await page.keyboard.insertText('放弃改动');
   await actionAt(words.last(),'取消整理');assert.equal(await edgeEditor.count(),0);assert.doesNotMatch(await page.locator('#edges .answer').innerText(),/放弃改动/);
   assert.equal(await page.evaluate(()=>current().turns.at(-1).readingRevisionDraft),undefined);
   if(dir)await page.locator('#edges').screenshot({path:path.join(dir,'reading.png')});
@@ -403,7 +410,7 @@ async function checkCaretBlink(page,editor,dir){
       answer:'计算 $x+1$，再核对 \\(y-2\\)。\n\n并且依照公式 \\eqref{editable-eq} 处理；参考编号 \\ref{editable-eq}。\n\n$$w=x+1\\label{editable-eq}\\tag{1234567890123456789012345678901234567890}$$\n\n|甲|乙|\n|---|---|\n|1|2|',segments:[]});
     renderTurns();
   });
-  const editTex=()=>page.locator('[data-revise="tex-edit"]').click();
+  const editTex=()=>editFromFooter(page,'tex-edit');
   const measureCompiles=()=>page.evaluate(()=>{
     const compile=window.originalCompileRevisionFormula??=window.compileRevisionFormula;
     window.validationCalls=[];
@@ -513,7 +520,7 @@ async function checkCaretBlink(page,editor,dir){
   await page.evaluate(()=>renderTurns());assert.equal(await fields.count(),0);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'composer');
   assert.equal(await editor.locator('.revision-caret').count(),0);assert.equal(await editor.locator('.math').count(),2);
-  await page.reload();await page.locator('[data-revise="focus"]').click();
+  await page.reload();await editFromFooter(page,'focus');
   assert.match(await row('focus-p1').textContent(),/已核对/);
   await save();assert.deepEqual(await page.evaluate(()=>current().turns.at(-1).readingRevisions.map(v=>v.author)),['用户']);
   await page.evaluate(()=>{
@@ -533,7 +540,7 @@ async function checkCaretBlink(page,editor,dir){
   assert.match((await sources())[0],/\\eqref\{eq:new\}/);
   assert.match((await sources())[1],/\\eqref\{1:eq:new\}/);
   assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>t.readingRevisions?.length??0)),[1,1,0]);
-  await page.locator('[data-revise="uses-math"]').click();
+  await editFromFooter(page,'uses-math');
   await page.keyboard.press('Escape');
   assert.match(await page.locator('#uses-math .revision-editor .equation-ref').textContent(),/1:1/);
   await save();

@@ -1,0 +1,42 @@
+{
+  "time": "1970-01-01T00:00:00Z",
+  "windowTargetsDIP": [
+    [
+      620,
+      850
+    ],
+    [
+      430,
+      850
+    ]
+  ],
+  "quote": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。",
+  "turns": [
+    {
+      "id": "context-origin",
+      "prompt": "这是引文来源。",
+      "answer": "来源段落。\n\n北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\n\n来源后记。",
+      "segment": "context-origin-body"
+    },
+    {
+      "id": "context-citing",
+      "prompt": "请复核这段引文。",
+      "answer": "已收到引用，这里是本轮回答的正文。",
+      "segment": "context-citing-body",
+      "sentReference": {
+        "id": "context-citation",
+        "number": 1,
+        "question": "",
+        "turn": "context-origin",
+        "segment": "context-origin-body",
+        "quote": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。",
+        "textOffset": 7,
+        "length": 61,
+        "revision": "3C2A511017FB38F2719CCE4C21230389441D6ACC33F0738E741D7821697F18E5",
+        "pointerOffset": 11,
+        "capturedRevisionId": "original"
+      }
+    }
+  ],
+  "answerDelaySeconds": 45
+}

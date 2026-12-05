@@ -1400,12 +1400,12 @@
    if(dialog.isConnected){dialog.showModal();(label.hidden?dialog.querySelector('.revision-primary:not([hidden])'):input)?.focus();}
  }
  document.addEventListener('click',e=>{
-   const open=e.target.closest('[data-revise],#revise-here,#revision-history,#revision-ai');if(!open)return;
+   const open=e.target.closest('#revise-here,#revision-history,#revision-ai,#reply-footer-menu button');if(!open)return;
    e.preventDefault();e.stopPropagation();
-   const turn=current().turns.find(t=>t.id===(open.dataset.revise||context?.turn));
+   const turn=current().turns.find(t=>t.id===context?.turn);
    if(!canReviseTurn(turn))return;
-   if(open.id==='revision-history'){closePopups();showHistory(turn);return;}
-   if(open.id==='revision-ai'){closePopups();askAi(turn);return;}
+   if(open.id==='revision-history'||open.id==='reply-footer-history'){closePopups();showHistory(turn);return;}
+   if(open.id==='revision-ai'||open.id==='reply-footer-ai'){closePopups();askAi(turn);return;}
    const savedId=open.id==='revise-here'?context?.revisionBlock:null;
    closePopups();begin(turn,savedId,readingRow(savedId));
  },true);
