@@ -168,6 +168,7 @@ struct MarkdownEditorLayout: Decodable {
     private var dark = false
     var applyRawTablePatch: ((Int, String, NSRange, String) -> Bool)?
     var returnToDocument: ((Int) -> Void)?
+    var onTableContextMenu: ((NSPoint) -> NSMenu?)?
     var onError: ((String) -> Void)?
     private var hidden = IndexSet()
     private var objects: [Int: Object] = [:]
@@ -451,6 +452,7 @@ struct MarkdownEditorLayout: Decodable {
                 return !before.utf16.elementsEqual(storage.string.utf16)
             }
             view.onReturn = { [weak self] end in self?.returnToDocument?(end) }
+            view.onDocumentContextMenu = { [weak self] point in self?.onTableContextMenu?(point) }
             view.onError = { [weak self] problem in self?.onError?(problem) }
             view.loadImage = { [weak self] path in self?.localImage(path) }
             view.onSizeChanged = nil

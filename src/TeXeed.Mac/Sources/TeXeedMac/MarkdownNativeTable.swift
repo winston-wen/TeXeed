@@ -2,10 +2,11 @@ import AppKit
 
 /// A read-only TextKit table with one editable cell backed by the document's undo manager.
 @MainActor
-final class MarkdownNativeTable: NSView, NSTextViewDelegate {
+final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContextMenu {
     var onApplyEdit: ((Int, String, NSRange, String, String) -> Bool)?
     var onUndo: ((Bool) -> Bool)?
     var onReturn: ((Int) -> Void)?
+    var onDocumentContextMenu: ((NSPoint) -> NSMenu?)?
     var onSizeChanged: (() -> Void)?
     var onError: ((String) -> Void)?
     var loadImage: ((String) -> NSImage?)?
@@ -120,6 +121,20 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate {
         super.layout()
         table.place(in: NSRect(origin: .zero, size: bounds.size))
         _ = positionInput()
+    }
+
+    func windowContextMenu(at point: NSPoint) -> NSMenu? {
+        guard surface.visibleRect.contains(surface.convert(point, from: nil)) else { return nil }
+        if active != nil {
+            // The outer cell padding belongs to the document even while its field is open.
+            let inset = input.textContainerInset
+            let field = input.bounds.insetBy(dx: inset.width, dy: inset.height)
+            if window?.firstResponder === input, field.contains(input.convert(point, from: nil)) {
+                return TeXeedTextContextMenu.editing(input)
+            }
+            deactivate(returning: false)
+        }
+        return onDocumentContextMenu?(point)
     }
 
     private func configure() {
@@ -568,6 +583,9 @@ private final class MarkdownNativeCellInput: NSTextView {
         if !hasMarkedText() {
             let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
             switch event.keyCode {
+            case 0 where modifiers == .control:
+                selectAll(nil)
+                return
             case 48 where modifiers.isEmpty || modifiers == .shift:
                 navigate?(modifiers == .shift ? -1 : 1)
                 return
@@ -583,6 +601,9 @@ private final class MarkdownNativeCellInput: NSTextView {
         let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
         if modifiers.contains(.command) || modifiers.contains(.control) {
             switch event.charactersIgnoringModifiers?.lowercased() {
+            case "a" where modifiers == .control:
+                selectAll(nil)
+                return true
             case "z":
                 undoSource?(modifiers.contains(.shift))
                 return true
@@ -595,5 +616,5 @@ private final class MarkdownNativeCellInput: NSTextView {
         return super.performKeyEquivalent(with: event)
     }
 
-    override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
+    override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.editing(self) }
 }

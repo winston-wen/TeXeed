@@ -623,6 +623,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                 return self?.replaceMarkdownRange(tableRange: tableRange, expectedTable: source, range: range, replacement: replacement) == true
             }
             presentation.returnToDocument = { [weak self] in self?.returnFromMarkdownTable(after: $0) }
+            presentation.onTableContextMenu = { [weak self] point in self?.textView.markdownTableContextMenu(at: point) }
             presentation.onError = { [weak self] in self?.markdownError?($0) }
             presentation.start(color: palette.foreground, dark: palette.dark, previous: previous)
         } else {
@@ -964,7 +965,16 @@ private final class EditorTextView: NSTextView {
 
     override func menu(for event: NSEvent) -> NSMenu? {
         userInteraction?()
-        let selection = contextSelection(at: convert(event.locationInWindow, from: nil))
+        return sourceContextMenu(selection: contextSelection(at: convert(event.locationInWindow, from: nil)))
+    }
+
+    func markdownTableContextMenu(at point: NSPoint) -> NSMenu {
+        userInteraction?()
+        window?.makeFirstResponder(self)
+        return sourceContextMenu(selection: contextSelection(at: convert(point, from: nil)))
+    }
+
+    private func sourceContextMenu(selection: [NSRange]) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         @discardableResult

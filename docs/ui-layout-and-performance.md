@@ -1245,6 +1245,12 @@ Apple M6、macOS 27.2.1 同机比较历史提交 `1cf4980` 和候选版。使用
 
 从仓库根目录执行 `python3 tests/performance-baselines/macos-markdown-20261205/run.py artifacts/macos-markdown-perf.json`。允许用 `--dotnet` 指定本地 SDK。夹具同时检查原位表头编辑后的其他内容逐字一致。 [复测脚本](../tests/performance-baselines/macos-markdown-20261205/run.py)
 
+### macOS Markdown 表格右键（2026-12-05）
+
+Windows 原版在 `对照.MARKDOWN` 的六个表格位置实测右键。Mac 用同一份 216 字节文件，在每个位置分别发右键和 Control 点击，并检查实际菜单、文稿或输入框焦点、选区及草稿。活动输入框内的两个位置均保留光标和选区，使用独立命名剪贴板核对词组复制与粘贴。活动格外的留白及其他单元格进入文稿菜单。文稿菜单「全选」选中 111 个 UTF-16 单元，Ctrl+A 选中当前格的四个字。 [原生复测脚本](../tests/TeXeed.Mac.Tests/markdown_table_context_native/run.py)
+
+Apple M6 上与构建 20 `efb33bc` 交错采七对。活动输入框选区的 3 项菜单打开耗时中位数为 10.11→9.67 ms。含菜单关闭和 30 ms 等待为 85.49→71.48 ms。两版菜单显示时均保留输入框焦点。关闭后旧版七次退出单元格，新版七次保留焦点和编辑，因此可见原生控件数为 2→3。待测量时在用堆的配对差中位数为 −1,823,632 B，包含旧版退出单元格后的重排和系统菜单缓存。 [原始样本和复测方法](../tests/performance-baselines/macos-markdown-table-context-20261205/README.md)
+
 ### Mac Markdown 同一文档就地编辑
 
 同机交错比较分栏 WebKit 版 `3bc6224` 和同一文档的原生 TextKit 版。复用上节的 Windows Markdown 夹具。在 1150 × 760 点的正常工作区打开文件，以 Swift 优化构建和 .NET 10.0.404 各预热两次，配对采五次。两端均由应用打开文档、单击同一表头、输入「项」并按 Esc，再从「文件」保存和检查全部字节。 [配对样本](../tests/performance-baselines/macos-markdown-20261205/live-native.json)

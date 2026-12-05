@@ -3,6 +3,11 @@ import AppKit
 /// A view whose feature-specific menu takes precedence over the plain text menu.
 protocol TeXeedContextMenuProvider: AnyObject {}
 
+/// The window dispatches the gesture for a feature that owns more than one kind of hit target.
+@MainActor protocol TeXeedWindowContextMenu: TeXeedContextMenuProvider {
+    func windowContextMenu(at point: NSPoint) -> NSMenu?
+}
+
 @MainActor
 enum TeXeedTextContextMenu {
     static func editing(_ editor: NSTextView) -> NSMenu {
@@ -77,12 +82,16 @@ extension NSAlert {
 @MainActor
 private final class TeXeedTextContextRouter {
     @MainActor private enum TextContext {
+        case feature(NSView & TeXeedWindowContextMenu)
         case editor(NSTextView)
         case field(NSTextField)
         case passive
 
         func menu(at point: NSPoint, in window: NSWindow) -> NSMenu? {
             switch self {
+            case let .feature(view):
+                guard view.window === window, !view.isHiddenOrHasHiddenAncestor else { return nil }
+                return view.windowContextMenu(at: point)
             case let .editor(editor):
                 guard editor.window === window, !editor.isHiddenOrHasHiddenAncestor else { return nil }
                 return TeXeedTextContextMenu.atPointer(point, in: editor)
@@ -129,6 +138,7 @@ private final class TeXeedTextContextRouter {
         guard let hit = contentView.hitTest(point) else { return nil }
         var ancestor: NSView? = hit
         while let view = ancestor {
+            if let feature = view as? (NSView & TeXeedWindowContextMenu) { return .feature(feature) }
             if view is TeXeedContextMenuProvider { return nil }
             if let menu = view.menu, menu !== type(of: view).defaultMenu { return nil }
             ancestor = view.superview
