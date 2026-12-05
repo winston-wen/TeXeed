@@ -88,6 +88,8 @@ def check(bridge, mode, folder):
                     body = done(tool('first-tool', 'completed.tex'), tool('second-tool', 'skipped.tex'))
                 elif mode == 'unknown':
                     body = sse(dict(type='response.output_text.delta', delta='received no terminal event'))
+                elif mode == 'project' and index == 2:
+                    body = done(text('已保留完成的项目工具，按引导结束本轮。'))
                 else:
                     body = done(text('continued answer'))
                 self.send_response(200)
@@ -206,7 +208,10 @@ def check(bridge, mode, folder):
                 assert event['ok'], event
                 final = active(event['result'])
         assert process.wait(timeout=10) == 0
-        assert len(seen) == 2 and len(final['turns']) == 1, (len(seen), final)
+        assert len(seen) == (3 if mode == 'project' else 2) and len(final['turns']) == 1, (len(seen), final)
+        if mode == 'project':
+            assert content(seen[-1]['input'], '最后一次修改之后尚未尝试 compile_project')
+            assert final['turns'][0]['answer'].count('已保留完成的项目工具，按引导结束本轮。') == 1
         accepted = [item for item in recorded if item['event'] == 'steerAccepted']
         stored = json.loads(notebook.read_text())['Conversations'][0]
         if mode == 'unknown':

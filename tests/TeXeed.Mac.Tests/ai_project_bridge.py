@@ -78,6 +78,9 @@ class Plan:
             assert "已修改 main.tex" in outputs["replace"] and "已创建 chapters/new.tex" in outputs["create"]
             return [mock_call("save", "save_project", {})]
         assert "已保存" in outputs["save"], outputs
+        if index == 3:
+            return [mock_call("compile", "compile_project", dict(entry_file=""))]
+        assert "编译成功" in outputs["compile"], outputs
         return self.finish()
 
     def finish(self):
@@ -176,6 +179,9 @@ def run(bridge, mode, permission):
                     elif name == "save":
                         call("save", mainPath=str(target), changes={str(target):dict(original=raw, content=working)})
                         reply["text"] = "已保存项目修改。"
+                    elif name == "compile":
+                        assert request.get("relative") is None and target.read_bytes() == b"\xef\xbb\xbf" + working.encode()
+                        reply["text"] = "编译成功，入口：main.tex。"
                     else:
                         raise AssertionError(request)
                     staged = directory/(event["id"]+".pending")
@@ -186,7 +192,7 @@ def run(bridge, mode, permission):
             if mode == "readonly":
                 assert seen == ["list"] and target.read_bytes() == b"\xef\xbb\xbf" + raw.encode(), seen
                 return
-            assert seen == ["list","read","read","read","replace","create","save"], seen
+            assert seen == ["list","read","read","read","replace","create","save","compile"], seen
             assert undo == editing and "模型修改\r\n" in working
             assert target.read_bytes() == b"\xef\xbb\xbf" + working.encode()
             assert (root/"chapters"/"new.tex").read_text() == created
