@@ -26,7 +26,8 @@ def main():
             ["git", "show", f"{args.baseline}:{sources / 'TeXeedWindow.swift'}"], cwd=repo))
         variants = {
             "baseline": [before_window],
-            "candidate": ["-D", "CANDIDATE", repo / sources / "TeXeedWindow.swift", repo / sources / "FullscreenMenu.swift"],
+            "candidate": ["-D", "CANDIDATE", *(repo / sources / name for name in
+                           ("TeXeedWindow.swift", "FullscreenMenu.swift", "CaptionWindowMenu.swift", "ProjectWindowPlacement.swift"))],
         }
         for variant, files in variants.items():
             subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-O", "-parse-as-library", *files,

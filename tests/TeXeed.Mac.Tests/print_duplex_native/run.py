@@ -24,9 +24,10 @@ def run(*command):
 def compile_probe(folder, binary, candidate):
     flags = ["-D", "PRINT_DUPLEX_CANDIDATE"] if candidate else []
     sources = [folder / name for name in SOURCES]
-    settings = folder / "AdvancedPrintSettingsSheet.swift"
-    if settings.is_file():
-        sources.append(settings)
+    for name in ("AdvancedPrintSettingsSheet.swift", "CaptionWindowMenu.swift", "ProjectWindowPlacement.swift"):
+        optional_source = folder / name
+        if optional_source.is_file():
+            sources.append(optional_source)
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags, *sources,
                     HERE / "Probe.swift", "-o", binary], check=True, timeout=120)
 

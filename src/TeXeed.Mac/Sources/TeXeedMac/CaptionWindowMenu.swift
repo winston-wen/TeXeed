@@ -83,6 +83,20 @@ final class CaptionWindowMenu: NSObject {
         }
     }
 
+    var ordinaryFrame: NSRect? { maximized?.normalFrame }
+
+    func restorePlacement(frame: NSRect?, maximized targetMaximized: Bool) {
+        guard let window else { return }
+        let currentFrame = maximized?.normalFrame ?? window.frame
+        let newFrame = frame.flatMap { ProjectWindowPlacement.matches($0, currentFrame) ? nil : $0 }
+        if maximized != nil, newFrame != nil || !targetMaximized {
+            restore(frame: newFrame)
+        } else if let newFrame {
+            window.setFrame(newFrame, display: true)
+        }
+        if targetMaximized { maximize() }
+    }
+
     func toggleMaximized() -> Bool {
         guard let window, !window.styleMask.contains(.fullScreen) else { return false }
         if maximized == nil { maximize() }
@@ -148,10 +162,10 @@ final class CaptionWindowMenu: NSObject {
         onMaximizedChange(true)
     }
 
-    private func restore() {
+    private func restore(frame: NSRect? = nil) {
         guard let window, let normal = maximized else { return }
         maximized = nil
-        window.setFrame(normal.normalFrame, display: true)
+        window.setFrame(frame ?? normal.normalFrame, display: true)
         if !normal.autosaveName.isEmpty {
             window.saveFrame(usingName: normal.autosaveName)
             window.setFrameAutosaveName(normal.autosaveName)

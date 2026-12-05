@@ -24,7 +24,8 @@ def build(run, variant, revision=None):
         sources = [wrapper]
         defines = []
     else:
-        sources = [REPO / SOURCE / name for name in ("TeXeedWindow.swift", "CaptionWindowMenu.swift")]
+        sources = [REPO / SOURCE / name for name in ("TeXeedWindow.swift", "CaptionWindowMenu.swift",
+                                                          "ProjectWindowPlacement.swift")]
         defines = ["-D", "CAPTION_CANDIDATE"]
     executable = folder / "probe"
     subprocess.run(["swiftc", "-swift-version", "5", "-O", "-parse-as-library", *defines,

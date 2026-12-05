@@ -52,11 +52,40 @@ enum TeXeedTextContextMenu {
 class TeXeedWindow: NSWindow {
     private let textContext = TeXeedTextContextRouter()
     private var captionMenu: CaptionWindowMenu?
+    private var fullscreenPlacement: ProjectWindowPlacement?
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
 
     func enableCaptionMenu(maximized: Bool, onMaximizedChange: @escaping (Bool) -> Void) {
         captionMenu = CaptionWindowMenu(window: self, wasMaximized: maximized, onMaximizedChange: onMaximizedChange)
+    }
+
+    var projectWindowPlacement: ProjectWindowPlacement {
+        if let fullscreenPlacement { return fullscreenPlacement }
+        let ordinaryFrame = captionMenu?.ordinaryFrame
+        return ProjectWindowPlacement(frame: ordinaryFrame ?? frame, maximized: ordinaryFrame != nil && !isMiniaturized)
+    }
+
+    func restoreProjectWindowPlacement(_ placement: ProjectWindowPlacement) {
+        let screens = NSScreen.screens.map(\.frame)
+        let frame = placement.fittedFrame(screens: screens, minimum: minSize)
+        if let fullscreenPlacement {
+            self.fullscreenPlacement = ProjectWindowPlacement(frame: frame ?? fullscreenPlacement.frame,
+                                                              maximized: placement.maximized)
+            return
+        }
+        if isMiniaturized { deminiaturize(nil) }
+        captionMenu?.restorePlacement(frame: frame, maximized: placement.maximized)
+    }
+
+    func capturePlacementForFullscreen() {
+        if fullscreenPlacement == nil { fullscreenPlacement = projectWindowPlacement }
+    }
+
+    func restorePlacementAfterFullscreen() {
+        guard let placement = fullscreenPlacement else { return }
+        fullscreenPlacement = nil
+        restoreProjectWindowPlacement(placement)
     }
 
     func cancelCaptionAdjustment() { captionMenu?.cancelAdjustment() }

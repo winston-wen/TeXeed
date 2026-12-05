@@ -100,6 +100,7 @@ import UniformTypeIdentifiers
     private var favorites: [String] = []
     private var restoredRoot: String?
     private var lastRestoredProject: String?
+    private var lastRestoredWindowSession: Int?
     private struct FileCatalog {
         var files: [String] = []
         var directories: Set<String> = []
@@ -178,6 +179,17 @@ import UniformTypeIdentifiers
         queueViewPersistence()
     }
 
+    func windowDidMove(_ notification: Notification) {
+        if state.projectPath != nil { queueViewPersistence() }
+    }
+
+    func windowDidMiniaturize(_ notification: Notification) { queueViewPersistence() }
+    func windowDidDeminiaturize(_ notification: Notification) { queueViewPersistence() }
+
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        window.capturePlacementForFullscreen()
+    }
+
     func windowDidEnterFullScreen(_ notification: Notification) {
         if let menu = NSApp.mainMenu { fullscreenMenu = FullscreenMenu(window: window, mainMenu: menu) }
     }
@@ -185,6 +197,14 @@ import UniformTypeIdentifiers
     func windowWillExitFullScreen(_ notification: Notification) {
         fullscreenMenu?.stop()
         fullscreenMenu = nil
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        window.restorePlacementAfterFullscreen()
+    }
+
+    func windowDidFailToEnterFullScreen(_ sender: NSWindow) {
+        window.restorePlacementAfterFullscreen()
     }
 
     func windowDidResignKey(_ notification: Notification) {
@@ -595,6 +615,13 @@ import UniformTypeIdentifiers
         updateTabs(project)
         updateRows()
 
+        if !state.opening, let path = state.projectPath, lastRestoredWindowSession != state.projectSession {
+            lastRestoredWindowSession = state.projectSession
+            let history = defaults.dictionary(forKey: "projectWindowPlacements")
+            if let record = history?[path] as? [String: Any], let placement = ProjectWindowPlacement(record: record) {
+                window.restoreProjectWindowPlacement(placement)
+            }
+        }
         if lastRestoredProject == nil, !state.opening {
             lastRestoredProject = project.mainPath
             restoreView(project)
@@ -1026,6 +1053,11 @@ import UniformTypeIdentifiers
         if let pdf = dockFiles.removeValue(forKey: previous) { dockFiles[next] = pdf }
         if let reading = previewReadings.removeValue(forKey: previous) { previewReadings[next] = reading }
         if lastRestoredProject == previous { lastRestoredProject = next }
+        var windowPlacements = defaults.dictionary(forKey: "projectWindowPlacements") ?? [:]
+        if let placement = windowPlacements.removeValue(forKey: previous) {
+            windowPlacements[next] = placement
+            defaults.set(windowPlacements, forKey: "projectWindowPlacements")
+        }
         if recents.contains(previous) {
             recents.removeAll { $0 == next }
             recents = recents.map { $0 == previous ? next : $0 }
@@ -1580,6 +1612,15 @@ import UniformTypeIdentifiers
 
     private func persistView() {
         guard let project = state.entry?.project, !state.opening, lastRestoredProject != nil else { return }
+        if let path = state.projectPath, lastRestoredWindowSession == state.projectSession {
+            let placement = window.projectWindowPlacement
+            var windowPlacements = defaults.dictionary(forKey: "projectWindowPlacements") ?? [:]
+            let previousRecord = windowPlacements[path] as? [String: Any]
+            if previousRecord.flatMap(ProjectWindowPlacement.init(record:)) != placement {
+                windowPlacements[path] = placement.record
+                defaults.set(windowPlacements, forKey: "projectWindowPlacements")
+            }
+        }
         let pos = workspace.editor.location
         var storage = defaults.dictionary(forKey: "projectViews") ?? [:]
         var snapshot: [String: Any] = [

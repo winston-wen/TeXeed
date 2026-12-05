@@ -18,6 +18,9 @@ import AppKit
     private(set) var entries: [String: Entry] = [:]
     private(set) var entryOrder: [String] = []
     private(set) var mainPath: String?
+    // The project identity stays fixed when another compilation entry becomes active.
+    private(set) var projectPath: String?
+    private(set) var projectSession = 0
     private(set) var tabs: [String] = []
     private(set) var activePath: String?
     private(set) var index = ProjectIndex.empty
@@ -113,6 +116,8 @@ import AppKit
                 let project: Project = try await Bridge.required(request)
                 if scopedRoot == nil {
                     reset()
+                    projectPath = project.mainPath
+                    projectSession += 1
                 }
                 installProject(project)
                 mainPath = project.mainPath
@@ -340,6 +345,7 @@ import AppKit
         if let draft = dirty.removeValue(forKey: previous) { dirty[next] = draft }
         if queuedMarkdownSaves.remove(previous) != nil { queuedMarkdownSaves.insert(next) }
         mainPath = mainPath.map(path)
+        projectPath = projectPath.map(path)
         loggedEntry = loggedEntry.map(path)
         activePath = activePath.map(path)
         entryOrder = entryOrder.map(path)
@@ -828,6 +834,7 @@ import AppKit
         loggedEntry = nil
         entryOrder.removeAll()
         mainPath = nil
+        projectPath = nil
         tabs.removeAll()
         activePath = nil
         dirty.removeAll()
