@@ -1230,9 +1230,9 @@ Chromium 回归覆盖连续滚动、停手、反向、跨轮公式跳转和后�
 
 ### macOS 源码整行剪贴板（2026-12-05）
 
-同一份带 CRLF、emoji、制表符和空行的文稿，在 Mac 的菜单和键盘测试中覆盖首行、中间行、空行、无终止符的末行及终止符后的空行。整行剪切分别移到对应行首，可通过撤销和重做复原文字及光标。带整行标记的粘贴从行首插入，保留原有选区，普通粘贴仍按 AppKit 的文本行为。只读文稿不会删改，Markdown 格内菜单仍局限于本格。[原生复测脚本](../tests/TeXeed.Mac.Tests/source_clipboard_native/run.py) · [AvalonEdit 的对应实现](https://github.com/icsharpcode/AvalonEdit/blob/862415d51eddc9eac93f462dbc522ffbf929cd52/ICSharpCode.AvalonEdit/Editing/EditingCommandHandler.cs#L273-L419)
+Windows 2235abb 和 Mac 使用同一份带 UTF-16LE BOM、CRLF、emoji、制表符和空行的文稿。原生菜单和键盘操作覆盖首行、中间行、空行、有无终止符的末行及终止符后的空行。Windows 原版截获待复制数据，然后用同版的进程内剪贴板适配器实测剪切和粘贴。适配器与原版的 32 项待复制数据一致。整行剪切分别移到对应行首，可通过撤销和重做复原文字及光标。带整行标记的粘贴从行首插入，保留原有选区，普通粘贴仍按 AppKit 的文本行为。只读文稿不会删改，Markdown 格内菜单仍局限于本格。[原生复测脚本](../tests/TeXeed.Mac.Tests/source_clipboard_native/run.py) · [AvalonEdit 的对应实现](https://github.com/icsharpcode/AvalonEdit/blob/862415d51eddc9eac93f462dbc522ffbf929cd52/ICSharpCode.AvalonEdit/Editing/EditingCommandHandler.cs#L273-L419)
 
-Apple M6 上与构建 22 `ecfd5a9` 交错采七对。中间行无选区时，菜单出现中位数为 3.98→3.89 ms，菜单关闭并计入 28 ms 等待后为 90.32→91.84 ms。每版均有 13 项文稿菜单命令。旧版没有写入剪贴板，新版七次写入五个 UTF-16 单元和整行标记。在用堆差值的配对中位数为 −154,528 B，包含 AppKit 菜单布局及缓存。[原始样本和复测方法](../tests/performance-baselines/macos-source-line-clipboard-20261205/README.md)
+Apple M6 上与构建 22 `ecfd5a9` 交错采七对。中间行无选区时，菜单出现中位数为 3.67→3.63 ms，菜单关闭并计入 28 ms 等待后为 86.12→86.44 ms。每版均有 13 项文稿菜单命令。旧版没有写入剪贴板，新版七次写入五个 UTF-16 单元和整行标记。在用堆差值的配对中位数为 −153,152 B，包含 AppKit 菜单布局及缓存。[原始样本和复测方法](../tests/performance-baselines/macos-source-line-clipboard-20261205/README.md)
 
 ### macOS Markdown 原位编辑（2026-12-05）
 

@@ -1,6 +1,6 @@
 # 源码整行剪贴板 AppKit 样本
 
-基线为 macOS 构建 22 的 `ecfd5a9`，候选为引入此样本的提交。测试在 Apple M6、macOS 27.2.1、Swift 6.4.2 的 850 × 650 点离屏 AppKit 窗口运行。两版共用同一 Release 桥接。夹具含 CRLF、emoji、制表符、空行和无终止符的末行，UTF-8 SHA-256 为 `8a04c57068a01acbcad7971e153b33dee4c10a66c7b1bc8ffadccab0cc849e47`。
+基线为 macOS 构建 22 的 `ecfd5a9`，候选为引入此样本的提交。测试在 Apple M6、macOS 27.2.1、Swift 6.4.2 的 850 × 650 点离屏 AppKit 窗口运行。两版共用同一 Release 桥接。夹具含 CRLF、emoji、制表符、空行和无终止符的末行，UTF-16LE BOM 文件的 SHA-256 为 `4ada6e854770953f6d823a0c6f62267b27984d01c30eae84409f99bfb0963329`，附加末尾 CRLF 后为 `c9abf5c8e00fe5d5c98acafb0b478346cc64212edb39296f679c25bb0dec94b7`。这两个文件与 Windows 原版复测的文件逐字节一致。
 
 ```sh
 python3 tests/TeXeed.Mac.Tests/source_clipboard_native/run.py \

@@ -28,12 +28,16 @@ private enum Probe {
         defer { board.releaseGlobally() }
         let file = URL(fileURLWithPath: CommandLine.arguments[1])
         let saved = try Data(contentsOf: file)
+        func decoded(_ bytes: Data) throws -> String {
+            try require(String(data: bytes, encoding: .utf16), "Could not read the Windows UTF-16 fixture")
+        }
+        try check(try decoded(saved) == original, "Windows no-terminal-newline fixture differs")
         let measure = CommandLine.arguments.contains("--measure")
         let host = TeXeedWindow(contentRect: NSRect(x: -2120, y: -1570, width: 850, height: 650),
                                 styleMask: [.titled], backing: .buffered, defer: false)
         let editor = SourceEditor(frame: .zero)
         host.contentView = editor
-        editor.openDocument(path: file.path, text: String(decoding: saved, as: UTF8.self))
+        editor.openDocument(path: file.path, text: try decoded(saved))
         editor.focus()
         host.orderBack(nil)
         func nativeSource() throws -> NSTextView {
@@ -152,7 +156,15 @@ private enum Probe {
                       "Redo did not restore the whole-line edit and its caret: " + name)
         }
 
-        let terminal = original + "\r\n"
+        let finalFile = file.deletingLastPathComponent().appendingPathComponent("with-final-crlf.tex")
+        let terminal = try decoded(Data(contentsOf: finalFile))
+        try check(terminal == original + "\r\n", "Windows terminal-CRLF fixture differs")
+        reset(terminal, at: 14)
+        try key("x", code: 7, modifiers: .control)
+        try verifyClipboard("丙三\r\n")
+        try check(editor.text == "甲😀一\r\n乙\t二\r\n\r\n" && source.selectedRange().location == 13,
+                  "Cut did not remove the terminated last line and its CRLF")
+        try await undoText(terminal, selection: NSRange(location: 14, length: 0))
         reset(terminal, at: 17)
         try key("x", code: 7, modifiers: .command)
         try verifyClipboard("")
@@ -212,8 +224,16 @@ private enum Probe {
         try check(source.writeSelection(to: plain, types: types) && plain.readObjects(forClasses: [NSString.self])?.first as? String == "\t二",
                   "Existing selected copy no longer exports the actual selection")
         plain.clearContents()
-        plain.setString("常规", forType: .string)
-        try check(source.readSelection(from: plain) && editor.text.contains("乙常规\r\n"), "Untagged native paste no longer replaces selection")
+        plain.setString("甲😀一\r\n", forType: .string)
+        try check(source.readSelection(from: plain) && editor.text == "甲😀一\r\n乙甲😀一\r\n\r\n\r\n丙三" &&
+                  source.selectedRange() == NSRange(location: 13, length: 0), "Untagged native paste no longer replaces selection")
+        reset(at: 7)
+        try check(source.readSelection(from: plain) && editor.text == "甲😀一\r\n乙甲😀一\r\n\t二\r\n\r\n丙三" &&
+                  source.selectedRange() == NSRange(location: 13, length: 0), "Untagged native paste did not insert at the caret")
+        reset(at: 1, selectionLength: 8)
+        try check(source.writeSelection(to: plain, types: source.writablePasteboardTypes) &&
+                  plain.readObjects(forClasses: [NSString.self])?.first as? String == "😀一\r\n乙\t二",
+                  "Existing cross-line copy did not preserve its selected CRLF and tab")
 
         reset(at: 1)
         let lastPoint = try linePoint(13)
@@ -228,13 +248,16 @@ private enum Probe {
         try await undoText(original)
 
         let markdown = original + "\r\n\r\n| 项目 | 数值 |\r\n| --- | --- |\r\n| 表格选择 | 四 |\r\n"
-        editor.openDocument(path: file.deletingPathExtension().appendingPathExtension("MARKDOWN").path, text: original)
+        let markdownFile = file.deletingPathExtension().appendingPathExtension("md")
+        editor.openDocument(path: markdownFile.path, text: try decoded(Data(contentsOf: markdownFile)))
         source = try nativeSource()
+        if editor.isPresentingMarkdown { editor.toggleMarkdownPresentation() }
         reset(at: 7)
         try key("x", code: 7, modifiers: .control)
         try verifyClipboard("乙\t二\r\n")
         try check(editor.text == "甲😀一\r\n\r\n丙三", "Markdown source Cut did not remove the same line as TeX")
         try await undoText(original, selection: NSRange(location: 7, length: 0))
+        editor.toggleMarkdownPresentation()
         reset(markdown, at: 7)
         try key("c", code: 8, modifiers: .command)
         try verifyClipboard("乙\t二\r\n")

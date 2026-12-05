@@ -13,7 +13,12 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SWIFT = Path("src/TeXeed.Mac/Sources/TeXeedMac")
-FIXTURE = "甲😀一\r\n乙\t二\r\n\r\n丙三".encode("utf-8")
+FIXTURE = b"\xff\xfe" + "甲😀一\r\n乙\t二\r\n\r\n丙三".encode("utf-16-le")
+FIXTURES = {
+    f"{stem}.{extension}": content
+    for stem, content in (("without-final-newline", FIXTURE), ("with-final-crlf", FIXTURE + "\r\n".encode("utf-16-le")))
+    for extension in ("tex", "md")
+}
 
 
 def build(source, stage, sample):
@@ -24,8 +29,9 @@ def build(source, stage, sample):
     assert "NSPasteboard.general" in contents
     # Only the frozen probe redirects explicit SourceEditor pasteboard accesses.
     source_file.write_text(contents.replace("NSPasteboard.general", "SourceClipboardProbePasteboard.board"))
+    shutil.copy2(HERE / "Probe.swift", stage / "Probe.swift")
     build_probe = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
-    build_probe.__globals__["HERE"] = HERE
+    build_probe.__globals__["HERE"] = stage
     return build_probe(stage, sample, "Probe.swift")
 
 
@@ -43,15 +49,16 @@ def main():
 
     def probe(binary, sample, flags=()):
         sample.mkdir()
-        file = sample / "剪贴板对照.tex"
-        file.write_bytes(FIXTURE)
+        for name, contents in FIXTURES.items():
+            (sample / name).write_bytes(contents)
+        file = sample / "without-final-newline.tex"
         home = sample / "home"
         home.mkdir()
         env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(sample / "core"),
                    TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
         result = subprocess.run([binary, file, *flags], env=env, text=True, stdout=subprocess.PIPE, timeout=35, check=True)
         print(result.stdout, end="", flush=True)
-        assert file.read_bytes() == FIXTURE
+        assert all((sample / name).read_bytes() == contents for name, contents in FIXTURES.items())
         return result.stdout
 
     (run / "functional.log").write_text(probe(candidate, run / "functional"), encoding="utf-8")
