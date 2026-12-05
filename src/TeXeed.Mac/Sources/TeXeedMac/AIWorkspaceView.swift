@@ -118,6 +118,7 @@ enum AIKeychain {
     var onRevisionHistory: ((String) -> Void)?
     private let transcript = AIReadingTextView()
     private let reading = NSScrollView()
+    private var autoScrollMonitor: Any?
     private let readerSurface = NSView()
     private weak var readingStack: NSStackView?
     private var searchBar: AIMessageSearchBar?
@@ -286,6 +287,70 @@ enum AIKeychain {
 
     required init?(coder: NSCoder) { nil }
 
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        stopReadingAutoScroll()
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        monitorReadingAutoScroll()
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        stopReadingAutoScroll()
+    }
+
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        monitorReadingAutoScroll()
+    }
+
+    private func monitorReadingAutoScroll() {
+        guard window != nil, !isHiddenOrHasHiddenAncestor, autoScrollMonitor == nil else { return }
+        autoScrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .otherMouseDown) { [weak self] event in
+            self?.beginReadingAutoScroll(event) == true ? nil : event
+        }
+    }
+
+    private func stopReadingAutoScroll() {
+        ReadingAutoScroll.stop(in: reading)
+        if let autoScrollMonitor { NSEvent.removeMonitor(autoScrollMonitor) }
+        autoScrollMonitor = nil
+    }
+
+    private func beginReadingAutoScroll(_ event: NSEvent) -> Bool {
+        guard event.buttonNumber == 2, let window, let content = window.contentView,
+              !reading.isHiddenOrHasHiddenAncestor else { return false }
+        let location: NSPoint
+        if event.window === window { location = event.locationInWindow }
+        else if event.window == nil, window.isKeyWindow { location = window.convertPoint(fromScreen: event.locationInWindow) }
+        else { return false }
+        guard reading.contentView.bounds.contains(reading.contentView.convert(location, from: nil)) else { return false }
+        var target = content.hitTest(content.superview?.convert(location, from: nil) ?? location)
+        // Inspect the actual hit path so links and nested controls keep their own input.
+        while let view = target, view !== reading {
+            if let reader = view as? AIReadingTextView,
+               reader.hasLink(at: reader.convert(location, from: nil)) { return false }
+            if let text = view as? NSTextView, text.isEditable { return false }
+            if let field = view as? NSTextField {
+                if field.isEditable { return false }
+            } else if view is NSControl || view is AIPracticeControl {
+                return false
+            }
+            if let nested = view as? NSScrollView {
+                let clip = nested.contentView
+                if clip.documentRect.width > clip.bounds.width + 0.5 || clip.documentRect.height > clip.bounds.height + 0.5 { return false }
+            }
+            target = view.superview
+        }
+        guard target === reading else { return false }
+        return ReadingAutoScroll.begin(event, in: reading, cancelOnWheel: false, onFirstMovement: { [weak self] in
+            self?.readingScrollBegan()
+        })
+    }
+
     override func setFrameSize(_ newSize: NSSize) {
         if newSize.width != bounds.width, practiceWidthAnchor == nil,
            let editor = window?.firstResponder as? NSTextView,
@@ -346,6 +411,7 @@ enum AIKeychain {
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
         if replacingConversation {
+            ReadingAutoScroll.stop(in: reading)
             acceptedTurnID = nil
             followsLiveReply = false
             openActivities.removeAll()
@@ -902,6 +968,7 @@ enum AIKeychain {
     }
 
     func displayHistory(_ page: AIRevisionHistoryPage) {
+        ReadingAutoScroll.stop(in: reading)
         historyPage = page
         bodySpans.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
@@ -3000,7 +3067,7 @@ private extension NSAttributedString.Key {
         if page || documentEdge { onVerticalNavigation?(true) }
     }
 
-    private func formulaIndex(at localPoint: NSPoint) -> Int? {
+    private func characterIndex(at localPoint: NSPoint) -> Int? {
         guard let layoutManager, let textContainer, let storage = textStorage, storage.length > 0 else { return nil }
         let origin = textContainerOrigin
         let point = NSPoint(x: localPoint.x - origin.x, y: localPoint.y - origin.y)
@@ -3009,7 +3076,18 @@ private extension NSAttributedString.Key {
         let bounds = layoutManager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: textContainer)
         guard bounds.contains(point) else { return nil }
         let character = layoutManager.characterIndexForGlyph(at: glyph)
-        return character < storage.length && storage.attribute(.texeedFormulaSource, at: character, effectiveRange: nil) != nil ? character : nil
+        return character < storage.length ? character : nil
+    }
+
+    func hasLink(at localPoint: NSPoint) -> Bool {
+        guard let character = characterIndex(at: localPoint) else { return false }
+        return textStorage?.attribute(.link, at: character, effectiveRange: nil) != nil
+    }
+
+    private func formulaIndex(at localPoint: NSPoint) -> Int? {
+        guard let character = characterIndex(at: localPoint),
+              textStorage?.attribute(.texeedFormulaSource, at: character, effectiveRange: nil) != nil else { return nil }
+        return character
     }
 
     func formula(at localPoint: NSPoint) -> Int? { formulaIndex(at: localPoint) }

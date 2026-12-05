@@ -750,13 +750,13 @@ $('thread').addEventListener('pointerup',e=>{if(e.button!==0||e.target.closest('
 $('branch-conversation').onclick=()=>{const ctx=context;closePopups();openBranchFrom(ctx);};
 $('copy-selection').onclick=()=>{if(context)copy(context.copyQuote??context.quote);closePopups();};
 $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();};
-const stopReaderAutoScroll=installReaderAutoScroll($('reader'));
+const stopReaderAutoScroll=installReaderAutoScroll($('reader'),cancelReadingRestore);
 $('reader').addEventListener('wheel',event=>{
  const table=event.target.closest('.table-wrap');
  if(table&&table.scrollWidth>table.clientWidth&&Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
  cancelReadingRestore();
 },{passive:true});
-$('reader').addEventListener('pointerdown',event=>{if(event.isTrusted)cancelReadingRestore();},{passive:true});
+$('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1)cancelReadingRestore();},{passive:true});
 $('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelReadingRestore();});
 $('reader').onscroll=()=>{
  const correction=chromeScrollOffset;chromeScrollOffset=null;

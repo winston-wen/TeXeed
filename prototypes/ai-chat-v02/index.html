@@ -84,7 +84,7 @@ details[open]>summary:before { transform:rotate(90deg) }
 .reading-shell { grid-row:2; position:relative; left:-12px; min-height:0; display:flex; flex-direction:column; overflow:hidden; margin-left:-12px }
 .reader { min-height:0; flex:1; overflow:auto; overflow-x:hidden; position:relative; outline:0; scrollbar-gutter:stable }
 .reader:focus-visible { outline:1px solid var(--guide); outline-offset:-1px }
-.autoscroll-indicator { position:fixed; z-index:1000; left:0; top:0; width:48px; height:48px; transform:translate(-50%,-50%); border:1px solid #3338; border-radius:50%; background:#dbdbdbeb; pointer-events:none; }
+.autoscroll-indicator { position:fixed; z-index:1000; left:0; top:0; box-sizing:border-box; width:49px; height:49px; transform:translate(-50%,-50%); border:1px solid #3338; border-radius:50%; background:#dbdbdbeb; pointer-events:none; }
 .autoscroll-indicator svg { display:block; width:100%; height:100%; fill:#333; stroke:#333; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round }
 .autoscroll-indicator path { fill:none }
 .thread { margin:0; padding:20px 46px 22px max(calc(var(--text-inset) + 12px), var(--ordinal-gutter)) }
@@ -230,7 +230,7 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .activity-numbers pre { text-align:right; padding-right:8px }
 
 /* Composer uses one shell and one control baseline. */
-.composer-shell { --corner-radius:24px; --control-size:24px; grid-row:4; position:relative; border-top:1px solid var(--guide); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
+.composer-shell { --corner-radius:24px; --control-size:24px; --editor-top:13px; grid-row:4; position:relative; border-top:1px solid var(--guide); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
 .composer-shell:focus-within { border-top-color:#cf8fa09c }
 .composer-input { width:100%; display:block; border:0; background:transparent; min-height:56px; max-height:150px; padding:12px var(--text-inset); font:15px/22px var(--editor-font) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
@@ -241,7 +241,7 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-toolbar select { appearance:none; background:transparent; border-color:transparent; padding:0 8px; color:var(--muted); line-height:18px }
 .composer-toolbar select:hover { background:var(--hover); color:var(--ink) }
 .composer-toolbar .icon-button { width:var(--control-size); min-width:var(--control-size); padding:4px }
-.composer-toolbar .icon-button svg { width:16px; height:16px; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+.composer-toolbar .icon-button svg { width:16px; height:16px }
 .composer-toolbar .send { border-radius:50% }
 .composer-toolbar .send svg { width:14px; height:14px }
 .permission { max-width:126px }
@@ -267,11 +267,10 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .editor-action { grid-column:3; grid-row:1; align-self:end; width:30px; height:30px; padding:4px; margin:2px; color:#261c20; background:var(--focus) }
 .editor-action svg { width:18px; height:18px }
 .editor-measure { position:absolute; visibility:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:break-word; top:0; left:0 }
-.composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0 auto; width:min(1100px,calc(100% - 40px)); height:81px; padding-block:12px 9px; grid-template-columns:minmax(calc(var(--text-inset) - 1px),max-content) minmax(0,1fr); grid-template-rows:minmax(0,1fr) }
-.composer-shell>.code-editor textarea { height:100%; min-height:0; max-height:none; padding:0 12px 0 2px; font:15px/20px var(--composer-face) }
-.composer-shell>.code-editor textarea::-webkit-scrollbar { width:14px }
-.composer-shell .line-numbers { justify-self:end; font:15px/20px var(--composer-face); padding:0 9px 0 0; background:transparent; border:0 }
-.composer-shell .line-numbers>div { top:0; right:9px }
+.composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0 auto; width:min(1100px,calc(100% - 40px)); grid-template-columns:minmax(calc(var(--text-inset) - 1px),max-content) minmax(0,1fr) }
+.composer-shell>.code-editor textarea { height:81px; min-height:calc(var(--editor-top) + 28px); max-height:none; padding:var(--editor-top) 16px 8px 0; font:15px/20px var(--composer-face) }
+.composer-shell .line-numbers { justify-self:end; font:15px/20px var(--composer-face); padding:var(--editor-top) 9px 8px 0; background:transparent; border:0 }
+.composer-shell .line-numbers>div { top:var(--editor-top); right:9px }
 .composer-shell .line-numbers span { min-height:20px }
 
 /* Annotation and snapshot surfaces. */
@@ -507,29 +506,42 @@ dialog textarea { width:100%; height:220px }
 
 // The reading viewport keeps the activation point fixed while the pointer
 // determines scrolling direction and speed. Nothing runs while it is idle.
-function installReaderAutoScroll(reader) {
- let anchor=null, indicator=null, frame=0, previousTime=0, pointerY=0, dragged=false;
+function installReaderAutoScroll(reader,onFirstMovement) {
+ let anchor=null, indicator=null, frame=0, previousTime=0, pointerY=0, remainder=0, middleDown=false, dragged=false, moved=false;
  const deadZone=12, maxSpeed=1800;
+ const maximum=()=>Math.max(0,reader.scrollHeight-reader.clientHeight);
+ const speed=()=>{
+  const distance=pointerY-anchor.y;
+  return Math.sign(distance)*Math.min(maxSpeed,Math.max(0,Math.abs(distance)-deadZone)*4);
+ };
+ const canMove=velocity=>velocity<0&&reader.scrollTop>0||velocity>0&&reader.scrollTop<maximum();
  const tick=time=>{
   frame=0;
   if(!anchor)return;
-  const distance=pointerY-anchor.y;
-  if(Math.abs(distance)<=deadZone){previousTime=0;return;}
-  const maximum=Math.max(0,reader.scrollHeight-reader.clientHeight);
-  if(distance<0&&reader.scrollTop<=0||distance>0&&reader.scrollTop>=maximum){previousTime=0;return;}
-  const seconds=previousTime?Math.min((time-previousTime)/1000,.05):0;
+  const velocity=speed();
+  if(!canMove(velocity))return;
+  const seconds=Math.min(Math.max((time-previousTime)/1000,0),.1);
   previousTime=time;
-  const speed=Math.sign(distance)*Math.min(maxSpeed,(Math.abs(distance)-deadZone)*4);
-  reader.scrollTop=Math.max(0,Math.min(maximum,reader.scrollTop+speed*seconds));
-  if(distance<0&&reader.scrollTop>0||distance>0&&reader.scrollTop<maximum)frame=requestAnimationFrame(tick);
-  else previousTime=0;
+  const before=reader.scrollTop,top=Math.max(0,Math.min(maximum(),before+velocity*seconds+remainder));
+  reader.scrollTop=top;
+  remainder=top-reader.scrollTop;
+  if(!moved&&reader.scrollTop!==before){moved=true;onFirstMovement?.();}
+  if(anchor&&canMove(velocity))frame=requestAnimationFrame(tick);
  };
+ function position(){
+  const {left,top}=reader.getBoundingClientRect();
+  const clamp=(value,start,length)=>start+(length<49?length/2:Math.max(24.5,Math.min(length-24.5,value-start)));
+  indicator.style.left=clamp(anchor.x,left,reader.clientWidth)+'px';
+  indicator.style.top=clamp(anchor.y,top,reader.clientHeight)+'px';
+ }
  function move(event){
   pointerY=event.clientY;
-  if(Math.hypot(event.clientX-anchor.x,event.clientY-anchor.y)>deadZone)dragged=true;
-  if(!frame&&Math.abs(pointerY-anchor.y)>deadZone)frame=requestAnimationFrame(tick);
+  if(middleDown&&Math.hypot(event.clientX-anchor.x,event.clientY-anchor.y)>deadZone)dragged=true;
+  position();
+  if(!canMove(speed())){if(frame)cancelAnimationFrame(frame);frame=0;remainder=0;return;}
+  if(!frame){previousTime=performance.now();frame=requestAnimationFrame(tick);}
  }
- function up(event){if(event.button===1&&dragged)stop();}
+ function up(event){if(event.button!==1||!middleDown)return;middleDown=false;if(dragged)stop();}
  function down(event){
   event.preventDefault();event.stopPropagation();
   // Dismissing the anchor must not also activate the item beneath the click.
@@ -543,32 +555,31 @@ function installReaderAutoScroll(reader) {
  function hidden(){if(document.hidden)stop();}
  function stop(){
   if(!anchor)return;
-  anchor=null;previousTime=0;dragged=false;
+  anchor=null;previousTime=remainder=0;middleDown=dragged=moved=false;
   if(frame)cancelAnimationFrame(frame);frame=0;
   indicator.remove();indicator=null;
   window.removeEventListener('mousemove',move,true);window.removeEventListener('mouseup',up,true);
   window.removeEventListener('mousedown',down,true);window.removeEventListener('keydown',key,true);
-  window.removeEventListener('wheel',stop,true);window.removeEventListener('blur',stop);
+  window.removeEventListener('blur',stop);window.removeEventListener('resize',position);
   document.removeEventListener('visibilitychange',hidden);
  }
  reader.addEventListener('mousedown',event=>{
-  if(event.button!==1||event.defaultPrevented||reader.scrollHeight<=reader.clientHeight+1||
-     event.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
+  if(event.button!==1||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||maximum()<=.5||
+     event.target.closest('input,textarea,select,button,a,[role="button"],[contenteditable]:not([contenteditable="false"])'))return;
   for(let node=event.target;node&&node!==reader;node=node.parentElement){
    const style=getComputedStyle(node);
-   if((/(auto|scroll)/.test(style.overflowX)&&node.scrollWidth>node.clientWidth+1)||
-      (/(auto|scroll)/.test(style.overflowY)&&node.scrollHeight>node.clientHeight+1))return;
+   if((/(auto|scroll)/.test(style.overflowX)&&node.scrollWidth>node.clientWidth+.5)||
+      (/(auto|scroll)/.test(style.overflowY)&&node.scrollHeight>node.clientHeight+.5))return;
   }
   event.preventDefault();
-  anchor={x:event.clientX,y:event.clientY};pointerY=event.clientY;dragged=false;
+  anchor={x:event.clientX,y:event.clientY};pointerY=event.clientY;middleDown=true;dragged=moved=false;
   indicator=document.createElement('div');indicator.className='autoscroll-indicator';indicator.setAttribute('aria-hidden','true');
-  indicator.style.left=Math.max(24,Math.min(innerWidth-24,anchor.x))+'px';
-  indicator.style.top=Math.max(24,Math.min(innerHeight-24,anchor.y))+'px';
+  position();
   indicator.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 17l6-6 6 6M18 31l6 6 6-6"/><circle cx="24" cy="24" r="2.6"/></svg>';
   document.body.append(indicator);
   window.addEventListener('mousemove',move,true);window.addEventListener('mouseup',up,true);
   window.addEventListener('mousedown',down,true);window.addEventListener('keydown',key,true);
-  window.addEventListener('wheel',stop,{capture:true,passive:true});window.addEventListener('blur',stop);
+  window.addEventListener('blur',stop);window.addEventListener('resize',position);
   document.addEventListener('visibilitychange',hidden);
  });
  return stop;
@@ -1326,13 +1337,13 @@ $('thread').addEventListener('pointerup',e=>{if(e.button!==0||e.target.closest('
 $('branch-conversation').onclick=()=>{const ctx=context;closePopups();openBranchFrom(ctx);};
 $('copy-selection').onclick=()=>{if(context)copy(context.copyQuote??context.quote);closePopups();};
 $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();};
-const stopReaderAutoScroll=installReaderAutoScroll($('reader'));
+const stopReaderAutoScroll=installReaderAutoScroll($('reader'),cancelReadingRestore);
 $('reader').addEventListener('wheel',event=>{
  const table=event.target.closest('.table-wrap');
  if(table&&table.scrollWidth>table.clientWidth&&Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
  cancelReadingRestore();
 },{passive:true});
-$('reader').addEventListener('pointerdown',event=>{if(event.isTrusted)cancelReadingRestore();},{passive:true});
+$('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1)cancelReadingRestore();},{passive:true});
 $('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelReadingRestore();});
 $('reader').onscroll=()=>{
  const correction=chromeScrollOffset;chromeScrollOffset=null;
@@ -1421,13 +1432,13 @@ function mountEditors(root){for(const field of root.querySelectorAll('textarea')
  field.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||(composerOnMac&&event.metaKey))&&!event.shiftKey&&!event.altKey&&(field.dataset.question||field.id==='annotation-input')){event.preventDefault();event.stopPropagation();const id=field.dataset.question||editing;if(!event.repeat&&!event.isComposing&&id)confirmAnnotation(id);}else if(event.key==='Tab'){event.preventDefault();field.setRangeText('    ',field.selectionStart,field.selectionEnd,'end');field.dispatchEvent(new Event('input',{bubbles:true}));}});updateEditor(field);
  }}
 function updateEditor(field){const box=field.closest('.code-editor');if(!box||!field.clientWidth)return;const style=getComputedStyle(field),measure=document.createElement('div');measure.className='editor-measure';measure.style.font=style.font;measure.style.lineHeight=style.lineHeight;measure.style.width=(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px';measure.style.tabSize=style.tabSize;box.append(measure);const lineHeight=parseFloat(style.lineHeight)||24,lines=field.value.split('\n');if(field.id==='composer')while(lines.length<3)lines.push('');const heights=lines.map(line=>{measure.textContent=line||' ';return Math.max(lineHeight,measure.getBoundingClientRect().height);});measure.remove();if(field.id==='composer'||field.id==='annotation-input')box.querySelector('.line-numbers').style.width='calc('+String(heights.length).length+'ch + 8px)';box.querySelector('.line-numbers>div').innerHTML=heights.map((height,i)=>'<span style="height:'+height+'px">'+(i+1)+'</span>').join('');box.querySelector('.line-numbers>div').style.transform='translateY(-'+field.scrollTop+'px)';}
-function restoreComposerHeight(){const editor=$('composer').closest('.code-editor');editor.style.height=Math.max(41,Math.min(composerHeights.get(current().id)||81,Math.max(41,$('chat').clientHeight*.65)))+'px';}
+function restoreComposerHeight(){const field=$('composer');field.style.height=Math.max(41,Math.min(composerHeights.get(current().id)||81,Math.max(41,$('chat').clientHeight*.65)))+'px';}
 function resizeComposer(height){composerHeights.set(current().id,height);restoreComposerHeight();updateEditor($('composer'));}
-function installComposerResize(){const grip=document.createElement('div');grip.className='composer-resize';grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','horizontal');grip.setAttribute('aria-label','调整编辑栏高度');grip.tabIndex=0;const editor=$('composer').closest('.code-editor');editor.closest('.composer-shell').prepend(grip);let start;
- grip.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();start={y:e.clientY,height:editor.clientHeight};grip.setPointerCapture(e.pointerId);};
+function installComposerResize(){const grip=document.createElement('div');grip.className='composer-resize';grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','horizontal');grip.setAttribute('aria-label','调整编辑栏高度');grip.tabIndex=0;$('composer').closest('.composer-shell').prepend(grip);let start;
+ grip.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();start={y:e.clientY,height:$('composer').clientHeight};grip.setPointerCapture(e.pointerId);};
  grip.onpointermove=e=>{if(start)resizeComposer(start.height+start.y-e.clientY);};
  grip.onpointerup=grip.onpointercancel=()=>{start=null;};
- grip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();resizeComposer(e.key==='Home'?81:editor.clientHeight+(e.key==='ArrowUp'?20:-20));}};
+ grip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();resizeComposer(e.key==='Home'?81:$('composer').clientHeight+(e.key==='ArrowUp'?20:-20));}};
 }
 $('thread').addEventListener('toggle',e=>{
  const entry=e.target,key=entry.dataset.activityRecord;
