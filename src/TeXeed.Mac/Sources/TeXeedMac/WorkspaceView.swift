@@ -318,7 +318,7 @@ enum SidebarMode: Int, CaseIterable {
 
     var onMode: ((SidebarMode) -> Void)?
     var onRow: ((SidebarRow) -> Void)?
-    var onCloseSourceTabs: (([String]) -> Void)?
+    var onCloseWorkspaceTabs: (([String]) -> Void)?
     var onOpenAsEntry: ((String) -> Void)?
     var onRenameFile: ((String) -> Void)?
     var canRenameFile: (() -> Bool)?
@@ -586,6 +586,10 @@ enum SidebarMode: Int, CaseIterable {
 
     func activeBaseTab(in group: WorkspaceTabGroup) -> String? { baseTabLayout[group].active }
 
+    func forgetBaseTabs(_ keys: Set<String>) {
+        baseTabLayout.close(keys)
+    }
+
     func activeTab(atWindowPoint point: NSPoint) -> String? {
         for (group, body) in [(WorkspaceTabGroup.left, editorBody), (.right, previewBody)]
         where !body.isHiddenOrHasHiddenAncestor && body.bounds.contains(body.convert(point, from: nil)) {
@@ -646,7 +650,7 @@ enum SidebarMode: Int, CaseIterable {
         let strip = group == .left ? leftTabs : rightTabs
         for (position, view) in strip.arrangedSubviews.enumerated() where keys.indices.contains(position) {
             guard let chip = view as? NSStackView else { continue }
-            let menu = baseTabMenu(keys: keys, position: position) { [weak self] key in self?.closeBaseTab(key) }
+            let menu = baseTabMenu(keys: keys, position: position)
             chip.menu = menu
             for button in chip.arrangedSubviews { button.menu = menu }
         }
@@ -1230,7 +1234,7 @@ enum SidebarMode: Int, CaseIterable {
             closeButton.contentTintColor = palette.muted
             closeButton.widthAnchor.constraint(equalToConstant: 20).isActive = true
             chip.addArrangedSubview(closeButton)
-            let menu = baseTabMenu(keys: tabs.map(\.key), position: position, close: close)
+            let menu = baseTabMenu(keys: tabs.map(\.key), position: position)
             chip.menu = menu
             for view in chip.arrangedSubviews { view.menu = menu }
             stack.addArrangedSubview(chip)
@@ -1251,7 +1255,7 @@ enum SidebarMode: Int, CaseIterable {
     }
 
 
-    private func baseTabMenu(keys: [String], position: Int, close: @escaping (String) -> Void) -> NSMenu {
+    private func baseTabMenu(keys: [String], position: Int) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         for (scope, members) in [(TabCloseRange.all, keys),
@@ -1260,24 +1264,14 @@ enum SidebarMode: Int, CaseIterable {
             let item = NSMenuItem(title: scope.title, action: #selector(closeBaseTabs(_:)), keyEquivalent: "")
             item.target = self
             item.isEnabled = !members.isEmpty
-            item.representedObject = TabClose(keys: members, close: close)
+            item.representedObject = members
             menu.addItem(item)
         }
         return menu
     }
 
-    private struct TabClose {
-        let keys: [String]
-        let close: (String) -> Void
-    }
-
     @objc private func closeBaseTabs(_ sender: NSMenuItem) {
-        if let action = sender.representedObject as? TabClose {
-            let sources = action.keys.compactMap(Self.sourcePath(forTabKey:))
-            if !sources.isEmpty { onCloseSourceTabs?(sources) }
-            if sources.contains(where: { path in sourceCatalog.contains(where: { $0.path == path }) }) { return }
-            for key in action.keys where Self.sourcePath(forTabKey: key) == nil { action.close(key) }
-        }
+        if let keys = sender.representedObject as? [String] { onCloseWorkspaceTabs?(keys) }
     }
 
     private func refreshRail() {

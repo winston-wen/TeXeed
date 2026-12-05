@@ -26,14 +26,19 @@ struct WorkspaceTabLayout: Codable, Equatable {
         var active: String?
 
         mutating func remove(_ key: String) {
-            guard let index = tabs.firstIndex(of: key) else { return }
-            tabs.remove(at: index)
-            if active == key { active = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)] }
+            close([key])
         }
 
         mutating func retain(_ keys: Set<String>, seen: inout Set<String>) {
+            let activeIndex = active.flatMap(tabs.firstIndex(of:)) ?? 0
             tabs = tabs.filter { keys.contains($0) && seen.insert($0).inserted }
-            if active.map(tabs.contains) != true { active = tabs.first }
+            if active.map(tabs.contains) != true { active = tabs.isEmpty ? nil : tabs[min(activeIndex, tabs.count - 1)] }
+        }
+
+        mutating func close(_ keys: Set<String>) {
+            let activeIndex = active.flatMap(tabs.firstIndex(of:)) ?? 0
+            tabs.removeAll { keys.contains($0) }
+            if active.map(keys.contains) != false { active = tabs.isEmpty ? nil : tabs[min(activeIndex, tabs.count - 1)] }
         }
     }
 
@@ -57,6 +62,12 @@ struct WorkspaceTabLayout: Codable, Equatable {
         return nil
     }
 
+    mutating func close(_ keys: Set<String>) {
+        left.close(keys)
+        right.close(keys)
+        restoreFocus()
+    }
+
     mutating func reconcile(sources: [String], previews: [String], preferredSource: String?, preferredPreview: String?) {
         let allowed = Set(sources + previews)
         var seen = Set<String>()
@@ -66,6 +77,10 @@ struct WorkspaceTabLayout: Codable, Equatable {
             for key in list where seen.insert(key).inserted { self[area].tabs.append(key) }
             if self[area].active == nil { self[area].active = preferred.flatMap { self[area].tabs.contains($0) ? $0 : nil } ?? self[area].tabs.first }
         }
+        restoreFocus()
+    }
+
+    private mutating func restoreFocus() {
         if self[focused].active == nil, let visible = WorkspaceTabGroup.allCases.first(where: { self[$0].active != nil }) {
             focused = visible
         }

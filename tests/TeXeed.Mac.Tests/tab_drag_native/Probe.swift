@@ -234,6 +234,10 @@ private struct DockProbe {
         try click(header(sourceC, workspace))
         try check(workspace.sourceEditor(in: .right).text.hasPrefix(draft), "Returning to the source tab did not preserve its draft")
         log("PASS source-to-right drop preserves its draft and side-local editor; AI Settings moves in both directions")
+        if CommandLine.arguments.contains("--measure-close-range") {
+            try await measureCloseRange(workspace: workspace, project: project, source: c, draft: draft)
+            return
+        }
 
         try trigger("AI", "AI 对话")
         try await until("Opening a conversation with a relations button") {
@@ -334,6 +338,36 @@ private struct DockProbe {
             "hoverCounts": hover.counts, "releaseCounts": release.counts,
             "reorderedOnHover": reorderedOnHover, "preservedActiveAtRelease": group?.active == active,
         ], options: [.sortedKeys])
+    }
+
+    private static func measureCloseRange(workspace: WorkspaceView, project: URL, source: String, draft: String) async throws {
+        let sourceKey = WorkspaceView.sourceTabKey(source)
+        workspace.placeBaseTab(sourceKey, in: .right, at: 0)
+        let keys = workspace.baseTabLayout.right.tabs
+        try check(keys.count == 5 && keys.first == sourceKey, "The mixed close fixture lacks its five original tabs")
+        try click(header(keys[1], workspace))
+        let other = workspace.activeBaseTab(in: .left)
+        let command = try need(header(keys[2], workspace).menu?.item(withTitle: "关闭左侧标签"), "Missing range close command")
+        let action = try need(command.action, "Missing native menu action")
+        let duration = try await measureLayout(in: workspace) { NSApp.sendAction(action, to: command.target, from: command) }
+        try check(workspace.baseTabLayout.right.tabs == Array(keys.dropFirst(2)) && workspace.activeBaseTab(in: .left) == other,
+                  "Close left did not remove exactly the chosen range from its own grid")
+        let correct = workspace.activeBaseTab(in: .right) == keys[3]
+        let path = URL(fileURLWithPath: source)
+        let stored = try String(contentsOf: path, encoding: .utf8)
+        try check(!stored.hasPrefix(draft), "Closing wrote the unsaved source to disk")
+        workspace.onRow?(SidebarRow(title: path.lastPathComponent, path: source))
+        try await until("Reopening the closed source lost its unsaved content") {
+            guard let group = workspace.baseTabLayout.group(owning: sourceKey) else { return false }
+            return workspace.sourceEditor(in: group).documentPath == source && workspace.sourceEditor(in: group).text.hasPrefix(draft)
+        }
+        if !CommandLine.arguments.contains("--allow-old-close") {
+            try check(correct, "Closing the active tab did not reuse its Windows row index")
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["preferredSurvivor": correct, "draftRestored": true,
+            "timings": duration.statistics, "counts": duration.counts], options: [.sortedKeys])
+        try data.write(to: project.appendingPathComponent("close-range.json"))
+        log("PASS native close-left scope, independent opposite pane and retained unsaved source")
     }
 
     private static func measureLayout(in workspace: WorkspaceView, _ operation: () -> Bool) async throws

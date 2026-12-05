@@ -19,6 +19,8 @@ def main():
     parser.add_argument("--sources", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-tab-drag")
     parser.add_argument("--measure-hover", action="store_true")
+    parser.add_argument("--measure-close-range", action="store_true")
+    parser.add_argument("--allow-old-close", action="store_true")
     args = parser.parse_args()
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not bridge.is_file():
@@ -54,6 +56,11 @@ def main():
     if args.measure_hover:
         subprocess.run([binary, "--probe", project, "--measure-hover"], env=env, check=True, timeout=180)
         print((project / "hover.json").read_text())
+        return
+    if args.measure_close_range:
+        extra = ["--measure-close-range"] + (["--allow-old-close"] if args.allow_old_close else [])
+        subprocess.run([binary, "--probe", project, *extra], env=env, check=True, timeout=180)
+        print((project / "close-range.json").read_text())
         return
     subprocess.run([binary, "--probe", project], env=env, check=True, timeout=180)
     if not (project / "verified").is_file():

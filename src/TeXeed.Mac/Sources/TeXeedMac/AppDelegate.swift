@@ -44,7 +44,6 @@ import UniformTypeIdentifiers
     private let aiHistoryPane = AIHistoryView(frame: .zero)
     private let aiHistoryMenu = NSMenu(title: "AI 历史")
     private var aiHistoryOpen = false
-    private var aiHistoryClosing = false
     private var finishingHistoryEdit = false
     private var aiRecent: [AIHistoryEntry] = []
     private var aiRecentRefresh: Task<Void, Never>?
@@ -240,7 +239,7 @@ import UniformTypeIdentifiers
             updatePreviewStatus()
         }
         for group in WorkspaceTabGroup.allCases { connectSourceEditor(workspace.sourceEditor(in: group)) }
-        workspace.onCloseSourceTabs = { [weak self] paths in self?.closeSourceTabs(paths) }
+        workspace.onCloseWorkspaceTabs = { [weak self] keys in self?.closeWorkspaceTabs(keys) }
         workspace.onMarkdownTableRefresh = { [weak self] in self?.renderMarkdown() }
         workspace.onMarkdownTableError = { [weak self] message in self?.state.updateStatus(message) }
         wirePDFAnnotations(workspace.preview, for: nil)
@@ -260,7 +259,7 @@ import UniformTypeIdentifiers
         }
         workspace.onPreviewDock = { [weak self] path, destination in self?.dockPreview(path, to: destination) ?? false }
         workspace.additionalDocks.onSelect = { [weak self] path in self?.selectPreview(path) }
-        workspace.additionalDocks.onClose = { [weak self] path in self?.closePreview(path) }
+        workspace.additionalDocks.onClose = { [weak self] paths in self?.closeWorkspaceTabs(paths) }
         workspace.additionalDocks.onInverse = { [weak self] path, page, x, y in
             self?.inverse(PDFPoint(page: page, x: x, y: y), entry: path)
         }
@@ -1204,43 +1203,51 @@ import UniformTypeIdentifiers
     }
 
     private func closePreview(_ path: String) {
-        if waitForMarkdownEdit({ $0.closePreview(path) }) { return }
+        closeWorkspaceTabs([path])
+    }
+
+    private func closeWorkspaceTabs(_ tabs: [String]) {
+        guard !tabs.isEmpty, !waitForMarkdownEdit({ $0.closeWorkspaceTabs(tabs) }) else { return }
+        let keys = Set(tabs)
+        if keys.contains(Self.aiHistoryTab), waitForHistoryEdit({ $0.closeWorkspaceTabs(tabs) }) { return }
         baseTabInteraction += 1
-        if path == Self.aiTab {
-            aiTabOpen = false
-            if pendingBaseSelection == path { pendingBaseSelection = nil }
-            update()
-            return
+        let priorFocus = focusedBaseTab
+        let sourcePaths = Set(keys.compactMap(WorkspaceView.sourcePath(forTabKey:)))
+        let pdfPaths = keys.intersection(workspace.additionalDocks.paths)
+            .union(keys.filter { state.entries[$0]?.project.isMarkdown == false })
+        for path in pdfPaths {
+            if let reading = previewForEntry(path)?.readingState() { previewReadings[path] = reading }
+            dockFiles[path] = nil
         }
-        if let id = Self.conversationID(for: path), conversationTabs[id] != nil {
-            closeAIConversation(id)
-            update()
-            return
-        }
-        if path == Self.aiSettingsTab {
+        workspace.forgetBaseTabs(keys)
+        if pendingBaseSelection.map(keys.contains) == true { pendingBaseSelection = nil }
+        if keys.contains(Self.aiTab) { aiTabOpen = false; implicitAI.close() }
+        if keys.contains(Self.aiSettingsTab) {
             aiSettingsTabOpen = false
             welcomeAISettingsOpen = false
             aiSettingsPane.close()
-            if pendingBaseSelection == path { pendingBaseSelection = nil }
-            update()
-            return
         }
-        if path == Self.aiHistoryTab { closeAIHistory(); return }
-        if relationshipTabs.removeValue(forKey: path) != nil {
-            relationshipOrder.removeAll { $0 == path }
-            if pendingBaseSelection == path { pendingBaseSelection = nil }
-            update()
-            return
+        if keys.contains(Self.aiHistoryTab) { aiHistoryOpen = false }
+        for id in tabs.compactMap(Self.conversationID(for:)) { closeAIConversation(id) }
+        relationshipOrder.removeAll { key in
+            guard keys.contains(key) else { return false }
+            relationshipTabs.removeValue(forKey: key)?.removeFromSuperview()
+            return true
         }
-        if let reading = previewForEntry(path)?.readingState() { previewReadings[path] = reading }
-        hiddenPreviews.insert(path)
-        workspace.additionalDocks.remove(path)
-        dockFiles[path] = nil
-        if state.mainPath == path,
-           let next = state.entryOrder.first(where: { !hiddenPreviews.contains($0) && state.entries[$0]?.project.isMarkdown == false }) {
+        state.closeSources(sourcePaths)
+        hiddenPreviews.formUnion(pdfPaths)
+        workspace.additionalDocks.close(pdfPaths)
+        if state.mainPath.map(pdfPaths.contains) == true,
+           let next = (workspace.baseTabLayout.left.tabs + workspace.baseTabLayout.right.tabs + workspace.additionalDocks.paths)
+            .first(where: { state.entries[$0]?.project.isMarkdown == false }) {
             state.selectEntry(next, source: false)
         }
-        update()
+        if sourcePaths.contains(where: { state.dirty[$0] != nil }) {
+            state.updateStatus("标签已关闭 · 未保存内容仍保留，重新打开可继续编辑")
+        } else { update() }
+        if priorFocus.map(keys.contains) == true, let root = state.entry?.project.root,
+           let id = focusedBaseTab.flatMap(Self.conversationID(for:)) { rememberConversationFocus(id, root: root) }
+        queueViewPersistence()
     }
 
     private func scheduleSync(manual: Bool) {
@@ -1683,31 +1690,13 @@ import UniformTypeIdentifiers
     }
 
     @objc private func openAIHistory() {
-        guard let root = state.entry?.project.root, !aiHistoryClosing else { return }
+        guard let root = state.entry?.project.root else { return }
         if waitForMarkdownEdit({ $0.openAIHistory() }) { return }
         aiHistoryOpen = true
         requestBaseSelection(Self.aiHistoryTab)
         update()
         aiHistoryPane.show(root: root)
         queueViewPersistence()
-    }
-
-    private func closeAIHistory() {
-        guard aiHistoryOpen, !aiHistoryClosing else { return }
-        aiHistoryClosing = true
-        let root = state.entry?.project.root
-        Task { [weak self] in
-            guard let self else { return }
-            defer { aiHistoryClosing = false }
-            do {
-                try await aiHistoryPane.finishEditing()
-                guard state.entry?.project.root == root else { return }
-                aiHistoryOpen = false
-                if pendingBaseSelection == Self.aiHistoryTab { pendingBaseSelection = nil }
-                update()
-                queueViewPersistence()
-            } catch { present(error) }
-        }
     }
 
     private func waitForHistoryEdit(_ action: @escaping (AppDelegate) -> Void) -> Bool {
@@ -1803,13 +1792,7 @@ import UniformTypeIdentifiers
     }
 
     private func closeSource(_ path: String) {
-        closeSourceTabs([path])
-    }
-
-    private func closeSourceTabs(_ paths: [String]) {
-        guard !paths.isEmpty, !waitForMarkdownEdit({ $0.closeSourceTabs(paths) }) else { return }
-        baseTabInteraction += 1
-        for path in paths { state.closeSource(path) }
+        closeWorkspaceTabs([WorkspaceView.sourceTabKey(path)])
     }
 
     @objc private func build() { state.build() }

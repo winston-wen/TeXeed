@@ -16,10 +16,10 @@ final class AdditionalPDFDocks: NSView {
         var tabs: [String]
         var active: String
 
-        mutating func remove(_ path: String) {
-            guard let position = tabs.firstIndex(of: path) else { return }
-            tabs.remove(at: position)
-            if active == path { active = tabs.isEmpty ? "" : tabs[min(position, tabs.count - 1)] }
+        mutating func close(_ paths: Set<String>) {
+            let position = tabs.firstIndex(of: active) ?? 0
+            tabs.removeAll { paths.contains($0) }
+            if paths.contains(active) { active = tabs.isEmpty ? "" : tabs[min(position, tabs.count - 1)] }
         }
 
         mutating func insert(_ path: String, at position: Int?) {
@@ -96,14 +96,18 @@ final class AdditionalPDFDocks: NSView {
         }
 
         func removing(_ target: String) -> Layout? {
+            closing([target])
+        }
+
+        func closing(_ targets: Set<String>) -> Layout? {
             switch self {
             case .workspace: return self
-            case let .pane(path): return path == target ? nil : self
+            case let .pane(path): return targets.contains(path) ? nil : self
             case var .group(group):
-                group.remove(target)
+                group.close(targets)
                 return group.tabs.isEmpty ? nil : .group(group)
             case let .split(axis, ratio, first, second):
-                return Self.join(axis, ratio, first.removing(target), second.removing(target))
+                return Self.join(axis, ratio, first.closing(targets), second.closing(targets))
             }
         }
 
@@ -179,7 +183,7 @@ final class AdditionalPDFDocks: NSView {
     static let dragType = NSPasteboard.PasteboardType("TeXeed.Desktop.workspace-tab")
 
     var onSelect: ((String) -> Void)?
-    var onClose: ((String) -> Void)?
+    var onClose: (([String]) -> Void)?
     var onInverse: ((String, Int, Double, Double) -> Void)?
     var onUserScroll: ((String) -> Void)?
     var onLayoutChange: (() -> Void)?
@@ -252,8 +256,12 @@ final class AdditionalPDFDocks: NSView {
     }
 
     func remove(_ path: String) {
-        guard paths.contains(path) else { return }
-        replaceLayout(layoutState?.removing(path) ?? .workspace)
+        close([path])
+    }
+
+    func close(_ paths: Set<String>) {
+        guard !paths.isDisjoint(with: self.paths) else { return }
+        replaceLayout(layoutState?.closing(paths) ?? .workspace)
     }
 
     func renamePath(_ previous: String, to next: String) {
@@ -598,7 +606,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
 @MainActor
 private final class AdditionalPDFPane: NSView {
     var onSelect: ((String) -> Void)?
-    var onClose: ((String) -> Void)?
+    var onClose: (([String]) -> Void)?
 
     private let header = NSScrollView()
     private let strip = NSStackView()
@@ -671,7 +679,7 @@ private final class AdditionalPDFPane: NSView {
         for (position, path) in tabs.enumerated() {
             let tab = PDFDockTab(path: path)
             tab.activate = { [weak self] in self?.onSelect?(path) }
-            let close = ActionButton("关闭预览", symbol: "xmark") { [weak self] in self?.onClose?(path) }
+            let close = ActionButton("关闭预览", symbol: "xmark") { [weak self] in self?.onClose?([path]) }
             close.widthAnchor.constraint(equalToConstant: 20).isActive = true
             let chip = NSStackView(views: [tab, close])
             chip.orientation = .horizontal
@@ -732,8 +740,7 @@ private final class AdditionalPDFPane: NSView {
 
     @objc private func closeTabs(_ item: NSMenuItem) {
         guard let paths = item.representedObject as? [String] else { return }
-        let close = onClose
-        for path in paths { close?(path) }
+        onClose?(paths)
     }
 }
 

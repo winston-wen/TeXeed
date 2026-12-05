@@ -239,13 +239,13 @@ import AppKit
         }
     }
 
-    func closeSource(_ path: String) {
-        guard let oldIndex = tabs.firstIndex(of: path) else { return }
-        tabs.remove(at: oldIndex)
-        if activePath == path {
+    func closeSources(_ paths: Set<String>) {
+        guard !paths.isEmpty else { return }
+        let oldIndex = activePath.flatMap(tabs.firstIndex(of:)) ?? 0
+        tabs.removeAll { paths.contains($0) }
+        if activePath.map(paths.contains) == true {
             activePath = tabs.isEmpty ? nil : tabs[min(oldIndex, tabs.count - 1)]
         }
-        onState?()
     }
 
     func renameProjectFile(_ path: String, name: String, migratingUI: (String, String) -> Void) async throws {
