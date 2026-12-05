@@ -1,0 +1,5 @@
+dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --find-only --offscreen --output <private temp>
+PASS: all preview follow modes round-trip, with legacy migration, key priority and invalid-value defaults
+PASS: themed find input and previous/next/close icons remain visible at normal, narrow/large-font and 150% scales
+PASS: replace controls, current-file replacement, grouped Undo and normal/narrow rendering
+EXIT 0; wall 2.7 s

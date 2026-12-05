@@ -39,7 +39,10 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     }
 
     var isEditable = true {
-        didSet { activeDocument.textView.isEditable = isEditable }
+        didSet {
+            activeDocument.textView.isEditable = isEditable
+            searchPanel?.setReplacementEnabled(isEditable && activePath != nil)
+        }
     }
 
     var darkTheme: Bool? {
@@ -49,8 +52,10 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var text: String {
         get { activeDocument.textView.committedText }
         set {
+            clearSearchHighlights()
             activeDocument.load(newValue)
             queueViewportNotification()
+            refreshVisibleSearch()
         }
     }
 
@@ -75,6 +80,11 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     private var activeDocument: EditorDocument { activePath.flatMap { documents[$0] } ?? emptyDocument }
     private var viewportNotificationPending = false
     private var reportedViewport: (line: Int, column: Int)?
+    private var searchPanel: SourceSearchPanel?
+    private var searchTask: Task<Void, Never>?
+    private var searchKeyMonitor: Any?
+    private var searchCache: (context: SearchContext, matches: [SourceSearchMatch])?
+    private var searchHighlights: [NSRange] = []
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -85,11 +95,17 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     func openDocument(path: String, text: String) {
         if activePath == path {
+            let changed = !activeDocument.textView.committedText.utf16.elementsEqual(text.utf16)
+            if changed { clearSearchHighlights() }
             activeDocument.load(text)
+            if changed { refreshVisibleSearch() }
             queueViewportNotification()
             return
         }
-        let shouldFocus = window?.firstResponder === activeDocument.textView
+        let shouldFocus = window?.firstResponder === activeDocument.textView || visibleSearchPanel?.focused == true
+        searchCache = nil
+        searchPanel?.resetReplacementStatus()
+        clearSearchHighlights()
         cancelAnnotation()
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
@@ -98,10 +114,12 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         activePath = path
         document.load(text)
         showActiveDocument()
+        refreshVisibleSearch()
         if shouldFocus { focus() }
     }
 
     func clearDocument() {
+        closeSearch(restoreFocus: false)
         cancelAnnotation()
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
@@ -227,11 +245,349 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     }
 
     func find(replacing: Bool = false) {
-        activeDocument.textView.clearAdditionalCarets()
+        guard activePath != nil else { return }
+        let editor = activeDocument.textView
+        editor.clearAdditionalCarets()
+        let wasOpen = visibleSearchPanel != nil
+        let panel = searchPanel ?? makeSearchPanel()
+        if !wasOpen {
+            addSubview(panel, positioned: .above, relativeTo: activeDocument.scrollView)
+            NSLayoutConstraint.activate([
+                panel.topAnchor.constraint(equalTo: topAnchor, constant: SourceTypography.topInset),
+                panel.trailingAnchor.constraint(equalTo: trailingAnchor),
+                panel.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor)
+            ])
+            monitorSearchKeys()
+        }
+        let prefill: String?
+        let selection = editor.committedSelection
+        if (!replacing || !wasOpen), !panel.focused, selection.length > 0,
+           NSMaxRange(selection) <= (editor.committedText as NSString).length {
+            let selected = (editor.committedText as NSString).substring(with: selection)
+            prefill = selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selected.rangeOfCharacter(from: .newlines) != nil
+                ? nil : selected
+        } else { prefill = nil }
+        panel.setReplacementEnabled(isEditable)
+        panel.open(replacing: replacing, selectedText: prefill)
+        runSearch(.refresh(select: prefill != nil || !wasOpen), debounce: false)
+    }
+
+    private var visibleSearchPanel: SourceSearchPanel? { searchPanel?.superview === self ? searchPanel : nil }
+
+    private func makeSearchPanel() -> SourceSearchPanel {
+        let panel = SourceSearchPanel(frame: .zero)
+        panel.translatesAutoresizingMaskIntoConstraints = false
+        let preferredWidth = panel.widthAnchor.constraint(equalToConstant: 256)
+        preferredWidth.priority = .defaultHigh
+        preferredWidth.isActive = true
+        panel.onQueryChange = { [weak self] in self?.runSearch(.refresh(select: true), debounce: true) }
+        panel.onStep = { [weak self] in self?.runSearch(.step($0)) }
+        panel.onReplace = { [weak self] in self?.runSearch(.replace(all: $0)) }
+        panel.onClose = { [weak self] in self?.closeSearch() }
+        searchPanel = panel
+        applyTheme()
+        return panel
+    }
+
+    private func closeSearch(restoreFocus: Bool = true) {
+        guard let panel = visibleSearchPanel else { return }
+        cancelSearchRequest()
+        searchCache = nil
+        clearSearchHighlights()
+        removeSearchKeyMonitor()
+        panel.removeFromSuperview()
+        if restoreFocus { focus() }
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if window !== newWindow {
+            cancelSearchRequest()
+            removeSearchKeyMonitor()
+        }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        monitorSearchKeys()
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        cancelSearchRequest()
+    }
+
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        monitorSearchKeys()
+        refreshVisibleSearch()
+    }
+
+    private func monitorSearchKeys() {
+        guard window != nil, visibleSearchPanel != nil, searchKeyMonitor == nil else { return }
+        searchKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, let window, event.window === window, let panel = visibleSearchPanel,
+                  !panel.isHiddenOrHasHiddenAncestor, panel.focused || window.firstResponder === activeDocument.textView,
+                  (window.firstResponder as? NSTextView)?.hasMarkedText() != true else { return event }
+            if panel.handleReturn(event) || handleSearchKey(event) { return nil }
+            return event
+        }
+    }
+
+    private func removeSearchKeyMonitor() {
+        if let searchKeyMonitor { NSEvent.removeMonitor(searchKeyMonitor) }
+        searchKeyMonitor = nil
+    }
+
+    private func handleSearchKey(_ event: NSEvent) -> Bool {
+        guard visibleSearchPanel != nil else { return false }
+        let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if event.keyCode == 53, modifiers.isEmpty {
+            closeSearch()
+            return true
+        }
+        let commandFindNext = event.charactersIgnoringModifiers?.lowercased() == "g" && (modifiers == .command || modifiers == [.command, .shift])
+        let functionFindNext = event.keyCode == 99 && (modifiers.isEmpty || modifiers == .shift)
+        guard commandFindNext || functionFindNext else { return false }
+        runSearch(.step(modifiers.contains(.shift) ? -1 : 1))
+        return true
+    }
+
+    private struct SearchContext: Equatable {
+        let document: ObjectIdentifier
+        let text: String
+        let query: String
+        let options: SourceSearchOptions
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.document == rhs.document && lhs.options == rhs.options
+                && lhs.query.utf16.elementsEqual(rhs.query.utf16) && lhs.text.utf16.elementsEqual(rhs.text.utf16)
+        }
+    }
+
+    private enum SearchAction {
+        case refresh(select: Bool)
+        case step(Int)
+        case replace(all: Bool)
+
+        var replaces: Bool {
+            if case .replace = self { return true }
+            return false
+        }
+    }
+
+    private func searchContext() -> SearchContext? {
+        guard let panel = visibleSearchPanel, !panel.isHiddenOrHasHiddenAncestor, window != nil,
+              activePath != nil, !activeDocument.textView.isProvisionalComposition else { return nil }
+        return SearchContext(document: ObjectIdentifier(activeDocument), text: activeDocument.textView.committedText,
+                             query: panel.pattern, options: panel.options)
+    }
+
+    private func refreshVisibleSearch() {
+        guard visibleSearchPanel != nil else { return }
+        runSearch(.refresh(select: false), debounce: true)
+    }
+
+    private func cancelSearchRequest() {
+        searchTask?.cancel()
+        searchTask = nil
+    }
+
+    private func runSearch(_ action: SearchAction, debounce: Bool = false) {
+        cancelSearchRequest()
+        guard let panel = visibleSearchPanel, let context = searchContext() else { return }
+        guard !context.query.isEmpty else {
+            searchCache = nil
+            clearSearchHighlights()
+            panel.setQueryStatus("")
+            if action.replaces { panel.setReplacementStatus("请输入查找内容。"); panel.focusReplacement() }
+            return
+        }
+        if action.replaces && !isEditable {
+            panel.setReplacementStatus("当前文件为只读，无法替换。")
+            panel.focusReplacement()
+            return
+        }
+        if !action.replaces, let cached = searchCache, cached.context == context {
+            useSearchMatches(cached.matches, action: action, panel: panel)
+            return
+        }
+        if searchCache?.context != context {
+            searchCache = nil
+            clearSearchHighlights()
+            panel.setQueryStatus("")
+        }
+        var request = BridgeRequest("sourceMatches")
+        request.text = context.text
+        request.query = context.query
+        request.sourceSearchOptions = context.options
+        if action.replaces { request.sourceSearchReplacement = panel.replacementText }
+        let requestedReplacement = request.sourceSearchReplacement
+        let requestedSelection = activeDocument.textView.committedSelection
+        searchTask = Task { [weak self, weak panel] in
+            do {
+                if debounce { try await Task.sleep(for: .milliseconds(125)) }
+                let result: SourceSearchResult = try await Bridge.required(request)
+                try Task.checkCancellation()
+                guard let self, let panel, searchContext() == context,
+                      requestedReplacement.map({ $0.utf16.elementsEqual(panel.replacementText.utf16) }) ?? true else { return }
+                searchTask = nil
+                if case .replace(all: false) = action, activeDocument.textView.committedSelection != requestedSelection {
+                    panel.setReplacementStatus("选区已移动，请重新替换。")
+                    return
+                }
+                if let error = result.error {
+                    if action.replaces { panel.setReplacementStatus(error); panel.focusReplacement() }
+                    else { panel.setQueryStatus(error) }
+                    return
+                }
+                if !action.replaces {
+                    searchCache = (context, result.matches)
+                    installSearchHighlights(result.matches)
+                }
+                useSearchMatches(result.matches, action: action, panel: panel)
+            } catch is CancellationError {
+                return
+            } catch {
+                guard !Task.isCancelled, let self, let panel, searchContext() == context,
+                      requestedReplacement.map({ $0.utf16.elementsEqual(panel.replacementText.utf16) }) ?? true else { return }
+                searchTask = nil
+                if case .replace(all: false) = action, activeDocument.textView.committedSelection != requestedSelection {
+                    panel.setReplacementStatus("选区已移动，请重新替换。")
+                    return
+                }
+                if action.replaces { panel.setReplacementStatus(error.localizedDescription); panel.focusReplacement() }
+                else { panel.setQueryStatus(error.localizedDescription) }
+            }
+        }
+    }
+
+    private func useSearchMatches(_ matches: [SourceSearchMatch], action: SearchAction, panel: SourceSearchPanel) {
+        guard !matches.isEmpty else {
+            panel.setQueryStatus("未找到匹配项。")
+            if action.replaces { panel.setReplacementStatus("未找到匹配项。"); panel.focusReplacement() }
+            return
+        }
+        panel.setQueryStatus("")
+        let selection = activeDocument.textView.committedSelection
+        switch action {
+        case .refresh(let select):
+            if select { selectSearchMatch((matches.first { $0.offset >= selection.location } ?? matches[0]).range) }
+        case .step(let direction):
+            let match: SourceSearchMatch
+            if direction > 0 {
+                match = matches.first { $0.offset >= NSMaxRange(selection) && $0.range != selection } ?? matches[0]
+            } else {
+                match = matches.last { $0.offset < selection.location } ?? matches[matches.count - 1]
+            }
+            selectSearchMatch(match.range)
+        case .replace(let all):
+            replaceSearchMatches(matches, all: all, selection: selection, panel: panel)
+        }
+    }
+
+    private func replaceSearchMatches(_ matches: [SourceSearchMatch], all: Bool, selection: NSRange, panel: SourceSearchPanel) {
+        guard isEditable, !activeDocument.textView.isProvisionalComposition else { return }
+        let index = all ? nil : matches.firstIndex { $0.range == selection }
+        guard all || index != nil else {
+            selectSearchMatch((matches.first { $0.offset >= NSMaxRange(selection) } ?? matches[0]).range)
+            panel.setReplacementStatus("已选中下一处匹配，点击“替换当前”进行替换。")
+            panel.focusReplacement()
+            return
+        }
+        let selected = index.map { [matches[$0]] } ?? matches
+        let edits = selected.compactMap { match in
+            match.replacement.map { SourceEdit(offset: match.offset, removed: match.length, inserted: $0) }
+        }
+        guard edits.count == selected.count, let edit = edits.first else { return }
+        guard let patch = searchPatch(for: edits) else {
+            panel.setReplacementStatus("替换结果包含无法保留的 Unicode 字符。")
+            panel.focusReplacement()
+            return
+        }
+        let nextSelection: NSRange
+        if all, let selectedIndex = matches.firstIndex(where: { $0.range == selection }) {
+            let selectedEdit = edits[selectedIndex]
+            let adjustment = edits.prefix(selectedIndex).reduce(0) { offset, edit in
+                offset + edit.inserted.utf16.count - edit.removed
+            }
+            nextSelection = NSRange(location: selectedEdit.offset + adjustment, length: selectedEdit.inserted.utf16.count)
+        } else if let index {
+            if matches.count > 1 {
+                let next = matches[(index + 1) % matches.count]
+                let lengthChange = edit.inserted.utf16.count - edit.removed
+                let offset = next.offset + (next.offset >= edit.offset + edit.removed ? lengthChange : 0)
+                nextSelection = NSRange(location: offset, length: next.length)
+            } else {
+                nextSelection = NSRange(location: edit.offset + edit.inserted.utf16.count, length: 0)
+            }
+        } else {
+            nextSelection = selectionAfterSourceEdits(selection, edits: edits)
+        }
+        guard activeDocument.textView.replaceSourceRange(patch.range, with: patch.text, selection: nextSelection) else {
+            panel.setReplacementStatus("匹配内容包含只读区域，无法替换。")
+            panel.focusReplacement()
+            return
+        }
+        panel.setReplacementStatus("已替换 \(edits.count) 处。")
         focus()
-        let action = NSMenuItem()
-        action.tag = replacing ? NSTextFinder.Action.showReplaceInterface.rawValue : NSTextFinder.Action.showFindInterface.rawValue
-        activeDocument.textView.performTextFinderAction(action)
+    }
+
+    private func searchPatch(for edits: [SourceEdit]) -> SourcePatch? {
+        guard let first = edits.first, let last = edits.last else { return nil }
+        let source = Array(activeDocument.textView.committedText.utf16)
+        let firstOffset = first.offset
+        let lastOffset = last.offset + last.removed
+        guard firstOffset >= 0, firstOffset <= lastOffset, lastOffset <= source.count else { return nil }
+
+        // Match offsets are UTF-16. Validate the complete edit before TextKit can
+        // replace an isolated surrogate with a replacement character.
+        func splitsScalar(_ offset: Int) -> Bool {
+            offset > 0 && offset < source.count && (0xDC00...0xDFFF).contains(source[offset])
+        }
+        let start = firstOffset - (splitsScalar(firstOffset) ? 1 : 0)
+        let end = lastOffset + (splitsScalar(lastOffset) ? 1 : 0)
+        var result = [UInt16]()
+        var cursor = start
+        for edit in edits {
+            guard edit.offset >= cursor, edit.removed >= 0, edit.offset + edit.removed <= end else { return nil }
+            result.append(contentsOf: source[cursor..<edit.offset])
+            result.append(contentsOf: edit.inserted.utf16)
+            cursor = edit.offset + edit.removed
+        }
+        result.append(contentsOf: source[cursor..<end])
+        let replacement = String(decoding: result, as: UTF16.self)
+        guard replacement.utf16.elementsEqual(result) else { return nil }
+        return SourcePatch(range: NSRange(location: start, length: end - start), text: replacement)
+    }
+
+    private func selectSearchMatch(_ target: NSRange) {
+        let editor = activeDocument.textView
+        guard target.location >= 0, target.length >= 0,
+              target.location <= editor.committedText.utf16.count - target.length else { return }
+        editor.setSelectedRange(target)
+        editor.scrollRangeToVisible(target)
+    }
+
+    private func clearSearchHighlights() {
+        guard let layout = activeDocument.textView.layoutManager else { return }
+        let length = activeDocument.textView.textStorage?.length ?? 0
+        for range in searchHighlights where range.location < length {
+            layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: NSIntersectionRange(range, NSRange(location: 0, length: length)))
+        }
+        searchHighlights.removeAll(keepingCapacity: true)
+    }
+
+    private func installSearchHighlights(_ matches: [SourceSearchMatch]) {
+        clearSearchHighlights()
+        guard let layout = activeDocument.textView.layoutManager else { return }
+        let dark = darkTheme ?? (effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
+        let color = Palette(dark: dark).accent.withAlphaComponent(dark ? 0.24 : 0.15)
+        let length = activeDocument.textView.textStorage?.length ?? 0
+        for match in matches where match.offset >= 0 && match.length > 0 && match.offset <= length - match.length {
+            layout.addTemporaryAttribute(.backgroundColor, value: color, forCharacterRange: match.range)
+            searchHighlights.append(match.range)
+        }
     }
 
     func complete() {
@@ -290,35 +646,42 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         let lines = selectedLines()
         let nonempty = lines.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
         let uncomment = !nonempty.isEmpty && nonempty.allSatisfy { $0.text.dropFirst($0.indent).hasPrefix("%") }
-        let edits = lines.compactMap { line -> PrefixEdit? in
+        let edits = lines.compactMap { line -> SourceEdit? in
             let offset = line.start + line.indent
             if uncomment {
                 let tail = line.text.dropFirst(line.indent)
                 guard tail.hasPrefix("%") else { return nil }
-                return PrefixEdit(offset: offset, removed: tail.hasPrefix("% ") ? 2 : 1, inserted: "")
+                return SourceEdit(offset: offset, removed: tail.hasPrefix("% ") ? 2 : 1, inserted: "")
             }
-            return PrefixEdit(offset: offset, removed: 0, inserted: "% ")
+            return SourceEdit(offset: offset, removed: 0, inserted: "% ")
         }
-        applyPrefixEdits(edits)
+        _ = applySourceEdits(edits)
     }
 
     func indent(outdent: Bool = false) {
         guard isEditable else { return }
-        let edits = selectedLines().compactMap { line -> PrefixEdit? in
+        let edits = selectedLines().compactMap { line -> SourceEdit? in
             if outdent {
                 let leading = line.text.prefix(2)
                 let length = leading.hasPrefix("\t") ? 1 : leading.prefix(while: { $0 == " " }).count
                 guard length > 0 else { return nil }
-                return PrefixEdit(offset: line.start, removed: length, inserted: "")
+                return SourceEdit(offset: line.start, removed: length, inserted: "")
             }
-            return PrefixEdit(offset: line.start, removed: 0, inserted: "  ")
+            return SourceEdit(offset: line.start, removed: 0, inserted: "  ")
         }
-        applyPrefixEdits(edits)
+        _ = applySourceEdits(edits)
     }
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         applyTheme()
+    }
+
+    func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
+        if replacementString != nil, textView === activeDocument.textView, !searchHighlights.isEmpty {
+            clearSearchHighlights()
+        }
+        return true
     }
 
     func textDidChange(_ notification: Notification) {
@@ -327,6 +690,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         guard !activeDocument.textView.isProvisionalComposition else { return }
         queueViewportNotification()
         onChange?(text)
+        refreshVisibleSearch()
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
@@ -399,7 +763,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         document.textView.isEditable = isEditable
         document.scrollView.frame = bounds
         document.scrollView.autoresizingMask = [.width, .height]
-        addSubview(document.scrollView)
+        addSubview(document.scrollView, positioned: .below, relativeTo: visibleSearchPanel)
         document.setWrap(wordWrap)
         applyTheme()
         restoreActiveNavigation()
@@ -410,6 +774,8 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     private func applyTheme() {
         let isDark = darkTheme ?? (effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
         activeDocument.setPalette(EditorPalette(dark: isDark))
+        searchPanel?.applyTheme(Palette(dark: isDark))
+        if let (_, matches) = searchCache, visibleSearchPanel != nil { installSearchHighlights(matches) }
     }
 
     private func queueViewportNotification() {
@@ -452,7 +818,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         var indent: Int { text.prefix(while: { $0 == " " || $0 == "\t" }).count }
     }
 
-    private struct PrefixEdit {
+    private struct SourceEdit {
         let offset: Int
         let removed: Int
         let inserted: String
@@ -473,26 +839,37 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         }
     }
 
-    private func applyPrefixEdits(_ edits: [PrefixEdit]) {
-        guard let first = edits.first, let last = edits.last else { return }
+    private struct SourcePatch {
+        let range: NSRange
+        let text: String
+    }
+
+    private func applySourceEdits(_ edits: [SourceEdit]) -> Bool {
+        guard let first = edits.first, let last = edits.last else { return false }
         let editor = activeDocument.textView
         let selection = editor.selectedRange()
         let range = NSRange(location: first.offset, length: last.offset + last.removed - first.offset)
-        let replacement = NSMutableString(string: (editor.string as NSString).substring(with: range))
+        guard range.location >= 0, range.length >= 0, NSMaxRange(range) <= editor.string.utf16.count else { return false }
+        let updated = NSMutableString(string: (editor.string as NSString).substring(with: range))
         for edit in edits.reversed() {
-            replacement.replaceCharacters(in: NSRange(location: edit.offset - first.offset, length: edit.removed), with: edit.inserted)
+            updated.replaceCharacters(in: NSRange(location: edit.offset - first.offset, length: edit.removed), with: edit.inserted)
         }
+        let replacement = updated as String
         editor.breakUndoCoalescing()
-        guard editor.shouldChangeText(in: range, replacementString: replacement as String) else { return }
-        editor.textStorage?.replaceCharacters(in: range, with: replacement as String)
+        guard editor.shouldChangeText(in: range, replacementString: replacement) else { return false }
+        editor.textStorage?.replaceCharacters(in: range, with: replacement)
         editor.didChangeText()
         editor.breakUndoCoalescing()
+        editor.setSelectedRange(selectionAfterSourceEdits(selection, edits: edits))
+        return true
+    }
 
+    private func selectionAfterSourceEdits(_ selection: NSRange, edits: [SourceEdit]) -> NSRange {
         func adjustedOffset(_ offset: Int, afterInsertion: Bool) -> Int {
             var adjustment = 0
             for edit in edits {
                 if offset < edit.offset || (offset == edit.offset && !afterInsertion) { break }
-                let inserted = (edit.inserted as NSString).length
+                let inserted = edit.inserted.utf16.count
                 if offset < edit.offset + edit.removed { return edit.offset + adjustment + inserted }
                 adjustment += inserted - edit.removed
             }
@@ -501,7 +878,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
         let start = adjustedOffset(selection.location, afterInsertion: true)
         let end = adjustedOffset(NSMaxRange(selection), afterInsertion: selection.length == 0)
-        editor.setSelectedRange(NSRange(location: start, length: max(0, end - start)))
+        return NSRange(location: start, length: max(0, end - start))
     }
 }
 
@@ -559,8 +936,6 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.isRichText = false
         textView.importsGraphics = false
         textView.allowsUndo = true
-        textView.usesFindBar = true
-        textView.isIncrementalSearchingEnabled = true
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
@@ -1269,7 +1644,7 @@ private final class EditorTextView: NSTextView {
         if !hasAdditionalCarets {
             guard canCutSourceLine else { super.cut(sender); return }
             if let line = writeSourceLine(), isEditable, line.length > 0 {
-                replaceSourceLineEdit(line, with: "", selection: NSRange(location: line.location, length: 0))
+                replaceSourceRange(line, with: "", selection: NSRange(location: line.location, length: 0))
             }
             return
         }
@@ -1331,8 +1706,8 @@ private final class EditorTextView: NSTextView {
         let length = inserted.utf16.count
         let lower = selection.location >= start ? selection.location + length : selection.location
         let upper = caret > start || selection.length == 0 ? caret + length : caret
-        replaceSourceLineEdit(NSRange(location: start, length: 0), with: inserted,
-                              selection: NSRange(location: lower, length: upper - lower))
+        replaceSourceRange(NSRange(location: start, length: 0), with: inserted,
+                           selection: NSRange(location: lower, length: upper - lower))
         return true
     }
 
@@ -1348,8 +1723,9 @@ private final class EditorTextView: NSTextView {
             .replacingOccurrences(of: "\n", with: delimiter)
     }
 
-    private func replaceSourceLineEdit(_ range: NSRange, with text: String, selection: NSRange) {
-        guard let storage = textStorage else { return }
+    @discardableResult
+    func replaceSourceRange(_ range: NSRange, with text: String, selection: NSRange) -> Bool {
+        guard let storage = textStorage else { return false }
         let previous = (storage.string as NSString).substring(with: range)
         let previousSelection = selectedRange()
         breakUndoCoalescing()
@@ -1357,11 +1733,11 @@ private final class EditorTextView: NSTextView {
         documentUndo.disableUndoRegistration()
         let canEdit = shouldChangeText(in: range, replacementString: text)
         documentUndo.enableUndoRegistration()
-        guard canEdit else { return }
+        guard canEdit else { return false }
         let replacement = NSRange(location: range.location, length: text.utf16.count)
         documentUndo.registerUndo(withTarget: self) { editor in
             MainActor.assumeIsolated {
-                editor.replaceSourceLineEdit(replacement, with: previous, selection: previousSelection)
+                editor.replaceSourceRange(replacement, with: previous, selection: previousSelection)
             }
         }
         storage.replaceCharacters(in: range, with: text)
@@ -1369,6 +1745,7 @@ private final class EditorTextView: NSTextView {
         didChangeText()
         scrollRangeToVisible(selection)
         breakUndoCoalescing()
+        return true
     }
 
     override func didChangeText() {
@@ -2125,4 +2502,8 @@ private struct EditorPalette {
                 green: CGFloat((hex >> 8) & 255) / 255,
                 blue: CGFloat(hex & 255) / 255, alpha: 1)
     }
+}
+
+private extension SourceSearchMatch {
+    var range: NSRange { NSRange(location: offset, length: length) }
 }
