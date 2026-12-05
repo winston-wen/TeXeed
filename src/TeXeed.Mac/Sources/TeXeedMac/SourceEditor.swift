@@ -982,6 +982,15 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 }
 
 @MainActor
+final class MarkdownTableSelection: NSObject {
+    fileprivate var range: NSRange?
+
+    fileprivate init(_ range: NSRange) {
+        self.range = range
+    }
+}
+
+@MainActor
 private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDelegate {
     let textView: EditorTextView
     let scrollView: EditorScrollView
@@ -1009,6 +1018,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private var undoGridRange: NSRange?
     private var wrapsLines: Bool?
     private var annotationAnchors: SourceAnnotationAnchors?
+    private var pendingTableSelections: NSHashTable<MarkdownTableSelection>?
 
     init(path: String, fontPreferences: SourceFontPreferences = .defaults) {
         self.path = path
@@ -1083,6 +1093,8 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         guard textView.committedText != source else { return }
         isLoading = true
         annotationAnchors?.reload()
+        for selection in pendingTableSelections?.allObjects ?? [] { selection.range = nil }
+        pendingTableSelections = nil
         textView.clearAdditionalCarets()
         let oldOffset = textView.selectedRange().location
         textView.breakUndoCoalescing()
@@ -1127,10 +1139,12 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                                         container: container, path: path,
                                                         sourceFontSize: textView.sourceFont.pointSize, math: markdownMath)
             markdownPresentation = presentation
-            presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement in
+            presentation.captureTableSelection = { [weak self] in self?.captureMarkdownTableSelection() }
+            presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement, selection in
                 let tableRange = NSRange(location: start, length: source.utf16.count)
                 let range = NSRange(location: start + localRange.location, length: localRange.length)
-                return self?.replaceMarkdownRange(tableRange: tableRange, expectedTable: source, range: range, replacement: replacement) == true
+                return self?.replaceMarkdownRange(tableRange: tableRange, expectedTable: source, range: range,
+                                                  replacement: replacement, originalSelection: selection?.range) == true
             }
             presentation.returnToDocument = { [weak self] in self?.returnFromMarkdownTable(after: $0) }
             presentation.onTableContextMenu = { [weak self] point in self?.textView.markdownTableContextMenu(at: point) }
@@ -1150,18 +1164,40 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         updateCurrentSourceLine()
     }
 
-    func replaceMarkdownRange(tableRange: NSRange, expectedTable: String, range: NSRange, replacement: String) -> Bool {
+    private func captureMarkdownTableSelection() -> MarkdownTableSelection {
+        let selection = MarkdownTableSelection(textView.selectedRange())
+        if pendingTableSelections == nil { pendingTableSelections = .weakObjects() }
+        pendingTableSelections?.add(selection)
+        return selection
+    }
+
+    func replaceMarkdownRange(tableRange: NSRange, expectedTable: String, range: NSRange, replacement: String,
+                              originalSelection: NSRange? = nil) -> Bool {
         let source = storage.string as NSString
         guard textView.isEditable, tableRange.location >= 0, tableRange.length >= 0, NSMaxRange(tableRange) <= source.length,
               range.location >= tableRange.location, range.length >= 0, NSMaxRange(range) <= NSMaxRange(tableRange),
               source.substring(with: tableRange).utf16.elementsEqual(expectedTable.utf16) else { return false }
+        let selection = textView.selectedRange()
+        let beforeHistory = originalSelection ?? selection
+        let length = replacement.utf16.count
+        let afterHistory = selectionByApplyingMarkdownPatch(range, length: length, to: beforeHistory)
+        let updatedSelection = selection == beforeHistory ? afterHistory
+            : selectionByApplyingMarkdownPatch(range, length: length, to: selection)
         return textView.withSeparateUndoGroup {
-            guard textView.shouldChangeText(in: range, replacementString: replacement) else { return false }
-            storage.replaceCharacters(in: range, with: replacement)
-            textView.didChangeText()
-            textView.breakUndoCoalescing()
-            return true
+            textView.replaceSourceRange(range, with: replacement, selection: updatedSelection,
+                                        historySelections: (beforeHistory, afterHistory), revealSelection: false)
         }
+    }
+
+    private func selectionByApplyingMarkdownPatch(_ patch: NSRange, length: Int, to selection: NSRange) -> NSRange {
+        func adjusted(_ offset: Int, afterInsertion: Bool) -> Int {
+            if offset < patch.location || (offset == patch.location && (patch.length > 0 || !afterInsertion)) { return offset }
+            if offset >= NSMaxRange(patch) { return offset + length - patch.length }
+            return patch.location + (afterInsertion ? length : 0)
+        }
+        let start = adjusted(selection.location, afterInsertion: true)
+        let end = adjusted(NSMaxRange(selection), afterInsertion: selection.length == 0)
+        return NSRange(location: start, length: max(0, end - start))
     }
 
     func returnFromMarkdownTable(after offset: Int) {
@@ -1383,7 +1419,18 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
                      range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
-        if !isLoading { annotationAnchors?.edit(range: editedRange, delta: delta) }
+        if !isLoading {
+            annotationAnchors?.edit(range: editedRange, delta: delta)
+            if let pendingTableSelections, pendingTableSelections.count > 0 {
+                // Queued cell edits keep their input-time selection in the current document coordinates.
+                let patch = NSRange(location: editedRange.location, length: max(0, editedRange.length - delta))
+                for selection in pendingTableSelections.allObjects {
+                    if let range = selection.range {
+                        selection.range = selectionByApplyingMarkdownPatch(patch, length: editedRange.length, to: range)
+                    }
+                }
+            }
+        }
         previouslyPresentedMarkdown = nil
         let source = storage.string as NSString
         lineStarts = EditorLineIndex.starts(in: source)
@@ -2003,7 +2050,7 @@ private final class EditorTextView: NSTextView {
 
     @discardableResult
     func replaceSourceRange(_ range: NSRange, with text: String, selection: NSRange,
-                            historySelections: (undo: NSRange, redo: NSRange)? = nil) -> Bool {
+                            historySelections: (undo: NSRange, redo: NSRange)? = nil, revealSelection: Bool = true) -> Bool {
         guard let storage = textStorage else { return false }
         let previous = (storage.string as NSString).substring(with: range)
         let previousSelection = historySelections?.undo ?? selectedRange()
@@ -2017,13 +2064,13 @@ private final class EditorTextView: NSTextView {
         documentUndo.registerUndo(withTarget: self) { editor in
             MainActor.assumeIsolated {
                 editor.replaceSourceRange(replacement, with: previous, selection: previousSelection,
-                                          historySelections: historySelections.map { ($0.redo, $0.undo) })
+                                          historySelections: historySelections.map { ($0.redo, $0.undo) }, revealSelection: revealSelection)
             }
         }
         storage.replaceCharacters(in: range, with: text)
         setSelectedRange(selection)
         didChangeText()
-        scrollRangeToVisible(selection)
+        if revealSelection { scrollRangeToVisible(selection) }
         breakUndoCoalescing()
         return true
     }

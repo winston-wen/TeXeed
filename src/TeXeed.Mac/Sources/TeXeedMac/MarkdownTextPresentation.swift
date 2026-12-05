@@ -166,7 +166,8 @@ struct MarkdownEditorLayout: Decodable {
     private var editingTable: MarkdownEditorLayout.Table?
     private var lastWidth: CGFloat = 0
     private var dark = false
-    var applyRawTablePatch: ((Int, String, NSRange, String) -> Bool)?
+    var captureTableSelection: (() -> MarkdownTableSelection?)?
+    var applyRawTablePatch: ((Int, String, NSRange, String, MarkdownTableSelection?) -> Bool)?
     var returnToDocument: ((Int) -> Void)?
     var onTableContextMenu: ((NSPoint) -> NSMenu?)?
     var onError: ((String) -> Void)?
@@ -469,11 +470,12 @@ struct MarkdownEditorLayout: Decodable {
         for table in tables where NSMaxRange(table.range) <= storage.length {
             let view = old[table.start] ?? MarkdownNativeTable(frame: .zero)
             tableViews[table.start] = view
-            view.onApplyEdit = { [weak self] start, expected, patch, replacement, _ in
+            view.captureSourceSelection = { [weak self] in self?.captureTableSelection?() }
+            view.onApplyEdit = { [weak self] start, expected, patch, replacement, _, selection in
                 guard let self, let current = layout?.tables?.first(where: { $0.start == start }) else { return false }
                 editingTable = current
                 defer { editingTable = nil }
-                return applyRawTablePatch?(start, expected, patch, replacement) == true
+                return applyRawTablePatch?(start, expected, patch, replacement, selection) == true
             }
             view.onUndo = { [weak self] redo in
                 guard let self else { return false }

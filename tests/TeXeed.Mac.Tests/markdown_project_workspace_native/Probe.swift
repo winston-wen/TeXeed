@@ -320,21 +320,24 @@ import Darwin
                 evidence["independentHistories"] = true
             }
         case "undo-table", "undo-tab-order", "undo-tab-single", "undo-tab-save",
-             "undo-cell-history-document", "undo-cell-history-cell":
+             "undo-cell-history-document", "undo-cell-history-cell", "undo-cell-selection-zero", "undo-cell-selection-above",
+             "undo-cell-selection-below", "undo-cell-selection-range", "undo-cell-selection-active", "undo-cell-selection-fast":
             let source = try require(editor(), "Markdown source missing")
+            func cellPoint(_ text: String, in reading: NSTextView, atTextStart: Bool = false) throws -> NSPoint {
+                let range = (reading.string as NSString).range(of: text)
+                let layout = try require(reading.layoutManager, "Table layout manager missing")
+                let container = try require(reading.textContainer, "Table text container missing")
+                let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let box = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                let x = atTextStart ? box.minX + 0.1 : box.midX
+                return NSPoint(x: reading.textContainerOrigin.x + x, y: reading.textContainerOrigin.y + box.midY)
+            }
             func openCell(_ text: String, atTextStart: Bool = false) async throws -> NSTextView {
                 let initial = try await until("visible table cell") {
                     views(source).compactMap { $0 as? AIReadingTable }.map(\.textView)
                         .first { !$0.visibleRect.isEmpty && $0.string.contains(text) }
                 }
-                let range = (initial.string as NSString).range(of: text)
-                let layout = try require(initial.layoutManager, "Table layout manager missing")
-                let container = try require(initial.textContainer, "Table text container missing")
-                let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-                let box = layout.boundingRect(forGlyphRange: glyphs, in: container)
-                let x = atTextStart ? box.minX + 0.1 : box.midX
-                let point = initial.convert(NSPoint(x: initial.textContainerOrigin.x + x,
-                                                   y: initial.textContainerOrigin.y + box.midY), to: nil)
+                let point = initial.convert(try cellPoint(text, in: initial, atTextStart: atTextStart), to: nil)
                 initial.mouseDown(with: try mouse(.leftMouseDown, at: point))
                 return try await until("the actual cell becomes focused") {
                     guard workspace.isEditingMarkdownTable, let cell = window.firstResponder as? NSTextView,
@@ -351,16 +354,58 @@ import Darwin
                 app.postEvent(try mouse(.leftMouseUp, at: center), atStart: true)
                 tab.mouseDown(with: try mouse(.leftMouseDown, at: center))
             }
-            if phase.hasPrefix("undo-cell-history-") {
+            if phase.hasPrefix("undo-cell-history-") || phase.hasPrefix("undo-cell-selection-") {
+                let checksSelection = phase.hasPrefix("undo-cell-selection-")
+                let fast = phase == "undo-cell-selection-fast"
+                let zeroSelection = phase == "undo-cell-selection-zero"
+                let oldGrouping = before && !checksSelection
                 let editMenu = try require(app.mainMenu?.item(withTitle: "编辑")?.submenu, "Edit menu missing")
                 delegate.application(app, open: [sibling])
                 _ = try await until("sibling opened") { workspace.editor.documentPath == sibling.path ? true : nil }
                 try nativeTab(main)
+                let clip = try require(source.enclosingScrollView?.contentView, "Document viewport missing")
+                var originalSelection = source.selectedRange()
+                if zeroSelection {
+                    try check(originalSelection == NSRange(location: 0, length: 0), "Short fixture must start with the caret at zero")
+                } else if checksSelection {
+                    let text = source.string as NSString
+                    let marker = phase == "undo-cell-selection-above" ? "正文上方锚点" : "正文下方锚点"
+                    let offset = text.range(of: marker).location + 2
+                    source.setSelectedRange(NSRange(location: offset, length: 0))
+                    if phase == "undo-cell-selection-range" || phase == "undo-cell-selection-active" || fast {
+                        for _ in 0..<2 { source.moveRightAndModifySelection(nil) }
+                        try check(source.selectedRange() == NSRange(location: offset, length: 2),
+                                  "Native selection extension did not select the two source characters")
+                    }
+                    originalSelection = source.selectedRange()
+                    source.scrollRangeToVisible(text.range(of: "| 原样 |"))
+                    let table = try await until("projected cell near the viewport") {
+                        views(source).compactMap { $0 as? AIReadingTable }.map(\.textView)
+                            .first { $0.string.contains("原样") }
+                    }
+                    let cell = clip.convert(try cellPoint("原样", in: table), from: table)
+                    let centered = clip.bounds.offsetBy(dx: 0, dy: cell.y - clip.bounds.midY)
+                    clip.scroll(to: clip.constrainBoundsRect(centered).origin)
+                    clip.enclosingScrollView?.reflectScrolledClipView(clip)
+                    try await Task.sleep(for: .milliseconds(70))
+                    window.contentView?.layoutSubtreeIfNeeded()
+                    let visibleCell = clip.convert(try cellPoint("原样", in: table), from: table)
+                    try check(clip.bounds.contains(visibleCell), "The selected AppKit data cell was outside the source viewport")
+                }
+                let editingOrigin = clip.bounds.origin
+                func checkEditingOrigin(after action: String) throws {
+                    if checksSelection {
+                        try check(hypot(clip.bounds.minX - editingOrigin.x, clip.bounds.minY - editingOrigin.y) < 1,
+                                  "The source viewport moved after \(action) from \(editingOrigin) to \(clip.bounds.origin)")
+                    }
+                }
                 let input = try await openCell("原样")
                 editMenu.update()
                 let selectAll = try key(0, modifiers: .maskCommand)
                 try check(app.mainMenu?.performKeyEquivalent(with: selectAll) == true &&
                           input.selectedRange() == NSRange(location: 0, length: 2), "Command+A did not select the cell")
+                try checkEditingOrigin(after: "opening the cell")
+                if checksSelection { try check(source.selectedRange() == originalSelection, "Opening the cell moved the source selection") }
                 func typeCellCharacter(_ character: String) throws {
                     let event = try require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true), "Missing Unicode key")
                     let characters = Array(character.utf16)
@@ -371,17 +416,69 @@ import Darwin
                 }
                 let first = authored.replacingOccurrences(of: "| 原样 |", with: "| 已 |")
                 let second = authored.replacingOccurrences(of: "| 原样 |", with: "| 已改 |")
-                try typeCellCharacter("已")
-                _ = try await until("first separate Unicode edit reaches the source") {
-                    source.string == first && input.string == "已" ? true : nil
+                let gate = environment["TEXEED_MARKDOWN_WORKSPACE_GATE"].map { URL(fileURLWithPath: $0) }
+                func gateReached(_ name: String) -> Bool {
+                    guard let gate else { return false }
+                    return FileManager.default.fileExists(atPath: gate.appendingPathComponent(name).path)
                 }
-                try typeCellCharacter("改")
-                _ = try await until("second separate Unicode edit reaches the source") {
-                    source.string == second && input.string == "已改" ? true : nil
+                let afterFirstSelection = NSRange(
+                    location: originalSelection.location - (checksSelection && !zeroSelection && phase != "undo-cell-selection-above" ? 1 : 0),
+                    length: originalSelection.length)
+                func typeCellCharacters() async throws {
+                    try typeCellCharacter("已")
+                    if fast {
+                        _ = try await until("the first genuine bridge request is held") { gateReached("first-started") ? true : nil }
+                    } else {
+                        _ = try await until("first separate Unicode edit reaches the source") {
+                            source.string == first && input.string == "已" ? true : nil
+                        }
+                        try checkEditingOrigin(after: "the first source edit")
+                        if checksSelection && !before {
+                            try check(source.selectedRange() == afterFirstSelection,
+                                      "The first original cell write misplaced source selection")
+                        }
+                    }
+                    try typeCellCharacter("改")
+                    if fast {
+                        try check(input.string == "已改" && source.string == authored, "Both inputs must precede the held patches")
+                    } else {
+                        _ = try await until("second separate Unicode edit reaches the source") {
+                            source.string == second && input.string == "已改" ? true : nil
+                        }
+                        try checkEditingOrigin(after: "the second source edit")
+                        if checksSelection && !before {
+                            try check(source.selectedRange() == originalSelection,
+                                      "The second original cell write misplaced source selection")
+                        }
+                    }
                 }
+                if checksSelection && !fast { evidence["cellWrites"] = try await metric(late: true, typeCellCharacters) }
+                else { try await typeCellCharacters() }
                 input.keyDown(with: try key(53))
                 _ = try await until("Escape restores the Markdown source focus") {
                     !workspace.isEditingMarkdownTable && window.firstResponder === source ? true : nil
+                }
+                if fast {
+                    let gate = try require(gate, "The fast Escape test needs a real bridge gate")
+                    try check(source.string == authored, "Escape did not precede the first bridge response")
+                    let explicit = NSRange(location: (authored as NSString).range(of: "正文上方锚点").location + 1, length: 1)
+                    source.setSelectedRange(explicit)
+                    let deferredOrigin = clip.bounds.origin
+                    try Data().write(to: gate.appendingPathComponent("first-release"))
+                    _ = try await until("first released edit reaches the source") {
+                        source.string == first && gateReached("second-started") ? true : nil
+                    }
+                    try check(source.selectedRange() == explicit, "First deferred edit moved the newer explicit source selection")
+                    try check(hypot(clip.bounds.minX - deferredOrigin.x, clip.bounds.minY - deferredOrigin.y) < 1,
+                              "First deferred edit scrolled the source viewport")
+                    try Data().write(to: gate.appendingPathComponent("second-release"))
+                    _ = try await until("both cell edits reach the source") { source.string == second ? true : nil }
+                    try check(source.selectedRange() == explicit, "Second deferred edit moved the newer explicit source selection")
+                    try check(hypot(clip.bounds.minX - deferredOrigin.x, clip.bounds.minY - deferredOrigin.y) < 1,
+                              "Second deferred edit scrolled the source viewport")
+                    evidence["escapeBeforeEitherResponse"] = true
+                    evidence["explicitSelectionAfterEscape"] = [explicit.location, explicit.length]
+                    evidence["deferredEditsPreservedViewport"] = true
                 }
                 try nativeTab(sibling)
                 _ = try await until("sibling selected through its tab") { workspace.editor.documentPath == sibling.path ? true : nil }
@@ -389,12 +486,15 @@ import Darwin
                 _ = try await until("main draft restored") {
                     workspace.editor.documentPath == main.path && workspace.editor.text == second ? true : nil
                 }
-                let active = phase == "undo-cell-history-cell" ? try await openCell("已改", atTextStart: true) : source
+                let cellHistory = phase == "undo-cell-history-cell" || phase == "undo-cell-selection-active"
+                let active = cellHistory ? try await openCell("已改", atTextStart: true) : source
+                let historyOrigin = clip.bounds.origin
                 func selection() -> [Int] {
                     let selected = active.selectedRange()
                     return [selected.location, selected.length]
                 }
                 var selections = [selection()]
+                var sourceSelections = [[source.selectedRange().location, source.selectedRange().length]]
                 func applyHistory(redo: Bool, draft: String, cell: String) async throws -> Bool {
                     let event = try key(6, modifiers: redo ? [.maskCommand, .maskShift] : .maskCommand)
                     let dispatched: Bool
@@ -409,30 +509,49 @@ import Darwin
                         (active === source || active.string == cell) ? true : nil
                     }
                     selections.append(selection())
+                    sourceSelections.append([source.selectedRange().location, source.selectedRange().length])
+                    if checksSelection && cellHistory {
+                        try check(hypot(clip.bounds.minX - historyOrigin.x, clip.bounds.minY - historyOrigin.y) < 1,
+                                  "In-cell history moved the source viewport")
+                    }
                     return dispatched
                 }
                 evidence["firstUndo"] = try await metric(late: true) {
-                    let dispatched = try await applyHistory(redo: false, draft: before ? authored : first, cell: before ? "原样" : "已")
+                    let dispatched = try await applyHistory(redo: false, draft: oldGrouping ? authored : first, cell: oldGrouping ? "原样" : "已")
                     try check(dispatched, "First Undo did not dispatch")
                 }
                 let history = try require(source.undoManager, "Missing source UndoManager")
-                try check(history.canUndo == !before, "The first Undo did not leave the expected remaining history")
+                try check(history.canUndo == !oldGrouping, "The first Undo did not leave the expected remaining history")
                 let nextUndo = try await applyHistory(redo: false, draft: authored, cell: "原样")
-                if !before { try check(nextUndo, "Second Undo did not dispatch") }
+                if !oldGrouping { try check(nextUndo, "Second Undo did not dispatch") }
                 let undoSelections = selections
                 try check(!history.canUndo && history.canRedo && !window.isDocumentEdited, "The final Undo did not restore the original draft")
-                let redoFirst = try await applyHistory(redo: true, draft: before ? second : first, cell: before ? "已改" : "已")
+                let redoFirst = try await applyHistory(redo: true, draft: oldGrouping ? second : first, cell: oldGrouping ? "已改" : "已")
                 try check(redoFirst, "First Redo did not dispatch")
-                if !before {
+                if !oldGrouping {
                     let redoSecond = try await applyHistory(redo: true, draft: second, cell: "已改")
                     try check(redoSecond, "Second Redo did not dispatch")
                 }
                 try check(window.isDocumentEdited && tabs() == ["main.md", "sibling.md"], "Redo changed project or tab state")
-                evidence["undoValues"] = before ? ["已改", "原样", "原样"] : ["已改", "已", "原样"]
-                evidence["redoValues"] = before ? ["原样", "已改"] : ["原样", "已", "已改"]
+                evidence["undoValues"] = oldGrouping ? ["已改", "原样", "原样"] : ["已改", "已", "原样"]
+                evidence["redoValues"] = oldGrouping ? ["原样", "已改"] : ["原样", "已", "已改"]
                 evidence["sameFocusThroughHistory"] = true
                 evidence["undoSelections"] = undoSelections
                 evidence["redoSelections"] = Array(selections.dropFirst(undoSelections.count))
+                if checksSelection {
+                    let original = [originalSelection.location, originalSelection.length]
+                    let translated = [afterFirstSelection.location, afterFirstSelection.length]
+                    let expected = [translated, original, translated, original]
+                    let restored = Array(sourceSelections.dropFirst())
+                    try check(before ? restored != expected : restored == expected,
+                              "Unexpected source selection history: \(restored), expected \(expected)")
+                    if cellHistory {
+                        try check(selections.allSatisfy { $0 == [0, 0] }, "Cell history changed its focused insertion point")
+                    }
+                    evidence["initialSourceSelection"] = original
+                    evidence["sourceSelectionAfterEachHistoryStep"] = restored
+                    evidence["openingAndEditingPreservedViewport"] = true
+                }
                 break
             }
             if phase.hasPrefix("undo-tab-") {

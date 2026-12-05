@@ -3,7 +3,8 @@ import AppKit
 /// A read-only TextKit table with one editable cell backed by the document's undo manager.
 @MainActor
 final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContextMenu {
-    var onApplyEdit: ((Int, String, NSRange, String, String) -> Bool)?
+    var captureSourceSelection: (() -> MarkdownTableSelection?)?
+    var onApplyEdit: ((Int, String, NSRange, String, String, MarkdownTableSelection?) -> Bool)?
     var onUndo: ((Bool) -> Bool)?
     var onReturn: ((Int) -> Void)?
     var onDocumentContextMenu: ((NSPoint) -> NSMenu?)?
@@ -21,7 +22,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     private enum Operation {
-        case edit(Address, String)
+        case edit(Address, String, MarkdownTableSelection?)
         case undo(Bool)
     }
 
@@ -299,9 +300,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     private func draft(at address: Address) -> String? {
         for item in queued.reversed() {
-            if case let .edit(target, value) = item, target == address { return value }
+            if case let .edit(target, value, _) = item, target == address { return value }
         }
-        if case let .edit(target, value) = working, target == address { return value }
+        if case let .edit(target, value, _) = working, target == address { return value }
         return nil
     }
 
@@ -311,8 +312,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             .replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ")
             .trimmingCharacters(in: CharacterSet(charactersIn: " \t"))
         guard value != (draft(at: active) ?? existing.text) else { return }
-        if case let .edit(address, _) = queued.last, address == active { queued.removeLast() }
-        queued.append(.edit(active, value))
+        if case let .edit(address, _, _) = queued.last, address == active { queued.removeLast() }
+        queued.append(.edit(active, value, captureSourceSelection?()))
         runQueue()
     }
 
@@ -324,8 +325,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 let operation = queued.removeFirst()
                 working = operation
                 switch operation {
-                case let .edit(address, value):
-                    await apply(address, value: value)
+                case let .edit(address, value, selection):
+                    await apply(address, value: value, selection: selection)
                 case let .undo(redo):
                     awaitingUndo = true
                     if onUndo?(redo) != true { awaitingUndo = false }
@@ -337,7 +338,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         }
     }
 
-    private func apply(_ address: Address, value: String) async {
+    private func apply(_ address: Address, value: String, selection: MarkdownTableSelection?) async {
         guard let previous = model, let original = cell(at: address), value != original.text else { return }
         do {
             var request = BridgeRequest("markdownTableCell")
@@ -360,7 +361,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 rows[address.row][address.column] = .init(text: text, markdown: text, inlines: [])
             }
             model = .init(start: current.start, source: result.source, columns: current.columns, rows: rows)
-            guard onApplyEdit?(current.start, current.source, patch, result.edit.text, result.source) == true else {
+            guard onApplyEdit?(current.start, current.source, patch, result.edit.text, result.source, selection) == true else {
                 if model?.source == result.source { model = current }
                 throw BridgeError(message: "源文档已改变，单元格输入可重新打开继续。")
             }

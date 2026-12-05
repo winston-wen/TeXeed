@@ -340,7 +340,7 @@ Markdown 在同一个源码标签内就地排版。右键「格式化文档」�
 
 源码的「编辑」菜单、右键菜单和 ⌘Z／⌘⇧Z 共用当前文件的撤销与重做记录。切到另一文件再回来，仍可继续本文件的撤销和重做。Markdown 原位表格也沿用所属文档的撤销与重做记录。 [原生复测，使用 --source-undo](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)
 
-原位格中分别进入草稿的修改可逐次撤销与重做，在正文和原位格中都可操作。焦点留在当前正文或单元格。 [原生复测，使用 --cell-undo-groups](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)
+原位格中分别进入草稿的修改可逐次撤销与重做，在正文和原位格中都可操作。每次撤销恢复本次格内输入前的正文光标与选区，重做按文字长度移动其位置。焦点留在当前正文或单元格。按 Esc 后再选择正文，稍后返回的格内输入保留此次主动选择。 [原生复测，使用 --cell-undo-selection](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)
 
 Markdown 表格的输入尚在提交时，切换源码标签会等这次输入完成。连续点按多个源码标签后，打开最后所点的标签，原格输入仍保留在主稿草稿中。 [原生复测，使用 --tab-order](../tests/TeXeed.Mac.Tests/markdown_project_workspace_native/run.py)
 

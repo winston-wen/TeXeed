@@ -69,7 +69,7 @@ struct Probe {
         var edits: [String] = []
         var returnedLocations: [Int] = []
         var errors: [String] = []
-        native.onApplyEdit = { start, previous, patch, replacement, new in
+        native.onApplyEdit = { start, previous, patch, replacement, new, _ in
             let rawRange = NSRange(location: start, length: previous.utf16.count)
             let source = document as NSString
             guard source.length >= NSMaxRange(rawRange), source.substring(with: rawRange) == previous,

@@ -1269,6 +1269,12 @@ Windows `2235abb` 与 Mac 使用同一份 Markdown 主稿，输入「新」后�
 
 同机交错七对，用两次已确认进入原始草稿的原生字符输入替换同一格。切换标签回来后，分别从正文与原位格触发第一次撤销，测到实际对应文本完成排版。历史版一次恢复两字，候选先回到「已」，再次撤销恢复「原样」。正文和格内耗时配对中位差分别为 −2.05 和 −12.51 ms，520 ms 后进程净在用堆差分别为 −9,344 与 −3,504 B，可见控件均为 22。另有两端光标及 Mac 重做和文件状态的原生记录。 [功能与逐对样本](../tests/performance-baselines/macos-markdown-cell-undo-groups-20261206/)
 
+### macOS Markdown 表格历史的正文选区
+
+Windows 原版和 Mac 用同一份短稿逐字符编辑原位格，Esc 后切走并切回正文，两次撤销恢复原值和正文光标偏移 0。Mac 另覆盖远离当前视口的非零光标、跨两个字符的正文选区及格内重做。真实桥接未返回时按 Esc，再主动选择正文一处，两个迟返结果保留新选区和视口，之后撤销与重做各恢复输入原位格时应有的选区。 [原生功能与夹具](../tests/performance-baselines/macos-markdown-cell-selection-history-20261206/)
+
+同机对构建 76 `188bbce` 预热一对后交错采七对。两字写入草稿的耗时配对中位差为 +0.64／+5.96 ms，后一场景逐对差为 −16.93 至 +18.08 ms。正文和格内第一次撤销的配对中位差为 +1.09／+1.48 ms。操作完成后 520 ms，进程净在用堆差分别为写入 −10,480／−3,968 B、撤销 −63,168／−3,584 B。输入和首次撤销的可见控件分别保持 23 和 24。 [逐对读数](../tests/performance-baselines/macos-markdown-cell-selection-history-20261206/appkit-paired.json)
+
 ### macOS Markdown 单元格退出后的焦点
 
 同一台 Apple M6、macOS 27.2.1 上，与构建 47 `a433aca` 在隐藏 AppKit 窗口交错测七对。使用同一份双表 Markdown，键入第一张表的 `A11-edited` 后分别按 Esc 点击第二张表、按 Enter 点击末段，以及只按 Esc。候选保留新输入框或末段所点的字符，单独 Esc 则立刻返回第一张表下方。两版都保留草稿，磁盘字节保持原样。 [共用夹具与原生复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)
