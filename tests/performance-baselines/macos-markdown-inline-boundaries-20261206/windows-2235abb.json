@@ -1,0 +1,236 @@
+{
+  "reference": "2235abb",
+  "runtime": "WPF private desktop",
+  "run": "native-2",
+  "wallSeconds": 3.66,
+  "exitCode": 0,
+  "command": "dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --parity-markdown-escape-quote-only",
+  "rows": [
+    [
+      {
+        "file": "escaped-star.md",
+        "bytes": 25,
+        "sha256": "D5BF5E8E27DD67F7AF18B70218805B4D64521EEBE346DFB11779CED1C3DA8AB3",
+        "original": true,
+        "utf8Bom": false,
+        "cr": 0,
+        "lf": 3,
+        "finalLf": true
+      },
+      {
+        "file": "quoted-rule.md",
+        "bytes": 29,
+        "sha256": "96E90170F0FFFF1A0DBE15A625DA834A7DEF4AA3CDB05E6494C7DAE9D1DA2D87",
+        "original": true,
+        "utf8Bom": false,
+        "cr": 0,
+        "lf": 4,
+        "finalLf": true
+      }
+    ],
+    {
+      "step": "rendered before click",
+      "child": "MarkdownView",
+      "text": null,
+      "display": "*星号",
+      "glyph": "*星号",
+      "quote": null,
+      "row": null,
+      "rule": null,
+      "caret": null,
+      "cursor": 0,
+      "focused": null
+    },
+    {
+      "step": "in-place editor",
+      "child": "TextBox",
+      "text": "\\*星号",
+      "display": null,
+      "glyph": null,
+      "quote": null,
+      "row": null,
+      "rule": null,
+      "caret": null,
+      "cursor": 0,
+      "focused": true
+    },
+    {
+      "step": "after Esc input",
+      "child": "MarkdownView",
+      "text": null,
+      "display": null,
+      "glyph": null,
+      "quote": null,
+      "row": null,
+      "rule": null,
+      "caret": null,
+      "cursor": 21,
+      "focused": null
+    },
+    {
+      "step": "rendered after Esc",
+      "child": "MarkdownView",
+      "text": null,
+      "display": "*星号",
+      "glyph": "*星号",
+      "quote": null,
+      "row": null,
+      "rule": null,
+      "caret": null,
+      "cursor": 21,
+      "focused": null
+    },
+    {
+      "step": "caret on last line",
+      "child": null,
+      "text": null,
+      "display": null,
+      "glyph": null,
+      "quote": "▏ ────────",
+      "row": " ",
+      "rule": true,
+      "caret": 15,
+      "cursor": null,
+      "focused": null
+    },
+    {
+      "step": "after Ctrl+Home input",
+      "child": null,
+      "text": null,
+      "display": null,
+      "glyph": null,
+      "quote": null,
+      "row": null,
+      "rule": null,
+      "caret": null,
+      "cursor": 0,
+      "focused": null
+    },
+    {
+      "step": "caret at UTF-16 zero",
+      "child": null,
+      "text": null,
+      "display": null,
+      "glyph": null,
+      "quote": "> ---",
+      "row": "> ---",
+      "rule": false,
+      "caret": 0,
+      "cursor": null,
+      "focused": null
+    },
+    {
+      "step": "caret returned to last line",
+      "child": null,
+      "text": null,
+      "display": null,
+      "glyph": null,
+      "quote": "▏ ────────",
+      "row": " ",
+      "rule": true,
+      "caret": 16,
+      "cursor": null,
+      "focused": null
+    },
+    {
+      "phase": "escaped-asterisk",
+      "target": "AvalonEdit TextView",
+      "input": "PreviewMouseDown",
+      "ms": 428.685,
+      "state": {
+        "hit": "Border",
+        "Handled": false,
+        "caretOffset": 0
+      }
+    },
+    {
+      "phase": "escaped-asterisk",
+      "target": "data cell row 2 column 1",
+      "input": "PreviewMouseDown",
+      "ms": 438.703,
+      "state": {
+        "hit": "Border",
+        "Handled": true,
+        "caretOffset": 0
+      }
+    },
+    {
+      "phase": "escaped-asterisk",
+      "target": "AvalonEdit TextArea",
+      "input": "PreviewKeyDown",
+      "ms": 538.164,
+      "state": {
+        "key": "Escape",
+        "modifiers": "None",
+        "Handled": false,
+        "source": "TextBox",
+        "caretOffset": 0,
+        "IsKeyboardFocused": false
+      }
+    },
+    {
+      "phase": "escaped-asterisk",
+      "target": "native cell TextBox",
+      "input": "PreviewKeyDown",
+      "ms": 542.815,
+      "state": {
+        "key": "Escape",
+        "modifiers": "None",
+        "Handled": true,
+        "source": "TextBox",
+        "caretOffset": 21,
+        "IsKeyboardFocused": false
+      }
+    },
+    {
+      "phase": "quoted-thematic-break",
+      "target": "AvalonEdit TextView",
+      "input": "PreviewMouseDown",
+      "ms": 645.141,
+      "state": {
+        "hit": "TextView",
+        "Handled": false,
+        "caretOffset": 0
+      }
+    },
+    {
+      "phase": "quoted-thematic-break",
+      "target": "AvalonEdit TextArea",
+      "input": "PreviewKeyDown",
+      "ms": 739.48,
+      "state": {
+        "key": "Home",
+        "modifiers": "Control",
+        "Handled": false,
+        "source": "TextArea",
+        "caretOffset": 15,
+        "IsKeyboardFocused": true
+      }
+    },
+    {
+      "phase": "quoted-thematic-break",
+      "target": "AvalonEdit TextArea",
+      "input": "KeyDown",
+      "ms": 740.433,
+      "state": {
+        "key": "Home",
+        "modifiers": "Control",
+        "Handled": true,
+        "source": "TextArea",
+        "caretOffset": 0,
+        "IsKeyboardFocused": true
+      }
+    },
+    {
+      "phase": "quoted-thematic-break",
+      "target": "AvalonEdit TextView",
+      "input": "PreviewMouseDown",
+      "ms": 819.11,
+      "state": {
+        "hit": "TextView",
+        "Handled": false,
+        "caretOffset": 0
+      }
+    }
+  ]
+}

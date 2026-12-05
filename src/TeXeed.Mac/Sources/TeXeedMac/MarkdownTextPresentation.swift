@@ -388,8 +388,12 @@ struct MarkdownEditorLayout: Decodable {
         var specs: [AIMathSpec] = []
         let width = viewportWidth
         lastWidth = width
-        let rich = layout.blocks.filter { [.math, .image, .thematicBreak].contains($0.kind) && NSMaxRange($0.range) <= source.length }
-        for block in rich {
+        let rich = layout.blocks.compactMap { block -> (block: MarkdownEditorLayout.Block, range: NSRange)? in
+            guard [.math, .image, .thematicBreak].contains(block.kind),
+                  let range = completeLineRange(for: block.range, in: source) else { return nil }
+            return (block, range)
+        }
+        for (block, range) in rich {
             let object: Object?
             switch block.kind {
             case .math:
@@ -400,7 +404,7 @@ struct MarkdownEditorLayout: Decodable {
             case .thematicBreak: object = Object(content: .rule, bounds: NSRect(x: 0, y: -3, width: width, height: 13))
             default: object = nil
             }
-            if let object { next.append(Decoration(range: block.range, reveal: block.range, object: object)) }
+            if let object { next.append(Decoration(range: range, reveal: range, object: object)) }
         }
         for item in layout.inlines where item.isReplacement && NSMaxRange(item.range) <= source.length &&
             !rich.contains(where: { NSIntersectionRange($0.range, item.range).length > 0 }) {
@@ -432,6 +436,21 @@ struct MarkdownEditorLayout: Decodable {
         decorations = next.sorted { $0.range.location < $1.range.location }
         math.request(specs)
         applyReveal(refresh: true, formerly: old)
+    }
+
+    private func completeLineRange(for range: NSRange, in source: NSString) -> NSRange? {
+        guard range.location >= 0, range.length > 0, NSMaxRange(range) <= source.length else { return nil }
+        var start = 0
+        var end = 0
+        source.getLineStart(&start, end: nil, contentsEnd: &end, for: range)
+        // A quote or list prefix keeps its inline renderer and reveals the markers together.
+        let last = NSMaxRange(range)
+        guard start <= range.location, end >= last else { return nil }
+        let before = NSRange(location: start, length: range.location - start)
+        let after = NSRange(location: last, length: end - last)
+        guard before.length == 0 || source.substring(with: before).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              after.length == 0 || source.substring(with: after).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return NSRange(location: start, length: end - start)
     }
 
     private var viewportWidth: CGFloat {

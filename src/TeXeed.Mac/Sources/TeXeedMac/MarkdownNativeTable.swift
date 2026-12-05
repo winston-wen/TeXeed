@@ -487,8 +487,23 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             default: break
             }
         }
+        var candidates = valid.filter(\.isReplacement)
+        if cell.markdown.contains("\\|") {
+            // Table escapes also apply inside code spans. Record them in source coordinates
+            // before Markdown replacements change backslash parity in the displayed text.
+            let pipe: Unicode.Scalar = "|"
+            let backslash: Unicode.Scalar = "\\"
+            var slashes = 0
+            for (offset, character) in cell.markdown.utf16.enumerated() {
+                if character == pipe.value, slashes % 2 != 0 {
+                    candidates.append(.init(start: offset - 1, length: 1, kind: .hidden, value: nil,
+                                            revealStart: -1, revealLength: 0))
+                }
+                slashes = character == backslash.value ? slashes + 1 : 0
+            }
+        }
         var replacements: [MarkdownEditorLayout.Inline] = []
-        for inline in valid.filter(\.isReplacement).sorted(by: {
+        for inline in candidates.sorted(by: {
             if $0.start == $1.start { return $0.length > $1.length }
             return $0.start < $1.start
         }) where replacements.last.map({ NSIntersectionRange($0.range, inline.range).length == 0 }) ?? true {
@@ -533,20 +548,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                     replacement = inline.value ?? ""
                 }
                 result.replaceCharacters(in: inline.range, with: replacement)
-            }
-        }
-        // Keep raw ranges for inline layout, then remove the table's escape characters from the rendered text.
-        if cell.markdown.contains("\\|") {
-            let pipe: Unicode.Scalar = "|"
-            let backslash: Unicode.Scalar = "\\"
-            var slashes = 0
-            var escapes: [Int] = []
-            for (offset, character) in result.string.utf16.enumerated() {
-                if character == pipe.value, slashes % 2 != 0 { escapes.append(offset - 1) }
-                slashes = character == backslash.value ? slashes + 1 : 0
-            }
-            for offset in escapes.reversed() {
-                result.deleteCharacters(in: NSRange(location: offset, length: 1))
             }
         }
         return result

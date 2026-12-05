@@ -46,9 +46,10 @@ internal sealed class MarkdownDocumentLayout
         Blocks = blocks;
     }
 
-    internal static MarkdownDocumentLayout Parse(string source, Action<int, string>? recordImageAlternativeText = null)
+    internal static MarkdownDocumentLayout Parse(string source, Action<int, string>? recordImageAlternativeText = null,
+        bool renderLiteralEscapes = false)
     {
-        var builder = new Builder(source, recordImageAlternativeText);
+        var builder = new Builder(source, recordImageAlternativeText, renderLiteralEscapes);
         foreach (var block in Markdig.Markdown.Parse(source, Pipeline))
             builder.Add(block, topLevel: true);
         return builder.Build();
@@ -94,7 +95,7 @@ internal sealed class MarkdownDocumentLayout
             }
     }
 
-    private sealed class Builder(string source, Action<int, string>? recordImageAlternativeText)
+    private sealed class Builder(string source, Action<int, string>? recordImageAlternativeText, bool renderLiteralEscapes)
     {
         private readonly List<MarkdownInlineDecoration> _inlines = [];
         private readonly List<MarkdownBlockDecoration> _blocks = [];
@@ -298,6 +299,10 @@ internal sealed class MarkdownDocumentLayout
                     break;
                 case TaskList task when TryInlineBounds(task.Span, out var start, out var end):
                     AddInline(start, end, MarkdownInlineKind.Task, task.Checked ? "☑" : "☐", start, end);
+                    break;
+                case LiteralInline { IsFirstCharacterEscaped: true } literal
+                    when renderLiteralEscapes && TryInlineBounds(literal.Span, out var escape, out _) && source[escape] == '\\':
+                    AddInline(escape, escape + 1, MarkdownInlineKind.Hidden);
                     break;
                 case ContainerInline container:
                     AddChildren(container);

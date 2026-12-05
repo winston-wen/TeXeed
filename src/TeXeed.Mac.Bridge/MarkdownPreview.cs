@@ -105,7 +105,7 @@ internal static class MarkdownPreview
     {
         if (cell.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&', '\\']) < 0)
             return new(cell.Text, cell.Markdown, []);
-        var layout = MarkdownDocumentLayout.Parse(cell.Markdown);
+        var layout = MarkdownDocumentLayout.Parse(cell.Markdown, renderLiteralEscapes: true);
         var inlines = layout.Inlines.ToArray();
         var block = layout.Blocks.FirstOrDefault(item => item.Kind is MarkdownBlockKind.Image or MarkdownBlockKind.Math);
         if (block.Length > 0)

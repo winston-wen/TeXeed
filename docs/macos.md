@@ -274,6 +274,8 @@ Markdown 在同一个源码标签内就地排版。右键「格式化文档」�
 
 单击表格进入单元格。Tab 和 Shift+Tab 移动并选中相邻单元格的内容，Enter 或 Esc 返回文档并保留输入。表格沿用整篇文档的撤销、重做和保存。缩窄窗口时，单元格中的长输入换行，其他单元格保持排版。
 
+单元格读态按 Markdown 解析显示转义后的标点，输入时保留作者写入的转义。引用内的分隔线随引用标记显示为行内横线，光标进入本行后同时显示引用和分隔线源码，离开后恢复排版。两端用同一份无 BOM 的 UTF-8 夹具验证进格、Esc、跳到文首、返回末行及文件字节。[实测与夹具](../tests/performance-baselines/macos-markdown-inline-boundaries-20261206/README.md)
+
 右键或按住 Control 点击活动输入框内的文字或空白，打开本格的剪切、复制和粘贴菜单，保留格内光标与选区。右键排版中的单元格，或点活动格外侧留白，打开文稿菜单，焦点回到原文档位置，并保留已输入的草稿。文稿菜单的「全选」选择全文，输入框内 ⌘A 或 Ctrl+A 选择本格。 [表格菜单复测](../tests/TeXeed.Mac.Tests/markdown_table_context_native/run.py)
 
 两端使用同一份带 UTF-8 BOM 和 CRLF 的 `阅读笔记.MARKDOWN`，实测同一行的普通文字、粗体及斜体之间移动，切换源码后返回并撤销，表格内键入后按 Esc 回到下一行，以及保存前后核对原始文件字节。Mac 另以同一份文件验证原生 TeX 和本地图像、表格内的撤销与重做，以及把字面 `|` 转义为 `\|` 后仍显示为原来的文字。Windows 的 `--markdown-document-only` 专项在 Hyper-V 通过。 [Mac 原生复测脚本](../tests/TeXeed.Mac.Tests/markdown_live_native/run.py)
