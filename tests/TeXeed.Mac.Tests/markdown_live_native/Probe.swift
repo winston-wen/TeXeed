@@ -47,6 +47,21 @@ import AppKit
               let storage = source.textStorage, let layout = source.layoutManager, let container = source.textContainer else {
             throw Failure("Missing the native document editor")
         }
+        let edit = NSApp.mainMenu?.item(withTitle: "编辑")?.submenu
+        let filesMenu = NSApp.mainMenu?.item(withTitle: "文件")?.submenu
+        let viewMenu = NSApp.mainMenu?.item(withTitle: "视图")?.submenu
+        for menu in [edit, filesMenu, viewMenu] { menu?.update() }
+        try check(edit?.item(withTitle: "切换到 Markdown 源码")?.isEnabled == true
+                  && edit?.item(withTitle: "格式化文档")?.isEnabled == false
+                  && filesMenu?.item(withTitle: "保存")?.isEnabled == true
+                  && viewMenu?.item(withTitle: "编译输出")?.isEnabled == false,
+                  "Markdown menus did not reflect the active in-place editor")
+        let chrome = walk(workspace).compactMap { $0 as? NSButton }
+        try check(chrome.contains { $0.title == "展开输出" && $0.isHidden }
+                  && chrome.contains { $0.title == "就地编辑" && !$0.isHiddenOrHasHiddenAncestor
+                      && $0.accessibilityLabel() == "切换到 Markdown 源码" },
+                  "Markdown status bar showed compiler output or the wrong mode action")
+
         let authored = source.string
         let original = authored as NSString
         let plain = original.range(of: "这是一段")
@@ -196,6 +211,34 @@ import AppKit
             value != 10 || (index > 0 && bytes[index - 1] == 13)
         }, "Loading, typing, toggling or undo changed the untouched fixture file bytes")
         try await verifyTable(in: window, source: source, workspace: workspace, authored: authored, file: file, originalBytes: bytes)
+
+        let typesetting = NSApp.mainMenu?.item(withTitle: "排版")?.submenu
+        try await until("Markdown save finished before opening another project") {
+            typesetting?.update()
+            return typesetting?.item(withTitle: "停止编译")?.isEnabled == false
+        }
+        let latexFolder = file.deletingLastPathComponent().appendingPathComponent("TeX-project", isDirectory: true)
+        try FileManager.default.createDirectory(at: latexFolder, withIntermediateDirectories: true)
+        let latex = latexFolder.appendingPathComponent("main.tex")
+        try #"""
+        \documentclass{article}
+        \begin{document}
+        TeX only.
+        \end{document}
+        """#.write(to: latex, atomically: true, encoding: .utf8)
+        owner.application(app, open: [latex])
+        try await until("TeX source opened after the Markdown project") {
+            workspace.editor.documentPath == latex.path
+        }
+        try await until("Returning to TeX restores compiler and source menu commands") {
+            for menu in [edit, filesMenu, viewMenu] { menu?.update() }
+            return edit?.item(withTitle: "切换注释")?.isEnabled == true
+                && edit?.item(withTitle: "格式化文档")?.isEnabled == true
+                && filesMenu?.item(withTitle: "保存并编译")?.isEnabled == true
+                && viewMenu?.item(withTitle: "编译输出")?.isEnabled == true
+                && chrome.contains { $0.title == "展开输出" && !$0.isHiddenOrHasHiddenAncestor }
+        }
+        print("PASS Markdown commands, compiler disclosure, source switch and TeX restoration")
     }
 
     static func verifyTable(in window: NSWindow, source: NSTextView, workspace: WorkspaceView,
@@ -302,10 +345,18 @@ import AppKit
     static func toggleMode() throws {
         let edit = NSApp.mainMenu?.item(withTitle: "编辑")?.submenu
         edit?.update()
-        guard let item = edit?.item(withTitle: "切换源码与排版"), item.keyEquivalent == "/", let action = item.action,
-              NSApp.sendAction(action, to: item.target, from: item) else {
+        let toSource = "切换到 Markdown 源码"
+        let toLive = "切换到就地编辑"
+        guard let item = edit?.items.first(where: { $0.keyEquivalent == "/" }), let action = item.action,
+              item.title == toSource || item.title == toLive else {
+            throw Failure("The native Edit menu did not expose the current Markdown mode action")
+        }
+        let nextTitle = item.title == toSource ? toLive : toSource
+        guard NSApp.sendAction(action, to: item.target, from: item) else {
             throw Failure("The native Edit menu did not dispatch Markdown mode switching")
         }
+        edit?.update()
+        try check(item.title == nextTitle, "The native Edit menu kept a stale Markdown mode action")
     }
 
     static func capture(_ view: NSView, to url: URL) throws {

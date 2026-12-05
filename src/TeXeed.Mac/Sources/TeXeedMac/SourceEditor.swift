@@ -60,6 +60,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     var viewportLocation: (line: Int, column: Int) { activeDocument.viewportLocation }
     var isPresentingMarkdown: Bool { activeDocument.isPresentingMarkdown }
+    var markdownModeActionTitle: String { isPresentingMarkdown ? "切换到 Markdown 源码" : "切换到就地编辑" }
     var isEditingMarkdownCell: Bool { activeDocument.markdownPresentation?.editingCell == true }
     var hasPendingMarkdownCell: Bool { activeDocument.markdownPresentation?.pendingTableEdit == true }
 

@@ -2158,10 +2158,10 @@ import UniformTypeIdentifiers
         case #selector(themeLight): item.state = dark ? .off : .on
         case #selector(save):
             if showingAI && ai.isEditingAnswer { item.title = "完成整理"; return true }
-            item.title = language == "Markdown" ? "保存" : "保存并编译"
+            item.title = language == "Markdown" || project?.isMarkdown == true ? "保存" : "保存并编译"
             return state.activePath != nil && !state.opening
         case #selector(sourceMode):
-            item.title = language == "Markdown" ? "切换源码与排版" : "切换注释"
+            item.title = language == "Markdown" ? workspace.editor.markdownModeActionTitle : "切换注释"
             return state.activePath != nil
         case #selector(stop): return state.building
         case #selector(build), #selector(sync), #selector(showPreview): return project?.isMarkdown == false && !state.opening
@@ -2173,7 +2173,8 @@ import UniformTypeIdentifiers
         case #selector(format): return state.activePath != nil && language == "LaTeX"
         case #selector(aiConversation): return project != nil && !openingNewConversation
         case #selector(openAIHistory), #selector(openRecentAIConversation(_:)): return project != nil
-        case #selector(reload), #selector(closeWorkspace), #selector(toggleLogs): return project != nil
+        case #selector(toggleLogs): return project?.isMarkdown == false
+        case #selector(reload), #selector(closeWorkspace): return project != nil
         default: break
         }
         return true

@@ -924,8 +924,8 @@ enum SidebarMode: Int, CaseIterable {
         let suffix = source.documentPath.map { URL(fileURLWithPath: $0).pathExtension.lowercased() }
         button.isHidden = suffix != "md" && suffix != "markdown"
         button.title = source.isPresentingMarkdown ? "就地编辑" : "源码"
-        button.toolTip = source.isPresentingMarkdown ? "切换到 Markdown 源码（⌘/）" : "切换到就地编辑（⌘/）"
-        button.setAccessibilityLabel(button.toolTip)
+        button.toolTip = source.markdownModeActionTitle + "（⌘/）"
+        button.setAccessibilityLabel(source.markdownModeActionTitle)
     }
 
     private func reconcileBaseTabs() {
@@ -1018,6 +1018,8 @@ enum SidebarMode: Int, CaseIterable {
         status.stringValue = text
         stopButton.isHidden = !building
         compileButton.isHidden = !available || building
+        outputButton.isHidden = !available
+        if !available && !logs.isHidden { setOutputVisible(false) }
     }
 
     func setLogs(_ compilation: Compilation?) {
@@ -1076,8 +1078,13 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     func toggleOutput() {
-        logs.isHidden.toggle()
-        outputButton.title = logs.isHidden ? "展开输出" : "收起输出"
+        guard !outputButton.isHidden else { return }
+        setOutputVisible(logs.isHidden)
+    }
+
+    private func setOutputVisible(_ visible: Bool) {
+        logs.isHidden = !visible
+        outputButton.title = visible ? "收起输出" : "展开输出"
     }
 
     func changeMode(_ next: SidebarMode, notify: Bool = true) {
