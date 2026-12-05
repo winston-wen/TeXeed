@@ -1002,7 +1002,10 @@
      const previews=captureHistoryEquations(turn,revision.rows);
      if(previews)revision.equationPreviews=previews;
    }
-   if(persist())return true;
+   if(persist()){
+     if(typeof searchQuery!=='undefined'&&searchQuery)refreshSearchMatches();
+     return true;
+   }
    edits.forEach(({turn},i)=>{
      if(previous[i]===undefined)delete turn.readingRevisions;else turn.readingRevisions=previous[i];
      if(originalSnapshots[i]===undefined)delete turn.originalEquationPreviews;else turn.originalEquationPreviews=originalSnapshots[i];

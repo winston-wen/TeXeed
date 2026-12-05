@@ -125,7 +125,7 @@ enum AIKeychain {
     private let readerSurface = NSView()
     private weak var readingStack: NSStackView?
     private var searchBar: AIMessageSearchBar?
-    private var searchQuery = ""
+    private var searchQuery: WindowsOrdinalQuery?
     private var searchMatches: [String] = []
     private var searchIndex = 0
     private var emptyIntro: NSStackView?
@@ -508,6 +508,11 @@ enum AIKeychain {
             cancelAnnotation()
         }
         current = next
+        if replacingConversation {
+            searchQuery = nil
+            searchBar?.clear()
+        }
+        if searchBar != nil && (replacingConversation || searchQuery != nil) { updateSearchMatches() }
         let annotationTargets = next?.references.compactMap { reference -> AnswerAnnotationTarget? in
             guard reference.sourceConversationId == next?.id, !reference.protected,
                   let number = reference.readingNumber, let anchor = reference.answerAnchor else { return nil }
@@ -3718,9 +3723,8 @@ enum AIKeychain {
             let bar = AIMessageSearchBar(frame: .zero)
             bar.onQuery = { [weak self] query in
                 guard let self else { return }
-                searchQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                searchQuery = WindowsOrdinalQuery(query)
                 searchIndex = 0
-                searchMatches.removeAll(keepingCapacity: true)
                 updateSearchMatches()
                 revealSearchMatch()
             }
@@ -3759,10 +3763,13 @@ enum AIKeychain {
 
     private func updateSearchMatches() {
         let previous = searchMatches.indices.contains(searchIndex) ? searchMatches[searchIndex] : nil
-        searchMatches = searchQuery.isEmpty ? [] : (current?.turns ?? []).filter {
-            $0.question.range(of: searchQuery, options: .caseInsensitive) != nil ||
-                $0.answer.range(of: searchQuery, options: .caseInsensitive) != nil
-        }.map(\.id)
+        if let searchQuery {
+            searchMatches = (current?.turns ?? []).compactMap {
+                searchQuery.matches($0.question) || searchQuery.matches($0.answer) ? $0.id : nil
+            }
+        } else {
+            searchMatches.removeAll(keepingCapacity: true)
+        }
         searchIndex = previous.flatMap { searchMatches.firstIndex(of: $0) } ?? 0
         searchBar?.update(position: searchIndex, count: searchMatches.count)
     }

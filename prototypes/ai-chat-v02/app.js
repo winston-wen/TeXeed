@@ -43,7 +43,8 @@ if(!state.sampleHistoryVersion){for(const c of DATA.sampleConversations)if(!stat
 if(VISUAL_PREVIEW&&!state.visualMediaVersion){for(const c of DATA.visualPreview.conversations.filter(c=>c.id==='visual-media'))if(!state.conversations.some(existing=>existing.id===c.id))state.conversations.push(clone(c));state.visualMediaVersion=1;}
 const requests=new Map(),composerHeights=new Map();
 let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=>['settings','history'].includes(id)||state.conversations.some(c=>c.id===id));
-let running=null,editing=null,context=null,matchIndex=0,matches=[];
+let running=null,editing=null,context=null,searchQuery=null,matchIndex=0,matches=[];
+const searchAnswers=new WeakMap();
 function current(){return state.conversations.find(c=>c.id===state.active)||state.conversations[0];}
 function defaultModel(){return state.defaultModel||'gpt-6.1-sol';}
 function defaultEffort(){return state.defaultEffort||'高';}
@@ -275,6 +276,7 @@ function renderTurns(){
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
  $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
+ if(searchQuery)refreshSearchMatches();
 }
 function sourceTextNodes(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement.closest('.same-turn-link,.heading-marker,.margin-notes,.math,svg'))nodes.push(node);}return nodes;}
 function sourceText(root){return sourceTextNodes(root).map(node=>node.nodeValue).join('');}
@@ -805,15 +807,32 @@ function newConversation(){
  openConversation(c.id);$('composer').focus();
 }
 function search(){
- const q=$('search-input').value.trim().toLowerCase();
- matches=q?current().turns.filter(t=>[t.question,t.answer].some(value=>value?.toLowerCase().includes(q))):[];
- matchIndex=0;showMatch();
+ searchQuery=windowsOrdinalQuery($('search-input').value);
+ matchIndex=0;refreshSearchMatches();showMatch();
+}
+function searchableAnswer(turn){
+ const revision=turn.readingRevisions?.at(-1);
+ if(!Array.isArray(revision?.rows)||!window.turnRevision)return turn.answer;
+ const saved=searchAnswers.get(turn);
+ if(saved?.revision===revision&&saved.original===turn.answer)return saved.text;
+ const text=window.turnRevision.snapshot(turn);
+ searchAnswers.set(turn,{revision,original:turn.answer,text});
+ return text;
+}
+function refreshSearchMatches(){
+ const previous=matches[matchIndex]?.id;
+ matches=searchQuery?current().turns.filter(turn=>searchQuery(turn.question)||searchQuery(searchableAnswer(turn))):[];
+ matchIndex=Math.max(0,matches.findIndex(turn=>turn.id===previous));
+ updateSearchCount();
+}
+function updateSearchCount(){
+ $('search-prev').disabled=$('search-next').disabled=!matches.length;
+ $('search-count').textContent=matches.length?(matchIndex+1)+'/'+matches.length:'0';
 }
 function showMatch(){
- $('search-prev').disabled=$('search-next').disabled=!matches.length;
- if(!matches.length){$('search-count').textContent='0';return;}
+ if(!matches.length)return;
  matchIndex=(matchIndex+matches.length)%matches.length;
- $('search-count').textContent=(matchIndex+1)+'/'+matches.length;
+ updateSearchCount();
  const turn=matches[matchIndex];if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'start');saveReading();
 }
 function tabTitle(title){const chars=[...new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(title)].map(x=>x.segment);return chars.slice(0,15).join('')+(chars.length>15?'…':'');}
@@ -831,7 +850,7 @@ function renderTabs(){
  });
 }
 function showView(id){stopReaderAutoScroll();if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();activeView=id;if(!openTabs.includes(id))openTabs.push(id);$('chat').hidden=['settings','history'].includes(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';$('closed').hidden=!!openTabs.length;if(id==='history')historyDialog.open();renderTabs();persist();}
-function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();if(state.active!==id){$('search-input').value='';matches=[];showMatch();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
+function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();if(state.active!==id){$('search-input').value='';searchQuery=null;matches=[];matchIndex=0;updateSearchCount();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
 function closeTab(id){if(id==='settings'&&openTabs.some(tab=>tab!==id))connections.reset();if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(['settings','history'].includes(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
 function showSettings(){closePopups(true);showView('settings');}
 function showChat(){openConversation(state.active);}

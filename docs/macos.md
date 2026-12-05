@@ -230,6 +230,8 @@ Mac 的对话气泡显示为 Apple Color Emoji 的 💬。行内追问链接、�
 
 焦点在 AI 会话时，⌘F 打开会话查找。用向上、向下按钮在命中轮次之间跳转，Esc 返回输入框。表格内的普通链接与公式引用在单元格内就地操作。三张表的原生复测覆盖选字、行内链接、公式预览、草稿提交及解锁，核对相邻正文的屏幕位置。 [复测脚本](../tests/TeXeed.Mac.Tests/ai_reader_interactions_native/run.py)
 
+会话查找按 Windows 的字符序列忽略大小写。`Straße` 与 `STRASSE` 分别匹配各自的字序，预组字符与分解字符各自可查。查询前后的普通空格会去除，零宽空格保留。换词后，上一词条的首个命中若仍匹配，就定位该轮。改稿保存后，打开的查找栏按最新已保存的正文更新结果。 [同夹具原生复测](../tests/TeXeed.Mac.Tests/ai_conversation_search_native/run.py)
+
 右键点行间公式编号或字形会选中整条公式。点编号前的空白会清除选区，菜单仍可复制该公式段。等待确认答案时可以为已生成的正文保存批注和标签，也可以新开追问。两端复测回源后重新选中同一段文字，主草稿和未确认的答案均保留。 [Windows 与 Mac 原生复测](../tests/performance-baselines/macos-ai-context-20261205/README.md)
 
 在答复时间、同行留白或下方分隔线上右键，可直接打开本轮的整理、AI 改稿和编辑历史。两端在 620 和 430 宽的窗口复测了菜单边界，并核对正文选区保留及整理所指的轮次。 [原生复测与原版事件](../tests/performance-baselines/macos-ai-footer-context-20261205/README.md)
