@@ -528,6 +528,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         storage.addLayoutManager(layoutManager)
         storage.delegate = self
 
+        textView.hasSourceDocument = !path.isEmpty
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.isVerticallyResizable = true
@@ -816,6 +817,10 @@ private final class EditorScrollView: NSScrollView {
 
 @MainActor
 private final class EditorTextView: NSTextView {
+    private static let sourceLineType = NSPasteboard.PasteboardType("org.texeed.source-line")
+    private static let sourceClipboardNewline = "\r\n"
+    var hasSourceDocument = false
+    private var sourcePasteboard: NSPasteboard { NSPasteboard.general }
     var sync: (() -> Void)?
     var tab: ((Bool) -> Bool)?
     var userInteraction: (() -> Void)?
@@ -888,6 +893,7 @@ private final class EditorTextView: NSTextView {
 
     override func keyDown(with event: NSEvent) {
         userInteraction?()
+        if handleSourceLineShortcut(event) { return }
         if isAnnotationMarking, event.keyCode == 53 {
             cancelAnnotation?()
             return
@@ -920,6 +926,7 @@ private final class EditorTextView: NSTextView {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if handleSourceLineShortcut(event) { return true }
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "j", let sync {
             userInteraction?()
@@ -927,6 +934,18 @@ private final class EditorTextView: NSTextView {
             return true
         }
         return super.performKeyEquivalent(with: event)
+    }
+
+    private func handleSourceLineShortcut(_ event: NSEvent) -> Bool {
+        guard hasSourceDocument, !hasAdditionalCarets, !hasMarkedText(),
+              [.control, .command].contains(event.modifierFlags.intersection(.deviceIndependentFlagsMask)) else { return false }
+        switch event.charactersIgnoringModifiers?.lowercased() {
+        case "c" where selectedRange().length == 0: copy(nil)
+        case "x" where selectedRange().length == 0: cut(nil)
+        case "v": return pasteSourceLineIfPresent()
+        default: return false
+        }
+        return true
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -994,9 +1013,9 @@ private final class EditorTextView: NSTextView {
         item("撤销", #selector(undoFromMenu), enabled: isEditable && documentUndo.canUndo, key: "z")
         item("重做", #selector(redoFromMenu), enabled: isEditable && documentUndo.canRedo, key: "z", modifiers: [.command, .shift])
         menu.addItem(.separator())
-        item("剪切", #selector(cut(_:)), enabled: isEditable && !selection.isEmpty, key: "x")
-        item("复制", #selector(copy(_:)), enabled: !selection.isEmpty, key: "c")
-        item("粘贴", #selector(paste(_:)), enabled: isEditable && NSPasteboard.general.availableType(from: [.string]) != nil, key: "v")
+        item("剪切", #selector(cut(_:)), enabled: canUseSourceLine || isEditable && !selection.isEmpty, key: "x")
+        item("复制", #selector(copy(_:)), enabled: canUseSourceLine || !selection.isEmpty, key: "c")
+        item("粘贴", #selector(paste(_:)), enabled: isEditable && sourcePasteboard.availableType(from: [.string]) != nil, key: "v")
         item("全选", #selector(selectAll(_:)), enabled: !string.isEmpty, key: "a")
         menu.addItem(.separator())
         let commands: [(String, SourceContextCommand)] = [
@@ -1120,10 +1139,18 @@ private final class EditorTextView: NSTextView {
     }
 
     override func copy(_ sender: Any?) {
-        if hasAdditionalCarets { _ = copyCaretRanges() } else { super.copy(sender) }
+        if hasAdditionalCarets { _ = copyCaretRanges() }
+        else if canUseSourceLine { _ = writeSourceLine() }
+        else { super.copy(sender) }
     }
 
     override func cut(_ sender: Any?) {
+        if canUseSourceLine {
+            if let line = writeSourceLine(), isEditable, line.length > 0 {
+                replaceSourceLineEdit(line, with: "", selection: NSRange(location: line.location, length: 0))
+            }
+            return
+        }
         guard hasAdditionalCarets else { super.cut(sender); return }
         guard isEditable, let ranges = copyCaretRanges() else { return }
         setCarets(ranges)
@@ -1131,8 +1158,91 @@ private final class EditorTextView: NSTextView {
     }
 
     override func paste(_ sender: Any?) {
-        guard hasAdditionalCarets else { super.paste(sender); return }
+        guard hasAdditionalCarets else {
+            if !pasteSourceLineIfPresent() { super.paste(sender) }
+            return
+        }
         if let value = NSPasteboard.general.string(forType: .string) { editAdditionalCarets(.insert(value, pair: false)) }
+    }
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if canUseSourceLine, item.action == #selector(cut(_:)) || item.action == #selector(copy(_:)) { return true }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    private var canUseSourceLine: Bool {
+        hasSourceDocument && isSelectable && !hasAdditionalCarets && !hasMarkedText() && selectedRange().length == 0
+    }
+
+    private func writeSourceLine() -> NSRange? {
+        let source = string as NSString
+        var start = 0
+        var end = 0
+        var contentEnd = 0
+        source.getLineStart(&start, end: &end, contentsEnd: &contentEnd, for: selectedRange())
+        let line = NSRange(location: start, length: end - start)
+        let contents = source.substring(with: NSRange(location: start, length: contentEnd - start))
+        let text = end == contentEnd ? contents : contents + Self.sourceClipboardNewline
+        let item = NSPasteboardItem()
+        guard item.setString(text, forType: .string), item.setData(Data([1]), forType: Self.sourceLineType) else { return nil }
+        let pasteboard = sourcePasteboard
+        pasteboard.clearContents()
+        return pasteboard.writeObjects([item]) ? line : nil
+    }
+
+    private func pasteSourceLineIfPresent() -> Bool {
+        guard hasSourceDocument, !hasMarkedText(), !hasAdditionalCarets else { return false }
+        guard let item = sourcePasteboard.pasteboardItems?.first(where: { $0.types.contains(Self.sourceLineType) }) else { return false }
+        guard isEditable, let text = item.string(forType: .string), !text.isEmpty else { return true }
+        let selection = selectedRange()
+        let source = string as NSString
+        let caret = NSMaxRange(selection)
+        let line = source.lineRange(for: NSRange(location: caret, length: 0))
+        let previousDelimiter = line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil
+        let delimiter = lineDelimiter(at: caret, in: source) ?? previousDelimiter ?? Self.sourceClipboardNewline
+        let inserted = normalizedSourceNewlines(text, delimiter: delimiter).replacingOccurrences(of: "\t", with: "  ")
+        let start = line.location
+        let length = inserted.utf16.count
+        let lower = selection.location >= start ? selection.location + length : selection.location
+        let upper = caret > start || selection.length == 0 ? caret + length : caret
+        replaceSourceLineEdit(NSRange(location: start, length: 0), with: inserted,
+                              selection: NSRange(location: lower, length: upper - lower))
+        return true
+    }
+
+    private func lineDelimiter(at offset: Int, in source: NSString) -> String? {
+        var end = 0
+        var contentEnd = 0
+        source.getLineStart(nil, end: &end, contentsEnd: &contentEnd, for: NSRange(location: offset, length: 0))
+        return end > contentEnd ? source.substring(with: NSRange(location: contentEnd, length: end - contentEnd)) : nil
+    }
+
+    private func normalizedSourceNewlines(_ text: String, delimiter: String) -> String {
+        text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\n", with: delimiter)
+    }
+
+    private func replaceSourceLineEdit(_ range: NSRange, with text: String, selection: NSRange) {
+        guard let storage = textStorage else { return }
+        let previous = (storage.string as NSString).substring(with: range)
+        let previousSelection = selectedRange()
+        breakUndoCoalescing()
+        // NSTextView's default undo selects the restored text. Keep the original caret and selection.
+        documentUndo.disableUndoRegistration()
+        let canEdit = shouldChangeText(in: range, replacementString: text)
+        documentUndo.enableUndoRegistration()
+        guard canEdit else { return }
+        let replacement = NSRange(location: range.location, length: text.utf16.count)
+        documentUndo.registerUndo(withTarget: self) { editor in
+            MainActor.assumeIsolated {
+                editor.replaceSourceLineEdit(replacement, with: previous, selection: previousSelection)
+            }
+        }
+        storage.replaceCharacters(in: range, with: text)
+        setSelectedRange(selection)
+        didChangeText()
+        scrollRangeToVisible(selection)
+        breakUndoCoalescing()
     }
 
     override func didChangeText() {

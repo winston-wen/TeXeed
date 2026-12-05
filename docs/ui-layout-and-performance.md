@@ -1228,6 +1228,12 @@ Chromium 回归覆盖连续滚动、停手、反向、跨轮公式跳转和后�
 
 原生复测入口为 [WPF 夹具脚本](../tests/performance-baselines/workspace-labels-20261201/run.ps1)；分别将 0.6.19 或 0.6.16 设为 `-BaselineDll`，0.6.20 设为 `-CandidateDll`。原型在仓库根目录运行 `node prototypes/ai-chat-v02/connection-settings-perf.cjs a8e20525`，脚本通过 `TEXEED_PLAYWRIGHT_PATH` 或已安装的 Playwright 加载 Edge。
 
+### macOS 源码整行剪贴板（2026-12-05）
+
+同一份带 CRLF、emoji、制表符和空行的文稿，在 Mac 的菜单和键盘测试中覆盖首行、中间行、空行、无终止符的末行及终止符后的空行。整行剪切分别移到对应行首，可通过撤销和重做复原文字及光标。带整行标记的粘贴从行首插入，保留原有选区，普通粘贴仍按 AppKit 的文本行为。只读文稿不会删改，Markdown 格内菜单仍局限于本格。[原生复测脚本](../tests/TeXeed.Mac.Tests/source_clipboard_native/run.py) · [AvalonEdit 的对应实现](https://github.com/icsharpcode/AvalonEdit/blob/862415d51eddc9eac93f462dbc522ffbf929cd52/ICSharpCode.AvalonEdit/Editing/EditingCommandHandler.cs#L273-L419)
+
+Apple M6 上与构建 22 `ecfd5a9` 交错采七对。中间行无选区时，菜单出现中位数为 3.98→3.89 ms，菜单关闭并计入 28 ms 等待后为 90.32→91.84 ms。每版均有 13 项文稿菜单命令。旧版没有写入剪贴板，新版七次写入五个 UTF-16 单元和整行标记。在用堆差值的配对中位数为 −154,528 B，包含 AppKit 菜单布局及缓存。[原始样本和复测方法](../tests/performance-baselines/macos-source-line-clipboard-20261205/README.md)
+
 ### macOS Markdown 原位编辑（2026-12-05）
 
 Apple M6、macOS 27.2.1 同机比较历史提交 `1cf4980` 和候选版。使用 Windows 专项相同的带 UTF-8 BOM 和 CRLF 的 Markdown、两张表、行间公式及本地图像。AppKit 使用 1150 × 760 点的非激活窗口，Swift 优化构建，真实 WebKit 排版和 .NET 10.0.404 自包含桥接。每种模式两次预热后交错取七次。打开计到表格可见和公式字体就绪，保存计到桥接返回并核对编码。 [逐次原生样本](../tests/performance-baselines/macos-markdown-20261205/native.json)
