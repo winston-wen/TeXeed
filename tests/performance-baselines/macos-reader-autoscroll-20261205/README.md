@@ -4,7 +4,7 @@ Windows 原版为 0.6.20（2235abb）。Mac 对照为构建 30（83f7601）。PD
 
 Mac 在同一台机器以相同文件和 AppKit 探针交错跑七对，每版额外预热一次。起动同步耗时从提交 AppKit 鼠标事件到回到调用处。整段耗时包含驻留时间，净在用堆包含 PDFKit 布局和缓存。可见控件以 NSControl 统计。中键指示是临时绘制的一个视图。
 
-- [共用夹具](windows-2235abb-fixture.json) · [Windows 原生输入与捕获](windows-2235abb-events.json) · [Windows 双轴专项](windows-2235abb-diagonal-events.json)
+- [共用夹具](windows-2235abb-fixture.json) · [Windows 原生输入与捕获](windows-2235abb-events.json) · [Windows 同一版心的双轴专项](windows-2235abb-matched-diagonal.json) · [Windows 同一版心的范围](windows-2235abb-matched-extent.json)
 - [Mac PDF 原生七组样本](pdf-native.json) · [Mac PDF 原生复测入口](../../TeXeed.Mac.Tests/pdf_context_native/run.py)
 
 ## AI 阅读区
