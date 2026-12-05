@@ -7,6 +7,10 @@ import PDFKit
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
+@MainActor private final class PDFMenuTrackingTrace {
+    var menus: [(menu: NSMenu, started: ContinuousClock.Instant)] = []
+}
+
 @main @MainActor private enum PDFPinProbe {
     private struct Failure: LocalizedError {
         let errorDescription: String?
@@ -18,7 +22,7 @@ import PDFKit
         guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else { exit(2) }
         Task {
             do {
-                let result = try await run()
+                let result = try await (CommandLine.arguments.contains("--marking-menu") ? markingMenus() : run())
                 let data = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
                 print(String(decoding: data, as: UTF8.self))
                 exit(0)
@@ -208,6 +212,253 @@ import PDFKit
                 "savedAnnotations": final.references.map(\.text), "draft": final.draft, "turnCount": final.turns.count,
                 "reopenMilliseconds": reopenMilliseconds, "saveAndSettleMilliseconds": saveAndSettleMilliseconds,
                 "netLiveHeapBytes": netLiveHeapBytes, "previewControls": previewControls]
+    }
+
+    private static func markingMenus() async throws -> [String: Any] {
+        let root = URL(fileURLWithPath: CommandLine.arguments[1])
+        let paths = ["a", "b"].map { root.appendingPathComponent("\($0).tex").path }
+        let before = CommandLine.arguments.contains("--baseline")
+        let timingOnly = CommandLine.arguments.contains("--timing-only")
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let window = PDFPinWindow(contentRect: NSRect(x: -4200, y: 50, width: 1380, height: 1250),
+                                  styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let delegate = AppDelegate(window: window)
+        delegate.openPDFPinFixture(paths[0])
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        let state = delegate.pdfPinFixtureState
+        try await wait("first fixture entry") { !state.opening && state.mainPath == paths[0] }
+        state.open(paths[1])
+        try await wait("second fixture entry") { !state.opening && state.mainPath == paths[1] }
+        let original = try await book(root)
+        delegate.showPDFPinFixture(paths, notebook: nil)
+        let host = try require(window.contentView, "Missing workspace")
+        window.setContentSize(NSSize(width: 1380, height: 1250))
+        host.layoutSubtreeIfNeeded()
+        let previews = try paths.map { try require(delegate.pdfPinFixturePreview($0), "Missing wired preview") }
+        let viewers = try previews.map { try require($0.subviews.compactMap { $0 as? PDFView }.first, "Missing PDFKit view") }
+        let pageNumbers = [2, 1]
+        let boxes = [CGRect(x: 340, y: 255, width: 110, height: 90), CGRect(x: 192, y: 304, width: 116, height: 92)]
+        func marking() -> [Bool] { previews.map(\.pdfPinFixtureIsMarking) }
+        try await wait("both fixture PDFs") { previews.map(\.pageCount) == [3, 2] }
+        for (side, viewer) in viewers.enumerated() {
+            let box = boxes[side]
+            let page = try require(viewer.document?.page(at: pageNumbers[side] - 1), "Missing fixture page")
+            previews[side].setPreviewZoom(automatic: false, ratio: 0.7)
+            previews[side].restoreReadingState(.init(page: pageNumbers[side], zoom: Double(viewer.scaleFactor),
+                fitWidth: false, x: box.midX, y: page.bounds(for: .mediaBox).maxY - box.midY))
+        }
+        try await wait("both requested pages") { previews.map(\.currentPageNumber) == pageNumbers.map(Optional.some) }
+        try await Task.sleep(for: .milliseconds(120))
+        host.layoutSubtreeIfNeeded()
+        for (side, viewer) in viewers.enumerated() {
+            let page = try require(viewer.document?.page(at: pageNumbers[side] - 1), "Missing layout page")
+            let clip = try require(viewer.documentView?.enclosingScrollView?.contentView, "Missing PDF scroll viewport")
+            let requested = CGPoint(x: boxes[side].midX, y: page.bounds(for: .mediaBox).maxY - boxes[side].midY)
+            let focus = clip.convert(viewer.convert(requested, from: page), from: viewer)
+            let offset = clip.bounds.offsetBy(dx: focus.x - clip.bounds.midX, dy: focus.y - clip.bounds.midY)
+            clip.scroll(to: clip.constrainBoundsRect(offset).origin)
+            clip.enclosingScrollView?.reflectScrolledClipView(clip)
+        }
+        host.layoutSubtreeIfNeeded()
+
+        let clock = ContinuousClock()
+        let trace = PDFMenuTrackingTrace()
+        let observer = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification,
+                                                               object: nil, queue: nil) { notice in
+            MainActor.assumeIsolated {
+                guard let menu = notice.object as? NSMenu, menu.items.first?.title == "跳转到源码" else { return }
+                trace.menus.append((menu, clock.now))
+                let dismiss = Timer(timeInterval: 0.025, repeats: false) { _ in
+                    MainActor.assumeIsolated { menu.cancelTrackingWithoutAnimation() }
+                }
+                RunLoop.main.add(dismiss, forMode: .eventTracking)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        func point(_ source: CGPoint, side: Int) throws -> CGPoint {
+            let viewer = viewers[side]
+            let page = try require(viewer.document?.page(at: pageNumbers[side] - 1), "Missing current page")
+            let pagePoint = CGPoint(x: source.x, y: page.bounds(for: .mediaBox).maxY - source.y)
+            let local = viewer.convert(pagePoint, from: page)
+            try check(viewer.bounds.contains(local), "Fixture pane \(side) local \(local) is outside viewer bounds \(viewer.bounds)")
+            return viewer.convert(local, to: nil)
+        }
+
+        func pointer(_ type: NSEvent.EventType, _ location: NSPoint, control: Bool = false, count: Int = 1) throws {
+            let event = try require(NSEvent.mouseEvent(with: type, location: location, modifierFlags: control ? .control : [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 1, clickCount: count, pressure: 1), "Missing process-local pointer event")
+            NSApp.sendEvent(event)
+        }
+
+        func menuState(_ menu: NSMenu, armed isArmed: Bool) throws {
+            let titles = isArmed ? ["跳转到源码", "AI 圈点", "结束 AI 圈点"] : ["跳转到源码", "AI 圈点"]
+            try check(menu.items.map(\.title) == titles && menu.items.map(\.isEnabled) == (isArmed ? [true, false, true] : [true, true]),
+                      "Unexpected PDF context menu rows or enabled states")
+        }
+
+        func tracked(_ count: Int) async throws -> (menu: NSMenu, started: ContinuousClock.Instant) {
+            try await wait("the window's real NSMenu tracking") { trace.menus.count > count }
+            return trace.menus[count]
+        }
+
+        func openMenu(side: Int, control: Bool = false, expectedArmed: Bool) async throws
+            -> (menu: NSMenu, milliseconds: Double) {
+            let count = trace.menus.count
+            let box = boxes[side]
+            let press = try point(CGPoint(x: box.midX, y: box.midY), side: side)
+            let release = try point(CGPoint(x: box.midX + 20, y: box.midY + 15), side: side)
+            try pointer(control ? .leftMouseDown : .rightMouseDown, press, control: control)
+            try check(trace.menus.count == count, "Menu appeared before secondary release")
+            let started = clock.now
+            try pointer(control ? .leftMouseUp : .rightMouseUp, release, control: control)
+            let event = try await tracked(count)
+            try menuState(event.menu, armed: expectedArmed)
+            return (event.menu, milliseconds(started.duration(to: event.started)))
+        }
+
+        let first = try await openMenu(side: 0, expectedArmed: false)
+        first.menu.performActionForItem(at: 1)
+        try check(marking() == [true, false], "Marking began in the wrong pane")
+        let heapStart = liveHeapBytes()
+        let single = try await openMenu(side: 0, expectedArmed: true)
+        try await Task.sleep(for: .milliseconds(70))
+        let heapChange = liveHeapBytes() - heapStart
+        let clickInterval = NSEvent.doubleClickInterval * 1000
+        let controlCount = previews.flatMap(views).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let measurement: [String: Any] = [
+            "releaseToTrackingMilliseconds": single.milliseconds, "ordinaryMenuMilliseconds": first.milliseconds,
+            "doubleClickIntervalMilliseconds": clickInterval, "netLiveHeapBytes": heapChange,
+            "visibleControls": controlCount, "visibleMenuCommands": single.menu.items.count
+        ]
+        if before {
+            try check(single.milliseconds >= clickInterval, "The old armed delay could not be reproduced")
+        } else {
+            try check(single.milliseconds < clickInterval, "Armed right-click still waits for double-click recognition")
+        }
+        if timingOnly {
+            try check(front == NSWorkspace.shared.frontmostApplication?.processIdentifier && !NSApp.isActive,
+                      "The isolated menu changed the foreground")
+            return measurement
+        }
+
+        var inverse: (Int, Double, Double)?
+        previews[0].onInverse = { inverse = ($0, $1, $2) }
+        single.menu.performActionForItem(at: 0)
+        let source = try require(inverse, "The captured source location was unavailable")
+        try check(source.0 == pageNumbers[0] && abs(source.1 - boxes[0].midX) < 0.3 && abs(source.2 - boxes[0].midY) < 0.3,
+                  "The menu used the mouse-up point instead of the original press")
+        let control = try await openMenu(side: 0, control: true, expectedArmed: true)
+        try check(before || control.milliseconds < clickInterval, "Control-click still waits for double-click recognition")
+
+        let repeatStart = trace.menus.count
+        let contextPoint = try point(CGPoint(x: boxes[0].midX, y: boxes[0].midY), side: 0)
+        let firstPress = clock.now
+        try pointer(.rightMouseDown, contextPoint)
+        try pointer(.rightMouseUp, contextPoint)
+        try await Task.sleep(for: .milliseconds(55))
+        let repeatMilliseconds = milliseconds(firstPress.duration(to: clock.now))
+        try pointer(.rightMouseDown, contextPoint, count: 2)
+        try pointer(.rightMouseUp, contextPoint, count: 2)
+        if before {
+            try await Task.sleep(for: .seconds(NSEvent.doubleClickInterval + 0.10))
+            try check(trace.menus.count == repeatStart && marking() == [false, false], "Old repeat-to-exit behavior was not reproduced")
+            let restore = try await openMenu(side: 0, expectedArmed: false)
+            restore.menu.performActionForItem(at: 1)
+        } else {
+            let earlier = try await tracked(repeatStart)
+            let later = try await tracked(repeatStart + 1)
+            try menuState(earlier.menu, armed: true)
+            try menuState(later.menu, armed: true)
+            try check(marking() == [true, false], "Repeated right-click ended marking")
+        }
+        let repeatedMenus = before ? 0 : trace.menus.count - repeatStart
+        let escape = try require(NSEvent.keyEvent(with: .keyDown, location: contextPoint, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53),
+            "Missing local Escape")
+        NSApp.sendEvent(escape)
+        try check(marking() == [false, false], "Escape did not end PDF marking after the menu")
+
+        func drag(side: Int) throws {
+            let box = boxes[side]
+            try pointer(.leftMouseDown, point(CGPoint(x: box.minX, y: box.minY), side: side))
+            try pointer(.leftMouseDragged, point(CGPoint(x: box.midX, y: box.midY), side: side))
+            try pointer(.leftMouseUp, point(CGPoint(x: box.maxX, y: box.maxY), side: side))
+        }
+
+        let prior = try require(original.conversations.first, "Missing original conversation")
+        let known = Set(prior.references.map(\.id))
+        var observedIDs = known
+        func verifyAndFinish(side: Int, comment: String) async throws -> [String: Any] {
+            try await wait("PDF annotation opens with focus in its own pane") {
+                delegate.pdfPinFixtureAnnotationAnchor === previews[side] && input() != nil
+            }
+            let notebook = try await book(root)
+            let conversation = try require(notebook.conversations.first, "Missing persisted annotations")
+            let reference = try require(conversation.references.first { !observedIDs.contains($0.id) }, "Missing rendered PDF region")
+            observedIDs.insert(reference.id)
+            var request = BridgeRequest("aiAnnotationDetail")
+            request.root = root.path
+            request.conversationId = conversation.id
+            request.referenceId = reference.id
+            let detail: AIAnnotationDetail = try await Bridge.required(request)
+            let quote = try require(reference.pdfBlocks.first, "Missing annotation box")
+            let target = boxes[side]
+            let png = try require(detail.pdfPreviewImage.flatMap { Data(base64Encoded: $0) }, "Missing annotation PNG")
+            try check(reference.pdfBlocks.count == 1 && quote.page == pageNumbers[side] && abs(quote.x - target.minX) < 1.5 &&
+                      abs(quote.y - target.minY) < 1.5 && abs(quote.width - target.width) < 1.5 && abs(quote.height - target.height) < 1.5 &&
+                      Array(png.prefix(8)) == [137, 80, 78, 71, 13, 10, 26, 10],
+                      "Annotation did not render the original page rectangle")
+            let top = try point(CGPoint(x: target.minX, y: target.minY), side: side)
+            let relative = previews[side].convert(top, from: nil)
+            let anchor = try require(previews[side].annotationAnchor, "Missing viewport popup anchor")
+            try check(abs(anchor.minX - relative.x - 4) < 2 && abs(anchor.maxY - relative.y) < 2,
+                      "Annotation popup moved away from the selected rectangle")
+            let field = try require(input(), "Annotation editor lost focus")
+            field.insertText(comment, replacementRange: field.selectedRange())
+            let confirm = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control,
+                timestamp: 0, windowNumber: field.window?.windowNumber ?? 0, context: nil, characters: "\r",
+                charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36), "Missing local Ctrl+Enter")
+            try check(field.performKeyEquivalent(with: confirm), "Annotation confirmation did not dispatch")
+            try await wait("annotation editor closes") { input() == nil }
+            return ["page": quote.page, "region": [quote.x, quote.y, quote.width, quote.height],
+                    "anchor": [anchor.minX, anchor.minY, anchor.width, anchor.height], "revision": reference.pdfRevision ?? ""]
+        }
+
+        try drag(side: 0)
+        let afterDrag = try await book(root)
+        try check(Set(afterDrag.conversations.first?.references.map(\.id) ?? []) == known,
+                  "Ordinary drag created an annotation before context confirmation")
+        let other = try await openMenu(side: 1, expectedArmed: false)
+        other.menu.performActionForItem(at: 1)
+        try check(marking() == [false, true], "Only the second pane should be armed")
+        let retained = try await openMenu(side: 0, expectedArmed: false)
+        try check(marking() == [false, false], "Right-click on one pane left the other armed")
+        retained.menu.performActionForItem(at: 1)
+        let primary = try await verifyAndFinish(side: 0, comment: "左栏矩形")
+        let rearm = try await openMenu(side: 1, expectedArmed: false)
+        rearm.menu.performActionForItem(at: 1)
+        try drag(side: 1)
+        let secondary = try await verifyAndFinish(side: 1, comment: "右栏矩形")
+        let finish = try await openMenu(side: 1, expectedArmed: true)
+        finish.menu.performActionForItem(at: 2)
+        try check(marking() == [false, false], "Explicit End Marking did not affect the originating pane")
+        let final = try await book(root)
+        let updated = try require(final.conversations.first, "Missing persisted conversation")
+        let added = updated.references.filter { !known.contains($0.id) }
+        try check(added.count == 2 && Set(added.map(\.text)) == ["左栏矩形", "右栏矩形"] &&
+                  Set(added.compactMap(\.pdfRevision)).count == 2 && updated.draft == prior.draft,
+                  "The two pane annotations lost their independent identity or the main draft")
+        try check(front == NSWorkspace.shared.frontmostApplication?.processIdentifier && !NSApp.isActive,
+                  "The isolated PDF probe changed the foreground")
+        return ["measurement": measurement, "controlClickMilliseconds": control.milliseconds,
+                "repeatPointerMilliseconds": repeatMilliseconds, "repeatedMenus": repeatedMenus,
+                "sourcePointFromPress": [Double(source.0), source.1, source.2],
+                "escapeAndMenuEnd": true, "isolatedAnchors": [primary, secondary], "savedAnnotations": added.map(\.text)]
     }
 
     private static func click(_ button: NSButton, in window: NSWindow) throws {

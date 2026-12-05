@@ -1044,10 +1044,9 @@ private struct PDFContextProbe {
         try drag()
         try await until({ captures.count == 2 }, "Active PDF drag did not produce a capture")
         try verify(captures[1])
-        _ = primary.handlePreviewEvent(try mouse(.rightMouseDown, point, count: 2))
-        _ = primary.handlePreviewEvent(try mouse(.rightMouseUp, point, count: 2))
+        primary.contextMenu(at: point).performActionForItem(at: 2)
         try require(primaryMarkings == [true, false] && primary.contextMenu(at: point).items.count == 2,
-                    "Secondary double-click must end marking without opening a menu")
+                    "The End Marking menu action did not return to the ordinary context menu")
 
         let view = try unwrap(primary.subviews.first { $0 is PDFView } as? PDFView, "Missing primary PDF view")
         let shown = try unwrap(view.document, "Missing loaded PDF")

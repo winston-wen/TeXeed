@@ -77,7 +77,7 @@ final class PDFPreview: NSView {
     private var annotationCapture: Task<Void, Never>?
     private var marking = false
     private var pointerMonitor: Any?
-    private var secondaryPress: (event: NSEvent, document: PDFDocument?, opensMenu: Bool)?
+    private var secondaryPress: (event: NSEvent, document: PDFDocument?)?
     private var secondaryMenu: Task<Void, Never>?
     private var highlight: (page: PDFPage, annotation: PDFAnnotation)?
     private var highlightTimer: Task<Void, Never>?
@@ -1069,9 +1069,7 @@ final class PDFPreview: NSView {
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
                 onActivate?(.pointer)
                 secondaryMenu?.cancel()
-                let exitsMarking = marking && event.clickCount >= 2
-                secondaryPress = (event, viewer.document, !exitsMarking)
-                if exitsMarking { endAnnotationMode() }
+                secondaryPress = (event, viewer.document)
                 return true
             }
             if event.modifierFlags.contains(.command), let location = sourceLocation(at: event.locationInWindow), let onInverse {
@@ -1095,7 +1093,7 @@ final class PDFPreview: NSView {
             let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
             if let press = secondaryPress, press.event.type == downType {
                 secondaryPress = nil
-                if press.opensMenu && viewer.document === press.document { presentContextMenu(for: press.event) }
+                if viewer.document === press.document { presentContextMenu(for: press.event) }
                 return true
             }
             guard event.type == .leftMouseUp, annotationOverlay.isDragging else { return false }
@@ -1127,9 +1125,6 @@ final class PDFPreview: NSView {
         let document = viewer.document
         let point = press.locationInWindow
         secondaryMenu = Task { [weak self] in
-            if self?.marking == true {
-                try? await Task.sleep(for: .seconds(NSEvent.doubleClickInterval + 0.02))
-            }
             guard !Task.isCancelled, let self, viewer.document === document,
                   window === press.window, !isHiddenOrHasHiddenAncestor else { return }
             secondaryMenu = nil

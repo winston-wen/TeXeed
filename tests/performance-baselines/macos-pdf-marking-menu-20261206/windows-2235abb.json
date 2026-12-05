@@ -1,0 +1,74 @@
+{
+  "build": "Windows 2235abb",
+  "durationSeconds": 7.9,
+  "namespace": "multi-pdf-ai-mark-win-2235abb/final",
+  "nativeInput": "Right button and rectangle drag delivered to actual private WPF HWNDs. Context menu and completion activated through the native controls.",
+  "ordinaryMenu": [
+    {
+      "title": "跳转到源码",
+      "enabled": true
+    },
+    {
+      "title": "AI 圈点",
+      "enabled": true
+    }
+  ],
+  "markingMenuWithoutSelection": [
+    {
+      "title": "跳转到源码",
+      "enabled": true
+    },
+    {
+      "title": "AI 圈点",
+      "enabled": false
+    },
+    {
+      "title": "结束 AI 圈点",
+      "enabled": true
+    }
+  ],
+  "pages": [
+    2,
+    1
+  ],
+  "intendedDragPdfPoints": [
+    [
+      340,
+      255,
+      450,
+      345
+    ],
+    [
+      192,
+      304,
+      308,
+      396
+    ]
+  ],
+  "actualCapturedRectangles": [
+    [
+      339.596,
+      255,
+      110.25,
+      90
+    ],
+    [
+      191.346,
+      303.5,
+      116.25,
+      92.25
+    ]
+  ],
+  "renderedImageSizes": [
+    [
+      221,
+      180
+    ],
+    [
+      234,
+      186
+    ]
+  ],
+  "nativeEvidence": "native-two-pdf-ai-trace.json",
+  "timingAndRepeatedClick": "The archived native Windows run confirmed the single-click menus and markup scope. It did not measure release-to-open timing or repeat clicks."
+}

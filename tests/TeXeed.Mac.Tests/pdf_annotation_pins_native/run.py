@@ -19,12 +19,13 @@ BOXES = ((75, 90, 100, 50), (220, 165, 80, 42))
 PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg=="
 
 
-def theme_pdf():
+def theme_pdf(pages=3):
     """Byte-equivalent to the Windows ThemeTests.WriteThemePdf fixture."""
+    kids = " ".join(f"{index + 3} 0 R" for index in range(pages))
     objects = [
         "<< /Type /Catalog /Pages 2 0 R >>",
-        "<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>",
-        *["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 6 0 R >> >> /Contents 7 0 R >>"] * 3,
+        f"<< /Type /Pages /Kids [{kids}] /Count {pages} >>",
+        *[f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 {pages + 3} 0 R >> >> /Contents {pages + 4} 0 R >>"] * pages,
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
     content = ("BT /F1 22 Tf 50 730 Td (TeXeed - Theme preview) Tj /F1 12 Tf "
@@ -58,6 +59,7 @@ extension AppDelegate {
     }
 
     var pdfPinFixtureState: Workspace { state }
+    var pdfPinFixtureAnnotationAnchor: NSView? { ai.pdfPinFixtureAnnotationAnchor }
 
     func showPDFPinFixture(_ entries: [String], notebook: AINotebook?) {
         crop = false
@@ -80,6 +82,18 @@ extension Workspace {
     func installPDFPinFixture(_ url: String, for entry: String) { entries[entry]?.pdfPath = url }
 }
 """)
+    controller = inputs / "AIWorkspaceController.swift"
+    controller.write_text(controller.read_text() + """
+extension AIWorkspaceController {
+    var pdfPinFixtureAnnotationAnchor: NSView? { annotationAnchorView }
+}
+""")
+    preview = inputs / "PDFPreview.swift"
+    preview.write_text(preview.read_text() + """
+extension PDFPreview {
+    var pdfPinFixtureIsMarking: Bool { marking }
+}
+""")
     dialogs = inputs / "AIConversationDialogs.swift"
     text = dialogs.read_text()
     position = text.index("override func viewDidAppear()", text.index("final class AIAnnotationEditor"))
@@ -93,7 +107,7 @@ extension Workspace {
     return binary
 
 
-def seed(directory, bridge):
+def seed(directory, bridge, *, marking_menu=False):
     project = directory / "Project"
     project.mkdir(parents=True)
     home = directory / "core"
@@ -118,7 +132,7 @@ def seed(directory, bridge):
             raise RuntimeError(reply["error"])
         return reply["result"]
 
-    originals = (theme_pdf(), theme_pdf() + b"% pane-b\n")
+    originals = (theme_pdf(), theme_pdf(2 if marking_menu else 3) + b"% pane-b\n")
     for name, pdf, note, box in zip(("a", "b"), originals, NOTES, BOXES):
         document = project / f"{name}.pdf"
         document.write_bytes(pdf)
@@ -139,8 +153,10 @@ def main():
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--cold", action="store_true")
     parser.add_argument("--keyboard", action="store_true")
+    parser.add_argument("--marking-menu", action="store_true", help="Track PDF context menus and create annotations in their own panes")
     parser.add_argument("--compare", metavar="REVISION")
     parser.add_argument("--baseline-bridge", type=Path)
+    parser.add_argument("--baseline-binary", type=Path)
     parser.add_argument("--pairs", type=int, default=7)
     parser.add_argument("--wait-file", type=Path)
     args = parser.parse_args()
@@ -148,12 +164,14 @@ def main():
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="pins-"))
     print(f"Evidence: {run}", flush=True)
     if args.compare:
-        historical = run / "baseline-checkout"
-        historical.mkdir()
-        relative_source = SOURCE.relative_to(ROOT)
-        archive = subprocess.check_output(["git", "archive", args.compare, str(relative_source)], cwd=ROOT)
-        subprocess.run(["tar", "-x", "-C", historical], input=archive, check=True)
-        baseline_binary = build(historical / relative_source, run / "baseline")
+        baseline_binary = args.baseline_binary
+        if baseline_binary is None:
+            historical = run / "baseline-checkout"
+            historical.mkdir()
+            relative_source = SOURCE.relative_to(ROOT)
+            archive = subprocess.check_output(["git", "archive", args.compare, str(relative_source)], cwd=ROOT)
+            subprocess.run(["tar", "-x", "-C", historical], input=archive, check=True)
+            baseline_binary = build(historical / relative_source, run / "baseline")
         baseline = (baseline_binary, args.baseline_bridge or args.bridge, True)
         candidate = (args.binary or build(args.source_dir, run / "candidate"), args.bridge, False)
         if args.wait_file:
@@ -171,23 +189,28 @@ def main():
             for config in ((baseline, candidate) if index % 2 else (candidate, baseline)):
                 _, _, before = config
                 label = "baseline" if before else "candidate"
-                pair[label] = exercise(run / f"pair-{index}-{label}", *config)
+                pair[label] = exercise(run / f"pair-{index}-{label}", *config, marking_menu=args.marking_menu,
+                                       timing_only=args.marking_menu)
             if index:
                 samples["pairs"].append(pair)
         (run / "performance.json").write_text(json.dumps(samples, indent=2, ensure_ascii=False) + "\n")
     else:
         binary = args.binary or build(args.source_dir, run / "build")
         print(json.dumps(exercise(run / "sample", binary, args.bridge, args.baseline,
-                                  cold=args.cold, keyboard=args.keyboard), ensure_ascii=False))
+                                  cold=args.cold, keyboard=args.keyboard, marking_menu=args.marking_menu), ensure_ascii=False))
 
 
-def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False):
-    project, env = seed(directory, bridge.resolve())
+def exercise(directory, binary, bridge, baseline, cold=False, keyboard=False, marking_menu=False, timing_only=False):
+    project, env = seed(directory, bridge.resolve(), marking_menu=marking_menu)
     flags = ["--baseline"] if baseline else []
     if cold:
         flags.append("--cold")
     if keyboard:
         flags.append("--keyboard")
+    if marking_menu:
+        flags.append("--marking-menu")
+    if timing_only:
+        flags.append("--timing-only")
     result = subprocess.run([binary, project, *flags], env=env, capture_output=True, text=True, timeout=30)
     (directory / "probe.log").write_text(result.stdout + result.stderr)
     if result.returncode:
