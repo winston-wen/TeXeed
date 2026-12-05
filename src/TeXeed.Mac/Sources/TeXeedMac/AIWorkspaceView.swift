@@ -378,6 +378,7 @@ enum AIKeychain {
         composer.isEditable = current != nil && !saving
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = current != nil && !saving }
         followUps?.setSaving(saving)
+        updateComposerPreferences()
         refreshSend()
     }
 
@@ -539,8 +540,12 @@ enum AIKeychain {
             button.cell?.lineBreakMode = .byTruncatingTail
             button.heightAnchor.constraint(equalToConstant: 24).isActive = true
         }
-        modelButton.widthAnchor.constraint(lessThanOrEqualToConstant: 190).isActive = true
-        effortButton.widthAnchor.constraint(lessThanOrEqualToConstant: 112).isActive = true
+        for (button, minimum, maximum) in [(modelButton, 94.0, 190.0), (effortButton, 48.0, 112.0), (permissionButton, 65.0, 122.0)] {
+            let width = button.widthAnchor.constraint(greaterThanOrEqualToConstant: minimum)
+            width.priority = .defaultHigh
+            width.isActive = true
+            button.widthAnchor.constraint(lessThanOrEqualToConstant: maximum).isActive = true
+        }
         modelButton.fire = { [weak self] in if let self { onModel?(.model, modelButton) } }
         effortButton.fire = { [weak self] in if let self { onModel?(.effort, effortButton) } }
         stopButton.fire = { [weak self] in self?.onStop?() }
@@ -1819,12 +1824,10 @@ enum AIKeychain {
             effortButton.toolTip = "选择当前会话的推理强度"
             return
         }
-        let model = catalog.selectedID(.model, for: current)
-        let effort = catalog.selectedID(.effort, for: current)
-        let shownModel = catalog.choices(.model, for: current).first { $0.id == model }
+        let shownModel = catalog.displayedChoice(.model, for: current)
         modelButton.title = shownModel?.label ?? "默认模型"
         modelButton.toolTip = shownModel?.isAvailable == false ? "当前会话选择的模型暂不可用，请刷新模型或选择其他模型。" : "选择当前会话的模型"
-        effortButton.title = catalog.choices(.effort, for: current).first(where: { $0.id == effort })?.label ?? "服务端默认"
+        effortButton.title = catalog.displayedChoice(.effort, for: current)?.label ?? "服务端默认"
         effortButton.toolTip = catalog.effortTooltip(for: current)
     }
 

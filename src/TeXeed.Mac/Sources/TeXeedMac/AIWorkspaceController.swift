@@ -46,9 +46,8 @@ import AppKit
     private var revisionDraftDelay: Task<Void, Never>?
     private var revisionWrites: Task<Void, Never>?
     private var pendingRevisionEdits: [String: AIRevisionChange] = [:]
-    private var composerCatalog: AIComposerCatalog?
-    private var composerChoicesTask: Task<AIComposerCatalog?, Error>?
-    private var composerCatalogGeneration = 0
+    private let composerModels: AIComposerModelDirectory
+    private var presentComposerChoices: Task<Void, Never>?
     private var composerPreferenceWrite: Task<Void, Never>?
     private var renamingProjectFile = false
     private var openingRevision = false
@@ -101,9 +100,11 @@ import AppKit
         let preserveActive: Bool
     }
 
-    init(view: AIWorkspaceView, window: NSWindow) {
+    init(view: AIWorkspaceView, window: NSWindow, composerModels: AIComposerModelDirectory? = nil) {
         self.view = view
         self.window = window
+        self.composerModels = composerModels ?? AIComposerModelDirectory()
+        self.composerModels.attach(view)
         view.onSelect = { [weak self] in self?.select($0) }
         view.onDraft = { [weak self] in self?.draftChanged($0) }
         view.onSend = { [weak self] in self?.send($0) }
@@ -192,7 +193,7 @@ import AppKit
         foldFailure = nil
         foldGeneration = UUID()
         loadTask?.cancel()
-        cancelComposerCatalogLoad()
+        presentComposerChoices?.cancel()
         if let composerPreferenceWrite { cleanupTasks.append(composerPreferenceWrite) }
         queueGeneration += 1
         mayContinueQueue = false
@@ -462,7 +463,7 @@ import AppKit
         guard mayContinueQueue, queueTask == nil, sendTask == nil, composerPreferenceWrite == nil, !renamingProjectFile,
               let queue = conversation?.followUps, queue.canDispatch,
               let next = queue.items.first(where: { $0.kind == "queue" && $0.state == "pending" }) else { return }
-        if let problem = composerCatalog?.problem(for: conversation) {
+        if let problem = composerModels.catalog?.problem(for: conversation) {
             view.showNotice(problem)
             return
         }
@@ -658,7 +659,7 @@ import AppKit
 
     private func send(_ text: String, retryID: String? = nil, queued: AIFollowUpItem? = nil) {
         guard composerPreferenceWrite == nil, !renamingProjectFile, sendTask == nil, queueTask == nil, let root, let conversation = selectedID else { return }
-        if retryID == nil, let problem = composerCatalog?.problem(for: self.conversation) {
+        if retryID == nil, let problem = composerModels.catalog?.problem(for: self.conversation) {
             view.showNotice(problem)
             return
         }
@@ -948,69 +949,33 @@ import AppKit
         }
     }
 
-    func composerProfileChanged(_ profile: AIProfile?) {
-        guard composerCatalog?.profile != profile || composerChoicesTask != nil else { return }
-        cancelComposerCatalogLoad()
-        composerCatalog = nil
-        view.showComposerCatalog(nil)
-        if profile != nil { preloadComposerCatalog() }
-    }
-
-    private func cancelComposerCatalogLoad() {
-        composerCatalogGeneration += 1
-        composerChoicesTask?.cancel()
-        composerChoicesTask = nil
-    }
-
     private func preloadComposerCatalog() {
-        guard root != nil, composerCatalog == nil else { return }
-        _ = composerCatalogLoad()
-    }
-
-    private func composerCatalogLoad() -> Task<AIComposerCatalog?, Error> {
-        if let composerChoicesTask { return composerChoicesTask }
-        let generation = composerCatalogGeneration
-        let task = Task<AIComposerCatalog?, Error> { [weak self] in
-            defer {
-                if let self, composerCatalogGeneration == generation { composerChoicesTask = nil }
-            }
-            let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
-            guard let profile = profiles.active else { return nil }
-            var request = BridgeRequest("aiModels")
-            request.profileId = profile.id
-            request.bearer = try await AIOAuth.bearer(for: profile)
-            let models: [AIModelChoice] = try await Bridge.required(request)
-            try Task.checkCancellation()
-            let catalog = AIComposerCatalog(profile: profile, models: models)
-            if let self, composerCatalogGeneration == generation {
-                composerCatalog = catalog
-                view.showComposerCatalog(catalog)
-            }
-            return catalog
-        }
-        composerChoicesTask = task
-        return task
+        guard root != nil, composerModels.catalog == nil else { return }
+        _ = composerModels.load()
     }
 
     private func loadComposerCatalog(refresh: Bool, then action: @escaping (AIComposerCatalog) -> Void) {
-        if !refresh, let composerCatalog { action(composerCatalog); return }
-        guard let root, let id = selectedID else { return }
-        if refresh { cancelComposerCatalogLoad() }
-        let generation = composerCatalogGeneration
-        let task = composerCatalogLoad()
+        presentComposerChoices?.cancel()
+        if !refresh, let catalog = composerModels.catalog { action(catalog); return }
+        guard let root, let id = selectedID, sendTask == nil else { return }
+        let load = composerModels.load(refresh: refresh)
+        let revision = composerModels.revision
         view.showNotice("正在读取模型列表…")
-        Task { [weak self] in
+        presentComposerChoices = Task { [weak self] in
             guard let self else { return }
             do {
-                let catalog = try await task.value
-                guard self.root == root, selectedID == id, composerCatalogGeneration == generation else { return }
+                let catalog = try await load.value
+                guard self.root == root, selectedID == id, composerModels.revision == revision,
+                      sendTask == nil, !Task.isCancelled else { return }
                 view.showNotice("")
                 if let catalog { action(catalog) }
                 else { settings() }
                 advanceQueue()
             } catch is CancellationError {
             } catch {
-                if self.root == root, selectedID == id, composerCatalogGeneration == generation { view.showNotice(error.localizedDescription) }
+                if self.root == root, selectedID == id, composerModels.revision == revision, !Task.isCancelled {
+                    view.showNotice(error.localizedDescription)
+                }
             }
         }
     }

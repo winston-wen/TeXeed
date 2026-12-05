@@ -82,12 +82,13 @@ internal static partial class Program
                 }
                 return true;
             }
-            case BridgeCommand.AiNotebook when request.ConversationId is { } selected:
+            case BridgeCommand.AiNotebook:
             {
-                var conversation = FindConversation(book, selected);
+                var conversation = request.ConversationId is { } selected ? FindConversation(book, selected) : book.Active;
                 if (request.InitializeConversationModel == true && InitializeComposerModel(conversation))
                     book.RequiresSave = true;
-                if (request.PreserveActiveConversation != true) book.ActiveConversationId = selected;
+                if (request.ConversationId is not null && request.PreserveActiveConversation != true)
+                    book.ActiveConversationId = conversation.Id;
                 break;
             }
             case BridgeCommand.AiTurnFold:

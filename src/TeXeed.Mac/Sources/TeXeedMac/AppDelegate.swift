@@ -41,6 +41,7 @@ import UniformTypeIdentifiers
         return recentConversationID.flatMap { conversationTabs[$0]?.controller } ?? implicitAI
     }
     private let aiSettingsPane = AISettingsView()
+    private let aiComposerModels = AIComposerModelDirectory()
     private let aiHistoryPane = AIHistoryView(frame: .zero)
     private let aiHistoryMenu = NSMenu(title: "AI 历史")
     private var aiHistoryOpen = false
@@ -215,8 +216,11 @@ import UniformTypeIdentifiers
         }
         home.onOpenExample = { [weak self] in self?.openExample() }
         home.onAISettings = { [weak self] in self?.aiSettings() }
-        aiSettingsPane.onProfilesChanged = { [weak self] profile in
-            for controller in self?.aiControllers ?? [] { controller.composerProfileChanged(profile) }
+        aiSettingsPane.onActiveProfileChanged = { [weak self] profile, credentialsChanged in
+            self?.aiComposerModels.profileChanged(profile, credentialsChanged: credentialsChanged)
+        }
+        aiSettingsPane.onActiveModelsRefreshed = { [weak self] catalog in
+            self?.aiComposerModels.adoptCatalog(catalog)
         }
         aiHistoryPane.openConversationIDs = { [weak self] in
             guard let self else { return [] }
@@ -374,7 +378,7 @@ import UniformTypeIdentifiers
     }
 
     private func makeAIController(for view: AIWorkspaceView) -> AIWorkspaceController {
-        let controller = AIWorkspaceController(view: view, window: window)
+        let controller = AIWorkspaceController(view: view, window: window, composerModels: aiComposerModels)
         controller.onSettingsRequested = { [weak self] in self?.aiSettings() }
         controller.onRelationshipRequested = { [weak self] notebook, id in self?.showRelationships(notebook, id: id) }
         controller.onOpenConversation = { [weak self] id, anchor, owner, snapshot in

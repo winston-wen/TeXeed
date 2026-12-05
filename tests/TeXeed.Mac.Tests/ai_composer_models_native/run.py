@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 
 
-def build(source, output):
+def build(source, output, historical=False):
     app = output / 'ComposerModelsProbe.app' / 'Contents'
     binary = app / 'MacOS' / 'ComposerModelsProbe'
     binary.parent.mkdir(parents=True)
@@ -27,7 +27,8 @@ def build(source, output):
         CFBundleIdentifier='org.texeed.ComposerModelsProbe',
         CFBundleExecutable='ComposerModelsProbe', CFBundlePackageType='APPL')))
     sources = sorted((source / 'src/TeXeed.Mac/Sources/TeXeedMac').glob('*.swift'))
-    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-O',
+    flags = [] if historical else ['-D', 'TEXEED_MODEL_CANDIDATE']
+    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-O', *flags,
                     *[str(file) for file in sources if file.name != 'AppDelegate.swift'],
                     str(HERE / 'Probe.swift'), '-o', binary], check=True)
     return binary
@@ -43,9 +44,9 @@ def run(binary, bridge, output, measuring=False, historical=False):
     saved = notebooks / (sha256(str(project).upper().encode()).hexdigest().upper() + '.json')
     saved.write_text(json.dumps(dict(ActiveConversationId='left', Conversations=[
         dict(Id='left', Title='会话 A', Draft='左栏未发送草稿 A-23', SelectedModelId='fixture-alpha',
-             SelectedReasoningEffort='low', ModelPreferenceExplicit=True, Permission='fullAccess'),
+             SelectedReasoningEffort='low', ModelPreferenceExplicit=True, Permission=0),
         dict(Id='right', Title='会话 B', Draft='右栏未发送草稿 B-47', SelectedModelId='fixture-beta',
-             SelectedReasoningEffort='medium', ModelPreferenceExplicit=True, Permission='fullAccess'),
+             SelectedReasoningEffort='medium', ModelPreferenceExplicit=True, Permission=0),
     ]), ensure_ascii=False))
 
     requests = []
@@ -112,10 +113,10 @@ def run(binary, bridge, output, measuring=False, historical=False):
             assert 'reasoning' not in requests[0] and 'effort' not in requests[0]
             left, right = json.loads(saved.read_text())['Conversations']
             assert (left['SelectedModelId'], left['SelectedReasoningEffort'], left['Permission']) == (
-                'fixture-alpha', 'low', 'AskBeforeShell')
+                'fixture-alpha', 'low', 1)
             assert (right['SelectedModelId'], right['SelectedReasoningEffort'], right['Draft']) == (
                 'fixture-beta', 'medium', '右栏未发送草稿 B-47')
-            assert len(left['Turns']) == 1 and len(right['Turns']) == 0
+            assert len(left['Turns']) == 1 and len(right.get('Turns', [])) == 0
         return json.loads((directory / 'metrics.json').read_text())
     finally:
         server.shutdown()
@@ -130,7 +131,7 @@ def compare(args):
     subprocess.run(['tar', '-x', '-C', previous], input=tar, check=True)
     with ThreadPoolExecutor(2) as pool:
         candidate = pool.submit(build, ROOT, args.output / 'candidate')
-        baseline = pool.submit(build, previous, args.output / 'baseline')
+        baseline = pool.submit(build, previous, args.output / 'baseline', True)
         binaries = dict(candidate=candidate.result(), baseline=baseline.result())
     rows = []
     for sample in range(1, args.rounds + 2):

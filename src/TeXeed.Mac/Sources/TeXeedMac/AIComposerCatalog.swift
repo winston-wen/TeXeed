@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 enum AIComposerChoiceKind {
     case model
@@ -69,6 +69,21 @@ struct AIComposerCatalog {
         return nil
     }
 
+    func displayedChoice(_ kind: AIComposerChoiceKind, for conversation: AIConversation?) -> AIComposerChoice? {
+        guard let id = selectedID(kind, for: conversation) else { return nil }
+        switch kind {
+        case .model:
+            if let model = model(for: conversation) { return .init(id: id, label: model.name) }
+            return .init(id: id, label: id + "（当前不可用）", isAvailable: false)
+        case .effort:
+            if let effort = model(for: conversation)?.effortChoices?.first(where: { $0.value == id }) {
+                return .init(id: id, label: effort.name)
+            }
+            if id.isEmpty { return .init(id: id, label: "服务端默认") }
+            return .init(id: id, label: Self.label(id, fallback: id) + "（当前不可用）", isAvailable: false)
+        }
+    }
+
     func effortTooltip(for conversation: AIConversation?) -> String {
         if let selected = selectedID(.effort, for: conversation), !selected.isEmpty {
             return "本次请求明确使用：" + Self.label(selected, fallback: selected)
@@ -87,5 +102,62 @@ struct AIComposerCatalog {
     private func model(for conversation: AIConversation?) -> AIModelChoice? {
         let selected = selectedID(.model, for: conversation)
         return models.first { $0.id == selected }
+    }
+}
+
+
+@MainActor final class AIComposerModelDirectory {
+    private let panes = NSHashTable<AIWorkspaceView>.weakObjects()
+    private var pending: Task<AIComposerCatalog?, Error>?
+    private(set) var catalog: AIComposerCatalog?
+    private(set) var revision = 0
+
+    func attach(_ pane: AIWorkspaceView) {
+        panes.add(pane)
+        pane.showComposerCatalog(catalog)
+    }
+
+    func profileChanged(_ profile: AIProfile?, credentialsChanged: Bool) {
+        guard credentialsChanged || catalog?.profile != profile || pending != nil else { return }
+        cancelLoad()
+        publish(nil)
+        if profile != nil, panes.allObjects.contains(where: { $0.window != nil }) { _ = load() }
+    }
+
+    func adoptCatalog(_ catalog: AIComposerCatalog) {
+        cancelLoad()
+        publish(catalog)
+    }
+
+    func load(refresh: Bool = false) -> Task<AIComposerCatalog?, Error> {
+        if refresh { cancelLoad() }
+        if let pending { return pending }
+        let attempt = revision
+        let task = Task<AIComposerCatalog?, Error> { [weak self] in
+            defer { if let self, revision == attempt { pending = nil } }
+            let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+            guard let profile = profiles.active else { return nil }
+            var request = BridgeRequest("aiModels")
+            request.profileId = profile.id
+            request.bearer = try await AIOAuth.bearer(for: profile)
+            let models: [AIModelChoice] = try await Bridge.required(request)
+            try Task.checkCancellation()
+            let catalog = AIComposerCatalog(profile: profile, models: models)
+            if let self, revision == attempt { publish(catalog) }
+            return catalog
+        }
+        pending = task
+        return task
+    }
+
+    private func cancelLoad() {
+        revision += 1
+        pending?.cancel()
+        pending = nil
+    }
+
+    private func publish(_ catalog: AIComposerCatalog?) {
+        self.catalog = catalog
+        for pane in panes.allObjects { pane.showComposerCatalog(catalog) }
     }
 }

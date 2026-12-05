@@ -1,0 +1,172 @@
+{
+  "baseline": "1c697e0",
+  "machine": "Apple M6",
+  "macOS": "27.2.1",
+  "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+  "medians": {
+    "candidate": {
+      "catalogMs": 255.01,
+      "idleControls": 54,
+      "menuLiveBytes": 1444992,
+      "modelMenuMs": 6.87,
+      "openedControls": 56,
+      "openLiveBytes": 3364512,
+      "openMs": 193.19
+    },
+    "baseline": {
+      "catalogMs": 193.24,
+      "idleControls": 48,
+      "menuLiveBytes": 3948128,
+      "modelMenuMs": 465.96,
+      "openedControls": 61,
+      "openLiveBytes": 2855392,
+      "openMs": 193.24
+    }
+  },
+  "samples": [
+    {
+      "version": "candidate",
+      "sample": 1,
+      "warmup": true,
+      "catalogMs": 803.4116250053048,
+      "idleControls": 54,
+      "menuLiveBytes": 1854960,
+      "modelMenuMs": 7.682124994695187,
+      "openedControls": 56,
+      "openLiveBytes": 3352512,
+      "openMs": 674.2666666656733
+    },
+    {
+      "version": "baseline",
+      "sample": 1,
+      "warmup": true,
+      "catalogMs": 652.3900000080466,
+      "idleControls": 48,
+      "menuLiveBytes": 3981488,
+      "modelMenuMs": 482.7564583271742,
+      "openedControls": 61,
+      "openLiveBytes": 2863184,
+      "openMs": 652.3899166658521
+    },
+    {
+      "version": "baseline",
+      "sample": 2,
+      "warmup": false,
+      "catalogMs": 197.40679167211056,
+      "idleControls": 48,
+      "menuLiveBytes": 3947488,
+      "modelMenuMs": 471.4830000028014,
+      "openedControls": 61,
+      "openLiveBytes": 2869536,
+      "openMs": 197.40675000101328
+    },
+    {
+      "version": "candidate",
+      "sample": 2,
+      "warmup": false,
+      "catalogMs": 255.0131249949336,
+      "idleControls": 54,
+      "menuLiveBytes": 1448112,
+      "modelMenuMs": 7.0379166677594185,
+      "openedControls": 56,
+      "openLiveBytes": 3364512,
+      "openMs": 192.7834583297372
+    },
+    {
+      "version": "candidate",
+      "sample": 3,
+      "warmup": false,
+      "catalogMs": 262.69062500447035,
+      "idleControls": 54,
+      "menuLiveBytes": 1441808,
+      "modelMenuMs": 7.083666667342186,
+      "openedControls": 56,
+      "openLiveBytes": 3367168,
+      "openMs": 197.20208333432674
+    },
+    {
+      "version": "baseline",
+      "sample": 3,
+      "warmup": false,
+      "catalogMs": 193.80462499707937,
+      "idleControls": 48,
+      "menuLiveBytes": 3968624,
+      "modelMenuMs": 458.5577916651964,
+      "openedControls": 61,
+      "openLiveBytes": 2850880,
+      "openMs": 193.80458334088326
+    },
+    {
+      "version": "baseline",
+      "sample": 4,
+      "warmup": false,
+      "catalogMs": 190.93145833164454,
+      "idleControls": 48,
+      "menuLiveBytes": 3938528,
+      "modelMenuMs": 465.9619166627526,
+      "openedControls": 61,
+      "openLiveBytes": 2860512,
+      "openMs": 190.93141666799784
+    },
+    {
+      "version": "candidate",
+      "sample": 4,
+      "warmup": false,
+      "catalogMs": 238.43058332800865,
+      "idleControls": 54,
+      "menuLiveBytes": 1448896,
+      "modelMenuMs": 6.725124999880791,
+      "openedControls": 56,
+      "openLiveBytes": 3356960,
+      "openMs": 193.1891250014305
+    },
+    {
+      "version": "candidate",
+      "sample": 5,
+      "warmup": false,
+      "catalogMs": 257.13662499189377,
+      "idleControls": 54,
+      "menuLiveBytes": 1444992,
+      "modelMenuMs": 6.86812499910593,
+      "openedControls": 56,
+      "openLiveBytes": 3366512,
+      "openMs": 191.20458332449198
+    },
+    {
+      "version": "baseline",
+      "sample": 5,
+      "warmup": false,
+      "catalogMs": 191.52604167163372,
+      "idleControls": 48,
+      "menuLiveBytes": 3948128,
+      "modelMenuMs": 459.3784999996424,
+      "openedControls": 61,
+      "openLiveBytes": 2855392,
+      "openMs": 191.52600000053644
+    },
+    {
+      "version": "baseline",
+      "sample": 6,
+      "warmup": false,
+      "catalogMs": 193.2406666725874,
+      "idleControls": 48,
+      "menuLiveBytes": 3962752,
+      "modelMenuMs": 474.02850000560284,
+      "openedControls": 61,
+      "openLiveBytes": 2853936,
+      "openMs": 193.24062500149012
+    },
+    {
+      "version": "candidate",
+      "sample": 6,
+      "warmup": false,
+      "catalogMs": 238.34058333188295,
+      "idleControls": 54,
+      "menuLiveBytes": 1441632,
+      "modelMenuMs": 6.605875000357628,
+      "openedControls": 56,
+      "openLiveBytes": 3356320,
+      "openMs": 194.08224999904633
+    }
+  ]
+}

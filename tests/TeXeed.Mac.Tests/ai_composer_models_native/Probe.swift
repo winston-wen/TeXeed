@@ -32,7 +32,7 @@ import AppKit
         }
     }
 
-    struct Pane {
+    @MainActor struct Pane {
         let view: AIWorkspaceView
         let controller: AIWorkspaceController
         var input: NSTextView? { walk(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" } }
@@ -58,8 +58,14 @@ import AppKit
         let historical = CommandLine.arguments.contains("--historical")
         let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 1030, height: 640), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
-        let left = makePane(window)
-        let right = makePane(window)
+        #if TEXEED_MODEL_CANDIDATE
+        let models = AIComposerModelDirectory()
+        let left = makePane(window, controller: { AIWorkspaceController(view: $0, window: window, composerModels: models) })
+        let right = makePane(window, controller: { AIWorkspaceController(view: $0, window: window, composerModels: models) })
+        #else
+        let left = makePane(window, controller: { AIWorkspaceController(view: $0, window: window) })
+        let right = makePane(window, controller: { AIWorkspaceController(view: $0, window: window) })
+        #endif
         let stack = NSStackView(views: [left.view, right.view])
         stack.distribution = .fillEqually
         window.contentView = stack
@@ -129,13 +135,11 @@ import AppKit
 
         _ = try menu(leftEffort, ["默认·中", "中", "低"], checked: "默认·中", choose: "低")
         try await until("Beta explicit low saved") { leftEffort.title == "低" && model.isEnabled }
-        _ = try menu(model, ["模型 A", "模型 B"], checked: "模型 B", choose: "模型 A")
-        try await until("Alpha keeps supported low") { leftEffort.title == "低" && model.title == "模型 A" && model.isEnabled }
-
         try Data().write(to: output.appendingPathComponent("hide-beta"))
         try menuCommand("刷新模型", right.view)
         try await until("unavailable Beta displayed with saved ID and effort") {
-            rightModel.title == "fixture-beta（当前不可用）" && rightEffort.title == "中（当前不可用）"
+            rightModel.title == "fixture-beta（当前不可用）" && rightEffort.title == "中（当前不可用）" &&
+            model.title == "fixture-beta（当前不可用）" && leftEffort.title == "低（当前不可用）"
         }
         _ = try menu(rightModel, ["模型 A", "fixture-beta（当前不可用）"], checked: "fixture-beta（当前不可用）")
         _ = try menu(rightEffort, ["服务端默认", "中（当前不可用）"], checked: "中（当前不可用）")
@@ -153,14 +157,18 @@ import AppKit
 
         try FileManager.default.removeItem(at: output.appendingPathComponent("hide-beta"))
         try menuCommand("刷新模型", right.view)
-        try await until("catalog restore retained the same Beta and medium") { rightModel.title == "模型 B" && rightEffort.title == "中" }
+        try await until("catalog restore retained two choices of effort for the same Beta") {
+            rightModel.title == "模型 B" && rightEffort.title == "中" && model.title == "模型 B" && leftEffort.title == "低"
+        }
+        _ = try menu(model, ["模型 A", "模型 B"], checked: "模型 B", choose: "模型 A")
+        try await until("Alpha keeps supported low") { leftEffort.title == "低" && model.title == "模型 A" && model.isEnabled }
         for pane in [left, right] { pane.controller.close(); await pane.controller.finishCleanup() }
     }
 
-    static func makePane(_ window: NSWindow) -> Pane {
+    static func makePane(_ window: NSWindow, controller makeController: (AIWorkspaceView) -> AIWorkspaceController) -> Pane {
         let view = AIWorkspaceView(frame: .zero)
         view.applyTheme(dark: true)
-        let controller = AIWorkspaceController(view: view, window: window)
+        let controller = makeController(view)
         controller.onOpenConversation = { _, _, _, _ in }
         return Pane(view: view, controller: controller)
     }

@@ -16,9 +16,10 @@ import AppKit
     private let model = NSComboBox()
     private let effort = NSPopUpButton()
     private let openAuthorization: (URL) -> Bool
-    var onProfilesChanged: ((AIProfile?) -> Void)?
+    var onActiveProfileChanged: ((AIProfile?, Bool) -> Void)?
+    var onActiveModelsRefreshed: ((AIComposerCatalog) -> Void)?
     private var profiles = AIProfiles(profiles: [], activeProfileId: nil) {
-        didSet { if profiles.active != oldValue.active { onProfilesChanged?(profiles.active) } }
+        didSet { if profiles.active != oldValue.active { onActiveProfileChanged?(profiles.active, false) } }
     }
     private var page: Page = .connections
     private var operation: Task<Void, Never>?
@@ -323,12 +324,16 @@ import AppKit
             request.activateProfile = false
             let saved: AIProfiles = try await Bridge.required(request)
             try Task.checkCancellation()
-            profiles = saved
             let normalized = saved.profiles.first { $0.id == profile.id } ?? profile
             if let account { try AIOAuth.store(account, for: normalized) }
             else if normalized.kind != "chatgpt" {
                 if removeSecret { try AIKeychain.remove(profile: normalized) }
                 else if !token.isEmpty { try AIKeychain.write(token, profile: normalized) }
+            }
+            let activeUnchanged = saved.active == profiles.active
+            profiles = saved
+            if activeUnchanged, saved.activeProfileId == profile.id, removeSecret || !token.isEmpty {
+                onActiveProfileChanged?(saved.active, true)
             }
             showConnections(previous == nil ? "已添加「\(title)」。可在列表中激活。" : "已保存「\(title)」。")
         }
@@ -341,6 +346,7 @@ import AppKit
             let account = try await signIn(initialLabel: prior == nil ? "登录 ChatGPT" : "重新授权", prior: prior)
             try Task.checkCancellation()
             try AIOAuth.store(account, for: profile)
+            if profiles.activeProfileId == profile.id { onActiveProfileChanged?(profiles.active, true) }
             refreshAuthorizationUI(account)
             status.stringValue = "已完成授权。"
         }
@@ -394,6 +400,7 @@ import AppKit
             let choices: [AIModelChoice] = try await Bridge.required(request)
             try Task.checkCancellation()
             guard editorId == profile.id else { return }
+            if profiles.active == profile { onActiveModelsRefreshed?(.init(profile: profile, models: choices)) }
             let previous = model.stringValue
             modelOptions = choices
             model.removeAllItems()
