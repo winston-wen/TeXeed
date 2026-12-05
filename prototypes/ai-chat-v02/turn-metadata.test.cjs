@@ -81,7 +81,8 @@ assert.doesNotMatch(pending,/aria-controls="synthetic-turn-segments"/,'Running t
 
 function requestFixture(mode){
  const conversation={id:'synthetic-conversation',title:'纸飞机试飞',entries:[],turns:[],draft:'比较两次试飞。'};
- const nodes={composer:{value:conversation.draft},'playback-mode':{value:mode},'entries-dialog':{open:false},reader:{scrollHeight:200,scrollTop:150,clientHeight:50}};
+ const nodes={composer:{value:conversation.draft},'playback-mode':{value:mode},'entries-dialog':{open:false},
+  'context-usage':{},reader:{scrollHeight:200,scrollTop:150,clientHeight:50}};
  const timers=[],cancelled=[],records=[];
  const noop=()=>{};
  const runtime=vm.createContext({
@@ -90,10 +91,12 @@ function requestFixture(mode){
   current:()=>conversation,$:id=>nodes[id],clone:value=>JSON.parse(JSON.stringify(value)),
   DATA:{prompts:{answer:'合成说明',title:'合成标题'},playback:{answer:'第二次飞得更远。',answerHtml:'<p>第二次飞得更远。</p>'}},
   closePopups:noop,refreshEditors:noop,renderTabs:noop,status:noop,setBusy:noop,renderTurns:noop,scrollEnd:noop,persist:()=>true,
+  readingEndPinned:()=>false,cancelReadingRestore:noop,
   record:action=>records.push({action,conversation:JSON.parse(JSON.stringify(conversation))}),
   setTimeout:callback=>{timers.push(callback);return timers.length;},clearTimeout:id=>cancelled.push(id)
  });
- vm.runInContext(app.slice(app.indexOf('function defaultModel('),app.indexOf('function selectStoredValue(')),runtime);
+ vm.runInContext(fs.readFileSync(__dirname+'/composer-models.js','utf8'),runtime);
+ vm.runInContext(app.slice(app.indexOf('function defaultModel('),app.indexOf('let catalogProvider=')),runtime);
  vm.runInContext(fs.readFileSync(__dirname+'/ai-revision-intent.js','utf8'),runtime);
  vm.runInContext(app.slice(app.indexOf('function setPendingStatus('),app.indexOf('function alignReadingInk(')),runtime);
  vm.runInContext(app.slice(app.indexOf('const playbackResponseMs='),app.indexOf('function newConversation(){')),runtime);

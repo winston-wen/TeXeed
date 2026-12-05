@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import Darwin
 
 @MainActor private final class HiddenLaneWindow: NSWindow {
@@ -9,6 +10,7 @@ import Darwin
 @main @MainActor private enum LaneProbe {
     private static let quote = "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。"
     private static let opening = "正文起点。"
+    private static let heading = "一级标题校样"
     private static let tableText = """
     | 样本位置标签长列名称一 | 样本位置标签长列名称二 | 样本位置标签长列名称三 |
     | --- | --- | --- |
@@ -52,7 +54,8 @@ import Darwin
     }
 
     private static func fixture() throws -> AINotebook {
-        let text = opening + "\n\n" + tableText + "\n\n正文终点。"
+        let titleLine = "# " + heading + "\n\n"
+        let text = titleLine + opening + "\n\n" + tableText + "\n\n正文终点。"
         let source = text as NSString
         let table = source.range(of: tableText)
         let cells = [
@@ -65,7 +68,9 @@ import Darwin
             }
         }
         let segment: [String: Any] = ["id": "lane-source-body", "text": text, "revision": "fixture",
-            "presentation": ["formulas": [], "tables": [["start": table.location, "length": table.length, "rows": cells]]]]
+            "presentation": ["formulas": [], "tables": [["start": table.location, "length": table.length, "rows": cells]],
+                             "headings": [["key": "heading", "level": 1, "start": 0, "end": titleLine.utf16.count,
+                                           "titleStart": 2, "titleLength": heading.utf16.count]]]]
         let sent: [String: Any] = ["segmentId": "@question:1", "revision": "fixture",
                                   "rows": [["index": 0, "prefix": "1. ", "parts": [["text": quote, "display": false]]]]]
         func turn(_ id: String, prompt: String, answer: String, segments: [[String: Any]],
@@ -76,11 +81,14 @@ import Darwin
             if let citation { result["sentQuestion"] = citation }
             return result
         }
+        var folded = turn("folded", prompt: "折叠轮提问", answer: "折叠轮正文。", segments: [])
+        folded["collapsed"] = true
         let root: [String: Any] = ["id": "root", "title": "阅读区尺寸夹具", "draft": "保留原稿", "permission": "fullAccess",
             "attachments": [], "references": [], "children": [], "turns": [
                 turn("source", prompt: "阅读区正文和表格", answer: text, segments: [segment]),
                 turn("cite", prompt: "保留带提问的引文", answer: "答复。", segments: [], citation: sent),
-                turn("cite-only", prompt: "", answer: "答复。", segments: [], citation: sent)
+                turn("cite-only", prompt: "", answer: "答复。", segments: [], citation: sent),
+                folded
             ]]
         let data = try JSONSerialization.data(withJSONObject: ["activeConversationId": "root", "conversations": [root]])
         return try JSONDecoder().decode(AINotebook.self, from: data)
@@ -106,6 +114,38 @@ import Darwin
         if let container = reader.textContainer { reader.layoutManager?.ensureLayout(for: container) }
         try await Task.sleep(for: .milliseconds(135))
         view.layoutSubtreeIfNeeded()
+    }
+
+    private static func paintReadingOverlay(_ view: AIWorkspaceView, reader: AIReadingTextView? = nil)
+        throws -> (AITurnFoldOverlay, NSBitmapImageRep) {
+        let overlay = try require(descendants(view).compactMap { $0 as? AITurnFoldOverlay }.first,
+                                  "Missing reading overlay")
+        let bitmap = try require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(ceil(overlay.bounds.width)),
+            pixelsHigh: Int(ceil(overlay.bounds.height)), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+            isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0), "Missing hidden bitmap")
+        let context = try require(NSGraphicsContext(bitmapImageRep: bitmap), "Missing hidden graphics context")
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = context
+        context.cgContext.translateBy(x: 0, y: CGFloat(bitmap.pixelsHigh))
+        context.cgContext.scaleBy(x: 1, y: -1)
+        if let reader, let layout = reader.layoutManager, let container = reader.textContainer {
+            let viewport = reader.visibleRect
+            let origin = reader.textContainerOrigin
+            let glyphs = layout.glyphRange(forBoundingRect: viewport.offsetBy(dx: -origin.x, dy: -origin.y), in: container)
+            let drawOrigin = NSPoint(x: origin.x - viewport.minX, y: origin.y - viewport.minY)
+            layout.drawBackground(forGlyphRange: glyphs, at: drawOrigin)
+            layout.drawGlyphs(forGlyphRange: glyphs, at: drawOrigin)
+        }
+        overlay.draw(overlay.bounds)
+        return (overlay, bitmap)
+    }
+
+    private static func pointer(_ point: NSPoint, in reader: AIReadingTextView, window: NSWindow,
+                                button: NSEvent.EventType = .rightMouseDown, clicks: Int = 1) throws -> NSEvent {
+        try require(NSEvent.mouseEvent(with: button, location: reader.convert(point, to: nil), modifierFlags: [],
+                                       timestamp: 1, windowNumber: window.windowNumber, context: nil, eventNumber: 1,
+                                       clickCount: clicks, pressure: 1), "Failed to construct local pointer event")
     }
 
     private static func checkGeometry() async throws {
@@ -147,7 +187,10 @@ import Darwin
             let answerLaneWidth = try laneWidth(source)
             let citationLaneWidth = try laneWidth(first)
             let citationOnlyLaneWidth = try laneWidth(second)
-            let positions = [firstCharacterX(source), firstCharacterX(first), firstCharacterX(second), tableRect.minX]
+            let question = text.range(of: "阅读区正文和表格")
+            let footer = text.range(of: "01:01 答复")
+            let positions = [firstCharacterX(source), firstCharacterX(first), firstCharacterX(second), tableRect.minX,
+                             firstCharacterX(question), firstCharacterX(footer)]
             try check(positions.allSatisfy { abs($0 - 56) < 0.5 }, "Wrong left edges at \(width): \(positions)")
             try check(abs(answerLaneWidth - (width - 135)) < 0.5 && abs(tableRect.width - answerLaneWidth) < 0.5,
                       "Wrong shared answer and table widths at \(width): \(answerLaneWidth), \(tableRect.width)")
@@ -184,10 +227,88 @@ import Darwin
                           "Citation menu did not preserve its original local scope")
                 citationMenus.append(titles)
             }
+            func lineRect(_ range: NSRange) -> NSRect {
+                let glyph = layout.glyphIndexForCharacter(at: range.location)
+                let rect = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                return rect.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+            }
+            func inkAxis(_ range: NSRange) throws -> CGFloat {
+                let value = try require(reader.textStorage?.attributedSubstring(from: range), "Missing ink sample")
+                let glyph = layout.glyphIndexForCharacter(at: range.location)
+                let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(value), .useGlyphPathBounds)
+                return lineRect(range).minY + layout.location(forGlyphAt: glyph).y -
+                    ink.midY
+            }
+            let (overlay, bitmap) = try paintReadingOverlay(pane)
+            func ordinalInk(for range: NSRange) throws -> NSRect {
+                let point = overlay.convert(NSPoint(x: 0, y: try inkAxis(range)), from: reader)
+                let expected = Int(point.y.rounded())
+                let yRange = max(0, expected - 12)..<min(bitmap.pixelsHigh, expected + 13)
+                var rows: [Int] = []
+                var columns: [Int] = []
+                for y in yRange {
+                    for x in 0..<48 where (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.2 {
+                        rows.append(y)
+                        columns.append(x)
+                    }
+                }
+                let left = try require(columns.min(), "The hidden overlay did not paint an ordinal at \(point)")
+                let right = columns.max() ?? left
+                let top = rows.min() ?? 0
+                let bottom = rows.max() ?? top
+                let box = NSRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
+                try check(abs(box.midY - point.y) <= 1.25 && abs(box.maxX - 46) <= 2,
+                          "Ordinal ink placement differs from the question at \(width): \(box) / \(point)")
+                return box
+            }
+            let firstOrdinal = try ordinalInk(for: question)
+            let citationOrdinal = try ordinalInk(for: NSRange(location: second.location, length: 30))
+            let headingRange = text.range(of: heading)
+            let headingNumber = text.range(of: "[1:1]")
+            let headingDelta = try inkAxis(headingNumber) - inkAxis(headingRange)
+            try check(abs(headingDelta) < 1.5, "Visible heading number axis differs by \(headingDelta)")
+            let footerWidth = try laneWidth(footer)
+            try check(abs(footerWidth - (width - 96)) < 0.5, "Footer has the wrong width: \(footerWidth)")
+            let footerRow = lineRect(footer)
+            let footerOrigin = overlay.convert(footerRow.origin, from: reader)
+            let dividerY = Int((footerOrigin.y + 42.5).rounded(.down))
+            let divider = (0..<bitmap.pixelsWide).filter {
+                (bitmap.colorAt(x: $0, y: dividerY)?.alphaComponent ?? 0) > 0.2
+            }
+            try check(abs(footerRow.height - 26.5) < 0.5 && divider.first == 56 && divider.last == Int(width) - 41,
+                      "Footer stamp or divider differs: \(footerRow), y=\(dividerY), x=\(String(describing: divider.first))…\(String(describing: divider.last))")
+            let footerPoint = NSPoint(x: width - 41, y: footerRow.midY)
+            let footerMenu = try require(reader.menu(for: pointer(footerPoint, in: reader, window: window)),
+                                         "Missing footer menu at right edge")
+            try check(footerMenu.items.map(\.title) == ["整理这一轮", "请 AI 改这一轮", "编辑历史"],
+                      "Footer opened the wrong menu")
+            let outside = try pointer(NSPoint(x: 45, y: footerPoint.y), in: reader, window: window)
+            try check(reader.menu(for: outside) == nil, "Left gutter leaked a footer menu")
+            let folded = text.range(of: "[4]")
+            let foldRow = lineRect(folded)
+            let scrolling = try require(reader.enclosingScrollView, "Missing reading clip")
+            let clip = scrolling.contentView
+            let previous = clip.bounds.origin
+            if !clip.documentVisibleRect.contains(NSPoint(x: 9, y: foldRow.midY)) {
+                clip.scroll(to: NSPoint(x: previous.x, y: max(0, foldRow.maxY - clip.bounds.height + 4)))
+                scrolling.reflectScrolledClipView(clip)
+            }
+            let outsideFold = try pointer(NSPoint(x: 7, y: foldRow.midY), in: reader, window: window, button: .leftMouseDown)
+            let insideFold = try pointer(NSPoint(x: 9, y: foldRow.midY), in: reader, window: window, button: .leftMouseDown)
+            let foldHit = [reader.foldClick?(outsideFold), reader.foldClick?(insideFold)]
+            try check(foldHit == [false, true],
+                      "Folded row did not follow the left edge at \(width): \(foldHit), row=\(foldRow), viewport=\(clip.documentVisibleRect)")
+            clip.scroll(to: previous)
+            scrolling.reflectScrolledClipView(clip)
             try check(!window.isVisible, "Probe ordered a window")
             samples.append(["paneWidth": width, "leftEdges": positions, "answerWidth": answerLaneWidth,
                             "tableWidth": tableRect.width, "citationWidth": citationLaneWidth, "citationLines": citationLines,
-                            "tableDocumentWidth": documentWidth, "citationMenus": citationMenus])
+                            "tableDocumentWidth": documentWidth, "citationMenus": citationMenus,
+                            "footerWidth": footerWidth, "footerRowHeight": footerRow.height,
+                            "footerDividerOffset": CGFloat(dividerY) - footerOrigin.y, "headingInkDelta": headingDelta,
+                            "questionOrdinalInk": [firstOrdinal.minX, firstOrdinal.minY, firstOrdinal.width, firstOrdinal.height],
+                            "citationOrdinalInk": [citationOrdinal.minX, citationOrdinal.minY, citationOrdinal.width, citationOrdinal.height],
+                            "footerMenu": footerMenu.items.map(\.title), "foldedLeftHit": 9])
         }
         try printJSON(samples)
     }
@@ -205,6 +326,9 @@ import Darwin
             if let container = reader.textContainer { reader.layoutManager?.ensureLayout(for: container) }
             let initial = clock.now
             try await settle(pane, reader: reader)
+            if !CommandLine.arguments.contains("--without-paint") {
+                _ = try paintReadingOverlay(pane, reader: reader)
+            }
             let complete = clock.now
             let controls = descendants(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
             samples.append(["paneWidth": width, "initialMilliseconds": milliseconds(start.duration(to: initial)),

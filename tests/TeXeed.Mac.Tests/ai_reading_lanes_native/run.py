@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--baseline", default="a393dcc")
     parser.add_argument("--pairs", type=int, default=5)
+    parser.add_argument("--diagnose-paint", action="store_true", help="Also measure identical layouts without drawing")
     args = parser.parse_args()
     if args.pairs < 0:
         parser.error("--pairs cannot be negative")
@@ -51,20 +52,24 @@ def main():
     baseline = output / "baseline"
     compile_probe(previous / SOURCE, baseline)
 
-    variants = [("B42", baseline), ("candidate", candidate)]
-    samples = []
-    for pair in range(args.pairs + 1):
-        for name, executable in variants if pair % 2 == 0 else reversed(variants):
-            measurements = run(executable, "--measure")
-            if pair:
-                samples.extend({"pair": pair, "variant": name, **row} for row in measurements)
-    metrics = ("initialMilliseconds", "settledMilliseconds", "visibleControls", "heapDeltaBytes")
-    groups = {f"{width}/{name}": {metric: median(s[metric] for s in samples if s["paneWidth"] == width and s["variant"] == name)
-                                  for metric in metrics}
-              for width in (620, 430) for name, _ in variants}
-    result = {"baselineCommit": args.baseline, "geometry": geometry, "medians": groups, "samples": samples}
-    (output / "performance.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(groups), flush=True)
+    variants = [("baseline", baseline), ("candidate", candidate)]
+    modes = [("performance", [])]
+    if args.diagnose_paint:
+        modes.append(("without-paint", ["--without-paint"]))
+    for mode, options in modes:
+        samples = []
+        for pair in range(args.pairs + 1):
+            for name, executable in variants if pair % 2 == 0 else reversed(variants):
+                measurements = run(executable, "--measure", *options)
+                if pair:
+                    samples.extend({"pair": pair, "variant": name, **row} for row in measurements)
+        metrics = ("initialMilliseconds", "settledMilliseconds", "visibleControls", "heapDeltaBytes")
+        groups = {f"{width}/{name}": {
+            metric: median(s[metric] for s in samples if s["paneWidth"] == width and s["variant"] == name)
+            for metric in metrics} for width in (620, 430) for name, _ in variants}
+        result = {"baselineCommit": args.baseline, "geometry": geometry, "medians": groups, "samples": samples}
+        (output / f"{mode}.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({mode: groups}), flush=True)
 
 
 if __name__ == "__main__":

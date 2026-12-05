@@ -1,0 +1,60 @@
+{
+  "applicationVersion": "0.6.20",
+  "sourceCommit": "2235abb",
+  "privateDesktopRun": "ai-turn-ink-alignment-win-2235abb/native-3",
+  "exitCode": 0,
+  "durationSeconds": 13.99,
+  "modelRequests": 0,
+  "systemDpi": 192,
+  "paneLayoutScale": 1,
+  "units": "DIP relative to the top left of the AI pane",
+  "inkMeasurement": "WPF visual tree GlyphRun bounds; both private-window capture approaches returned blank pixels",
+  "headingOrdinalInkBox": [56.67, 123.66, 36.92, 18.16],
+  "headingTextInkBox": [102.55, 122.35, 109.37, 19.53],
+  "suspendedOrdinalInkHorizontalBounds": [24.46, 45.32],
+  "citationNumberInkLeft": 55.92,
+  "citationFirstWordInkLeft": 75.17,
+  "plainOrdinalRightClickOpenedReadingContextMenu": false,
+  "plainOrdinalShortDragSelectedReadingText": false,
+  "layoutSamples": [
+    {
+      "paneWidth": 620,
+      "readingViewport": [8, 39.29, 576, 671.08],
+      "firstLineOrigins": [[56, 47.29], [56, 163.13], [56, 425.75]],
+      "firstLineAvailableWidth": 511,
+      "firstLineOrdinalInkCenterOffsets": [0, 0, 0],
+      "pureCitationLineCount": 3,
+      "foldedRowHitBounds": [8, 580],
+      "foldedDividerBounds": [56, 580],
+      "foldedRowClickY": 666,
+      "foldedRowExpandedAtX7": false,
+      "foldedRowExpandedAtX9": true
+    },
+    {
+      "paneWidth": 430,
+      "readingViewport": [8, 39.29, 386, 645.08],
+      "firstLineOrigins": [[56, 47.29], [56, 80.88], [56, 371.63]],
+      "firstLineAvailableWidth": 321,
+      "firstLineOrdinalInkCenterOffsets": [0, 0, 0],
+      "pureCitationLineCount": 4,
+      "foldedRowHitBounds": [8, 390],
+      "foldedDividerBounds": [56, 390],
+      "foldedRowClickY": 640,
+      "foldedRowExpandedAtX7": false,
+      "foldedRowExpandedAtX9": true
+    },
+    {
+      "paneWidth": 620,
+      "readingViewport": [8, 39.29, 576, 671.08],
+      "firstLineOrigins": [[56, 47.29], [56, 163.13], [56, 425.75]],
+      "firstLineAvailableWidth": 511,
+      "firstLineOrdinalInkCenterOffsets": [0, 0, 0],
+      "pureCitationLineCount": 3,
+      "foldedRowHitBounds": [8, 580],
+      "foldedDividerBounds": [56, 580],
+      "foldedRowClickY": 666,
+      "foldedRowExpandedAtX7": false,
+      "foldedRowExpandedAtX9": true
+    }
+  ]
+}

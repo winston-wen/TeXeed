@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import CryptoKit
 import Security
 
@@ -223,6 +224,11 @@ enum AIKeychain {
     private var foldControls: [FoldControl] = []
     private var foldedRows: [FoldControl] = []
     private var answerDividers: [(range: NSRange, footer: Bool)] = []
+    private struct TurnOrdinal {
+        let label: String
+        var sample: NSRange
+    }
+    private var turnOrdinals: [TurnOrdinal] = []
     private struct HeadingControl {
         let turnID: String
         let key: String
@@ -1094,6 +1100,7 @@ enum AIKeychain {
         foldControls.removeAll(keepingCapacity: true)
         foldedRows.removeAll(keepingCapacity: true)
         answerDividers.removeAll(keepingCapacity: true)
+        turnOrdinals.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
         activityRows.removeAll(keepingCapacity: true)
         let bodyFont = AIReadingTypography.body
@@ -1104,19 +1111,28 @@ enum AIKeychain {
         renderedReadingInsets = lanes.insets
         var answerBody = body
         answerBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight)
-        let citationStyle = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, citation: true)
         var citationBody = body
-        citationBody[.paragraphStyle] = citationStyle
-        let citationWithOrdinal = citationStyle.mutableCopy() as! NSMutableParagraphStyle
-        citationWithOrdinal.firstLineHeadIndent = 0
-        citationWithOrdinal.tabStops = [NSTextTab(textAlignment: .left, location: lanes.insets.leading)]
+        citationBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .question)
+        let ordinalParagraph = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .question)
+        ordinalParagraph.firstLineHeadIndent = 0
+        ordinalParagraph.tabStops = [NSTextTab(textAlignment: .left, location: lanes.insets.leading)]
         let metadataLine = NSMutableParagraphStyle()
         metadataLine.minimumLineHeight = 26.5
         let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13),
             .foregroundColor: palette.muted, .paragraphStyle: metadataLine]
+        var footerMetadata = metadata
+        footerMetadata[.paragraphStyle] = lanes.paragraph(lineHeight: 26.5, track: .footer)
+        var legacyCitation = metadata
+        legacyCitation[.paragraphStyle] = lanes.paragraph(lineHeight: 26.5, track: .question)
         let question: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.accent, .paragraphStyle: style]
         func append(_ content: String, _ attributes: [NSAttributedString.Key: Any]) {
             result.append(AIReadingTypography.chatText(content, attributes: attributes))
+        }
+        func appendOrdinal(_ label: String) -> Int {
+            // Keep the ordinal in the accessible text while the overlay paints its ink.
+            append(label + "\t", [.font: bodyFont, .foregroundColor: NSColor.clear,
+                                  .paragraphStyle: ordinalParagraph, .texeedBranchMarker: true])
+            return result.length
         }
         func appendActivity(_ record: AIActivityRecord, turn: String, live: Bool = false, details: String? = nil) {
             let key = turn + "/" + record.id
@@ -1146,8 +1162,7 @@ enum AIKeychain {
                 }
             }
         }
-        let dividerStyle = NSMutableParagraphStyle()
-        dividerStyle.minimumLineHeight = 17
+        let dividerStyle = lanes.paragraph(lineHeight: 17, track: .footer)
         dividerStyle.maximumLineHeight = 17
         let dividerAttachment = spacer(NSSize(width: 1, height: 17))
         func appendDivider(footer: Bool = false) {
@@ -1177,9 +1192,12 @@ enum AIKeychain {
             let turn = turns[number]
             if turn.foldState.collapsed {
                 let start = result.length
-                let paragraph = NSMutableParagraphStyle()
-                paragraph.minimumLineHeight = AIReadingTypography.lineHeight
+                let paragraph = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .footer)
                 paragraph.maximumLineHeight = AIReadingTypography.lineHeight
+                let labelWidth = NSAttributedString(string: row.number, attributes: [.font: bodyFont]).size().width
+                let labelLeft = max(lanes.foldedLeading, lanes.textLeading - AIReadingLanes.ordinalGap - labelWidth)
+                paragraph.firstLineHeadIndent = labelLeft - readingTextInset
+                paragraph.headIndent = paragraph.firstLineHeadIndent
                 var labelStyle = question
                 labelStyle[.paragraphStyle] = paragraph
                 append(row.number, labelStyle)
@@ -1208,25 +1226,20 @@ enum AIKeychain {
                 }
                 continue
             }
+            let ordinal = "[\(number + 1)]"
+            let sample = appendOrdinal(ordinal)
             let userText = turn.questionText ?? turn.prompt ?? turn.question
-            let citationOnly = userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-                turn.sentQuestion?.rows.isEmpty == false
-            var ordinalStyle = question
-            if citationOnly { ordinalStyle[.paragraphStyle] = citationWithOrdinal }
-            append("[\(number + 1)]" + (citationOnly ? "\t" : "  "), ordinalStyle)
             if !userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 questionSpans.append((turn.id, NSRange(location: result.length, length: userText.utf16.count)))
-                append(userText + "\n", body)
-            } else if !citationOnly {
-                append("\n", body)
+                append(userText + "\n", citationBody)
             }
             if let sentQuestion = turn.sentQuestion {
-                appendSentQuestion(sentQuestion, turn: turn, attributes: citationBody, metadata: metadata, to: result)
+                appendSentQuestion(sentQuestion, turn: turn, attributes: citationBody, metadata: legacyCitation, to: result)
             } else {
                 for (idx, reference) in turn.references.enumerated() {
                     let key = "\(turn.id):\(idx)"
                     visibleReferences[key] = reference
-                    var link = metadata
+                    var link = legacyCitation
                     link[.link] = "texeed-reference:" + key
                     let snippet = reference.summary.replacingOccurrences(of: "\n", with: " ")
                     if let anchor = reference.answerAnchor {
@@ -1243,18 +1256,20 @@ enum AIKeychain {
                         append("↗ " + reference.title + (snippet.isEmpty ? "" : " · " + String(snippet.prefix(88))), link)
                     }
                     if reference.citationHistory != nil {
-                        var history = metadata
+                        var history = legacyCitation
                         history[.link] = "texeed-citation-history:" + key
                         history[.toolTip] = "查看批注时的版本"
                         history[.texeedBranchMarker] = true
                         append("　原文已更新", history)
                     }
-                    append("\n", metadata)
+                    append("\n", legacyCitation)
                 }
-                if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", metadata) }
+                if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", legacyCitation) }
             }
+            if result.length == sample { append("\n", citationBody) }
+            turnOrdinals.append(.init(label: ordinal, sample: NSRange(location: sample, length: result.length - sample)))
             let sentStart = result.length
-            append(turn.sentTime + "\n", metadata)
+            append(turn.sentTime + "\n", footerMetadata)
             foldControls.append(.init(id: turn.id, target: NSRange(location: sentStart, length: turn.sentTime.utf16.count),
                                       label: nil, hint: nil))
             let turnStart = result.length
@@ -1293,33 +1308,36 @@ enum AIKeychain {
                 appendPending(turn: turn.id)
             }
             answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
+            let replyFooterStart = result.length
             if let practice, practice.needsFooter {
-                let size = NSSize(width: metadataViewportWidth, height: 34)
+                let size = NSSize(width: lanes.footerWidth, height: 34)
                 if practice.replacesAnswerTime {
                     foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: 1), label: nil, hint: nil))
                 }
-                appendReadingSpacer(practice, size: size, to: result, attributes: body)
-                append("\n", body)
+                appendReadingSpacer(practice, size: size, to: result, attributes: footerMetadata)
+                append("\n", footerMetadata)
             }
-            let replyFooterStart = result.length
             if practice?.replacesAnswerTime != true {
                 let answerStamp = turn.answerTime
                 foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: answerStamp.utf16.count),
                                           label: nil, hint: nil))
-                append(answerStamp + "\n", metadata)
+                append(answerStamp + "\n", footerMetadata)
             }
             if !isSending, turn.id == current?.turns.last?.id, turn.canRetry == true {
-                var retry = metadata
+                var retry = footerMetadata
                 retry[.link] = "texeed-retry:" + turn.id
                 append("重试本轮\n", retry)
             }
             appendDivider(footer: true)
-            if canReviseAnswer(turn), replyFooterStart < result.length {
+            if replyFooterStart < result.length {
                 replyFooters.append((turn.id, NSRange(location: replyFooterStart, length: result.length - replyFooterStart)))
             }
         }
         if let pendingQuestion, retryingTurn == nil, !renderedAcceptedTurn {
-            append(pendingQuestion + "\n\n", question)
+            let ordinal = "[\(turns.count + 1)]"
+            let sample = appendOrdinal(ordinal)
+            append(pendingQuestion + "\n\n", citationBody)
+            turnOrdinals.append(.init(label: ordinal, sample: NSRange(location: sample, length: result.length - sample)))
             appendPending(turn: acceptedTurnID ?? "@pending")
         }
         transcript.textStorage?.setAttributedString(result)
@@ -1447,36 +1465,71 @@ enum AIKeychain {
         return rect.offsetBy(dx: transcript.textContainerOrigin.x, dy: transcript.textContainerOrigin.y)
     }
 
+    private func readingInkMidline(_ range: NSRange) -> CGFloat? {
+        guard let layout = transcript.layoutManager, let storage = transcript.textStorage,
+              range.location < storage.length else { return nil }
+        let glyph = layout.glyphIndexForCharacter(at: range.location)
+        guard glyph < layout.numberOfGlyphs else { return nil }
+        var lineGlyphs = NSRange()
+        let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &lineGlyphs)
+        let lineCharacters = layout.characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)
+        let sample = NSIntersectionRange(lineCharacters, range)
+        let ink = AIReadingTypography.inkBounds(for: storage.attributedSubstring(from: sample))
+        let baseline = row.minY + layout.location(forGlyphAt: glyph).y
+        return transcript.textContainerOrigin.y + (ink.isEmpty ? row.midY : baseline - ink.midY)
+    }
+
     private func drawTurnFoldLines(in dirty: NSRect) {
-        guard !foldedRows.isEmpty || !answerDividers.isEmpty else { return }
+        guard !turnOrdinals.isEmpty || !foldedRows.isEmpty || !answerDividers.isEmpty else { return }
         let visible = visibleCharacters(of: transcript)
         let viewport = reading.documentVisibleRect
         let dirtyInTranscript = dirty.offsetBy(dx: viewport.minX, dy: viewport.minY)
-        let rightEdge = viewport.width - 4
+        let lanes = readingLanes
+        let leading = lanes.textLeading - viewport.minX
+        let footerRight = lanes.footerTrailing - viewport.minX
+        let foldedRight = lanes.foldedTrailing - viewport.minX
+
         palette.line.setFill()
-        let leading = transcript.textContainerOrigin.x - viewport.minX
         for (range, footer) in answerDividers where NSLocationInRange(range.location, visible) {
             guard let row = foldTextRect(range, line: true), dirtyInTranscript.intersects(row) else { continue }
             let y = ((footer ? row.maxY - 1 : row.midY) - viewport.minY).rounded(.down)
-            NSRect(x: leading, y: y, width: max(0, rightEdge - leading), height: 1).fill()
+            NSRect(x: leading, y: y, width: max(0, footerRight - leading), height: 1).fill()
         }
         for control in foldedRows where NSIntersectionRange(control.target, visible).length > 0 {
             guard let label = control.label, let box = foldTextRect(label),
                   let row = foldTextRect(label, line: true), dirtyInTranscript.intersects(row) else { continue }
-            let x = box.maxX + 10 - viewport.minX
-            let y = (row.midY - viewport.minY).rounded(.down)
+            let x = max(leading, box.maxX + AIReadingLanes.ordinalGap - viewport.minX)
+            let y = ((readingInkMidline(label) ?? row.midY) - viewport.minY).rounded(.down)
             if let hint = control.hint.flatMap({ foldTextRect($0) })?.offsetBy(dx: -viewport.minX, dy: 0) {
                 if x < hint.minX - 8 { NSRect(x: x, y: y, width: hint.minX - 8 - x, height: 1).fill() }
                 let after = hint.maxX + 8
-                if after < rightEdge { NSRect(x: after, y: y, width: rightEdge - after, height: 1).fill() }
-            } else if x < rightEdge {
-                NSRect(x: x, y: y, width: rightEdge - x, height: 1).fill()
+                if after < foldedRight { NSRect(x: after, y: y, width: foldedRight - after, height: 1).fill() }
+            } else if x < foldedRight {
+                NSRect(x: x, y: y, width: foldedRight - x, height: 1).fill()
             }
+        }
+        guard let graphics = NSGraphicsContext.current?.cgContext else { return }
+        for ordinal in turnOrdinals where NSLocationInRange(ordinal.sample.location, visible) {
+            guard let row = foldTextRect(NSRange(location: ordinal.sample.location, length: 1), line: true),
+                  dirtyInTranscript.intersects(row), let midline = readingInkMidline(ordinal.sample) else { continue }
+            let value = NSAttributedString(string: ordinal.label, attributes: [.font: AIReadingTypography.body,
+                                                                                .foregroundColor: palette.accent])
+            let line = CTLineCreateWithAttributedString(value)
+            let right = leading - AIReadingLanes.ordinalGap
+            let x = max(0, right - CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)))
+            let baseline = midline - viewport.minY + CTLineGetBoundsWithOptions(line, .useGlyphPathBounds).midY
+            graphics.saveGState()
+            graphics.translateBy(x: x, y: baseline)
+            graphics.scaleBy(x: 1, y: -1)
+            graphics.textMatrix = .identity
+            graphics.textPosition = .zero
+            CTLineDraw(line, graphics)
+            graphics.restoreGState()
         }
     }
 
     private func updateFoldOverlay() {
-        let hidden = (foldedRows.isEmpty && answerDividers.isEmpty) || reading.isHidden
+        let hidden = (turnOrdinals.isEmpty && foldedRows.isEmpty && answerDividers.isEmpty) || reading.isHidden
         if foldOverlay.isHidden != hidden { foldOverlay.isHidden = hidden }
         guard !hidden else { return }
         let clip = reading.contentView
@@ -1490,10 +1543,15 @@ enum AIKeychain {
         let point = transcript.convert(event.locationInWindow, from: nil)
         guard reading.documentVisibleRect.contains(point) else { return false }
         let visible = visibleCharacters(of: transcript)
+        let lanes = readingLanes
         var control = foldedRows.first {
-            guard NSIntersectionRange(visible, $0.target).length > 0,
+            guard point.x >= lanes.foldedLeading, point.x < lanes.foldedTrailing,
+                  NSIntersectionRange(visible, $0.target).length > 0,
                   let row = foldTextRect($0.target, line: true) else { return false }
             return point.y >= row.minY && point.y < row.maxY
+        }
+        if control == nil, let id = replyFooter(at: point) {
+            control = foldControls.last { $0.id == id && $0.label == nil }
         }
         if control == nil {
             let offset = transcript.characterIndexForInsertion(at: point)
@@ -1725,6 +1783,7 @@ enum AIKeychain {
                 if let range = activityRows[key]?.range { activityRows[key]?.range = transform(range) }
             }
             for index in answerDividers.indices { answerDividers[index].range = transform(answerDividers[index].range) }
+            for index in turnOrdinals.indices { turnOrdinals[index].sample = transform(turnOrdinals[index].sample) }
             for index in tablePlacements.indices {
                 tablePlacements[index].offset = transform(NSRange(location: tablePlacements[index].offset, length: 1)).location
             }
@@ -1798,9 +1857,12 @@ enum AIKeychain {
             for index in practicePlacements.indices where abs(practicePlacements[index].size.width - metadataWidth) >= 0.5 {
                 if let detail = practicePlacements[index].view as? AIActivityDetailView {
                     updateReadingPlacement(index, width: metadataWidth, height: detail.resize(to: metadataWidth), storage: storage)
-                } else if practicePlacements[index].view is AIPracticePanel {
-                    updateReadingPlacement(index, width: metadataWidth, height: practicePlacements[index].size.height, storage: storage)
                 }
+            }
+            let footerWidth = readingLanes.footerWidth
+            for index in practicePlacements.indices where practicePlacements[index].view is AIPracticePanel &&
+                abs(practicePlacements[index].size.width - footerWidth) >= 0.5 {
+                updateReadingPlacement(index, width: footerWidth, height: practicePlacements[index].size.height, storage: storage)
             }
         }
         for placement in tablePlacements {
@@ -2192,7 +2254,10 @@ enum AIKeychain {
             var markerStyle = attributes
             markerStyle[.foregroundColor] = palette.accent
             markerStyle[.texeedBranchMarker] = true
-            result.append(NSAttributedString(string: "[\(turnNumber):\(number)] ", attributes: markerStyle))
+            let marker = "[\(turnNumber):\(number)] "
+            markerStyle[.baselineOffset] = AIReadingTypography.headingNumberOffset(marker,
+                before: source.substring(with: heading.titleRange), attributes: attributes)
+            result.append(NSAttributedString(string: marker, attributes: markerStyle))
             if heading.titleLength > 0 { appendInline(heading.titleRange, attributes) }
             let closed = collapsedSections?[heading.key] == true
             if closed {
@@ -2600,10 +2665,14 @@ enum AIKeychain {
     private func answerMenu(_ event: NSEvent, in target: AIReadingTextView? = nil) -> NSMenu? {
         let reader = target ?? transcript
         let localPoint = reader.convert(event.locationInWindow, from: nil)
-        if reader === transcript, let id = replyFooter(at: localPoint) {
-            return makeReplyFooterMenu(id)
+        if reader === transcript {
+            if let id = replyFooter(at: localPoint), let turn = current?.turns.first(where: { $0.id == id }) {
+                return canReviseAnswer(turn) ? makeReplyFooterMenu(id) : nil
+            }
+            if let menu = questionMenu(at: localPoint) { return menu }
+            let lanes = readingLanes
+            guard localPoint.x >= lanes.textLeading - 5, localPoint.x < lanes.footerTrailing else { return nil }
         }
-        if reader === transcript, let menu = questionMenu(at: localPoint) { return menu }
         let formula = reader.contextFormula(at: localPoint)
         let picture = reader.pictureIndex(at: localPoint)
         let offset = picture ?? formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
@@ -2728,6 +2797,8 @@ enum AIKeychain {
     }
 
     private func replyFooter(at point: NSPoint) -> String? {
+        let lanes = readingLanes
+        guard point.x >= lanes.textLeading, point.x < lanes.footerTrailing else { return nil }
         let offset = transcript.characterIndexForInsertion(at: point)
         for footer in replyFooters where footer.range.location <= offset && offset <= NSMaxRange(footer.range) {
             let first = NSRange(location: footer.range.location, length: 1)
@@ -2751,9 +2822,10 @@ enum AIKeychain {
         let selection = transcript.selectedRange()
         guard selection.length == 0,
               let footer = replyFooters.first(where: { NSLocationInRange(selection.location, $0.range) }),
+              let turn = current?.turns.first(where: { $0.id == footer.id }), canReviseAnswer(turn),
               let rect = foldTextRect(NSRange(location: footer.range.location, length: 1), line: true),
               rect.intersects(transcript.visibleRect) else { return false }
-        makeReplyFooterMenu(footer.id).popUp(positioning: nil, at: NSPoint(x: rect.minX, y: rect.maxY), in: transcript)
+        makeReplyFooterMenu(footer.id).popUp(positioning: nil, at: NSPoint(x: readingLanes.textLeading, y: rect.maxY), in: transcript)
         return true
     }
 

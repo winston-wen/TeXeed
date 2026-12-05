@@ -30,7 +30,7 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
     const labels = ['整理这一轮', '请 AI 改这一轮', '编辑历史'];
     for (const [width, height] of fixture.windowTargetsDIP) {
       await page.setViewportSize({width, height});
-      await footer.scrollIntoViewIfNeeded();
+      await footer.evaluate(element => element.scrollIntoView({block: 'center', inline: 'nearest'}));
       await page.waitForTimeout(260);
       const locations = await footer.evaluate(el => {
         const box = el.getBoundingClientRect();
@@ -51,6 +51,8 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
         getSelection().addRange(range);
       });
       for (const [x, y] of locations) {
+        assert.equal(await footer.evaluate((element, point) =>
+          document.elementFromPoint(...point)?.closest('.turn-footer') === element, [x, y]), true);
         await page.mouse.click(x, y, {button: 'right'});
         assert.deepEqual(await popup.locator('button:visible').allTextContents(), labels);
         assert.equal(await page.evaluate(() => getSelection().toString()), '收到引用');
@@ -63,8 +65,9 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       await page.locator('#context-citing .answer p').click({button: 'right'});
       assert.equal(await popup.isHidden(), true);
       assert.equal(await page.locator('#revise-here').textContent(), '整理这一段');
+      await page.keyboard.press('Escape');
     }
-    await footer.click({button: 'right'});
+    await footer.locator('time').click({button: 'right'});
     await popup.getByRole('button', {name: '整理这一轮'}).click();
     await page.locator('#context-citing .revision-editor').waitFor();
     assert.equal(await page.locator('#composer').inputValue(), '保留原稿');

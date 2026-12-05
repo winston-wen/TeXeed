@@ -37,4 +37,23 @@ enum AIReadingTypography {
         return styled
     }
 
+    static func inkBounds(for text: NSAttributedString) -> CGRect {
+        CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(text), .useGlyphPathBounds)
+    }
+
+    static func headingNumberOffset(_ number: String, before title: String,
+                                    attributes: [NSAttributedString.Key: Any]) -> CGFloat {
+        let letters = title.drop(while: { !$0.isLetter })
+        guard let first = letters.first else { return 0 }
+        func isHan(_ character: Character) -> Bool {
+            character.unicodeScalars.contains { (0x3400...0x9FFF).contains($0.value) ||
+                (0xF900...0xFAFF).contains($0.value) || (0x20000...0x323AF).contains($0.value) }
+        }
+        let han = isHan(first)
+        let word = String(letters.prefix(while: { $0.isLetter && isHan($0) == han }))
+        let text = inkBounds(for: chatText(word, attributes: attributes))
+        let marker = inkBounds(for: chatText(number, attributes: attributes))
+        guard !text.isEmpty, !marker.isEmpty else { return 0 }
+        return text.midY - marker.midY - bodySize * 0.035
+    }
 }

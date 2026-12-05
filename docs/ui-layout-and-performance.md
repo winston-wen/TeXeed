@@ -1868,3 +1868,11 @@ AI 首次按中键，七对同步耗时差中位数为 +0.848 ms，净在用堆�
 同一个 AI 面板从 620 缩到 430 点再拉宽，Windows 和 AppKit 的普通回答首字、表格和图像均从面板左侧第 56 点排列，正文及表格视口宽度依次为 485、295、485 点。已发送引文保留 511、321、511 点的独立折行宽度，带提问和只有引文的同段中文分别折成三行、四行、三行。两类引文的右键标签、复制和全选作用于该处引文。宽表格的实际内容宽度维持 645 点，表格控制自己的横向滚动。 [隐藏 AppKit 夹具](../tests/TeXeed.Mac.Tests/ai_reading_lanes_native/run.py) · [原生布局和菜单](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-geometry.json) · [原生图片](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-images.json) · [原型同宽对照](../tests/performance-baselines/macos-ai-reading-lanes-20261205/browser-geometry.json)
 
 在相同隐藏 AppKit 夹具中，与构建 42 的 `a393dcc` 交替运行五对优化构建。每个进程先测 620 再测 430 点，首对用作预热。构建 43 未改阅读区源码。实例可见控件均为 26 个。620/430 点的每对首次排版耗时中位差为 +0.40/+0.07 毫秒，包含延后布局并扣除固定等待后的中位差为 +0.04/+1.77 毫秒。净在用堆配对中位差为 +1,376/−2,416 字节，各次测量随字体及排版分配波动。430 点的样本共用同一进程的字体缓存，净在用堆也包含前一窗口释放的对象。 [原始配对样本](../tests/performance-baselines/macos-ai-reading-lanes-20261205/native-performance.json)
+
+### AI 提问、轮号和回复页脚对齐
+
+提问、已发送引文、回复时间和分隔线从正文首字所在列起排。提问沿用引文宽度，时间与分隔线在 620 和 430 点面板内各宽 524 和 334 点，时间行高 26.5 点。Windows 私有窗口实测分隔线在距页脚顶边 42.5 点处，Mac 的 1 倍像素快照落在第 42 行。时间右侧的空白仍可唤出该轮页脚菜单，轮号左栏保持独立。 [Windows 原版页脚读数](../tests/performance-baselines/macos-ai-turn-alignment-20261206/windows-footer-geometry.json)
+
+展开轮号位于正文左侧，绘制右边界与首字间隔 10 点。轮号与提问首行的实际字形中线对齐，只有引文时采用引文首行。AppKit 复用阅读覆盖层，并用隐藏位图核对两种轮号。一级标题编号与汉字标题的可见中线相差 0.34 点。折叠轮从面板左侧第 8 点起命中，Windows、Mac 和浏览器均验证第 7 点无效、第 9 点有效。两端按 620→430→620 点复测，首行均从第 56 点起排，纯引文依次折成 3、4、3 行。原版轮号与三个对应首行的墨迹中心差均为 0 DIP，数据来自实际 WPF 绘制树。 [原版轮号读数](../tests/performance-baselines/macos-ai-turn-alignment-20261206/windows-ordinal-geometry.json) · [Mac 原生复测](../tests/TeXeed.Mac.Tests/ai_reading_lanes_native/run.py) · [浏览器复测](../prototypes/ai-chat-v02/reading-lanes-browser.test.cjs)
+
+同一台 Mac 与构建 44（`d183096`）交错运行七对优化构建。每个进程依次测 620 和 430 点的同一会话。首次排版的配对耗时中位差为 +0.35/+0.02 毫秒。计入延迟布局并绘制一次可见文字和阅读覆盖层后为 +1.66/+1.43 毫秒。可见控件均为 26 个。完整绘制后两种宽度的净在用堆配对中位差为 +201,376/−3,264 B，跳过绘制时为 +134,640/−4,368 B。宽窗口在绘制前已有较高的留存，占用受首次字体和布局缓存的波动影响。绘制使用现有阅读覆盖层，随可见区域绘制轮号。 [完整绘制样本](../tests/performance-baselines/macos-ai-turn-alignment-20261206/native-performance.json) · [省略绘制的样本](../tests/performance-baselines/macos-ai-turn-alignment-20261206/native-without-paint.json)

@@ -95,9 +95,10 @@ details[open]>summary:before { transform:rotate(90deg) }
 .turn:last-child { margin-bottom:0 }
 .question,.answer,.snapshot-scroll { font:var(--reading-font)/var(--reading-line) var(--serif); font-weight:400; font-synthesis:none }
 .question { position:relative; background:transparent; border:0; padding:0; white-space:normal }
-.turn-number { position:absolute; right:calc(100% + .625em); top:0; color:#d8c09b; white-space:nowrap; font:var(--reading-font)/var(--reading-line) var(--serif); font-variant-numeric:tabular-nums; user-select:none }
+.turn-number { position:absolute; right:calc(100% + 10px); top:0; color:#d8c09b; white-space:nowrap; font:var(--reading-font)/var(--reading-line) var(--serif); font-variant-numeric:tabular-nums; user-select:none; pointer-events:none }
 .user-bookmark-marker { position:absolute; right:calc(100% + 8px); width:10px; height:13px; color:#d8c09b; opacity:.8; pointer-events:none; user-select:none }
 .user-bookmark-marker svg { display:block; width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round }
+.question-text { margin-right:min(13px,max(0px,calc(100% - 80px))) }
 .question-text:empty { display:none }
 .question pre { font-family:var(--code-font) }
 .segments { margin:0; padding:0 }
@@ -110,10 +111,10 @@ details[open]>summary:before { transform:rotate(90deg) }
 .sent-time[role=button] { cursor:pointer }
 .turn-footer { margin:0; padding:0; border-radius:2px }
 .turn-footer[role=button] { cursor:pointer; user-select:none }
-.fold-line { display:flex; align-items:center; column-gap:.625em; margin-left:calc(8px - var(--ordinal-gutter)); min-height:var(--reading-line); user-select:none; font:var(--reading-font)/var(--reading-line) var(--serif) }
+.fold-line { display:flex; align-items:center; column-gap:10px; margin-left:-48px; margin-right:calc(0px - var(--extra-ordinals)); min-height:var(--reading-line); user-select:none; font:var(--reading-font)/var(--reading-line) var(--serif) }
 .turn.within-fold-run { margin-bottom:0 }
 .fold-line[data-turn-divider], .fold-line[data-fold-run-line] { cursor:pointer }
-.fold-number { color:#d8c09b; min-width:calc(var(--ordinal-gutter) - 8px - .625em); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
+.fold-number { color:#d8c09b; min-width:38px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
 .fold-track { display:flex; align-items:center; flex:1 }
 .fold-line:not(.has-hint)::after, .fold-track::after { content:""; flex:1; border-top:1px solid var(--line) }
 .fold-track::before { content:""; flex:0 1 4em; border-top:1px solid var(--line) }
@@ -123,7 +124,7 @@ details[open]>summary:before { transform:rotate(90deg) }
 .retry-turn { font:inherit; line-height:inherit; color:var(--accent); background:transparent; border:0; padding:0 4px; margin-left:12px; vertical-align:baseline }
 .answer>.passage:last-child { margin-bottom:0 }
 .answer-divider { height:0; border:0; border-top:1px solid var(--line); margin-top:16px; background:none }
-.answer-start-divider { height:0; border-top:1px solid var(--line); margin:16px 0 }
+.answer-start-divider { height:0; border-top:1px solid var(--line); margin:8px 0 }
 .thinking-label { display:inline-flex; align-items:center; gap:7px }
 .thinking-dot { display:inline-block; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid #a8bc9c; border-radius:50%; background:#a8bc9c; animation:thinking-breathe 1.6s ease-in-out infinite }
 @keyframes thinking-breathe { 0%,100%{opacity:.4} 50%{opacity:1} }
