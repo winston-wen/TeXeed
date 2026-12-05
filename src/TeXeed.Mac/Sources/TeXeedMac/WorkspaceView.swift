@@ -11,6 +11,7 @@ struct Palette {
     var ink: NSColor { color(0xfff1f3, 0x24292f) }
     var muted: NSColor { color(0xc3b7b8, 0x57606a) }
     var accent: NSColor { color(0xf9cc6c, 0x0969da) }
+    var thinking: NSColor { color(0x80c693, 0x1a7f37) }
     var line: NSColor { color(0x403838, 0xd0d7de) }
 
     private func color(_ darkValue: UInt32, _ lightValue: UInt32) -> NSColor {

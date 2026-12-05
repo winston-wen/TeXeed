@@ -1,9 +1,10 @@
 import AppKit
+import CoreText
 
 @main struct IntegratedPractice {
     @MainActor static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.prohibited)
+        app.setActivationPolicy(.accessory)
         Task {
             do { try await run(); exit(0) }
             catch { trace(error.localizedDescription); exit(1) }
@@ -15,13 +16,13 @@ import AppKit
 
     @MainActor static func run() async throws {
         trace("start native form host")
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 840, height: 720),
+        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: 840, height: 720),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let path = CommandLine.arguments[1]
         let view = AIWorkspaceView(frame: window.contentView!.bounds)
         window.contentView = view
-        window.orderFrontRegardless()
+        window.orderFront(nil)
         let controller = AIWorkspaceController(view: view, window: window)
         controller.show(root: path)
         trace("shown controller " + path)
@@ -68,7 +69,80 @@ import AppKit
                 button("勾选确认", in: resumed)?.state == .on &&
                 button("确认并继续", in: resumed)?.isEnabled == true
         }
-        click(button("确认并继续", in: resumed)!)
+        let reader = views(resumed).compactMap { $0 as? AIReadingTextView }.first!
+        let outer = reader.enclosingScrollView!.contentView
+        let before = outer.bounds.origin.y
+        let waiting = reader.string.components(separatedBy: "等待你确认答案").count - 1 + labels("等待你确认答案", in: reader).count
+        let waitingY = labels("等待你确认答案", in: reader).first.map { $0.convert($0.bounds, to: outer).midY }
+        let oldConfirm = button("确认并继续", in: resumed)!
+        let measuring = CommandLine.arguments.contains("--measure")
+        let initialBytes = heapBytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        click(oldConfirm)
+        click(oldConfirm)
+        let inputMs = (ProcessInfo.processInfo.systemUptime - start) * 1_000
+        let entered = CommandLine.arguments[2], release = CommandLine.arguments[3]
+        defer { _ = FileManager.default.createFile(atPath: release, contents: Data()) }
+        try await until("first continuation reaches the held server request", interval: .milliseconds(8)) {
+            FileManager.default.fileExists(atPath: entered)
+        }
+        try await Task.sleep(for: .milliseconds(40))
+        let pending = labels("等待 AI 响应", in: reader)
+        let outside = labels("等待 AI 响应", in: resumed).filter { !$0.isDescendant(of: reader) }
+        let dots = views(reader).filter { $0.identifier?.rawValue == "AIPracticeContinuationIndicator" && !$0.isHiddenOrHasHiddenAncestor }
+        let drift = outer.bounds.origin.y - before
+        trace("waitingLabels=\(waiting) pendingInside=\(pending.count) pendingOutside=\(outside.count) activeLights=\(dots.count) outerDelta=\(drift)")
+        if measuring {
+            let visibleControls = views(reader).filter {
+                ($0 is NSControl || $0 is NSTextView) && $0 !== reader && !$0.isHiddenOrHasHiddenAncestor &&
+                    reader.visibleRect.intersects($0.convert($0.bounds, to: reader))
+            }.count
+            let settledMs = (ProcessInfo.processInfo.systemUptime - start) * 1_000
+            let bytes = heapBytes() - initialBytes
+            let sample = ["inputMs": inputMs, "settledMs": settledMs, "liveHeapDeltaBytes": Double(bytes),
+                          "visibleReaderControls": Double(visibleControls), "activeLights": Double(dots.count), "outerDelta": drift]
+            let formatted = try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys)
+            print(String(decoding: formatted, as: UTF8.self))
+            FileManager.default.createFile(atPath: release, contents: Data())
+            try await until("settle the held request before retiring the probe") {
+                await snapshot(path)?.conversations.first?.turns.first?.form?.state == .retry
+            }
+            resumedController.close()
+            await resumedController.finishCleanup()
+            window.close()
+            return
+        }
+        guard waiting == 1, pending.count == 1, outside.isEmpty, dots.count == 1, abs(drift) < 0.5,
+              button("确认并继续", in: resumed) == nil, button("结束本轮", in: resumed) == nil,
+              pending[0].font?.pointSize == 13, dots[0].bounds.size == NSSize(width: 13, height: 13),
+              dots[0].layer?.animationKeys()?.isEmpty == false,
+              let waitingY, abs(pending[0].convert(pending[0].bounds, to: outer).midY - waitingY) < 0.5 else {
+            throw BridgeError(message: "The original turn lost its single, stable continuation status.")
+        }
+        let stamp = pending[0]
+        let mark = CTLineCreateWithAttributedString(stamp.attributedStringValue)
+        let ink = CTLineGetBoundsWithOptions(mark, .useGlyphPathBounds)
+        let axisFromBottom = stamp.lastBaselineOffsetFromBottom + ink.midY
+        let stampY = stamp.isFlipped ? stamp.bounds.maxY - axisFromBottom : stamp.bounds.minY + axisFromBottom
+        let visibleInkAxis = stamp.convert(NSPoint(x: 0, y: stampY), to: reader).y
+        let lightAxis = dots[0].convert(NSPoint(x: dots[0].bounds.midX, y: dots[0].bounds.midY), to: reader).y
+        guard abs(visibleInkAxis - lightAxis) < 0.6 else {
+            throw BridgeError(message: "Continuation light axis \(lightAxis) misses visible ink axis \(visibleInkAxis).")
+        }
+        let statusView = stamp.superview!
+        doubleClick(statusView, at: NSPoint(x: statusView.bounds.midX, y: statusView.bounds.midY))
+        try await until("folding the owner detaches and stops its status light") {
+            labels("等待 AI 响应", in: reader).isEmpty && dots[0].layer?.animationKeys() == nil
+        }
+        let folded = (reader.string as NSString).range(of: "[1]")
+        let foldedRect = reader.firstRect(forCharacterRange: folded, actualRange: nil)
+        let row = window.convertFromScreen(foldedRect)
+        doubleClick(reader, at: reader.convert(NSPoint(x: row.midX, y: row.midY), from: nil))
+        try await until("unfolding restores only the original turn's live light") {
+            labels("等待 AI 响应", in: reader).count == 1 && dots[0].layer?.animationKeys()?.isEmpty == false
+        }
+        trace("13pt footer ink-axis drift \(abs(visibleInkAxis - lightAxis)); outer drift 0; active fold and unfold stop and restore exactly one light")
+        FileManager.default.createFile(atPath: release, contents: Data())
         try await until("C# accepts confirmed reply and AppKit shows retry") {
             let book = await snapshot(path)
             return book?.conversations.first?.turns.first?.form?.state == .retry && button("重试继续", in: resumed) != nil
@@ -78,7 +152,7 @@ import AppKit
         click(retry)
         try await until("second native textarea appears in same turn") {
             let book = await snapshot(path)
-            return book?.conversations.first?.turns.count == 1 &&
+            return book?.conversations.first?.turns.count == 2 &&
                 book?.conversations.first?.turns.first?.form?.state == .waiting &&
                 views(resumed).compactMap { $0 as? NSTextView }.contains { $0.accessibilityLabel() == "explain" }
         }
@@ -88,10 +162,16 @@ import AppKit
         second.insertText("后续确认文本\n第二行", replacementRange: second.selectedRange())
         try await until("second exercise can confirm") { button("确认并继续", in: resumed)?.isEnabled == true }
         click(button("确认并继续", in: resumed)!)
+        try await until("the original footer switches from waiting to streamed generation") {
+            labels("正在生成回复", in: reader).count == 1 && reader.string.contains("已完成原轮。") &&
+                labels("正在生成回复", in: resumed).allSatisfy { $0.isDescendant(of: reader) }
+        }
+        FileManager.default.createFile(atPath: CommandLine.arguments[4], contents: Data())
         try await until("answer continues same round") {
             let b = await snapshot(path)
             let c = b?.conversations.first
-            return c?.turns.count == 1 && c?.turns.first?.id == "original-turn" &&
+            return c?.turns.map(\.id) == ["original-turn", "unrelated-turn"] &&
+                   views(reader).allSatisfy { $0.identifier?.rawValue != "AIPracticeContinuationIndicator" || $0.isHiddenOrHasHiddenAncestor } &&
                    c?.turns.first?.answer.contains("已完成原轮。") == true && c?.draft == "保留下一条问题草稿"
         }
         trace("finished same round")
@@ -117,6 +197,13 @@ import AppKit
         if let action = button.action { NSApp.sendAction(action, to: button.target, from: button) }
     }
 
+    @MainActor static func doubleClick(_ view: NSView, at point: NSPoint) {
+        let click = NSEvent.mouseEvent(with: .leftMouseDown, location: view.convert(point, to: nil),
+            modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: view.window!.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 2, pressure: 1)!
+        view.mouseDown(with: click)
+    }
+
     @MainActor static func views(_ view: NSView) -> [NSView] {
         [view] + view.subviews.flatMap(views)
     }
@@ -129,16 +216,28 @@ import AppKit
         views(view).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == name && !$0.isHiddenOrHasHiddenAncestor }
     }
 
+    @MainActor static func labels(_ text: String, in view: NSView) -> [NSTextField] {
+        views(view).compactMap { $0 as? NSTextField }.filter { $0.stringValue == text && !$0.isHiddenOrHasHiddenAncestor }
+    }
+
     static func snapshot(_ path: String) async -> AINotebook? {
         var request = BridgeRequest("aiNotebook")
         request.root = path
         return try? await Bridge.required(request)
     }
 
-    @MainActor static func until(_ label: String, _ condition: @MainActor () async -> Bool) async throws {
-        for _ in 0..<90 {
+    static func heapBytes() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+
+    @MainActor static func until(_ label: String, interval: Duration = .milliseconds(95),
+                                 _ condition: @MainActor () async -> Bool) async throws {
+        let clock = ContinuousClock(), deadline = clock.now + .seconds(8)
+        while clock.now < deadline {
             if await condition() { return }
-            try await Task.sleep(for: .milliseconds(95))
+            try await Task.sleep(for: interval)
         }
         throw BridgeError(message: "Timed out: " + label)
     }

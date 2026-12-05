@@ -11,14 +11,13 @@ window.turnDecision=(()=>{
     if(!question&&!turn.decisions?.length)return '';
     const history=(turn.decisions||[]).map(recordHtml).join('');
     if(!question)return history;
-    if(question.confirmed)return history+recordHtml({question:question.question,answer:question.draft});
-    const value=String(question.draft||''),id=esc(question.id);
+    const value=String(question.draft||''),id=esc(question.id),locked=question.confirmed?' disabled':'';
     const fields=question.options?question.options.map(option=>
-      '<label><input type="radio" name="'+id+'" data-decision-input value="'+esc(option)+'"'+(option===value?' checked':'')+'> '+esc(option)+'</label>').join(''):
-      '<textarea rows="3" data-decision-input aria-labelledby="question-'+id+'">'+esc(value)+'</textarea>';
+      '<label><input type="radio" name="'+id+'" data-decision-input value="'+esc(option)+'"'+(option===value?' checked':'')+locked+'> '+esc(option)+'</label>').join(''):
+      '<textarea rows="3" data-decision-input aria-labelledby="question-'+id+'"'+locked+'>'+esc(value)+'</textarea>';
     return history+'<section class="decision-question" aria-labelledby="question-'+id+'" data-decision="'+id+'"><p id="question-'+id+'">'+esc(question.question)+'</p>'+
-      fields+'<div class="decision-actions"><button type="button" data-decision-action="confirm"'+(value.trim()?'':' disabled')+
-      '>确认并继续</button><button type="button" data-decision-action="cancel">结束本轮</button></div></section>';
+      fields+'<div class="decision-actions"'+(locked?' aria-hidden="true"':'')+'><button type="button" data-decision-action="confirm"'+(locked||!value.trim()?' disabled':'')+
+      '>确认并继续</button><button type="button" data-decision-action="cancel"'+locked+'>结束本轮</button></div></section>';
   }
   function showWait(turn){
     const article=document.getElementById(turn.id);
@@ -56,7 +55,7 @@ window.turnDecision=(()=>{
   }
   function resume(conversation,turn){
     const question=turn.decision,viewVersion=readingRestoreVersion;
-    const job={turn,pendingStatus:'AI 正在继续本轮',timers:[]};
+    const job={turn,timers:[]};
     requests.set(conversation.id,job);
     job.timers.push(setTimeout(()=>{
       if(requests.get(conversation.id)!==job)return;
@@ -91,7 +90,7 @@ window.turnDecision=(()=>{
   document.addEventListener('input',event=>{
     if(!event.target.matches('[data-decision-input]'))return;
     const turn=decisionFor(event.target);
-    if(!turn)return;
+    if(!turn||turn.decision.confirmed)return;
     turn.decision.draft=event.target.value;persist();
     event.target.closest('.decision-question').querySelector('[data-decision-action=confirm]').disabled=!event.target.value.trim();
   });
@@ -99,7 +98,7 @@ window.turnDecision=(()=>{
     const button=event.target.closest('[data-decision-action]');
     if(!button)return;
     const turn=decisionFor(button);
-    if(!turn)return;
+    if(!turn||turn.decision.confirmed)return;
     const question=turn.decision,cancelled=button.dataset.decisionAction==='cancel';
     if(!cancelled){
       if(!question.draft?.trim()||(question.options&&!question.options.includes(question.draft)))return;

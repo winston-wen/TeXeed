@@ -104,6 +104,7 @@ module.exports=async function checkAnnotationRevision(page){
  assert.match((await snapshot())[8],/d=b-a\+x/);
  await setup();await attach(source,'改公式6，拆成两条。');await page.locator('#send').click();
  await decision.locator('textarea').fill('$$d=b$$\n\n$$d=a$$');await confirm.click();
+ await decision.filter({hasText:/哪道公式承接/}).waitFor();
  assert.match(await decision.innerText(),/哪道公式承接/);assert.deepEqual((await histories()).filter(Boolean),[]);
  await decision.locator('textarea').fill('$$d=b$$\n\n$$d=a\\label{eq:gap}$$');await confirm.click();
  await page.locator('.thinking-dot').waitFor({state:'detached'});

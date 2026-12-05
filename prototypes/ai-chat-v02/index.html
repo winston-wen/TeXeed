@@ -757,7 +757,7 @@ function pendingStatusHtml(job){
  return '<span class="thinking-label" role="status"><span class="pending-label-text">'+esc(job.pendingStatus||'等待 AI 响应')+'</span><span class="thinking-dot" aria-hidden="true"></span></span>';
 }
 function turnHtml(t,index=0,turns=[t]){
- const thinking=running?.turn.id===t.id,canFold=!thinking,end=turnEnd(t);
+ const thinking=running?.turn.id===t.id,canFold=!thinking||t.decision?.confirmed,end=turnEnd(t);
  const order=(t.segments||[]).map((s,i)=>({s,key:t.id+'/'+(s.id||i)})).filter(({s})=>!isConnectionStatus(s));
  const final=order.findIndex(({s})=>s.kind==='final');
  const proof=order.findIndex(({s})=>s.kind==='activity'&&/^公式排版检查通过/.test(s.text));
@@ -778,7 +778,7 @@ function turnHtml(t,index=0,turns=[t]){
 }
 function transcriptRows(turns){
  const rows=[];
- const folded=i=>turns[i]?.collapsed&&turns[i].id!==running?.turn.id;
+ const folded=i=>turns[i]?.collapsed&&(turns[i].id!==running?.turn.id||turns[i].decision?.confirmed);
  const foldGroup=i=>{
   const group=turns[i].foldGroup;
   return group&&(folded(i-1)&&turns[i-1].foldGroup===group||folded(i+1)&&turns[i+1].foldGroup===group)?group:'';
@@ -926,7 +926,7 @@ function alignReadingInk(headingsChanged=true,scope=document){
 }
 function toggleTurn(t,control){
  const turns=current().turns,index=turns.indexOf(t);
- if(index<0||running?.turn.id===t.id)return;
+ if(index<0||running?.turn.id===t.id&&!t.decision?.confirmed)return;
  const expanding=t.collapsed;
  const offset=(control.closest('.fold-line')||control).getBoundingClientRect().top;
  let first=index;

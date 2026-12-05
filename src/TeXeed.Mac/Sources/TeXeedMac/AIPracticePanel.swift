@@ -42,6 +42,7 @@ struct AIPracticeState: Decodable, Equatable {
     var onAttachment: ((AIPracticeEdit, String) -> Void)?
     var onAction: ((Action) -> Void)?
     var onResize: (() -> Void)?
+    var onStampClick: ((NSEvent) -> Void)?
 
     private struct Position: Hashable {
         let segment: String
@@ -51,7 +52,7 @@ struct AIPracticeState: Decodable, Equatable {
 
     private let stack = NSStackView()
     private let footer = NSStackView()
-    private let notice = NSTextField(labelWithString: "")
+    private let notice = AIPracticeFooterStatus(frame: .zero)
     private let confirmButton = ActionButton("确认并继续", fire: {})
     private let secondaryButton = ActionButton("结束本轮", fire: {})
     private let inline: Bool
@@ -59,6 +60,8 @@ struct AIPracticeState: Decodable, Equatable {
     private var order: [Position] = []
     private var state: AIPracticeState?
     private var busy = false
+    private var phase: String?
+    private var palette = Palette(dark: true)
     private var unlockPopover: NSPopover?
 
     init(inline: Bool = false) {
@@ -67,17 +70,17 @@ struct AIPracticeState: Decodable, Equatable {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
-        stack.edgeInsets = NSEdgeInsets(top: 2, left: 4, bottom: 4, right: 4)
+        stack.edgeInsets = NSEdgeInsets(top: 2, left: 0, bottom: 4, right: 4)
         addPinned(stack, to: self)
         footer.orientation = .horizontal
         footer.alignment = .centerY
-        footer.spacing = 11
-        notice.textColor = .secondaryLabelColor
+        footer.spacing = 8
         notice.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        notice.setContentHuggingPriority(.required, for: .horizontal)
+        notice.onStampClick = { [weak self] in self?.onStampClick?($0) }
         footer.addArrangedSubview(notice)
-        footer.addArrangedSubview(NSView())
-        footer.addArrangedSubview(secondaryButton)
         footer.addArrangedSubview(confirmButton)
+        footer.addArrangedSubview(secondaryButton)
         stack.addArrangedSubview(footer)
         footer.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -8).isActive = true
         confirmButton.fire = { [weak self] in
@@ -95,6 +98,13 @@ struct AIPracticeState: Decodable, Equatable {
     required init?(coder: NSCoder) { nil }
 
     var needsFooter: Bool { !footer.isHidden }
+    var replacesAnswerTime: Bool { phase != nil || state?.state == .waiting }
+
+    func setReplyProgress(_ phase: String?, palette: Palette) {
+        self.phase = phase
+        self.palette = palette
+        updateFooter()
+    }
 
     func inlineControl(segmentId: String, token: String, occurrence: Int) -> AIPracticeControl? {
         rows[Position(segment: segmentId, token: token, occurrence: occurrence)]
@@ -162,13 +172,17 @@ struct AIPracticeState: Decodable, Equatable {
         guard let state else { return }
         let waiting = state.state == .waiting
         let retry = state.state == .retry
-        footer.isHidden = !waiting && !retry && !state.canUnlock
-        notice.stringValue = waiting ? "等待你确认答案" : retry ? "本轮已中止" : ""
+        let continuing = phase != nil
+        footer.isHidden = !continuing && !waiting && !retry && !state.canUnlock
+        let stamp = phase ?? (waiting ? "等待你确认答案" : retry ? "本轮已中止" : "")
+        notice.display(stamp, progress: continuing, palette: palette)
+        notice.isHidden = stamp.isEmpty
         confirmButton.title = retry ? "重试继续" : "确认并继续"
-        confirmButton.isHidden = !waiting && !retry
+        confirmButton.isHidden = continuing || (!waiting && !retry)
         confirmButton.isEnabled = !busy && (retry || state.canConfirm)
+        confirmButton.toolTip = waiting ? (state.canConfirm ? "提交这道题的答案，在本轮继续" : "请先填写或选择答案") : "重试继续"
         secondaryButton.title = waiting ? "结束本轮" : "解锁后重新填写"
-        secondaryButton.isHidden = !waiting && !state.canUnlock
+        secondaryButton.isHidden = continuing || (!waiting && !state.canUnlock)
         secondaryButton.isEnabled = !busy
     }
 

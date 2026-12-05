@@ -1,0 +1,139 @@
+{
+  "baseline": "e28d596",
+  "chromium": "159.0.8154.6",
+  "viewport": [
+    1250,
+    900
+  ],
+  "scenario": "Confirm the same selected answer on one saved question. Two warmups, seven measured runs. Settled wall time includes the simulated response delay; CPU and JS click timings exclude the idle wait.",
+  "previous": [
+    {
+      "clickMs": 0.5999999940395355,
+      "settledMs": 1731.2999999970198,
+      "pendingLamps": 1,
+      "controlsAfterClick": 0,
+      "finalControls": 1,
+      "cpuMs": 3.3359999999999985,
+      "sampledBytes": 102796
+    },
+    {
+      "clickMs": 0.6000000014901161,
+      "settledMs": 1729,
+      "pendingLamps": 1,
+      "controlsAfterClick": 0,
+      "finalControls": 1,
+      "cpuMs": 2.9570000000000007,
+      "sampledBytes": 75028
+    },
+    {
+      "clickMs": 0.6999999955296516,
+      "settledMs": 1730,
+      "pendingLamps": 1,
+      "controlsAfterClick": 0,
+      "finalControls": 1,
+      "cpuMs": 3.107999999999997,
+      "sampledBytes": 76804
+    },
+    {
+      "clickMs": 0.6999999955296516,
+      "settledMs": 1730.3999999985099,
+      "pendingLamps": 1,
+      "controlsAfterClick": 0,
+      "finalControls": 1,
+      "cpuMs": 2.979999999999997,
+      "sampledBytes": 98956
+    },
+    {
+      "clickMs": 0.5,
+      "settledMs": 1728.8999999985099,
+      "pendingLamps": 1,
+      "controlsAfterClick": 0,
+      "finalControls": 1,
+      "cpuMs": 2.997,
+      "sampledBytes": 74576
+    },
+    {
+      "clickMs": 0.5,
+      "settledMs": 1729.6000000014901,
+      "pendingLamps": 1,
+      "controlsAfterClick": 0,
+      "finalControls": 1,
+      "cpuMs": 3.1959999999999837,
+      "sampledBytes": 59160
+    },
+    {
+      "clickMs": 0.6000000014901161,
+      "settledMs": 1728.8999999985099,
+      "pendingLamps": 1,
+      "controlsAfterClick": 0,
+      "finalControls": 1,
+      "cpuMs": 3.219999999999999,
+      "sampledBytes": 112264
+    }
+  ],
+  "current": [
+    {
+      "clickMs": 0.6999999955296516,
+      "settledMs": 1730.1999999955297,
+      "pendingLamps": 1,
+      "controlsAfterClick": 2,
+      "finalControls": 1,
+      "cpuMs": 3.1890000000000036,
+      "sampledBytes": 91848
+    },
+    {
+      "clickMs": 0.6000000014901161,
+      "settledMs": 1729.5,
+      "pendingLamps": 1,
+      "controlsAfterClick": 2,
+      "finalControls": 1,
+      "cpuMs": 3.048000000000002,
+      "sampledBytes": 97084
+    },
+    {
+      "clickMs": 0.5,
+      "settledMs": 1730.2000000029802,
+      "pendingLamps": 1,
+      "controlsAfterClick": 2,
+      "finalControls": 1,
+      "cpuMs": 3.469999999999999,
+      "sampledBytes": 79820
+    },
+    {
+      "clickMs": 0.8000000044703484,
+      "settledMs": 1729.2000000029802,
+      "pendingLamps": 1,
+      "controlsAfterClick": 2,
+      "finalControls": 1,
+      "cpuMs": 8.582,
+      "sampledBytes": 78976
+    },
+    {
+      "clickMs": 1.7999999970197678,
+      "settledMs": 1724.7999999970198,
+      "pendingLamps": 1,
+      "controlsAfterClick": 2,
+      "finalControls": 1,
+      "cpuMs": 5.098000000000013,
+      "sampledBytes": 95240
+    },
+    {
+      "clickMs": 0.6000000014901161,
+      "settledMs": 1730.5,
+      "pendingLamps": 1,
+      "controlsAfterClick": 2,
+      "finalControls": 1,
+      "cpuMs": 3.0690000000000026,
+      "sampledBytes": 52744
+    },
+    {
+      "clickMs": 0.7000000029802322,
+      "settledMs": 1730.1000000014901,
+      "pendingLamps": 1,
+      "controlsAfterClick": 2,
+      "finalControls": 1,
+      "cpuMs": 3.4399999999999977,
+      "sampledBytes": 89580
+    }
+  ]
+}

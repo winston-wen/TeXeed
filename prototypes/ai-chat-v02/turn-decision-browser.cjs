@@ -36,14 +36,27 @@ module.exports=async function checkTurnDecision(page){
   assert.equal(await form.getAttribute('data-decision'),questionId);
   assert(await form.getByLabel('先看例子').isChecked());
   await page.locator('#composer').fill('保留第二份主草稿');
+  await page.evaluate(()=>{
+    current().turns[1].answer=Array.from({length:32},(_,i)=>'后来问题的第 '+i+' 段。').join('\n\n');
+    renderTurns();persist();
+  });
   const ids=await page.evaluate(()=>current().turns.map(t=>t.id));
+  await confirm.scrollIntoViewIfNeeded();
+  const reader=page.locator('#reader'),origin=await reader.evaluate(el=>el.scrollTop);
   await confirm.dblclick();await lamp.waitFor();
-  assert.equal(await turn.locator('[role=status]').innerText(),'AI 正在继续本轮');
+  assert.equal(await turn.locator('[role=status]').innerText(),'等待 AI 响应');
+  assert.equal(await page.locator('#thread .thinking-dot').count(),1);
+  assert.equal(await page.getByRole('button',{name:'确认并继续'}).count(),0);
+  assert(await form.getByLabel('先看例子').isChecked());assert(await form.getByLabel('先看例子').isDisabled());
+  assert.equal(await reader.evaluate(el=>el.scrollTop),origin);
   const light=await lamp.evaluate(el=>{
     const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
     return {width:rect.width,height:rect.height,font:parseFloat(style.fontSize),animation:style.animationName};
   });
   assert.deepEqual(light,{width:13,height:13,font:13,animation:'thinking-breathe'});
+  await turn.locator('.turn-footer').dblclick();
+  assert.equal(await page.locator('#thread .thinking-dot').count(),0);
+  await turn.locator('.fold-line').dblclick();await lamp.waitFor();
   if(process.env.TEXEED_REVISION_ARTIFACTS)await page.locator('#reader').screenshot({path:path.join(process.env.TEXEED_REVISION_ARTIFACTS,'decision-resuming.png')});
   await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await lamp.waitFor();
   const blink=await lamp.evaluate(el=>{

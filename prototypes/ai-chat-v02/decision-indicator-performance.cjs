@@ -28,7 +28,8 @@ async function measure(browser,index){
       const startCpu=await cpu();
       const sample=await page.evaluate(async()=>{
         const root=document.querySelector('#measured'),start=performance.now();
-        const countControls=()=>[...document.querySelectorAll('#measured :is(button,input,textarea,select)')].filter(el=>el.getClientRects().length).length;
+        const countControls=()=>[...document.querySelectorAll('#measured :is(button,input,textarea,select)')]
+          .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').length;
         root.querySelector('[data-decision-action=confirm]').click();
         const clickMs=performance.now()-start,controlsAfterClick=countControls(),pendingLamps=document.querySelectorAll('#measured .thinking-dot').length;
         const completed=()=>current().turns[0].answeredAt;
@@ -49,9 +50,9 @@ async function measure(browser,index){
   return samples;
 }
 (async()=>{
-  const [previous,output]=process.argv.slice(2),browser=await chromium.launch({headless:true,executablePath:process.env.TEXEED_BROWSER_PATH});
+  const [previous,output,baseline='bc4caa1']=process.argv.slice(2),browser=await chromium.launch({headless:true,executablePath:process.env.TEXEED_BROWSER_PATH});
   try{
-    const report={baseline:'bc4caa1',chromium:browser.version(),viewport:[1250,900],scenario:'Confirm the same selected answer on one saved question. Two warmups, seven measured runs. The current prototype uses the initial simulated request delay (1700 ms); CPU and JS click timings exclude the idle wait.',
+    const report={baseline,chromium:browser.version(),viewport:[1250,900],scenario:'Confirm the same selected answer on one saved question. Two warmups, seven measured runs. Settled wall time includes the simulated response delay; CPU and JS click timings exclude the idle wait.',
       previous:await measure(browser,previous),current:await measure(browser,path.join(__dirname,'index.html'))};
     fs.mkdirSync(path.dirname(output),{recursive:true});
     fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');

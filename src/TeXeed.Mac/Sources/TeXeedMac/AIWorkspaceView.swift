@@ -239,6 +239,7 @@ enum AIKeychain {
     private var pendingQuestion: String?
     private var acceptedTurnID: String?
     private var retryingTurn: String?
+    private var practiceProgress: String?
     private var continuingPractice = false
     private var isSending = false
     private var followsLiveReply = false
@@ -365,10 +366,15 @@ enum AIKeychain {
 
     func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil,
                      continuingPractice: Bool = false) {
-        status.stringValue = text
+        practiceProgress = sending && continuingPractice ? text : nil
+        status.stringValue = practiceProgress == nil ? text : ""
         let previousSending = isSending
         if sending && !previousSending {
-            followsLiveReply = pending != nil || retrying != nil || readingTailDistance <= 45
+            if continuingPractice {
+                followsLiveReply = retrying == current?.turns.last?.id && readingTailDistance <= 45
+            } else {
+                followsLiveReply = pending != nil || retrying != nil || readingTailDistance <= 45
+            }
         }
         isSending = sending
         if sending != previousSending { liveContextUsage = nil }
@@ -408,7 +414,13 @@ enum AIKeychain {
         }
         switch progress.event {
         case "status":
-            status.stringValue = progress.text ?? ""
+            if let turn = retryingTurn, continuingPractice, isSending {
+                guard let phase = progress.text, !phase.isEmpty, practiceProgress != phase else { return }
+                practiceProgress = phase
+                practicePanels[turn]?.setReplyProgress(phase, palette: palette)
+            } else {
+                status.stringValue = progress.text ?? ""
+            }
         case "delta", "activity":
             guard let id = progress.id else { return }
             if progress.reset == true {
@@ -729,7 +741,10 @@ enum AIKeychain {
     }
 
     private func trackReadingNavigation(finished: Bool) {
-        if isSending { followsLiveReply = finished && readingTailDistance <= 2 }
+        if isSending {
+            followsLiveReply = finished && readingTailDistance <= 2 &&
+                (!continuingPractice || retryingTurn == current?.turns.last?.id)
+        }
     }
 
     @objc private func readingSizeChanged() {
@@ -933,15 +948,19 @@ enum AIKeychain {
             }
             answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
             if let practice, practice.needsFooter {
-                let width = max(270, reading.contentSize.width - 36)
-                let size = NSSize(width: width, height: 34)
+                let size = NSSize(width: tableViewportWidth, height: 34)
+                if practice.replacesAnswerTime {
+                    foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: 1), label: nil, hint: nil))
+                }
                 appendReadingSpacer(practice, size: size, to: result, attributes: body)
                 append("\n", body)
             }
-            let answerStamp = turn.answerTime
-            foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: answerStamp.utf16.count),
-                                      label: nil, hint: nil))
-            append(answerStamp + "\n", metadata)
+            if practice?.replacesAnswerTime != true {
+                let answerStamp = turn.answerTime
+                foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: answerStamp.utf16.count),
+                                          label: nil, hint: nil))
+                append(answerStamp + "\n", metadata)
+            }
             if !isSending, turn.id == current?.turns.last?.id, turn.canRetry == true {
                 var retry = metadata
                 retry[.link] = "texeed-retry:" + turn.id
@@ -1021,7 +1040,7 @@ enum AIKeychain {
         let previous = foldTextRect(line, line: true)?.minY
         let width = tableViewportWidth
         let height = panel.display(time: row.record.displayTime, details: details, palette: palette, width: width)
-        updateActivityPlacement(entry, width: width, height: height, storage: storage)
+        updateReadingPlacement(entry, width: width, height: height, storage: storage)
         if let previous, let updated = foldTextRect(line, line: true)?.minY, previous != updated {
             var target = clip.bounds
             target.origin.y += updated - previous
@@ -1031,7 +1050,7 @@ enum AIKeychain {
         schedulePracticeLayout()
     }
 
-    private func updateActivityPlacement(_ index: Int, width: CGFloat, height: CGFloat, storage: NSTextStorage) {
+    private func updateReadingPlacement(_ index: Int, width: CGFloat, height: CGFloat, storage: NSTextStorage) {
         let size = NSSize(width: width, height: height)
         let range = NSRange(location: practicePlacements[index].offset, length: 1)
         practicePlacements[index].size = size
@@ -1228,14 +1247,27 @@ enum AIKeychain {
     }
 
     private func practicePanel(turn: String, state: AIPracticeState) -> AIPracticePanel {
+        let phase = turn == retryingTurn ? practiceProgress : nil
         if let panel = practicePanels[turn] {
             panel.apply(state, busy: isSending)
+            panel.setReplyProgress(phase, palette: palette)
             return panel
         }
         let panel = AIPracticePanel(inline: true)
         panel.onEdit = { [weak self] in self?.onPracticeEdit?(turn, $0) }
         panel.onAttachment = { [weak self] in self?.onPracticeAttachment?(turn, $0, $1) }
         panel.onAction = { [weak self] in self?.onPracticeAction?(turn, $0) }
+        panel.onStampClick = { [weak self, weak panel] event in
+            guard let self, let panel, panel.replacesAnswerTime, !transcript.annotationMarking,
+                  event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+                  let offset = practicePlacements.first(where: { $0.view === panel })?.offset,
+                  let control = foldControls.first(where: { $0.target.location == offset && $0.id == turn }) else { return }
+            if event.clickCount == 2 { changeTurnFold(.toggle, id: turn, preserving: control, hintFocus: false) }
+            else {
+                transcript.window?.makeFirstResponder(transcript)
+                transcript.setSelectedRange(NSRange(location: offset, length: 0))
+            }
+        }
         panel.onResize = { [weak self] in
             self?.practiceLayout?.cancel()
             self?.practiceLayout = Task { [weak self] in
@@ -1245,6 +1277,7 @@ enum AIKeychain {
             }
         }
         panel.apply(state, busy: isSending)
+        panel.setReplyProgress(phase, palette: palette)
         practicePanels[turn] = panel
         return panel
     }
@@ -1318,6 +1351,11 @@ enum AIKeychain {
         if reader === transcript {
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
             for index in answerSpans.indices { answerSpans[index].range = transform(answerSpans[index].range) }
+            foldControls = foldControls.map { control in
+                FoldControl(id: control.id, target: transform(control.target),
+                            label: control.label.map(transform), hint: control.hint.map(transform))
+            }
+            foldedRows = foldControls.filter { $0.label != nil }
             for index in headingControls.indices { headingControls[index].range = transform(headingControls[index].range) }
             for key in activityRows.keys {
                 if let range = activityRows[key]?.range { activityRows[key]?.range = transform(range) }
@@ -1348,7 +1386,9 @@ enum AIKeychain {
         if let storage = transcript.textStorage {
             for index in practicePlacements.indices where abs(practicePlacements[index].size.width - width) >= 0.5 {
                 if let detail = practicePlacements[index].view as? AIActivityDetailView {
-                    updateActivityPlacement(index, width: width, height: detail.resize(to: width), storage: storage)
+                    updateReadingPlacement(index, width: width, height: detail.resize(to: width), storage: storage)
+                } else if practicePlacements[index].view is AIPracticePanel {
+                    updateReadingPlacement(index, width: width, height: practicePlacements[index].size.height, storage: storage)
                 }
             }
         }

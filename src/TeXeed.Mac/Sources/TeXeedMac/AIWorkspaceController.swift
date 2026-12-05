@@ -706,7 +706,7 @@ import AppKit
                     let mailbox = try projectMailbox(for: root)
                     defer { mailbox?.finish() }
                     request.projectToolMailbox = mailbox?.directoryPath
-                    view.setActivity("正在继续本轮…", sending: true, retrying: turn, continuingPractice: true)
+                    view.setActivity("等待 AI 响应", sending: true, retrying: turn, continuingPractice: true)
                     value = try await Bridge.streaming(request) { [weak self] update in
                         guard let self, self.root == root, queueGeneration == generation,
                               !relayProjectTool(update, via: mailbox), !receiveSteering(update) else { return }

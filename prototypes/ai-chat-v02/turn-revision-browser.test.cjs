@@ -275,6 +275,7 @@ async function checkCaretBlink(page,editor,dir){
   await decision.locator('textarea').fill('按提示恢复。');await confirm.click();
   await page.locator('.thinking-dot').waitFor();
   await page.reload();
+  await decision.filter({hasText:/什么文字/}).waitFor();
   assert.match(await decision.textContent(),/什么文字/);
   assert.equal(await page.locator('.thinking-dot').count(),0);
   assert.match(await page.locator('.decision-record').innerText(),/按提示恢复。/);

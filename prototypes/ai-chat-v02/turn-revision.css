@@ -43,6 +43,7 @@
 .decision-question>label{display:block;line-height:1.6;cursor:pointer}
 .decision-question textarea{display:block;width:min(38em,100%);box-sizing:border-box;resize:vertical}
 .decision-actions{display:flex;align-items:center;gap:.7em;margin-top:.65em}
+.decision-actions[aria-hidden=true]{visibility:hidden}
 .decision-actions [data-decision-action=confirm]:enabled{border-color:var(--focus);color:var(--ink)}
 .decision-actions [data-decision-action=cancel]{background:transparent;color:var(--muted);border-color:transparent}
 .decision-record{border-left:2px solid var(--line);padding-left:.8em;color:var(--muted)}
