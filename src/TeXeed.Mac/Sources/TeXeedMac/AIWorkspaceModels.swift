@@ -256,6 +256,7 @@ struct AIReference: Decodable, Equatable {
     let pdfBlocks: [AIPDFPosition]
     let imageCount: Int
     let ownerId: String?
+    let citationHistory: AICitationHistory?
 
     var summary: String {
         if let answerAnchor { return answerAnchor.quote }
@@ -429,6 +430,22 @@ struct AIRevisionRecord: Decodable {
     let at: String?
     let source: String?
     let rows: [AIRevisionRow]?
+}
+
+struct AICitationHistory: Decodable, Equatable {
+    let turnId: String
+    let turnNumber: Int
+    let versionId: String?
+    let rowId: String
+}
+
+struct AIRevisionHistoryPage: Decodable {
+    let turnId: String
+    let turnNumber: Int
+    let versionId: String
+    let segment: AIAnswerSegment
+    let row: AIAnswerHiddenRange?
+    let versions: [AIRevisionRecord]
 }
 
 struct AIRevisionProposal: Decodable {

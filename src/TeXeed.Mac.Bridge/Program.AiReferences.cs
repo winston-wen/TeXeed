@@ -341,17 +341,21 @@ internal static partial class Program
     private static string CurrentAnswer(AiTurn turn) => turn.RevisionHistory is { Count: > 0 }
         ? string.Join("\n\n", AnswerSegments(turn).Select(segment => segment.Text)) : turn.Answer;
 
-    private static object ReferenceSnapshot(AiNotebook book, AiConversation conversation, AiEntry entry, string? ownerId = null)
+    private static object ReferenceSnapshot(AiNotebook book, AiConversation conversation, AiEntry entry, string? ownerId = null,
+        bool includeHistory = false)
     {
         AiSessionExcerptReferences.TryResolve(book, entry, out var source, out _, out _);
         var origin = AiSessionExcerptReferences.IsBranchOrigin(conversation, entry);
+        var citationHistory = includeHistory && source is not null && entry.AnswerAnchor is { } anchor
+            ? MacCitationHistory.Resolve(source, anchor, source.Id == conversation.Id ? ownerId : origin ? conversation.Id : null)
+            : null;
         string? pdfPath = entry.AdditionalData?.TryGetValue("__texeed_mac_pdf_source_v1", out var stored) == true &&
             stored.ValueKind == System.Text.Json.JsonValueKind.String ? stored.GetString() : null;
         return new
         {
             entry.Id, entry.Title, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin, OwnerId = ownerId,
             SelectionLocked = origin && conversation.Turns.Count == 0, SourceConversationId = source?.Id,
-            entry.AnswerAnchor, entry.Sources, PdfPath = pdfPath,
+            entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,
             PdfBlocks = entry.PdfBlocks.Select(block => new { block.Page, block.X, block.Y, block.Width, block.Height }),
             ImageCount = entry.HasAttachmentImages ? 0 : entry.Images.Count
         };

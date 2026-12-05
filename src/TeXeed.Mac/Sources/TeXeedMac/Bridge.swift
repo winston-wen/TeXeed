@@ -165,6 +165,8 @@ struct BridgeRequest: Encodable {
     var steeringChannel: String?
     var formEdit: AIPracticeEdit?
     var revisionVersion: String?
+    var revisionHistoryVersion: String?
+    var revisionHistoryRow: String?
     var revisionChanges: [AIRevisionChange]?
     var revisionBeforeStructure: [AIRevisionChange]?
     var revisionUndoState: String?

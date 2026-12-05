@@ -466,6 +466,7 @@ private struct AIResizeProbe {
         var result: [Piece] = []
         storage.enumerateAttributes(in: NSRange(location: 0, length: storage.length)) { values, range, _ in
             guard let raw = values[formulaSource] as? String, raw == source,
+                  (values[.link] as? String)?.hasPrefix("texeed-reference:") != true,
                   let attachment = values[.attachment] as? NSTextAttachment,
                   attachment.bounds.height != 19 || attachment.bounds.minY != -4,
                   attachment.image?.isValid == true, let glyph = locate(range, in: reader)

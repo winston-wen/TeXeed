@@ -77,7 +77,7 @@ internal static partial class Program
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove or BridgeCommand.AiAttachmentThumbnails
             or BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel
-            or BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
+            or BridgeCommand.AiRevision or BridgeCommand.AiRevisionHistory or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin
             or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
             return await ExecuteAiAsync(request, output, ct);
@@ -204,7 +204,7 @@ internal static partial class Program
         AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove, AiAttachmentThumbnails,
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
-        AiRevision, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin,
+        AiRevision, AiRevisionHistory, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin,
         AiRevisionDelete, AiRevisionCancel, AiRevisionUndo,
         AiHistory, AiHistoryRename, AiHistoryDelete, AiRelations
     }
@@ -272,6 +272,8 @@ internal static partial class Program
         public int QueueMove { get; init; }
         public string? SteeringChannel { get; init; }
         public string? RevisionVersion { get; init; }
+        public string? RevisionHistoryVersion { get; init; }
+        public string? RevisionHistoryRow { get; init; }
         public JsonElement? RevisionChanges { get; init; }
         public JsonElement? RevisionBeforeStructure { get; init; }
         public string? RevisionUndoState { get; init; }

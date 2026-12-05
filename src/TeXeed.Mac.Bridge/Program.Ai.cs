@@ -57,6 +57,7 @@ internal static partial class Program
         if (request.Command is BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or
             BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel)
             return await ExecuteAiFormAsync(root, request, output, ct);
+        if (request.Command == BridgeCommand.AiRevisionHistory) return ReadRevisionHistory(root, request);
         if (request.Command is BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin
             or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
@@ -432,7 +433,7 @@ internal static partial class Program
             Form = FormSnapshot(conversation, turn),
             HasRevisions = turn.RevisionHistory is { Count: > 0 }, HasRevisionDraft = turn.UserRevisionDraft is not null,
             References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
-                .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{turn.Id}:{item.index}")),
+                .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{turn.Id}:{item.index}", includeHistory: render)),
             AttachmentNames = turn.SentAnnotations.SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath),
             Error = turn.Segments.LastOrDefault(segment => segment.Id == "failure")?.Text
         };

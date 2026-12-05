@@ -54,6 +54,7 @@ module.exports=async function checkAnnotationRevision(page){
  assert.equal((await histories()).filter(Boolean).length,1);
  const receipt=page.locator('#thread article.turn').last();
  assert.equal(await receipt.locator('.source-updated').innerText(),'原文已更新');
+ assert.equal(await receipt.locator('.source-updated').getAttribute('title'),'查看批注时的版本');
  assert.match(await receipt.locator('.citation-comment').innerText(),/加入我设立的/);
  const receiptLink=receipt.locator('.equation-ref');
  // Reveal the link in the same event task as the real click. Chromium delivers

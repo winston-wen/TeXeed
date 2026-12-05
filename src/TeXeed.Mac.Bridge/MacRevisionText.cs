@@ -80,6 +80,12 @@ internal static class MacRevisionText
             yield return new("bookmark:" + bookmark.Id, bookmark.Label, bookmark.Anchor!, bookmark.ContextBefore, bookmark.ContextAfter);
     }
 
+    internal static AiRevisionRow? LocateQuoteRow(AiTurnRevision version, AiAnswerAnchor anchor)
+    {
+        var candidates = version.Rows.Where(row => row.SegmentId == anchor.SegmentId).ToArray();
+        return candidates.Length == 0 ? null : Locate(candidates, new("", "", anchor, null, null), version.Id != "original").Row;
+    }
+
     private static (AiRevisionRow Row, int Offset) Locate(AiRevisionRow[] candidates, SourceReference reference, bool revised)
     {
         var anchor = reference.Anchor;

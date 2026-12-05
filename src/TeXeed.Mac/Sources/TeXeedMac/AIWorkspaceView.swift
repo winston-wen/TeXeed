@@ -112,6 +112,7 @@ enum AIKeychain {
     var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
+    var onCitationHistory: ((AIReference) -> Void)?
     var onEditAnswer: ((String, AIRevisionLocation?) -> Void)?
     var onAIRevise: ((String) -> Void)?
     var onRevisionHistory: ((String) -> Void)?
@@ -263,8 +264,16 @@ enum AIKeychain {
     private var pendingSegments: [String: PendingReadingSegment] = [:]
     private var pendingRedraw: Task<Void, Never>?
     private var palette = Palette(dark: true)
+    private let historyOnly: Bool
+    private var historyPage: AIRevisionHistoryPage?
+    private var historyRevealPending = false
 
-    override init(frame: NSRect) {
+    override convenience init(frame: NSRect) {
+        self.init(frame: frame, historyOnly: false)
+    }
+
+    init(frame: NSRect, historyOnly: Bool) {
+        self.historyOnly = historyOnly
         super.init(frame: frame)
         build()
         formulaAssets.onReady = { [weak self] specs in self?.refreshFormulaAttachments(specs) }
@@ -291,6 +300,10 @@ enum AIKeychain {
         palette = Palette(dark: dark)
         paint(self, palette.editor)
         transcript.backgroundColor = palette.editor
+        if historyOnly {
+            if let historyPage { displayHistory(historyPage) }
+            return
+        }
         revisionSurface?.applyTheme(palette)
         composer.backgroundColor = palette.sidebar
         composer.textColor = palette.ink
@@ -526,19 +539,25 @@ enum AIKeychain {
         root.spacing = 0
         addPinned(root, to: self)
         readingStack = root
-        bookmarksButton.isHidden = true
-        let bar = NSStackView(views: [sourceButton, downstreamButton, NSView(), bookmarksButton, relationButton])
-        bar.edgeInsets = NSEdgeInsets(top: 7, left: 20, bottom: 3, right: 14)
-        bar.orientation = .horizontal
-        bar.heightAnchor.constraint(equalToConstant: 38).isActive = true
-        bar.alignment = .centerY
-        bar.setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
-        attach(bar, to: root)
+        if !historyOnly {
+            bookmarksButton.isHidden = true
+            let bar = NSStackView(views: [sourceButton, downstreamButton, NSView(), bookmarksButton, relationButton])
+            bar.edgeInsets = NSEdgeInsets(top: 7, left: 20, bottom: 3, right: 14)
+            bar.orientation = .horizontal
+            bar.heightAnchor.constraint(equalToConstant: 38).isActive = true
+            bar.alignment = .centerY
+            bar.setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
+            attach(bar, to: root)
+        }
 
         transcript.isEditable = false
         transcript.isRichText = true
         transcript.delegate = self
-        transcript.contextMenu = { [weak self] event in self?.answerMenu(event) }
+        transcript.contextMenu = { [weak self] event in
+            guard let self else { return nil }
+            if historyOnly { return TeXeedTextContextMenu.atPointer(event.locationInWindow, in: transcript) }
+            return answerMenu(event)
+        }
         transcript.onRevisionCommand = { [weak self] command in
             guard let self, let panel = revisionSurface,
                   answerSpans.contains(where: { $0.id == panel.revision.turnId &&
@@ -592,6 +611,7 @@ enum AIKeychain {
         foldOverlay.isHidden = true
         foldOverlay.drawRules = { [weak self] rect in self?.drawTurnFoldLines(in: rect) }
         readerSurface.addSubview(foldOverlay)
+        if historyOnly { return }
 
         let references = NSStackView(views: [referencesButton, attachmentsButton, NSView()])
         references.orientation = .horizontal
@@ -801,6 +821,7 @@ enum AIKeychain {
     }
 
     @objc private func readingSizeChanged() {
+        if historyRevealPending { revealHistoryRow() }
         guard followsLiveReply, readingResize == nil else { return }
         readingResize = Task { [weak self] in
             guard let self else { return }
@@ -819,6 +840,56 @@ enum AIKeychain {
         var bounds = clip.bounds
         bounds.origin.y = transcript.frame.maxY
         clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+        reading.reflectScrolledClipView(clip)
+    }
+
+    func displayHistory(_ page: AIRevisionHistoryPage) {
+        historyPage = page
+        bodySpans.removeAll(keepingCapacity: true)
+        headingControls.removeAll(keepingCapacity: true)
+        equationDestinations.removeAll(keepingCapacity: true)
+        tablePlacements.removeAll(keepingCapacity: true)
+        for table in tableViews.values { table.removeFromSuperview() }
+        tableViews.removeAll(keepingCapacity: true)
+        let content = NSMutableAttributedString()
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = AIReadingTypography.lineHeight
+        let attributes: [NSAttributedString.Key: Any] = [.font: AIReadingTypography.body,
+            .foregroundColor: palette.ink, .paragraphStyle: style]
+        var headings = [Int](repeating: 0, count: 6)
+        appendAnswer(turn: page.turnId, turnNumber: page.turnNumber, headingNumbers: &headings,
+                     segment: page.segment, links: [], fields: [], practice: nil, revision: nil,
+                     to: content, attributes: attributes)
+        transcript.textStorage?.setAttributedString(content)
+        transcript.setSelectedRange(NSRange(location: 0, length: 0))
+        reading.contentView.scroll(to: .zero)
+        reading.reflectScrolledClipView(reading.contentView)
+        historyRevealPending = page.row != nil
+        revealHistoryRow()
+        updateVisibleFormulas()
+    }
+
+    var darkReadingTheme: Bool { palette.dark }
+
+    func displayHistoricalQuote(_ anchor: AIAnswerAnchor) {
+        let quote = NSMutableAttributedString()
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = AIReadingTypography.lineHeight
+        appendQuotedPreview(anchor, to: quote, attributes: [.font: AIReadingTypography.body,
+            .foregroundColor: palette.ink, .paragraphStyle: paragraph])
+        transcript.textStorage?.setAttributedString(quote)
+        updateVisibleFormulas()
+    }
+
+    private func revealHistoryRow() {
+        guard historyRevealPending, let page = historyPage, let row = page.row,
+              reading.contentSize.height > 0,
+              let range = visibleAnswerRange(turn: page.turnId, segment: page.segment.id, source: row.range, in: transcript),
+              let at = placementRectangle(range.location, in: transcript) else { return }
+        historyRevealPending = false
+        let clip = reading.contentView
+        let target = NSRect(origin: NSPoint(x: 0, y: at.midY - clip.bounds.height / 2), size: clip.bounds.size)
+        clip.scroll(to: clip.constrainBoundsRect(target).origin)
         reading.reflectScrolledClipView(clip)
     }
 
@@ -960,7 +1031,27 @@ enum AIKeychain {
                 var link = metadata
                 link[.link] = "texeed-reference:" + key
                 let snippet = reference.summary.replacingOccurrences(of: "\n", with: " ")
-                append("↗ " + reference.title + (snippet.isEmpty ? "" : " · " + String(snippet.prefix(88))) + "\n", link)
+                if let anchor = reference.answerAnchor {
+                    link[.texeedReferenceCopy] = anchor.quote + (reference.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " · " + reference.text)
+                    if anchor.previewKind == "formula", anchor.previewSource != nil {
+                        appendQuotedPreview(anchor, to: result, attributes: link)
+                    } else {
+                        append(String(snippet.prefix(120)), link)
+                    }
+                    if !reference.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        append(" · " + String(reference.text.prefix(120)), link)
+                    }
+                } else {
+                    append("↗ " + reference.title + (snippet.isEmpty ? "" : " · " + String(snippet.prefix(88))), link)
+                }
+                if reference.citationHistory != nil {
+                    var history = metadata
+                    history[.link] = "texeed-citation-history:" + key
+                    history[.toolTip] = "查看批注时的版本"
+                    history[.texeedBranchMarker] = true
+                    append("　原文已更新", history)
+                }
+                append("\n", metadata)
             }
             if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", metadata) }
             let sentStart = result.length
@@ -989,7 +1080,8 @@ enum AIKeychain {
                     return offset.map { ($0, branch) }
                 }.sorted { $0.0 < $1.0 }
                 let fields = turn.form?.blocks.first(where: { $0.segmentId == segment.id })?.fields ?? []
-                appendAnswer(turn: turn, turnNumber: number + 1, headingNumbers: &headingNumbers, segment: segment,
+                appendAnswer(turn: turn.id, turnNumber: number + 1, headingNumbers: &headingNumbers,
+                             collapsedSections: turn.collapsedSections, segment: segment,
                              links: links, fields: fields, practice: practice, revision: editing, to: result, attributes: body)
                 if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10 { append("\n", body) }
             }
@@ -1028,7 +1120,7 @@ enum AIKeychain {
             appendPending(turn: acceptedTurnID ?? "@pending")
         }
         transcript.textStorage?.setAttributedString(result)
-        transcript.layoutManager?.delegate = activityRows.isEmpty ? nil : transcript
+        transcript.layoutManager?.delegate = activityRows.isEmpty && !visibleReferences.values.contains(where: { $0.citationHistory != nil }) ? nil : transcript
         let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
         for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) { view.removeFromSuperview() }
         let visibleTables = Set(tablePlacements.map(\.key))
@@ -1508,11 +1600,10 @@ enum AIKeychain {
         return box.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
     }
 
-    private func appendAnswer(turn record: AITurn, turnNumber: Int, headingNumbers: inout [Int],
+    private func appendAnswer(turn: String, turnNumber: Int, headingNumbers: inout [Int], collapsedSections: [String: Bool]? = nil,
                               segment: AIAnswerSegment, links: [(Int, AIBranchLink)],
                               fields: [AIPracticeField], practice: AIPracticePanel?, revision: AIRevisionPanel?,
                               to result: NSMutableAttributedString, attributes: [NSAttributedString.Key: Any]) {
-        let turn = record.id
         let source = segment.text as NSString
         var output = result
         var nested: AIReadingTextView?
@@ -1808,7 +1899,7 @@ enum AIKeychain {
             markerStyle[.texeedBranchMarker] = true
             result.append(NSAttributedString(string: "[\(turnNumber):\(number)] ", attributes: markerStyle))
             if heading.titleLength > 0 { appendInline(heading.titleRange, attributes) }
-            let closed = record.collapsedSections?[heading.key] == true
+            let closed = collapsedSections?[heading.key] == true
             if closed {
                 var hint = markerStyle
                 hint[.foregroundColor] = palette.muted
@@ -2377,6 +2468,11 @@ enum AIKeychain {
             onOpenReference?(reference)
             return true
         }
+        if key.hasPrefix("texeed-citation-history:"),
+           let reference = visibleReferences[String(key.dropFirst("texeed-citation-history:".count))] {
+            onCitationHistory?(reference)
+            return true
+        }
         return false
     }
 
@@ -2392,7 +2488,7 @@ enum AIKeychain {
 
     private func openEquation(_ target: AIFormulaTarget, from character: Int, in reader: AIReadingTextView, jump: Bool) {
         let source = NSRange(location: target.offset, length: target.length)
-        guard let segment = current?.turns.first(where: { $0.id == target.turnId })?.segments.first(where: { $0.id == target.segmentId }),
+        guard let segment = historyPage?.segment ?? current?.turns.first(where: { $0.id == target.turnId })?.segments.first(where: { $0.id == target.segmentId }),
               let formula = segment.presentation?.formulas.first(where: { $0.start == target.offset }) else { return }
         if jump {
             equationPopover.close()
@@ -2714,6 +2810,7 @@ enum AIKeychain {
 
 private extension NSAttributedString.Key {
     static let texeedBranchMarker = Self("TeXeed.AIBranchMarker")
+    static let texeedReferenceCopy = Self("TeXeed.ReferenceCopy")
     static let texeedFoldSpacer = Self("TeXeed.AIFoldSpacer")
 }
 
@@ -2736,7 +2833,7 @@ private extension NSAttributedString.Key {
         guard let storage = textStorage, character < storage.length else { return attributes }
         var range = NSRange()
         guard let link = storage.attribute(.link, at: character, effectiveRange: &range) as? String,
-              link.hasPrefix("texeed-activity:") else { return attributes }
+              link.hasPrefix("texeed-activity:") || link.hasPrefix("texeed-citation-history:") else { return attributes }
         // NSTextView's temporary blue and underlined style applies even to links drawn as metadata.
         if let effectiveRange { effectiveRange.pointee = NSIntersectionRange(effectiveRange.pointee, range) }
         var styling = attributes
@@ -2864,6 +2961,7 @@ private extension NSAttributedString.Key {
         var output = AIReadingClipboard()
         var customized = false
         var included: Set<ObjectIdentifier> = []
+        var copiedReferences: Set<String> = []
         let characters = source.string as NSString
         source.enumerateAttributes(in: NSRange(location: 0, length: source.length)) { values, range, _ in
             if let table = values[.texeedTableSource] as? String {
@@ -2874,6 +2972,9 @@ private extension NSAttributedString.Key {
                 output.appendTableBoundary(delimiter)
             } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil {
                 customized = true
+            } else if let copy = values[.texeedReferenceCopy] as? String, let link = values[.link] as? String {
+                customized = true
+                if copiedReferences.insert(link).inserted { output.appendText(copy) }
             } else if let formula = values[.texeedFormulaGroup] as? AIFormulaGroup {
                 customized = true
                 if included.insert(ObjectIdentifier(formula)).inserted {

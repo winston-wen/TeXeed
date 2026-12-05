@@ -50,6 +50,7 @@ import AppKit
     private var pendingAnnotation: AnnotationDraft?
     private var revisionTask: Task<Void, Never>?
     private var revisionPanel: AIRevisionPanel?
+    private var revisionHistories: [UUID: AIRevisionHistoryDialog] = [:]
     private var revisionDraftDelay: Task<Void, Never>?
     private var revisionWrites: Task<Void, Never>?
     private var pendingRevisionEdits: [String: AIRevisionChange] = [:]
@@ -156,6 +157,7 @@ import AppKit
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
+        view.onCitationHistory = { [weak self] in self?.showCitationHistory($0) }
         view.onEditAnswer = { [weak self] in self?.editRevision($0, location: $1) }
         view.onAIRevise = { [weak self] in self?.askRevisionInstruction($0) }
         view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
@@ -192,6 +194,7 @@ import AppKit
 
     func close() {
         guard root != nil else { return }
+        for history in Array(revisionHistories.values) { history.close() }
         retireActiveWork()
         root = nil
         view.setMentionRoot(nil)
@@ -1553,14 +1556,48 @@ import AppKit
     }
 
     private func showRevisionHistory(_ turn: String) {
-        guard let root, let id = selectedID, let window else { return }
+        guard let id = selectedID else { return }
+        openRevisionHistory(source: id, turn: turn)
+    }
+
+    private func showCitationHistory(_ reference: AIReference) {
+        guard let source = reference.sourceConversationId, let history = reference.citationHistory else { return }
+        if let version = history.versionId {
+            openRevisionHistory(source: source, turn: history.turnId, version: version, row: history.rowId)
+        } else if let anchor = reference.answerAnchor {
+            presentRevisionHistory(.init(quote: anchor, turnNumber: history.turnNumber, dark: view.darkReadingTheme))
+        }
+    }
+
+    private func openRevisionHistory(source: String, turn: String, version: String? = nil, row: String? = nil) {
+        guard let root, let active = selectedID else { return }
+        let load: @MainActor (String?, String?) async throws -> AIRevisionHistoryPage = { version, row in
+            var request = BridgeRequest("aiRevisionHistory")
+            request.root = root
+            request.conversationId = source
+            request.turnId = turn
+            request.revisionHistoryVersion = version
+            request.revisionHistoryRow = row
+            return try await Bridge.required(request)
+        }
         Task { [weak self] in
             guard let self else { return }
             do {
-                let revision = try await getRevision(root: root, id: id, turn: turn)
-                AIRevisionHistoryDialog(revision.history ?? []).begin(for: window)
-            } catch { alert(error) }
+                let page = try await load(version, row)
+                guard self.root == root, self.selectedID == active else { return }
+                presentRevisionHistory(.init(page: page, dark: view.darkReadingTheme, load: { try await load($0, nil) }))
+            } catch {
+                if self.root == root, self.selectedID == active { alert(error) }
+            }
         }
+    }
+
+    private func presentRevisionHistory(_ history: AIRevisionHistoryDialog) {
+        guard let window else { return }
+        let id = UUID()
+        revisionHistories[id] = history
+        history.onClose = { [weak self] in self?.revisionHistories[id] = nil }
+        history.open(over: window)
     }
 
     private func askRevisionInstruction(_ turn: String) {
