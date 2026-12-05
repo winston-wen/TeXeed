@@ -30,6 +30,9 @@ import UniformTypeIdentifiers
     private var ownerKey: ObjectIdentifier?
     private var faces: [PDFPrintFace] = []
     private var options = PDFPrintOptions()
+    private var pageSettings = PDFPrintPageSettings()
+    private var outputResolution = 300
+    private var outputColor = PDFPrintColor.color
     private var profiles: [PDFPrintDevice.Profile] = []
     private var deviceProfiles: [(String, PDFPrintPaperRequest, PDFPrintDevice.Profile)] = []
     private var deviceTemplate: NSPrintInfo?
@@ -63,16 +66,10 @@ import UniformTypeIdentifiers
     private let posterScale = PrintScaleField(frame: .zero)
     private let overlap = AdvancedPrintWindow.field("5")
     private let cutMarks = NSButton(checkboxWithTitle: "显示拼接辅助线", target: nil, action: nil)
-    private let paper = AdvancedPrintWindow.popup(["A4", "A3", "Letter", "自定义"])
     private let orientation = AdvancedPrintWindow.popup(["自动", "纵向", "横向"])
-    private let paperWidth = AdvancedPrintWindow.field("210")
-    private let paperHeight = AdvancedPrintWindow.field("297")
-    private let sourcePaper = NSButton(checkboxWithTitle: "按 PDF 页面尺寸选纸", target: nil, action: nil)
-    private let margins = [AdvancedPrintWindow.field(""), AdvancedPrintWindow.field(""),
-                           AdvancedPrintWindow.field(""), AdvancedPrintWindow.field("")]
-    private let color = AdvancedPrintWindow.popup(["彩色", "灰度", "黑白"])
+    private let sourcePaper = NSButton(checkboxWithTitle: "按 PDF 页面尺寸选择纸张", target: nil, action: nil)
+    private let gray = NSButton(checkboxWithTitle: "灰度打印", target: nil, action: nil)
     private let content = AdvancedPrintWindow.popup(["文档与批注", "仅文档", "仅批注"])
-    private let dpi = AdvancedPrintWindow.popup(["150 dpi", "300 dpi", "600 dpi", "1200 dpi"], selected: 1)
     private let copies = AdvancedPrintWindow.field("1")
     private let collate = NSButton(checkboxWithTitle: "逐份打印", target: nil, action: nil)
     private let duplex = NSPopUpButton()
@@ -88,12 +85,11 @@ import UniformTypeIdentifiers
     private let exportButton = NSButton(title: "保存排版 PDF…", target: nil, action: nil)
     private let cancelButton = NSButton(title: "取消当前任务", target: nil, action: nil)
     private let preview = AdvancedPrintPreview()
-    private let previewScroll = NSScrollView()
+    private let previewScroll = PrintPreviewScrollView()
     private var singleControls: NSView?
     private var multipleControls: NSView?
     private var bookletControls: NSView?
     private var posterControls: NSView?
-    private var customPaperControls: NSView?
     private var manualControls: NSView?
 
     init(source: PDFPrintSource) {
@@ -108,6 +104,10 @@ import UniformTypeIdentifiers
         realWindow.isReleasedWhenClosed = false
         realWindow.delegate = self
         realWindow.refresh = { [weak self] in self?.refresh() }
+        realWindow.escape = { [weak self] in
+            guard let self else { return }
+            if busy { cancelOutput() } else { window?.performClose(nil) }
+        }
         realWindow.center()
         buildUI()
         updatePrinters()
@@ -127,6 +127,7 @@ import UniformTypeIdentifiers
     func windowWillClose(_ notification: Notification) {
         update?.cancel()
         imageUpdate?.cancel()
+        detailPreview?.cancelRendering()
         duplexUpdate?.cancel()
         if let ownerKey { Self.windowsByOwner[ownerKey] = nil }
         keepAlive = nil
@@ -168,7 +169,9 @@ import UniformTypeIdentifiers
         range.stringValue = "1-\(source.sizes.count)"
         range.placeholderString = "例如 1, 3, 5-8"
         range.setAccessibilityLabel("指定页码范围")
-        scale.stringValue = "100"
+        scale.stringValue = "100.00"
+        scale.setAccessibilityLabel("自定义打印倍率")
+        scale.onFocus = { [weak self] in self?.selectCustomScale() }
         posterScale.stringValue = "180"
         border.state = .on
         cutMarks.state = .on
@@ -193,28 +196,20 @@ import UniformTypeIdentifiers
         multipleControls = conditional([row("每张", nUp, order), border])
         bookletControls = conditional([row("小册子", binding, bookletSide)])
         posterControls = conditional([row("拼接倍率 %", posterScale), row("重叠边 mm", overlap), cutMarks])
-        group("纸张", rows: [row("纸张大小", paper, orientation)])
-        customPaperControls = conditional([row("宽 × 高 mm", paperWidth, paperHeight)])
-        form.addArrangedSubview(sourcePaper)
-        let sides = NSStackView(views: margins)
-        sides.spacing = 4
-        for (index, field) in margins.enumerated() {
-            let label = ["左", "上", "右", "下"][index]
-            field.placeholderString = label
-            field.setAccessibilityLabel("\(label)边距，毫米")
-        }
-        form.addArrangedSubview(row("页边距 mm", sides))
+        let setup = NSButton(title: "页面设置…", target: self, action: #selector(showPageSetup))
+        group("纸张", rows: [row("方向", orientation, setup), sourcePaper])
         duplex.setAccessibilityLabel("双面方式")
-        group("输出", rows: [row("内容", content), row("颜色", color, dpi), row("份数", copies, collate), row("双面", duplex)])
+        let advanced = NSButton(title: "高级打印设置…", target: self, action: #selector(showAdvancedSettings))
+        group("输出", rows: [row("内容", content), row("份数", copies, collate), row("颜色", gray, advanced), row("双面", duplex)])
         manualControls = conditional([reverseBacks, rotateBacks])
 
         let buttons: [NSControl] = [device, scope, parity, reverse, mode, scaleMode, nUp, order, border, binding, bookletSide,
-            cutMarks, paper, orientation, sourcePaper, color, content, dpi, collate, duplex, reverseBacks, rotateBacks]
+            cutMarks, orientation, sourcePaper, gray, content, collate, duplex, reverseBacks, rotateBacks]
         for button in buttons {
             button.target = self
             button.action = #selector(optionChanged(_:))
         }
-        for field in [range, scale, posterScale, overlap, paperWidth, paperHeight, copies] + margins { field.delegate = self }
+        for field in [range, scale, posterScale, overlap, copies] { field.delegate = self }
         scale.onScroll = { [weak self] amount in self?.stepScale(poster: false, amount: amount) }
         posterScale.onScroll = { [weak self] amount in self?.stepScale(poster: true, amount: amount) }
         return pane
@@ -236,6 +231,7 @@ import UniformTypeIdentifiers
         next.action = #selector(nextFace)
         faceNumber.target = self
         faceNumber.action = #selector(changeFace)
+        faceNumber.cell?.sendsActionOnEndEditing = true
         faceNumber.setAccessibilityLabel("输出面编号")
         faceNumber.widthAnchor.constraint(equalToConstant: 45).isActive = true
         let toolbar = NSStackView(views: [previous, faceNumber, faceCount, next, NSView(), zoomOut, zoomIn, fit, refreshButton])
@@ -408,13 +404,20 @@ import UniformTypeIdentifiers
             }
             duplexChoice = selected
         }
+        if sender === gray { outputColor = gray.state == .on ? .gray : .color }
         if sender === device || sender === duplex { updateButtons() }
         scheduleRefresh()
     }
 
     func controlTextDidChange(_ notification: Notification) {
         if notification.object as? NSTextField === range { scope.selectItem(at: PDFPrintScope.range.rawValue) }
-        if notification.object as? NSTextField === scale { scaleMode.selectItem(at: PDFPrintScale.custom.rawValue) }
+        if notification.object as? NSTextField === scale { selectCustomScale() }
+        scheduleRefresh()
+    }
+
+    private func selectCustomScale() {
+        guard scaleMode.indexOfSelectedItem != PDFPrintScale.custom.rawValue else { return }
+        scaleMode.selectItem(at: PDFPrintScale.custom.rawValue)
         scheduleRefresh()
     }
 
@@ -438,7 +441,6 @@ import UniformTypeIdentifiers
         multipleControls?.isHidden = mode != .multiple
         bookletControls?.isHidden = mode != .booklet
         posterControls?.isHidden = mode != .poster
-        customPaperControls?.isHidden = paper.indexOfSelectedItem != PDFPrintPaper.custom.rawValue
         manualControls?.isHidden = !selectedDuplex.isManual
         range.isEnabled = !busy
         scale.isEnabled = !busy && mode == .single
@@ -482,7 +484,6 @@ import UniformTypeIdentifiers
         } catch {
             faces.removeAll()
             preview.image = nil
-            detailPreview?.surface.image = nil
             printable = false
             if !busy { status.stringValue = error.localizedDescription }
             faceCount.stringValue = " / 0 面"
@@ -492,7 +493,8 @@ import UniformTypeIdentifiers
 
     private func readOptions() throws -> PDFPrintOptions {
         func number(_ field: NSTextField, range: ClosedRange<Double>, label: String) throws -> Double {
-            let text = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+            let raw = (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
+            let text = raw.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
             guard let value = Double(text), range.contains(value) else { throw PDFPrintIssue(message: "\(label)应在 \(range.lowerBound.formatted())–\(range.upperBound.formatted()) 内。") }
             return value
         }
@@ -501,16 +503,9 @@ import UniformTypeIdentifiers
         settings.scaleMode = PDFPrintScale(rawValue: scaleMode.indexOfSelectedItem) ?? .fit
         if settings.mode == .single, settings.scaleMode == .custom { settings.scale = try number(scale, range: 1...1000, label: "打印倍率 (%)") }
         settings.orientation = PDFPrintOrientation(rawValue: orientation.indexOfSelectedItem) ?? .automatic
-        settings.paper = PDFPrintPaper(rawValue: paper.indexOfSelectedItem) ?? .a4
-        if settings.paper == .custom, !(settings.mode == .single && sourcePaper.state == .on) {
-            settings.customPaper = CGSize(width: try number(paperWidth, range: 10...2000, label: "纸张宽度 (mm)"),
-                                          height: try number(paperHeight, range: 10...2000, label: "纸张高度 (mm)"))
-        }
-        if margins.contains(where: { !$0.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
-            let values = try margins.map { $0.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ? 0 : PDFPrintPlan.points(try number($0, range: 0...1000, label: "页边距 (mm)")) }
-            settings.margins = PDFPrintMargins(left: values[0], top: values[1], right: values[2], bottom: values[3])
-        }
+        settings.paper = pageSettings.paper
+        settings.customPaper = pageSettings.customPaper
+        settings.margins = pageSettings.margins
         settings.sourcePaper = sourcePaper.state == .on
         settings.nUp = [2, 4, 6, 9, 16][max(0, nUp.indexOfSelectedItem)]
         settings.columnOrder = order.indexOfSelectedItem == 1
@@ -526,9 +521,9 @@ import UniformTypeIdentifiers
         settings.range = range.stringValue
         settings.parity = PDFPrintParity(rawValue: parity.indexOfSelectedItem) ?? .all
         settings.reverse = reverse.state == .on
-        settings.color = PDFPrintColor(rawValue: color.indexOfSelectedItem) ?? .color
+        settings.color = outputColor
         settings.content = PDFPrintContent(rawValue: content.indexOfSelectedItem) ?? .documentAndAnnotations
-        settings.dpi = [150, 300, 600, 1200][max(0, dpi.indexOfSelectedItem)]
+        settings.dpi = outputResolution
         let count = try number(copies, range: 1...999, label: "打印份数")
         guard count.rounded() == count else { throw PDFPrintIssue(message: "打印份数必须是整数。") }
         settings.copies = Int(count)
@@ -549,12 +544,16 @@ import UniformTypeIdentifiers
         previous.isEnabled = pageIndex > 0
         next.isEnabled = pageIndex + 1 < faces.count
         preview.layout = face.layout
-        detailPreview?.show(layout: face.layout, index: pageIndex, count: faces.count)
         let millimeters = 25.4 / 72
         let paper = face.layout.paper
-        var summary = "纸张 \((paper.width * millimeters).formatted(.number.precision(.fractionLength(0...1)))) × \((paper.height * millimeters).formatted(.number.precision(.fractionLength(0...1)))) mm"
+        func dimensions(_ size: CGSize) -> String {
+            let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2))
+            return "\(Double(size.width * millimeters).formatted(format)) × \(Double(size.height * millimeters).formatted(format)) mm"
+        }
+        var summary = "纸张 · " + dimensions(paper)
         if let item = face.items.first {
-            let value = Double(100 * item.target.width / item.source.width).formatted(.number.precision(.fractionLength(0...1)))
+            summary = "PDF · " + dimensions(source.sizes[item.page]) + "    " + summary
+            let value = Double(100 * item.target.width / item.source.width).formatted(.number.precision(.fractionLength(0...2)))
             summary += "  ·  当前缩放 \(value)%"
             if settings.mode != .poster, face.items.contains(where: { !$0.clip.insetBy(dx: -0.1, dy: -0.1).contains($0.target) }) {
                 summary += "  ·  内容超出可打印范围，边缘将裁切"
@@ -569,7 +568,6 @@ import UniformTypeIdentifiers
                 let image = try await printWorker { try PDFPrintDocument.preview(source: source, face: face, options: settings) }
                 try Task.checkCancellation()
                 self?.preview.image = image
-                self?.detailPreview?.surface.image = image
             } catch is CancellationError { return }
             catch { if !Task.isCancelled { self?.status.stringValue = error.localizedDescription } }
         }
@@ -578,19 +576,27 @@ import UniformTypeIdentifiers
     @objc private func previousFace() { if pageIndex > 0 { pageIndex -= 1; showFace() } }
     @objc private func nextFace() { if pageIndex + 1 < faces.count { pageIndex += 1; showFace() } }
     @objc private func changeFace() {
-        goToFace(faceNumber.integerValue)
+        let input = faceNumber.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let number = Int(input) else { faceNumber.integerValue = pageIndex + 1; return }
+        goToFace(number)
     }
 
     private func goToFace(_ number: Int) {
-        pageIndex = min(max(1, number), max(1, faces.count)) - 1
+        let index = min(max(1, number), max(1, faces.count)) - 1
+        guard index != pageIndex else { faceNumber.integerValue = pageIndex + 1; return }
+        pageIndex = index
         showFace()
     }
 
     private func stepScale(poster: Bool, amount: Double) {
         let field = poster ? posterScale : scale
         let minimum = poster ? 10.0 : 1.0
-        let value = min(1000, max(minimum, (Double(field.stringValue) ?? 100) + amount))
-        field.stringValue = String(format: "%.1f", value)
+        guard let editor = field.currentEditor() as? NSTextView else { return }
+        let current = editor.string.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(current), value.isFinite else { return }
+        let stepped = min(1000, max(minimum, value + amount))
+        let formatted = String(format: "%.2f", stepped)
+        editor.insertText(formatted, replacementRange: NSRange(location: 0, length: (editor.string as NSString).length))
         if !poster { scaleMode.selectItem(at: PDFPrintScale.custom.rawValue) }
         scheduleRefresh()
     }
@@ -601,26 +607,56 @@ import UniformTypeIdentifiers
     private func sizePreview() { preview.resize(in: previewScroll, zoom: zoom) }
 
     private func showLargerPreview() {
-        guard let window, let layout = preview.layout, detailPreview == nil else { return }
-        let detail = AdvancedPrintDetail(title: "打印预览：\(source.fileName)") { [weak self] in self?.goToFace($0) }
+        guard let window, window.attachedSheet == nil, detailPreview == nil, !busy else { return }
+        if update != nil { refresh() }
+        guard faces.indices.contains(pageIndex) else { return }
+        let detail = AdvancedPrintDetail(source: source, faces: faces, options: options, index: pageIndex, image: preview.image)
         detailPreview = detail
-        detail.show(layout: layout, index: pageIndex, count: faces.count)
-        detail.surface.image = preview.image
         if let detailWindow = detail.window {
-            window.beginSheet(detailWindow) { [weak self] _ in self?.detailPreview = nil }
+            window.beginSheet(detailWindow) { [weak self, weak detail] _ in
+                guard let self, let detail else { return }
+                detail.cancelRendering()
+                detailPreview = nil
+                goToFace(detail.faceIndex + 1)
+            }
             detailWindow.contentView?.layoutSubtreeIfNeeded()
             detail.resize()
         }
     }
 
+    @objc private func showPageSetup() {
+        guard let window, window.attachedSheet == nil, !busy else { return }
+        let direction = PDFPrintOrientation(rawValue: orientation.indexOfSelectedItem) ?? .automatic
+        AdvancedPrintSettingsSheet.pageSetup(on: window, settings: pageSettings, orientation: direction, image: preview.image) {
+            [weak self] settings, direction in
+            guard let self else { return }
+            pageSettings = settings
+            orientation.selectItem(at: direction.rawValue)
+            refresh()
+        }
+    }
+
+    @objc private func showAdvancedSettings() {
+        guard let window, window.attachedSheet == nil, !busy else { return }
+        AdvancedPrintSettingsSheet.output(on: window, resolution: outputResolution, color: outputColor) { [weak self] resolution, color in
+            guard let self else { return }
+            outputResolution = resolution
+            outputColor = color
+            gray.state = color == .color ? .off : .on
+            refresh()
+        }
+    }
+
     @objc private func changeDriverSettings() {
         guard let name = printerName, let printer = NSPrinter(name: name), !busy else { return }
-        let info = (deviceTemplate?.copy() as? NSPrintInfo) ?? NSPrintInfo(dictionary: [:])
+        let info = profiles.first?.copySettings() ?? (deviceTemplate?.copy() as? NSPrintInfo) ?? NSPrintInfo(dictionary: [:])
         info.printer = printer
         let panel = NSPrintPanel()
         panel.setDefaultButtonTitle("应用")
         guard panel.runModal(with: info) == NSApplication.ModalResponse.OK.rawValue else { return }
         deviceTemplate = info
+        pageSettings.useDriverPaper(info.paperSize)
+        orientation.selectItem(at: info.orientation == .landscape ? PDFPrintOrientation.landscape.rawValue : PDFPrintOrientation.portrait.rawValue)
         if let selected = device.itemTitles.first(where: { $0 == info.printer.name }) { device.selectItem(withTitle: selected) }
         deviceProfiles.removeAll()
         refreshDuplexChoices()
@@ -760,23 +796,69 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
 
 @MainActor private final class AdvancedPrintNSWindow: TeXeedWindow {
     var refresh: (() -> Void)?
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == 96 { refresh?() } else { super.keyDown(with: event) }
+    var escape: (() -> Void)?
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, attachedSheet == nil {
+            if event.keyCode == 96 { refresh?(); return }
+            if event.keyCode == 53 { escape?(); return }
+        }
+        super.sendEvent(event)
     }
 }
 
 @MainActor private final class PrintScaleField: NSTextField {
+    var onFocus: (() -> Void)?
     var onScroll: ((Double) -> Void)?
+
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { onFocus?() }
+        return accepted
+    }
+
     override func scrollWheel(with event: NSEvent) {
-        guard currentEditor() != nil, event.scrollingDeltaY != 0 else {
+        let fine = event.modifierFlags.contains(.shift)
+        // AppKit converts Shift plus a vertical wheel into horizontal scrolling.
+        let delta = fine && event.scrollingDeltaY == 0 ? event.scrollingDeltaX : event.scrollingDeltaY
+        guard currentEditor() != nil, delta != 0 else {
             super.scrollWheel(with: event)
             return
         }
-        onScroll?((event.scrollingDeltaY > 0 ? 1 : -1) * (event.modifierFlags.contains(.shift) ? 0.1 : 1))
+        onScroll?((delta > 0 ? 1 : -1) * (fine ? 0.1 : 1))
+    }
+}
+
+@MainActor private final class PrintPreviewScrollView: NSScrollView {
+    override func scrollWheel(with event: NSEvent) {
+        let clip = contentView
+        let shifted = event.modifierFlags.contains(.shift) && event.scrollingDeltaY == 0
+        let delta = shifted ? event.scrollingDeltaX : event.scrollingDeltaY
+        guard (shifted || !event.hasPreciseScrollingDeltas), delta != 0,
+              clip.documentRect.height > clip.bounds.height else {
+            super.scrollWheel(with: event)
+            return
+        }
+        // The Windows standalone preview moves 48 DIP per wheel detent.
+        scrollUp(delta * (event.hasPreciseScrollingDeltas ? 1 : 36))
+    }
+
+    func scrollPage(up: Bool) {
+        let amount = max(0, contentView.bounds.height - verticalPageScroll)
+        scrollUp(up ? amount : -amount)
+    }
+
+    private func scrollUp(_ amount: CGFloat) {
+        let clip = contentView
+        var proposed = clip.bounds
+        proposed.origin.y += amount * (clip.isFlipped ? -1 : 1)
+        clip.scroll(to: clip.constrainBoundsRect(proposed).origin)
+        reflectScrolledClipView(clip)
     }
 }
 
 @MainActor private final class AdvancedPrintPreview: NSView {
+    override var acceptsFirstResponder: Bool { true }
     var layout: PDFPrintLayout? { didSet { needsDisplay = true } }
     var image: CGImage? { didSet { needsDisplay = true } }
     var scale: CGFloat = 1 { didSet { needsDisplay = true } }
@@ -824,25 +906,40 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
     }
 
     override func mouseDown(with event: NSEvent) {
-        if event.clickCount == 2 { onDoubleClick?() } else { super.mouseDown(with: event) }
+        if event.clickCount == 2 { onDoubleClick?() }
+        else { window?.makeFirstResponder(self); super.mouseDown(with: event) }
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if let scroll = enclosingScrollView as? PrintPreviewScrollView, event.keyCode == 116 || event.keyCode == 121 {
+            scroll.scrollPage(up: event.keyCode == 116)
+        } else { super.keyDown(with: event) }
     }
 }
 
 @MainActor private final class AdvancedPrintDetail: NSWindowController, NSWindowDelegate {
     let surface = AdvancedPrintPreview()
-    private let scroll = NSScrollView()
+    private let scroll = PrintPreviewScrollView()
     private let number = NSTextField(string: "1")
     private let count = NSTextField(labelWithString: "")
+    private let ratio = NSTextField(labelWithString: "")
     private let previous = NSButton(title: "上一面", target: nil, action: nil)
     private let next = NSButton(title: "下一面", target: nil, action: nil)
     private var zoom: CGFloat?
-    private let navigate: (Int) -> Void
+    private let source: PDFPrintSource
+    private let faces: [PDFPrintFace]
+    private let options: PDFPrintOptions
+    private var imageUpdate: Task<Void, Never>?
+    private(set) var faceIndex: Int
 
-    init(title: String, navigate: @escaping (Int) -> Void) {
-        self.navigate = navigate
+    init(source: PDFPrintSource, faces: [PDFPrintFace], options: PDFPrintOptions, index: Int, image: CGImage?) {
+        self.source = source
+        self.faces = faces
+        self.options = options
+        faceIndex = index
         let window = TeXeedWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 620), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         super.init(window: window)
-        window.title = title
+        window.title = "打印预览：\(source.fileName)"
         window.minSize = NSSize(width: 650, height: 450)
         window.delegate = self
         previous.target = self
@@ -851,6 +948,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
         next.action = #selector(nextFace)
         number.target = self
         number.action = #selector(changeFace)
+        number.cell?.sendsActionOnEndEditing = true
         number.setAccessibilityLabel("指定输出面")
         number.widthAnchor.constraint(equalToConstant: 45).isActive = true
         let less = NSButton(title: "缩小", target: self, action: #selector(zoomLess))
@@ -858,7 +956,9 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
         let fit = NSButton(title: "自动倍率", target: self, action: #selector(zoomFit))
         let close = NSButton(title: "关闭预览", target: self, action: #selector(closePreview))
         close.keyEquivalent = "\u{1B}"
-        let toolbar = NSStackView(views: [previous, number, count, next, NSView(), less, more, fit, close])
+        close.keyEquivalentModifierMask = []
+        ratio.setAccessibilityLabel("预览倍率")
+        let toolbar = NSStackView(views: [previous, number, count, next, NSView(), less, more, fit, ratio, close])
         toolbar.spacing = 5
         scroll.hasHorizontalScroller = true
         scroll.hasVerticalScroller = true
@@ -873,25 +973,57 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
         stack.edgeInsets = NSEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         for view in [toolbar, scroll] { view.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -20).isActive = true }
         window.contentView = stack
+        renderFace(image: image)
     }
 
     required init?(coder: NSCoder) { nil }
 
-    func show(layout: PDFPrintLayout, index: Int, count total: Int) {
-        number.integerValue = index + 1
-        count.stringValue = " / \(total) 面"
-        previous.isEnabled = index > 0
-        next.isEnabled = index + 1 < total
-        surface.layout = layout
-        surface.image = nil
+    private func renderFace(image: CGImage? = nil) {
+        imageUpdate?.cancel()
+        let face = faces[faceIndex]
+        number.integerValue = faceIndex + 1
+        count.stringValue = " / \(faces.count) 面"
+        previous.isEnabled = faceIndex > 0
+        next.isEnabled = faceIndex + 1 < faces.count
+        surface.layout = face.layout
+        surface.image = image
         resize()
+        guard image == nil else { return }
+        let source = self.source
+        let options = self.options
+        imageUpdate = Task { [weak self] in
+            do {
+                let rendered = try await printWorker { try PDFPrintDocument.preview(source: source, face: face, options: options, dpi: 120) }
+                try Task.checkCancellation()
+                self?.surface.image = rendered
+            } catch is CancellationError { return }
+            catch { if !Task.isCancelled { self?.count.stringValue = "预览失败：" + error.localizedDescription } }
+        }
     }
 
-    func resize() { surface.resize(in: scroll, zoom: zoom) }
+    func cancelRendering() { imageUpdate?.cancel() }
+
+    func resize() {
+        surface.resize(in: scroll, zoom: zoom)
+        ratio.stringValue = Double(surface.scale * 100).formatted(.number.precision(.fractionLength(0...2))) + "%"
+    }
+
     func windowDidResize(_ notification: Notification) { resize() }
-    @objc private func previousFace() { navigate(number.integerValue - 1) }
-    @objc private func nextFace() { navigate(number.integerValue + 1) }
-    @objc private func changeFace() { navigate(number.integerValue) }
+
+    private func navigate(_ index: Int) {
+        let target = min(max(index, 0), faces.count - 1)
+        guard target != faceIndex else { number.integerValue = faceIndex + 1; return }
+        faceIndex = target
+        renderFace()
+    }
+
+    @objc private func previousFace() { navigate(faceIndex - 1) }
+    @objc private func nextFace() { navigate(faceIndex + 1) }
+    @objc private func changeFace() {
+        let input = number.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let entered = Int(input) else { number.integerValue = faceIndex + 1; return }
+        navigate(max(1, entered) - 1)
+    }
     @objc private func zoomLess() { zoom = max(0.10, (zoom ?? surface.fitScale(in: scroll)) / 1.2); resize() }
     @objc private func zoomMore() { zoom = min(5, (zoom ?? surface.fitScale(in: scroll)) * 1.2); resize() }
     @objc private func zoomFit() { zoom = nil; resize() }

@@ -1,0 +1,90 @@
+{
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "e3e3dd6687fd7c62e77868d25c56a3ec1c30e3ce8801bad258b7d2f0feb97d9e",
+  "scenario": "Same mixed size PDF as Windows, reader page 2 zoom 180%. Real File menu action and native AppKit key equivalents. Measure through first raster. Net live native malloc delta and visible NSControls.",
+  "before": [],
+  "candidate": [
+    {
+      "advancedControls": {
+        "advancedColor": "monochrome",
+        "advancedDPI": 600,
+        "childFace": 3,
+        "collated": [
+          3,
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "customScale": 150,
+        "descendingRange": [
+          3,
+          2,
+          1
+        ],
+        "invalidPageReset": 3,
+        "marginMaximum": 500,
+        "mixedRange": [
+          3,
+          1,
+          2
+        ],
+        "pageDownPoints": 558,
+        "paperMinimum": 25,
+        "physicalJobs": 0,
+        "uncollated": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "validBlurFace": 1,
+        "wheel": [
+          151,
+          151.1
+        ],
+        "wheelPoints": [
+          36,
+          36
+        ]
+      },
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 11505040,
+          "rasterMilliseconds": 125.455375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 186288,
+          "rasterMilliseconds": 100.4245,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 27954096,
+          "rasterMilliseconds": 142.44275,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    }
+  ]
+}

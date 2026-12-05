@@ -50,9 +50,9 @@ struct PDFPrintSource: Sendable {
 }
 
 enum PDFPrintDocument {
-    static func preview(source: PDFPrintSource, face: PDFPrintFace, options: PDFPrintOptions) throws -> CGImage {
+    static func preview(source: PDFPrintSource, face: PDFPrintFace, options: PDFPrintOptions, dpi: Int = 110) throws -> CGImage {
         let document = try PDFPrintSource.load(source.data)
-        return try render(face: face, source: source, document: document, options: options, dpi: 110)
+        return try render(face: face, source: source, document: document, options: options, dpi: dpi)
     }
 
     static func write(source: PDFPrintSource, faces: [PDFPrintFace], options: PDFPrintOptions, to destination: URL) throws {

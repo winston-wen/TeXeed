@@ -56,6 +56,7 @@ def main():
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-print-entry")
     parser.add_argument("--samples", type=int, default=1)
+    parser.add_argument("--controls", action="store_true", help="Replay modal settings, page field and custom scale interactions")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="entry-"))
@@ -67,7 +68,7 @@ def main():
         binaries.append((before, ["--baseline"]))
     candidate = run / "candidate"
     compile_probe(args.sources, candidate)
-    binaries.append((candidate, []))
+    binaries.append((candidate, ["--controls"] if args.controls else []))
 
     observations = {
         "beforeRevision": "3daf8d1",

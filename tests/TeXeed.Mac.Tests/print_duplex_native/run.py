@@ -23,13 +23,19 @@ def run(*command):
 
 def compile_probe(folder, binary, candidate):
     flags = ["-D", "PRINT_DUPLEX_CANDIDATE"] if candidate else []
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags,
-                    *(folder / name for name in SOURCES), HERE / "Probe.swift", "-o", binary], check=True, timeout=120)
+    sources = [folder / name for name in SOURCES]
+    settings = folder / "AdvancedPrintSettingsSheet.swift"
+    if settings.is_file():
+        sources.append(settings)
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags, *sources,
+                    HERE / "Probe.swift", "-o", binary], check=True, timeout=120)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before-sources", type=Path)
+    parser.add_argument("--before-current-duplex", action="store_true", help="Compare with a base that already has the current duplex controls")
+    parser.add_argument("--fixture", type=Path, help="Reuse the Windows mixed-size print source")
     parser.add_argument("--sources", type=Path, default=REPO / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-print-duplex")
     parser.add_argument("--samples", type=int, default=1)
@@ -42,10 +48,11 @@ def main():
     alternate = []
     if args.before_sources:
         previous = folder / "before"
-        compile_probe(args.before_sources, previous, False)
-        alternate.append(("before", previous, ["--baseline"]))
-    fixture = folder / "print-source.pdf"
-    run(candidate, "--fixture", fixture)
+        compile_probe(args.before_sources, previous, args.before_current_duplex)
+        alternate.append(("before", previous, [] if args.before_current_duplex else ["--baseline"]))
+    fixture = args.fixture or folder / "print-source.pdf"
+    if not args.fixture:
+        run(candidate, "--fixture", fixture)
     payload = {
         "conditions": {
             "scenario": "No configured printers. Same three colored PDF pages, A4 automatic, all pages and default fit. "

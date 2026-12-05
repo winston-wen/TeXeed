@@ -8,6 +8,8 @@ enum PDFPrintDevice {
     struct Profile {
         let layout: PDFPrintLayout
         fileprivate let info: NSPrintInfo
+
+        func copySettings() -> NSPrintInfo? { info.copy() as? NSPrintInfo }
     }
 
     static func queueID(for name: String) -> String? {

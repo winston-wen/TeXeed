@@ -26,14 +26,14 @@ private enum Probe {
     }
 
     private static func run(app: NSApplication, baseline: Bool) async throws -> [String: Any] {
-        let project = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+        let project = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true).standardizedFileURL
         let tex = project.appendingPathComponent("main.tex")
         let pdf = project.appendingPathComponent("main.pdf")
         let delegate = AppDelegate()
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let reader = try unwrap(app.windows.first { $0.title == "TeXeed" }, "Missing application window")
         delegate.application(app, open: [tex])
-        try await wait("opening the isolated TeX project") { reader.representedURL?.path == tex.path }
+        try await wait("opening the isolated TeX project") { reader.representedURL?.standardizedFileURL.path == tex.path }
         let workspace = try unwrap(views(in: reader.contentView).compactMap { $0 as? WorkspaceView }.first,
                                    "Missing application workspace")
         workspace.onBuild?()
@@ -62,6 +62,7 @@ private enum Probe {
         let expectedDetailTitle = baseline ? "打印预览" : "打印预览：main.pdf"
         var samples: [String: Any] = [:]
         var viewRegion = CGRect.zero
+        var controlsAudit: [String: Any] = [:]
 
         for route in ["fileMenu", "commandP", "commandShiftP"] {
             let beforeBytes = liveMallocBytes()
@@ -115,10 +116,13 @@ private enum Probe {
                 surface.mouseDown(with: doubleClick)
                 let sheet = try unwrap(window.attachedSheet, "The actual preview did not open its detail sheet")
                 try require(sheet.title == expectedDetailTitle, "Unexpected print-detail title")
-                window.endSheet(sheet)
+                if CommandLine.arguments.contains("--controls") {
+                    controlsAudit = try await auditControls(parent: window, detail: sheet, controller: controller, face: number)
+                } else { window.endSheet(sheet) }
+                let beforeCrop: CGImage? = value("image", on: surface) ?? before
                 scope.selectItem(withTitle: "当前视图区域")
                 try require(scope.sendAction(scope.action, to: scope.target), "Could not select the live viewport")
-                try await wait("selected crop output") { (value("image", on: surface) as CGImage?) !== before }
+                try await wait("selected crop output") { (value("image", on: surface) as CGImage?) !== beforeCrop && (value("image", on: surface) as CGImage?) != nil }
                 let cropped: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing crop plan")
                 try require(cropped.count == 1 && cropped[0].items.first?.page == 1 && cropped[0].items.first?.source == viewRegion,
                             "Current viewport output is not the captured page-two rectangle")
@@ -127,7 +131,187 @@ private enum Probe {
             try require(viewer.currentPage === viewer.document?.page(at: 1), "Closing print changed the PDF reading page")
         }
         return ["routes": samples, "viewCrop": [viewRegion.minX, viewRegion.minY, viewRegion.width, viewRegion.height],
-                "zoom": reference.zoom, "detailTitle": expectedDetailTitle]
+                "zoom": reference.zoom, "detailTitle": expectedDetailTitle, "advancedControls": controlsAudit]
+    }
+
+    private static func auditControls(parent: NSWindow, detail: NSWindow, controller: AdvancedPrintWindow,
+                                      face: NSTextField) async throws -> [String: Any] {
+        func button(_ label: String, in window: NSWindow) throws -> NSButton {
+            try unwrap(views(in: window.contentView).compactMap { $0 as? NSButton }.first { $0.title == label }, "Missing \(label)")
+        }
+        func field(_ label: String, in window: NSWindow) throws -> NSTextField {
+            try unwrap(views(in: window.contentView).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == label }, "Missing \(label)")
+        }
+        func popup(_ label: String, in window: NSWindow) throws -> NSPopUpButton {
+            try unwrap(views(in: window.contentView).compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles.contains(label) }, "Missing \(label) option")
+        }
+        func select(_ label: String, in popup: NSPopUpButton) throws {
+            popup.selectItem(withTitle: label)
+            try require(popup.titleOfSelectedItem == label, "Could not select \(label)")
+            if let action = popup.action { try require(popup.sendAction(action, to: popup.target), "Could not activate \(label)") }
+        }
+        func edit(_ field: NSTextField, to text: String, in window: NSWindow) throws {
+            try require(window.makeFirstResponder(field), "Could not focus \(field.accessibilityLabel() ?? "")")
+            let editor = try unwrap(field.currentEditor() as? NSTextView, "Missing native field editor")
+            editor.insertText(text, replacementRange: NSRange(location: 0, length: (editor.string as NSString).length))
+            try require(window.makeFirstResponder(nil), "Could not leave field")
+        }
+        func settings() throws -> PDFPrintOptions {
+            try unwrap(value("options", on: controller), "Missing validated print settings")
+        }
+
+        let sheetInfo: NSTextField = try unwrap(value("sheetInfo", on: controller), "Missing print scale summary")
+        try require(sheetInfo.stringValue.contains("91.38%"), "Automatic fit of the landscape fixture changed physical scale")
+        let detailFace = try field("指定输出面", in: detail)
+        try button("下一面", in: detail).performClick(nil)
+        try require(detailFace.integerValue == 3 && face.integerValue == 2, "The modal child changed its parent before dismissal")
+        let scroll = try unwrap(views(in: detail.contentView).compactMap { $0 as? NSScrollView }.first, "Missing independent preview viewport")
+        let sheetSurface = try unwrap(scroll.documentView, "Missing independent preview sheet")
+        let zoomIn = try button("放大", in: detail)
+        for _ in 0..<6 { zoomIn.performClick(nil) }
+        let clip = scroll.contentView
+        var top = clip.bounds
+        top.origin.y = clip.isFlipped ? clip.documentRect.minY : clip.documentRect.maxY - top.height
+        top = clip.constrainBoundsRect(top)
+        clip.scroll(to: top.origin)
+        scroll.reflectScrolledClipView(clip)
+        let startingPoint = clip.bounds.origin
+        func sendPageKey(_ key: UInt16) throws {
+            let event = try unwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                    windowNumber: detail.windowNumber, context: nil, characters: "",
+                                                    charactersIgnoringModifiers: "", isARepeat: false, keyCode: key),
+                                   "Missing page-scroll key")
+            sheetSurface.keyDown(with: event)
+        }
+        try sendPageKey(121)
+        let pageDown = clip.bounds.origin
+        try require(pageDown.y != startingPoint.y && pageDown.x == startingPoint.x && detailFace.integerValue == 3,
+                    "Page Down changed the wrong axis or output face")
+        try sendPageKey(116)
+        try require(abs(clip.bounds.minY - startingPoint.y) < 0.5, "Page Up did not restore the scroll position")
+        let wheel = try unwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: -1, wheel2: 0, wheel3: 0),
+                               "Missing detail wheel event")
+        var wheelPoints: [Double] = []
+        for flags in [CGEventFlags(), .maskShift] {
+            clip.scroll(to: startingPoint)
+            scroll.reflectScrolledClipView(clip)
+            wheel.flags = flags
+            scroll.scrollWheel(with: try unwrap(NSEvent(cgEvent: wheel), "Missing detail wheel event"))
+            let point = clip.bounds.origin
+            try require(abs(abs(point.y - startingPoint.y) - 36) < 0.5 && point.x == startingPoint.x && detailFace.integerValue == 3,
+                        "Wheel did not scroll the current paper by the Windows-equivalent distance")
+            wheelPoints.append(abs(point.y - startingPoint.y))
+        }
+        let right = try unwrap(NSEvent.mouseEvent(with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                windowNumber: detail.windowNumber, context: nil, eventNumber: 0,
+                                                clickCount: 1, pressure: 1), "Missing preview secondary click")
+        try require(sheetSurface.menu(for: right) == nil, "The printed paper exposes an unexpected context menu")
+        let escape = try unwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                windowNumber: detail.windowNumber, context: nil, characters: "\u{1b}",
+                                                charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53), "Missing Escape event")
+        try require(detail.performKeyEquivalent(with: escape), "Large print preview did not handle Escape")
+        try await wait("child face committed on dismissal") { parent.attachedSheet == nil && face.integerValue == 3 }
+        try edit(face, to: "abc", in: parent)
+        try await wait("invalid face restored on blur") { face.stringValue == "3" }
+        try edit(face, to: "1", in: parent)
+        try await wait("valid face applied on blur") { face.integerValue == 1 }
+
+        let fieldScale = try field("自定义打印倍率", in: parent)
+        let scale = try popup("自定义倍率", in: parent)
+        try edit(fieldScale, to: "150.00", in: parent)
+        try await wait("stored custom scale") { (try? settings().scale) == 150 }
+        try select("适合可打印区域", in: scale)
+        try await wait("fit mode") { (try? settings().scaleMode) == .fit }
+        try require(parent.makeFirstResponder(fieldScale), "Could not focus the scale field")
+        try await wait("custom scale activated by focus") { (try? settings().scaleMode) == .custom && (try? settings().scale) == 150 }
+        for (flags, expected) in [(CGEventFlags(), "151.00"), (.maskShift, "151.10")] {
+            let hardware = try unwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1,
+                                              wheel1: 1, wheel2: 0, wheel3: 0), "Missing scale wheel event")
+            hardware.flags = flags
+            let wheel = try unwrap(NSEvent(cgEvent: hardware), "Missing native scale wheel event")
+            fieldScale.scrollWheel(with: wheel)
+            let actual = (fieldScale.currentEditor() as? NSTextView)?.string ?? fieldScale.stringValue
+            try require(actual == expected, "Unexpected scale wheel step: \(actual), expected \(expected)")
+        }
+        _ = parent.makeFirstResponder(nil)
+
+        try button("页面设置…", in: parent).performClick(nil)
+        let setup = try unwrap(parent.attachedSheet, "Page setup did not open as a modal sheet")
+        let preset = try popup("自定义", in: setup)
+        let width = try field("纸张宽度 mm", in: setup)
+        let height = try field("纸张高度 mm", in: setup)
+        let left = try field("左边距", in: setup)
+        let hardware = try button("使用打印机最小页边距", in: setup)
+        try require(hardware.state == .on && !left.isEnabled && !width.isEnabled, "Default Page Setup controls do not match Windows")
+        try select("自定义", in: preset)
+        try edit(width, to: "20", in: setup)
+        try button("确定", in: setup).performClick(nil)
+        let error = try field("打印设置错误", in: setup)
+        try require(parent.attachedSheet === setup && error.stringValue == "纸张宽度应为 25–2000 mm。", "Invalid paper width did not stay in Page Setup")
+        try edit(width, to: "1200", in: setup)
+        try edit(height, to: "900", in: setup)
+        hardware.performClick(nil)
+        try require(left.isEnabled, "Turning off hardware minima did not enable margins")
+        let topMargin = try field("上边距", in: setup)
+        try edit(topMargin, to: "501", in: setup)
+        try button("确定", in: setup).performClick(nil)
+        try require(parent.attachedSheet === setup && error.stringValue == "上边距应为 0–500 mm。", "Invalid margin did not stay in Page Setup")
+        try button("取消", in: setup).performClick(nil)
+        try await wait("cancelling Page Setup") { parent.attachedSheet == nil }
+        let unchanged = try settings()
+        try require(unchanged.paper == .a4 && unchanged.margins == nil, "Cancelling Page Setup changed the print plan")
+
+        try button("页面设置…", in: parent).performClick(nil)
+        let acceptedSetup = try unwrap(parent.attachedSheet, "Could not reopen Page Setup")
+        try select("自定义", in: popup("自定义", in: acceptedSetup))
+        try select("纵向", in: popup("纵向", in: acceptedSetup))
+        try edit(field("纸张宽度 mm", in: acceptedSetup), to: "25", in: acceptedSetup)
+        try edit(field("纸张高度 mm", in: acceptedSetup), to: "540", in: acceptedSetup)
+        try button("使用打印机最小页边距", in: acceptedSetup).performClick(nil)
+        try edit(field("上边距", in: acceptedSetup), to: "500", in: acceptedSetup)
+        try button("确定", in: acceptedSetup).performClick(nil)
+        try await wait("custom paper and margins applied") { parent.attachedSheet == nil }
+        let acceptedOptions = try settings()
+        try require(acceptedOptions.customPaper == CGSize(width: 25, height: 540) && acceptedOptions.orientation == .portrait &&
+                    acceptedOptions.margins?.top == PDFPrintPlan.points(500), "Page Setup did not retain the accepted values")
+        let faces: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing custom paper plan")
+        let rectangle = try unwrap(faces.first?.layout, "Missing custom printable rectangle")
+        try require(abs(rectangle.paper.width - 70.86614) < 0.01 && abs(rectangle.paper.height - 1530.70866) < 0.01 &&
+                    abs(rectangle.printable.minX - 18) < 0.01 && abs(rectangle.printable.minY - 1417.32283) < 0.01 &&
+                    abs(rectangle.printable.width - 34.86614) < 0.01 && abs(rectangle.printable.height - 95.38583) < 0.01,
+                    "Custom printable geometry differs from the Windows physical units")
+
+        try button("高级打印设置…", in: parent).performClick(nil)
+        let advanced = try unwrap(parent.attachedSheet, "Advanced options did not open as a modal sheet")
+        try select("600 dpi", in: popup("600 dpi", in: advanced))
+        try select("黑白", in: popup("黑白", in: advanced))
+        try button("确定", in: advanced).performClick(nil)
+        try await wait("applying advanced output settings") { parent.attachedSheet == nil }
+        let applied = try settings()
+        try require(applied.dpi == 600 && applied.color == .monochrome, "Advanced settings did not reach print")
+        let range = try field("指定页码范围", in: parent)
+        func selectedPages() -> [Int] {
+            let faces: [PDFPrintFace] = value("faces", on: controller) ?? []
+            return faces.compactMap { $0.items.first.map { $0.page + 1 } }
+        }
+        try edit(range, to: "3, 1-3，2", in: parent)
+        try await wait("ordered mixed range") { selectedPages() == [3, 1, 2] }
+        try edit(range, to: "3-1", in: parent)
+        try await wait("descending range") { selectedPages() == [3, 2, 1] }
+        let selected: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing descending print plan")
+        let collated = try PDFPrintPlan.copies(of: selected, count: 2, collate: true, duplex: false)
+        let uncollated = try PDFPrintPlan.copies(of: selected, count: 2, collate: false, duplex: false)
+        func pages(_ faces: [PDFPrintFace]) -> [Int] { faces.compactMap { $0.items.first.map { $0.page + 1 } } }
+        try require(pages(collated) == [3, 2, 1, 3, 2, 1] && pages(uncollated) == [3, 3, 2, 2, 1, 1],
+                    "Print copies did not preserve the selected face order")
+        var driverPaper = PDFPrintPageSettings()
+        driverPaper.useDriverPaper(CGSize(width: 792, height: 612))
+        try require(driverPaper.paper == .letter, "Accepted driver paper dimensions did not update the app")
+        return ["childFace": 3, "invalidPageReset": 3, "validBlurFace": 1, "customScale": 150,
+                "wheel": [151, 151.1], "paperMinimum": 25, "marginMaximum": 500,
+                "advancedDPI": 600, "advancedColor": "monochrome", "physicalJobs": 0,
+                "mixedRange": [3, 1, 2], "descendingRange": selectedPages(), "collated": pages(collated), "uncollated": pages(uncollated),
+                "pageDownPoints": abs(pageDown.y - startingPoint.y), "wheelPoints": wheelPoints]
     }
 
     private static func views(in view: NSView?) -> [NSView] {
