@@ -2,7 +2,7 @@ import AppKit
 import CryptoKit
 import Security
 
-struct AIProfile: Codable {
+struct AIProfile: Codable, Equatable {
     let id: String
     var name: String
     var baseUrl: String
@@ -23,6 +23,12 @@ struct AIModelChoice: Decodable {
     let name: String
     let reasoningEfforts: [String]?
     let defaultReasoningEffort: String?
+    let effortChoices: [AIReasoningChoice]?
+}
+
+struct AIReasoningChoice: Decodable {
+    let value: String
+    let name: String
 }
 
 enum AIKeychain {
@@ -86,8 +92,8 @@ enum AIKeychain {
     var onPracticeAttachment: ((String, AIPracticeEdit, String) -> Void)?
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
     var onStop: (() -> Void)?
-    var onModel: (() -> Void)?
-    var onPermissions: (() -> Void)?
+    var onModel: ((AIComposerChoiceKind, NSView) -> Void)?
+    var onPermissions: ((NSView) -> Void)?
     var onRelationships: (() -> Void)?
     var onAddAttachment: ((String) -> Void)?
     var onPasteAttachments: (([AIAttachmentInput]) -> Void)?
@@ -125,6 +131,9 @@ enum AIKeychain {
     private var mentionLookup: Task<Void, Never>?
     private let status = NSTextField(labelWithString: "")
     private let modelButton = ActionButton("默认模型", fire: {})
+    private let effortButton = ActionButton("服务端默认", fire: {})
+    private var composerCatalog: AIComposerCatalog?
+    private var preferencesBusy = false
     private let sendButton = ActionButton("发送", symbol: "arrow.up.circle.fill", fire: {})
     private let queueButton = ActionButton("排队作为下一轮", symbol: "text.badge.plus", fire: {})
     private let stopButton = ActionButton("停止", symbol: "stop.circle.fill", fire: {})
@@ -136,7 +145,7 @@ enum AIKeychain {
     private let sourceButton = ActionButton("↑ 上游会话", fire: {})
     private let downstreamButton = ActionButton("↓ 下游会话", fire: {})
     private var downstream: [AIConversationRelation] = []
-    private let permissionButton = ActionButton("会话权限", symbol: "lock", fire: {})
+    private let permissionButton = ActionButton("只读", fire: {})
     private var visibleReferences: [String: AIReference] = [:]
     private var bodySpans: [BodySpan] = []
     private let formulaAssets = AIReadingMath()
@@ -255,7 +264,7 @@ enum AIKeychain {
         composerLines.paper = palette.sidebar
         composerLines.needsDisplay = true
         status.textColor = palette.muted
-        for button in [modelButton, sendButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
+        for button in [modelButton, effortButton, sendButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
@@ -279,11 +288,7 @@ enum AIKeychain {
         }
         current = next
         showFollowUps(next?.followUps, reset: replacingConversation)
-        let model = next?.selectedModelId.flatMap { $0.isEmpty ? nil : $0 } ?? "默认模型"
-        let effort = next?.selectedReasoningEffort.flatMap { $0.isEmpty ? nil : $0 }
-        modelButton.title = effort.map { model + " · " + $0 } ?? model
-        modelButton.toolTip = "此会话的模型与推理强度"
-        modelButton.isEnabled = next != nil && stopButton.isHidden
+        updateComposerPreferences()
         if replaceDraft || replacingConversation {
             loadingDraft = true
             let draft = next?.draft ?? ""
@@ -294,10 +299,11 @@ enum AIKeychain {
         referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
         attachmentsButton.title = "附件" + (next?.attachments.isEmpty == false ? " · \(next!.attachments.count)" : "")
         bookmarksButton.isHidden = next?.bookmarks?.isEmpty != false
-        permissionButton.toolTip = next?.permission.label ?? "会话权限"
+        permissionButton.title = next?.permission.label ?? "只读"
+        permissionButton.toolTip = next?.permission.description
         updateBranchNavigation(conversations.map(AIConversationRelation.init))
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
-        for control in [relationButton, permissionButton] { control.isEnabled = next != nil }
+        relationButton.isEnabled = next != nil
         if transcriptChanged { renderTranscript(scrollToEnd: false) }
         if replacingConversation {
             reading.contentView.scroll(to: next.flatMap { viewportByConversation[$0.id] } ?? .zero)
@@ -332,7 +338,7 @@ enum AIKeychain {
         composer.isEditable = current != nil && !savingFollowUps
         stopButton.isHidden = !sending
         sendButton.isHidden = sending
-        modelButton.isEnabled = !sending && current != nil
+        updateComposerPreferences()
         refreshSend()
     }
 
@@ -515,7 +521,7 @@ enum AIKeychain {
             requestedComposerHeight = composerHeight.constant
         }
 
-        let footer = NSStackView(views: [addAttachment, permissionButton, status, NSView(), modelButton, stopButton, sendButton])
+        let footer = NSStackView(views: [addAttachment, permissionButton, status, NSView(), modelButton, effortButton, stopButton, sendButton])
         footer.orientation = .horizontal
         footer.alignment = .centerY
         footer.edgeInsets = NSEdgeInsets(top: 3, left: 12, bottom: 3, right: 9)
@@ -525,7 +531,18 @@ enum AIKeychain {
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         attach(footer, to: root)
         bookmarksButton.fire = { [weak self] in self?.showBookmarks() }
-        modelButton.fire = { [weak self] in self?.onModel?() }
+        modelButton.setAccessibilityLabel("AI 对话模型")
+        effortButton.setAccessibilityLabel("AI 推理强度")
+        permissionButton.setAccessibilityLabel("会话权限")
+        for button in [modelButton, effortButton, permissionButton] {
+            button.font = .systemFont(ofSize: 13)
+            button.cell?.lineBreakMode = .byTruncatingTail
+            button.heightAnchor.constraint(equalToConstant: 24).isActive = true
+        }
+        modelButton.widthAnchor.constraint(lessThanOrEqualToConstant: 190).isActive = true
+        effortButton.widthAnchor.constraint(lessThanOrEqualToConstant: 112).isActive = true
+        modelButton.fire = { [weak self] in if let self { onModel?(.model, modelButton) } }
+        effortButton.fire = { [weak self] in if let self { onModel?(.effort, effortButton) } }
         stopButton.fire = { [weak self] in self?.onStop?() }
         sendButton.fire = { [weak self] in self?.send() }
         queueButton.fire = { [weak self] in self?.onEnqueue?() }
@@ -539,7 +556,7 @@ enum AIKeychain {
         attachmentsButton.fire = { [weak self] in if let self { onAttachments?(attachmentsButton) } }
         referencesButton.fire = { [weak self] in if let self { onReferences?(referencesButton) } }
         relationButton.fire = { [weak self] in self?.onRelationships?() }
-        permissionButton.fire = { [weak self] in self?.onPermissions?() }
+        permissionButton.fire = { [weak self] in if let self { onPermissions?(permissionButton) } }
         sourceButton.toolTip = "返回追问出处"
         sourceButton.fire = { [weak self] in self?.onBranchOrigin?() }
         downstreamButton.fire = { [weak self] in
@@ -1762,6 +1779,55 @@ enum AIKeychain {
         }
     }
 
+    func showComposerCatalog(_ catalog: AIComposerCatalog?) {
+        composerCatalog = catalog
+        updateComposerPreferences()
+    }
+
+    func setPreferencesBusy(_ busy: Bool) {
+        preferencesBusy = busy
+        updateComposerPreferences()
+        refreshSend()
+    }
+
+    func showComposerMenu(_ options: [AIComposerChoice], selected: String?, anchor: NSView,
+                          select: @escaping (String) -> Void) {
+        guard !options.isEmpty, anchor.window != nil else { return }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let dispatch = AIComposerMenuDispatch(select: select)
+        for option in options {
+            let item = NSMenuItem(title: option.label, action: #selector(AIComposerMenuDispatch.choose(_:)), keyEquivalent: "")
+            item.target = dispatch
+            item.representedObject = option.id
+            item.state = option.id == selected ? .on : .off
+            menu.addItem(item)
+        }
+        let edge = anchor.isFlipped ? anchor.bounds.maxY : anchor.bounds.minY
+        withExtendedLifetime(dispatch) { _ = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: edge), in: anchor) }
+    }
+
+    private func updateComposerPreferences() {
+        let canChoose = current != nil && !isSending && !preferencesBusy && !savingFollowUps
+        modelButton.isEnabled = canChoose
+        effortButton.isEnabled = canChoose
+        permissionButton.isEnabled = canChoose
+        guard let catalog = composerCatalog else {
+            modelButton.title = current?.selectedModelId ?? "默认模型"
+            modelButton.toolTip = "选择当前会话的模型"
+            effortButton.title = AIComposerCatalog.label(current?.selectedReasoningEffort ?? "", fallback: "服务端默认")
+            effortButton.toolTip = "选择当前会话的推理强度"
+            return
+        }
+        let model = catalog.selectedID(.model, for: current)
+        let effort = catalog.selectedID(.effort, for: current)
+        let shownModel = catalog.choices(.model, for: current).first { $0.id == model }
+        modelButton.title = shownModel?.label ?? "默认模型"
+        modelButton.toolTip = shownModel?.isAvailable == false ? "当前会话选择的模型暂不可用，请刷新模型或选择其他模型。" : "选择当前会话的模型"
+        effortButton.title = catalog.choices(.effort, for: current).first(where: { $0.id == effort })?.label ?? "服务端默认"
+        effortButton.toolTip = catalog.effortTooltip(for: current)
+    }
+
     func showNotice(_ message: String) { status.stringValue = message }
     func focusComposer() { window?.makeFirstResponder(composer) }
 
@@ -1875,7 +1941,7 @@ enum AIKeychain {
         let hasText = !composer.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasComment = current?.references.contains { $0.selected && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } == true
         queueButton.isEnabled = current != nil && !savingFollowUps && isSending
-        sendButton.isEnabled = current != nil && !savingFollowUps &&
+        sendButton.isEnabled = !preferencesBusy && current != nil && !savingFollowUps &&
             (hasText || hasComment || current?.turns.contains { $0.form?.canSubmit == true } == true)
     }
 
@@ -2047,6 +2113,16 @@ private extension NSAttributedString.Key {
         NSPasteboard.general.setString(output, forType: .string)
     }
 
+}
+
+@MainActor private final class AIComposerMenuDispatch: NSObject {
+    let select: (String) -> Void
+
+    init(select: @escaping (String) -> Void) { self.select = select }
+
+    @objc func choose(_ item: NSMenuItem) {
+        if let id = item.representedObject as? String { select(id) }
+    }
 }
 
 @MainActor private final class AIComposer: NSTextView {

@@ -500,6 +500,7 @@ dialog textarea { width:100%; height:220px }
 <script src="turn-revision.js"></script>
 <script src="ai-revision-intent.js"></script>
 <script src="connection-settings.js"></script>
+<script src="composer-models.js"></script>
 <script>'use strict';
 
 // The reading viewport keeps the activation point fixed while the pointer
@@ -599,10 +600,12 @@ function current(){return state.conversations.find(c=>c.id===state.active)||stat
 function defaultModel(){return state.defaultModel||'gpt-6.1-sol';}
 function defaultEffort(){return state.defaultEffort||'高';}
 function conversationModel(c=current()){return c.model||defaultModel();}
-function conversationEffort(c=current()){return c.effort||defaultEffort();}
-function selectStoredValue(select,value){
- if(!Array.from(select.options).some(option=>option.value===value)){const option=document.createElement('option');option.value=value;option.textContent=value+'（当前不可用）';select.appendChild(option);}
- select.value=value;
+function conversationEffort(c=current()){return c.effort ?? (conversationModel(c)===defaultModel()?defaultEffort():prototypeComposerModels.serverDefault);}
+let catalogProvider='responses';
+function renderComposerModelChoices(){
+ const model=conversationModel();
+ prototypeComposerModels.setOptions($('model'),prototypeModels(catalogProvider),model);
+ prototypeComposerModels.setOptions($('effort'),prototypeComposerModels.effortOptions(model),conversationEffort());
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state,function(key,value){return key==='processCollapsed'?undefined:key==='answerHtml'&&[...BUNDLED_TURNS,DATA.playback].some(t=>t.answer===this.answer)?undefined:value;}));return true;}catch{status('浏览器不允许持久保存；本次页面内仍可试用。');return false;}}
 function record(action,detail={}){state.events.push({at:new Date().toISOString(),action,...detail});state.events=state.events.slice(-250);persist();}
@@ -959,7 +962,7 @@ function renderEntries(){
 }
 
 function renderBubbles(){document.querySelectorAll('.margin-notes').forEach(e=>e.replaceChildren());for(const e of current().entries){if(!e.block||['已完成','提交中'].includes(e.state))continue;let p=$(e.block);if(p?.dataset.joinedInto)p=$(p.dataset.joinedInto);if(!p)continue;const b=document.createElement('button');b.className='bubble';b.textContent=e.number;b.dataset.bubble=e.id;b.setAttribute('aria-label','编辑批注 '+e.number);p.querySelector('.margin-notes').append(b);}}
-function renderConversation(){setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';selectStoredValue($('model'),conversationModel());selectStoredValue($('effort'),conversationEffort());const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
+function renderConversation(){setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';renderComposerModelChoices();const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
 
 function protectedAnnotation(e){return !!(e.sourceLocked||e.isBranchOrigin||e.state==='提交中');}
 function removeEntry(id){const e=current().entries.find(e=>e.id===id);if(!e||protectedAnnotation(e))return;current().entries=current().entries.filter(e=>e.id!==id);if(editing===id){editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}renderEntries();record('remove-entry',{number:e.number});}
@@ -1094,7 +1097,9 @@ function send(retryTurn=null){
  const profile=profileForPlayback(retryTurn);
  if(!profile)return;
  const c=current(), model=retryTurn?.request?.model||conversationModel(c);
- if (!prototypeModels(profile.type).some(([id])=>id===model)) {status('当前连接未提供此模型，请在输入栏选择可用模型。');return;}
+ if (!prototypeModels(profile.type).some(([id])=>id===model)) {status('当前会话选择的模型暂不可用，请刷新模型或选择其他模型。');return;}
+ const effort=retryTurn?.request?.effort ?? conversationEffort(c);
+ if (!prototypeComposerModels.effortOptions(model).some(([value])=>value===effort)) {status('当前会话的推理强度暂不可用，请重新选择。');return;}
  const prompt=retryTurn?(retryTurn.prompt??retryTurn.question):$('composer').value.trim(),selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):c.entries.filter(e=>e.selected);
  if(editing)commitAnnotation();
  if(!selected.length&&!prompt){status('请输入问题，或填写并勾选条目。');return;}
@@ -1109,7 +1114,7 @@ function send(retryTurn=null){
  const outgoing=clone(selected).map((e,i)=>({...e,number:i+1}));
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+e.question)].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
- const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),connectionProfileId:profile.id,model,effort:retryTurn?.request?.effort||conversationEffort(c),displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
+ const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),connectionProfileId:profile.id,model,effort,displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
  if(revision){
   Object.assign(t,{id:crypto.randomUUID(),incomplete:false,answeredAt:t.sentAt});
   c.turns.push(t);c.draft='';c.entries=c.entries.filter(e=>!selected.includes(e));c.lastSentAt=t.sentAt;
@@ -1241,9 +1246,15 @@ $('options-button').onclick=()=>{const was=$('options').hidden;closePopups();if(
 $('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');$('entries-dialog').showModal();refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
 function setModelPreference(field){
- const c=current(),before=c[field],wasExplicit=c.modelPreferenceExplicit,select=$(field);
- c[field]=select.value;c.modelPreferenceExplicit=true;
- if(!persist()){c[field]=before;c.modelPreferenceExplicit=wasExplicit;selectStoredValue(select,field==='model'?conversationModel(c):conversationEffort(c));return;}
+ const c=current(),previous={model:c.model,effort:c.effort,modelPreferenceExplicit:c.modelPreferenceExplicit};
+ const selected=$(field).value;
+ const model=field==='model'?selected:conversationModel(c);
+ if(!prototypeModels(catalogProvider).some(([id])=>id===model)) {renderComposerModelChoices();return;}
+ if(field==='model') c.effort=prototypeComposerModels.effortAfterModelChange(model,conversationEffort(c));
+ else if(!prototypeComposerModels.effortOptions(model).some(([value])=>value===selected)) {renderComposerModelChoices();return;}
+ c[field]=selected;c.modelPreferenceExplicit=true;
+ if(!persist()){Object.assign(c,previous);renderComposerModelChoices();return;}
+ renderComposerModelChoices();
  record(field,{value:c[field]});
 }
 $('model').onchange=()=>setModelPreference('model');
@@ -1253,17 +1264,11 @@ function prototypeModels(provider) {
  return provider === 'magpie' ? [['codex/gpt-6.1-sol','codex/gpt-6.1-sol']] :
    provider ? [['gpt-6.1-sol','GPT-6.1-Sol'],['example-model-b','示例模型 B']] : [];
 }
-let catalogProvider;
 function syncPrototypeModelCatalog(profile) {
- const provider = profile?.type || '';
- const models = provider !== catalogProvider ? prototypeModels(provider) : null;
- catalogProvider = provider;
+ catalogProvider=profile?.type || '';
  if(profile) {state.defaultModel=profile.model;state.defaultEffort=profile.effort;}
- for (const [id, selected] of [['model', conversationModel()], ['settings-model', defaultModel()]]) {
-  const select = $(id);
-  if(models) select.replaceChildren(...models.map(([value,label]) => new Option(label,value)));
-  selectStoredValue(select,selected);
- }
+ renderComposerModelChoices();
+ prototypeComposerModels.setOptions($('settings-model'),prototypeModels(catalogProvider),defaultModel());
 }
 const connections = setupConnectionSettings(KEY, $('composer-workspace'), syncPrototypeModelCatalog, {model:defaultModel(),effort:defaultEffort()});
 $('search-input').oninput=search;$('search-prev').onclick=()=>{matchIndex--;showMatch();};$('search-next').onclick=()=>{matchIndex++;showMatch();};

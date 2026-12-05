@@ -16,7 +16,10 @@ import AppKit
     private let model = NSComboBox()
     private let effort = NSPopUpButton()
     private let openAuthorization: (URL) -> Bool
-    private var profiles = AIProfiles(profiles: [], activeProfileId: nil)
+    var onProfilesChanged: ((AIProfile?) -> Void)?
+    private var profiles = AIProfiles(profiles: [], activeProfileId: nil) {
+        didSet { if profiles.active != oldValue.active { onProfilesChanged?(profiles.active) } }
+    }
     private var page: Page = .connections
     private var operation: Task<Void, Never>?
     private var operationId = UUID()

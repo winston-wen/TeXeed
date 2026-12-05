@@ -54,8 +54,13 @@
   function defaultModel() { return state.defaultModel || 'gpt-6.1-sol'; }
   function defaultEffort() { return state.defaultEffort || '高'; }
   function sessionModel(s = current()) { return s.model || defaultModel(); }
-  function sessionEffort(s = current()) { return s.effort || defaultEffort(); }
-  function selectStoredValue(select, value) { if (!Array.from(select.options).some(option => option.value === value)) { const option = document.createElement('option'); option.value = value; option.textContent = value + '（当前不可用）'; select.appendChild(option); } select.value = value; }
+  function sessionEffort(s = current()) { return s.effort ?? (sessionModel(s) === defaultModel() ? defaultEffort() : prototypeComposerModels.serverDefault); }
+  const fixtureModels = [['gpt-6.1-sol', 'GPT-6.1-Sol'], ['example-model-b', '示例模型 B']];
+  function renderModelChoices() {
+    const model = sessionModel();
+    prototypeComposerModels.setOptions($('conversation-model'), fixtureModels, model);
+    prototypeComposerModels.setOptions($('conversation-effort'), prototypeComposerModels.effortOptions(model), sessionEffort());
+  }
   function isBlankSession(s) { return s.title === '新对话' && !s.parent && !s.source && !(s.turns || []).length && !s.draft && !(s.references || []).length && !(s.attachments || []).length && (!s.model || s.model === defaultModel()) && (!s.effort || s.effort === defaultEffort()) && !state.pendingBySession?.[s.id] && !(state.followups?.[s.id] || []).length && !(state.bookmarks || []).some(b => b.sessionId === s.id) && !state.sessions.some(child => child.parent === s.id) && Object.keys(s).every(k => ['id','title','parent','source','draft','turns','references','attachments','viewport','model','effort'].includes(k)); }
   function trimBlankSessions() {
     const blanks = state.sessions.filter(isBlankSession); if (blanks.length < 2) return;
@@ -512,7 +517,7 @@
     $('mention-menu').hidden = true;
     const pending = state.pending && state.pending.parentId === state.active ? state.pending : null;
     composer.value = pending && pending.kind === 'branch' ? (pending.draft || '') : (current().draft || '');
-    selectStoredValue($('conversation-model'), sessionModel()); selectStoredValue($('conversation-effort'), sessionEffort());
+    renderModelChoices();
     renderComposerContext(); renderReferencesButton(); renderMainAttachments(); renderFollowups();
   }
   function renderFollowups() {
@@ -851,8 +856,14 @@
   $('relation-tab-close').addEventListener('click', () => { delete state.relationAnchor; restoreRelation(); save(); });
   $('new-conversation').addEventListener('click', () => { persistCurrent(); trimBlankSessions(); let blank = state.sessions.find(isBlankSession); if (!blank) { blank = { id: uid(), title: '新对话', parent: null, source: null, draft: '', turns: [], references: [], attachments: [], model: defaultModel(), effort: defaultEffort() }; state.sessions.push(blank); } navigate(blank.id); save(); });
   for (const [id, key] of [['conversation-model', 'model'], ['conversation-effort', 'effort']]) $(id).addEventListener('change', () => {
-    const target = current(), previous = target[key]; target[key] = $(id).value;
-    if (!save()) { if (previous === undefined) delete target[key]; else target[key] = previous; selectStoredValue($(id), key === 'model' ? sessionModel(target) : sessionEffort(target)); }
+    const target = current(), selected = $(id).value, previous = { model: target.model, effort: target.effort };
+    const model = key === 'model' ? selected : sessionModel(target);
+    if (!fixtureModels.some(([value]) => model === value)) { renderModelChoices(); return; }
+    if (key === 'model') target.effort = prototypeComposerModels.effortAfterModelChange(model, sessionEffort(target));
+    else if (!prototypeComposerModels.effortOptions(model).some(([value]) => selected === value)) { renderModelChoices(); return; }
+    target[key] = selected;
+    if (!save()) Object.assign(target, previous);
+    renderModelChoices();
   });
   $('back-source').addEventListener('click', () => parentSource(current()));
   function showDownstream(open) {

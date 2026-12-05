@@ -46,7 +46,10 @@ import AppKit
     private var revisionDraftDelay: Task<Void, Never>?
     private var revisionWrites: Task<Void, Never>?
     private var pendingRevisionEdits: [String: AIRevisionChange] = [:]
-    private var refreshedModels: (profile: String, models: [AIModelChoice])?
+    private var composerCatalog: AIComposerCatalog?
+    private var composerChoicesTask: Task<AIComposerCatalog?, Error>?
+    private var composerCatalogGeneration = 0
+    private var composerPreferenceWrite: Task<Void, Never>?
     private var renamingProjectFile = false
     private var openingRevision = false
     var onExternalReference: ((AIReference) -> Void)?
@@ -115,8 +118,8 @@ import AppKit
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
         view.onPracticeAction = { [weak self] turn, action in self?.performPractice(turn: turn, action: action) }
-        view.onModel = { [weak self] in self?.chooseModel() }
-        view.onPermissions = { [weak self] in self?.changePermissions() }
+        view.onModel = { [weak self] kind, anchor in self?.chooseModel(kind, anchor: anchor) }
+        view.onPermissions = { [weak self] anchor in self?.changePermissions(anchor: anchor) }
         view.onRelationships = { [weak self] in self?.showRelationships() }
         view.onAddAttachment = { [weak self] in self?.chooseAttachments($0) }
         view.onPasteAttachments = { [weak self] in self?.addAttachments($0) }
@@ -152,6 +155,7 @@ import AppKit
         if let snapshot {
             apply(snapshot, selection: id)
             view.setActivity("", sending: false)
+            preloadComposerCatalog()
             if conversation?.followUps?.items.isEmpty == false {
                 loadTask = Task { [weak self] in await self?.load(root: newRoot, selecting: id) }
             }
@@ -188,6 +192,8 @@ import AppKit
         foldFailure = nil
         foldGeneration = UUID()
         loadTask?.cancel()
+        cancelComposerCatalogLoad()
+        if let composerPreferenceWrite { cleanupTasks.append(composerPreferenceWrite) }
         queueGeneration += 1
         mayContinueQueue = false
         pendingAttachmentReads.removeAll()
@@ -255,6 +261,7 @@ import AppKit
             request.root = root
             request.conversationId = id ?? (onOpenConversation != nil ? selectedID : nil)
             request.preserveActiveConversation = onOpenConversation != nil
+            request.initializeConversationModel = onOpenConversation != nil
             var value: AINotebook = try await Bridge.required(request)
             guard self.root == root, queueGeneration == generation, !Task.isCancelled else { return }
             let conversationID = id ?? selectedID ?? value.activeConversationId
@@ -264,6 +271,7 @@ import AppKit
             guard self.root == root, queueGeneration == generation, !Task.isCancelled else { return }
             apply(value, selection: selectedID, replaceDraft: draftEdit == nil)
             view.setActivity("", sending: false)
+            preloadComposerCatalog()
         } catch is CancellationError {
             return
         } catch {
@@ -451,10 +459,13 @@ import AppKit
     }
 
     private func advanceQueue() {
-        guard mayContinueQueue, queueTask == nil, sendTask == nil, !renamingProjectFile,
+        guard mayContinueQueue, queueTask == nil, sendTask == nil, composerPreferenceWrite == nil, !renamingProjectFile,
               let queue = conversation?.followUps, queue.canDispatch,
               let next = queue.items.first(where: { $0.kind == "queue" && $0.state == "pending" }) else { return }
-        mayContinueQueue = false
+        if let problem = composerCatalog?.problem(for: conversation) {
+            view.showNotice(problem)
+            return
+        }
         send(next.prompt, queued: next)
     }
 
@@ -646,7 +657,11 @@ import AppKit
     }
 
     private func send(_ text: String, retryID: String? = nil, queued: AIFollowUpItem? = nil) {
-        guard !renamingProjectFile, sendTask == nil, queueTask == nil, let root, let conversation = selectedID else { return }
+        guard composerPreferenceWrite == nil, !renamingProjectFile, sendTask == nil, queueTask == nil, let root, let conversation = selectedID else { return }
+        if retryID == nil, let problem = composerCatalog?.problem(for: self.conversation) {
+            view.showNotice(problem)
+            return
+        }
         let generation = queueGeneration
         let pending = queued == nil ? text : nil
         mayContinueQueue = false
@@ -928,19 +943,75 @@ import AppKit
     }
 
     private func refreshComposerModels() {
+        loadComposerCatalog(refresh: true) { [weak self] catalog in
+            self?.view.showNotice(catalog.models.isEmpty ? "连接未提供模型列表。" : "已刷新模型列表。")
+        }
+    }
+
+    func composerProfileChanged(_ profile: AIProfile?) {
+        guard composerCatalog?.profile != profile || composerChoicesTask != nil else { return }
+        cancelComposerCatalogLoad()
+        composerCatalog = nil
+        view.showComposerCatalog(nil)
+        if profile != nil { preloadComposerCatalog() }
+    }
+
+    private func cancelComposerCatalogLoad() {
+        composerCatalogGeneration += 1
+        composerChoicesTask?.cancel()
+        composerChoicesTask = nil
+    }
+
+    private func preloadComposerCatalog() {
+        guard root != nil, composerCatalog == nil else { return }
+        _ = composerCatalogLoad()
+    }
+
+    private func composerCatalogLoad() -> Task<AIComposerCatalog?, Error> {
+        if let composerChoicesTask { return composerChoicesTask }
+        let generation = composerCatalogGeneration
+        let task = Task<AIComposerCatalog?, Error> { [weak self] in
+            defer {
+                if let self, composerCatalogGeneration == generation { composerChoicesTask = nil }
+            }
+            let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
+            guard let profile = profiles.active else { return nil }
+            var request = BridgeRequest("aiModels")
+            request.profileId = profile.id
+            request.bearer = try await AIOAuth.bearer(for: profile)
+            let models: [AIModelChoice] = try await Bridge.required(request)
+            try Task.checkCancellation()
+            let catalog = AIComposerCatalog(profile: profile, models: models)
+            if let self, composerCatalogGeneration == generation {
+                composerCatalog = catalog
+                view.showComposerCatalog(catalog)
+            }
+            return catalog
+        }
+        composerChoicesTask = task
+        return task
+    }
+
+    private func loadComposerCatalog(refresh: Bool, then action: @escaping (AIComposerCatalog) -> Void) {
+        if !refresh, let composerCatalog { action(composerCatalog); return }
+        guard let root, let id = selectedID else { return }
+        if refresh { cancelComposerCatalogLoad() }
+        let generation = composerCatalogGeneration
+        let task = composerCatalogLoad()
+        view.showNotice("正在读取模型列表…")
         Task { [weak self] in
             guard let self else { return }
             do {
-                let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
-                guard let profile = profiles.active else { settings(); return }
-                view.showNotice("正在读取模型列表…")
-                var request = BridgeRequest("aiModels")
-                request.profileId = profile.id
-                request.bearer = try await AIOAuth.bearer(for: profile)
-                let choices: [AIModelChoice] = try await Bridge.required(request)
-                refreshedModels = (profile.id, choices)
-                view.showNotice(choices.isEmpty ? "连接未提供模型列表。" : "已刷新模型列表。")
-            } catch { view.showNotice(error.localizedDescription) }
+                let catalog = try await task.value
+                guard self.root == root, selectedID == id, composerCatalogGeneration == generation else { return }
+                view.showNotice("")
+                if let catalog { action(catalog) }
+                else { settings() }
+                advanceQueue()
+            } catch is CancellationError {
+            } catch {
+                if self.root == root, selectedID == id, composerCatalogGeneration == generation { view.showNotice(error.localizedDescription) }
+            }
         }
     }
 
@@ -1083,21 +1154,13 @@ import AppKit
         return try await Bridge.required(request)
     }
 
-    private func changePermissions() {
-        guard let conversation, let window else { return }
-        let selection = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 255, height: 28))
-        selection.addItems(withTitles: AIConversationPermission.allCases.map { $0.label })
-        selection.selectItem(at: AIConversationPermission.allCases.firstIndex(of: conversation.permission) ?? 2)
-        let alert = NSAlert()
-        alert.messageText = "会话权限"
-        alert.informativeText = "这项设置决定 AI 何时可以写回本会话的回答。"
-        alert.addButton(withTitle: "保存")
-        alert.addButton(withTitle: "取消")
-        alert.accessoryView = selection
-        alert.beginSheetModal(for: window) { [weak self] response in
-            guard response == .alertFirstButtonReturn, let self, selectedID == conversation.id else { return }
-            let value = AIConversationPermission.allCases[selection.indexOfSelectedItem]
-            changeEntries("aiPermission") { $0.permission = value }
+    private func changePermissions(anchor: NSView) {
+        guard let conversation, sendTask == nil else { return }
+        let choices = AIConversationPermission.allCases.map { AIComposerChoice(id: $0.rawValue, label: $0.label) }
+        view.showComposerMenu(choices, selected: conversation.permission.rawValue, anchor: anchor) { [weak self] id in
+            guard let self, selectedID == conversation.id, sendTask == nil,
+                  let permission = AIConversationPermission(rawValue: id), permission != conversation.permission else { return }
+            changeEntries("aiPermission") { $0.permission = permission }
         }
     }
 
@@ -1453,31 +1516,37 @@ import AppKit
         }
     }
 
-    private func chooseModel() {
-        guard let root, let id = selectedID, let window, sendTask == nil,
-              let conversation = notebook?.conversations.first(where: { $0.id == id }) else { return }
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
-                guard let profile = profiles.active else { settings(); return }
-                let choices = refreshedModels?.profile == profile.id ? refreshedModels?.models ?? [] : []
-                let sheet = AIModelDialog(profile: profile, conversation: conversation, choices: choices)
-                sheet.begin(for: window) { [weak self] model, effort in
-                    self?.saveModel(model, effort, root: root, conversation: id)
-                }
-            } catch { alert(error) }
+    private func chooseModel(_ kind: AIComposerChoiceKind, anchor: NSView) {
+        guard let root, let id = selectedID, sendTask == nil, queueTask == nil, composerPreferenceWrite == nil else { return }
+        loadComposerCatalog(refresh: false) { [weak self, weak anchor] catalog in
+            guard let self, let anchor, !anchor.isHiddenOrHasHiddenAncestor,
+                  self.root == root, selectedID == id, sendTask == nil else { return }
+            let options = catalog.choices(kind, for: conversation)
+            let selected = catalog.selectedID(kind, for: conversation)
+            view.showComposerMenu(options, selected: selected, anchor: anchor) { [weak self] value in
+                guard let self, selectedID == id, value != selected,
+                      let preference = catalog.preference(kind, id: value, conversation: conversation) else { return }
+                saveModel(preference.model, preference.effort, root: root, conversation: id)
+            }
         }
     }
 
-    private func saveModel(_ model: String?, _ effort: String?, root: String, conversation: String) {
-        Task { [weak self] in
+    private func saveModel(_ model: String, _ effort: String, root: String, conversation: String) {
+        guard self.root == root, selectedID == conversation, sendTask == nil, queueTask == nil, composerPreferenceWrite == nil else { return }
+        view.setPreferencesBusy(true)
+        composerPreferenceWrite = Task { [weak self] in
             guard let self else { return }
+            defer {
+                composerPreferenceWrite = nil
+                view.setPreferencesBusy(false)
+                advanceQueue()
+            }
             do {
                 try await flushDraft()
                 var request = BridgeRequest("aiPreference")
                 request.root = root
                 request.conversationId = conversation
+                request.preserveActiveConversation = onOpenConversation != nil
                 request.model = model
                 request.reasoningEffort = effort
                 let value: AINotebook = try await Bridge.required(request)
@@ -1490,113 +1559,5 @@ import AppKit
     private func alert(_ error: Error) {
         guard let window else { return }
         NSAlert(error: error).beginSheetModal(for: window)
-    }
-}
-
-@MainActor private final class AIModelDialog: NSObject {
-    private let profile: AIProfile
-    private let alert = NSAlert()
-    private let picker = NSPopUpButton()
-    private let model = NSTextField()
-    private let effort = NSTextField()
-    private let inheritEffort = NSButton(checkboxWithTitle: "跟随连接设置", target: nil, action: nil)
-    private let message = NSTextField(wrappingLabelWithString: "")
-    private var choices: [AIModelChoice] = []
-
-    init(profile: AIProfile, conversation: AIConversation, choices: [AIModelChoice]) {
-        self.profile = profile
-        super.init()
-        alert.messageText = "会话模型"
-        alert.informativeText = "模型留空时沿用连接设置。关闭推理强度跟随后留空，由服务决定强度。"
-        alert.addButton(withTitle: "保存")
-        alert.addButton(withTitle: "取消")
-        model.stringValue = conversation.selectedModelId ?? ""
-        model.placeholderString = profile.model.isEmpty ? "默认模型" : profile.model
-        effort.stringValue = conversation.selectedReasoningEffort ?? ""
-        effort.placeholderString = profile.reasoningEffort.isEmpty ? "默认强度" : profile.reasoningEffort
-        inheritEffort.state = conversation.selectedReasoningEffort == nil ? .on : .off
-        inheritEffort.target = self
-        inheritEffort.action = #selector(toggleInheritedEffort)
-        toggleInheritedEffort()
-        picker.addItem(withTitle: "选择可用模型")
-        picker.target = self
-        picker.action = #selector(pickModel)
-        picker.isEnabled = false
-        updateModels(choices)
-        let refresh = NSButton(title: "刷新模型列表", target: self, action: #selector(refreshModels))
-        let row = NSStackView(views: [picker, refresh])
-        row.spacing = 6
-        let grid = NSGridView(views: [
-            [NSTextField(labelWithString: "模型"), model],
-            [NSTextField(labelWithString: "推理强度"), effort],
-            [NSGridCell.emptyContentView, inheritEffort],
-            [NSGridCell.emptyContentView, row]
-        ])
-        grid.column(at: 1).xPlacement = .fill
-        grid.columnSpacing = 9
-        grid.rowSpacing = 7
-        model.widthAnchor.constraint(greaterThanOrEqualToConstant: 250).isActive = true
-        let wrapper = NSView(frame: NSRect(x: 0, y: 0, width: 390, height: 155))
-        let stack = NSStackView(views: [grid, message])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 6
-        message.font = .systemFont(ofSize: 11)
-        message.textColor = .secondaryLabelColor
-        message.maximumNumberOfLines = 2
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        wrapper.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: wrapper.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: wrapper.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: wrapper.topAnchor, constant: 5),
-            message.widthAnchor.constraint(equalTo: wrapper.widthAnchor)
-        ])
-        alert.accessoryView = wrapper
-    }
-
-    func begin(for window: NSWindow, complete: @escaping (String?, String?) -> Void) {
-        alert.beginTeXeedSheetModal(for: window) { [self] response in
-            guard response == .alertFirstButtonReturn else { return }
-            let modelID = model.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            let selectedEffort = inheritEffort.state == .on ? nil : effort.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            complete(modelID.isEmpty ? nil : modelID, selectedEffort)
-        }
-    }
-
-    @objc private func toggleInheritedEffort() { effort.isEnabled = inheritEffort.state != .on }
-
-    @objc private func refreshModels() {
-        message.stringValue = "正在读取模型列表…"
-        Task {
-            do {
-                var request = BridgeRequest("aiModels")
-                request.profileId = profile.id
-                request.bearer = try await AIOAuth.bearer(for: profile)
-                updateModels(try await Bridge.required(request))
-                message.stringValue = choices.isEmpty ? "连接未提供模型列表。" : ""
-            } catch { message.stringValue = error.localizedDescription }
-        }
-    }
-
-    private func updateModels(_ choices: [AIModelChoice]) {
-        self.choices = choices
-        picker.removeAllItems()
-        picker.addItem(withTitle: "沿用默认模型")
-        for choice in choices { picker.addItem(withTitle: choice.name + " · " + choice.id) }
-        picker.isEnabled = !choices.isEmpty
-        if let index = choices.firstIndex(where: { $0.id == model.stringValue }) { picker.selectItem(at: index + 1) }
-    }
-
-    @objc private func pickModel() {
-        let index = picker.indexOfSelectedItem - 1
-        guard choices.indices.contains(index) else { model.stringValue = ""; return }
-        let selected = choices[index]
-        model.stringValue = selected.id
-        let options = selected.reasoningEfforts ?? []
-        if !effort.stringValue.isEmpty, !options.isEmpty, !options.contains(effort.stringValue) {
-            effort.stringValue = selected.defaultReasoningEffort ?? ""
-        }
-        message.stringValue = options.isEmpty ? "" : "可选推理强度 " + options.joined(separator: "、")
     }
 }

@@ -215,6 +215,9 @@ import UniformTypeIdentifiers
         }
         home.onOpenExample = { [weak self] in self?.openExample() }
         home.onAISettings = { [weak self] in self?.aiSettings() }
+        aiSettingsPane.onProfilesChanged = { [weak self] profile in
+            for controller in self?.aiControllers ?? [] { controller.composerProfileChanged(profile) }
+        }
         aiHistoryPane.openConversationIDs = { [weak self] in
             guard let self else { return [] }
             return Set(conversationOrder).union(retiringConversations.keys)

@@ -83,9 +83,13 @@ internal static partial class Program
                 return true;
             }
             case BridgeCommand.AiNotebook when request.ConversationId is { } selected:
-                _ = FindConversation(book, selected);
+            {
+                var conversation = FindConversation(book, selected);
+                if (request.InitializeConversationModel == true && InitializeComposerModel(conversation))
+                    book.RequiresSave = true;
                 if (request.PreserveActiveConversation != true) book.ActiveConversationId = selected;
                 break;
+            }
             case BridgeCommand.AiTurnFold:
             {
                 var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
@@ -100,7 +104,11 @@ internal static partial class Program
                 return new { TurnId = revision is { Cancelled: false } ? revision.TargetTurnId : null, Notice = notice };
             }
             case BridgeCommand.AiNew:
-                if (!existed) break;
+                if (!existed)
+                {
+                    if (request.ReuseEmptyConversation == true) InitializeComposerModel(book.Active);
+                    break;
+                }
                 var reusable = request.ReuseEmptyConversation == true
                     ? book.Conversations.FirstOrDefault(item => book.IsEmptyNewConversation(item) &&
                         !(request.ExcludedConversationIds?.Contains(item.Id, StringComparer.Ordinal) ?? false))
@@ -111,6 +119,7 @@ internal static partial class Program
                     if (request.ReuseEmptyConversation != true) conversation.Permission = AiPermission.ReadOnly;
                 }
                 else book.ActiveConversationId = reusable.Id;
+                if (request.ReuseEmptyConversation == true) InitializeComposerModel(book.Active);
                 break;
             case BridgeCommand.AiDraft:
             {
@@ -136,6 +145,20 @@ internal static partial class Program
         return NotebookSnapshot(book, request.ConversationId);
     }
 
+    private static bool InitializeComposerModel(AiConversation conversation)
+    {
+        if (conversation.ModelPreferenceExplicit || conversation.SelectedReasoningEffort is not null) return false;
+        MacAiProfiles profiles;
+        try { profiles = MacAiProfiles.Load(); }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return false; }
+        var active = profiles.Profiles.FirstOrDefault(profile => profile.Id == profiles.ActiveProfileId);
+        var defaultModel = NormalizeModel(active?.Model);
+        if (conversation.SelectedModelId is null && defaultModel is null) return false;
+        conversation.SelectedModelId ??= defaultModel;
+        conversation.SelectedReasoningEffort = conversation.SelectedModelId == defaultModel ? active?.ReasoningEffort ?? "" : "";
+        return true;
+    }
+
     private static async Task<object> AiModelsAsync(BridgeRequest request, CancellationToken ct)
     {
         var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: false);
@@ -149,6 +172,10 @@ internal static partial class Program
                 {
                     model.Id, Name = Redact(model.Name, bearer),
                     ReasoningEfforts = model.ReasoningEfforts.Select(effort => Redact(effort, bearer)),
+                    EffortChoices = AiEffort.Choices(model).Select(choice => new
+                    {
+                        Value = Redact(choice.Value, bearer), Name = Redact(choice.Name, bearer)
+                    }).ToArray(),
                     DefaultReasoningEffort = Redact(model.DefaultReasoningEffort, bearer), model.ContextWindow
                 }).ToArray();
         }
