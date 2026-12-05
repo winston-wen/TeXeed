@@ -323,7 +323,9 @@ enum AIKeychain {
     private var readingResize: Task<Void, Never>?
     private var readingLaneRefresh: Task<Void, Never>?
     private var renderedReadingInsets: AIReadingLanes.Insets?
+    private var renderedFormulaNumberTabStop: CGFloat?
     private var practiceWidthAnchor: (editor: NSTextView, conversation: String?, range: NSRange, screenY: CGFloat)?
+    private var formulaWidthAnchor: (conversation: String?, range: NSRange, screenY: CGFloat)?
     private enum PendingReadingSegment {
         case text(String)
         case activity(AIActivityRecord, String?)
@@ -431,14 +433,20 @@ enum AIKeychain {
     }
 
     override func setFrameSize(_ newSize: NSSize) {
-        if newSize.width != bounds.width, practiceWidthAnchor == nil,
-           let editor = window?.firstResponder as? NSTextView,
-           let field = editor.enclosingScrollView?.superview as? AIPracticeMultiline,
-           field.isDescendant(of: self), let anchor = practiceReadingAnchor() {
-            practiceWidthAnchor = (editor, current?.id, anchor.range, anchor.screenY)
+        if newSize.width != bounds.width {
+            if practiceWidthAnchor == nil, let editor = window?.firstResponder as? NSTextView,
+               let field = editor.enclosingScrollView?.superview as? AIPracticeMultiline,
+               field.isDescendant(of: self), let anchor = practiceReadingAnchor() {
+                practiceWidthAnchor = (editor, current?.id, anchor.range, anchor.screenY)
+            }
+            if renderedFormulaNumberTabStop != nil, formulaWidthAnchor == nil, practiceWidthAnchor == nil,
+               !followsLiveReply, let anchor = practiceReadingAnchor() {
+                formulaWidthAnchor = (current?.id, anchor.range, anchor.screenY)
+            }
         }
         super.setFrameSize(newSize)
         updateComposerHeight()
+        if formulaWidthAnchor != nil { scheduleReadingLaneRefresh() }
     }
 
     private func updateComposerHeight() {
@@ -491,6 +499,7 @@ enum AIKeychain {
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
         if replacingConversation {
+            formulaWidthAnchor = nil
             ReadingAutoScroll.stop(in: reading)
             cancelPracticeUnlock()
             acceptedTurnID = nil
@@ -1103,7 +1112,10 @@ enum AIKeychain {
     }
 
     private func trackReadingNavigation(finished: Bool) {
-        if !finished { practiceWidthAnchor = nil }
+        if !finished {
+            practiceWidthAnchor = nil
+            formulaWidthAnchor = nil
+        }
         if isSending {
             followsLiveReply = finished && readingTailDistance <= 2 &&
                 (!continuingPractice || retryingTurn == current?.turns.last?.id)
@@ -1122,17 +1134,58 @@ enum AIKeychain {
         }
     }
 
+    private var formulaNumberTabStop: CGFloat { max(130, reading.contentSize.width - 38) }
+
+    private var readingLayoutNeedsRefresh: Bool {
+        renderedReadingInsets.map { $0 != readingLanes.insets } == true ||
+            renderedFormulaNumberTabStop.map { $0 != formulaNumberTabStop } == true
+    }
+
     private func scheduleReadingLaneRefresh() {
-        guard let renderedReadingInsets, renderedReadingInsets != readingLanes.insets,
-              readingLaneRefresh == nil else { return }
+        guard readingLayoutNeedsRefresh || formulaWidthAnchor != nil, readingLaneRefresh == nil else { return }
         readingLaneRefresh = Task { [weak self] in
             guard let self else { return }
             readingLaneRefresh = nil
-            guard self.renderedReadingInsets != readingLanes.insets else { return }
-            let anchor = followsLiveReply ? nil : practiceReadingAnchor()
-            renderTranscript(scrollToEnd: followsLiveReply)
+            let resizeAnchor = formulaWidthAnchor
+            formulaWidthAnchor = nil
+            guard readingLayoutNeedsRefresh else { return }
+            let anchor: (range: NSRange, screenY: CGFloat)?
+            if followsLiveReply {
+                anchor = nil
+            } else if let resizeAnchor, resizeAnchor.conversation == current?.id {
+                anchor = (resizeAnchor.range, resizeAnchor.screenY)
+            } else {
+                anchor = practiceReadingAnchor()
+            }
+            if let renderedReadingInsets, renderedReadingInsets != readingLanes.insets {
+                renderTranscript(scrollToEnd: followsLiveReply)
+            } else {
+                refreshFormulaNumberTabStops()
+            }
             if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
         }
+    }
+
+    private func refreshFormulaNumberTabStops() {
+        guard let storage = transcript.textStorage else { return }
+        let position = formulaNumberTabStop
+        renderedFormulaNumberTabStop = position
+        let tab = NSTextTab(textAlignment: .right, location: position)
+        let text = storage.string as NSString
+        var changes: [(NSRange, NSParagraphStyle)] = []
+        storage.enumerateAttribute(.texeedDisplayFormulaNumber, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+            guard value is AIFormulaGroup,
+                  let previous = storage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle,
+                  let paragraph = previous.mutableCopy() as? NSMutableParagraphStyle else { return }
+            paragraph.tabStops = [tab]
+            changes.append((text.paragraphRange(for: range), paragraph))
+        }
+        guard !changes.isEmpty else { return }
+        storage.beginEditing()
+        for (range, paragraph) in changes {
+            storage.addAttribute(.paragraphStyle, value: paragraph, range: range)
+        }
+        storage.endEditing()
     }
 
     @objc private func readingScrollBegan() { trackReadingNavigation(finished: false) }
@@ -1140,6 +1193,7 @@ enum AIKeychain {
 
     private func scrollToReadingTail() {
         practiceWidthAnchor = nil
+        formulaWidthAnchor = nil
         guard let storage = transcript.textStorage, storage.length > 0 else { return }
         transcript.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let clip = reading.contentView
@@ -1150,6 +1204,9 @@ enum AIKeychain {
     }
 
     func displayHistory(_ page: AIRevisionHistoryPage) {
+        formulaWidthAnchor = nil
+        renderedReadingInsets = nil
+        renderedFormulaNumberTabStop = nil
         ReadingAutoScroll.stop(in: reading)
         equationPopover.close()
         equationPopover.contentViewController = nil
@@ -1185,6 +1242,9 @@ enum AIKeychain {
     var darkReadingTheme: Bool { palette.dark }
 
     func displayHistoricalQuote(_ anchor: AIAnswerAnchor) {
+        formulaWidthAnchor = nil
+        renderedReadingInsets = nil
+        renderedFormulaNumberTabStop = nil
         hasPictures = false
         let quote = NSMutableAttributedString()
         let paragraph = NSMutableParagraphStyle()
@@ -1208,6 +1268,7 @@ enum AIKeychain {
     }
 
     private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil) {
+        formulaWidthAnchor = nil
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
         let savedSelection = transcript.selectedRange()
@@ -1240,6 +1301,7 @@ enum AIKeychain {
         let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.ink, .paragraphStyle: style]
         let lanes = readingLanes
         renderedReadingInsets = lanes.insets
+        renderedFormulaNumberTabStop = nil
         var answerBody = body
         answerBody[.paragraphStyle] = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight)
         var citationBody = body
@@ -2124,6 +2186,7 @@ enum AIKeychain {
             practicePlacements[index].offset = transform(NSRange(location: practicePlacements[index].offset, length: 1)).location
         }
         if reader === transcript {
+            if let anchor = formulaWidthAnchor { formulaWidthAnchor?.range = transform(anchor.range) }
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
             for index in citationSpans.indices {
                 citationSpans[index].range = transform(citationSpans[index].range)
@@ -2470,7 +2533,7 @@ enum AIKeychain {
                         paragraph.firstLineHeadIndent += 72
                         paragraph.headIndent += 72
                         paragraph.tailIndent = 0
-                        paragraph.tabStops = [NSTextTab(textAlignment: .right, location: max(130, reading.contentSize.width - 38))]
+                        paragraph.tabStops = [NSTextTab(textAlignment: .right, location: formulaNumberTabStop)]
                         renderedStyle[.paragraphStyle] = paragraph
                     }
                     let start = output.length
@@ -2506,6 +2569,7 @@ enum AIKeychain {
                         marker += 1
                     }
                     if formula.display, let number = formula.number, formula.reference == nil {
+                        if !inTable { renderedFormulaNumberTabStop = formulaNumberTabStop }
                         var tagStyle = renderedStyle
                         tagStyle[.font] = NSFont(name: "Times New Roman", size: 18) ?? NSFont.systemFont(ofSize: 18)
                         tagStyle[.texeedBranchMarker] = true
@@ -3027,6 +3091,7 @@ enum AIKeychain {
 
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true, topInset: CGFloat? = nil) {
         practiceWidthAnchor = nil
+        formulaWidthAnchor = nil
         let reader = target ?? transcript
         guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
         followsLiveReply = false
