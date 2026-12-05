@@ -41,7 +41,8 @@ final class WelcomeView: NSView {
     private lazy var cancelSelectionButton = makeButton("取消选择", #selector(cancelRecentSelection))
     private lazy var removeButton = makeButton("移除记录", #selector(removeSelectedRecents))
     private lazy var aiButton = makeButton("AI 设置", #selector(openAISettings))
-    private lazy var actions = makeStack([openButton, newButton, aiButton, exampleButton])
+    private lazy var actionButtons = [openButton, newButton, aiButton, exampleButton]
+    private lazy var actionSizes = actionButtons.map(\.fittingSize)
     private lazy var selectionActions = makeStack([selectAllButton, cancelSelectionButton, removeButton])
 
     private struct RecentRow {
@@ -152,7 +153,7 @@ final class WelcomeView: NSView {
         pager.target = self
         pager.action = #selector(switchCompactPage)
 
-        for child in [icon, title, actions, recentsTitle, selectionSummary, recentsScroll, noRecent, selectionActions] {
+        for child in [icon, title] + actionButtons + [recentsTitle, selectionSummary, recentsScroll, noRecent, selectionActions] {
             projects.addSubview(child)
         }
         tutorial.addSubview(tutorialScroll)
@@ -171,8 +172,8 @@ final class WelcomeView: NSView {
                              width: max(0, size.width - iconSize - 10), height: title.fittingSize.height)
 
         let actionsY = iconSize + (short ? 8 : 13)
-        place(actions, y: actionsY, width: size.width)
-        let headingY = actions.frame.maxY + (short ? 13 : 24)
+        let actionsBottom = layoutActions(y: actionsY, width: size.width)
+        let headingY = actionsBottom + (short ? 13 : 24)
         let summaryWidth = min(size.width / 2, selectionSummary.fittingSize.width)
         recentsTitle.frame = CGRect(x: 0, y: headingY, width: max(0, size.width - summaryWidth - 5), height: 23)
         selectionSummary.frame = CGRect(x: size.width - summaryWidth, y: headingY + 3, width: summaryWidth, height: 18)
@@ -185,6 +186,25 @@ final class WelcomeView: NSView {
         recentsScroll.frame = CGRect(x: 0, y: listY, width: size.width, height: max(0, listBottom - listY))
         noRecent.frame = CGRect(x: 0, y: listY + 5, width: size.width, height: 20)
         layoutRecentRows()
+    }
+
+    private func layoutActions(y: CGFloat, width: CGFloat) -> CGFloat {
+        let rowHeight = actionSizes.map(\.height).max() ?? 0
+        let fullWidth = actionSizes.reduce(0) { $0 + $1.width } + 8 * CGFloat(actionButtons.count - 1)
+        let wrapsExample = width < fullWidth
+        let spacing: CGFloat = wrapsExample ? 4 : 8
+        var x: CGFloat = 0
+        var rowY = y
+        for (button, size) in zip(actionButtons, actionSizes) {
+            if wrapsExample, button === exampleButton {
+                x = 0
+                rowY += rowHeight + spacing
+            }
+            let frame = CGRect(x: x, y: rowY + (rowHeight - size.height) / 2, width: size.width, height: size.height)
+            if button.frame != frame { button.frame = frame }
+            x += size.width + spacing
+        }
+        return rowY + rowHeight
     }
 
     private func layoutRecentRows() {

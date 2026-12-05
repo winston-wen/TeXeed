@@ -1,0 +1,531 @@
+{
+  "beforeRevision": "9818245",
+  "platform": "Apple M6, macOS 27.2.1",
+  "settleMS": 65,
+  "pairs": [
+    {
+      "before": {
+        "compact700": {
+          "displayMS": 4.017375,
+          "layoutMS": 2.456292,
+          "netHeap": 125888,
+          "settledMS": 71.067792,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.830041,
+          "layoutMS": 2.121166,
+          "netHeap": 108848,
+          "settledMS": 70.869166,
+          "unclippedControls": 15,
+          "visibleControls": 19
+        },
+        "restore700": {
+          "displayMS": 3.085667,
+          "layoutMS": 1.692875,
+          "netHeap": 106176,
+          "settledMS": 70.492,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.86475,
+          "layoutMS": 2.236834,
+          "netHeap": 54624,
+          "settledMS": 70.910792,
+          "unclippedControls": 19,
+          "visibleControls": 27
+        }
+      },
+      "candidate": {
+        "compact700": {
+          "displayMS": 4.239541,
+          "layoutMS": 2.431833,
+          "netHeap": 115680,
+          "settledMS": 71.018416,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.361083,
+          "layoutMS": 1.909541,
+          "netHeap": 98432,
+          "settledMS": 70.403458,
+          "unclippedControls": 15,
+          "visibleControls": 16
+        },
+        "restore700": {
+          "displayMS": 2.939167,
+          "layoutMS": 1.537417,
+          "netHeap": 93280,
+          "settledMS": 68.91775,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.761542,
+          "layoutMS": 2.159959,
+          "netHeap": 46368,
+          "settledMS": 70.328417,
+          "unclippedControls": 19,
+          "visibleControls": 25
+        }
+      }
+    },
+    {
+      "candidate": {
+        "compact700": {
+          "displayMS": 3.699792,
+          "layoutMS": 2.082292,
+          "netHeap": 142352,
+          "settledMS": 70.739834,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.803709,
+          "layoutMS": 2.21725,
+          "netHeap": 53424,
+          "settledMS": 70.591167,
+          "unclippedControls": 15,
+          "visibleControls": 16
+        },
+        "restore700": {
+          "displayMS": 3.43575,
+          "layoutMS": 1.947,
+          "netHeap": 97376,
+          "settledMS": 70.168208,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.720667,
+          "layoutMS": 2.207625,
+          "netHeap": 40992,
+          "settledMS": 70.353625,
+          "unclippedControls": 19,
+          "visibleControls": 25
+        }
+      },
+      "before": {
+        "compact700": {
+          "displayMS": 3.62425,
+          "layoutMS": 2.079958,
+          "netHeap": 127168,
+          "settledMS": 70.665,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.425709,
+          "layoutMS": 1.905459,
+          "netHeap": 109184,
+          "settledMS": 69.975584,
+          "unclippedControls": 15,
+          "visibleControls": 19
+        },
+        "restore700": {
+          "displayMS": 2.939208,
+          "layoutMS": 1.5875,
+          "netHeap": 106192,
+          "settledMS": 69.961291,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.466708,
+          "layoutMS": 2.048333,
+          "netHeap": 59056,
+          "settledMS": 68.571208,
+          "unclippedControls": 19,
+          "visibleControls": 27
+        }
+      }
+    },
+    {
+      "before": {
+        "compact700": {
+          "displayMS": 3.85375,
+          "layoutMS": 2.045792,
+          "netHeap": 121456,
+          "settledMS": 69.5785,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 4.052333,
+          "layoutMS": 2.265625,
+          "netHeap": 109568,
+          "settledMS": 71.086833,
+          "unclippedControls": 15,
+          "visibleControls": 19
+        },
+        "restore700": {
+          "displayMS": 2.899333,
+          "layoutMS": 1.603167,
+          "netHeap": 105840,
+          "settledMS": 69.924417,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 4.517125,
+          "layoutMS": 2.771917,
+          "netHeap": 54624,
+          "settledMS": 69.990667,
+          "unclippedControls": 19,
+          "visibleControls": 27
+        }
+      },
+      "candidate": {
+        "compact700": {
+          "displayMS": 3.428958,
+          "layoutMS": 1.976125,
+          "netHeap": 108048,
+          "settledMS": 70.467417,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.336292,
+          "layoutMS": 1.884417,
+          "netHeap": 98096,
+          "settledMS": 69.297875,
+          "unclippedControls": 15,
+          "visibleControls": 16
+        },
+        "restore700": {
+          "displayMS": 2.541709,
+          "layoutMS": 1.345084,
+          "netHeap": 93280,
+          "settledMS": 68.690584,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.610792,
+          "layoutMS": 2.007667,
+          "netHeap": 45088,
+          "settledMS": 68.866583,
+          "unclippedControls": 19,
+          "visibleControls": 25
+        }
+      }
+    },
+    {
+      "candidate": {
+        "compact700": {
+          "displayMS": 3.102125,
+          "layoutMS": 1.737291,
+          "netHeap": 116272,
+          "settledMS": 70.143458,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.270459,
+          "layoutMS": 1.926292,
+          "netHeap": 103808,
+          "settledMS": 69.668792,
+          "unclippedControls": 15,
+          "visibleControls": 16
+        },
+        "restore700": {
+          "displayMS": 2.945708,
+          "layoutMS": 1.554208,
+          "netHeap": 93280,
+          "settledMS": 69.641833,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.455208,
+          "layoutMS": 2.021458,
+          "netHeap": 40656,
+          "settledMS": 70.559125,
+          "unclippedControls": 19,
+          "visibleControls": 25
+        }
+      },
+      "before": {
+        "compact700": {
+          "displayMS": 3.978,
+          "layoutMS": 2.275708,
+          "netHeap": 121440,
+          "settledMS": 69.792291,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 4.410625,
+          "layoutMS": 2.641042,
+          "netHeap": 108848,
+          "settledMS": 71.449,
+          "unclippedControls": 15,
+          "visibleControls": 19
+        },
+        "restore700": {
+          "displayMS": 2.854542,
+          "layoutMS": 1.583084,
+          "netHeap": 107872,
+          "settledMS": 69.89075,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.410667,
+          "layoutMS": 2.055958,
+          "netHeap": 59056,
+          "settledMS": 69.08975,
+          "unclippedControls": 19,
+          "visibleControls": 27
+        }
+      }
+    },
+    {
+      "before": {
+        "compact700": {
+          "displayMS": 3.246459,
+          "layoutMS": 1.856709,
+          "netHeap": 119536,
+          "settledMS": 69.38075,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.520792,
+          "layoutMS": 2.022583,
+          "netHeap": 107888,
+          "settledMS": 69.430167,
+          "unclippedControls": 15,
+          "visibleControls": 19
+        },
+        "restore700": {
+          "displayMS": 2.799958,
+          "layoutMS": 1.625958,
+          "netHeap": 101744,
+          "settledMS": 69.829958,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.603541,
+          "layoutMS": 2.13,
+          "netHeap": 60624,
+          "settledMS": 68.670916,
+          "unclippedControls": 19,
+          "visibleControls": 27
+        }
+      },
+      "candidate": {
+        "compact700": {
+          "displayMS": 3.215875,
+          "layoutMS": 1.7735,
+          "netHeap": 107744,
+          "settledMS": 69.753917,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 2.886958,
+          "layoutMS": 1.652833,
+          "netHeap": 103808,
+          "settledMS": 68.357541,
+          "unclippedControls": 15,
+          "visibleControls": 16
+        },
+        "restore700": {
+          "displayMS": 2.385375,
+          "layoutMS": 1.294125,
+          "netHeap": 93280,
+          "settledMS": 68.442875,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.066,
+          "layoutMS": 1.806291,
+          "netHeap": 45088,
+          "settledMS": 68.429333,
+          "unclippedControls": 19,
+          "visibleControls": 25
+        }
+      }
+    },
+    {
+      "candidate": {
+        "compact700": {
+          "displayMS": 2.977166,
+          "layoutMS": 1.639375,
+          "netHeap": 112176,
+          "settledMS": 68.272916,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 2.920917,
+          "layoutMS": 1.702334,
+          "netHeap": 98096,
+          "settledMS": 69.797834,
+          "unclippedControls": 15,
+          "visibleControls": 16
+        },
+        "restore700": {
+          "displayMS": 2.578958,
+          "layoutMS": 1.387833,
+          "netHeap": 93632,
+          "settledMS": 69.652166,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.294916,
+          "layoutMS": 1.948541,
+          "netHeap": 46368,
+          "settledMS": 70.328458,
+          "unclippedControls": 19,
+          "visibleControls": 25
+        }
+      },
+      "before": {
+        "compact700": {
+          "displayMS": 3.487875,
+          "layoutMS": 2.008416,
+          "netHeap": 121792,
+          "settledMS": 70.465,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.355417,
+          "layoutMS": 1.884042,
+          "netHeap": 108848,
+          "settledMS": 69.324958,
+          "unclippedControls": 15,
+          "visibleControls": 19
+        },
+        "restore700": {
+          "displayMS": 2.788416,
+          "layoutMS": 1.498958,
+          "netHeap": 106240,
+          "settledMS": 69.835958,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.466375,
+          "layoutMS": 2.040208,
+          "netHeap": 54624,
+          "settledMS": 70.513375,
+          "unclippedControls": 19,
+          "visibleControls": 27
+        }
+      }
+    },
+    {
+      "before": {
+        "compact700": {
+          "displayMS": 13.724291,
+          "layoutMS": 12.187583,
+          "netHeap": 115104,
+          "settledMS": 80.05075,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.544166,
+          "layoutMS": 2.0455,
+          "netHeap": 107888,
+          "settledMS": 70.292333,
+          "unclippedControls": 15,
+          "visibleControls": 19
+        },
+        "restore700": {
+          "displayMS": 3.090584,
+          "layoutMS": 1.750667,
+          "netHeap": 102080,
+          "settledMS": 70.130667,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 3.762208,
+          "layoutMS": 2.189708,
+          "netHeap": 58720,
+          "settledMS": 70.820916,
+          "unclippedControls": 19,
+          "visibleControls": 27
+        }
+      },
+      "candidate": {
+        "compact700": {
+          "displayMS": 3.550416,
+          "layoutMS": 2.027208,
+          "netHeap": 111296,
+          "settledMS": 70.604041,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "min280x320": {
+          "displayMS": 3.292834,
+          "layoutMS": 1.8845,
+          "netHeap": 98096,
+          "settledMS": 70.330625,
+          "unclippedControls": 15,
+          "visibleControls": 16
+        },
+        "restore700": {
+          "displayMS": 2.796417,
+          "layoutMS": 1.485667,
+          "netHeap": 93344,
+          "settledMS": 69.74825,
+          "unclippedControls": 30,
+          "visibleControls": 40
+        },
+        "width280": {
+          "displayMS": 4.905458,
+          "layoutMS": 3.505292,
+          "netHeap": 40992,
+          "settledMS": 70.98475,
+          "unclippedControls": 19,
+          "visibleControls": 25
+        }
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "compact700": {
+      "displayMS": -0.4247919999999996,
+      "layoutMS": -0.08320899999999987,
+      "netHeap": -9616,
+      "settledMS": 0.07483399999999563,
+      "unclippedControls": 0,
+      "visibleControls": 0
+    },
+    "min280x320": {
+      "displayMS": -0.4689580000000002,
+      "layoutMS": -0.21162500000000017,
+      "netHeap": -10416,
+      "settledMS": -0.46570800000000645,
+      "unclippedControls": 0,
+      "visibleControls": -3
+    },
+    "restore700": {
+      "displayMS": -0.2094579999999997,
+      "layoutMS": -0.15545799999999987,
+      "netHeap": -12560,
+      "settledMS": -0.3824170000000038,
+      "unclippedControls": 0,
+      "visibleControls": 0
+    },
+    "width280": {
+      "displayMS": -0.10320799999999997,
+      "layoutMS": -0.0768749999999998,
+      "netHeap": -15536,
+      "settledMS": -0.18491699999999867,
+      "unclippedControls": 0,
+      "visibleControls": -2
+    }
+  }
+}

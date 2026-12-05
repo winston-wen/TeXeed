@@ -193,7 +193,7 @@ import UniformTypeIdentifiers
         window.title = "TeXeed"
         window.titlebarAppearsTransparent = true
         window.styleMask.remove(.fullSizeContentView)
-        window.minSize = NSSize(width: 750, height: 430)
+        window.minSize = NSSize(width: 280, height: 320)
         window.delegate = self
         window.isReleasedWhenClosed = false
         window.center()

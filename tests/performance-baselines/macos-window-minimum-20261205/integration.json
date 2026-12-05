@@ -1,0 +1,33 @@
+{
+  "expandedSidebar": true,
+  "minFrame": [
+    280,
+    320
+  ],
+  "railAndMenu": true,
+  "welcome": [
+    {
+      "buttons": [
+        80,
+        80,
+        69.5,
+        80
+      ],
+      "recentHeight": 47,
+      "tutorialAndSettingsReturn": true,
+      "windowHeight": 320
+    },
+    {
+      "buttons": [
+        80,
+        80,
+        69.5,
+        80
+      ],
+      "recentHeight": 164,
+      "tutorialAndSettingsReturn": true,
+      "windowHeight": 480
+    }
+  ],
+  "widenedEditorWidth": 240
+}
