@@ -1,0 +1,225 @@
+import AppKit
+
+@main @MainActor struct AIQueueProbe {
+    struct Failure: LocalizedError { let errorDescription: String? }
+
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do { try await run(); print("PASS AppKit queue FIFO, live handoff, pause/resume and independent draft"); exit(0) }
+            catch { FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8)); exit(1) }
+        }
+        app.run()
+    }
+
+    static func run() async throws {
+        let project = CommandLine.arguments[1]
+        let output = URL(fileURLWithPath: CommandLine.arguments[2])
+        let comparison = CommandLine.arguments.dropFirst(3).contains("--measurement")
+        let started = clock()
+        let initialHeap = heap()
+        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 780, height: 620), styleMask: [.titled, .resizable],
+                              backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: window.contentLayoutRect)
+        view.applyTheme(dark: true)
+        let controller = AIWorkspaceController(view: view, window: window)
+        window.contentView = view
+        window.makeKeyAndOrderFront(nil)
+        controller.show(root: project, selecting: "one")
+        let composer = try textView("AI 对话输入", in: view)
+        try await until("conversation opened in the native input view") { controller.currentConversationID == "one" && composer.isEditable }
+        try check(queuePanel(view) == nil, "The idle composer allocated the hidden queue panel")
+        var measures = ["openMs": clock() - started, "openLiveBytes": Double(heap() - initialHeap),
+                        "idleControls": Double(controls(view))]
+        let queueAction = button("排队作为下一轮", in: view)
+        if let queueAction { try check(!queueAction.isEnabled, "Queue action was available before a request") }
+        write("initial run", to: composer, in: window)
+        let send = try require("send action", button("发送", in: view))
+        try check(send.isEnabled && composer.string == "initial run", "Initial draft was not typed")
+        let sendStart = clock()
+        send.performClick(nil)
+        do {
+            try await until("first mocked response still active") {
+                FileManager.default.fileExists(atPath: output.appendingPathComponent("request-0").path) && composer.string.isEmpty
+            }
+        } catch {
+            print("Initial response state: \(visibleLabels(view)); draft=\(composer.string)")
+            try? capture(view, to: output.appendingPathComponent("initial-failure.png"))
+            throw error
+        }
+        measures["firstAcceptedMs"] = clock() - sendStart
+        measures["activeControls"] = Double(controls(view))
+        if comparison, queueAction == nil {
+            try Data().write(to: output.appendingPathComponent("release-0"))
+            try await until("historical normal send persisted") { button("停止", in: view) == nil && transcript(view).contains("mock: 0") }
+            try store(measures, in: output)
+            window.orderOut(nil)
+            return
+        }
+        let queue = try require("queue action", queueAction)
+
+        let draftA = "queued 1"
+        let draftB = "queued 2"
+        write(draftA, to: composer, in: window)
+        try check(queue.isEnabled, "Queue action was disabled while running with a draft")
+        let enqueueStart = clock()
+        let enqueueHeap = heap()
+        queue.performClick(nil)
+        try await until("first message saved in the actual queue and draft cleared") { labels(view) == ["排队 · 等待  queued 1"] && composer.string.isEmpty }
+        let panel = try require("native queue panel after the first item", queuePanel(view))
+        measures["enqueueMs"] = clock() - enqueueStart
+        measures["enqueueLiveBytes"] = Double(heap() - enqueueHeap)
+        write(draftB, to: composer, in: window)
+        queue.performClick(nil)
+        try await until("both pending rows are visible") { labels(view) == ["排队 · 等待  queued 1", "排队 · 等待  queued 2"] }
+        measures["twoRowControls"] = Double(controls(view))
+        let second = try require("second queue row", queueRow(draftB, in: view))
+        let reorderStart = clock()
+        try require("move up", button("上移", in: second)).performClick(nil)
+        try await until("up moves the second draft before the first") { labels(view) == ["排队 · 等待  queued 2", "排队 · 等待  queued 1"] }
+        measures["reorderMs"] = clock() - reorderStart
+        try require("move down", button("下移", in: require("queued row after reorder", queueRow(draftB, in: view)))).performClick(nil)
+        try await until("down reverses the reorder") { labels(view) == ["排队 · 等待  queued 1", "排队 · 等待  queued 2"] }
+        try require("edit queued text", button("编辑消息文字", in: require("queue row after moving", queueRow(draftB, in: view)))).performClick(nil)
+        let inline = try textView("编辑排队消息", in: view)
+        try check(window.firstResponder === inline && inline.string == draftB, "Queue editor did not open with its own draft and focus")
+        write("queued 2 revised", to: inline, in: window)
+        let editStart = clock()
+        try require("save queued text", button("保存消息文字", in: view)).performClick(nil)
+        try await until("queue edit saved without altering row order") { labels(view) == ["排队 · 等待  queued 1", "排队 · 等待  queued 2 revised"] }
+        measures["editMs"] = clock() - editStart
+        write("independent current draft", to: composer, in: window)
+        try check(transcript(view).components(separatedBy: "initial run").count == 2 && !transcript(view).contains("程序中止"),
+                  "A queue refresh duplicated the active question or showed an interruption during the live answer")
+        if !comparison {
+            try capture(view, to: output.appendingPathComponent("waiting.png"))
+            window.setContentSize(NSSize(width: 390, height: 620))
+            view.layoutSubtreeIfNeeded()
+            let narrow = try require("narrow queued row", queueRow("queued 2 revised", in: view))
+            let shown = walk(narrow).compactMap { $0 as? NSButton }
+            try check(shown.count == 4 && shown.allSatisfy { view.bounds.contains(view.convert($0.bounds, from: $0)) },
+                      "The narrow queue clipped or hid a pending-row action")
+            try check(composer.enclosingScrollView?.rulersVisible == true, "Queue layout detached Build 8's composer ruler")
+            try capture(view, to: output.appendingPathComponent("waiting-narrow.png"))
+            window.setContentSize(NSSize(width: 780, height: 620))
+        }
+        try Data().write(to: output.appendingPathComponent("release-0"))
+        try await until("accepted turn left the queue and appeared in the actual transcript") {
+            FileManager.default.fileExists(atPath: output.appendingPathComponent("request-1").path) &&
+            labels(view) == ["排队 · 等待  queued 2 revised"] && transcript(view).contains(draftA)
+        }
+        try check(transcript(view).components(separatedBy: draftA).count == 2,
+                  "The queued question appeared twice after it entered the transcript")
+        if !comparison { try capture(view, to: output.appendingPathComponent("accepted.png")) }
+        try require("stop queued response", button("停止", in: view)).performClick(nil)
+        try await until("stop paused the remaining queue") {
+            button("继续排队", in: view) != nil && visibleLabels(view).contains("待处理消息 · 已暂停")
+        }
+        try check(composer.string == "independent current draft", "Stopping replaced the independent composer draft")
+        if !comparison { try capture(view, to: output.appendingPathComponent("paused.png")) }
+        try Data().write(to: output.appendingPathComponent("release-1"))
+        try require("resume queue", button("继续排队", in: view)).performClick(nil)
+        try await until("resume sent the revised row once") {
+            FileManager.default.fileExists(atPath: output.appendingPathComponent("request-2").path) &&
+            labels(view).isEmpty && transcript(view).contains("queued 2 revised")
+        }
+        try Data().write(to: output.appendingPathComponent("release-2"))
+        try await until("resumed mock answer persisted") { button("停止", in: view) == nil && transcript(view).contains("mock: 2") }
+        try check(composer.string == "independent current draft", "The accepted row consumed a later draft")
+        try check(queuePanel(view) === panel && panel.isHidden, "The queue did not reuse and hide its panel after the final handoff")
+        controller.close()
+        await controller.finishCleanup()
+        controller.show(root: project, selecting: "one")
+        try await until("reopening restored the unchanged independent draft") { composer.string == "independent current draft" && labels(view).isEmpty }
+        try check(transcript(view).components(separatedBy: "queued 2 revised").count == 2, "Reopening duplicated the resumed question")
+        controller.show(root: project, selecting: "two")
+        try await until("ambiguous legacy handoff prompts for review") {
+            composer.string == "second conversation draft" && labels(view).contains("排队 · 结果未知  older question") &&
+            button("继续排队", in: view) != nil
+        }
+        let legacy = try require("ambiguous queue row", queueRow("older question", in: view))
+        try check(button("确认后再次发送", in: legacy) != nil && button("删除这条待处理消息", in: legacy) != nil &&
+                  button("编辑消息文字", in: legacy) == nil, "Ambiguous queue item offered the wrong controls")
+        try require("resume unknown recovery", button("继续排队", in: view)).performClick(nil)
+        try await until("generic resume left the unknown row for review") {
+            button("继续排队", in: view) == nil && labels(view).contains("排队 · 结果未知  older question")
+        }
+        try check(!FileManager.default.fileExists(atPath: output.appendingPathComponent("request-3").path), "Resume retried an ambiguous queue item without consent")
+        controller.show(root: project, selecting: "one")
+        try await until("switching back preserved the first conversation's draft") { composer.string == "independent current draft" }
+        try store(measures, in: output)
+        window.orderOut(nil)
+    }
+
+    static func write(_ value: String, to text: NSTextView, in window: NSWindow) {
+        window.makeFirstResponder(text)
+        text.insertText(value, replacementRange: NSRange(location: 0, length: (text.string as NSString).length))
+    }
+
+    static func textView(_ name: String, in root: NSView) throws -> NSTextView {
+        try require(name, walk(root).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == name && !$0.isHiddenOrHasHiddenAncestor })
+    }
+
+    static func button(_ name: String, in root: NSView) -> NSButton? {
+        walk(root).compactMap { $0 as? NSButton }.first { ($0.accessibilityLabel() == name || $0.title == name) && !$0.isHiddenOrHasHiddenAncestor }
+    }
+
+    static func visibleLabels(_ root: NSView) -> [String] {
+        walk(root).compactMap { $0 as? NSTextField }.filter { !$0.isHiddenOrHasHiddenAncestor }.map(\.stringValue)
+    }
+
+    static func labels(_ root: NSView) -> [String] { visibleLabels(root).filter { $0.hasPrefix("排队 · ") } }
+
+    static func queuePanel(_ root: NSView) -> NSView? { walk(root).first { $0.accessibilityIdentifier() == "TeXeed.AI.FollowUps" } }
+
+    static func queueRow(_ prompt: String, in root: NSView) -> NSView? {
+        walk(root).first { $0.accessibilityIdentifier().hasPrefix("TeXeed.AI.FollowUp.") && labels($0).contains(where: { $0.hasSuffix(prompt) }) }
+    }
+
+    static func transcript(_ view: NSView) -> String {
+        (try? textView("AI 回答阅读区", in: view))?.string ?? ""
+    }
+
+    static func capture(_ view: NSView, to url: URL) throws {
+        view.displayIfNeeded()
+        guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw Failure(errorDescription: "Could not capture native queue") }
+        view.cacheDisplay(in: view.bounds, to: image)
+        try image.representation(using: .png, properties: [:])?.write(to: url)
+    }
+
+    static func until(_ message: String, _ condition: () -> Bool) async throws {
+        for _ in 0..<400 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        throw Failure(errorDescription: message)
+    }
+
+    static func require<Value>(_ name: String, _ value: Value?) throws -> Value {
+        guard let value else { throw Failure(errorDescription: "Missing \(name)") }
+        return value
+    }
+
+    static func check(_ condition: Bool, _ message: String) throws {
+        if !condition { throw Failure(errorDescription: message) }
+    }
+
+    static func clock() -> Double { ProcessInfo.processInfo.systemUptime * 1000 }
+
+    static func heap() -> Int {
+        var memory = malloc_statistics_t()
+        malloc_zone_statistics(nil, &memory)
+        return Int(memory.size_in_use)
+    }
+
+    static func controls(_ view: NSView) -> Int {
+        walk(view).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+    }
+
+    static func store(_ metrics: [String: Double], in output: URL) throws {
+        try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys]).write(to: output.appendingPathComponent("metrics.json"))
+    }
+
+    static func walk(_ root: NSView) -> [NSView] { [root] + root.subviews.flatMap(walk) }
+}

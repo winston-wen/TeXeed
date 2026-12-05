@@ -58,7 +58,7 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     assert.equal(await page.locator('#composer').inputValue(), '保留主草稿');
     assert.equal(await page.locator('#followup-queue input').inputValue(), '稍后再问具体条件');
     assert(await page.locator('#followup-queue').getByText('待处理消息 · 已暂停').isVisible());
-    await page.getByRole('button', { name: '继续', exact: true }).click();
+    await page.getByRole('button', { name: '继续排队', exact: true }).click();
     assert(await page.locator('.turn-question').filter({ hasText: '稍后再问具体条件' }).isVisible());
     assert(await page.locator('#followup-queue').isHidden(), '已派发的消息不应继续显示在待处理列表');
     assert.equal(await page.locator('#composer').inputValue(), '保留主草稿');
@@ -107,6 +107,16 @@ catch { console.log('SKIP followups browser: Playwright unavailable'); process.e
     assert.equal(await page.locator('.turn-question').filter({ hasText: '第一条待处理' }).count(), 1, '重新打开不得重复派发');
     assert.equal(await page.locator('#followup-queue input').inputValue(), '第二条待处理');
     assert.equal(await page.locator('#composer').inputValue(), '另有未发送草稿');
+    await page.evaluate(() => {
+      const snapshot = branchDemo.getState();
+      snapshot.followups[snapshot.active].unshift({id: 'older-unknown', question: '需要核对结果', state: 'unknown'});
+      branchDemo.setState(snapshot);
+    });
+    await page.getByRole('button', { name: '继续排队', exact: true }).click();
+    assert.equal(await page.locator('.turn-question').filter({ hasText: '需要核对结果' }).count(), 0);
+    assert(await page.getByText('排队 · 结果未知').isVisible());
+    await page.getByRole('button', { name: '重试', exact: true }).click();
+    assert.equal(await page.locator('#followup-queue input').first().inputValue(), '需要核对结果');
     assert.equal(errors.length, 0, errors.join('\n'));
     console.log('PASS followups browser');
   } finally { await browser.close(); }

@@ -765,7 +765,9 @@ function transcriptRowHtml(turns,row){
  const button=compact||hint?'<button type="button" class="fold-run-hint" data-fold-run="'+(compact?'expand':'compact')+
   '" data-fold-first="'+esc(turns[first].id)+'" data-fold-last="'+esc(turns[last].id)+'" aria-label="'+action+'第 '+begin+' 至 '+end+
   ' 轮的折叠区间" title="双击'+action+'折叠区间">'+action+'</button>':'';
- const number='<span class="fold-number"'+(compact?'':' data-toggle-turn="'+id+'" role="button" tabindex="0" aria-expanded="false" aria-label="展开第 '+(index+1)+' 轮"')+'>['+label+']</span>';
+ const numberAction=compact?' data-fold-marker aria-label="展开第 '+begin+' 至 '+end+' 轮的折叠区间"':
+  ' data-toggle-turn="'+id+'" aria-label="展开第 '+(index+1)+' 轮"';
+ const number='<span class="fold-number" role="button" tabindex="0" aria-expanded="false"'+numberAction+'>['+label+']</span>';
  return '<article class="turn collapsed-turn'+(!compact&&index<last?' within-fold-run':'')+'" id="'+id+'"><div class="fold-line'+(button?' has-hint':'')+'" id="'+id+'-divider"'+
   (compact?' data-fold-run-line title="双击展开折叠区间"':' data-turn-divider="'+id+'" title="双击展开本轮"')+'>'+
   number+(button?'<span class="fold-track">'+button+'</span>':'')+'</div></article>';
@@ -1356,7 +1358,9 @@ $('thread').addEventListener('click',event=>{
 });
 $('thread').addEventListener('keydown',event=>{
  if(event.key!=='Enter'&&event.key!==' ')return;
- const hint=event.target.closest('[data-fold-run]'),id=event.target.dataset.toggleTurn;
+ const hint=event.target.closest('[data-fold-run]')||
+  (event.target.hasAttribute('data-fold-marker')&&event.target.closest('[data-fold-run-line]')?.querySelector('[data-fold-run]'));
+ const id=event.target.dataset.toggleTurn;
  if(!hint&&!id)return;
  event.preventDefault();
  if(event.repeat)return;

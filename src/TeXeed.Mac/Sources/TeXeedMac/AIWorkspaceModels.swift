@@ -234,6 +234,8 @@ struct AIBookmark: Decodable {
 
 struct AITurn: Decodable, Equatable {
     let id: String
+    var collapsed: Bool?
+    var foldGroup: String?
     let question: String
     let prompt: String?
     let answer: String
@@ -249,13 +251,18 @@ struct AITurn: Decodable, Equatable {
     let hasRevisionDraft: Bool
     let references: [AIReference]
     let attachmentNames: [String]
+
+    var foldState: AITurnFoldState {
+        get { .init(collapsed: collapsed == true, group: foldGroup) }
+        set { collapsed = newValue.collapsed; foldGroup = newValue.group }
+    }
 }
 
 struct AIConversation: Decodable {
     let id: String
     let title: String
     let draft: String
-    let turns: [AITurn]
+    var turns: [AITurn]
     let selectedModelId: String?
     let selectedReasoningEffort: String?
     let permission: AIConversationPermission
@@ -266,11 +273,33 @@ struct AIConversation: Decodable {
     let children: [AIBranchLink]
     let bookmarks: [AIBookmark]?
     let pendingRevision: AIRevisionClarification?
+    let followUps: AIFollowUpState?
+}
+
+struct AIFollowUpState: Decodable, Equatable {
+    let paused: Bool
+    let pauseReason: String?
+    let canDispatch: Bool
+    let items: [AIFollowUpItem]
+    let error: String?
+}
+
+struct AIFollowUpItem: Decodable, Equatable {
+    let id: String
+    let kind: String
+    let prompt: String
+    let state: String
+    let entryCount: Int
+    let error: String?
+}
+
+enum AIFollowUpAction {
+    case edit(String, String), remove(String), move(String, Int), retry(String), resume
 }
 
 struct AINotebook: Decodable {
     let activeConversationId: String
-    let conversations: [AIConversation]
+    var conversations: [AIConversation]
     let branchConversationId: String?
 }
 

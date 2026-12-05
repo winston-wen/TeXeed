@@ -278,6 +278,7 @@ internal static partial class Program
         if (result.Waiting && result.Reason is null) next = AiTurnInput.WithQuestion(next, fresh);
         current.Turns[index] = AiTurnInput.AppendToRevisions(current, authoritative, next);
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
+        if (result.Reason is not null) PauseQueueAfterSend(current);
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();

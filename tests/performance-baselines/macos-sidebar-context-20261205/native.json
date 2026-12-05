@@ -1,0 +1,376 @@
+{
+  "before": [
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 516304,
+        "liveHeapChangeWhileHeld": 896,
+        "pressMilliseconds": 0.339041,
+        "releaseMilliseconds": 0.502166,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 825696,
+        "liveHeapChangeWhileHeld": 799856,
+        "pressMilliseconds": 25.459667,
+        "releaseMilliseconds": 0.0995,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 512176,
+        "liveHeapChangeWhileHeld": -4608,
+        "pressMilliseconds": 0.373125,
+        "releaseMilliseconds": 0.38075,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 843408,
+        "liveHeapChangeWhileHeld": 815520,
+        "pressMilliseconds": 26.440958,
+        "releaseMilliseconds": 0.105375,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 520368,
+        "liveHeapChangeWhileHeld": 1888,
+        "pressMilliseconds": 0.338292,
+        "releaseMilliseconds": 0.7115,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 820000,
+        "liveHeapChangeWhileHeld": 793232,
+        "pressMilliseconds": 53.113209,
+        "releaseMilliseconds": 0.1035,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 511136,
+        "liveHeapChangeWhileHeld": 896,
+        "pressMilliseconds": 0.348584,
+        "releaseMilliseconds": 0.43775,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 819312,
+        "liveHeapChangeWhileHeld": 793376,
+        "pressMilliseconds": 39.906208,
+        "releaseMilliseconds": 0.097292,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 504496,
+        "liveHeapChangeWhileHeld": 1888,
+        "pressMilliseconds": 0.373042,
+        "releaseMilliseconds": 0.453084,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 825712,
+        "liveHeapChangeWhileHeld": 797824,
+        "pressMilliseconds": 28.723667,
+        "releaseMilliseconds": 0.112959,
+        "translationAfter750ms": 0,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 4576,
+        "liveHeapChangeWhileHeld": 13296,
+        "pressMilliseconds": 0.416792,
+        "releaseMilliseconds": 0.2345,
+        "translationAfter750ms": -16.526189744472504,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 111440,
+        "liveHeapChangeWhileHeld": 119056,
+        "pressMilliseconds": 0.564542,
+        "releaseMilliseconds": 0.305833,
+        "translationAfter750ms": -17.833084017038345,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 5088,
+        "liveHeapChangeWhileHeld": 13808,
+        "pressMilliseconds": 0.416083,
+        "releaseMilliseconds": 0.231583,
+        "translationAfter750ms": -16.31750975549221,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 110896,
+        "liveHeapChangeWhileHeld": 119024,
+        "pressMilliseconds": 0.566459,
+        "releaseMilliseconds": 0.295291,
+        "translationAfter750ms": -17.516264870762825,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 7520,
+        "liveHeapChangeWhileHeld": 16240,
+        "pressMilliseconds": 0.386958,
+        "releaseMilliseconds": 0.205041,
+        "translationAfter750ms": -17.17358659207821,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 116912,
+        "liveHeapChangeWhileHeld": 124528,
+        "pressMilliseconds": 0.5625,
+        "releaseMilliseconds": 0.268417,
+        "translationAfter750ms": -16.260876074433327,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 5088,
+        "liveHeapChangeWhileHeld": 13808,
+        "pressMilliseconds": 0.41275,
+        "releaseMilliseconds": 0.223542,
+        "translationAfter750ms": -17.847927793860435,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 110688,
+        "liveHeapChangeWhileHeld": 118816,
+        "pressMilliseconds": 0.562875,
+        "releaseMilliseconds": 0.279958,
+        "translationAfter750ms": -16.737013578414917,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    },
+    {
+      "adjacentMenus": {
+        "aiPermission": [],
+        "aiPlus": [
+          "\u4e0a\u4f20\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6",
+          "\u5f15\u7528\u6587\u4ef6\u5939",
+          "\u2014",
+          "\u6dfb\u52a0\u5708\u70b9\u8bf4\u660e",
+          "\u5168\u9009\u5708\u70b9",
+          "\u6e05\u7406\u5df2\u5b8c\u6210\u5708\u70b9",
+          "\u2014",
+          "\u5237\u65b0\u6a21\u578b",
+          "AI \u8bbe\u7f6e"
+        ],
+        "welcomeCheckbox": [],
+        "welcomeRecent": []
+      },
+      "bookmarkControlClick": {
+        "liveHeapChangeAfterRelease": 8800,
+        "liveHeapChangeWhileHeld": 17520,
+        "pressMilliseconds": 0.392,
+        "releaseMilliseconds": 0.22275,
+        "translationAfter750ms": -16.654460474848747,
+        "visibleControlsBefore": 10,
+        "visibleControlsWhileHeld": 10
+      },
+      "outlineSecondaryClick": {
+        "liveHeapChangeAfterRelease": 107024,
+        "liveHeapChangeWhileHeld": 114640,
+        "pressMilliseconds": 0.480792,
+        "releaseMilliseconds": 0.264041,
+        "translationAfter750ms": -16.176771387457848,
+        "visibleControlsBefore": 8,
+        "visibleControlsWhileHeld": 8
+      }
+    }
+  ]
+}

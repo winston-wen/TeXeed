@@ -36,7 +36,7 @@
 .followup-header{display:flex;align-items:center;gap:8px;color:#a79595;font-size:12px}
 .followup-header button,.demo-running-status button{font-size:12px;color:var(--accent)}
 .followup-row{display:flex;align-items:center;gap:5px;color:#d7c8c8}
-.followup-row:before{content:'排队';font-size:12px;color:#a79595;white-space:nowrap}
+.followup-kind{font-size:12px;color:#a79595;white-space:nowrap}
 .followup-row input{min-width:0;flex:1;background:transparent;border:0;border-bottom:1px solid #59494a;color:inherit;font:inherit;padding:4px}
 .followup-row button{background:none;border:0;color:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .followup-row button:disabled{opacity:.35;cursor:default}

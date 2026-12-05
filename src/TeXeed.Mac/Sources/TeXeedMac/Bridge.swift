@@ -133,6 +133,7 @@ struct BridgeRequest: Encodable {
     var preserveActiveConversation: Bool?
     var excludedConversationIds: [String]?
     var conversationId: String?
+    var turnFolds: [AITurnFoldEdit]?
     var historyRecentOnly: Bool?
     var historyIds: [String]?
     var historyOpenIds: [String]?
@@ -150,6 +151,9 @@ struct BridgeRequest: Encodable {
     var attachmentId: String?
     var attachmentSelected: Bool?
     var turnId: String?
+    var queueAction: String?
+    var queueItemId: String?
+    var queueMove: Int?
     var formEdit: AIPracticeEdit?
     var revisionVersion: String?
     var revisionChanges: [AIRevisionChange]?

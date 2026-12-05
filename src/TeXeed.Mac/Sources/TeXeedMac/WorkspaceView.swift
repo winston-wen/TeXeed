@@ -126,11 +126,58 @@ private final class ChromeSplitView: NSSplitView {
     }
 }
 
+@MainActor private final class SidebarTable: NSTableView {
+    var revealsClippedTitles = true
+    private weak var revealedCell: SidebarCell?
+    private var releaseMonitor: Any?
+
+    override func rightMouseDown(with event: NSEvent) {
+        if revealsClippedTitles { revealTitle(with: event, until: .rightMouseUp) }
+        else { super.rightMouseDown(with: event) }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if revealsClippedTitles && event.modifierFlags.contains(.control) {
+            revealTitle(with: event, until: .leftMouseUp)
+        } else { super.mouseDown(with: event) }
+    }
+
+    override func rightMouseUp(with event: NSEvent) {
+        stopRevealingTitle()
+        super.rightMouseUp(with: event)
+    }
+
+    private func revealTitle(with event: NSEvent, until release: NSEvent.EventTypeMask) {
+        stopRevealingTitle()
+        let row = row(at: convert(event.locationInWindow, from: nil))
+        guard row >= 0, let cell = view(atColumn: 0, row: row, makeIfNecessary: false) as? SidebarCell,
+              cell.revealClippedTitle() else { return }
+        revealedCell = cell
+        releaseMonitor = NSEvent.addLocalMonitorForEvents(matching: release) { [weak self] event in
+            self?.stopRevealingTitle()
+            return event
+        }
+    }
+
+    func stopRevealingTitle() {
+        revealedCell?.restoreClippedTitle()
+        revealedCell = nil
+        if let releaseMonitor { NSEvent.removeMonitor(releaseMonitor) }
+        releaseMonitor = nil
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow !== window { stopRevealingTitle() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+}
+
 @MainActor private final class SidebarCell: NSTableCellView {
     private let indent: CGFloat
     private let title: NSTextField
     private let note: NSTextField?
     private let icon: NSImageView?
+    private var titleViewport: NSView?
 
     init(row: SidebarRow, color: NSColor) {
         indent = CGFloat(row.indent * 11 + 4)
@@ -158,6 +205,49 @@ private final class ChromeSplitView: NSSplitView {
 
     required init?(coder: NSCoder) { nil }
 
+    func revealClippedTitle() -> Bool {
+        let fullWidth = ceil(title.intrinsicContentSize.width)
+        let distance = fullWidth - title.frame.width
+        guard distance > 0.5 else { return false }
+
+        let viewport = NSView(frame: title.frame)
+        viewport.clipsToBounds = true
+        addSubview(viewport)
+        title.removeFromSuperview()
+        viewport.addSubview(title)
+        titleViewport = viewport
+        toolTip = nil
+        title.frame = NSRect(x: 0, y: 0, width: fullWidth, height: viewport.bounds.height)
+        title.lineBreakMode = .byClipping
+        title.wantsLayer = true
+
+        let travel = Double(distance) / 45
+        let pause = 0.6
+        let duration = (travel + pause) * 2
+        let shift = CAKeyframeAnimation(keyPath: "transform.translation.x")
+        shift.values = [0, -distance, -distance, 0, 0]
+        shift.keyTimes = [0, travel / duration, (travel + pause) / duration, (travel * 2 + pause) / duration, 1]
+            .map(NSNumber.init(value:))
+        shift.beginTime = CACurrentMediaTime() + 0.4
+        shift.duration = duration
+        shift.repeatCount = .infinity
+        title.layer?.add(shift, forKey: "revealOutlineTitle")
+        return true
+    }
+
+    func restoreClippedTitle() {
+        guard let viewport = titleViewport else { return }
+        title.layer?.removeAnimation(forKey: "revealOutlineTitle")
+        title.wantsLayer = false
+        title.removeFromSuperview()
+        title.frame = viewport.frame
+        addSubview(title)
+        title.lineBreakMode = .byTruncatingTail
+        toolTip = title.stringValue
+        viewport.removeFromSuperview()
+        titleViewport = nil
+    }
+
     override func layout() {
         super.layout()
         let left = indent + (icon == nil ? 0 : 18)
@@ -165,7 +255,13 @@ private final class ChromeSplitView: NSSplitView {
         let titleHeight = ceil(title.intrinsicContentSize.height)
         let noteHeight = note.map { ceil($0.intrinsicContentSize.height) } ?? 0
         let bottom = floor((bounds.height - titleHeight - noteHeight) / 2)
-        title.frame = NSRect(x: left, y: bottom + noteHeight, width: width, height: titleHeight)
+        let labelFrame = NSRect(x: left, y: bottom + noteHeight, width: width, height: titleHeight)
+        if let titleViewport {
+            if abs(labelFrame.width - titleViewport.frame.width) > 0.5 {
+                restoreClippedTitle()
+                title.frame = labelFrame
+            } else { titleViewport.frame = labelFrame }
+        } else { title.frame = labelFrame }
         note?.frame = NSRect(x: left, y: bottom, width: width, height: noteHeight)
         icon?.frame = NSRect(x: indent, y: floor((bounds.height - 13) / 2), width: 13, height: 13)
     }
@@ -258,7 +354,7 @@ enum SidebarMode: Int, CaseIterable {
     private var sidebarOrder = SidebarMode.allCases
     private var railStartingOrder: [SidebarMode]?
     private var railPanSuppressClicks = false
-    private let table = NSTableView()
+    private let table = SidebarTable()
     private let emptyRows = NSTextField(wrappingLabelWithString: "")
     private let leftTabs = NSStackView()
     private let rightTabs = NSStackView()
@@ -439,12 +535,14 @@ enum SidebarMode: Int, CaseIterable {
         rightTabDefinitions = []
         renderBaseTabHeaders()
         refreshRail()
+        table.stopRevealingTitle()
         table.reloadData()
         rebuildPriority()
     }
 
     func setRows(_ newRows: [SidebarRow], empty: String) {
         if rows != newRows {
+            table.stopRevealingTitle()
             rows = newRows
             table.reloadData()
         }
@@ -881,7 +979,10 @@ enum SidebarMode: Int, CaseIterable {
     func toggleSidebar() { setSidebar(!showsSidebar, notify: true) }
 
     private func setSidebar(_ visible: Bool, notify: Bool) {
-        if !visible { expandedSidebarWidth = sidebarWidth() }
+        if !visible {
+            table.stopRevealingTitle()
+            expandedSidebarWidth = sidebarWidth()
+        }
         let focusWasInPanel = (window?.firstResponder as? NSView)?.isDescendant(of: sidebarPane) == true
         showsSidebar = visible
         sidebarPane.isHidden = !visible
@@ -906,6 +1007,8 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     func changeMode(_ next: SidebarMode, notify: Bool = true) {
+        table.stopRevealingTitle()
+        table.revealsClippedTitles = next == .outline || next == .bookmarks
         localFilter[mode] = search.stringValue
         mode = next
         sidebarTitle.stringValue = next == .files ? fileHeading : next.title

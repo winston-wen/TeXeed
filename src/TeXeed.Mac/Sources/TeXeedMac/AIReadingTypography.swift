@@ -5,6 +5,8 @@ import CoreText
 enum AIReadingTypography {
     static let bodySize: CGFloat = 18
     static let lineHeight: CGFloat = 28.125
+    private static let chineseFontName = "HiraginoSansGB-W3"
+    static let foldHint = NSFont(name: chineseFontName, size: 12.8) ?? .systemFont(ofSize: 12.8)
 
     static let body: NSFont = {
         if let url = Bundle.main.url(forResource: "IBMPlexSans-Regular", withExtension: "otf", subdirectory: "Assets/Fonts") {
@@ -15,7 +17,7 @@ enum AIReadingTypography {
             .featureSettings: [[NSFontDescriptor.FeatureKey.typeIdentifier: Int(kStylisticAlternativesType),
                                 NSFontDescriptor.FeatureKey.selectorIdentifier: Int(kStylisticAltFourOnSelector)]]
         ]
-        if let chinese = NSFont(name: "HiraginoSansGB-W3", size: bodySize) {
+        if let chinese = NSFont(name: chineseFontName, size: bodySize) {
             attributes[.cascadeList] = [chinese.fontDescriptor]
         }
         return NSFont(descriptor: latin.fontDescriptor.addingAttributes(attributes), size: bodySize) ?? latin

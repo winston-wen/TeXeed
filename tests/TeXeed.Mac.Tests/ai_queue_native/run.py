@@ -1,0 +1,159 @@
+"""Compare the AppKit queue with the Windows mock's send, stop and resume sequence."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import plistlib
+import statistics
+import subprocess
+import tempfile
+from threading import Lock, Thread
+import time
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+
+
+def build(source_root, directory, optimize=False):
+    app = directory / 'AIQueueProbe.app' / 'Contents'
+    executable = app / 'MacOS' / 'AIQueueProbe'
+    executable.parent.mkdir(parents=True)
+    (app / 'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='org.texeed.AIQueueProbe', CFBundleExecutable='AIQueueProbe', CFBundlePackageType='APPL')))
+    sources = source_root / 'src/TeXeed.Mac/Sources/TeXeedMac'
+    flags = ['-O'] if optimize else []
+    probe = directory / 'Probe.swift'
+    probe.write_bytes((HERE / 'Probe.swift').read_bytes())
+    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', *flags, *map(str, sorted(
+        file for file in sources.glob('*.swift') if file.name != 'AppDelegate.swift')), str(probe), '-o', executable], check=True)
+    return executable
+
+
+def run(bridge, output, executable=None, measuring=False, expected_requests=3):
+    output.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix='run-', dir=output.resolve()))
+    project = run / 'project'
+    project.mkdir()
+    home = run / 'home'
+    store = home / 'ai' / 'projects'
+    store.mkdir(parents=True)
+    notebook = store / (sha256(str(project).upper().encode()).hexdigest().upper() + '.json')
+    legacy = dict(Version=1, Paused=False, Items=[
+        dict(Id='older', Kind='queue', Prompt='older question', State='dispatching', DispatchTurnId='missing', Entries=[]),
+        dict(Id='later', Kind='queue', Prompt='waiting behind older question', State='pending', Entries=[]),
+    ])
+    notebook.write_text(json.dumps(dict(ActiveConversationId='one', Conversations=[
+        dict(Id='one', Title='Queue fixture'),
+        dict(Id='two', Title='Legacy fixture', Draft='second conversation draft', __texeed_followups_v1=legacy),
+    ])))
+    print(f'Evidence: {run}', flush=True)
+    executable = executable or build(ROOT, run)
+
+    sent = []
+    gate = Lock()
+
+    class Response(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            with gate:
+                index = len(sent)
+                sent.append(payload)
+            (run / f'request-{index}').write_text(json.dumps(payload, ensure_ascii=False))
+            for _ in range(1250):
+                if (run / f'release-{index}').exists():
+                    break
+                time.sleep(0.02)
+            else:
+                self.send_error(400, 'No release from the native probe')
+                return
+            messages = [dict(type='message', role='assistant', content=[dict(type='output_text', text=f'mock: {index}')])]
+            body = ('data: ' + json.dumps(dict(type='response.completed', response=dict(output=messages))) + '\n\n').encode()
+            try:
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/event-stream')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Response)
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    (home / 'ai' / 'mac-profiles.json').write_text(json.dumps(dict(ActiveProfileId='proof', Profiles=[dict(
+        Id='proof', Name='Isolated mock', BaseUrl=f'http://127.0.0.1:{server.server_port}/v1', Model='fixture', ReasoningEffort='', Kind='responses')])))
+    try:
+        env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge.resolve()), CFFIXED_USER_HOME=str(home))
+        args = [executable, project, run] + (['--measurement'] if measuring else [])
+        subprocess.run(args, check=True, env=env, timeout=55)
+        assert len(sent) == expected_requests, f'Expected {expected_requests} actual loopback requests, saw {len(sent)}'
+        conversation = json.loads(notebook.read_text())['Conversations'][0]
+        if expected_requests == 3:
+            assert conversation['Draft'] == 'independent current draft'
+            assert [turn['Prompt'] for turn in conversation['Turns']] == ['initial run', 'queued 1', 'queued 2 revised']
+            assert conversation['Turns'][1]['EndReason'] == 'user' and '__texeed_followups_v1' not in conversation
+        else:
+            assert conversation['Draft'] == '' and [turn['Prompt'] for turn in conversation['Turns']] == ['initial run']
+        return json.loads((run / 'metrics.json').read_text())
+    finally:
+        server.shutdown()
+        worker.join()
+        server.server_close()
+
+
+def compare(bridge, output, baseline, dotnet, rounds):
+    output.mkdir(parents=True, exist_ok=True)
+    builds = Path(tempfile.mkdtemp(prefix='benchmark-', dir=output.resolve()))
+    old = builds / 'previous'
+    old.mkdir()
+    archive = subprocess.check_output(['git', 'archive', baseline, 'src', 'Directory.Build.props'], cwd=ROOT)
+    subprocess.run(['tar', '-x', '-C', old], input=archive, check=True)
+    old_runtime = old / 'bridge'
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        baseline_build = pool.submit(build, old, old, True)
+        active_build = pool.submit(build, ROOT, builds, True)
+        bridge_build = pool.submit(subprocess.run, [dotnet, 'build', 'src/TeXeed.Mac.Bridge/TeXeed.Mac.Bridge.csproj',
+                                                   '-c', 'Release', '-r', 'osx-arm64', '-o', old_runtime], cwd=old, check=True)
+        baseline_app = baseline_build.result()
+        candidate_app = active_build.result()
+        bridge_build.result()
+    versions = [('previous', baseline_app, old_runtime / 'TeXeed.Mac.Bridge', 1), ('candidate', candidate_app, bridge, 3)]
+    rows = []
+    for count in range(rounds + 2):
+        for name, executable, backend, requests in (versions if count % 2 == 0 else reversed(versions)):
+            metrics = run(backend, builds / name, executable, measuring=True, expected_requests=requests)
+            rows.append(dict(version=name, round=count + 1, warmup=count < 2, **metrics))
+    medians = {}
+    for name, _, _, _ in versions:
+        samples = [row for row in rows if row['version'] == name and not row['warmup']]
+        medians[name] = {key: round(statistics.median(row[key] for row in samples), 2)
+                         for key in samples[0] if key not in ('version', 'round', 'warmup')}
+    result = dict(baseline=baseline, macOS=subprocess.check_output(['sw_vers', '-productVersion'], text=True).strip(),
+                  hardware=subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip(),
+                  swift=subprocess.check_output(['xcrun', 'swiftc', '--version'], text=True).splitlines()[0],
+                  dotnet=subprocess.check_output([dotnet, '--version'], text=True).strip(), medians=medians, samples=rows)
+    (builds / 'performance.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps(medians, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('bridge', type=Path)
+    parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/ai-queue-native')
+    parser.add_argument('--benchmark', metavar='BASELINE', help='Pair the same normal send with a historical source revision')
+    parser.add_argument('--dotnet', default='dotnet')
+    parser.add_argument('--rounds', type=int, default=5)
+    args = parser.parse_args()
+    if args.rounds < 1:
+        parser.error('--rounds must be at least one')
+    if args.benchmark:
+        compare(args.bridge, args.output, args.benchmark, args.dotnet, args.rounds)
+    else:
+        run(args.bridge, args.output)

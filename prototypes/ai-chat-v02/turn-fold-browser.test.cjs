@@ -69,7 +69,7 @@ async function run() {
     const compactY = await y('#fold-4-divider');
     await hint(4).click();
     assert.deepEqual(await numbers(), ['[5 ~ 8]', '[13]']);
-    await hint(4).press('Enter');
+    await line(4).locator('.fold-number').press('Enter');
     assert.deepEqual(await numbers(), ['[5]', '[6]', '[7]', '[8]', '[13]']);
     assert(Math.abs(await y('#fold-4-divider') - compactY) < 2, 'Uncompacting keeps the first divider at its screen position');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.foldRun), 'compact', 'Keyboard focus follows the new run control');

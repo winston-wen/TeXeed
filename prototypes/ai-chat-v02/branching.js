@@ -528,17 +528,28 @@
     if (items.length) {
       const header = document.createElement('div'); header.className = 'followup-header';
       appendText('span', '', state.pausedFollowups?.[current().id] ? '待处理消息 · 已暂停' : '待处理消息', header);
-      const pause = document.createElement('button'); pause.type = 'button'; pause.textContent = state.pausedFollowups?.[current().id] ? '继续' : '暂停';
-      pause.addEventListener('click', () => { state.pausedFollowups ||= {}; const id = current().id, old = !!state.pausedFollowups[id]; state.pausedFollowups[id] = !old; if (!save()) { state.pausedFollowups[id] = old; return; } if (old && !running.has(id)) { running.add(id); dispatchFollowup(); } renderFollowups(); });
-      header.appendChild(pause); box.appendChild(header);
+      if (state.pausedFollowups?.[current().id] && items.some(item => !item.state || item.state === 'pending')) {
+        const resume = document.createElement('button'); resume.type = 'button'; resume.textContent = '继续排队';
+        resume.addEventListener('click', () => { const id = current().id; state.pausedFollowups[id] = false; if (!save()) { state.pausedFollowups[id] = true; return; } if (!running.has(id)) dispatchFollowup(); renderFollowups(); });
+        header.appendChild(resume);
+      }
+      box.appendChild(header);
     }
     for (const item of items) {
       const row = document.createElement('div'); row.className = 'followup-row';
-      const text = document.createElement('input'); text.value = item.question; text.setAttribute('aria-label', '编辑排队消息');
+      const needsReview = item.state === 'unknown' || item.state === 'failed';
+      const phase = item.state === 'unknown' ? '结果未知' : item.state === 'failed' ? '失败' : '等待';
+      appendText('span', 'followup-kind', `排队 · ${phase}`, row);
+      const text = document.createElement('input'); text.value = item.question; text.setAttribute('aria-label', '编辑排队消息'); text.readOnly = needsReview;
       text.addEventListener('change', () => { const before = item.question; item.question = text.value; if (!save()) { item.question = before; text.value = before; } });
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', '移除排队消息');
       remove.addEventListener('click', () => { const index = items.indexOf(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); return; } renderFollowups(); });
-      const move = (offset) => { const index = items.indexOf(item), next = index + offset; if (next < 0 || next >= items.length) return; [items[index], items[next]] = [items[next], items[index]]; if (!save()) { [items[index], items[next]] = [items[next], items[index]]; return; } renderFollowups(); };
+      if (needsReview) {
+        const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = '重试';
+        retry.addEventListener('click', () => { const before = item.state; item.state = 'pending'; if (!save()) { item.state = before; return; } renderFollowups(); });
+        row.append(text, retry, remove); box.appendChild(row); continue;
+      }
+      const move = (offset) => { const index = items.indexOf(item), next = index + offset, neighbor = items[next]; if (!neighbor || (neighbor.state && neighbor.state !== 'pending')) return; [items[index], items[next]] = [items[next], items[index]]; if (!save()) { [items[index], items[next]] = [items[next], items[index]]; return; } renderFollowups(); };
       const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.setAttribute('aria-label', '上移排队消息'); up.disabled = items.indexOf(item) === 0; up.addEventListener('click', () => move(-1));
       const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.setAttribute('aria-label', '下移排队消息'); down.disabled = items.indexOf(item) === items.length - 1; down.addEventListener('click', () => move(1));
       const convert = document.createElement('button'); convert.type = 'button'; convert.textContent = '转为引导'; convert.disabled = !active; convert.addEventListener('click', () => { const index = items.indexOf(item), turn = current().turns.at(-1); if (!turn) return; turn.steers ||= []; turn.steers.push(item); items.splice(index, 1); if (!save()) { items.splice(index, 0, item); turn.steers.pop(); return; } renderTranscript(); renderFollowups(); $('status').textContent = '示例消息已转为引导，未连接 AI。'; });
@@ -562,7 +573,7 @@
   $('enqueue').addEventListener('click', () => submitFollowup(true));
   function dispatchFollowup() {
     const id = current().id, items = state.followups?.[id] || [];
-    if (state.pausedFollowups?.[id] || !items.length) { running.delete(id); return false; }
+    if (state.pausedFollowups?.[id] || !items.length || items.some(item => item.state && item.state !== 'pending')) { running.delete(id); return false; }
     const item = items.shift(), formResponses = current().turns.filter(turn => turn.formValues && !formState(turn).locked).map(turn => ({ turnId: turn.id, values: structuredClone(turn.formValues) })), formAssessment = gradeDemo(item.question, formResponses);
     current().turns.push({ ...item, formResponses, formAssessment, answer: formAssessment ? [block('paragraph', '示例判题已标在原表格中；这只是原型预设结果。')] : demoAnswer(item.question, ''), demo: true });
     if (!save()) { current().turns.pop(); items.unshift(item); running.delete(id); return false; }

@@ -22,9 +22,17 @@ import AppKit
     }
     private var composerWrite: Task<AINotebook, Error>?
     private var sendTask: Task<Void, Never>?
+    private var queueTask: Task<Void, Never>?
+    private var queueGeneration = 0
+    private var mayContinueQueue = false
+    private var pendingAttachmentReads: Set<UUID> = []
     private var loadTask: Task<Void, Never>?
     private var draftEdit: DraftEdit?
     private var cleanupTasks: [Task<Void, Never>] = []
+    private var foldEdits: [String: AITurnFoldState] = [:]
+    private var foldWrite: (token: UUID, task: Task<Void, Never>)?
+    private var foldFailure: String?
+    private var foldGeneration = UUID()
     private let itemsPopover = NSPopover()
     private let entriesController = AIEntriesController()
     private var entriesKind: String?
@@ -63,7 +71,7 @@ import AppKit
 
     var hasCleanup: Bool { !cleanupTasks.isEmpty }
     var canRenameProjectFile: Bool {
-        !renamingProjectFile && sendTask == nil && !openingRevision && revisionPanel == nil
+        !renamingProjectFile && sendTask == nil && queueTask == nil && !openingRevision && revisionPanel == nil
     }
 
     func flushForHistory() async throws {
@@ -96,10 +104,13 @@ import AppKit
         view.onSelect = { [weak self] in self?.select($0) }
         view.onDraft = { [weak self] in self?.draftChanged($0) }
         view.onSend = { [weak self] in self?.send($0) }
+        view.onEnqueue = { [weak self] in self?.enqueueDraft() }
+        view.onFollowUpAction = { [weak self] in self?.changeFollowUps($0) }
         view.onRetry = { [weak self] id in
             guard let self, let last = conversation?.turns.last, last.id == id, last.canRetry == true else { return }
             send(last.prompt ?? last.question, retryID: id)
         }
+        view.onTurnFold = { [weak self] edits in self?.saveTurnFolds(edits) }
         view.onStop = { [weak self] in self?.sendTask?.cancel() }
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
@@ -141,6 +152,9 @@ import AppKit
         if let snapshot {
             apply(snapshot, selection: id)
             view.setActivity("", sending: false)
+            if conversation?.followUps?.items.isEmpty == false {
+                loadTask = Task { [weak self] in await self?.load(root: newRoot, selecting: id) }
+            }
             return
         }
         view.show(nil)
@@ -168,7 +182,18 @@ import AppKit
     }
 
     private func retireActiveWork() {
+        if let foldWrite { cleanupTasks.append(foldWrite.task) }
+        foldWrite = nil
+        foldEdits.removeAll(keepingCapacity: true)
+        foldFailure = nil
+        foldGeneration = UUID()
         loadTask?.cancel()
+        queueGeneration += 1
+        mayContinueQueue = false
+        pendingAttachmentReads.removeAll()
+        if let queueTask { cleanupTasks.append(queueTask) }
+        queueTask = nil
+        view.setFollowUpsSaving(false)
         draftTask?.cancel()
         practiceDelay?.cancel()
         if let write = schedulePracticeWrite() {
@@ -224,13 +249,19 @@ import AppKit
     }
 
     private func load(root: String, selecting id: String? = nil) async {
+        let generation = queueGeneration
         do {
             var request = BridgeRequest("aiNotebook")
             request.root = root
             request.conversationId = id ?? (onOpenConversation != nil ? selectedID : nil)
             request.preserveActiveConversation = onOpenConversation != nil
-            let value: AINotebook = try await Bridge.required(request)
-            guard self.root == root, !Task.isCancelled else { return }
+            var value: AINotebook = try await Bridge.required(request)
+            guard self.root == root, queueGeneration == generation, !Task.isCancelled else { return }
+            let conversationID = id ?? selectedID ?? value.activeConversationId
+            if value.conversations.first(where: { $0.id == conversationID })?.followUps?.items.isEmpty == false {
+                value = try await recoverQueue(root: root, conversation: conversationID)
+            }
+            guard self.root == root, queueGeneration == generation, !Task.isCancelled else { return }
             apply(value, selection: selectedID, replaceDraft: draftEdit == nil)
             view.setActivity("", sending: false)
         } catch is CancellationError {
@@ -241,15 +272,55 @@ import AppKit
     }
 
     private func apply(_ value: AINotebook, selection: String? = nil, replaceDraft: Bool = true) {
-        notebook = value
-        selectedID = selection ?? value.activeConversationId
-        view.show(value, selectedID: selectedID, replaceDraft: replaceDraft)
+        var projected = value
+        let nextID = selection ?? value.activeConversationId
+        if selectedID != nextID { foldEdits.removeAll(keepingCapacity: true) }
+        if !foldEdits.isEmpty, let index = projected.conversations.firstIndex(where: { $0.id == nextID }) {
+            for turn in projected.conversations[index].turns.indices {
+                let turnID = projected.conversations[index].turns[turn].id
+                if let state = foldEdits[turnID] { projected.conversations[index].turns[turn].foldState = state }
+            }
+        }
+        notebook = projected
+        selectedID = nextID
+        view.show(projected, selectedID: selectedID, replaceDraft: replaceDraft)
         refreshEntries()
         if let queuedReveal {
             self.queuedReveal = nil
             view.reveal(queuedReveal.anchor, owner: queuedReveal.owner)
         }
         onNotebookChange?(value)
+    }
+
+    private func saveTurnFolds(_ edits: [AITurnFoldEdit]) {
+        guard let root, let id = selectedID, !edits.isEmpty else { return }
+        for edit in edits { foldEdits[edit.turnId] = edit.after }
+        let earlier = foldWrite?.task
+        let token = UUID()
+        let generation = foldGeneration
+        let task = Task { [weak self] in
+            await earlier?.value
+            do {
+                var request = BridgeRequest("aiTurnFold")
+                request.root = root
+                request.conversationId = id
+                request.turnFolds = edits
+                let _: Bool = try await Bridge.required(request)
+            } catch {
+                if self?.root == root, self?.selectedID == id, self?.foldGeneration == generation {
+                    self?.foldFailure = error.localizedDescription
+                }
+            }
+            guard let self, self.root == root, selectedID == id, foldWrite?.token == token else { return }
+            foldWrite = nil
+            if let error = foldFailure {
+                foldFailure = nil
+                foldEdits.removeAll(keepingCapacity: true)
+                await load(root: root, selecting: id)
+                if self.root == root, selectedID == id { view.showNotice(error) }
+            }
+        }
+        foldWrite = (token, task)
     }
 
     func focusConversation(revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil) {
@@ -274,7 +345,7 @@ import AppKit
             } catch is CancellationError {
                 return
             } catch {
-                view.setActivity("草稿保存失败 · " + error.localizedDescription, sending: false)
+                view.showNotice("草稿保存失败 · " + error.localizedDescription)
             }
         }
     }
@@ -316,6 +387,84 @@ import AppKit
     }
 
     private var conversation: AIConversation? { notebook?.conversations.first { $0.id == selectedID } }
+
+    private func enqueueDraft() {
+        guard sendTask != nil else { return }
+        guard pendingAttachmentReads.isEmpty else { view.showNotice("请等待附件读取完成。"); return }
+        changeQueue("enqueue", text: view.draft)
+    }
+
+    private func changeFollowUps(_ action: AIFollowUpAction) {
+        switch action {
+        case let .edit(id, text): changeQueue("edit", item: id, text: text)
+        case let .remove(id): changeQueue("remove", item: id)
+        case let .move(id, offset): changeQueue("move", item: id, offset: offset)
+        case let .retry(id): changeQueue("retry", item: id)
+        case .resume: changeQueue("resume")
+        }
+    }
+
+    private func changeQueue(_ operation: String, item: String? = nil, text: String? = nil, offset: Int? = nil) {
+        guard !renamingProjectFile, queueTask == nil, let root, let id = selectedID else { return }
+        let generation = queueGeneration
+        view.setFollowUpsSaving(true)
+        queueTask = Task { [weak self] in
+            guard let self, queueGeneration == generation, self.root == root, selectedID == id else { return }
+            defer {
+                if queueGeneration == generation {
+                    queueTask = nil
+                    view.setFollowUpsSaving(false)
+                    advanceQueue()
+                }
+            }
+            do {
+                if operation == "enqueue" {
+                    try await flushDraft()
+                    try await flushAnnotation()
+                    guard queueGeneration == generation, view.draft == text else { return }
+                }
+                var request = BridgeRequest("aiQueue")
+                request.root = root
+                request.conversationId = id
+                request.queueAction = operation
+                request.queueItemId = item
+                request.queueMove = offset
+                request.text = text
+                var latest: AINotebook = try await Bridge.required(request)
+                guard queueGeneration == generation, self.root == root, selectedID == id else { return }
+                if operation == "enqueue", sendTask == nil, !mayContinueQueue {
+                    latest = (try? await recoverQueue(root: root, conversation: id)) ?? latest
+                    guard queueGeneration == generation else { return }
+                }
+                if operation == "enqueue", let text, view.draft == text, view.clearDraft(ifMatching: text) {
+                    draftTask?.cancel()
+                    draftEdit = nil
+                    view.showNotice("消息已排队。")
+                }
+                apply(latest, selection: id, replaceDraft: false)
+                if operation == "edit", let item { view.finishEditingQueuedMessage(item) }
+                if operation == "resume" { mayContinueQueue = true }
+            } catch {
+                if queueGeneration == generation { view.showNotice(error.localizedDescription) }
+            }
+        }
+    }
+
+    private func advanceQueue() {
+        guard mayContinueQueue, queueTask == nil, sendTask == nil, !renamingProjectFile,
+              let queue = conversation?.followUps, queue.canDispatch,
+              let next = queue.items.first(where: { $0.kind == "queue" && $0.state == "pending" }) else { return }
+        mayContinueQueue = false
+        send(next.prompt, queued: next)
+    }
+
+    private func recoverQueue(root: String, conversation: String) async throws -> AINotebook {
+        var request = BridgeRequest("aiQueue")
+        request.root = root
+        request.conversationId = conversation
+        request.queueAction = "recover"
+        return try await Bridge.required(request)
+    }
 
     private func stagePractice(turn: String, edit: AIPracticeEdit) {
         guard let root, let selectedID, sendTask == nil else { return }
@@ -418,7 +567,12 @@ import AppKit
         let continuation = action == .confirm || action == .retry
         sendTask = Task { [weak self] in
             guard let self else { return }
-            defer { if self.root == root { sendTask = nil } }
+            defer {
+                if self.root == root, selectedID == id {
+                    sendTask = nil
+                    advanceQueue()
+                }
+            }
             do {
                 try await flushPractice()
                 var request = BridgeRequest(command)
@@ -444,6 +598,7 @@ import AppKit
                 }
                 guard self.root == root, selectedID == id else { return }
                 apply(value, selection: id, replaceDraft: false)
+                if action != .unlock { mayContinueQueue = conversation?.followUps?.canDispatch == true }
                 view.setActivity("", sending: false)
             } catch is CancellationError {
                 if self.root == root { await load(root: root) }
@@ -490,28 +645,35 @@ import AppKit
         }
     }
 
-    private func send(_ text: String, retryID: String? = nil) {
-        guard !renamingProjectFile, sendTask == nil, let root, let conversation = selectedID else { return }
-        view.setActivity("正在连接…", sending: true, pending: text, retrying: retryID)
+    private func send(_ text: String, retryID: String? = nil, queued: AIFollowUpItem? = nil) {
+        guard !renamingProjectFile, sendTask == nil, queueTask == nil, let root, let conversation = selectedID else { return }
+        let generation = queueGeneration
+        let pending = queued == nil ? text : nil
+        mayContinueQueue = false
+        view.setActivity("正在连接…", sending: true, pending: pending, retrying: retryID)
         sendTask = Task { [weak self] in
             guard let self else { return }
-            defer { if self.root == root { sendTask = nil } }
+            defer {
+                if self.root == root, queueGeneration == generation {
+                    sendTask = nil
+                    advanceQueue()
+                }
+            }
             do {
                 try await flushDraft()
                 try await flushAnnotation()
                 let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                 guard let profile = profiles.active else {
-                    view.setActivity("请先在 AI 设置中启用一个连接", sending: false)
                     settings()
-                    return
+                    throw BridgeError(message: "请先在 AI 设置中启用一个连接。")
                 }
-                let clarification = retryID == nil ? self.conversation?.pendingRevision : nil
+                let clarification = retryID == nil && queued == nil ? self.conversation?.pendingRevision : nil
                 if let clarification {
                     try await performAIRevision(root: root, conversation: conversation, turn: clarification.turnId,
                                                 instruction: text, profile: profile, taskId: clarification.taskId, submittedDraft: text)
                     return
                 }
-                let revisionTarget = retryID == nil ? try await detectRevision(root: root, conversation: conversation, text: text) : nil
+                let revisionTarget = retryID == nil && queued == nil ? try await detectRevision(root: root, conversation: conversation, text: text) : nil
                 if let target = revisionTarget?.turnId, self.conversation?.permission != .readOnly {
                     let referenceText = self.conversation?.references.filter { $0.selected && $0.answerAnchor?.turnId == target }
                         .map(\.text).filter { !$0.isEmpty }.joined(separator: "\n") ?? ""
@@ -520,39 +682,52 @@ import AppKit
                     return
                 }
                 if let notice = revisionTarget?.notice { view.showNotice(notice) }
-                var request = BridgeRequest("aiSend")
+                var request = BridgeRequest(queued == nil ? "aiSend" : "aiDispatchQueued")
                 request.root = root
                 request.conversationId = conversation
                 request.preserveActiveConversation = onOpenConversation != nil
-                request.text = retryID == nil ? text : nil
+                request.text = retryID == nil && queued == nil ? text : nil
                 request.turnId = retryID
+                request.queueItemId = queued?.id
                 request.profileId = profile.id
                 request.bearer = try await AIOAuth.bearer(for: profile)
                 let mailbox = try projectMailbox(for: root)
                 defer { mailbox?.finish() }
                 request.projectToolMailbox = mailbox?.directoryPath
-                view.setActivity("正在等待答复…", sending: true, pending: text, retrying: retryID)
+                view.setActivity("正在等待答复…", sending: true, pending: pending, retrying: retryID)
+                var accepted = false
                 let value: AINotebook = try await Bridge.streaming(request) { [weak self] event in
-                    guard let self, self.root == root else { return }
+                    guard let self, self.root == root, queueGeneration == generation else { return }
                     if relayProjectTool(event, via: mailbox) { return }
                     if event.event == "accepted" {
-                        if retryID == nil, view.clearDraft(ifMatching: text) {
+                        accepted = true
+                        if let turn = event.id { view.acceptLiveTurn(turn) }
+                        if let queued {
+                            view.acceptQueuedMessage(queued.id)
+                            view.setActivity("正在等待答复…", sending: true, pending: text.isEmpty ? "引用与附件" : text)
+                        } else if retryID == nil, view.clearDraft(ifMatching: text) {
                             draftTask?.cancel()
                             draftEdit = nil
                         }
                     } else { view.receive(event) }
                 }
-                guard self.root == root else { return }
+                guard self.root == root, queueGeneration == generation else { return }
                 apply(value, selection: conversation, replaceDraft: false)
                 let last = value.conversations.first(where: { $0.id == conversation })?.turns.last
+                mayContinueQueue = accepted && last?.endReason == nil
                 view.setActivity(last?.error ?? "", sending: false)
             } catch is CancellationError {
-                if self.root == root {
+                if self.root == root, queueGeneration == generation {
                     // Reload after the signalled bridge has persisted the interrupted turn.
                     Task { [weak self] in await self?.load(root: root) }
                 }
             } catch {
-                if self.root == root { view.setActivity(error.localizedDescription, sending: false) }
+                if self.root == root, queueGeneration == generation {
+                    if let recovered = try? await recoverQueue(root: root, conversation: conversation), queueGeneration == generation {
+                        apply(recovered, selection: conversation, replaceDraft: false)
+                    }
+                    if queueGeneration == generation { view.setActivity(error.localizedDescription, sending: false) }
+                }
             }
         }
     }
@@ -720,8 +895,11 @@ import AppKit
 
     private func changeEntries(_ command: String, configure: @escaping (inout BridgeRequest) -> Void) {
         guard let root, let id = selectedID else { return }
+        let attachment = command == "aiAttachmentAdd" ? UUID() : nil
+        if let attachment { pendingAttachmentReads.insert(attachment) }
         Task { [weak self] in
             guard let self else { return }
+            defer { if let attachment { pendingAttachmentReads.remove(attachment) } }
             do {
                 var request = BridgeRequest(command)
                 request.root = root

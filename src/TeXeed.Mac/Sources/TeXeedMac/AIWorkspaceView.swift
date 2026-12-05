@@ -78,7 +78,10 @@ enum AIKeychain {
     var onSelect: ((String) -> Void)?
     var onDraft: ((String) -> Void)?
     var onSend: ((String) -> Void)?
+    var onEnqueue: (() -> Void)?
+    var onFollowUpAction: ((AIFollowUpAction) -> Void)?
     var onRetry: ((String) -> Void)?
+    var onTurnFold: (([AITurnFoldEdit]) -> Void)?
     var onPracticeEdit: ((String, AIPracticeEdit) -> Void)?
     var onPracticeAttachment: ((String, AIPracticeEdit, String) -> Void)?
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
@@ -105,11 +108,16 @@ enum AIKeychain {
     private let reading = NSScrollView()
     private let readerSurface = NSView()
     private var emptyIntro: NSStackView?
+    private let foldOverlay = AITurnFoldOverlay()
     private weak var revisionSurface: AIRevisionPanel?
     private let composer = AIComposer()
     private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
     private var composerHeight: NSLayoutConstraint?
     private var requestedComposerHeight = AIComposerLineNumbers.defaultEditorHeight
+    private var followUps: AIFollowUpQueueView?
+    private weak var composerStack: NSStackView?
+    private weak var composerRow: NSStackView?
+    private var savingFollowUps = false
     private let mentions = AIMentionPicker()
     private var mentionRoot: String?
     private var mentionContents: [AIMentionCandidate]?
@@ -118,6 +126,7 @@ enum AIKeychain {
     private let status = NSTextField(labelWithString: "")
     private let modelButton = ActionButton("默认模型", fire: {})
     private let sendButton = ActionButton("发送", symbol: "arrow.up.circle.fill", fire: {})
+    private let queueButton = ActionButton("排队作为下一轮", symbol: "text.badge.plus", fire: {})
     private let stopButton = ActionButton("停止", symbol: "stop.circle.fill", fire: {})
     private let addAttachment = ActionButton("添加附件", symbol: "plus.circle", fire: {})
     private let attachmentsButton = ActionButton("附件", fire: {})
@@ -145,6 +154,15 @@ enum AIKeychain {
     private var viewportByConversation: [String: NSPoint] = [:]
     private var turnMenuAnchor = 0
     private var questionSpans: [(turn: String, range: NSRange)] = []
+    private struct FoldControl {
+        let id: String
+        let target: NSRange
+        let label: NSRange?
+        let hint: NSRange?
+    }
+    private var foldControls: [FoldControl] = []
+    private var foldedRows: [FoldControl] = []
+    private static let foldHintInset = "\u{2003}\u{2003}\u{2003}\u{2003}\u{2002}\u{2002}"
 
     private struct TableIdentity: Hashable {
         let conversation: String
@@ -185,6 +203,7 @@ enum AIKeychain {
     private var current: AIConversation?
     private var loadingDraft = false
     private var pendingQuestion: String?
+    private var acceptedTurnID: String?
     private var retryingTurn: String?
     private var continuingPractice = false
     private var isSending = false
@@ -236,7 +255,7 @@ enum AIKeychain {
         composerLines.paper = palette.sidebar
         composerLines.needsDisplay = true
         status.textColor = palette.muted
-        for button in [modelButton, sendButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
+        for button in [modelButton, sendButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, bookmarksButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton ? palette.accent : palette.muted
         }
         renderTranscript(scrollToEnd: false)
@@ -249,12 +268,17 @@ enum AIKeychain {
         let replacingConversation = next?.id != current?.id
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor
-        if replacingConversation { mentions.dismiss(); equationPopover.close() }
+        if replacingConversation {
+            acceptedTurnID = nil
+            mentions.dismiss()
+            equationPopover.close()
+        }
         if replacingConversation, let previous = current?.id {
             viewportByConversation[previous] = reading.contentView.bounds.origin
             cancelAnnotation()
         }
         current = next
+        showFollowUps(next?.followUps, reset: replacingConversation)
         let model = next?.selectedModelId.flatMap { $0.isEmpty ? nil : $0 } ?? "默认模型"
         let effort = next?.selectedReasoningEffort.flatMap { $0.isEmpty ? nil : $0 }
         modelButton.title = effort.map { model + " · " + $0 } ?? model
@@ -266,13 +290,14 @@ enum AIKeychain {
             if composer.string != draft { replaceComposerText(draft) }
             loadingDraft = false
         }
-        composer.isEditable = next != nil
+        composer.isEditable = next != nil && !savingFollowUps
         referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
         attachmentsButton.title = "附件" + (next?.attachments.isEmpty == false ? " · \(next!.attachments.count)" : "")
         bookmarksButton.isHidden = next?.bookmarks?.isEmpty != false
         permissionButton.toolTip = next?.permission.label ?? "会话权限"
         updateBranchNavigation(conversations.map(AIConversationRelation.init))
-        for control in [referencesButton, attachmentsButton, addAttachment, relationButton, permissionButton] { control.isEnabled = next != nil }
+        for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
+        for control in [relationButton, permissionButton] { control.isEnabled = next != nil }
         if transcriptChanged { renderTranscript(scrollToEnd: false) }
         if replacingConversation {
             reading.contentView.scroll(to: next.flatMap { viewportByConversation[$0.id] } ?? .zero)
@@ -286,6 +311,7 @@ enum AIKeychain {
         status.stringValue = text
         let previousSending = isSending
         isSending = sending
+        if !sending { acceptedTurnID = nil }
         if previousSending != sending {
             for turn in current?.turns ?? [] {
                 if let form = turn.form { practicePanels[turn.id]?.apply(form, busy: sending) }
@@ -303,7 +329,7 @@ enum AIKeychain {
         } else if previousSending != sending, current?.turns.last?.canRetry == true {
             renderTranscript(scrollToEnd: false)
         }
-        composer.isEditable = current != nil
+        composer.isEditable = current != nil && !savingFollowUps
         stopButton.isHidden = !sending
         sendButton.isHidden = sending
         modelButton.isEnabled = !sending && current != nil
@@ -341,6 +367,23 @@ enum AIKeychain {
 
     var draft: String { composer.string }
 
+    func setFollowUpsSaving(_ saving: Bool) {
+        savingFollowUps = saving
+        composer.isEditable = current != nil && !saving
+        for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = current != nil && !saving }
+        followUps?.setSaving(saving)
+        refreshSend()
+    }
+
+    func acceptQueuedMessage(_ id: String) { followUps?.accepted(id) }
+    func finishEditingQueuedMessage(_ id: String) { followUps?.finishEdit(id) }
+
+    func acceptLiveTurn(_ id: String) {
+        guard isSending, id != acceptedTurnID else { return }
+        acceptedTurnID = id
+        if current?.turns.contains(where: { $0.id == id }) == true { renderTranscript(scrollToEnd: false) }
+    }
+
     @discardableResult func clearDraft(ifMatching submitted: String) -> Bool {
         guard composer.string.trimmingCharacters(in: .whitespacesAndNewlines) == submitted.trimmingCharacters(in: .whitespacesAndNewlines)
             else { return false }
@@ -377,13 +420,18 @@ enum AIKeychain {
         transcript.isRichText = true
         transcript.delegate = self
         transcript.contextMenu = { [weak self] event in self?.answerMenu(event) }
+        transcript.foldClick = { [weak self] event in self?.clickTurnFold(event) == true }
+        transcript.foldKey = { [weak self] in self?.useFocusedTurnFold() == true }
         transcript.annotationSelected = { [weak self] in
             guard let self else { return }
             menuReader = transcript
             annotateAnswer()
         }
         transcript.annotationCancelled = { [weak self] in self?.cancelAnnotation() }
-        transcript.onLayout = { [weak self] in self?.schedulePracticeLayout() }
+        transcript.onLayout = { [weak self] in
+            self?.schedulePracticeLayout()
+            self?.updateFoldOverlay()
+        }
         transcript.setAccessibilityLabel("AI 回答阅读区")
         transcript.textContainerInset = NSSize(width: 14, height: 14)
         transcript.textContainer?.lineFragmentPadding = 0
@@ -401,6 +449,9 @@ enum AIKeychain {
         readerSurface.setContentHuggingPriority(.defaultLow, for: .vertical)
         attach(readerSurface, to: root)
         addPinned(reading, to: readerSurface)
+        foldOverlay.isHidden = true
+        foldOverlay.drawRules = { [weak self] rect in self?.drawTurnFoldLines(in: rect) }
+        readerSurface.addSubview(foldOverlay)
 
         let references = NSStackView(views: [referencesButton, attachmentsButton, NSView()])
         references.orientation = .horizontal
@@ -427,7 +478,18 @@ enum AIKeychain {
         composer.setAccessibilityLabel("AI 对话输入")
         input.documentView = composer
         composerLines.attach(to: composer, in: input)
-        attach(input, to: root)
+        let followUpButtons = NSStackView(views: [queueButton, NSView()])
+        followUpButtons.orientation = .vertical
+        followUpButtons.alignment = .centerX
+        followUpButtons.edgeInsets = NSEdgeInsets(top: 8, left: 0, bottom: 0, right: 8)
+        followUpButtons.widthAnchor.constraint(equalToConstant: 37).isActive = true
+        let editor = NSStackView(views: [input, followUpButtons])
+        editor.alignment = .top
+        editor.spacing = 0
+        attach(editor, to: root)
+        composerStack = root
+        composerRow = editor
+        followUpButtons.heightAnchor.constraint(equalTo: input.heightAnchor).isActive = true
         mentions.attach(to: self, above: input)
         mentions.onChoose = { [weak self] in self?.insertMention($0) }
         composer.mentionKey = { [weak self] in self?.mentions.handle($0) ?? false }
@@ -466,6 +528,10 @@ enum AIKeychain {
         modelButton.fire = { [weak self] in self?.onModel?() }
         stopButton.fire = { [weak self] in self?.onStop?() }
         sendButton.fire = { [weak self] in self?.send() }
+        queueButton.fire = { [weak self] in self?.onEnqueue?() }
+        queueButton.toolTip = "排队作为下一轮"
+        queueButton.setAccessibilityLabel("排队作为下一轮")
+        queueButton.setAccessibilityIdentifier("TeXeed.AI.Enqueue")
         composer.submit = { [weak self] in self?.send() }
         composer.addAttachments = { [weak self] in self?.onPasteAttachments?($0) }
         addAttachment.fire = { [weak self] in self?.showAttachmentMenu() }
@@ -490,6 +556,7 @@ enum AIKeychain {
         revisionSurface = panel
         if panel != nil { cancelAnnotation() }
         reading.isHidden = panel != nil
+        updateFoldOverlay()
         if let panel {
             addPinned(panel, to: readerSurface)
             panel.focusEditor()
@@ -499,6 +566,23 @@ enum AIKeychain {
     private func attach(_ view: NSView, to stack: NSStackView) {
         stack.addArrangedSubview(view)
         view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    }
+
+    private func showFollowUps(_ state: AIFollowUpState?, reset: Bool) {
+        if let followUps {
+            followUps.display(state, reset: reset)
+            return
+        }
+        guard state?.items.isEmpty == false || state?.error != nil,
+              let stack = composerStack, let row = composerRow,
+              let index = stack.arrangedSubviews.firstIndex(where: { $0 === row }) else { return }
+        let panel = AIFollowUpQueueView()
+        panel.onChange = { [weak self] in self?.onFollowUpAction?($0) }
+        stack.insertArrangedSubview(panel, at: index)
+        panel.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        panel.setSaving(savingFollowUps)
+        panel.display(state, reset: reset)
+        followUps = panel
     }
 
     private func renderTranscript(scrollToEnd: Bool) {
@@ -516,6 +600,8 @@ enum AIKeychain {
         practicePanels = practicePanels.filter { activePractice.contains($0.key) }
         answerSpans.removeAll(keepingCapacity: true)
         questionSpans.removeAll(keepingCapacity: true)
+        foldControls.removeAll(keepingCapacity: true)
+        foldedRows.removeAll(keepingCapacity: true)
         let bodyFont = AIReadingTypography.body
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
@@ -532,9 +618,54 @@ enum AIKeychain {
             appendQuotedPreview(anchor, to: result, attributes: body)
             append("\n\n", body)
         }
-        for (number, turn) in (current?.turns ?? []).enumerated() {
+        var renderedAcceptedTurn = false
+        let turns = current?.turns ?? []
+        let rows = AITurnFoldLayout(turns.map(\.foldState)).rows
+        let foldGap = NSMutableParagraphStyle()
+        foldGap.minimumLineHeight = 30
+        foldGap.maximumLineHeight = 30
+        let foldSpacing: [NSAttributedString.Key: Any] = [.font: bodyFont, .paragraphStyle: foldGap]
+        for (visibleIndex, row) in rows.enumerated() {
+            let number = row.index
+            let turn = turns[number]
+            if turn.foldState.collapsed {
+                let start = result.length
+                let paragraph = NSMutableParagraphStyle()
+                paragraph.minimumLineHeight = AIReadingTypography.lineHeight
+                paragraph.maximumLineHeight = AIReadingTypography.lineHeight
+                var labelStyle = question
+                labelStyle[.paragraphStyle] = paragraph
+                append(row.number, labelStyle)
+                let label = NSRange(location: start, length: result.length - start)
+                var hint: NSRange?
+                if row.group != nil {
+                    var insetStyle = labelStyle
+                    insetStyle[.texeedFoldSpacer] = true
+                    append(Self.foldHintInset, insetStyle)
+                    let hintStart = result.length
+                    var hintStyle = metadata
+                    hintStyle[.font] = AIReadingTypography.foldHint
+                    hintStyle[.paragraphStyle] = paragraph
+                    append(row.compacted ? "展开" : "收纳", hintStyle)
+                    hint = NSRange(location: hintStart, length: result.length - hintStart)
+                }
+                append("\n", labelStyle)
+                let control = FoldControl(id: turn.id, target: NSRange(location: start, length: result.length - start),
+                                          label: label, hint: hint)
+                foldControls.append(control)
+                foldedRows.append(control)
+                let nextRow = visibleIndex + 1 < rows.count ? rows[visibleIndex + 1] : nil
+                let consecutive = nextRow.map { !row.compacted && !$0.compacted && turns[$0.index].foldState.collapsed } ?? false
+                if !consecutive {
+                    append("\n", foldSpacing)
+                }
+                continue
+            }
             append("[\(number + 1)]  ", question)
+            let sentStart = result.length
             append(turn.sentTime + "\n", metadata)
+            foldControls.append(.init(id: turn.id, target: NSRange(location: sentStart, length: turn.sentTime.utf16.count),
+                                      label: nil, hint: nil))
             let userText = turn.prompt ?? turn.question
             if !userText.isEmpty {
                 questionSpans.append((turn.id, NSRange(location: result.length, length: (userText as NSString).length)))
@@ -551,7 +682,9 @@ enum AIKeychain {
             if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", metadata) }
             append("\n", body)
             let turnStart = result.length
-            if turn.id == retryingTurn, !continuingPractice {
+            let accepted = turn.id == acceptedTurnID && retryingTurn == nil
+            if accepted || turn.id == retryingTurn && !continuingPractice {
+                renderedAcceptedTurn = renderedAcceptedTurn || accepted
                 append(pendingOrder.compactMap { pendingSegments[$0] }.joined(), body)
                 append("\n", body)
                 continue
@@ -582,7 +715,10 @@ enum AIKeychain {
                 appendPracticeSpacer(practice, size: size, to: result, attributes: body)
                 append("\n", body)
             }
-            append((turn.error ?? turn.answerTime) + "\n", metadata)
+            let answerStamp = turn.error ?? turn.answerTime
+            foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: answerStamp.utf16.count),
+                                      label: nil, hint: nil))
+            append(answerStamp + "\n", metadata)
             if !isSending, turn.id == current?.turns.last?.id, turn.canRetry == true {
                 var retry = metadata
                 retry[.link] = "texeed-retry:" + turn.id
@@ -590,7 +726,7 @@ enum AIKeychain {
             }
             append("\n", metadata)
         }
-        if let pendingQuestion, retryingTurn == nil {
+        if let pendingQuestion, retryingTurn == nil, !renderedAcceptedTurn {
             append(pendingQuestion + "\n\n", question)
             append(pendingOrder.compactMap { pendingSegments[$0] }.joined() + "\n", body)
         }
@@ -644,6 +780,111 @@ enum AIKeychain {
         for (index, field) in (emptyIntro?.arrangedSubviews ?? []).enumerated() {
             (field as? NSTextField)?.textColor = index == 0 ? palette.ink : palette.muted
         }
+    }
+
+    private func foldTextRect(_ range: NSRange, line: Bool = false) -> NSRect? {
+        guard range.length > 0, let manager = transcript.layoutManager, let container = transcript.textContainer else { return nil }
+        manager.ensureLayout(forCharacterRange: range)
+        let glyphs = manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        guard glyphs.length > 0 else { return nil }
+        let rect = line ? manager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil) :
+            manager.boundingRect(forGlyphRange: glyphs, in: container)
+        return rect.offsetBy(dx: transcript.textContainerOrigin.x, dy: transcript.textContainerOrigin.y)
+    }
+
+    private func drawTurnFoldLines(in dirty: NSRect) {
+        guard !foldedRows.isEmpty else { return }
+        let visible = visibleCharacters(of: transcript)
+        let viewport = reading.documentVisibleRect
+        let dirtyInTranscript = dirty.offsetBy(dx: viewport.minX, dy: viewport.minY)
+        let rightEdge = viewport.width - 4
+        palette.line.setFill()
+        for control in foldedRows where NSIntersectionRange(control.target, visible).length > 0 {
+            guard let label = control.label, let box = foldTextRect(label),
+                  let row = foldTextRect(label, line: true), dirtyInTranscript.intersects(row) else { continue }
+            let x = box.maxX + 10 - viewport.minX
+            let y = (row.midY - viewport.minY).rounded(.down)
+            if let hint = control.hint.flatMap({ foldTextRect($0) })?.offsetBy(dx: -viewport.minX, dy: 0) {
+                if x < hint.minX - 8 { NSRect(x: x, y: y, width: hint.minX - 8 - x, height: 1).fill() }
+                let after = hint.maxX + 8
+                if after < rightEdge { NSRect(x: after, y: y, width: rightEdge - after, height: 1).fill() }
+            } else if x < rightEdge {
+                NSRect(x: x, y: y, width: rightEdge - x, height: 1).fill()
+            }
+        }
+    }
+
+    private func updateFoldOverlay() {
+        let hidden = foldedRows.isEmpty || reading.isHidden
+        if foldOverlay.isHidden != hidden { foldOverlay.isHidden = hidden }
+        guard !hidden else { return }
+        let clip = reading.contentView
+        let frame = clip.convert(clip.bounds, to: readerSurface)
+        if foldOverlay.frame != frame { foldOverlay.frame = frame }
+        foldOverlay.needsDisplay = true
+    }
+
+    private func clickTurnFold(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty else { return false }
+        let point = transcript.convert(event.locationInWindow, from: nil)
+        guard reading.documentVisibleRect.contains(point) else { return false }
+        let visible = visibleCharacters(of: transcript)
+        var control = foldedRows.first {
+            guard NSIntersectionRange(visible, $0.target).length > 0,
+                  let row = foldTextRect($0.target, line: true) else { return false }
+            return point.y >= row.minY && point.y < row.maxY
+        }
+        if control == nil {
+            let offset = transcript.characterIndexForInsertion(at: point)
+            control = foldControls.first {
+                $0.label == nil && NSLocationInRange(offset, $0.target) && foldTextRect($0.target)?.contains(point) == true
+            }
+        }
+        guard let control else { return false }
+        let hint = control.hint.flatMap { foldTextRect($0)?.insetBy(dx: -8, dy: -4) }?.contains(point) == true
+        if event.clickCount == 2 {
+            changeTurnFold(hint ? .group : .toggle, id: control.id, preserving: control, hintFocus: hint)
+        } else {
+            transcript.window?.makeFirstResponder(transcript)
+            transcript.setSelectedRange(NSRange(location: (hint ? control.hint : nil)?.location ?? control.target.location, length: 0))
+        }
+        return true
+    }
+
+    private func useFocusedTurnFold() -> Bool {
+        let selection = transcript.selectedRange()
+        guard selection.length == 0, let control = foldControls.first(where: { NSLocationInRange(selection.location, $0.target) })
+        else { return false }
+        let hint = control.hint.map { NSLocationInRange(selection.location, $0) } == true
+        changeTurnFold(hint ? .group : .toggle, id: control.id, preserving: control, hintFocus: hint)
+        return true
+    }
+
+    private func changeTurnFold(_ action: AITurnFoldLayout.Action, id: String, preserving control: FoldControl? = nil,
+                                hintFocus: Bool = false) {
+        guard var conversation = current, let index = conversation.turns.firstIndex(where: { $0.id == id }) else { return }
+        let previous = conversation.turns.map(\.foldState)
+        var layout = AITurnFoldLayout(previous)
+        guard let anchorIndex = layout.change(action, at: index) else { return }
+        let anchorID = conversation.turns[anchorIndex].id
+        let offset = control.flatMap { foldTextRect($0.target, line: true)?.minY }.map { $0 - reading.documentVisibleRect.minY }
+        var edits: [AITurnFoldEdit] = []
+        for index in layout.states.indices where layout.states[index] != previous[index] {
+            conversation.turns[index].foldState = layout.states[index]
+            edits.append(.init(turnId: conversation.turns[index].id, before: previous[index], after: layout.states[index]))
+        }
+        current = conversation
+        renderTranscript(scrollToEnd: false)
+        if let offset, let next = foldControls.first(where: { $0.id == anchorID }),
+           let row = foldTextRect(next.target, line: true) {
+            let clip = reading.contentView
+            let anchor = NSPoint(x: clip.bounds.minX, y: row.minY - offset)
+            clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: anchor, size: clip.bounds.size)).origin)
+            reading.reflectScrolledClipView(clip)
+            transcript.window?.makeFirstResponder(transcript)
+            transcript.setSelectedRange(NSRange(location: (hintFocus ? next.hint : nil)?.location ?? next.target.location, length: 0))
+        }
+        onTurnFold?(edits)
     }
 
     private func practicePanel(turn: String, state: AIPracticeState) -> AIPracticePanel {
@@ -1047,6 +1288,7 @@ enum AIKeychain {
     }
 
     @objc private func updateVisibleFormulas() {
+        updateFoldOverlay()
         schedulePracticeLayout()
         formulaRun?.cancel()
         formulaRun = Task { [weak self] in
@@ -1151,6 +1393,7 @@ enum AIKeychain {
     }
 
     func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil) {
+        changeTurnFold(.reveal, id: anchor.turnId)
         let spans = bodySpans.filter { $0.turn == anchor.turnId }
         var visited: Set<String> = []
         for segment in spans.lazy.map(\.segment) where segment.id == anchor.segmentId || owner.flatMap({ segment.linkOffsets?[$0] }) != nil {
@@ -1458,6 +1701,7 @@ enum AIKeychain {
         if key.hasPrefix("texeed-retry:") { onRetry?(String(key.dropFirst("texeed-retry:".count))); return true }
         if key.hasPrefix("texeed-turn:") {
             let id = String(key.dropFirst("texeed-turn:".count))
+            changeTurnFold(.reveal, id: id)
             if let turn = answerSpans.first(where: { $0.id == id }) {
                 revealReadingRange(NSRange(location: turn.range.location, length: 0))
             }
@@ -1628,10 +1872,11 @@ enum AIKeychain {
     }
 
     private func refreshSend() {
-        sendButton.isEnabled = current != nil &&
-            (!composer.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-             current?.references.contains { $0.selected && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } == true ||
-             current?.turns.contains { $0.form?.canSubmit == true } == true)
+        let hasText = !composer.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasComment = current?.references.contains { $0.selected && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } == true
+        queueButton.isEnabled = current != nil && !savingFollowUps && isSending
+        sendButton.isEnabled = current != nil && !savingFollowUps &&
+            (hasText || hasComment || current?.turns.contains { $0.form?.canSubmit == true } == true)
     }
 
     private func send() {
@@ -1642,6 +1887,7 @@ enum AIKeychain {
 
 private extension NSAttributedString.Key {
     static let texeedBranchMarker = Self("TeXeed.AIBranchMarker")
+    static let texeedFoldSpacer = Self("TeXeed.AIFoldSpacer")
 }
 
 @MainActor final class AIReadingTextView: NSTextView {
@@ -1649,6 +1895,8 @@ private extension NSAttributedString.Key {
     var annotationSelected: (() -> Void)?
     var annotationCancelled: (() -> Void)?
     var onLayout: (() -> Void)?
+    var foldClick: ((NSEvent) -> Bool)?
+    var foldKey: (() -> Bool)?
 
     override func layout() {
         super.layout()
@@ -1667,6 +1915,9 @@ private extension NSAttributedString.Key {
 
     override func keyDown(with event: NSEvent) {
         if annotationMarking, event.keyCode == 53 { annotationCancelled?(); return }
+        if !annotationMarking, [36, 49, 76].contains(event.keyCode), !event.isARepeat,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty,
+           foldKey?() == true { return }
         super.keyDown(with: event)
     }
 
@@ -1718,6 +1969,7 @@ private extension NSAttributedString.Key {
     }
 
     override func mouseDown(with event: NSEvent) {
+        if !annotationMarking, foldClick?(event) == true { return }
         if annotationMarking, let atom = formulaRange(at: convert(event.locationInWindow, from: nil)) {
             setSelectedRange(atom)
             annotationSelected?()
@@ -1754,7 +2006,7 @@ private extension NSAttributedString.Key {
             } else if let delimiter = values[.texeedTableBoundary] as? String {
                 customized = true
                 output += delimiter
-            } else if values[.texeedBranchMarker] != nil {
+            } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil {
                 customized = true
             } else if let formula = values[.texeedFormulaGroup] as? AIFormulaGroup {
                 customized = true
