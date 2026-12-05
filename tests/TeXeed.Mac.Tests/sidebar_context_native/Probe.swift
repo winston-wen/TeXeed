@@ -14,8 +14,14 @@ private enum SidebarContextProbe {
         Task { @MainActor in
             do {
                 let baseline = CommandLine.arguments.contains("--before")
-                let output = CommandLine.arguments.contains("--project-files")
-                    ? try await projectFileMenus(app, baseline: baseline) : try await run(app, baseline: baseline)
+                let output: [String: Any]
+                if CommandLine.arguments.contains("--rail-order") {
+                    output = try await reorderRail(app, baseline: baseline)
+                } else if CommandLine.arguments.contains("--project-files") {
+                    output = try await projectFileMenus(app, baseline: baseline)
+                } else {
+                    output = try await run(app, baseline: baseline)
+                }
                 print(String(decoding: try JSONSerialization.data(withJSONObject: output, options: .sortedKeys), as: UTF8.self))
                 exit(0)
             } catch {
@@ -24,6 +30,80 @@ private enum SidebarContextProbe {
             }
         }
         app.run()
+    }
+
+    private static func reorderRail(_ app: NSApplication, baseline: Bool) async throws -> [String: Any] {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("texeed-rail-order-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let preferences = ExplorerPreferences(root: folder)
+        let frame = NSRect(x: -2400, y: 40, width: 1040, height: 675)
+        let window = TeXeedWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let workspace = WorkspaceView(frame: NSRect(origin: .zero, size: frame.size))
+        window.contentView = workspace
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        workspace.restoreSidebar(visible: true, width: 250)
+        workspace.layoutSubtreeIfNeeded()
+        let host = try unwrap(views(in: workspace).first { $0.accessibilityIdentifier() == "TeXeed.SidebarRail" }, "Missing icon rail")
+        let stack = try unwrap(host.subviews.compactMap { $0 as? NSStackView }.first, "Missing icon stack")
+        var saves = 0
+        var selections = 0
+        var writeFailure: Error?
+        workspace.onSidebarOrder = { order in
+            saves += 1
+            do { try preferences.writeOrder(order) } catch { writeFailure = error }
+        }
+        workspace.onMode = { _ in selections += 1 }
+
+        func order() -> [String] {
+            stack.arrangedSubviews.compactMap { SidebarMode(rawValue: $0.tag)?.key }
+        }
+
+        func dragFirst(through points: [NSPoint], release: NSPoint) async throws -> [String: Any] {
+            workspace.layoutSubtreeIfNeeded()
+            let first = try unwrap(stack.arrangedSubviews.first, "The rail has no drag origin")
+            let start = first.convert(NSPoint(x: first.bounds.midX, y: first.bounds.midY), to: nil)
+            let screenPoints = points.map { host.convert($0, to: nil) }
+            let end = host.convert(release, to: nil)
+            let timestamp = ProcessInfo.processInfo.systemUptime
+            func event(_ kind: NSEvent.EventType, at point: NSPoint, number: Int) throws -> NSEvent {
+                try unwrap(NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [],
+                    timestamp: timestamp + Double(number) * 0.01, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: number, clickCount: 1, pressure: 1), "Cannot create rail drag event")
+            }
+            let beforeBytes = allocated()
+            let clock = DispatchTime.now().uptimeNanoseconds
+            app.postEvent(try event(.leftMouseUp, at: end, number: screenPoints.count + 1), atStart: true)
+            for (index, point) in screenPoints.enumerated().reversed() {
+                app.postEvent(try event(.leftMouseDragged, at: point, number: index + 1), atStart: true)
+            }
+            app.sendEvent(try event(.leftMouseDown, at: start, number: 0))
+            let synchronous = elapsed(clock)
+            try await Task.sleep(for: .milliseconds(65))
+            if let writeFailure { throw writeFailure }
+            let controls = views(in: host).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            return ["order": order(), "savedOrder": preferences.loadOrder().map(\.key), "saves": saves, "selections": selections,
+                    "synchronousMilliseconds": synchronous, "settledMilliseconds": elapsed(clock), "liveHeap": allocated() - beforeBytes,
+                    "visibleControls": controls]
+        }
+        let initial = order()
+        let blank = NSPoint(x: host.bounds.midX, y: host.bounds.midY)
+        let outside = NSPoint(x: host.bounds.maxX + 40, y: blank.y)
+        let intermediateY = host.convert(stack.arrangedSubviews[2].frame, from: stack).midY
+        let intermediate = NSPoint(x: blank.x, y: intermediateY)
+        try require(!stack.frame.contains(blank) && host.bounds.contains(blank), "Fixture did not reach the rail below its last icon")
+        let committed = try await dragFirst(through: [intermediate, blank, blank], release: blank)
+        let afterCommit = order()
+        let cancelled = try await dragFirst(through: [intermediate, blank, outside], release: outside)
+        if !baseline {
+            let expected = Array(initial.dropFirst()) + initial.prefix(1)
+            try require(afterCommit == expected, "Dropping in the blank rail did not move the first icon to the end: \(afterCommit)")
+            try require(preferences.loadOrder().map(\.key) == expected && order() == expected && saves == 1,
+                        "Releasing outside the rail did not keep the saved order")
+            try require(selections == 0, "Dragging triggered a sidebar tab click")
+        }
+        return ["initial": initial, "blankRail": committed, "outsideRail": cancelled]
     }
 
     private static func projectFileMenus(_ app: NSApplication, baseline: Bool) async throws -> [String: Any] {

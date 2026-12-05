@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-sidebar-context")
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--project-files", action="store_true", help="Exercise the project file tree's native menus")
+    parser.add_argument("--rail-order", action="store_true", help="Drag icons through the rail and its empty space")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="check-"))
@@ -39,7 +40,7 @@ def main():
     variants.append((candidate, []))
 
     results = {"before": [], "candidate": []}
-    extra = ["--project-files"] if args.project_files else []
+    extra = [flag for flag, enabled in [("--project-files", args.project_files), ("--rail-order", args.rail_order)] if enabled]
     for index in range(args.samples):
         for binary, flags in (variants if index % 2 == 0 else reversed(variants)):
             result = subprocess.run([binary, *flags, *extra], capture_output=True, text=True, timeout=20)
@@ -49,7 +50,12 @@ def main():
                 result.check_returncode()
             results[binary.name].append(json.loads(result.stdout))
     (run / "native.json").write_text(json.dumps(results, indent=2) + "\n")
-    print("PASS native project-file menus" if args.project_files else "PASS native sidebar title hold, clip, release and selection")
+    if args.rail_order:
+        print("PASS native sidebar rail reorder and cancel")
+    elif args.project_files:
+        print("PASS native project-file menus")
+    else:
+        print("PASS native sidebar title hold, clip, release and selection")
 
 
 if __name__ == "__main__":

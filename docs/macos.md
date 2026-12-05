@@ -84,6 +84,8 @@ Win 0.6.20（`2235abb`）与 Mac 在 520 × 640 的阅读区打开 SHA-256 一�
 
 在「文档大纲」和「书签」中，按住被省略标题所在行的鼠标右键，或按住 Control 和鼠标主键，标题会在原行内横向滚动。松开恢复省略状态，并保留原有选中项和展开状态。 [侧栏和相邻右键入口复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
 
+拖动左栏图标可按行重排，放到图标条下方的空白处会移到末尾。拖出图标条再松手会恢复原顺序。成功放置后的顺序随项目保存，各主文件共享。 [图标拖动复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
+
 项目树右键或 Control+点击文件行时，菜单命令作用于鼠标所在文件，原有选中项保持。TeX 文件提供「作为主文件打开」「重命名」「优先显示」。已置顶的文件可取消优先显示。单击文件夹可展开或收起，右键菜单只用于文件行。 [项目树原生复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
 
 TeX 项目树显示空文件夹及指向文件夹的符号链接。展开链接只显示链接所在行。文件夹首次显示时收起。搜索期间打开命中文件的上级文件夹，清空搜索后恢复手动展开位置。 [目录与搜索原生复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)

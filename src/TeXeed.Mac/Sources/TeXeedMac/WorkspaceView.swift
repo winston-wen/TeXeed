@@ -397,6 +397,7 @@ enum SidebarMode: Int, CaseIterable {
     private var localFilter: [SidebarMode: String] = [:]
     private let split = ChromeSplitView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
     private static let railWidth: CGFloat = 42
+    private static let railButtonHeight: CGFloat = 30
     private static let sidebarMinimum: CGFloat = 242
     private let railHost = SidebarRail()
     private let sidebarDivider = SidebarDivider()
@@ -630,11 +631,12 @@ enum SidebarMode: Int, CaseIterable {
         let next = (order + SidebarMode.allCases).filter { seen.insert($0).inserted }
         guard next != sidebarOrder else { return }
         sidebarOrder = next
-        for button in railButtons {
-            rail.removeArrangedSubview(button)
-            button.removeFromSuperview()
+        for (index, mode) in next.enumerated() {
+            let button = railButtons[mode.rawValue]
+            if rail.arrangedSubviews[index] !== button {
+                rail.insertArrangedSubview(button, at: index)
+            }
         }
-        for mode in sidebarOrder { rail.addArrangedSubview(railButtons[mode.rawValue]) }
     }
 
     func showEditor(path: String?, text: String, language: String, wrap: Bool, editable: Bool = true) {
@@ -1123,7 +1125,7 @@ enum SidebarMode: Int, CaseIterable {
             let move = NSPanGestureRecognizer(target: self, action: #selector(moveRailButton(_:)))
             button.addGestureRecognizer(move)
             button.widthAnchor.constraint(equalToConstant: 32).isActive = true
-            button.heightAnchor.constraint(equalToConstant: 30).isActive = true
+            button.heightAnchor.constraint(equalToConstant: Self.railButtonHeight).isActive = true
             railButtons.append(button)
             rail.addArrangedSubview(button)
         }
@@ -1242,22 +1244,24 @@ enum SidebarMode: Int, CaseIterable {
     @objc private func moveRailButton(_ gesture: NSPanGestureRecognizer) {
         guard let button = gesture.view as? NSButton, let mode = SidebarMode(rawValue: button.tag) else { return }
         switch gesture.state {
-        case .began:
-            railStartingOrder = sidebarOrder
-            railPanSuppressClicks = true
-        case .changed:
+        case .began, .changed:
+            if gesture.state == .began {
+                railStartingOrder = sidebarOrder
+                railPanSuppressClicks = true
+            }
+            guard railHost.bounds.contains(gesture.location(in: railHost)) else { return }
             let y = gesture.location(in: rail).y
-            let previousTop = rail.arrangedSubviews.first.map { rail.isFlipped ? $0.frame.minY : $0.frame.maxY } ?? 0
-            let delta = rail.isFlipped ? y - previousTop : previousTop - y
-            let index = min(sidebarOrder.count - 1, max(0, Int(delta / 34)))
+            let distFromTop = rail.isFlipped ? y - rail.bounds.minY : rail.bounds.maxY - y
+            let rowHeight = Self.railButtonHeight + rail.spacing
+            let index = min(sidebarOrder.count - 1, max(0, Int((distFromTop - rail.edgeInsets.top) / rowHeight)))
             guard let from = sidebarOrder.firstIndex(of: mode), from != index else { return }
             var next = sidebarOrder
             next.remove(at: from)
             next.insert(mode, at: index)
             setSidebarOrder(next)
         case .ended:
-            let point = gesture.location(in: rail)
-            if rail.bounds.contains(point), sidebarOrder != railStartingOrder {
+            let point = gesture.location(in: railHost)
+            if railHost.bounds.contains(point), sidebarOrder != railStartingOrder {
                 onSidebarOrder?(sidebarOrder)
             } else if let saved = railStartingOrder { setSidebarOrder(saved) }
             railStartingOrder = nil

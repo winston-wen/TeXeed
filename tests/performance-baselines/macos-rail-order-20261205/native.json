@@ -1,0 +1,720 @@
+{
+  "before": [
+    {
+      "blankRail": {
+        "liveHeap": 327488,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.903042,
+        "synchronousMilliseconds": 0.294583,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 22352,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.463834,
+        "synchronousMilliseconds": 0.230834,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 324704,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 66.395,
+        "synchronousMilliseconds": 0.338792,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 19776,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.29625,
+        "synchronousMilliseconds": 0.31775,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 332224,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 66.763625,
+        "synchronousMilliseconds": 0.292625,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 19984,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.659,
+        "synchronousMilliseconds": 0.236125,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 326528,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 66.35875,
+        "synchronousMilliseconds": 0.297625,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 18256,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.331583,
+        "synchronousMilliseconds": 0.227458,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 320320,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.187375,
+        "synchronousMilliseconds": 0.287584,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 20416,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 65.418917,
+        "synchronousMilliseconds": 0.232708,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 321968,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.091708,
+        "synchronousMilliseconds": 0.289958,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 8144,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 68.451208,
+        "synchronousMilliseconds": 0.229625,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 322096,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 67.3705,
+        "synchronousMilliseconds": 0.286125,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 7888,
+        "order": [
+          "outline",
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos"
+        ],
+        "savedOrder": [],
+        "saves": 0,
+        "selections": 0,
+        "settledMilliseconds": 66.223042,
+        "synchronousMilliseconds": 0.224083,
+        "visibleControls": 6
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "blankRail": {
+        "liveHeap": 319984,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 66.07875,
+        "synchronousMilliseconds": 0.286625,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 19440,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 67.354084,
+        "synchronousMilliseconds": 0.234167,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 324832,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 67.252291,
+        "synchronousMilliseconds": 0.3,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 7376,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 68.849042,
+        "synchronousMilliseconds": 0.232208,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 326624,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 65.71175,
+        "synchronousMilliseconds": 0.31475,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 10992,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 68.815,
+        "synchronousMilliseconds": 0.266584,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 325728,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 66.286208,
+        "synchronousMilliseconds": 0.293625,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 19440,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 65.414083,
+        "synchronousMilliseconds": 0.239625,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 317616,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 67.55225,
+        "synchronousMilliseconds": 0.292625,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 21296,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 67.118042,
+        "synchronousMilliseconds": 0.236542,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 334160,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 66.779291,
+        "synchronousMilliseconds": 0.300875,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 18800,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 70.30775,
+        "synchronousMilliseconds": 0.232792,
+        "visibleControls": 6
+      }
+    },
+    {
+      "blankRail": {
+        "liveHeap": 321488,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 67.188458,
+        "synchronousMilliseconds": 0.292041,
+        "visibleControls": 6
+      },
+      "initial": [
+        "outline",
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos"
+      ],
+      "outsideRail": {
+        "liveHeap": 17536,
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "savedOrder": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "saves": 1,
+        "selections": 0,
+        "settledMilliseconds": 65.900416,
+        "synchronousMilliseconds": 0.241416,
+        "visibleControls": 6
+      }
+    }
+  ]
+}
