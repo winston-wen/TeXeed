@@ -129,15 +129,20 @@ private enum Probe {
             if verifyHighlight && dark {
                 editor.find()
                 try await Task.sleep(for: .milliseconds(40))
-                let findBar = try require(source.enclosingScrollView?.findBarView, "Native find bar did not open")
-                let search = try require(views(findBar).compactMap { $0 as? NSSearchField }.first, "Native find field did not mount")
-                if search.currentEditor() !== window.firstResponder { _ = window.makeFirstResponder(search) }
+                let findBar = try require(views(editor).first { $0.accessibilityIdentifier() == "TeXeed.SourceSearchPanel" },
+                                          "Source find bar did not open")
+                let search = try require(views(findBar).compactMap { $0 as? NSTextField }.first {
+                    $0.isEditable && $0.accessibilityLabel() == "查找"
+                }, "Source find field did not mount")
                 try check(search.currentEditor() === window.firstResponder && window.firstResponder !== source,
-                          "Native find field did not take focus from source")
+                          "Source find field did not take focus from source")
                 let frame = try assertHighlight(source, dark: true, top: 32.75, height: 18.75)
                 try printJSON(["case": "find-focus-away", "y": frame.minY, "h": frame.height, "sourceFocus": false])
-                source.enclosingScrollView?.isFindBarVisible = false
-                editor.focus()
+                let close = try require(views(findBar).compactMap { $0 as? NSButton }.first {
+                    $0.accessibilityLabel() == "关闭查找"
+                }, "Source find bar did not provide Close Find")
+                close.performClick(nil)
+                try check(findBar.superview == nil && window.firstResponder === source, "Closing Find did not restore source focus")
             }
         }
 
@@ -161,8 +166,8 @@ private enum Probe {
         guard verify else { return }
         try verifySource(markdown, dark: true, lines: 3)
         try check(live["hasRuler"] as? Bool == false && liveAgain["hasRuler"] as? Bool == false &&
-                  live["pointSize"] as? CGFloat == 15 && liveAgain["pointSize"] as? CGFloat == 15,
-                  "Changing source fonts changed live Markdown's body or added line numbers")
+                  live["pointSize"] as? CGFloat == 16 && liveAgain["pointSize"] as? CGFloat == 16,
+                  "Rendered Markdown must use a 16-point body and hide the source ruler")
         if verifyHighlight {
             try check(try highlightBand(in: source, dark: true) == nil, "Live Markdown still has a current source line")
             editor.toggleMarkdownPresentation()
