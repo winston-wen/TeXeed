@@ -16,6 +16,18 @@ TeX 自动检测覆盖 MacTeX 的 `/Library/TeX/texbin`、常见 TeX Live 目录
 
 Windows 基准为 TeXeed 0.6.20（`2235abb`），在 Hyper-V 中执行，使用 Windows App 观察原版。两端各自复制仓库中的 ResearchNote，原始样例保持干净。文档编译的早期 Windows 基线使用 Tectonic 0.17.0。其后虚拟机安装了 TeX Live 2026，完成了本轮 Windows AI 公式专项。Mac 使用本机 TeX Live 的 latexmk、LaTeX、XeLaTeX 和 dvisvgm。PDF 采用同一源文件和验证文字，页数及内容位置可比较，字体栅格和字节大小受引擎与渲染器影响。
 
+### Windows 原版的对齐和吸附基准
+
+Windows 开发会话逐项复核了 `2235abb` 的源码和实测记录。后续移植遇到新的排版或手势差异，先向对应的 Windows 开发会话核对参照对象、触发条件和已有验收，再在两端用同一夹具复测实际位置。
+
+| 部件 | Windows 原版的参照和验收 |
+| --- | --- |
+| AI 输入区 | 行号取逻辑行首的实际字符矩形，并沿用输入文字的字体、字重和字号。空白从最后的输入位置按 20 DIP 继续排，折行续段不编号。滚动 20 DIP 时实测文字和行号都移动 20 DIP。 [行号源码](../src/TeXeed.App/Controls/TextBoxLineNumbers.cs) |
+| AI 底栏 | 对比权限、用量、模型和推理强度当前值的实际字形中线，0.6.20 实测组内差 0.28 DIP。加号和发送箭头的矢量路径分别是 16×16 和 14×14，居中放在 24 DIP 的控件内。验收图标时一起量有描边的实际图形。 [底栏源码](../src/TeXeed.App/Controls/AiPanel.xaml) |
+| 行内公式和气泡 | 公式各段按 TeX 盒的 SVG 指标恢复基线，并与所在文字行对齐。Windows 原版实测容差小于 0.5 DIP。追问气泡则对齐相邻正文字形的可见中线，原测试容差 1.25 DIP。 [公式指标](../src/TeXeed.App/Controls/ChatSvg.cs) [气泡定位](../src/TeXeed.App/Controls/MarkdownView.BranchLinks.cs) |
+| 侧栏和标签 | 侧栏折叠为 42 DIP 并收起分隔线，恢复时取折叠前的实际宽度。拖动标签经过实时可见的标签中点才换位。溢出时进入边缘 30 DIP 停留区，每 50 ms 滚动 24 DIP。工作区分栏热区宽 52 DIP，角落命中距离最近的一边。 [侧栏源码](../src/TeXeed.App/MainWindow.Navigation.cs) [标签排序](../src/TeXeed.App/Controls/EditorTabStrip.xaml.cs) [分栏落点](../src/TeXeed.App/MainWindow.Tabs.cs) |
+| PDF 视口 | 缩放前保存指针下的页内坐标，窗口重排前保存阅读中心对应的页内坐标。重排后用文档点的屏幕位移补偿滚动，页间空隙吸附最近的页边。核对同一内容点的屏幕位置。 [PDF 锚点源码](../src/TeXeed.App/Controls/PdfPreview.cs) |
+
 | 场景 | Windows | macOS |
 | --- | --- | --- |
 | 打开 `main.tex` | 识别 5 个项目文件并生成 2 页 PDF | 识别相同依赖并生成 2 页 PDF |
@@ -83,7 +95,7 @@ Mac 队列与正文使用同一次文档保存交接消息。两端以本地模�
 
 「↑ 上游会话」打开来源轮次并定位所选段落。「↓ 下游会话」列出该会话的追问，即使只有一项也先显示菜单。会话关系图以工作区标签打开，双击节点可进入对应会话。项目重开恢复关系标签所在栏和各栏活动内容，PDF 与关系图同栏切换时只显示活动页面的正文和状态。历史改名后，已打开的关系图显示最新标题。 [原生会话关系复测](../tests/TeXeed.Mac.Tests/ai_relations_native/run.py)
 
-AI 输入区默认预留三行并显示行号。长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。Mac 优先采用等距更纱黑体 SC 深色 Light 或同族 Regular，缺少字体时使用系统等宽字体。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
+AI 输入区默认预留三行并显示行号。长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。文字和行号共用 15 点等距更纱黑体 SC，深色优先 Light，浅色用 Regular，缺少字体时使用系统等宽字体。行号沿用输入文字的实际基线。深浅主题实测空白、录入一行和三行、末尾换行及清空，行号位置保持，已录入数字的像素上下边缘与行号重合。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
 
 拖动输入区顶边可将高度调整为一行至会话栏高度的 65%。重开恢复三行默认高度和原有草稿。两端使用同一份 637 字符草稿验证长行折行、行号滚动、调整高度及保留末尾换行。空白会话说明圈点和批注入口，首轮进入处理后显示实际会话内容。
 

@@ -3,16 +3,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const app=fs.readFileSync(__dirname+'/app.js','utf8');
 function element(){return {style:{},children:[],setAttribute(){},append(...children){this.children.push(...children);},remove(){},getBoundingClientRect(){return {height:(this.textContent||'').length>8?60:20};}};}
 const document={createElement:element};
-const activityContext=vm.createContext({document,time:()=> '09:00:00',esc:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),getComputedStyle:()=>({lineHeight:'20px',paddingTop:'8px',paddingBottom:'8px'})});
-vm.runInContext(app.slice(app.indexOf('function activity('),app.indexOf('const ICON_CLOSE=')),activityContext);
+const activityContext=vm.createContext({document,openActivityDetails:new Set(),time:()=> '09:00:00',esc:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),getComputedStyle:()=>({lineHeight:'20px',paddingTop:'8px',paddingBottom:'8px'})});
+vm.runInContext(app.slice(app.indexOf('function processTime('),app.indexOf('const ICON_CLOSE=')),activityContext);
+const activityTurn={sentAt:'2000-01-01T09:00:00+08:00'};
 for(const details of [undefined,'','已经完成']){
- const html=activityContext.activity({text:'已经完成',details,time:'2000-01-01T09:00:00+08:00'});
- assert.match(html,/<details class="activity">/);assert.match(html,/<div class="activity-time"><time/);assert.doesNotMatch(html,/<template|tabindex/);
+ const html=activityContext.activity({text:'已经完成',details,time:'2000-01-01T09:00:00+08:00'},activityTurn,'fixture');
+ assert.match(html,/<details class="activity" data-activity-record="fixture">/);assert.match(html,/<div class="activity-time"><time/);assert.doesNotMatch(html,/<template|tabindex/);
 }
-assert.match(activityContext.activity({text:'已经完成'}),/class="activity no-details"/);
+assert.match(activityContext.activity({text:'已经完成'},activityTurn,'fixture'),/class="activity no-details"/);
 for(const details of ['共处理三项','已经完成\n详情仍可展开','已经完成\r\n第二行']){
- const html=activityContext.activity({text:'已经完成',details,time:'2000-01-01T09:00:00+08:00'});
- assert.match(html,/<details class="activity">/);assert.match(html,/<template class="activity-source">/);assert.doesNotMatch(html,/no-details/);
+ const html=activityContext.activity({text:'已经完成',details,time:'2000-01-01T09:00:00+08:00'},activityTurn,'fixture');
+ assert.match(html,/<details class="activity" data-activity-record="fixture">/);assert.match(html,/<template class="activity-source">/);assert.doesNotMatch(html,/no-details/);
 }
 const details={children:[],append(node){this.children.push(node);},querySelector(selector){return selector==='.activity-source'?{content:{textContent:'first\nsecond'}}:this.children.find(node=>node.className==='activity-code');}};
 activityContext.mountActivityCode(details);assert.equal(details.children[0].style.height,'56px');

@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="review.css">
 <link rel="stylesheet" href="review-search.css">
 <style>
+@font-face { font-family:'TeXeed Sarasa Light'; src:local('Sarasa Mono SC Light'),local('Sarasa-Mono-SC-Light') }
+@font-face { font-family:'TeXeed Sarasa Regular'; src:local('Sarasa Mono SC'),local('Sarasa-Mono-SC-Regular') }
 :root {
  color-scheme:dark; --bg:#292322; --sidebar:#211c1b; --question:#302927; --panel:#38302d;
  --hover:#423733; --ink:#eee6de; --muted:#b3a79f; --quiet:#958780; --line:#443a36;
@@ -265,9 +267,9 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .editor-action { grid-column:3; grid-row:1; align-self:end; width:30px; height:30px; padding:4px; margin:2px; color:#261c20; background:var(--focus) }
 .editor-action svg { width:18px; height:18px }
 .editor-measure { position:absolute; visibility:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:break-word; top:0; left:0 }
-.composer-shell>.code-editor { border:0; border-radius:0; background:transparent; margin:0 auto; width:min(1100px,calc(100% - 40px)); grid-template-columns:minmax(calc(var(--text-inset) - 1px),max-content) minmax(0,1fr) }
-.composer-shell>.code-editor textarea { height:81px; min-height:calc(var(--editor-top) + 28px); max-height:none; padding:var(--editor-top) 16px 8px 0; font:15px/20px var(--editor-font) }
-.composer-shell .line-numbers { justify-self:end; font:15px/20px var(--editor-font); padding:var(--editor-top) 9px 8px 0; background:transparent; border:0 }
+.composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0 auto; width:min(1100px,calc(100% - 40px)); grid-template-columns:minmax(calc(var(--text-inset) - 1px),max-content) minmax(0,1fr) }
+.composer-shell>.code-editor textarea { height:81px; min-height:calc(var(--editor-top) + 28px); max-height:none; padding:var(--editor-top) 16px 8px 0; font:15px/20px var(--composer-face) }
+.composer-shell .line-numbers { justify-self:end; font:15px/20px var(--composer-face); padding:var(--editor-top) 9px 8px 0; background:transparent; border:0 }
 .composer-shell .line-numbers>div { top:var(--editor-top); right:9px }
 .composer-shell .line-numbers span { min-height:20px }
 

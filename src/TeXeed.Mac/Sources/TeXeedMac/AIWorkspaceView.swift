@@ -295,8 +295,8 @@ enum AIKeychain {
         composer.backgroundColor = palette.sidebar
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
-        let regular = NSFont(name: "SarasaMonoSC-Regular", size: 15)
-        let font = (dark ? NSFont(name: "SarasaMonoSC-Light", size: 15) : nil)
+        let regular = NSFont(name: "Sarasa Mono SC", size: 15)
+        let font = (dark ? NSFont(name: "Sarasa Mono SC Light", size: 15) : nil)
             ?? regular ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
         composer.font = font
         var typing = composer.typingAttributes
@@ -304,6 +304,7 @@ enum AIKeychain {
         typing[.foregroundColor] = palette.ink
         typing[.paragraphStyle] = composer.defaultParagraphStyle
         composer.typingAttributes = typing
+        composerLines.labelFont = font
         composerLines.ink = palette.muted
         composerLines.paper = palette.sidebar
         composerLines.needsDisplay = true
@@ -608,6 +609,7 @@ enum AIKeychain {
         lines.minimumLineHeight = AIComposerLineNumbers.lineHeight
         lines.maximumLineHeight = AIComposerLineNumbers.lineHeight
         composer.defaultParagraphStyle = lines
+        composer.layoutManager?.usesFontLeading = false
         composer.textContainerInset = NSSize(width: 0, height: 12)
         composer.textContainer?.lineFragmentPadding = 0
         composer.textContainer?.widthTracksTextView = true

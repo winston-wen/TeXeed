@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 @MainActor final class AIComposerLineNumbers: NSRulerView {
     static let lineHeight: CGFloat = 20
@@ -7,7 +8,14 @@ import AppKit
     var ink = NSColor.secondaryLabelColor
     var paper = NSColor.textBackgroundColor
     var minimumLineNumbers = 3
+    var labelFont: NSFont?
     private var starts = [0]
+
+    struct Label {
+        let number: Int
+        let frame: NSRect
+        let baseline: NSPoint
+    }
 
     func attach(to editor: NSTextView, in scroll: NSScrollView) {
         scroll.verticalRulerView = self
@@ -30,33 +38,40 @@ import AppKit
 
     @objc private func viewportChanged() { needsDisplay = true }
 
-    func visibleLabels() -> [(number: Int, frame: NSRect)] {
+    private var font: NSFont {
+        labelFont ?? (clientView as? NSTextView)?.font ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
+    }
+
+    func visibleLabels() -> [Label] {
         guard let editor = clientView as? NSTextView, let storage = editor.textStorage,
               let scrollView, let layout = editor.layoutManager, let container = editor.textContainer else { return [] }
         let origin = editor.textContainerOrigin
         let viewport = scrollView.contentView.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
-        let font = editor.font ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
+        let font = self.font
         let lineStarts = starts
         let minimumLineNumbers = self.minimumLineNumbers
-        var labels: [(number: Int, frame: NSRect)] = []
+        var labels: [Label] = []
 
-        func append(_ index: Int, at fragment: NSRect) {
+        func append(_ index: Int, at fragment: NSRect, baseline: CGFloat) {
             guard fragment.minY < viewport.maxY, fragment.maxY > viewport.minY else { return }
             let label = "\(index + 1)" as NSString
             let size = label.size(withAttributes: [.font: font])
-            let center = convert(NSPoint(x: 0, y: origin.y + fragment.midY), from: editor)
-            labels.append((index + 1, NSRect(x: ruleThickness - 6 - size.width, y: center.y - size.height / 2,
-                                             width: size.width, height: size.height)))
+            let y = convert(NSPoint(x: 0, y: origin.y + fragment.minY + baseline), from: editor).y
+            let left = ruleThickness - 6 - size.width
+            let top = isFlipped ? y - font.ascender : y + font.descender
+            labels.append(Label(number: index + 1, frame: NSRect(x: left, y: top, width: size.width, height: size.height),
+                                baseline: NSPoint(x: left, y: y)))
         }
 
         let glyphs = layout.glyphRange(forBoundingRect: viewport, in: container)
-        var finalVisibleFragment: NSRect?
+        var finalVisibleLine: (fragment: NSRect, baseline: CGFloat)?
         layout.enumerateLineFragments(forGlyphRange: glyphs) { fragment, _, _, lineGlyphs, _ in
             let character = layout.characterIndexForGlyph(at: lineGlyphs.location)
             let index = EditorLineIndex.line(at: character, starts: lineStarts)
-            if lineStarts[index] == character { append(index, at: fragment) }
+            let baseline = layout.location(forGlyphAt: lineGlyphs.location).y
+            if lineStarts[index] == character { append(index, at: fragment, baseline: baseline) }
             if lineStarts.count < minimumLineNumbers && NSMaxRange(layout.characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)) == storage.length {
-                finalVisibleFragment = fragment
+                finalVisibleLine = (fragment, baseline)
             }
         }
 
@@ -64,13 +79,16 @@ import AppKit
         var tail = layout.extraLineFragmentRect
         if storage.length == 0 && tail.height <= 0 { tail = NSRect(x: 0, y: 0, width: 1, height: Self.lineHeight) }
         let trailingLogicalLine = lineStarts[last] == storage.length
-        if trailingLogicalLine && tail.height > 0 { append(last, at: tail) }
-        if lineStarts.count < minimumLineNumbers {
-            if !trailingLogicalLine { tail = finalVisibleFragment ?? .zero }
-            if tail.height > 0 {
-                for index in lineStarts.count..<minimumLineNumbers {
-                    append(index, at: tail.offsetBy(dx: 0, dy: CGFloat(index - last) * Self.lineHeight))
-                }
+        if trailingLogicalLine && tail.height > 0 {
+            // TextKit lays out the insertion row even when there is no glyph to supply its baseline.
+            let baseline = layout.defaultBaselineOffset(for: font) + max(0, tail.height - layout.defaultLineHeight(for: font))
+            append(last, at: tail, baseline: baseline)
+            finalVisibleLine = (tail, baseline)
+        }
+        if lineStarts.count < minimumLineNumbers, let line = finalVisibleLine {
+            for index in lineStarts.count..<minimumLineNumbers {
+                let fragment = line.fragment.offsetBy(dx: 0, dy: CGFloat(index - last) * Self.lineHeight)
+                append(index, at: fragment, baseline: line.baseline)
             }
         }
         return labels
@@ -79,10 +97,18 @@ import AppKit
     override func drawHashMarksAndLabels(in rect: NSRect) {
         paper.setFill()
         rect.intersection(bounds).fill()
-        let font = (clientView as? NSTextView)?.font ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
+        let direction: CGFloat = isFlipped ? -1 : 1
+        context.saveGState()
+        context.scaleBy(x: 1, y: direction)
+        context.textMatrix = .identity
         for label in visibleLabels() {
-            ("\(label.number)" as NSString).draw(at: label.frame.origin, withAttributes: [.font: font, .foregroundColor: ink])
+            let text = CTLineCreateWithAttributedString(NSAttributedString(string: "\(label.number)", attributes: attributes))
+            context.textPosition = CGPoint(x: label.baseline.x, y: direction * label.baseline.y)
+            CTLineDraw(text, context)
         }
+        context.restoreGState()
     }
 }
 

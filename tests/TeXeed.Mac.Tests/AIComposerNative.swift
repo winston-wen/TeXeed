@@ -9,7 +9,8 @@ private struct ComposerProbe {
         app.setActivationPolicy(.accessory)
         Task {
             do {
-                if CommandLine.arguments.contains("--measure") { try await measure() }
+                if CommandLine.arguments.contains("--alignment") { try await alignment() }
+                else if CommandLine.arguments.contains("--measure") { try await measure() }
                 else {
                     #if TEXEED_COMPOSER_BASELINE
                     throw Failure(errorDescription: "Pass --measure when exercising the preceding build")
@@ -29,6 +30,133 @@ private struct ComposerProbe {
 
     private static let wrapped = String(repeating: "同一长行 abc ", count: 56)
     private static let remainder = (2...15).map { "第 \($0) 个逻辑行" }.joined(separator: "\n")
+
+    #if !TEXEED_COMPOSER_BASELINE
+    private struct AlignmentSample: Encodable {
+        let rulerFont: String
+        let typingFont: String
+        let storageFont: String
+        let labelNumbers: [Int]
+        let labelMidY: [CGFloat]
+        let textBaselines: [CGFloat]
+        let gutterInk: [[CGFloat]]
+        let textInk: [[CGFloat]]
+    }
+
+    private static func alignment() async throws {
+        let window = NSWindow(contentRect: NSRect(x: 60, y: 90, width: 600, height: 510),
+                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = view
+        window.orderFrontRegardless()
+        guard let composer = all(view).compactMap({ $0 as? NSTextView }).first(where: { $0.accessibilityLabel() == "AI 对话输入" }),
+              let ruler = all(view).compactMap({ $0 as? AIComposerLineNumbers }).first, let scroll = composer.enclosingScrollView,
+              let manager = composer.layoutManager, let container = composer.textContainer else {
+            throw Failure(errorDescription: "Missing native input, layout or ruler")
+        }
+        let controller = AIWorkspaceController(view: view, window: window)
+        controller.show(root: CommandLine.arguments[1])
+        try await wait { composer.isEditable }
+        view.focusComposer()
+
+        func replace(_ text: String) {
+            view.focusComposer()
+            composer.insertText(text, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
+            view.layoutSubtreeIfNeeded()
+            manager.ensureLayout(for: container)
+        }
+
+        func sample(_ name: String) throws -> AlignmentSample {
+            window.makeFirstResponder(nil)
+            let bounds = scroll.bounds
+            guard let image = scroll.bitmapImageRepForCachingDisplay(in: bounds) else {
+                throw Failure(errorDescription: "Could not read native editor pixels")
+            }
+            scroll.cacheDisplay(in: bounds, to: image)
+            let scale = CGFloat(image.pixelsWide) / bounds.width
+            let rulerRight = scroll.convert(ruler.bounds, from: ruler).maxX
+            let textLeft = scroll.convert(composer.textContainerOrigin, from: composer).x
+            if let folder = CommandLine.arguments.dropFirst(2).first {
+                try image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
+            }
+            let labels = ruler.visibleLabels()
+            let count = composer.textStorage?.length ?? 0
+            let offsets = EditorLineIndex.starts(in: composer.string as NSString)
+            let baselines = offsets.filter { $0 < count }.map { offset -> CGFloat in
+                let glyph = manager.glyphIndexForCharacter(at: offset)
+                let fragment = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                return fragment.minY + manager.location(forGlyphAt: glyph).y
+            }
+            let font = composer.font?.fontName ?? "nil"
+            let typing = (composer.typingAttributes[.font] as? NSFont)?.fontName ?? "nil"
+            let storage = count > 0 ? (composer.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?.fontName : nil
+            return AlignmentSample(rulerFont: font, typingFont: typing, storageFont: storage ?? "",
+                                   labelNumbers: labels.map(\.number), labelMidY: labels.map { $0.frame.midY }, textBaselines: baselines,
+                                   gutterInk: inkRanges(image, scale: scale, x: (rulerRight - 19)...(rulerRight - 5)),
+                                   textInk: inkRanges(image, scale: scale, x: (textLeft + 0.5)...(textLeft + 8)))
+        }
+
+        var results: [String: AlignmentSample] = [:]
+        for dark in [true, false] {
+            let theme = dark ? "dark" : "light"
+            view.applyTheme(dark: dark)
+            view.layoutSubtreeIfNeeded()
+            let empty = try sample("\(theme)-empty")
+            results["\(theme)-empty"] = empty
+            try check(composer.string.isEmpty, "Reserved labels added content to the editor")
+            for (name, draft, filled) in [("one", "1", 1), ("three", "1\n2\n3", 3),
+                                          ("trailing", "1\n2\n", 2), ("cleared", "", 0)] {
+                replace(draft)
+                let rendered = try sample("\(theme)-\(name)")
+                results["\(theme)-\(name)"] = rendered
+                guard !CommandLine.arguments.contains("--record-alignment") else { continue }
+                try check(rendered.labelNumbers == [1, 2, 3] && rendered.gutterInk.count == 3,
+                          "The \(theme) gutter did not paint three logical numbers after \(name)")
+                try check(rendered.gutterInk == empty.gutterInk && rendered.typingFont == rendered.rulerFont,
+                          "The \(theme) gutter changed its painted position or face after \(name)")
+                try check(rendered.textInk.count == filled, "The \(theme) composer painted an unexpected number of digits after \(name)")
+                if filled > 0 {
+                    try check(rendered.storageFont == rendered.rulerFont, "The source and gutter fonts differ")
+                }
+                for (gutter, text) in zip(rendered.gutterInk, rendered.textInk) {
+                    try check(zip(gutter, text).allSatisfy { abs($0.0 - $0.1) <= 0.5 },
+                              "Painted \(theme) line number differs from text after \(name): \(gutter) vs \(text)")
+                }
+            }
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        let data = try encoder.encode(results)
+        FileHandle.standardOutput.write(data + Data([10]))
+        controller.close()
+        await controller.finishCleanup()
+    }
+
+    private static func inkRanges(_ image: NSBitmapImageRep, scale: CGFloat, x: ClosedRange<CGFloat>) -> [[CGFloat]] {
+        let first = max(0, Int(ceil(x.lowerBound * scale)))
+        let last = min(image.pixelsWide - 1, Int(floor(x.upperBound * scale)))
+        guard first <= last else { return [] }
+        let background = image.colorAt(x: first, y: min(5, image.pixelsHigh - 1))?.usingColorSpace(.sRGB)?.redComponent ?? 0
+        var runs: [[CGFloat]] = []
+        var start: Int?
+        for y in 0...image.pixelsHigh {
+            let painted = y < image.pixelsHigh && (first...last).contains { x in
+                guard let ink = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+                return abs(ink.redComponent - background) > 0.10
+            }
+            if painted { if start == nil { start = y } }
+            else if let begin = start {
+                if y - begin >= 2 { runs.append([CGFloat(begin) / scale, CGFloat(y) / scale]) }
+                start = nil
+            }
+        }
+        return runs
+    }
+    #else
+    private static func alignment() async throws {
+        throw Failure(errorDescription: "The legacy composer fixture has no native ruler")
+    }
+    #endif
 
     #if !TEXEED_COMPOSER_BASELINE
     private static func run() async throws {
