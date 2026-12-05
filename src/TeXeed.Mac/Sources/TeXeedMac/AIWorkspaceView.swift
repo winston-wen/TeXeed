@@ -810,6 +810,8 @@ enum AIKeychain {
         composer.submit = { [weak self] in self?.send() }
         composer.addAttachments = { [weak self] in self?.onPasteAttachments?($0) }
         addAttachment.fire = { [weak self] in self?.showAttachmentMenu() }
+        addAttachment.toolTip = "添加圈点与对话操作"
+        addAttachment.setAccessibilityLabel("添加圈点与对话操作")
         addAttachment.menu = composerOptionsMenu()
         attachmentsButton.fire = { [weak self] in if let self { onAttachments?(attachmentsButton) } }
         referencesButton.fire = { [weak self] in if let self { onReferences?(referencesButton) } }
@@ -1936,7 +1938,9 @@ enum AIKeychain {
                         renderedStyle[.paragraphStyle] = paragraph
                     }
                     let start = output.length
+                    let formulaGroup: AIFormulaGroup?
                     if let reference = formula.reference {
+                        formulaGroup = nil
                         var linked = renderedStyle
                         let targetID = "\(turn)/\(segment.id)/\(formula.start)"
                         if let target = formula.target {
@@ -1948,8 +1952,9 @@ enum AIKeychain {
                         let visible = formula.parenthesize == true ? "(" + title + ")" : title
                         output.append(NSAttributedString(string: visible, attributes: linked))
                     } else {
-                        appendFormula(formula.specification, copy: source.substring(with: formula.range), clipboardTeX: formula.copyTex, to: output,
-                                      attributes: renderedStyle, wraps: !inTable)
+                        formulaGroup = appendFormula(formula.specification, copy: source.substring(with: formula.range),
+                                                     clipboardTeX: formula.copyTex, to: output, attributes: renderedStyle,
+                                                     wraps: !inTable)
                     }
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: output.length - start),
                                            source: formula.range, atom: true, reader: nested))
@@ -1963,7 +1968,9 @@ enum AIKeychain {
                         var tagStyle = renderedStyle
                         tagStyle[.font] = NSFont(name: "Times New Roman", size: 18) ?? NSFont.systemFont(ofSize: 18)
                         tagStyle[.texeedBranchMarker] = true
-                        output.append(NSAttributedString(string: (inTable ? " " : "\t") + "(" + number + ")", attributes: tagStyle))
+                        output.append(NSAttributedString(string: inTable ? " " : "\t", attributes: tagStyle))
+                        tagStyle[.texeedDisplayFormulaNumber] = formulaGroup
+                        output.append(NSAttributedString(string: "(" + number + ")", attributes: tagStyle))
                     }
                     if formula.display, !inTable, cursor < NSMaxRange(raw),
                        ![10, 13].contains(source.character(at: cursor)) {
@@ -2088,10 +2095,12 @@ enum AIKeychain {
         appendBody(from: cursor, to: source.length)
     }
 
+    @discardableResult
     private func appendFormula(_ spec: AIMathSpec, copy: String, clipboardTeX: String? = nil, to result: NSMutableAttributedString,
-                               attributes: [NSAttributedString.Key: Any], wraps: Bool = true) {
+                               attributes: [NSAttributedString.Key: Any], wraps: Bool = true) -> AIFormulaGroup {
         let group = AIFormulaGroup(spec, source: copy, clipboardTeX: clipboardTeX, wraps: wraps)
         result.append(formulaAssets.attributedFormula(group, color: palette.ink, attributes: attributes))
+        return group
     }
 
     private func appendQuotedPreview(_ anchor: AIAnswerAnchor, to result: NSMutableAttributedString,
@@ -2338,10 +2347,13 @@ enum AIKeychain {
     private func answerMenu(_ event: NSEvent, in target: AIReadingTextView? = nil) -> NSMenu? {
         let reader = target ?? transcript
         let localPoint = reader.convert(event.locationInWindow, from: nil)
-        let offset = reader.characterIndexForInsertion(at: localPoint)
+        let formula = reader.contextFormula(at: localPoint)
+        let offset = formula?.range.location ?? reader.characterIndexForInsertion(at: localPoint)
         let selected = reader.selectedRange()
-        if selected.length > 0, !(selected.location...NSMaxRange(selected)).contains(offset),
-           reader.formulaRange(at: localPoint).map({ NSIntersectionRange($0, selected).length > 0 }) != true {
+        if let formula, formula.display {
+            reader.setSelectedRange(formula.range)
+        } else if selected.length > 0, !(selected.location...NSMaxRange(selected)).contains(offset),
+                  formula.map({ NSIntersectionRange($0.range, selected).length > 0 }) != true {
             reader.setSelectedRange(NSRange(location: selected.location, length: 0))
         }
         if reader === transcript, let question = questionSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
@@ -2356,7 +2368,8 @@ enum AIKeychain {
                 .representedObject = NSValue(range: question.range)
             return menu
         }
-        if let atom = reader.formulaRange(at: localPoint) {
+        if let formula {
+            let atom = formula.range
             let selection = reader.selectedRange()
             if selection.location > atom.location || NSMaxRange(selection) < NSMaxRange(atom) { reader.setSelectedRange(atom) }
         } else if reader !== transcript, reader.selectedRange().length == 0 {
@@ -2387,7 +2400,7 @@ enum AIKeychain {
         let paragraph = reader.contextParagraph(at: offset)
         addMenuItem(menu, "复制所在段落", #selector(AIReadingTextView.copyContextRange(_:)), target: reader, enabled: paragraph != nil)
             .representedObject = paragraph.map(NSValue.init(range:))
-        if !turn.incomplete, !turn.segments.isEmpty {
+        if !turn.incomplete, turn.endReason != "input", !turn.segments.isEmpty {
             menu.addItem(.separator())
             addMenuItem(menu, "整理这一段", #selector(editAnswer(_:)), target: self, value: turnId)
             addMenuItem(menu, "请 AI 改这一轮", #selector(reviseAnswer(_:)), target: self, value: turnId)
@@ -2575,14 +2588,18 @@ enum AIKeychain {
     }
 
     private func showAttachmentMenu() {
-        composerOptionsMenu().popUp(positioning: nil, at: .zero, in: addAttachment)
+        addAttachment.menu?.popUp(positioning: nil, at: .zero, in: addAttachment)
     }
 
     private func composerOptionsMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.autoenablesItems = false
         addMenuItem(menu, "上传文件", #selector(chooseAttachment(_:)), target: self, value: "upload")
+            .toolTip = "保存文本、图片或 PDF 的内容快照。"
         addMenuItem(menu, "引用文件", #selector(chooseAttachment(_:)), target: self, value: "reference")
+            .toolTip = "引用文件路径，按需读取当前内容。"
         addMenuItem(menu, "引用文件夹", #selector(chooseAttachment(_:)), target: self, value: "directory")
+            .toolTip = "引用文件夹路径，按需查看目录和读取当前文件。"
         menu.addItem(.separator())
         addMenuItem(menu, "添加圈点说明", #selector(runComposerCommand(_:)), target: self, value: "note")
         addMenuItem(menu, "全选圈点", #selector(runComposerCommand(_:)), target: self, value: "aiEntriesSelectAll")
@@ -2992,6 +3009,7 @@ enum AIKeychain {
 
 private extension NSAttributedString.Key {
     static let texeedBranchMarker = Self("TeXeed.AIBranchMarker")
+    static let texeedDisplayFormulaNumber = Self("TeXeed.AIDisplayFormulaNumber")
     static let texeedReferenceCopy = Self("TeXeed.ReferenceCopy")
     static let texeedFoldSpacer = Self("TeXeed.AIFoldSpacer")
 }
@@ -3094,12 +3112,33 @@ private extension NSAttributedString.Key {
 
     func formulaRange(at localPoint: NSPoint) -> NSRange? {
         guard let character = formulaIndex(at: localPoint), let storage = textStorage else { return nil }
+        return formula(at: character, in: storage).range
+    }
+
+    private func formula(at character: Int, in storage: NSTextStorage) -> (range: NSRange, display: Bool) {
         var extent = NSRange()
-        if storage.attribute(.texeedFormulaGroup, at: character, longestEffectiveRange: &extent,
-                             in: NSRange(location: 0, length: storage.length)) is AIFormulaGroup {
-            return extent
+        if let group = storage.attribute(.texeedFormulaGroup, at: character, longestEffectiveRange: &extent,
+                                         in: NSRange(location: 0, length: storage.length)) as? AIFormulaGroup {
+            return (extent, group.specification.display)
         }
-        return NSRange(location: character, length: 1)
+        return (NSRange(location: character, length: 1), false)
+    }
+
+    func contextFormula(at localPoint: NSPoint) -> (range: NSRange, display: Bool)? {
+        guard let character = characterIndex(at: localPoint), let storage = textStorage else { return nil }
+        if storage.attribute(.texeedFormulaSource, at: character, effectiveRange: nil) != nil {
+            return formula(at: character, in: storage)
+        }
+        guard let number = storage.attribute(.texeedDisplayFormulaNumber, at: character,
+                                             effectiveRange: nil) as? AIFormulaGroup else { return nil }
+        let paragraph = (storage.string as NSString).paragraphRange(for: NSRange(location: character, length: 0))
+        var result: NSRange?
+        storage.enumerateAttribute(.texeedFormulaGroup, in: paragraph) { value, range, stop in
+            guard (value as? AIFormulaGroup) === number else { return }
+            result = range
+            stop.pointee = true
+        }
+        return result.map { ($0, true) }
     }
 
     private func atomicSelection(_ range: NSRange) -> NSRange {

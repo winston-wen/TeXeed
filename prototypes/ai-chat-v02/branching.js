@@ -1107,7 +1107,15 @@
     const files = transferAttachments(data, e.shiftKey);
     if (files.length) appendFiles(files);
   });
-  $('attach-toggle').addEventListener('click', () => { const open = $('attach-menu').hidden; $('attach-menu').hidden = !open; $('attach-toggle').setAttribute('aria-expanded', String(open)); });
+  function toggleAttachmentMenu() {
+    const open = $('attach-menu').hidden;
+    $('attach-menu').hidden = !open;
+    $('attach-toggle').setAttribute('aria-expanded', String(open));
+  }
+  $('attach-toggle').addEventListener('click', toggleAttachmentMenu);
+  $('attach-toggle').addEventListener('contextmenu', event => {
+    event.preventDefault(); toggleAttachmentMenu();
+  });
   $('attach-files').addEventListener('click', () => { $('attach-menu').hidden = true; $('file-input').click(); }); $('attach-path-file').addEventListener('click', () => { $('attach-menu').hidden = true; $('path-file-input').click(); }); $('attach-folder').addEventListener('click', () => { $('attach-menu').hidden = true; $('folder-input').click(); });
   $('file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) appendFiles(files); });
   $('path-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) addPathReferences(files.map(file => file.name), 'file'); });

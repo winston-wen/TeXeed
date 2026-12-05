@@ -1403,7 +1403,7 @@
    const open=e.target.closest('[data-revise],#revise-here,#revision-history,#revision-ai');if(!open)return;
    e.preventDefault();e.stopPropagation();
    const turn=current().turns.find(t=>t.id===(open.dataset.revise||context?.turn));
-   if(!turn||turn.decision||running?.turn.id===turn.id)return;
+   if(!canReviseTurn(turn))return;
    if(open.id==='revision-history'){closePopups();showHistory(turn);return;}
    if(open.id==='revision-ai'){closePopups();askAi(turn);return;}
    const savedId=open.id==='revise-here'?context?.revisionBlock:null;

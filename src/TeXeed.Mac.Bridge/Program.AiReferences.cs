@@ -236,7 +236,8 @@ internal static partial class Program
     private static (AiTurn Turn, AiAnswerAnchor Anchor, string Before, string After) ResolveAnswerSelection(AiConversation conversation,
         MacAnswerSelection selection)
     {
-        var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId && item.CanReviseAnswer)
+        // A turn waiting for input already has citable answer segments.
+        var turn = conversation.Turns.FirstOrDefault(item => item.Id == selection.TurnId && !item.IsIncomplete)
             ?? throw new InvalidOperationException("请在已完成的回答中选择文字。");
         var part = AnswerSegments(turn).FirstOrDefault(segment => segment.Id == selection.SegmentId)
             ?? throw new InvalidOperationException("回答的来源段落已改变，请重新选择。");

@@ -742,7 +742,28 @@ let deleteKeyboardAt=0;
 $('delete-annotation').onclick=event=>{const e=current().entries.find(entry=>entry.id===editing);if(!e||protectedAnnotation(e))return;if(annotationCanDrag){if(annotationDeleteArmed)removeEntry(editing);else{annotationDeleteArmed=true;$('annotation-delete-hint').hidden=false;}return;}if(event.detail!==0){deleteKeyboardAt=0;return;}const now=Date.now();if(now-deleteKeyboardAt<=500){deleteKeyboardAt=0;removeEntry(editing);}else deleteKeyboardAt=now;};
 $('delete-annotation').onblur=()=>{deleteKeyboardAt=0;};
 $('delete-annotation').ondblclick=()=>{if(annotationCanDrag)return;deleteKeyboardAt=0;removeEntry(editing);};
-$('thread').addEventListener('contextmenu',e=>{const ctx=targetContext(e.target,e);if(!ctx)return;e.preventDefault();context=ctx;if(ctx.preview?.kind==='formula')showWholeFormulaSelection(e.target,true);closePopups();const menu=$('answer-menu');$('stop-answer-marking').hidden=!answerMarking;menu.hidden=false;menu.style.left=Math.min(e.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(e.clientY,innerHeight-menu.offsetHeight-6)+'px';$('copy-selection').disabled=!ctx.selected;});
+function canReviseTurn(turn){
+ return !!turn&&!turn.incomplete&&turn.endReason!=='input'&&!turn.decision&&running?.turn.id!==turn.id;
+}
+$('thread').addEventListener('contextmenu',e=>{
+ const equation=e.target.closest('.equation-number,.math[data-display="true"]')
+  ?.closest('.answer .equation')?.querySelector(':scope > .math');
+ if(equation){
+  const selection=window.getSelection(),range=document.createRange();
+  range.selectNode(equation);selection?.removeAllRanges();selection?.addRange(range);
+ }
+ const ctx=targetContext(equation||e.target,equation?null:e);
+ if(!ctx)return;
+ e.preventDefault();context=ctx;
+ if(ctx.preview?.kind==='formula')showWholeFormulaSelection(equation||e.target,true);
+ closePopups();const menu=$('answer-menu');
+ $('stop-answer-marking').hidden=!answerMarking;
+ const revisable=canReviseTurn(current().turns.find(turn=>turn.id===ctx.turn));
+ for(const id of ['revision-menu-divider','revise-here','revision-ai','revision-history'])$(id).hidden=!revisable;
+ $('branch-conversation').disabled=!ctx.selected||!!running;
+ $('copy-selection').disabled=!ctx.selected;
+ menu.hidden=false;menu.style.left=Math.min(e.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(e.clientY,innerHeight-menu.offsetHeight-6)+'px';
+});
 $('thread').addEventListener('click',e=>{const b=e.target.closest('[data-bubble]');if(b)openEditor(b.dataset.bubble);});
 $('annotate').onclick=()=>{const ctx=context;closePopups();if(ctx?.selected)addAnnotation(ctx);else setAnswerMarking(true);};
 $('stop-answer-marking').onclick=()=>{closePopups();setAnswerMarking(false);};
@@ -774,7 +795,9 @@ $('composer').onkeydown=e=>{
  }
 };
 $('send').onclick=()=>send();$('stop').onclick=()=>stopConversation();
-$('options-button').onclick=()=>{const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);};
+function toggleOptions(){const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);}
+$('options-button').onclick=toggleOptions;
+$('options-button').addEventListener('contextmenu',e=>{e.preventDefault();toggleOptions();});
 $('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');$('entries-dialog').showModal();refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
 function setModelPreference(field){
