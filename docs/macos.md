@@ -186,6 +186,8 @@ Mac 的对话气泡显示为 Apple Color Emoji 的 💬。行内追问链接、�
 
 右键点行间公式编号或字形会选中整条公式。点编号前的空白会清除选区，菜单仍可复制该公式段。等待确认答案时可以为已生成的正文保存批注和标签，也可以新开追问。两端复测回源后重新选中同一段文字，主草稿和未确认的答案均保留。 [Windows 与 Mac 原生复测](../tests/performance-baselines/macos-ai-context-20261205/README.md)
 
+在答复时间、同行留白或下方分隔线上右键，可直接打开本轮的整理、AI 改稿和编辑历史。两端在 620 和 430 宽的窗口复测了菜单边界，并核对正文选区保留及整理所指的轮次。 [原生复测与原版事件](../tests/performance-baselines/macos-ai-footer-context-20261205/README.md)
+
 答复结束时用本机 TeX 引擎校验公式。回环夹具送来 `\frac{x^2^3}{2}`，由 TeX 实际报告双重上标。修正请求带上诊断，修正版 `\frac{x^{2^3}}{2}` 通过后保存并生成可复用的公式图形。长会话切换或重开时复用版本仍匹配的历史摘要；旧答改过后按当前内容重做摘要。 [公式校验复测](../tests/TeXeed.Mac.Tests/ai_answer_math_proof_bridge.py) [摘要和追问复测](../tests/TeXeed.Mac.Tests/ai_context_memory_bridge.py)
 
 ### 回答原位整理
