@@ -55,12 +55,15 @@ private enum SidebarContextProbe {
             do { try preferences.writeOrder(order) } catch { writeFailure = error }
         }
         workspace.onMode = { _ in selections += 1 }
+        #if RAIL_ESCAPE
+        window.onCancelPointerGesture = { [weak workspace] in workspace?.cancelSidebarReorder() ?? false }
+        #endif
 
         func order() -> [String] {
             stack.arrangedSubviews.compactMap { SidebarMode(rawValue: $0.tag)?.key }
         }
 
-        func dragFirst(through points: [NSPoint], release: NSPoint) async throws -> [String: Any] {
+        func dragFirst(through points: [NSPoint], release: NSPoint, escape: Bool = false) async throws -> [String: Any] {
             workspace.layoutSubtreeIfNeeded()
             let first = try unwrap(stack.arrangedSubviews.first, "The rail has no drag origin")
             let start = first.convert(NSPoint(x: first.bounds.midX, y: first.bounds.midY), to: nil)
@@ -74,7 +77,24 @@ private enum SidebarContextProbe {
             }
             let beforeBytes = allocated()
             let clock = DispatchTime.now().uptimeNanoseconds
-            app.postEvent(try event(.leftMouseUp, at: end, number: screenPoints.count + 1), atStart: true)
+            let mouseUp = try event(.leftMouseUp, at: end, number: screenPoints.count + 1)
+            var beforeEscape: [String] = []
+            if escape {
+                let key = try unwrap(NSEvent.keyEvent(with: .keyDown, location: end, modifierFlags: [],
+                    timestamp: timestamp + 0.04, windowNumber: window.windowNumber, context: nil,
+                    characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53),
+                    "Cannot create Escape event")
+                let pressEscape = Timer(timeInterval: 0.025, repeats: false) { _ in
+                    MainActor.assumeIsolated {
+                        beforeEscape = order()
+                        window.sendEvent(key)
+                        app.postEvent(mouseUp, atStart: true)
+                    }
+                }
+                RunLoop.main.add(pressEscape, forMode: .common)
+            } else {
+                app.postEvent(mouseUp, atStart: true)
+            }
             for (index, point) in screenPoints.enumerated().reversed() {
                 app.postEvent(try event(.leftMouseDragged, at: point, number: index + 1), atStart: true)
             }
@@ -85,7 +105,7 @@ private enum SidebarContextProbe {
             let controls = views(in: host).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
             return ["order": order(), "savedOrder": preferences.loadOrder().map(\.key), "saves": saves, "selections": selections,
                     "synchronousMilliseconds": synchronous, "settledMilliseconds": elapsed(clock), "liveHeap": allocated() - beforeBytes,
-                    "visibleControls": controls]
+                    "visibleControls": controls, "orderBeforeEscape": beforeEscape]
         }
         let initial = order()
         let blank = NSPoint(x: host.bounds.midX, y: host.bounds.midY)
@@ -96,14 +116,22 @@ private enum SidebarContextProbe {
         let committed = try await dragFirst(through: [intermediate, blank, blank], release: blank)
         let afterCommit = order()
         let cancelled = try await dragFirst(through: [intermediate, blank, outside], release: outside)
+        let escaped = try await dragFirst(through: [intermediate, blank, blank], release: blank, escape: true)
+        let centers = stack.arrangedSubviews.map { host.bounds.maxY - host.convert($0.frame, from: stack).midY }
         if !baseline {
             let expected = Array(initial.dropFirst()) + initial.prefix(1)
             try require(afterCommit == expected, "Dropping in the blank rail did not move the first icon to the end: \(afterCommit)")
-            try require(preferences.loadOrder().map(\.key) == expected && order() == expected && saves == 1,
+            try require(cancelled["savedOrder"] as? [String] == expected && cancelled["order"] as? [String] == expected
+                        && cancelled["saves"] as? Int == 1,
                         "Releasing outside the rail did not keep the saved order")
+            try require(escaped["orderBeforeEscape"] as? [String] == Array(expected.dropFirst()) + expected.prefix(1)
+                        && preferences.loadOrder().map(\.key) == expected && order() == expected && saves == 1,
+                        "Escape did not cancel the in-progress reorder: \(escaped)")
             try require(selections == 0, "Dragging triggered a sidebar tab click")
+            try require(zip(centers, [21.0, 57, 93, 129, 165, 201]).allSatisfy { abs($0 - $1) <= 0.5 },
+                        "The icon centers did not match the Windows grid: \(centers)")
         }
-        return ["initial": initial, "blankRail": committed, "outsideRail": cancelled]
+        return ["initial": initial, "blankRail": committed, "outsideRail": cancelled, "escaped": escaped, "centers": centers]
     }
 
     private static func projectFileMenus(_ app: NSApplication, baseline: Bool) async throws -> [String: Any] {

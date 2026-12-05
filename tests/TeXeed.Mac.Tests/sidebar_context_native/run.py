@@ -14,7 +14,8 @@ REPO = HERE.parents[2]
 
 def compile_probe(sources, executable):
     swift = [path for path in sorted(sources.glob("*.swift")) if path.name != "AppDelegate.swift"]
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *swift, HERE / "Probe.swift",
+    flags = ["-D", "RAIL_ESCAPE"] if "var onCancelPointerGesture" in (sources / "TeXeedWindow.swift").read_text() else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags, *swift, HERE / "Probe.swift",
                     "-o", executable], check=True, timeout=180)
 
 

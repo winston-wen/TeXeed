@@ -207,6 +207,7 @@ import UniformTypeIdentifiers
     }
 
     private func connect() {
+        window.onCancelPointerGesture = { [weak self] in self?.workspace.cancelSidebarReorder() ?? false }
         window.onPrimaryPointer = { [weak self] point in
             guard let self, let root = state.entry?.project.root,
                   let key = workspace.activeTab(atWindowPoint: point), key != focusedBaseTab else { return }

@@ -397,7 +397,8 @@ enum SidebarMode: Int, CaseIterable {
     private var localFilter: [SidebarMode: String] = [:]
     private let split = ChromeSplitView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
     private static let railWidth: CGFloat = 42
-    private static let railButtonHeight: CGFloat = 30
+    private static let railButtonHeight: CGFloat = 32
+    private static let railInset: CGFloat = 3
     private static let sidebarMinimum: CGFloat = 242
     private let railHost = SidebarRail()
     private let sidebarDivider = SidebarDivider()
@@ -1104,8 +1105,9 @@ enum SidebarMode: Int, CaseIterable {
         railHost.onDoubleClick = { [weak self] in self?.toggleSidebar() }
         rail.orientation = .vertical
         rail.alignment = .centerX
-        rail.edgeInsets = NSEdgeInsets(top: 7, left: 3, bottom: 0, right: 3)
         rail.spacing = 4
+        rail.edgeInsets = NSEdgeInsets(top: Self.railInset + rail.spacing / 2, left: Self.railInset,
+                                     bottom: rail.spacing / 2, right: Self.railInset + 1)
         rail.translatesAutoresizingMaskIntoConstraints = false
         railHost.addSubview(rail)
         NSLayoutConstraint.activate([
@@ -1124,7 +1126,7 @@ enum SidebarMode: Int, CaseIterable {
             button.setAccessibilityIdentifier("TeXeed.Sidebar.\(item.key)")
             let move = NSPanGestureRecognizer(target: self, action: #selector(moveRailButton(_:)))
             button.addGestureRecognizer(move)
-            button.widthAnchor.constraint(equalToConstant: 32).isActive = true
+            button.widthAnchor.constraint(equalToConstant: 33).isActive = true
             button.heightAnchor.constraint(equalToConstant: Self.railButtonHeight).isActive = true
             railButtons.append(button)
             rail.addArrangedSubview(button)
@@ -1241,6 +1243,13 @@ enum SidebarMode: Int, CaseIterable {
         }
     }
 
+    func cancelSidebarReorder() -> Bool {
+        guard let saved = railStartingOrder else { return false }
+        railStartingOrder = nil
+        setSidebarOrder(saved)
+        return true
+    }
+
     @objc private func moveRailButton(_ gesture: NSPanGestureRecognizer) {
         guard let button = gesture.view as? NSButton, let mode = SidebarMode(rawValue: button.tag) else { return }
         switch gesture.state {
@@ -1249,11 +1258,11 @@ enum SidebarMode: Int, CaseIterable {
                 railStartingOrder = sidebarOrder
                 railPanSuppressClicks = true
             }
-            guard railHost.bounds.contains(gesture.location(in: railHost)) else { return }
+            guard railStartingOrder != nil, railHost.bounds.contains(gesture.location(in: railHost)) else { return }
             let y = gesture.location(in: rail).y
             let distFromTop = rail.isFlipped ? y - rail.bounds.minY : rail.bounds.maxY - y
             let rowHeight = Self.railButtonHeight + rail.spacing
-            let index = min(sidebarOrder.count - 1, max(0, Int((distFromTop - rail.edgeInsets.top) / rowHeight)))
+            let index = min(sidebarOrder.count - 1, max(0, Int((distFromTop - Self.railInset) / rowHeight)))
             guard let from = sidebarOrder.firstIndex(of: mode), from != index else { return }
             var next = sidebarOrder
             next.remove(at: from)
@@ -1261,14 +1270,13 @@ enum SidebarMode: Int, CaseIterable {
             setSidebarOrder(next)
         case .ended:
             let point = gesture.location(in: railHost)
-            if railHost.bounds.contains(point), sidebarOrder != railStartingOrder {
+            if railHost.bounds.contains(point), let saved = railStartingOrder, sidebarOrder != saved {
                 onSidebarOrder?(sidebarOrder)
-            } else if let saved = railStartingOrder { setSidebarOrder(saved) }
-            railStartingOrder = nil
+                railStartingOrder = nil
+            } else { _ = cancelSidebarReorder() }
             DispatchQueue.main.async { [weak self] in self?.railPanSuppressClicks = false }
         case .cancelled, .failed:
-            if let saved = railStartingOrder { setSidebarOrder(saved) }
-            railStartingOrder = nil
+            _ = cancelSidebarReorder()
             railPanSuppressClicks = false
         default: break
         }
