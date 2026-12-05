@@ -1,0 +1,397 @@
+{
+  "baselineCommit": "687a6fa",
+  "baseline": {
+    "foregroundUnchanged": true,
+    "markdown": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "打印入口探针",
+        "statusVisible": true
+      }
+    },
+    "measurements": {
+      "initialLiveHeap": -708304,
+      "initialMilliseconds": 5.057333,
+      "initialVisibleControls": 35,
+      "markdownLiveHeap": 320,
+      "markdownMilliseconds": 0.000541,
+      "markdownVisibleControls": 19,
+      "missingClosedLiveHeap": 79680,
+      "missingClosedMilliseconds": 62.07825,
+      "missingClosedVisibleControls": 21,
+      "missingVisibleLiveHeap": 2986208,
+      "missingVisibleMilliseconds": 60.100542,
+      "missingVisibleVisibleControls": 35,
+      "texLiveHeap": 128,
+      "texMilliseconds": 0.000709,
+      "texVisibleControls": 34,
+      "welcomeLiveHeap": 384,
+      "welcomeMilliseconds": 0.000709,
+      "welcomeVisibleControls": 0
+    },
+    "missingClosed": {
+      "commandP": {
+        "errorCode": 260,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "error",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": 260,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "error",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": 260,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "error",
+        "status": "打印入口探针",
+        "statusVisible": true
+      }
+    },
+    "missingVisible": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "printed",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "printed",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "printed",
+        "status": "打印入口探针",
+        "statusVisible": true
+      }
+    },
+    "restoredClosed": {
+      "page": 2,
+      "rasterRendered": true,
+      "region": [
+        289.02083333333326,
+        172.4583333333327,
+        213.95833333333331,
+        267.08333333333314
+      ],
+      "sameBytes": true
+    },
+    "restoredVisible": {
+      "page": 2,
+      "rasterRendered": true,
+      "region": [
+        289.02083333333326,
+        172.4583333333327,
+        213.95833333333331,
+        267.08333333333314
+      ],
+      "sameBytes": true
+    },
+    "uncompiledTeX": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "打印入口探针",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "打印入口探针",
+        "statusVisible": true
+      }
+    },
+    "welcome": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "就绪",
+        "statusVisible": false
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "就绪",
+        "statusVisible": false
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "就绪",
+        "statusVisible": false
+      }
+    },
+    "hashes": {
+      "empty": "41907537feaee12577cb28b31d0480b2a7259b82238957a0e80df30d6df438d1",
+      "markdown": "5cdddf15d157ae421f826a72a60b93a16529a7e58cc9966fba07427e36f0a526",
+      "loaded": "41907537feaee12577cb28b31d0480b2a7259b82238957a0e80df30d6df438d1",
+      "pdf": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f"
+    },
+    "fixtureUnchanged": true
+  },
+  "candidate": {
+    "foregroundUnchanged": true,
+    "markdown": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      }
+    },
+    "measurements": {
+      "initialLiveHeap": 247648,
+      "initialMilliseconds": 3.043834,
+      "initialVisibleControls": 35,
+      "markdownLiveHeap": 37856,
+      "markdownMilliseconds": 0.521,
+      "markdownVisibleControls": 19,
+      "missingClosedLiveHeap": 63248,
+      "missingClosedMilliseconds": 65.274083,
+      "missingClosedVisibleControls": 21,
+      "missingVisibleLiveHeap": 2567536,
+      "missingVisibleMilliseconds": 61.577791,
+      "missingVisibleVisibleControls": 35,
+      "texLiveHeap": -1121808,
+      "texMilliseconds": 1.870083,
+      "texVisibleControls": 34,
+      "welcomeLiveHeap": 384,
+      "welcomeMilliseconds": 0.000584,
+      "welcomeVisibleControls": 0
+    },
+    "missingClosed": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      }
+    },
+    "missingVisible": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": true,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      }
+    },
+    "restoredClosed": {
+      "page": 2,
+      "rasterRendered": true,
+      "region": [
+        289.02083333333326,
+        172.4583333333327,
+        213.95833333333331,
+        267.08333333333314
+      ],
+      "sameBytes": true
+    },
+    "restoredVisible": {
+      "page": 2,
+      "rasterRendered": true,
+      "region": [
+        289.02083333333326,
+        172.4583333333327,
+        213.95833333333331,
+        267.08333333333314
+      ],
+      "sameBytes": true
+    },
+    "uncompiledTeX": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": true,
+        "menuEnabled": true,
+        "outcome": "message",
+        "status": "请先编译生成 PDF，再打印或查看打印预览。",
+        "statusVisible": true
+      }
+    },
+    "welcome": {
+      "commandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "就绪",
+        "statusVisible": false
+      },
+      "menu": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "就绪",
+        "statusVisible": false
+      },
+      "shiftCommandP": {
+        "errorCode": null,
+        "exportEnabled": false,
+        "handled": false,
+        "menuEnabled": false,
+        "outcome": "inactive",
+        "status": "就绪",
+        "statusVisible": false
+      }
+    },
+    "hashes": {
+      "empty": "41907537feaee12577cb28b31d0480b2a7259b82238957a0e80df30d6df438d1",
+      "markdown": "5cdddf15d157ae421f826a72a60b93a16529a7e58cc9966fba07427e36f0a526",
+      "loaded": "41907537feaee12577cb28b31d0480b2a7259b82238957a0e80df30d6df438d1",
+      "pdf": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f"
+    },
+    "fixtureUnchanged": true
+  }
+}

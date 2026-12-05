@@ -339,7 +339,7 @@ import UniformTypeIdentifiers
             self?.update()
             self?.schedulePendingWheelActivation()
         }
-        state.onProjectFileStatus = { [weak self] status in
+        state.onStatusMessage = { [weak self] status in
             guard let self else { return }
             workspace.setStatus(status, building: state.building, available: state.entry?.project.isMarkdown == false)
         }
@@ -2377,10 +2377,17 @@ import UniformTypeIdentifiers
     }
 
     @objc private func printPDF() {
-        guard let entry = outputEntry else { return }
+        guard state.entry != nil, !state.opening else { return }
+        let missingPDF = "请先编译生成 PDF，再打印或查看打印预览。"
+        var isDirectory: ObjCBool = false
+        guard let entry = outputEntry, let output = state.entries[entry], let path = output.pdfPath,
+              FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), !isDirectory.boolValue else {
+            state.updateStatusMessage(missingPDF)
+            return
+        }
         if let preview = previewForEntry(entry), preview.pageCount > 0 {
             preview.printDocument()
-        } else if let output = state.entries[entry], let path = output.pdfPath {
+        } else {
             let closed = hiddenPreviews.contains(entry)
             let saved = closed ? closedPrintViewports[entry] : nil
             let page = closed ? (previewReadings[entry]?.page ?? 1) - 1 : 0
@@ -2391,8 +2398,11 @@ import UniformTypeIdentifiers
                 try AdvancedPrintWindow.open(url: URL(fileURLWithPath: path),
                                              viewport: viewport ?? PDFPrintViewport(pageIndex: page, visiblePageRect: nil),
                                              owner: window)
+            } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+                state.updateStatusMessage(missingPDF)
+            } catch {
+                present(error)
             }
-            catch { present(error) }
         }
     }
 
@@ -2557,7 +2567,8 @@ import UniformTypeIdentifiers
             return state.activePath != nil
         case #selector(stop): return state.building
         case #selector(build), #selector(sync), #selector(showProjectPreview): return project?.isMarkdown == false && !state.opening
-        case #selector(printPDF), #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
+        case #selector(printPDF): return project != nil && !state.opening
+        case #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
         case #selector(closeTab): return welcomeAISettingsOpen || focusedBaseTab != nil
         case #selector(find): return AIWorkspaceView.focused(in: window) != nil || state.activePath != nil
         case #selector(replace), #selector(complete), #selector(indent), #selector(outdent):

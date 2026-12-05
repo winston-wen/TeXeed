@@ -54,7 +54,7 @@ import AppKit
     var followMode = 2
     var debounceMs = 1000
     var onState: (() -> Void)?
-    var onProjectFileStatus: ((String) -> Void)?
+    var onStatusMessage: ((String) -> Void)?
     var onPreview: ((String?) -> Void)?
     var onAICompilePreview: ((String, String) -> Bool)?
     var onError: ((Error) -> Void)?
@@ -83,9 +83,10 @@ import AppKit
         onState?()
     }
 
-    private func updateProjectFileStatus(_ text: String) {
+    // Command feedback can update the status bar without reloading the workspace.
+    func updateStatusMessage(_ text: String) {
         status = text
-        onProjectFileStatus?(text)
+        onStatusMessage?(text)
     }
 
     func opensMarkdownInCurrentWorkspace(_ path: String) -> Bool {
@@ -250,7 +251,7 @@ import AppKit
         let fromProjectFiles = willActivateFromProjectFiles != nil
         if let file = files[path] {
             if !file.isEditable {
-                if fromProjectFiles { updateProjectFileStatus("项目资源：\(file.relativePath)") }
+                if fromProjectFiles { updateStatusMessage("项目资源：\(file.relativePath)") }
                 else { NSWorkspace.shared.open(URL(fileURLWithPath: path)) }
                 return
             }
@@ -275,14 +276,14 @@ import AppKit
                 let file: ProjectFile = try await Bridge.required(request)
                 guard isCurrent() else { return }
                 if fromProjectFiles && !file.isEditable {
-                    updateProjectFileStatus("项目资源：\(file.relativePath)")
+                    updateStatusMessage("项目资源：\(file.relativePath)")
                     return
                 }
                 rememberFile(file)
                 selectSource(file.path, willActivateFromProjectFiles: willActivateFromProjectFiles)
             } catch {
                 guard isCurrent() else { return }
-                if fromProjectFiles { updateProjectFileStatus("无法打开项目文件：\(error.localizedDescription)") }
+                if fromProjectFiles { updateStatusMessage("无法打开项目文件：\(error.localizedDescription)") }
                 else { onError?(error) }
             }
         }
