@@ -298,6 +298,25 @@ import AppKit
         }
     }
 
+    private struct FileRenameTarget: Decodable { let path: String }
+
+    func validateProjectFileRename(_ path: String, name: String) async throws -> String {
+        guard let project = entry?.project, !opening else {
+            throw BridgeError(message: "当前项目已切换。")
+        }
+        let request = projectFileRenameRequest("validateProjectFileRename", project: project, path: path, name: name)
+        let result: FileRenameTarget = try await Bridge.required(request)
+        return cleaned(result.path)
+    }
+
+    private func projectFileRenameRequest(_ command: String, project: Project, path: String, name: String) -> BridgeRequest {
+        var request = BridgeRequest(command, project: project)
+        request.path = cleaned(path)
+        request.text = name
+        request.retainedPaths = entryOrder
+        return request
+    }
+
     func renameProjectFile(_ path: String, name: String, migratingUI: (String, String) -> Void) async throws {
         guard let project = entry?.project, !opening, !building else {
             throw BridgeError(message: "当前项目正在切换或编译，请稍后重命名。")
@@ -311,13 +330,9 @@ import AppKit
         updateStatus("正在重命名文件…")
         defer { opening = false; onState?() }
 
-        var request = BridgeRequest("renameProjectFile", project: project)
-        request.path = previous
-        request.text = name
-        request.retainedPaths = entryOrder
-        struct Rename: Decodable { let path: String }
+        let request = projectFileRenameRequest("renameProjectFile", project: project, path: previous, name: name)
         do {
-            let result: Rename = try await Bridge.required(request)
+            let result: FileRenameTarget = try await Bridge.required(request)
             let next = cleaned(result.path)
             if next != previous {
                 migrateRenamedFile(previous, to: next, root: project.root)

@@ -1,0 +1,344 @@
+{
+  "baseline": "f15a5fd",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "afterConfirmStatus": "AI 正在工作，请完成或停止后再重命名文件。",
+        "busyConfirmFeedbackMilliseconds": 364.7045,
+        "busyConfirmMilliseconds": 365.02575,
+        "busyMenuEnabled": true,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.181708,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "cancelled": true,
+        "currentSourceAndAIDrafts": [
+          "% retained source draft\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+          "仍未发送的独立草稿。"
+        ],
+        "idleCancelSettledMilliseconds": 633.006959,
+        "idleNativeNetHeapBytes": 1235424,
+        "idleOpenMilliseconds": 317.177417,
+        "idleSheetControls": 4,
+        "invalidMilliseconds": 75.616,
+        "invalidName": "同名文件或文件夹已存在。",
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      },
+      "baseline": {
+        "busyMenuEnabled": false,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.246209,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "idleCancelSettledMilliseconds": 631.758792,
+        "idleNativeNetHeapBytes": 1700256,
+        "idleOpenMilliseconds": 309.471792,
+        "idleSheetControls": 4,
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      }
+    },
+    {
+      "baseline": {
+        "busyMenuEnabled": false,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.185667,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "idleCancelSettledMilliseconds": 633.992833,
+        "idleNativeNetHeapBytes": 1268000,
+        "idleOpenMilliseconds": 317.694291,
+        "idleSheetControls": 4,
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      },
+      "candidate": {
+        "afterConfirmStatus": "AI 正在工作，请完成或停止后再重命名文件。",
+        "busyConfirmFeedbackMilliseconds": 339.778833,
+        "busyConfirmMilliseconds": 340.193583,
+        "busyMenuEnabled": true,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.201084,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "cancelled": true,
+        "currentSourceAndAIDrafts": [
+          "% retained source draft\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+          "仍未发送的独立草稿。"
+        ],
+        "idleCancelSettledMilliseconds": 625.564708,
+        "idleNativeNetHeapBytes": 1248128,
+        "idleOpenMilliseconds": 308.713542,
+        "idleSheetControls": 4,
+        "invalidMilliseconds": 73.028792,
+        "invalidName": "同名文件或文件夹已存在。",
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      }
+    },
+    {
+      "candidate": {
+        "afterConfirmStatus": "AI 正在工作，请完成或停止后再重命名文件。",
+        "busyConfirmFeedbackMilliseconds": 356.225209,
+        "busyConfirmMilliseconds": 356.586417,
+        "busyMenuEnabled": true,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.221166,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "cancelled": true,
+        "currentSourceAndAIDrafts": [
+          "% retained source draft\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+          "仍未发送的独立草稿。"
+        ],
+        "idleCancelSettledMilliseconds": 607.254542,
+        "idleNativeNetHeapBytes": 1689936,
+        "idleOpenMilliseconds": 299.957083,
+        "idleSheetControls": 4,
+        "invalidMilliseconds": 82.641208,
+        "invalidName": "同名文件或文件夹已存在。",
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      },
+      "baseline": {
+        "busyMenuEnabled": false,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.273708,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "idleCancelSettledMilliseconds": 631.111375,
+        "idleNativeNetHeapBytes": 1244032,
+        "idleOpenMilliseconds": 315.439125,
+        "idleSheetControls": 4,
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      }
+    },
+    {
+      "baseline": {
+        "busyMenuEnabled": false,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.372958,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "idleCancelSettledMilliseconds": 630.370792,
+        "idleNativeNetHeapBytes": 1696176,
+        "idleOpenMilliseconds": 313.462,
+        "idleSheetControls": 4,
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      },
+      "candidate": {
+        "afterConfirmStatus": "AI 正在工作，请完成或停止后再重命名文件。",
+        "busyConfirmFeedbackMilliseconds": 362.37375,
+        "busyConfirmMilliseconds": 362.663417,
+        "busyMenuEnabled": true,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.344958,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "cancelled": true,
+        "currentSourceAndAIDrafts": [
+          "% retained source draft\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+          "仍未发送的独立草稿。"
+        ],
+        "idleCancelSettledMilliseconds": 633.998167,
+        "idleNativeNetHeapBytes": 1213216,
+        "idleOpenMilliseconds": 310.280333,
+        "idleSheetControls": 4,
+        "invalidMilliseconds": 73.907667,
+        "invalidName": "同名文件或文件夹已存在。",
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      }
+    },
+    {
+      "candidate": {
+        "afterConfirmStatus": "AI 正在工作，请完成或停止后再重命名文件。",
+        "busyConfirmFeedbackMilliseconds": 373.802792,
+        "busyConfirmMilliseconds": 374.141708,
+        "busyMenuEnabled": true,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.266167,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "cancelled": true,
+        "currentSourceAndAIDrafts": [
+          "% retained source draft\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+          "仍未发送的独立草稿。"
+        ],
+        "idleCancelSettledMilliseconds": 636.351708,
+        "idleNativeNetHeapBytes": 1671472,
+        "idleOpenMilliseconds": 316.341583,
+        "idleSheetControls": 4,
+        "invalidMilliseconds": 72.75125,
+        "invalidName": "同名文件或文件夹已存在。",
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      },
+      "baseline": {
+        "busyMenuEnabled": false,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.259917,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "idleCancelSettledMilliseconds": 618.46975,
+        "idleNativeNetHeapBytes": 1678272,
+        "idleOpenMilliseconds": 309.430417,
+        "idleSheetControls": 4,
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      }
+    },
+    {
+      "baseline": {
+        "busyMenuEnabled": false,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.229875,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "idleCancelSettledMilliseconds": 624.775667,
+        "idleNativeNetHeapBytes": 1244448,
+        "idleOpenMilliseconds": 307.516417,
+        "idleSheetControls": 4,
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      },
+      "candidate": {
+        "afterConfirmStatus": "AI 正在工作，请完成或停止后再重命名文件。",
+        "busyConfirmFeedbackMilliseconds": 339.073292,
+        "busyConfirmMilliseconds": 339.507583,
+        "busyMenuEnabled": true,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.188875,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "cancelled": true,
+        "currentSourceAndAIDrafts": [
+          "% retained source draft\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+          "仍未发送的独立草稿。"
+        ],
+        "idleCancelSettledMilliseconds": 628.499958,
+        "idleNativeNetHeapBytes": 1231440,
+        "idleOpenMilliseconds": 311.760292,
+        "idleSheetControls": 4,
+        "invalidMilliseconds": 76.129166,
+        "invalidName": "同名文件或文件夹已存在。",
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      }
+    },
+    {
+      "candidate": {
+        "afterConfirmStatus": "AI 正在工作，请完成或停止后再重命名文件。",
+        "busyConfirmFeedbackMilliseconds": 331.239333,
+        "busyConfirmMilliseconds": 331.596792,
+        "busyMenuEnabled": true,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.233958,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "cancelled": true,
+        "currentSourceAndAIDrafts": [
+          "% retained source draft\n\\documentclass{article}\n\\begin{document}Test.\\end{document}\n",
+          "仍未发送的独立草稿。"
+        ],
+        "idleCancelSettledMilliseconds": 620.311416,
+        "idleNativeNetHeapBytes": 1256864,
+        "idleOpenMilliseconds": 306.314541,
+        "idleSheetControls": 4,
+        "invalidMilliseconds": 69.917083,
+        "invalidName": "同名文件或文件夹已存在。",
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      },
+      "baseline": {
+        "busyMenuEnabled": false,
+        "busyMenuItems": 2,
+        "busyMenuMilliseconds": 0.235625,
+        "busyMenuNativeNetHeapBytes": 2016,
+        "idleCancelSettledMilliseconds": 616.295542,
+        "idleNativeNetHeapBytes": 1327648,
+        "idleOpenMilliseconds": 307.158125,
+        "idleSheetControls": 4,
+        "modelResponseCompleted": true,
+        "sourceBytesUnchanged": true,
+        "preservedModificationTimes": true,
+        "fixtureSHA256": {
+          "main.tex": "cbd70c6e1d88538646cef93d4aba655fc4e047ef99976ad61c4da1d898790d1b",
+          "side.md": "3d0e01c456a06ac5a33738f9ca4b755958c98b722978ce2879406ac868f166b8",
+          "occupied.md": "127d29d5b4ec69129ec757b4a3cf64fed7a4dee34524ba4260be401993ffb0a1"
+        }
+      }
+    }
+  ],
+  "macOS": "27.2.1",
+  "hardware": "Apple M6"
+}

@@ -1,0 +1,30 @@
+{
+  "result": [
+    {
+      "file": "side.md",
+      "requested": "moved.md",
+      "ok": true,
+      "error": null
+    },
+    {
+      "file": "side.md",
+      "requested": "occupied.md",
+      "ok": false,
+      "error": "同名文件或文件夹已存在。"
+    },
+    {
+      "file": "side.md",
+      "requested": "CON.md",
+      "ok": false,
+      "error": "请输入有效的文件名，不包含路径分隔符或 Windows 保留名称。"
+    },
+    {
+      "file": "link.md",
+      "requested": "moved.md",
+      "ok": false,
+      "error": "不能重命名符号链接中的文件。"
+    }
+  ],
+  "projectFilesUnchanged": true,
+  "notebookHomeStillEmpty": true
+}

@@ -412,7 +412,7 @@ import UniformTypeIdentifiers
         workspace.onPriority = { [weak self] path, add in self?.setPriority(path, add: add) }
         workspace.canRenameFile = { [weak self] in
             guard let self else { return false }
-            return state.entry != nil && !state.opening && !state.building && aiControllers.allSatisfy(\.canRenameProjectFile)
+            return state.entry != nil && !state.opening && (!state.building || aiControllers.contains(where: \.hasProjectFileRenameConflict))
         }
         workspace.onRenameFile = { [weak self] path in self?.renameProjectFile(path) }
         workspace.onSidebarOrder = { [weak self] order in
@@ -1160,6 +1160,7 @@ import UniformTypeIdentifiers
     private func renameProjectFile(_ path: String) {
         guard !waitForMarkdownEdit({ $0.renameProjectFile(path) }), workspace.canRenameFile?() == true,
               let root = state.entry?.project.root, window.attachedSheet == nil else { return }
+        let session = state.projectSession
         let sheet = TeXeedWindow(contentRect: NSRect(x: 0, y: 0, width: 348, height: 126),
                                  styleMask: [.titled], backing: .buffered, defer: false)
         sheet.title = "重命名"
@@ -1196,7 +1197,6 @@ import UniformTypeIdentifiers
         confirm.fire = { [weak self, weak sheet, weak confirm, weak cancel] in
             guard let self, let sheet, let confirm, let cancel, confirm.isEnabled else { return }
             let proposed = input.stringValue
-            if proposed == name { window.endSheet(sheet, returnCode: .OK); return }
             confirm.isEnabled = false
             cancel.isEnabled = false
             input.isEditable = false
@@ -1204,8 +1204,21 @@ import UniformTypeIdentifiers
             Task { [weak self, weak sheet] in
                 guard let self, let sheet else { return }
                 do {
-                    try await performProjectFileRename(path, name: proposed, root: root)
+                    let next = try await state.validateProjectFileRename(path, name: proposed)
+                    guard window.attachedSheet === sheet else { return }
+                    guard state.projectSession == session, state.entry?.project.root == root else {
+                        throw BridgeError(message: "当前项目已切换。")
+                    }
+                    if aiControllers.contains(where: \.hasProjectFileRenameConflict) {
+                        throw ProjectFileRenameConflict.assistantWorking
+                    }
+                    if next != URL(fileURLWithPath: path).standardizedFileURL.path {
+                        try await performProjectFileRename(path, name: proposed, root: root)
+                    }
                     window.endSheet(sheet, returnCode: .OK)
+                } catch ProjectFileRenameConflict.assistantWorking {
+                    window.endSheet(sheet, returnCode: .OK)
+                    state.updateStatusMessage("AI 正在工作，请完成或停止后再重命名文件。")
                 } catch let failure {
                     error.stringValue = failure.localizedDescription
                     input.isEditable = true

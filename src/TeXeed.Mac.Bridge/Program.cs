@@ -74,6 +74,7 @@ internal static partial class Program
             return new { Pages = await PdfCropBands.ReadAsync(path, Required(request.Text, "text"), ct), Layouts = TexPageLayout.Read(path) };
         }
         if (request.Command == BridgeCommand.PageLayouts) return TexPageLayout.Read(Required(request.PdfPath, "pdfPath"));
+        if (request.Command == BridgeCommand.ValidateProjectFileRename) return ValidateProjectFileRename(request);
         if (request.Command == BridgeCommand.RenameProjectFile) return await RenameProjectFileAsync(request, ct);
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiPendingDocumentAnnotations or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
@@ -205,7 +206,7 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
+        Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, ValidateProjectFileRename, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
         AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiBookmarkUpdate, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,

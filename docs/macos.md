@@ -127,6 +127,8 @@ Win 0.6.20（`2235abb`）与 Mac 在 520 × 640 的阅读区打开 SHA-256 一�
 
 项目树右键或 Control+点击文件行时，菜单命令作用于鼠标所在文件，原有选中项保持。TeX 文件提供「作为主文件打开」「重命名」「优先显示」。已置顶的文件可取消优先显示。单击文件夹可展开或收起，右键菜单只用于文件行。 [项目树原生复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
 
+AI 请求运行时仍可从文件行打开「重命名」。名称无效时在对话框内显示原因，取消保留当时的状态。确认有效名称后返回工作区，状态栏提示「AI 正在工作，请完成或停止后再重命名文件。」。 [原生复测](../tests/performance-baselines/macos-project-rename-busy-20261206/README.md)
+
 「项目文件」按 Windows 的文件名规则忽略大小写，区分预组字符和组合字符序列，并展开命中文件的父目录。清空后恢复原目录展开状态，保留活动源码和光标位置。空项目目录显示「目录为空」。同一项目切换主文件时，当前筛选和目录展开状态随项目保留。 [文件名筛选复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)
 
 同级目录排在文件前，各组按 Windows 的文件名字符顺序排列。例如 `chapter10.tex` 排在 `chapter2.tex` 前。筛选结果沿用同一顺序。 [项目树顺序复测](../tests/TeXeed.Mac.Tests/workspace_native/run.py)

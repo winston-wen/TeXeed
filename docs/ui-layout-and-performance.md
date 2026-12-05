@@ -1730,6 +1730,12 @@ Windows 原版 `2235abb` 用同一 ResearchNote 复测单击、两种初始折�
 
 在 Apple M6、macOS 27.2.1 以同一组文件行和 AppKit 右键事件对照构建 18 `44b12f8`。交错预热一对后采五对。文件行布局中位耗时为 4.38→4.52 ms，净在用堆为 697,376→695,120 B，可见控件保持 14 个。基准在文件文字上未打开菜单，候选从右键至 AppKit 开始跟踪菜单的中位数为 7.27 ms。同一进程后续用 Control 点击只读行，菜单跟踪中位数为 0.50 ms。首次文件菜单在测试关闭并等待 65 ms 后净在用堆中位数为 709,840 B，包含原生弹窗和 AppKit 缓存。项目树按需构建文件菜单。空白处无菜单，收尾净堆中位数为 44,304→−1,600 B。用 `sidebar_context_native/run.py --project-files` 复测命令与选择状态。 [逐次样本](../tests/performance-baselines/macos-project-tree-20261205/native.json)
 
+### macOS AI 忙态下的项目文件重命名
+
+Apple M6、macOS 27.2.1 上以构建 77 `f15a5fd` 和候选的优化 AppKit 探针交错预热一对，再测七对独立进程。两版均先打开并取消空闲命名框，随后保持同一回环 Responses 请求，再右键同一项目文件。空闲命名框首次打开的配对中位差为 −0.84 ms，取消并等待主队列重排为 +3.63 ms，净在用堆为 −19,872 B，配对范围 −482,960 至 +445,904 B，均有四个控件。校准前把空闲场景放在忙态之后，只有候选预先创建过命名框，无法用其净堆差判断改动。 [步骤及逐次样本](../tests/performance-baselines/macos-project-rename-busy-20261206/)
+
+忙态构建菜单的配对中位差为 −0.028 ms，净在用堆均为 2,016 B，保留两项。基线禁用重命名，候选校验冲突并在窗内提示的中位数为 73.91 ms。候选确认有效名称到状态栏提示和关窗分别为 356.23、356.59 ms，均经过只读桥接校验和 AppKit 收起。空闲两版开、关框各约 310 ms。 [原生样本](../tests/performance-baselines/macos-project-rename-busy-20261206/native.json) · [只读桥接复测](../tests/performance-baselines/macos-project-rename-busy-20261206/bridge-validation.json)
+
 ### macOS 项目树目录和展开状态（2026-12-05）
 
 Windows 原版 `2235abb` 的真实项目树显示空目录和 NTFS 目录联接，两者展开后均无子项，右键也无菜单。Mac 专项使用相同的已加载 TeX 文件、只读文件和空目录，并以目录符号链接复测。外部链接和指向项目内部目录的链接均只显示当前行。实体目录中的文件只列一次。搜索打开命中项的上级目录，清空搜索和切回文件视图均恢复手动展开状态。

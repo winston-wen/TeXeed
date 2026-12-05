@@ -1,5 +1,9 @@
 import AppKit
 
+enum ProjectFileRenameConflict: Error {
+    case assistantWorking
+}
+
 @MainActor final class AIWorkspaceController {
     private let view: AIWorkspaceView
     private weak var window: NSWindow?
@@ -132,9 +136,7 @@ import AppKit
     }
 
     var hasCleanup: Bool { !cleanupTasks.isEmpty }
-    var canRenameProjectFile: Bool {
-        !renamingProjectFile && sendTask == nil && queueTask == nil && !openingRevision && revisionPanel == nil
-    }
+    var hasProjectFileRenameConflict: Bool { sendTask != nil || queueTask != nil }
 
     func flushForHistory() async throws {
         try await flushDraft()
@@ -142,7 +144,10 @@ import AppKit
     }
 
     func withProjectFileRename(root projectRoot: String, operation: () async throws -> Void) async throws {
-        guard canRenameProjectFile else { throw BridgeError(message: "请先完成当前 AI 请求或回答整理。") }
+        guard !hasProjectFileRenameConflict else { throw ProjectFileRenameConflict.assistantWorking }
+        guard !renamingProjectFile, !openingRevision, revisionPanel == nil else {
+            throw BridgeError(message: "请先完成当前 AI 请求或回答整理。")
+        }
         renamingProjectFile = true
         defer { renamingProjectFile = false }
         if root == projectRoot {

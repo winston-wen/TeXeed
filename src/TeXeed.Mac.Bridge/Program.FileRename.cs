@@ -7,7 +7,7 @@ namespace TeXeed.Mac.Bridge;
 
 internal static partial class Program
 {
-    private static async Task<object> RenameProjectFileAsync(BridgeRequest request, CancellationToken ct)
+    private static (string Root, string Previous, string Next) ResolveProjectFileRename(BridgeRequest request)
     {
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Required(request.Root, "root")));
         var previous = Path.GetFullPath(Required(request.Path, "path"), root);
@@ -19,19 +19,39 @@ internal static partial class Program
         if (Path.IsPathRooted(from) || from == "." || from == ".." || from.StartsWith("../", StringComparison.Ordinal))
             throw new IOException("文件不属于当前项目。");
         var next = Path.Combine(Path.GetDirectoryName(previous)!, name);
-        var to = Path.GetRelativePath(root, next).Replace('\\', '/');
         if ((request.RetainedPaths ?? []).Contains(previous, StringComparer.Ordinal) &&
             ProjectFile.IsMarkdownPath(previous) != ProjectFile.IsMarkdownPath(next))
             throw new ArgumentException("当前主文件须保留文档格式。Markdown 主文件使用 .md 或 .markdown。");
-        using var access = await OpenNotebookLockAsync(root, ct);
+        return (root, previous, next);
+    }
+
+    private static void CheckProjectFileRename(string root, string previous, string next)
+    {
         if (!File.Exists(previous)) throw new FileNotFoundException("找不到要重命名的文件。", previous);
         for (var current = previous; current != root; current = Path.GetDirectoryName(current)!)
             if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("不能重命名符号链接中的文件。");
-        if (previous == next) return new { Path = next };
         if (!previous.Equals(next, StringComparison.OrdinalIgnoreCase) && (File.Exists(next) || Directory.Exists(next)))
             throw new IOException("同名文件或文件夹已存在。");
+    }
 
+    private static object ValidateProjectFileRename(BridgeRequest request)
+    {
+        var (root, previous, next) = ResolveProjectFileRename(request);
+        CheckProjectFileRename(root, previous, next);
+        return new { Path = next };
+    }
+
+    private static async Task<object> RenameProjectFileAsync(BridgeRequest request, CancellationToken ct)
+    {
+        var (root, previous, next) = ResolveProjectFileRename(request);
+        using var access = await OpenNotebookLockAsync(root, ct);
+        CheckProjectFileRename(root, previous, next);
+        if (previous == next) return new { Path = next };
+
+        var name = Path.GetFileName(next);
+        var from = Path.GetRelativePath(root, previous).Replace('\\', '/');
+        var to = Path.GetRelativePath(root, next).Replace('\\', '/');
         var changed = false;
         var notebook = File.Exists(AiStorage.NotebookPath(root)) ? AiStorage.Load(root) : null;
         if (notebook is not null)
