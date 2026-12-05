@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Test Markdown directory, same-root Open and focused Save in a hidden AppKit workspace."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import statistics
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
+
+
+def build(source_root, directory):
+    sources = directory / "sources"
+    shutil.copytree(source_root / SOURCES, sources)
+    application = sources / "AppDelegate.swift"
+    code = application.read_text()
+    start = code.index("@main struct TeXeedMain")
+    end = code.index("@MainActor final class AppDelegate")
+    code = code[:start] + code[end:]
+    launch = "        window.makeKeyAndOrderFront(nil)\n        NSApp.activate(ignoringOtherApps: true)\n"
+    if launch not in code:
+        raise RuntimeError("Cannot remove app launch presentation for this offscreen probe")
+    application.write_text(code.replace(launch, "", 1))
+    binary = directory / "probe"
+    subprocess.run(["swiftc", "-O", "-j", "6", "-swift-version", "5", "-parse-as-library",
+                    *sorted(sources.glob("*.swift")), HERE / "Probe.swift", "-o", binary],
+                   check=True, timeout=180)
+    return binary
+
+
+def trial(binary, bridge, directory, phase, before=False):
+    directory.mkdir(parents=True, exist_ok=True)
+    project = directory / "project"
+    (project / "assets").mkdir(parents=True)
+    (project / "main.md").write_bytes("# 主文稿\n\n正文 **原样**。\n".encode())
+    (project / "sibling.md").write_bytes("# 同目录\n\n第二份 Markdown。\n".encode())
+    (project / "assets/sample.txt").write_bytes(b"plain asset\n")
+    home = directory / "home"
+    home.mkdir()
+    env = dict(os.environ, TEXEED_HOME=str(directory / "core"), CFFIXED_USER_HOME=str(home),
+               TEXEED_MAC_BRIDGE=str(bridge), TEXEED_MARKDOWN_WORKSPACE_PROJECT=str(project),
+               TEXEED_MARKDOWN_WORKSPACE_PHASE=phase)
+    if phase == "race":
+        gate = directory / "gate"
+        gate.mkdir()
+        env.update(TEXEED_MAC_BRIDGE=str(HERE / "read_gate.py"), TEXEED_MARKDOWN_REAL_BRIDGE=str(bridge),
+                   TEXEED_MARKDOWN_WORKSPACE_GATE=str(gate))
+    command = [binary, "--before"] if before else [binary]
+    result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=35)
+    (directory / "probe.log").write_text(result.stdout + result.stderr)
+    if result.returncode:
+        raise RuntimeError(result.stdout + result.stderr)
+    return json.loads(result.stdout)
+
+
+def measure(candidate, baseline, bridge, directory, count):
+    pairs = []
+    for index in range(count):
+        pair = {}
+        builds = [("baseline", baseline), ("candidate", candidate)]
+        if index % 2:
+            builds.reverse()
+        for label, binary in builds:
+            pair[label] = {
+                phase: trial(binary, bridge, directory / f"{index + 1}-{label}-{phase}", phase, label == "baseline")
+                for phase in ("catalogue", "open", "save")
+            }
+        pairs.append(pair)
+        print(f"Paired directory, open and save {index + 1}/{count}", flush=True)
+    medians = {}
+    for phase in ("catalogue", "open", "save"):
+        timing = "directory" if phase == "catalogue" else phase
+        medians[phase] = {}
+        for key in ("milliseconds", "netLiveHeap", "visibleControls"):
+            before = [pair["baseline"][phase][timing][key] for pair in pairs]
+            after = [pair["candidate"][phase][timing][key] for pair in pairs]
+            medians[phase][key] = {
+                "baseline": statistics.median(before), "candidate": statistics.median(after),
+                "pairedDelta": statistics.median(b - a for a, b in zip(before, after)),
+            }
+    return {"medians": medians, "pairs": pairs}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bridge", type=Path, required=True)
+    parser.add_argument("--source-root", type=Path, default=REPO)
+    parser.add_argument("--binary", type=Path)
+    parser.add_argument("--before", action="store_true")
+    parser.add_argument("--paired-before", type=Path)
+    parser.add_argument("--save-attribution", action="store_true")
+    parser.add_argument("--samples", type=int, default=7)
+    parser.add_argument("--output", type=Path, default=REPO / "artifacts/markdown-project-workspace")
+    args = parser.parse_args()
+    if args.paired_before and (not args.binary or args.before or args.samples < 1):
+        parser.error("--paired-before requires --binary, a positive --samples count and candidate mode")
+    if args.save_attribution and (args.paired_before or args.samples < 1):
+        parser.error("--save-attribution requires a positive --samples count and no paired binary")
+    args.output.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="native-", dir=args.output.resolve()))
+    print(directory, flush=True)
+    binary = args.binary.resolve() if args.binary else build(args.source_root.resolve(), directory)
+    bridge = args.bridge.resolve()
+    if args.paired_before:
+        evidence = measure(binary, args.paired_before.resolve(), bridge, directory, args.samples)
+        print(json.dumps(evidence["medians"], ensure_ascii=False, indent=2, sort_keys=True))
+    elif args.save_attribution:
+        evidence = {"saveAttribution": [
+            trial(binary, bridge, directory / f"save-attribution-{index + 1}", "save-attribution", args.before)
+            for index in range(args.samples)
+        ]}
+        print(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True))
+    else:
+        phases = ("catalogue", "open", "save", "race") if args.before else ("catalogue", "open", "dirty-open", "save", "tree", "race")
+        evidence = {phase: trial(binary, bridge, directory / phase, phase, args.before) for phase in phases}
+        print(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True))
+    (directory / "evidence.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

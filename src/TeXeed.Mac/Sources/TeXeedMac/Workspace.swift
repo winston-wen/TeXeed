@@ -64,6 +64,7 @@ import AppKit
     private var openingTask: Task<Void, Never>?
     private var entryRestoreTask: Task<Void, Never>?
     private var syncRevision = 0
+    private var sourceSelectionRevision = 0
     private enum BuildRequest { case automatic, explicit }
     private var queuedBuild: BuildRequest?
     private var queuedMarkdownSaves: Set<String> = []
@@ -80,6 +81,11 @@ import AppKit
         onState?()
     }
 
+    func opensMarkdownInCurrentWorkspace(_ path: String) -> Bool {
+        guard !building, !opening, let root = entry?.project.root, isMarkdown(path) else { return false }
+        return path.hasPrefix(root.hasSuffix("/") ? root : root + "/")
+    }
+
     func open(_ path: String, asSeparate separate: Bool = false, restoredPaths: [String] = [], rootHint: String? = nil) {
         guard !building, !opening else { return }
         let path = cleaned(path)
@@ -88,11 +94,6 @@ import AppKit
             return
         }
         let previous = entry?.project
-        if !separate, let previous, !previous.isMarkdown, isMarkdown(path),
-           path.hasPrefix(previous.root.hasSuffix("/") ? previous.root : previous.root + "/") {
-            selectSource(path)
-            return
-        }
         let scopedRoot = previous.flatMap { project -> String? in
             guard !separate, !project.isMarkdown, !isMarkdown(path),
                   path.hasPrefix(project.root.hasSuffix("/") ? project.root : project.root + "/")
@@ -237,6 +238,7 @@ import AppKit
     }
 
     func selectSource(_ rawPath: String) {
+        sourceSelectionRevision += 1
         let path = cleaned(rawPath)
         if let file = files[path] {
             if !file.isEditable {
@@ -249,18 +251,23 @@ import AppKit
             return
         }
         guard let root = entry?.project.root else { return }
+        let session = projectSession
+        let revision = sourceSelectionRevision
         Task { [weak self] in
             guard let self else { return }
+            @MainActor func isCurrent() -> Bool {
+                !opening && projectSession == session && sourceSelectionRevision == revision && entry?.project.root == root
+            }
             do {
                 var request = BridgeRequest("read")
                 request.root = root
                 request.path = path
                 let file: ProjectFile = try await Bridge.required(request)
-                guard entry?.project.root == root else { return }
+                guard isCurrent() else { return }
                 rememberFile(file)
                 selectSource(file.path)
             } catch {
-                onError?(error)
+                if isCurrent() { onError?(error) }
             }
         }
     }
@@ -576,7 +583,7 @@ import AppKit
 
     func save() {
         guard let path = activePath else { return }
-        if activeFile?.kind == "markdown" {
+        if entry?.project.isMarkdown == true || activeFile?.kind == "markdown" {
             runBuild(compile: false, markdown: [path])
         } else {
             build()
@@ -669,6 +676,11 @@ import AppKit
         return syncRevision == revision && entries[key]?.pdfPath == pdfPath ? source : nil
     }
 
+    private var documentSaveStatus: String {
+        guard entry?.project.isMarkdown == true else { return "已保存" }
+        return dirty.isEmpty ? "所有修改已保存" : "保存完成 · 仍有更新的未保存修改"
+    }
+
     private func runBuild(compile: Bool, markdown: Set<String> = [], automatic: Bool = false) {
         guard !opening, let project = entry?.project, !automatic || livePreview else { return }
         if building {
@@ -685,7 +697,7 @@ import AppKit
             if compile { return !isMarkdown(filePath) && filePath.hasPrefix(root) }
             return markdown.contains(filePath)
         }
-        if !compile, snapshot.isEmpty { updateStatus("已保存"); return }
+        if !compile, snapshot.isEmpty { updateStatus(documentSaveStatus); return }
         building = true
         if compile {
             syncRevision += 1
@@ -697,7 +709,10 @@ import AppKit
             defer { buildTask = nil; finishBuild() }
             do {
                 let current = try await write(snapshot, project: project)
-                guard compile else { updateStatus("已保存"); return }
+                guard compile else {
+                    updateStatus(documentSaveStatus)
+                    return
+                }
                 let (result, _) = try await compileSavedProject(current)
                 if result.success { onPreview?(result.pdfPath) }
                 updateStatus(compilationStatus(result))

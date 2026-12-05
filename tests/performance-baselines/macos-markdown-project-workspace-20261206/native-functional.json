@@ -1,0 +1,181 @@
+{
+  "version": "TeXeed 0.6.20",
+  "method": "Hidden AppKit workspace, product AppDelegate and source editor, signed B66 dotnet bridge and separate temporary fixtures",
+  "open": "NSApplicationDelegate open-document callback with a chosen path, in a hidden AppKit window",
+  "tree": "Native NSTableView mouse tracking, including the actual filtered row and folder disclosure path",
+  "save": "Application File menu validation and Command+S NSEvent dispatched in process",
+  "race": "Delay the first bridge read of sibling.md until after reclicking the main tab; release, then open sibling.md again",
+  "builds": {
+    "B65": {
+      "open": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "openedTabs": [
+          "sibling.md"
+        ],
+        "representedDocument": "sibling.md",
+        "siblingEditorFocus": true
+      },
+      "race": {
+        "activeEditorAfterStaleRead": "main.md",
+        "activeModelAfterStaleRead": "sibling.md",
+        "foregroundUnchanged": true,
+        "freshSiblingOpened": true,
+        "markdownDiskUnchanged": true,
+        "staleReadOpenedTab": true
+      },
+      "save": {
+        "assetWritten": false,
+        "foregroundUnchanged": true,
+        "mainCaret": 8,
+        "markdownDiskUnchanged": true,
+        "saveMenu": "保存",
+        "status": null
+      },
+      "catalogue": {
+        "filterSiblingRows": [],
+        "noMatchesMessage": true,
+        "siblingVisibleThroughSidebar": false,
+        "unfilteredRows": [
+          "main.md · 主文件"
+        ]
+      }
+    },
+    "B65 with open and save changes only": {
+      "dirty-open": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "openedTabs": [
+          "main.md",
+          "sibling.md"
+        ],
+        "representedDocument": "main.md",
+        "siblingEditorFocus": true
+      },
+      "open": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "openedTabs": [
+          "main.md",
+          "sibling.md"
+        ],
+        "representedDocument": "main.md",
+        "siblingEditorFocus": true
+      },
+      "race": {
+        "activeEditorAfterStaleRead": "main.md",
+        "activeModelAfterStaleRead": "main.md",
+        "foregroundUnchanged": true,
+        "freshSiblingOpened": true,
+        "markdownDiskUnchanged": true,
+        "staleReadOpenedTab": false
+      },
+      "save": {
+        "assetWritten": true,
+        "foregroundUnchanged": true,
+        "mainCaret": 8,
+        "markdownDiskUnchanged": true,
+        "saveMenu": "保存",
+        "status": "保存完成 · 仍有更新的未保存修改"
+      },
+      "catalogue": {
+        "tested": false,
+        "includedChanges": false
+      }
+    },
+    "B66 e940a2e": {
+      "catalogue": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "siblingFilterRows": [],
+        "unfilteredRows": [
+          "main.md · 主文件"
+        ]
+      },
+      "open": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "openedTabs": [
+          "sibling.md"
+        ],
+        "representedDocument": "sibling.md",
+        "siblingEditorFocus": true
+      },
+      "race": {
+        "activeEditorAfterStaleRead": "main.md",
+        "activeModelAfterStaleRead": "sibling.md",
+        "foregroundUnchanged": true,
+        "freshSiblingOpened": true,
+        "markdownDiskUnchanged": true,
+        "staleReadOpenedTab": true
+      },
+      "save": {
+        "assetWritten": false,
+        "foregroundUnchanged": true,
+        "mainCaret": 8,
+        "markdownDiskUnchanged": true,
+        "saveMenu": "保存",
+        "status": null
+      }
+    },
+    "B67 full workspace candidate": {
+      "catalogue": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "siblingFilterRows": [
+          "sibling.md"
+        ],
+        "unfilteredRows": [
+          "assets",
+          "main.md · 主文件",
+          "sibling.md"
+        ]
+      },
+      "dirty-open": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "openedTabs": [
+          "main.md",
+          "sibling.md"
+        ],
+        "representedDocument": "main.md",
+        "siblingEditorFocus": true
+      },
+      "open": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "openedTabs": [
+          "main.md",
+          "sibling.md"
+        ],
+        "representedDocument": "main.md",
+        "siblingEditorFocus": true
+      },
+      "race": {
+        "activeEditorAfterStaleRead": "main.md",
+        "activeModelAfterStaleRead": "main.md",
+        "foregroundUnchanged": true,
+        "freshSiblingOpened": true,
+        "markdownDiskUnchanged": true,
+        "staleReadOpenedTab": false
+      },
+      "save": {
+        "assetWritten": true,
+        "foregroundUnchanged": true,
+        "mainCaret": 8,
+        "markdownDiskUnchanged": true,
+        "saveMenu": "保存",
+        "status": "保存完成 · 仍有更新的未保存修改"
+      },
+      "tree": {
+        "assetOnlySave": true,
+        "emptySaveUnchanged": true,
+        "foregroundUnchanged": true,
+        "mainSavedSeparately": true,
+        "returnedMainCaret": 8,
+        "treeRetainedFocus": true,
+        "watcherAddAndRemove": true
+      }
+    }
+  }
+}

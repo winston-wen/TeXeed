@@ -1,0 +1,180 @@
+{
+  "build": "TeXeed Mac B67 full workspace candidate",
+  "method": "Same hidden AppKit window. Keep the current main.md draft unsaved. Wait 650 ms after each asset edit to settle editing and indexing; dispatch original menu keyboard equivalent and time it through real disk bytes and status rendering. Third invocation repeats without a further edit, checks unchanged file modification time, and keeps the same partial save status.",
+  "heap": "AppKit process live malloc bytes relative to the beginning of each invocation, measured 70 and 520 ms after completion",
+  "summary": {
+    "save": {
+      "milliseconds": {
+        "median": 129.228083,
+        "range": [
+          118.164209,
+          137.765458
+        ]
+      },
+      "netLiveHeap": {
+        "median": 235296,
+        "range": [
+          226944,
+          254576
+        ]
+      },
+      "netLiveHeapAt520ms": {
+        "median": 240224,
+        "range": [
+          227776,
+          254816
+        ]
+      },
+      "visibleControls": {
+        "median": 20,
+        "range": [
+          20,
+          20
+        ]
+      }
+    },
+    "repeatDiskSave": {
+      "milliseconds": {
+        "median": 126.406042,
+        "range": [
+          113.957834,
+          132.27175
+        ]
+      },
+      "netLiveHeap": {
+        "median": 3568,
+        "range": [
+          3536,
+          12976
+        ]
+      },
+      "netLiveHeapAt520ms": {
+        "median": 9488,
+        "range": [
+          9456,
+          16816
+        ]
+      },
+      "visibleControls": {
+        "median": 20,
+        "range": [
+          20,
+          20
+        ]
+      }
+    },
+    "emptySnapshot": {
+      "milliseconds": {
+        "median": 1.611458,
+        "range": [
+          1.550417,
+          4.870334
+        ]
+      },
+      "netLiveHeap": {
+        "median": -320,
+        "range": [
+          -736,
+          768
+        ]
+      },
+      "netLiveHeapAt520ms": {
+        "median": -704,
+        "range": [
+          -1120,
+          384
+        ]
+      },
+      "visibleControls": {
+        "median": 20,
+        "range": [
+          20,
+          20
+        ]
+      }
+    }
+  },
+  "saveAttribution": [
+    {
+      "assetWritten": true,
+      "emptySnapshot": {
+        "milliseconds": 1.550417,
+        "netLiveHeap": -320,
+        "netLiveHeapAt520ms": -704,
+        "visibleControls": 20
+      },
+      "foregroundUnchanged": true,
+      "mainCaret": 8,
+      "markdownDiskUnchanged": true,
+      "phase": "save-attribution",
+      "repeatDiskSave": {
+        "milliseconds": 132.27175,
+        "netLiveHeap": 3536,
+        "netLiveHeapAt520ms": 9456,
+        "visibleControls": 20
+      },
+      "save": {
+        "milliseconds": 118.164209,
+        "netLiveHeap": 226944,
+        "netLiveHeapAt520ms": 227776,
+        "visibleControls": 20
+      },
+      "saveMenu": "保存",
+      "status": "保存完成 · 仍有更新的未保存修改"
+    },
+    {
+      "assetWritten": true,
+      "emptySnapshot": {
+        "milliseconds": 1.611458,
+        "netLiveHeap": -736,
+        "netLiveHeapAt520ms": -1120,
+        "visibleControls": 20
+      },
+      "foregroundUnchanged": true,
+      "mainCaret": 8,
+      "markdownDiskUnchanged": true,
+      "phase": "save-attribution",
+      "repeatDiskSave": {
+        "milliseconds": 126.406042,
+        "netLiveHeap": 3568,
+        "netLiveHeapAt520ms": 9488,
+        "visibleControls": 20
+      },
+      "save": {
+        "milliseconds": 129.228083,
+        "netLiveHeap": 235296,
+        "netLiveHeapAt520ms": 240224,
+        "visibleControls": 20
+      },
+      "saveMenu": "保存",
+      "status": "保存完成 · 仍有更新的未保存修改"
+    },
+    {
+      "assetWritten": true,
+      "emptySnapshot": {
+        "milliseconds": 4.870334,
+        "netLiveHeap": 768,
+        "netLiveHeapAt520ms": 384,
+        "visibleControls": 20
+      },
+      "foregroundUnchanged": true,
+      "mainCaret": 8,
+      "markdownDiskUnchanged": true,
+      "phase": "save-attribution",
+      "repeatDiskSave": {
+        "milliseconds": 113.957834,
+        "netLiveHeap": 12976,
+        "netLiveHeapAt520ms": 16816,
+        "visibleControls": 20
+      },
+      "save": {
+        "milliseconds": 137.765458,
+        "netLiveHeap": 254576,
+        "netLiveHeapAt520ms": 254816,
+        "visibleControls": 20
+      },
+      "saveMenu": "保存",
+      "status": "保存完成 · 仍有更新的未保存修改"
+    }
+  ]
+}

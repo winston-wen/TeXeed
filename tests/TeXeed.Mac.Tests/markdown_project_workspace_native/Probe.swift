@@ -1,0 +1,387 @@
+import AppKit
+import Darwin
+
+@MainActor private final class ProbeWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor private enum Probe {
+    struct Failure: LocalizedError { let errorDescription: String? }
+
+    static func main() {
+        let app = NSApplication.shared
+        guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else { exit(2) }
+        Task {
+            do {
+                let result = try await run(app)
+                let encoded = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
+                print(String(decoding: encoded, as: UTF8.self))
+                exit(0)
+            } catch {
+                FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+                exit(1)
+            }
+        }
+        app.run()
+    }
+
+    static func run(_ app: NSApplication) async throws -> [String: Any] {
+        let environment = ProcessInfo.processInfo.environment
+        let before = CommandLine.arguments.contains("--before")
+        let phase = try require(environment["TEXEED_MARKDOWN_WORKSPACE_PHASE"], "No probe phase")
+        let path = try require(environment["TEXEED_MARKDOWN_WORKSPACE_PROJECT"], "No project fixture")
+        let root = URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL
+        let main = root.appendingPathComponent("main.md")
+        let sibling = root.appendingPathComponent("sibling.md")
+        let asset = root.appendingPathComponent("assets/sample.txt")
+        let original = try Data(contentsOf: main)
+        let siblingOriginal = try Data(contentsOf: sibling)
+        let originalAsset = try Data(contentsOf: asset)
+        let savedAsset = Data("plain asset 独立保存\n".utf8)
+        let mainTime = try main.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        let siblingTime = try sibling.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        let authored = String(decoding: original, as: UTF8.self)
+        let edited = authored.replacingOccurrences(of: "正文", with: "新正文")
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+
+        UserDefaults.standard.set(false, forKey: "live")
+        let window = ProbeWindow(contentRect: NSRect(x: -4200, y: 50, width: 1200, height: 760),
+            styleMask: [.titled, .resizable, .closable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let delegate = AppDelegate(window: window)
+        delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
+        delegate.application(app, open: [main])
+        let workspace: WorkspaceView = try await until("standalone Markdown") {
+            guard window.representedURL?.path == main.path else { return nil }
+            return views(window.contentView).compactMap { $0 as? WorkspaceView }.first
+        }
+        func editor() -> NSTextView? {
+            views(workspace.editor).compactMap { $0 as? NSTextView }.first { !$0.isHiddenOrHasHiddenAncestor && $0.isEditable }
+        }
+        func tabs() -> [String] {
+            views(workspace).compactMap { $0 as? PDFDockTab }.compactMap {
+                WorkspaceView.sourcePath(forTabKey: $0.tabKey).map { URL(fileURLWithPath: $0).lastPathComponent }
+            }
+        }
+        func activate(_ url: URL) throws {
+            let tab = try require(views(workspace).compactMap { $0 as? PDFDockTab }.first {
+                $0.tabKey == WorkspaceView.sourceTabKey(url.path)
+            }, "Actual source tab missing: " + url.lastPathComponent)
+            let action = try require(tab.action, "Tab action missing")
+            try check(NSApp.sendAction(action, to: tab.target, from: tab), "Tab action did not dispatch")
+        }
+        func insert(_ marker: String, at offset: Int) throws {
+            let input = try require(editor(), "Editable source view missing")
+            try check(window.makeFirstResponder(input), "Could not focus the source locally")
+            let range = NSRange(location: offset, length: 0)
+            input.setSelectedRange(range)
+            input.insertText(marker, replacementRange: range)
+        }
+        func editMain() throws {
+            if workspace.editor.isPresentingMarkdown { workspace.toggleSourceMarkdown() }
+            let anchor = (authored as NSString).range(of: "正文").location
+            try insert("新", at: anchor)
+            try check(window.isDocumentEdited && workspace.editor.text == edited && editor()?.selectedRange().location == 8,
+                      "Main did not hold the unsaved draft and the expected UTF-16 caret")
+        }
+        func checkMainDraft() throws {
+            try check(window.representedURL?.path == main.path && workspace.editor.documentPath == main.path
+                      && workspace.editor.text == edited && window.isDocumentEdited && editor()?.selectedRange().location == 8
+                      && window.firstResponder === editor(), "Main draft, caret or source focus was lost")
+        }
+        func rows() -> [SidebarRow] {
+            Mirror(reflecting: workspace).children.first { $0.label == "rows" }?.value as? [SidebarRow] ?? []
+        }
+        func titles() -> [String] {
+            rows().map { String(repeating: "  ", count: $0.indent) + $0.title }
+        }
+        func showFiles() throws -> NSView {
+            let rail = try require(views(workspace).compactMap { $0 as? NSButton }.first {
+                $0.accessibilityIdentifier() == "TeXeed.Sidebar.files"
+            }, "Project File rail button missing")
+            let action = try require(rail.action, "Project File rail action missing")
+            try check(app.sendAction(action, to: rail.target, from: rail), "Project File rail did not dispatch")
+            return try require(views(workspace).first { $0.accessibilityIdentifier() == "TeXeed.SidebarPanel" },
+                               "Project File sidebar missing")
+        }
+        func filter(_ text: String, in panel: NSView) throws {
+            let search = try require(views(panel).compactMap { $0 as? NSTextField }.first {
+                $0.placeholderString == "搜索文件名…"
+            }, "File search field missing")
+            search.stringValue = text
+            workspace.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: search))
+            workspace.layoutSubtreeIfNeeded()
+        }
+        func clickRow(_ title: String, in table: NSTableView) throws {
+            workspace.layoutSubtreeIfNeeded()
+            let row = try require(rows().firstIndex { $0.title == title }, "Project row missing: " + title)
+            let frame = table.rect(ofRow: row)
+            let local = NSPoint(x: min(70, frame.midX), y: frame.midY)
+            try check(table.visibleRect.contains(local) && table.row(at: local) == row, "Project row is clipped")
+            let point = table.convert(local, to: nil)
+            func mouse(_ type: NSEvent.EventType) throws -> NSEvent {
+                try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 1, clickCount: 1, pressure: 1), "Could not form a native row click")
+            }
+            try check(window.makeFirstResponder(table), "The hidden file tree could not take focus")
+            app.postEvent(try mouse(.leftMouseUp), atStart: true)
+            table.mouseDown(with: try mouse(.leftMouseDown))
+        }
+        func saveItem() throws -> NSMenuItem {
+            let fileMenu = try require(app.mainMenu?.item(withTitle: "文件")?.submenu, "File menu missing")
+            let item = try require(fileMenu.items.first { $0.action == NSSelectorFromString("save") }, "Native Save item missing")
+            try check(delegate.validateMenuItem(item) && item.title == "保存", "The Markdown workspace did not expose Save")
+            return item
+        }
+        func saveWithKey() throws {
+            _ = try saveItem()
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: "s", charactersIgnoringModifiers: "s", isARepeat: false, keyCode: 1), "Missing Command+S event")
+            try check(app.mainMenu?.performKeyEquivalent(with: event) == true, "Command+S did not dispatch")
+        }
+        func hasStatus(_ value: String) -> Bool {
+            views(workspace).compactMap { $0 as? NSTextField }.contains { $0.stringValue == value }
+        }
+        func metric(late: Bool = false, _ activity: () async throws -> Void) async throws -> [String: Any] {
+            let original = heap()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try await activity()
+            window.contentView?.layoutSubtreeIfNeeded()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            try await Task.sleep(for: .milliseconds(70))
+            window.contentView?.layoutSubtreeIfNeeded()
+            let delta = heap() - original
+            let controls = views(window.contentView).filter {
+                $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+            }.count
+            var result: [String: Any] = ["milliseconds": elapsed, "netLiveHeap": delta, "visibleControls": controls]
+            if late {
+                try await Task.sleep(for: .milliseconds(450))
+                window.contentView?.layoutSubtreeIfNeeded()
+                result["netLiveHeapAt520ms"] = heap() - original
+            }
+            return result
+        }
+        _ = try await until("the editable original source") {
+            workspace.editor.documentPath == main.path && editor() != nil ? true : nil
+        }
+        try check(workspace.editor.isPresentingMarkdown, "Main Markdown did not open in place")
+        var evidence: [String: Any] = ["phase": phase]
+        switch phase {
+        case "catalogue":
+            var panel: NSView?
+            let directory = try await metric {
+                panel = try showFiles()
+                _ = try await until("the directory snapshot") {
+                    let expected = before ? ["main.md · 主文件"] : ["assets", "main.md · 主文件", "sibling.md"]
+                    return titles() == expected ? true : nil
+                }
+            }
+            evidence["directory"] = directory
+            evidence["unfilteredRows"] = titles()
+            try filter("sibling", in: require(panel, "No sidebar after opening files"))
+            try check(titles() == (before ? [] : ["sibling.md"]), "Sibling filter differed from the expected scope")
+            evidence["siblingFilterRows"] = titles()
+        case "open", "dirty-open":
+            if phase == "dirty-open" { try editMain() }
+            else { workspace.editor.focus() }
+            let open = try await metric {
+                delegate.application(app, open: [sibling])
+                _ = try await until("same-root sibling") { workspace.editor.documentPath == sibling.path ? true : nil }
+            }
+            let project = window.representedURL?.lastPathComponent ?? ""
+            let siblingFocus = window.firstResponder === editor()
+            let opened = tabs()
+            try check(workspace.editor.isPresentingMarkdown, "Sibling Markdown did not retain its in-place editor")
+            if before {
+                try check(project == "sibling.md" && opened == ["sibling.md"], "Unexpected baseline project replacement")
+            } else {
+                try check(project == "main.md" && opened == ["main.md", "sibling.md"] && siblingFocus,
+                          "Ordinary Open did not retain the workspace, tabs and source focus")
+                try activate(main)
+                try check(workspace.editor.documentPath == main.path, "Main tab did not reactivate")
+                if phase == "dirty-open" { try checkMainDraft() }
+            }
+            evidence["open"] = open
+            evidence["representedDocument"] = project
+            evidence["openedTabs"] = opened
+            evidence["siblingEditorFocus"] = siblingFocus
+        case "save", "save-attribution":
+            try editMain()
+            // Exercise the existing editor route independently of Markdown catalog discovery.
+            workspace.onRow?(SidebarRow(title: "sample.txt", path: asset.path, indent: 1))
+            _ = try await until("plain-text source") { workspace.editor.documentPath == asset.path ? true : nil }
+            try insert(" 独立保存", at: originalAsset.count - 1)
+            let attribution = phase == "save-attribution"
+            let partial = "保存完成 · 仍有更新的未保存修改"
+            func measureSave(expected: Data) async throws -> [String: Any] {
+                try await metric(late: attribution) {
+                    try saveWithKey()
+                    if !before {
+                        _ = try await until("plain-text save") {
+                            (try? Data(contentsOf: asset)) == expected && (!attribution || hasStatus(partial)) ? true : nil
+                        }
+                    }
+                }
+            }
+            if attribution { try await Task.sleep(for: .milliseconds(650)) }
+            let save = try await measureSave(expected: savedAsset)
+            let after = try Data(contentsOf: asset)
+            try check(after == (before ? originalAsset : savedAsset), "Save affected unexpected disk bytes")
+            if !before { try check(hasStatus(partial), "The status lost the unsaved main draft") }
+            if attribution {
+                let text = String(decoding: savedAsset, as: UTF8.self)
+                try insert(" 再存", at: (text as NSString).length - 1)
+                let next = Data((text.dropLast() + " 再存\n").utf8)
+                try await Task.sleep(for: .milliseconds(650))
+                evidence["repeatDiskSave"] = try await measureSave(expected: next)
+                let afterRepeat = try Data(contentsOf: asset)
+                try check(afterRepeat == (before ? originalAsset : next), "Second asset save changed unexpected bytes")
+                if !before {
+                    let modification = try asset.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+                    evidence["emptySnapshot"] = try await measureSave(expected: next)
+                    let afterEmptySave = try asset.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+                    try check(afterEmptySave == modification, "Empty asset save rewrote the file")
+                }
+            }
+            try activate(main)
+            try checkMainDraft()
+            evidence["save"] = save
+            evidence["assetWritten"] = after != originalAsset
+            evidence["saveMenu"] = "保存"
+            evidence["status"] = hasStatus(partial) ? partial as Any : NSNull()
+            evidence["mainCaret"] = editor()?.selectedRange().location
+        case "tree":
+            try editMain()
+            let panel = try showFiles()
+            let table = try require(views(panel).compactMap { $0 as? NSTableView }.first, "Native file table missing")
+            _ = try await until("complete standalone Markdown directory") {
+                titles() == ["assets", "main.md · 主文件", "sibling.md"] ? true : nil
+            }
+            try filter("sibling", in: panel)
+            try check(titles() == ["sibling.md"], "Sibling was missing from the native filter")
+            try clickRow("sibling.md", in: table)
+            _ = try await until("sibling through the tree") { workspace.editor.documentPath == sibling.path ? true : nil }
+            try check(window.firstResponder === table && window.representedURL?.path == main.path && tabs() == ["main.md", "sibling.md"],
+                      "Opening a tree row changed its focus or the primary project")
+            try activate(main)
+            try checkMainDraft()
+            try filter("", in: panel)
+            try clickRow("assets", in: table)
+            try check(titles() == ["assets", "  sample.txt", "main.md · 主文件", "sibling.md"], "Folder click did not show the asset")
+            try clickRow("sample.txt", in: table)
+            _ = try await until("plain text through the tree") { workspace.editor.documentPath == asset.path ? true : nil }
+            try check(window.firstResponder === table, "Plain-text row lost the project tree focus")
+            try insert(" 独立保存", at: originalAsset.count - 1)
+            try saveWithKey()
+            _ = try await until("asset-only save status") {
+                (try? Data(contentsOf: asset)) == savedAsset && hasStatus("保存完成 · 仍有更新的未保存修改") ? true : nil
+            }
+            try activate(main)
+            try checkMainDraft()
+            let markdownBytes = try Data(contentsOf: main)
+            try check(markdownBytes == original, "Asset save included the original Markdown draft")
+            let added = root.appendingPathComponent("new.md")
+            try Data("# Added\n".utf8).write(to: added)
+            _ = try await until("watcher adding a Markdown sibling") { titles().contains("new.md") ? true : nil }
+            try FileManager.default.removeItem(at: added)
+            _ = try await until("watcher removing a Markdown sibling") { titles().contains("new.md") ? nil : true }
+            try checkMainDraft()
+            try check(titles().contains("  sample.txt"), "Watcher refresh collapsed the assets folder")
+            try saveWithKey()
+            _ = try await until("main source save status") {
+                (try? Data(contentsOf: main)) == Data(edited.utf8) && hasStatus("所有修改已保存") ? true : nil
+            }
+            try check(!window.isDocumentEdited, "The two saves left the window dirty")
+            let modification = try main.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            try saveWithKey()
+            try check(hasStatus("所有修改已保存"), "Empty save did not keep the all-saved status")
+            let afterEmptySave = try main.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            try check(afterEmptySave == modification, "Empty save rewrote the main file")
+            evidence["treeRetainedFocus"] = true
+            evidence["returnedMainCaret"] = editor()?.selectedRange().location
+            evidence["watcherAddAndRemove"] = true
+            evidence["assetOnlySave"] = true
+            evidence["mainSavedSeparately"] = true
+            evidence["emptySaveUnchanged"] = true
+        case "race":
+            let gate = URL(fileURLWithPath: try require(environment["TEXEED_MARKDOWN_WORKSPACE_GATE"], "Read gate missing"))
+            let files = FileManager.default
+            try editMain()
+            workspace.onRow?(SidebarRow(title: "sibling.md", path: sibling.path))
+            _ = try await until("an occupied read gate") { files.fileExists(atPath: gate.appendingPathComponent("started").path) ? true : nil }
+            try activate(main)
+            try Data().write(to: gate.appendingPathComponent("release"))
+            _ = try await until("the old bridge response") { files.fileExists(atPath: gate.appendingPathComponent("responded").path) ? true : nil }
+            let state = try require(Mirror(reflecting: delegate).children.first { $0.label == "state" }?.value as? Workspace,
+                                    "No workspace model for the delayed selection")
+            if before {
+                _ = try await until("the baseline stale tab") { tabs().contains("sibling.md") ? true : nil }
+            } else {
+                try await Task.sleep(for: .milliseconds(170))
+                try checkMainDraft()
+                try check(tabs() == ["main.md"], "The obsolete response opened its tab")
+            }
+            evidence["staleReadOpenedTab"] = tabs().contains("sibling.md")
+            evidence["activeEditorAfterStaleRead"] = workspace.editor.documentPath.map { URL(fileURLWithPath: $0).lastPathComponent }
+            evidence["activeModelAfterStaleRead"] = state.activePath.map { URL(fileURLWithPath: $0).lastPathComponent }
+            if !before {
+                try check(state.activePath == main.path, "The obsolete response changed the active source model")
+                delegate.application(app, open: [sibling])
+                _ = try await until("fresh sibling request") { workspace.editor.documentPath == sibling.path ? true : nil }
+            }
+            try activate(main)
+            try checkMainDraft()
+            evidence["freshSiblingOpened"] = tabs().contains("sibling.md")
+        default:
+            throw Failure(errorDescription: "Unknown phase " + phase)
+        }
+
+        let mainNow = try main.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        let siblingNow = try sibling.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        let mainBytes = try Data(contentsOf: main)
+        let siblingBytes = try Data(contentsOf: sibling)
+        if phase == "tree" {
+            try check(mainBytes == Data(edited.utf8) && siblingBytes == siblingOriginal && siblingTime == siblingNow,
+                      "Saving main touched a Markdown sibling or lost its edit")
+        } else {
+            try check(mainBytes == original && siblingBytes == siblingOriginal && mainTime == mainNow && siblingTime == siblingNow,
+                      "The two source Markdown files changed on disk")
+            evidence["markdownDiskUnchanged"] = true
+        }
+        try check(!window.isVisible && app.activationPolicy() == .prohibited, "Test window was visible")
+        evidence["foregroundUnchanged"] = front == NSWorkspace.shared.frontmostApplication?.processIdentifier
+        return evidence
+    }
+
+    private static func views(_ root: NSView?) -> [NSView] {
+        guard let root else { return [] }
+        return [root] + root.subviews.flatMap { views($0) }
+    }
+
+    private static func until<T>(_ reason: String, _ read: () -> T?) async throws -> T {
+        for _ in 0..<300 {
+            if let value = read() { return value }
+            try await Task.sleep(for: .milliseconds(15))
+        }
+        throw Failure(errorDescription: "Timed out waiting for " + reason)
+    }
+
+    private static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+
+    private static func require<T>(_ value: T?, _ error: String) throws -> T {
+        guard let value else { throw Failure(errorDescription: error) }
+        return value
+    }
+
+    private static func check(_ condition: @autoclosure () -> Bool, _ error: String) throws {
+        guard condition() else { throw Failure(errorDescription: error) }
+    }
+}

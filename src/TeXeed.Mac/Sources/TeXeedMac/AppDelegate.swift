@@ -1361,7 +1361,7 @@ import UniformTypeIdentifiers
         sidebarCatalogNeedsDisplay = false
         directoryRevision = 0
         pendingFileExpansion = nil
-        guard let project, !project.isMarkdown else { return }
+        guard let project else { return }
         let root = project.root
         directoryObserver = ProjectDirectoryObserver(root: root) { [weak self] changes in
             self?.projectDirectoryChanged(changes, in: root)
@@ -1411,14 +1411,7 @@ import UniformTypeIdentifiers
         let previous = sidebarCache.flatMap { $0.root == project.root ? $0 : nil }
         if let previous, !sidebarCatalogDirty, Date().timeIntervalSince(previous.date) < 4 { return previous.catalog }
         guard directoryScan == nil else { return previous?.catalog }
-        let request = ProjectFileCatalog.Request(root: project.root, isMarkdown: project.isMarkdown,
-                                                 knownFiles: project.files.map(\.relativePath))
-        if request.isMarkdown {
-            guard let catalog = try? ProjectFileCatalog.read(request) else { return previous?.catalog }
-            sidebarCache = (request.root, Date(), catalog)
-            sidebarCatalogDirty = false
-            return catalog
-        }
+        let request = ProjectFileCatalog.Request(root: project.root, knownFiles: project.files.map(\.relativePath))
         let id = UUID()
         let revision = directoryRevision
         let worker = Task.detached(priority: .userInitiated) { try? ProjectFileCatalog.read(request) }
@@ -1513,7 +1506,7 @@ import UniformTypeIdentifiers
             } else {
                 navigate(path: path, line: line, column: 1, searchResult: workspace.mode == .search)
             }
-        } else { selectSource(path) }
+        } else { selectSource(path, focusEditor: workspace.mode != .files) }
     }
 
     private func navigateOutline(path: String, line: Int) {
@@ -1551,11 +1544,11 @@ import UniformTypeIdentifiers
         workspace.updateCursor(language: language)
     }
 
-    private func selectSource(_ path: String) {
-        if waitForMarkdownEdit({ $0.selectSource(path) }) { return }
+    private func selectSource(_ path: String, focusEditor: Bool = true) {
+        if waitForMarkdownEdit({ $0.selectSource(path, focusEditor: focusEditor) }) { return }
         requestBaseSelection(WorkspaceView.sourceTabKey(path))
         state.selectSource(path)
-        workspace.editor.focus()
+        if focusEditor { workspace.editor.focus() }
     }
 
     private func correspondingEntry(_ path: String) -> String? {
@@ -1748,6 +1741,10 @@ import UniformTypeIdentifiers
         if waitForMarkdownEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         persistView()
         let cleaned = URL(fileURLWithPath: path).standardizedFileURL.path
+        if !separate, state.opensMarkdownInCurrentWorkspace(cleaned) {
+            selectSource(cleaned)
+            return
+        }
         let previous = restore ? savedView(cleaned) : nil
         let paths = previous?["tabs"] as? [String] ?? []
         var root: String?

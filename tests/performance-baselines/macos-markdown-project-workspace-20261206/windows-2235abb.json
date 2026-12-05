@@ -1,0 +1,41 @@
+{
+  "version": "TeXeed 0.6.20 Windows 2235abb",
+  "method": "Original signed WPF app through native project tree, File Open dialog and source shortcut",
+  "fixture": {
+    "main.md": "# 主文稿\n\n正文 **原样**。\n",
+    "sibling.md": "# 同目录\n\n第二份 Markdown。\n",
+    "assets/sample.txt": "plain asset\n"
+  },
+  "tree": {
+    "unfilteredRows": ["assets", "main.md", "sibling.md"],
+    "siblingFilterRows": ["sibling.md"],
+    "openedTabs": ["main.md", "sibling.md"],
+    "representedDocument": "main.md",
+    "focusAfterOpeningSibling": "file tree row",
+    "focusAfterMainTab": "source editor"
+  },
+  "fileOpen": {
+    "entry": "File menu to native Windows file dialog",
+    "openedTabs": ["main.md", "sibling.md"],
+    "representedDocument": "main.md",
+    "focusAfterOpeningSibling": "source editor"
+  },
+  "returnedDraft": {
+    "inserted": "新",
+    "line": 3,
+    "column": 2,
+    "utf16Caret": 8
+  },
+  "assetSave": {
+    "shortcut": "Ctrl+S",
+    "menuLabel": "保存",
+    "savedBytes": "plain asset 独立保存\n",
+    "status": "保存完成 · 仍有更新的未保存修改",
+    "mainAndSiblingBytesAndMtimeStayedUnchanged": true,
+    "texBuilds": 0
+  },
+  "events": {
+    "tree": "markdown-workspace-flow-win-2235abb-1796501738905/tree-final/events.jsonl",
+    "fileOpen": "markdown-workspace-flow-win-2235abb-1796501738905/menu-native/events.jsonl"
+  }
+}

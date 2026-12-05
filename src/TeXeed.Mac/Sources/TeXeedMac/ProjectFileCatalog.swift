@@ -5,7 +5,6 @@ struct ProjectFileCatalog: Sendable {
 
     struct Request: Sendable {
         let root: String
-        let isMarkdown: Bool
         let knownFiles: [String]
     }
 
@@ -24,9 +23,8 @@ struct ProjectFileCatalog: Sendable {
         var unscannedFiles = files
         var directories = Set<String>()
         var linkedDirectories = Set<String>()
-        if !request.isMarkdown,
-           let walker = FileManager.default.enumerator(at: base, includingPropertiesForKeys: Array(resourceKeys),
-                                                      options: [.skipsPackageDescendants], errorHandler: { _, _ in true }) {
+        if let walker = FileManager.default.enumerator(at: base, includingPropertiesForKeys: Array(resourceKeys),
+                                                       options: [.skipsPackageDescendants], errorHandler: { _, _ in true }) {
             while let file = walker.nextObject() as? URL {
                 try Task.checkCancellation()
                 let path = file.path.hasPrefix(prefix) ? file.path : file.standardizedFileURL.path
