@@ -1,5 +1,6 @@
 using System.Text.Json;
 using TeXeed.App.AI;
+using TeXeed.App.Controls;
 
 namespace TeXeed.Mac.Bridge;
 
@@ -174,6 +175,7 @@ internal static partial class Program
         AiSteeringController? steering = null, Action<AiContextUsage>? usage = null, Action<AiContextMemory>? compacted = null)
     {
         root = MacAiAttachments.ProjectRoot(root);
+        ChatMathAssetRenderer.InvocationCancellation = ct;
         var entries = selectedEntries.Select(entry => MacAiAttachments.ForTransport(root, entry)).ToArray();
         var prior = history.Select(turn => turn with
         {
@@ -205,6 +207,7 @@ internal static partial class Program
             formSourceIds: prior.Select(turn => turn.Id).ToHashSet(StringComparer.Ordinal),
             formCurrentSubmissions: AiForms.AllFromTurn(pending), formCurrentSubmissionId: pending.Id, formGradingAvailable: gradingAvailable,
             steering: steering, contextWindow: context.Window, usage: usage, memory: context.Memory, compacted: compacted, isBranch: context.IsBranch,
+            proofread: (answer, token) => AiMathProofreading.CheckAsync(answer, token, ChatMathAssetRenderer.RenderAsync),
             projectCompilationAvailable: canCompile);
     }
 }

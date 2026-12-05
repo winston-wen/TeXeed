@@ -10,22 +10,30 @@ internal static class AiMathProofreading
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UseCustomContainers().UsePipeTables().UseEmphasisExtras().UseCjkFriendlyEmphasis().UseAutoLinks().DisableHtml().Build();
 
-    internal static Task<AiMathCheck> CheckAsync(string answer, CancellationToken token)
+    internal static Task<AiMathCheck> CheckAsync(string answer, CancellationToken token) => CheckAsync(answer, token, null);
+
+    internal static Task<AiMathCheck> CheckAsync(string answer, CancellationToken token, Func<string, bool, CancellationToken, Task>? render)
     {
         token.ThrowIfCancellationRequested();
         var math = new ChatMath();
         math.Prepare(answer, Pipeline);
-        return CheckFormulasAsync(math.Tokens.Values, math.HasUnclosedMath, token);
+        return CheckFormulasAsync(math.Tokens.Values, math.HasUnclosedMath, token, render);
     }
 
-    internal static async Task<AiMathCheck> CheckFormulasAsync(IEnumerable<ChatMath.Token> tokens, bool unclosed, CancellationToken token)
+    internal static async Task<AiMathCheck> CheckFormulasAsync(IEnumerable<ChatMath.Token> tokens, bool unclosed, CancellationToken token,
+        Func<string, bool, CancellationToken, Task>? render = null)
     {
         token.ThrowIfCancellationRequested();
         var formulas = tokens.Where(t => t.Reference is null).DistinctBy(t => (t.Source, t.Display)).ToArray();
         if (formulas.Length > 256) return new(formulas.Length, "单次回答超过 256 个不同公式，请精简重复推导并保留完整结论。");
+        render ??= (source, display, cancellation) => ChatTexRenderer.RenderAsync(source, display).WaitAsync(cancellation);
         var failures = await Task.WhenAll(formulas.Select(async formula =>
         {
-            try { await ChatTexRenderer.RenderAsync(formula.Source, formula.Display).WaitAsync(token); return (Source: formula.Source, Error: (string?)null); }
+            try
+            {
+                await render(formula.Source, formula.Display, token);
+                return (Source: formula.Source, Error: (string?)null);
+            }
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) when (ex is not OutOfMemoryException) { return (Source: formula.Source, Error: (string?)ex.Message); }
         }));
