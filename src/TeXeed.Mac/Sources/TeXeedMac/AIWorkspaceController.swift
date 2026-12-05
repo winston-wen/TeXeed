@@ -124,6 +124,16 @@ import AppKit
         }
         view.onTurnFold = { [weak self] edits in self?.saveTurnFolds(edits) }
         view.onHeadingFold = { [weak self] edits in self?.saveHeadingFolds(edits) }
+        view.onActivityDetails = { [weak self] turn, activity in
+            guard let self, let root, let conversation = selectedID else { return nil }
+            var request = BridgeRequest("aiActivityRead")
+            request.root = root
+            request.conversationId = conversation
+            request.turnId = turn
+            request.activityId = activity
+            let details: AIActivityDetails = try await Bridge.required(request)
+            return details.details
+        }
         view.onStop = { [weak self] in self?.sendTask?.cancel() }
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }

@@ -155,6 +155,7 @@ struct BridgeRequest: Encodable {
     var attachmentId: String?
     var attachmentSelected: Bool?
     var turnId: String?
+    var activityId: String?
     var queueAction: String?
     var queueItemId: String?
     var queueMove: Int?
@@ -192,6 +193,8 @@ struct BridgeProgress: Decodable {
     let text: String?
     let append: Bool?
     let reset: Bool?
+    var details: String? = nil
+    var displayTime: String? = nil
 }
 
 enum Bridge {

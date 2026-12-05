@@ -72,7 +72,7 @@ internal static partial class Program
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiQueue or BridgeCommand.AiDispatchQueued
-            or BridgeCommand.AiTurnFold or BridgeCommand.AiHeadingFold or BridgeCommand.AiBranch or BridgeCommand.AiPermission
+            or BridgeCommand.AiTurnFold or BridgeCommand.AiHeadingFold or BridgeCommand.AiActivityRead or BridgeCommand.AiBranch or BridgeCommand.AiPermission
             or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
             or BridgeCommand.AiAnnotationAdd or BridgeCommand.AiAnnotationUpdate or BridgeCommand.AiAnnotationRemove or BridgeCommand.AiAnnotationDetail
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove
@@ -199,7 +199,7 @@ internal static partial class Program
     {
         Open, Read, Save, Index, Search, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh,
-        AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold,
+        AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove,
@@ -263,6 +263,7 @@ internal static partial class Program
         public bool? AttachmentSelected { get; init; }
         public MacFormEdit? FormEdit { get; init; }
         public string? TurnId { get; init; }
+        public string? ActivityId { get; init; }
         public string? QueueAction { get; init; }
         public string? QueueItemId { get; init; }
         public int QueueMove { get; init; }

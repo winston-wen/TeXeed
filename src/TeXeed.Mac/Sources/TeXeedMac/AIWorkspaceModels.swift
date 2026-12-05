@@ -73,6 +73,7 @@ struct AIAnswerSegment: Decodable, Equatable {
     let id: String
     let text: String
     let revision: String
+    var kind: String? = nil
     let linkOffsets: [String: Int]?
     let presentation: AIAnswerPresentation?
     let hidden: [AIAnswerHiddenRange]?
@@ -254,6 +255,16 @@ struct AIBookmark: Decodable {
     let anchor: AIAnswerAnchor?
 }
 
+struct AIActivityRecord: Decodable, Equatable {
+    let id: String
+    let text: String
+    let displayTime: String
+    let hasDetails: Bool
+    let beforeSegmentId: String?
+}
+
+struct AIActivityDetails: Decodable { let details: String? }
+
 struct AITurn: Decodable, Equatable {
     let id: String
     var collapsed: Bool?
@@ -270,6 +281,7 @@ struct AITurn: Decodable, Equatable {
     let sentTime: String
     let answerTime: String
     let segments: [AIAnswerSegment]
+    var activities: [AIActivityRecord]? = nil
     let hasRevisions: Bool
     let hasRevisionDraft: Bool
     let references: [AIReference]

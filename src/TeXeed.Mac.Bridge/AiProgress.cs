@@ -2,7 +2,7 @@ using TeXeed.App.AI;
 
 namespace TeXeed.Mac.Bridge;
 
-internal sealed class AiProgress(BridgeOutput output, string bearer)
+internal sealed class AiProgress(BridgeOutput output, string bearer, DateTimeOffset sentAt)
 {
     private readonly Dictionary<string, string> pending = new(StringComparer.Ordinal);
     private readonly int[] longestPrefixes = FindPrefixes(bearer);
@@ -16,6 +16,15 @@ internal sealed class AiProgress(BridgeOutput output, string bearer)
             if (value == status) return;
             status = value;
             output.Publish(new("status", value));
+            return;
+        }
+        if (activity.Kind == "activity")
+        {
+            if (activity.Id == "request" || activity.Id.StartsWith("request-state-", StringComparison.Ordinal) ||
+                activity.Text is "已连接 AI" or "正在连接 AI" or "正在准备请求") return;
+            pending.Remove(activity.Id);
+            output.Publish(new("activity", Scrub(activity.Text), activity.Id, activity.Append, activity.Reset,
+                Scrub(activity.Details), AiTimestamp.Activity(DateTimeOffset.Now, sentAt)));
             return;
         }
         if (activity.Kind != "text") return;

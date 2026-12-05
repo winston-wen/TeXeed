@@ -6,6 +6,7 @@ import AppKit
     static let minimumEditorHeight: CGFloat = lineHeight + 12 + 9
     var ink = NSColor.secondaryLabelColor
     var paper = NSColor.textBackgroundColor
+    var minimumLineNumbers = 3
     private var starts = [0]
 
     func attach(to editor: NSTextView, in scroll: NSScrollView) {
@@ -36,6 +37,7 @@ import AppKit
         let viewport = scrollView.contentView.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
         let font = editor.font ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
         let lineStarts = starts
+        let minimumLineNumbers = self.minimumLineNumbers
         var labels: [(number: Int, frame: NSRect)] = []
 
         func append(_ index: Int, at fragment: NSRect) {
@@ -53,7 +55,7 @@ import AppKit
             let character = layout.characterIndexForGlyph(at: lineGlyphs.location)
             let index = EditorLineIndex.line(at: character, starts: lineStarts)
             if lineStarts[index] == character { append(index, at: fragment) }
-            if lineStarts.count < 3 && NSMaxRange(layout.characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)) == storage.length {
+            if lineStarts.count < minimumLineNumbers && NSMaxRange(layout.characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)) == storage.length {
                 finalVisibleFragment = fragment
             }
         }
@@ -63,10 +65,10 @@ import AppKit
         if storage.length == 0 && tail.height <= 0 { tail = NSRect(x: 0, y: 0, width: 1, height: Self.lineHeight) }
         let trailingLogicalLine = lineStarts[last] == storage.length
         if trailingLogicalLine && tail.height > 0 { append(last, at: tail) }
-        if lineStarts.count < 3 {
+        if lineStarts.count < minimumLineNumbers {
             if !trailingLogicalLine { tail = finalVisibleFragment ?? .zero }
             if tail.height > 0 {
-                for index in lineStarts.count..<3 {
+                for index in lineStarts.count..<minimumLineNumbers {
                     append(index, at: tail.offsetBy(dx: 0, dy: CGFloat(index - last) * Self.lineHeight))
                 }
             }

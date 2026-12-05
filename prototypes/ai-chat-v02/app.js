@@ -58,7 +58,25 @@ function svgHtml(turn){
  if(source)return source.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+turn.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+turn.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+turn.id+'-'+id+'"');
  if(!turn.answer)return '';turn.answerHeadingVersion=1;return turn.answerHtml=renderSavedAnswer(turn.answer,turn.id+(turn.id.startsWith('sim-')?'-playback':''));
 }
-function activity(s){const details=s.details||s.text,hasDetails=/[\r\n]/.test(details)||details!==s.text,summary='<span>'+esc(s.text)+'</span>',stamp=s.time?'<time datetime="'+esc(s.time)+'">'+esc(time(s.time,true))+'</time>':'';return !hasDetails&&!stamp?'<div class="activity no-details"><div class="activity-summary">'+summary+'</div></div>':'<details class="activity"><summary>'+summary+'</summary>'+(stamp?'<div class="activity-time">'+stamp+'</div>':'')+(hasDetails?'<template class="activity-source">'+esc(details)+'</template>':'')+'</details>';}
+const openActivityDetails=new Set();
+function processTime(value,reference){
+ const parse = raw => /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.\d+)?(Z|[+-]\d\d:\d\d)$/.exec(raw||'');
+ const stamp=parse(value),sent=parse(reference)||stamp;
+ if(!stamp)return value&&Number.isFinite(Date.parse(value))?time(value,true):'';
+ const offset=zone=>zone==='Z'?0:(zone[0]==='-'?-1:1)*(Number(zone.slice(1,3))*60+Number(zone.slice(4,6)));
+ const zone=offset(stamp[3]);
+ if(zone!==offset(sent[3]))return stamp[1]+' ('+(zone>=0?'+':'')+Math.round(zone*100/60)/100+') '+stamp[2];
+ const days=(Date.parse(stamp[1])-Date.parse(sent[1]))/86400000;
+ return (days?(days>0?'+':'')+days+'d ':'')+stamp[2];
+}
+function activity(s,t,key){
+ const details=s.details||s.text,hasDetails=/[\r\n]/.test(details)||details!==s.text,summary='<span>'+esc(s.text)+'</span>';
+ const label=processTime(s.time,t.sentAt),stamp=label?'<time datetime="'+esc(s.time)+'">'+esc(label)+'</time>':'';
+ if(!hasDetails&&!stamp)return '<div class="activity no-details"><div class="activity-summary">'+summary+'</div></div>';
+ return '<details class="activity" data-activity-record="'+esc(key)+'"'+(openActivityDetails.has(key)?' open':'')+
+  '><summary>'+summary+'</summary>'+(stamp?'<div class="activity-time">'+stamp+'</div>':'')+
+  (hasDetails?'<template class="activity-source">'+esc(details)+'</template>':'')+'</details>';
+}
 function mountActivityCode(details){
  if(details.querySelector('.activity-code'))return;
  const source=details.querySelector('.activity-source');if(!source)return;
@@ -167,11 +185,16 @@ function pendingStatusHtml(job){
 }
 function turnHtml(t,index=0,turns=[t]){
  const thinking=running?.turn.id===t.id,canFold=!thinking,end=turnEnd(t);
- const activities=(t.segments||[]).filter(s=>s.kind==='activity'&&!isConnectionStatus(s));
- const proofIndex=activities.findIndex(s=>/^公式排版检查通过/.test(s.text));
- const after=proofIndex<0?[]:activities.splice(proofIndex);
- const processAfter=after.length?'<div class="process-log after-answer" aria-label="过程记录">'+after.map(activity).join('')+'</div>':'';
- const process=(t.segments||[]).some(s=>s.kind==='text'&&s.text)?(t.segments||[]).filter(s=>s.kind==='text'||s.kind==='activity'&&!isConnectionStatus(s)&&!/^公式排版检查通过/.test(s.text)).map(s=>s.kind==='text'?'<div class="streaming-answer">'+esc(s.text)+'</div>':'<div class="process-log" aria-label="过程记录">'+activity(s)+'</div>').join(''):(activities.length?'<div class="process-log" aria-label="过程记录">'+activities.map(activity).join('')+'</div>':'');
+ const order=(t.segments||[]).map((s,i)=>({s,key:t.id+'/'+(s.id||i)})).filter(({s})=>!isConnectionStatus(s));
+ const final=order.findIndex(({s})=>s.kind==='final');
+ const proof=order.findIndex(({s})=>s.kind==='activity'&&/^公式排版检查通过/.test(s.text));
+ const boundary=final>=0?final:proof;
+ const renderActivity=({s,key})=>activity(s,t,key);
+ const before=boundary<0?order:order.slice(0,boundary);
+ const after=boundary<0?[]:order.slice(boundary).filter(({s})=>s.kind==='activity');
+ const processAfter=after.length?'<div class="process-log after-answer" aria-label="过程记录">'+after.map(renderActivity).join('')+'</div>':'';
+ const process=before.map(item=>item.s.kind==='text'?'<div class="streaming-answer">'+esc(item.s.text)+'</div>':
+  item.s.kind==='activity'?'<div class="process-log" aria-label="过程记录">'+renderActivity(item)+'</div>':'').join('');
  const sent='<div class="turn-time sent-time"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" title="双击收起本轮"':'')+'>'+(t.sentAt?'<time datetime="'+esc(t.sentAt)+'">'+esc(time(t.sentAt))+'</time>':'未记录')+' 发送</div>';
  const answerTime=thinking?pendingStatusHtml(running):t.decision?'<span role="status">等待你确认答案</span>':(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' <span'+(end.incomplete?' class="incomplete-label"':'')+'>'+end.action+'</span>';
  const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
@@ -830,7 +853,12 @@ function installComposerResize(){const grip=document.createElement('div');grip.c
  grip.onpointerup=grip.onpointercancel=()=>{start=null;};
  grip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();resizeComposer(e.key==='Home'?81:$('composer').clientHeight+(e.key==='ArrowUp'?20:-20));}};
 }
-$('thread').addEventListener('toggle',e=>{if(e.target.matches('.activity')&&e.target.open)mountActivityCode(e.target);},true);
+$('thread').addEventListener('toggle',e=>{
+ const entry=e.target,key=entry.dataset.activityRecord;
+ if(!key||!entry.isConnected)return;
+ if(entry.open){openActivityDetails.add(key);mountActivityCode(entry);}
+ else openActivityDetails.delete(key);
+},true);
 function refreshEditors(){document.querySelectorAll('.code-editor textarea').forEach(updateEditor);}
 function summarizeSnapshot(e){return e.summary||contextText(e).replace(/\s+/g,' ').slice(0,48)||e.question.trim().slice(0,48)||'圈选内容';}
 function migrateSnapshots(){

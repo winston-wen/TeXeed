@@ -72,6 +72,7 @@ internal static partial class Program
         }
         switch (request.Command)
         {
+            case BridgeCommand.AiActivityRead: return ReadActivity(book, request);
             case BridgeCommand.AiFocusConversation:
             {
                 var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
@@ -413,21 +414,28 @@ internal static partial class Program
             References = conversation.Entries.Where(entry => entry.HasReference).Select(entry => ReferenceSnapshot(book, conversation, entry)),
             Attachments = AttachmentSnapshot(conversation),
             FollowUps = FollowUpSnapshot(conversation),
-            Turns = conversation.Turns.Select(turn => new
-            {
-                turn.Id, turn.Question, turn.Prompt, Answer = CurrentAnswer(turn), turn.CreatedAt, Incomplete = turn.IsIncomplete,
-                turn.Collapsed, turn.FoldGroup,
-                turn.CollapsedSections,
-                turn.EndReason, turn.SentTime, turn.AnswerTime, CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
-                Segments = conversation.Id == (renderedConversationId ?? book.ActiveConversationId)
-                    ? RenderAnswerSegments(conversation, turn) : AnswerSegments(turn),
-                Form = FormSnapshot(conversation, turn),
-                HasRevisions = turn.RevisionHistory is { Count: > 0 }, HasRevisionDraft = turn.UserRevisionDraft is not null,
-                References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
-                    .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{turn.Id}:{item.index}")),
-                AttachmentNames = turn.SentAnnotations.SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath),
-                Error = turn.Segments.LastOrDefault(segment => segment.Id == "failure")?.Text
-            }).ToArray()
+            Turns = conversation.Turns.Select(turn => TurnSnapshot(book, conversation, turn,
+                conversation.Id == (renderedConversationId ?? book.ActiveConversationId))).ToArray()
         }).ToArray()
     };
+
+    private static object TurnSnapshot(AiNotebook book, AiConversation conversation, AiTurn turn, bool render)
+    {
+        var segments = render ? RenderAnswerSegments(conversation, turn) : AnswerSegments(turn);
+        return new
+        {
+            turn.Id, turn.Question, turn.Prompt, Answer = CurrentAnswer(turn), turn.CreatedAt, Incomplete = turn.IsIncomplete,
+            turn.Collapsed, turn.FoldGroup, turn.CollapsedSections, turn.EndReason, turn.SentTime, turn.AnswerTime,
+            CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
+            Segments = segments,
+            Activities = ActivitySummaries(turn, segments),
+            Form = FormSnapshot(conversation, turn),
+            HasRevisions = turn.RevisionHistory is { Count: > 0 }, HasRevisionDraft = turn.UserRevisionDraft is not null,
+            References = turn.SentAnnotations.Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
+                .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{turn.Id}:{item.index}")),
+            AttachmentNames = turn.SentAnnotations.SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath),
+            Error = turn.Segments.LastOrDefault(segment => segment.Id == "failure")?.Text
+        };
+    }
+
 }

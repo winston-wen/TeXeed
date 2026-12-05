@@ -14,7 +14,7 @@ internal static partial class Program
         string? PdfRevision, AiPastedImage[]? Images, string? PdfPath);
     private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
         MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null,
-        [property: System.Text.Json.Serialization.JsonIgnore] bool IsRevision = false);
+        [property: System.Text.Json.Serialization.JsonIgnore] bool IsRevision = false, string Kind = "final");
 
     private static async Task<object> ExecuteAiReferenceAsync(string root, BridgeRequest request, CancellationToken ct)
     {
@@ -328,9 +328,10 @@ internal static partial class Program
                     foreach (var link in row.Links)
                         links.TryAdd(link.Id, Math.Clamp(start + Math.Max(0, index) + link.Offset, start, end));
                 }
-                return new MacAnswerSegment(group.Key, source, version, links, IsRevision: true);
+                var kind = segments.FirstOrDefault(segment => segment.Id == group.Key)?.Kind ?? "final";
+                return new MacAnswerSegment(group.Key, source, version, links, IsRevision: true, Kind: kind);
             }).ToArray();
-        return segments.Where(segment => segment.Kind is "text" or "final").Select(segment => new MacAnswerSegment(segment.Id, segment.Text, version)).ToArray();
+        return segments.Where(segment => segment.Kind is "text" or "final").Select(segment => new MacAnswerSegment(segment.Id, segment.Text, version, Kind: segment.Kind)).ToArray();
     }
 
     private static string CurrentAnswer(AiTurn turn) => turn.RevisionHistory is { Count: > 0 }

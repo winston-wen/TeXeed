@@ -321,7 +321,7 @@ internal static partial class Program
         bool retrying = false, MacProjectToolSession? projectTools = null, MacSteeringSession? steering = null)
     {
         var buffer = new AiStreamBuffer();
-        var progress = output is null ? null : new AiProgress(output, bearer);
+        var progress = output is null ? null : new AiProgress(output, bearer, pending.SentAt ?? pending.CreatedAt.ToLocalTime());
         var waiting = false;
         var grading = (IReadOnlySet<string>)new HashSet<string>(StringComparer.Ordinal);
         string? reason = null;

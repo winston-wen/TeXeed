@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Run native process disclosures with persisted WPF-compatible turns and an actual bridge stream."""
+import argparse
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import tempfile
+from threading import Thread
+import time
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+STAMP = "2026-12-05T23:59:55+08:00"
+SYNTHETIC_KEY = "magpie-texeed"
+PREFACE = "过程之前的定位文字"
+TAIL = "过程记录之后的原文"
+TOOL_TEXT = "行内可见的测试工具数据"
+
+
+class Responses(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def do_POST(self):
+        self.server.received.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        if len(self.server.received) == 1:
+            arguments = json.dumps({"file": "fixture.tex", "start_line": 1, "line_count": 2})
+            item = {"type": "function_call", "name": "read_source", "id": "call-item", "call_id": "tool-read",
+                    "arguments": arguments}
+        else:
+            time.sleep(0.7)
+            item = {"type": "message", "role": "assistant", "content": [
+                {"type": "output_text", "text": "这轮已经完成。" +
+                 (r" 验证公式 $x^2$。" if self.server.real_math else "")}]}
+        frame = {"type": "response.completed", "response": {"output": [item]}}
+        body = ("data: " + json.dumps(frame, ensure_ascii=False) + "\n\n").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def seed(project, core):
+    def segment(identity, kind, text, details="", stamp=STAMP):
+        return {"Id": identity, "Kind": kind, "Text": text, "Details": details, "CreatedAt": stamp}
+
+    def turn(identity, question, answer, segments=None):
+        return {"Id": identity, "Question": question, "Prompt": question, "Answer": answer,
+                "CreatedAt": STAMP, "SentAt": STAMP, "AnsweredAt": "2026-12-06T00:00:18+08:00",
+                "Segments": segments or [segment("answer", "final", answer)]}
+
+    before = turn("before", "前一轮", "\n\n".join(f"{PREFACE} {i}。" for i in range(23)))
+    final = "第一行正文。\n正文末行：系数直接相乘。"
+    details = [
+        segment("request", "activity", "已发送"),
+        segment("request-state-old", "activity", "过程里不应出现的连接记录"),
+        segment("read", "activity", "已读取源码 · main.tex", "main.tex:1\n\\documentclass{article}"),
+        segment("compile", "activity", "编译成功，PDF 预览已更新。", stamp="2026-12-05T23:59:59+08:00"),
+        segment("equal", "activity", "保存成功", "保存成功", stamp="2026-12-06T00:00:01+08:00"),
+        segment("notes", "text", "正文之前的处理说明。"),
+        segment("long", "activity", "已读取完整诊断", "\n".join("W" * 230 + f"诊断第 {n} 行" for n in range(1, 40))),
+        segment("final", "final", final),
+        segment("math-proofread", "activity", "公式排版检查通过 · 2 个不同公式", stamp="2026-12-06T00:00:12+08:00"),
+        segment("different-zone", "activity", "不同区时记录", stamp="2026-12-06T01:00:16+09:00"),
+    ]
+    source = turn("reference", "检查公式排版", final, details)
+    next_turn = turn("tail", "继续阅读", "\n\n".join(f"{TAIL} {i}。" for i in range(30)))
+    book = {"ActiveConversationId": "root", "Conversations": [
+        {"Id": "root", "Title": "过程记录测试", "Draft": "保留原草稿", "Permission": 0,
+         "Turns": [before, source, next_turn]}]}
+    project_hash = sha256(str(project).upper().encode()).hexdigest().upper()
+    store = core / "ai/projects" / (project_hash + ".json")
+    store.parent.mkdir(parents=True)
+    store.write_text(json.dumps(book, ensure_ascii=False))
+    (project / "fixture.tex").write_text(TOOL_TEXT + "\n" + SYNTHETIC_KEY)
+    return store
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bridge", required=True, type=Path)
+    parser.add_argument("--real-math", action="store_true")
+    parser.add_argument("--output", default=ROOT / "artifacts/process-records/native", type=Path)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    evidence = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
+    print("Evidence:", evidence, flush=True)
+    root, core, home = (evidence / item for item in ("Project", "Core", "Home"))
+    root.mkdir()
+    home.mkdir()
+    store = seed(root, core)
+    bridge = args.bridge.resolve()
+    env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+
+    def call(request):
+        result = subprocess.run([bridge], text=True, input=json.dumps(request), capture_output=True, check=True, env=env,
+                                timeout=25)
+        response = json.loads(result.stdout)
+        assert response["ok"], response
+        return response["result"]
+
+    request = {"root": str(root), "conversationId": "root", "preserveActiveConversation": True}
+    snapshot = call({"command": "aiNotebook", **request})
+    records = snapshot["conversations"][0]["turns"][1]["activities"]
+    assert [r["id"] for r in records] == ["read", "compile", "equal", "long", "math-proofread", "different-zone"], records
+    assert records[0]["displayTime"] == "23:59:55" and records[0]["hasDetails"] and records[0]["beforeSegmentId"] == "notes"
+    assert not records[1]["hasDetails"] and not records[2]["hasDetails"] and records[2]["displayTime"] == "+1d 00:00:01"
+    assert records[4]["beforeSegmentId"] is None and records[4]["displayTime"] == "+1d 00:00:12"
+    assert records[5]["displayTime"] == "2026-12-06 (+9) 01:00:16"
+    assert "\\documentclass" not in json.dumps(snapshot, ensure_ascii=False)
+    activity = call({"command": "aiActivityRead", "turnId": "reference", "activityId": "read", **request})
+    assert activity["details"] == "main.tex:1\n\\documentclass{article}"
+    print("PASS original segment order, transient status filtering, timestamps and lazy archived details", flush=True)
+
+    build = runpy.run_path(str(HERE.parent / "ai_reader_interactions_native/run.py"))["build"]
+    build.__globals__["HERE"] = HERE
+    probe = build(ROOT / "src/TeXeed.Mac/Sources/TeXeedMac", evidence)
+    with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
+        server.received = []
+        server.real_math = args.real_math
+        if args.real_math:
+            env["TEXEED_PROCESS_REAL_MATH"] = "1"
+        listener = Thread(target=server.serve_forever, daemon=True)
+        listener.start()
+        try:
+            call({"command": "aiConfigure", "activateProfile": True, "aiProfile": {
+                "id": "process-fixture", "name": "Process mock", "kind": "magpie", "model": "fixture", "baseUrl": f"http://127.0.0.1:{server.server_port}/v1"
+            }})
+            subprocess.run([probe, root, store], env=env, check=True, timeout=50)
+            assert len(server.received) == 2
+            turns = json.loads(store.read_text())["Conversations"][0]["Turns"]
+            segments = turns[-1]["Segments"]
+            assert any(TOOL_TEXT in segment["Details"] and "[已隐藏凭据]" in segment["Details"] for segment in segments)
+            assert SYNTHETIC_KEY not in json.dumps(turns, ensure_ascii=False)
+            if args.real_math:
+                assert segments[-1]["Text"] == "公式排版检查通过 · 1 个不同公式", segments
+        finally:
+            server.shutdown()
+            listener.join()
+
+
+if __name__ == "__main__":
+    main()

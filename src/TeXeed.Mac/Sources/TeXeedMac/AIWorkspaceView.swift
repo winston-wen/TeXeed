@@ -91,6 +91,7 @@ enum AIKeychain {
     var onRetry: ((String) -> Void)?
     var onTurnFold: (([AITurnFoldEdit]) -> Void)?
     var onHeadingFold: (([AIHeadingFoldEdit]) -> Void)?
+    var onActivityDetails: ((String, String) async throws -> String?)?
     var onPracticeEdit: ((String, AIPracticeEdit) -> Void)?
     var onPracticeAttachment: ((String, AIPracticeEdit, String) -> Void)?
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
@@ -188,6 +189,7 @@ enum AIKeychain {
     }
     private var foldControls: [FoldControl] = []
     private var foldedRows: [FoldControl] = []
+    private var answerDividers: [(range: NSRange, footer: Bool)] = []
     private struct HeadingControl {
         let turnID: String
         let key: String
@@ -212,7 +214,7 @@ enum AIKeychain {
     private struct PracticePlacement {
         var offset: Int
         let view: NSView
-        let size: NSSize
+        var size: NSSize
         let reader: AIReadingTextView?
     }
 
@@ -241,8 +243,22 @@ enum AIKeychain {
     private var isSending = false
     private var followsLiveReply = false
     private var readingResize: Task<Void, Never>?
+    private enum PendingReadingSegment {
+        case text(String)
+        case activity(AIActivityRecord, String?)
+    }
+    private struct ActivityRow {
+        let turn: String
+        let record: AIActivityRecord
+        let live: Bool
+        var range: NSRange
+    }
+    private var activityRows: [String: ActivityRow] = [:]
+    private var openActivities: [String: AIActivityDetailView] = [:]
+    private var activityDetails: [String: String] = [:]
+    private var activityLoads: [String: Task<Void, Never>] = [:]
     private var pendingOrder: [String] = []
-    private var pendingSegments: [String: String] = [:]
+    private var pendingSegments: [String: PendingReadingSegment] = [:]
     private var pendingRedraw: Task<Void, Never>?
     private var palette = Palette(dark: true)
 
@@ -305,6 +321,10 @@ enum AIKeychain {
         if replacingConversation {
             acceptedTurnID = nil
             followsLiveReply = false
+            openActivities.removeAll()
+            activityDetails.removeAll()
+            activityLoads.values.forEach { $0.cancel() }
+            activityLoads.removeAll()
             mentions.dismiss()
             equationPopover.close()
         }
@@ -389,16 +409,26 @@ enum AIKeychain {
         switch progress.event {
         case "status":
             status.stringValue = progress.text ?? ""
-        case "delta":
+        case "delta", "activity":
             guard let id = progress.id else { return }
             if progress.reset == true {
                 pendingSegments.removeValue(forKey: id)
                 pendingOrder.removeAll { $0 == id }
             } else {
-                if pendingSegments[id] == nil { pendingOrder.append(id) }
+                let previous = pendingSegments[id]
+                if previous == nil { pendingOrder.append(id) }
                 let text = progress.text ?? ""
-                if progress.append == true { pendingSegments[id, default: ""].append(text) }
-                else { pendingSegments[id] = text }
+                if progress.event == "activity" {
+                    let details = (progress.details?.isEmpty == false ? progress.details : text) ?? text
+                    let extra = details != text || details.rangeOfCharacter(from: .newlines) != nil
+                    let activity = AIActivityRecord(id: id, text: text, displayTime: progress.displayTime ?? "",
+                                                    hasDetails: extra, beforeSegmentId: nil)
+                    pendingSegments[id] = .activity(activity, extra ? details : nil)
+                } else if progress.append == true, case let .text(prefix)? = previous {
+                    pendingSegments[id] = .text(prefix + text)
+                } else {
+                    pendingSegments[id] = .text(text)
+                }
             }
             guard pendingRedraw == nil else { return }
             pendingRedraw = Task { [weak self] in
@@ -724,10 +754,13 @@ enum AIKeychain {
         reading.reflectScrolledClipView(clip)
     }
 
-    private func renderTranscript(scrollToEnd: Bool) {
+    private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil) {
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
         let savedSelection = transcript.selectedRange()
+        let activityY = preservingActivity.flatMap { key in
+            activityRows[key].flatMap { foldTextRect($0.range, line: true)?.minY }
+        }
         let result = NSMutableAttributedString()
         visibleReferences.removeAll(keepingCapacity: true)
         bodySpans.removeAll(keepingCapacity: true)
@@ -741,15 +774,60 @@ enum AIKeychain {
         questionSpans.removeAll(keepingCapacity: true)
         foldControls.removeAll(keepingCapacity: true)
         foldedRows.removeAll(keepingCapacity: true)
+        answerDividers.removeAll(keepingCapacity: true)
         headingControls.removeAll(keepingCapacity: true)
+        activityRows.removeAll(keepingCapacity: true)
         let bodyFont = AIReadingTypography.body
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
         let body: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.ink, .paragraphStyle: style]
-        let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 12.8), .foregroundColor: palette.muted]
+        let metadataLine = NSMutableParagraphStyle()
+        metadataLine.minimumLineHeight = 26.5
+        let metadata: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13),
+            .foregroundColor: palette.muted, .paragraphStyle: metadataLine]
         let question: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.accent, .paragraphStyle: style]
         func append(_ content: String, _ attributes: [NSAttributedString.Key: Any]) {
             result.append(NSAttributedString(string: content, attributes: attributes))
+        }
+        func appendActivity(_ record: AIActivityRecord, turn: String, live: Bool = false, details: String? = nil) {
+            let key = turn + "/" + record.id
+            var summary = metadata
+            summary[.link] = "texeed-activity:" + key
+            summary[.underlineStyle] = 0
+            let start = result.length
+            append(record.text, summary)
+            activityRows[key] = ActivityRow(turn: turn, record: record, live: live,
+                                            range: NSRange(location: start, length: result.length - start))
+            append("\n", metadata)
+            if let panel = openActivities[key] {
+                let width = tableViewportWidth
+                if live { activityDetails[key] = details }
+                let content = activityDetails[key]
+                let height = panel.display(time: record.displayTime, details: content, palette: palette, width: width)
+                appendReadingSpacer(panel, size: NSSize(width: width, height: height), to: result, attributes: metadata)
+                append("\n", metadata)
+            }
+        }
+        func appendPending(turn: String) {
+            for id in pendingOrder {
+                switch pendingSegments[id] {
+                case let .text(text): append(text + "\n", body)
+                case let .activity(record, details): appendActivity(record, turn: turn, live: true, details: details)
+                case nil: break
+                }
+            }
+        }
+        let dividerStyle = NSMutableParagraphStyle()
+        dividerStyle.minimumLineHeight = 17
+        dividerStyle.maximumLineHeight = 17
+        let dividerAttachment = spacer(NSSize(width: 1, height: 17))
+        func appendDivider(footer: Bool = false) {
+            let start = result.length
+            let rule = NSMutableAttributedString(attributedString: NSAttributedString(attachment: dividerAttachment))
+            rule.addAttributes([.paragraphStyle: dividerStyle, .texeedBranchMarker: true], range: NSRange(location: 0, length: 1))
+            result.append(rule)
+            answerDividers.append((NSRange(location: start, length: 1), footer))
+            append("\n", [.paragraphStyle: dividerStyle, .texeedBranchMarker: true])
         }
         if let anchor = current?.branchAnchor {
             var link = metadata
@@ -802,13 +880,10 @@ enum AIKeychain {
                 continue
             }
             append("[\(number + 1)]  ", question)
-            let sentStart = result.length
-            append(turn.sentTime + "\n", metadata)
-            foldControls.append(.init(id: turn.id, target: NSRange(location: sentStart, length: turn.sentTime.utf16.count),
-                                      label: nil, hint: nil))
             let userText = turn.prompt ?? turn.question
-            if !userText.isEmpty {
-                questionSpans.append((turn.id, NSRange(location: result.length, length: (userText as NSString).length)))
+            if userText.isEmpty { append("\n", body) }
+            else {
+                questionSpans.append((turn.id, NSRange(location: result.length, length: userText.utf16.count)))
                 append(userText + "\n", body)
             }
             for (idx, reference) in turn.references.enumerated() {
@@ -820,19 +895,24 @@ enum AIKeychain {
                 append("↗ " + reference.title + (snippet.isEmpty ? "" : " · " + String(snippet.prefix(88))) + "\n", link)
             }
             if !turn.attachmentNames.isEmpty { append("附件  " + turn.attachmentNames.joined(separator: "、") + "\n", metadata) }
-            append("\n", body)
+            let sentStart = result.length
+            append(turn.sentTime + "\n", metadata)
+            foldControls.append(.init(id: turn.id, target: NSRange(location: sentStart, length: turn.sentTime.utf16.count),
+                                      label: nil, hint: nil))
             let turnStart = result.length
             let accepted = turn.id == acceptedTurnID && retryingTurn == nil
             if accepted || turn.id == retryingTurn && !continuingPractice {
                 renderedAcceptedTurn = renderedAcceptedTurn || accepted
-                append(pendingOrder.compactMap { pendingSegments[$0] }.joined(), body)
+                appendPending(turn: turn.id)
                 append("\n", body)
                 continue
             }
             let practice = turn.form.map { practicePanel(turn: turn.id, state: $0) }
             var headingNumbers = [Int](repeating: 0, count: 6)
-            for (index, segment) in turn.segments.enumerated() {
-                if index > 0 { append("\n\n", body) }
+            let process = Dictionary(grouping: turn.activities ?? [], by: \.beforeSegmentId)
+            for segment in turn.segments {
+                for activity in process[segment.id] ?? [] { appendActivity(activity, turn: turn.id) }
+                if segment.kind != "text" { appendDivider() }
                 let branches = (current?.children ?? []).filter { $0.anchor.turnId == turn.id && ($0.anchor.segmentId == segment.id || segment.linkOffsets?[$0.id] != nil) }
                 let links = branches.compactMap { branch -> (Int, AIBranchLink)? in
                     let offset = segment.linkOffsets?[branch.id] ?? self.anchorRange(branch.anchor, in: segment)?.upperBound
@@ -841,22 +921,24 @@ enum AIKeychain {
                 let fields = turn.form?.blocks.first(where: { $0.segmentId == segment.id })?.fields ?? []
                 appendAnswer(turn: turn, turnNumber: number + 1, headingNumbers: &headingNumbers, segment: segment,
                              links: links, fields: fields, practice: practice, to: result, attributes: body)
-
+                if result.length > 0, (result.string as NSString).character(at: result.length - 1) != 10 { append("\n", body) }
             }
-            if turn.segments.isEmpty, !turn.answer.isEmpty { append(turn.answer, body) }
+            if turn.segments.isEmpty, !turn.answer.isEmpty {
+                appendDivider()
+                append(turn.answer + "\n", body)
+            }
+            for activity in process[nil] ?? [] { appendActivity(activity, turn: turn.id) }
             if turn.id == retryingTurn, continuingPractice {
-                let continuation = pendingOrder.compactMap { pendingSegments[$0] }.joined()
-                if !continuation.isEmpty { append("\n\n" + continuation, body) }
+                appendPending(turn: turn.id)
             }
             answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
-            append("\n", body)
             if let practice, practice.needsFooter {
                 let width = max(270, reading.contentSize.width - 36)
                 let size = NSSize(width: width, height: 34)
-                appendPracticeSpacer(practice, size: size, to: result, attributes: body)
+                appendReadingSpacer(practice, size: size, to: result, attributes: body)
                 append("\n", body)
             }
-            let answerStamp = turn.error ?? turn.answerTime
+            let answerStamp = turn.answerTime
             foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: answerStamp.utf16.count),
                                       label: nil, hint: nil))
             append(answerStamp + "\n", metadata)
@@ -865,13 +947,14 @@ enum AIKeychain {
                 retry[.link] = "texeed-retry:" + turn.id
                 append("重试本轮\n", retry)
             }
-            append("\n", metadata)
+            appendDivider(footer: true)
         }
         if let pendingQuestion, retryingTurn == nil, !renderedAcceptedTurn {
             append(pendingQuestion + "\n\n", question)
-            append(pendingOrder.compactMap { pendingSegments[$0] }.joined() + "\n", body)
+            appendPending(turn: acceptedTurnID ?? "@pending")
         }
         transcript.textStorage?.setAttributedString(result)
+        transcript.layoutManager?.delegate = activityRows.isEmpty ? nil : transcript
         let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
         for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) { view.removeFromSuperview() }
         let visibleTables = Set(tablePlacements.map(\.key))
@@ -887,10 +970,72 @@ enum AIKeychain {
             if savedSelection.location <= result.length, NSMaxRange(savedSelection) <= result.length {
                 transcript.setSelectedRange(savedSelection)
             }
-            reading.contentView.scroll(to: savedOrigin)
-            reading.reflectScrolledClipView(reading.contentView)
+            let clip = reading.contentView
+            var origin = savedOrigin
+            if let key = preservingActivity, let row = activityRows[key], let activityY,
+               let current = foldTextRect(row.range, line: true)?.minY {
+                origin.y += current - activityY
+            }
+            clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin)
+            reading.reflectScrolledClipView(clip)
         }
         updateVisibleFormulas()
+    }
+
+    private func toggleActivity(_ key: String) {
+        guard let row = activityRows[key] else { return }
+        if openActivities.removeValue(forKey: key) != nil {
+            activityLoads.removeValue(forKey: key)?.cancel()
+        } else {
+            openActivities[key] = AIActivityDetailView(frame: .zero)
+            if row.record.hasDetails, !row.live, activityDetails[key] == nil, let onActivityDetails {
+                activityLoads[key] = Task { [weak self] in
+                    do {
+                        let details = try await onActivityDetails(row.turn, row.record.id)
+                        guard !Task.isCancelled, let self, openActivities[key] != nil else { return }
+                        activityLoads[key] = nil
+                        activityDetails[key] = details
+                        if let details { applyActivityDetails(details, for: key) }
+                    } catch {
+                        guard !Task.isCancelled, let self else { return }
+                        activityLoads[key] = nil
+                        showNotice(error.localizedDescription)
+                    }
+                }
+            }
+        }
+        renderTranscript(scrollToEnd: false, preservingActivity: key)
+    }
+
+    private func applyActivityDetails(_ details: String, for key: String) {
+        guard let row = activityRows[key], let panel = openActivities[key],
+              let entry = practicePlacements.firstIndex(where: { $0.view === panel }),
+              let manager = transcript.layoutManager, let container = transcript.textContainer,
+              let storage = transcript.textStorage else { return }
+        let clip = reading.contentView
+        let origin = transcript.textContainerOrigin
+        let firstLine = NSPoint(x: 0, y: max(0, clip.bounds.minY - origin.y))
+        guard manager.numberOfGlyphs > 0 else { return }
+        let glyph = min(manager.glyphIndex(for: firstLine, in: container), manager.numberOfGlyphs - 1)
+        let line = NSRange(location: manager.characterIndexForGlyph(at: glyph), length: 1)
+        let previous = foldTextRect(line, line: true)?.minY
+        let width = tableViewportWidth
+        let height = panel.display(time: row.record.displayTime, details: details, palette: palette, width: width)
+        updateActivityPlacement(entry, width: width, height: height, storage: storage)
+        if let previous, let updated = foldTextRect(line, line: true)?.minY, previous != updated {
+            var target = clip.bounds
+            target.origin.y += updated - previous
+            clip.scroll(to: clip.constrainBoundsRect(target).origin)
+            reading.reflectScrolledClipView(clip)
+        }
+        schedulePracticeLayout()
+    }
+
+    private func updateActivityPlacement(_ index: Int, width: CGFloat, height: CGFloat, storage: NSTextStorage) {
+        let size = NSSize(width: width, height: height)
+        let range = NSRange(location: practicePlacements[index].offset, length: 1)
+        practicePlacements[index].size = size
+        storage.addAttribute(.attachment, value: spacer(size), range: range)
     }
 
     private func updateEmptyIntro() {
@@ -934,12 +1079,18 @@ enum AIKeychain {
     }
 
     private func drawTurnFoldLines(in dirty: NSRect) {
-        guard !foldedRows.isEmpty else { return }
+        guard !foldedRows.isEmpty || !answerDividers.isEmpty else { return }
         let visible = visibleCharacters(of: transcript)
         let viewport = reading.documentVisibleRect
         let dirtyInTranscript = dirty.offsetBy(dx: viewport.minX, dy: viewport.minY)
         let rightEdge = viewport.width - 4
         palette.line.setFill()
+        let leading = transcript.textContainerOrigin.x - viewport.minX
+        for (range, footer) in answerDividers where NSLocationInRange(range.location, visible) {
+            guard let row = foldTextRect(range, line: true), dirtyInTranscript.intersects(row) else { continue }
+            let y = ((footer ? row.maxY - 1 : row.midY) - viewport.minY).rounded(.down)
+            NSRect(x: leading, y: y, width: max(0, rightEdge - leading), height: 1).fill()
+        }
         for control in foldedRows where NSIntersectionRange(control.target, visible).length > 0 {
             guard let label = control.label, let box = foldTextRect(label),
                   let row = foldTextRect(label, line: true), dirtyInTranscript.intersects(row) else { continue }
@@ -956,7 +1107,7 @@ enum AIKeychain {
     }
 
     private func updateFoldOverlay() {
-        let hidden = foldedRows.isEmpty || reading.isHidden
+        let hidden = (foldedRows.isEmpty && answerDividers.isEmpty) || reading.isHidden
         if foldOverlay.isHidden != hidden { foldOverlay.isHidden = hidden }
         guard !hidden else { return }
         let clip = reading.contentView
@@ -1098,7 +1249,7 @@ enum AIKeychain {
         return panel
     }
 
-    private func appendPracticeSpacer(_ view: NSView, size: NSSize, to result: NSMutableAttributedString,
+    private func appendReadingSpacer(_ view: NSView, size: NSSize, to result: NSMutableAttributedString,
                                       attributes: [NSAttributedString.Key: Any], reader: AIReadingTextView? = nil) {
         practicePlacements.append(.init(offset: result.length, view: view, size: size, reader: reader))
         let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(size)))
@@ -1168,6 +1319,10 @@ enum AIKeychain {
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
             for index in answerSpans.indices { answerSpans[index].range = transform(answerSpans[index].range) }
             for index in headingControls.indices { headingControls[index].range = transform(headingControls[index].range) }
+            for key in activityRows.keys {
+                if let range = activityRows[key]?.range { activityRows[key]?.range = transform(range) }
+            }
+            for index in answerDividers.indices { answerDividers[index].range = transform(answerDividers[index].range) }
             for index in tablePlacements.indices {
                 tablePlacements[index].offset = transform(NSRange(location: tablePlacements[index].offset, length: 1)).location
             }
@@ -1190,6 +1345,13 @@ enum AIKeychain {
 
     private func placeReadingOverlays() {
         let width = tableViewportWidth
+        if let storage = transcript.textStorage {
+            for index in practicePlacements.indices where abs(practicePlacements[index].size.width - width) >= 0.5 {
+                if let detail = practicePlacements[index].view as? AIActivityDetailView {
+                    updateActivityPlacement(index, width: width, height: detail.resize(to: width), storage: storage)
+                }
+            }
+        }
         for placement in tablePlacements {
             placement.view.resize(to: width)
             refreshTableSpacer(placement, width: width)
@@ -1350,7 +1512,7 @@ enum AIKeychain {
                     let width: CGFloat = inTable ? (candidate.field.type == "textarea" ? 140 : 115) :
                         (ownLine || candidate.field.type == "textarea" ? available : 165)
                     let start = output.length
-                    appendPracticeSpacer(control, size: NSSize(width: width, height: control.preferredHeight), to: output, attributes: style, reader: nested)
+                    appendReadingSpacer(control, size: NSSize(width: width, height: control.preferredHeight), to: output, attributes: style, reader: nested)
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: 1),
                                            source: candidate.range, atom: true, reader: nested))
                     cursor = NSMaxRange(candidate.range)
@@ -1967,6 +2129,10 @@ enum AIKeychain {
     func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
         guard let reader = textView as? AIReadingTextView, let key = link as? String else { return false }
         if key == "texeed-origin" { onBranchOrigin?(); return true }
+        if key.hasPrefix("texeed-activity:") {
+            toggleActivity(String(key.dropFirst("texeed-activity:".count)))
+            return true
+        }
         if key.hasPrefix("texeed-equation-jump:"),
            let target = equationDestinations[String(key.dropFirst("texeed-equation-jump:".count))] {
             openEquation(target, from: charIndex, in: reader, jump: true)
@@ -1993,8 +2159,9 @@ enum AIKeychain {
             followsLiveReply = false
             let id = String(key.dropFirst("texeed-turn:".count))
             changeTurnFold(.reveal, id: id)
-            if let turn = foldControls.first(where: { $0.id == id }),
-               let row = foldTextRect(turn.target, line: true) {
+            if let range = questionSpans.first(where: { $0.turn == id })?.range
+                    ?? foldControls.first(where: { $0.id == id })?.target,
+               let row = foldTextRect(range, line: true) {
                 let clip = reading.contentView
                 let target = NSRect(x: clip.bounds.minX, y: row.minY, width: clip.bounds.width, height: clip.bounds.height)
                 clip.scroll(to: clip.constrainBoundsRect(target).origin)
@@ -2348,7 +2515,7 @@ private extension NSAttributedString.Key {
     static let texeedFoldSpacer = Self("TeXeed.AIFoldSpacer")
 }
 
-@MainActor final class AIReadingTextView: NSTextView {
+@MainActor final class AIReadingTextView: NSTextView, NSLayoutManagerDelegate {
     var onVerticalNavigation: ((Bool) -> Void)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
     var annotationSelected: (() -> Void)?
@@ -2358,6 +2525,22 @@ private extension NSAttributedString.Key {
     var foldKey: (() -> Bool)?
     var headingClick: ((NSPoint) -> Void)?
     var headingKey: (() -> Bool)?
+
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldUse attributes: [NSAttributedString.Key: Any],
+                       forDrawingToScreen drawingToScreen: Bool, atCharacterIndex character: Int,
+                       effectiveRange: NSRangePointer?) -> [NSAttributedString.Key: Any]? {
+        guard drawingToScreen else { return nil }
+        guard let storage = textStorage, character < storage.length else { return attributes }
+        var range = NSRange()
+        guard let link = storage.attribute(.link, at: character, effectiveRange: &range) as? String,
+              link.hasPrefix("texeed-activity:") else { return attributes }
+        // NSTextView's temporary blue and underlined style applies even to links drawn as metadata.
+        if let effectiveRange { effectiveRange.pointee = NSIntersectionRange(effectiveRange.pointee, range) }
+        var styling = attributes
+        styling.removeValue(forKey: .foregroundColor)
+        styling.removeValue(forKey: .underlineStyle)
+        return styling
+    }
 
     override func layout() {
         super.layout()
