@@ -90,6 +90,12 @@ import UniformTypeIdentifiers
     private var basePDFEntries: [WorkspaceTabGroup: String] = [:]
     private var basePDFFiles: [WorkspaceTabGroup: String] = [:]
     private weak var markingPDFPreview: PDFPreview?
+    private struct PendingWheelActivation {
+        weak var preview: PDFPreview?
+        let entry: String
+        let projectSession: Int
+    }
+    private var pendingWheelActivation: PendingWheelActivation?
     private var dockEdge = AdditionalPDFDocks.Edge.right
     private var dockFiles: [String: String] = [:]
     private var previewReadings: [String: PDFReadingState] = [:]
@@ -281,6 +287,7 @@ import UniformTypeIdentifiers
         window.onPrimaryPointer = { [weak self] point in
             guard let self, let root = state.entry?.project.root,
                   let key = workspace.activeTab(atWindowPoint: point) else { return }
+            pendingWheelActivation = nil
             if state.entries[key] != nil, let preview = previewForEntry(key) {
                 activateVisiblePreview(preview, entry: key)
                 return
@@ -317,7 +324,10 @@ import UniformTypeIdentifiers
             for controller in aiControllers { try await controller.flushForHistory() }
         }
         aiHistoryPane.onMutation = { [weak self] mutation in self?.applyHistoryMutation(mutation) }
-        state.onState = { [weak self] in self?.update() }
+        state.onState = { [weak self] in
+            self?.update()
+            self?.schedulePendingWheelActivation()
+        }
         state.onError = { [weak self] in self?.present($0) }
         state.onPreview = { [weak self] path in
             guard let self, let entry = state.mainPath else { return }
@@ -546,6 +556,7 @@ import UniformTypeIdentifiers
             addPinned(aiSettingsPane, to: welcomeSettingsContent)
         }
         guard let project else {
+            pendingWheelActivation = nil
             cancelSidebarSearch()
             window.title = "TeXeed"
             window.representedURL = nil
@@ -720,6 +731,7 @@ import UniformTypeIdentifiers
     }
 
     private func requestBaseSelection(_ key: String) {
+        pendingWheelActivation = nil
         baseTabInteraction += 1
         pendingBaseSelection = workspace.activateBaseTab(key) == nil ? key : nil
     }
@@ -791,9 +803,9 @@ import UniformTypeIdentifiers
             guard let preview else { return }
             self?.cancelPDFMarking(except: preview)
         }
-        preview.onActivate = { [weak self, weak preview] in
+        preview.onActivate = { [weak self, weak preview] origin in
             guard let preview, let mainPath else { return }
-            self?.activateVisiblePreview(preview, entry: mainPath)
+            self?.activateVisiblePreview(preview, entry: mainPath, origin: origin)
         }
         preview.onAnnotationModeChanged = { [weak self, weak preview] enabled in
             guard let self, let preview else { return }
@@ -816,9 +828,15 @@ import UniformTypeIdentifiers
         }
     }
 
-    private func activateVisiblePreview(_ preview: PDFPreview, entry: String) {
-        guard !state.opening, !state.building, preview.window === window, !preview.isHiddenOrHasHiddenAncestor,
+    private func activateVisiblePreview(_ preview: PDFPreview, entry: String, origin: PDFPreview.ActivationOrigin = .pointer) {
+        guard !state.opening, preview.window === window, !preview.isHiddenOrHasHiddenAncestor,
               previewForEntry(entry) === preview else { return }
+        if state.building {
+            pendingWheelActivation = origin == .wheel && state.mainPath != entry
+                ? PendingWheelActivation(preview: preview, entry: entry, projectSession: state.projectSession) : nil
+            return
+        }
+        pendingWheelActivation = nil
         let dock = workspace.additionalDocks
         let isDocked = dock.preview(for: entry) === preview
         let changesFocus = isDocked ? dock.selectedPath != entry : focusedBaseTab != entry
@@ -833,6 +851,17 @@ import UniformTypeIdentifiers
             state.selectEntry(entry, source: false, refreshPreview: false)
         }
         queueViewPersistence()
+    }
+
+    private func schedulePendingWheelActivation() {
+        guard pendingWheelActivation != nil, !state.opening, !state.building else { return }
+        // Workspace can start another queued build before the state callback finishes.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !state.opening, !state.building, let pending = pendingWheelActivation else { return }
+            pendingWheelActivation = nil
+            guard pending.projectSession == state.projectSession, let preview = pending.preview else { return }
+            activateVisiblePreview(preview, entry: pending.entry, origin: .wheel)
+        }
     }
 
     private func cancelPDFMarking(except survivor: PDFPreview? = nil) {
@@ -1409,6 +1438,7 @@ import UniformTypeIdentifiers
     }
 
     private func selectPreview(_ path: String) {
+        pendingWheelActivation = nil
         if waitForMarkdownEdit({ $0.selectPreview(path) }) { return }
         if path == Self.aiTab { requestBaseSelection(path); update(); return }
         if let id = Self.conversationID(for: path) { openAIConversation(id); return }
@@ -1438,6 +1468,7 @@ import UniformTypeIdentifiers
     private func closeWorkspaceTabs(_ tabs: [String]) {
         guard !tabs.isEmpty, !waitForMarkdownEdit({ $0.closeWorkspaceTabs(tabs) }) else { return }
         let keys = Set(tabs)
+        if let pendingWheelActivation, keys.contains(pendingWheelActivation.entry) { self.pendingWheelActivation = nil }
         if keys.contains(Self.aiHistoryTab), waitForHistoryEdit({ $0.closeWorkspaceTabs(tabs) }) { return }
         baseTabInteraction += 1
         let priorFocus = focusedBaseTab
@@ -1530,6 +1561,7 @@ import UniformTypeIdentifiers
     }
 
     private func open(_ path: String, separate: Bool = false, restore: Bool = true) {
+        pendingWheelActivation = nil
         if waitForHistoryEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         if waitForMarkdownEdit({ $0.open(path, separate: separate, restore: restore) }) { return }
         persistView()
@@ -2070,7 +2102,10 @@ import UniformTypeIdentifiers
 
     @objc private func build() { state.build() }
     @objc private func stop() { state.cancelBuild() }
-    @objc private func reload() { state.refresh() }
+    @objc private func reload() {
+        pendingWheelActivation = nil
+        state.refresh()
+    }
     @objc private func sync() { showPreview(); scheduleSync(manual: true) }
     @objc private func closeTab() {
         if state.entry == nil, welcomeAISettingsOpen { closePreview(Self.aiSettingsTab); return }

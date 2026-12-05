@@ -1,0 +1,369 @@
+{
+  "beforeCommit": "9061c645d220be1d8212b43e9c553b435a99639d",
+  "environment": {
+    "macOS": "27.2.1",
+    "macOSBuild": "26B7131",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)"
+  },
+  "fixtureSha256": {
+    "A.tex": "26a2b66efa302aca021bd99681e3854f12d0bb5c2c035943d25a73f65ba1e14c",
+    "B.tex": "94d1a29ae1ad1954f011ade439a491ce81cc85eed9cf14e1686c8a0719b9980c",
+    "B-expected-live.tex": "3cd7cb262c4609d2e8d88dd1d95b71afaaf012793da0c2e7d5d0e42ab3418ed6"
+  },
+  "conditions": {
+    "application": "Never-ordered AppKit window in a prohibited-activation process, optimized Swift and fixture-only TeX",
+    "output": "Generated phased pixel scroll events stay in-process. PDFPreview handles routing and AppKit's original clip view performs scrolling. Capture the production print source before showing the panel.",
+    "settledMS": "Through the pending index update and workspace reading-position persistence",
+    "visibleControls": "NSControl frames intersecting the workspace content root, excluding hidden ancestors",
+    "liveBytesChanged": "Difference in current malloc-zone bytes, including AppKit caches"
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 4.859,
+          "elapsedMS": 79.1135,
+          "liveBytesChanged": 67600,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 502.961292,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 0.8475,
+          "elapsedMS": 71.212333,
+          "liveBytesChanged": 142976,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 376.641875,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 0.946458,
+          "elapsedMS": 62.090416,
+          "liveBytesChanged": 44496,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 361.965041,
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 5.79325,
+          "elapsedMS": 76.164667,
+          "liveBytesChanged": 165792,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 499.468584,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 7.362625,
+          "elapsedMS": 69.782542,
+          "liveBytesChanged": 68848,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 498.900833,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 0.826542,
+          "elapsedMS": 71.136083,
+          "liveBytesChanged": 167648,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 366.39575,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 0.629208,
+          "elapsedMS": 61.827,
+          "liveBytesChanged": 44496,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 379.761,
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 4.824792,
+          "elapsedMS": 75.20475,
+          "liveBytesChanged": 64592,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 515.006875,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 4.239209,
+          "elapsedMS": 76.513417,
+          "liveBytesChanged": 68848,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 490.757584,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 0.560833,
+          "elapsedMS": 65.437958,
+          "liveBytesChanged": -910800,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 383.001875,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 0.746542,
+          "elapsedMS": 67.679625,
+          "liveBytesChanged": 148112,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 377.75125,
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 4.877916,
+          "elapsedMS": 68.3975,
+          "liveBytesChanged": 164768,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 483.434,
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 4.928959,
+          "elapsedMS": 75.228417,
+          "liveBytesChanged": 67568,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 503.097792,
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "wheelThenOutput": {
+          "A": [
+            -60.12929292928945,
+            -552.6860950173296
+          ],
+          "BAfter": [
+            -27.54237288135445,
+            1029.6610169490948
+          ],
+          "BBefore": [
+            -27.54237288135445,
+            994.0677966101156
+          ],
+          "dispatchMS": 0.59175,
+          "elapsedMS": 70.4365,
+          "liveBytesChanged": 44768,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 369.756667,
+          "visibleControls": 53
+        }
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "wheelThenOutput": {
+      "dispatchMS": 4.195584,
+      "elapsedMS": 7.901167000000001,
+      "settledMS": 132.50508299999996,
+      "liveBytesChanged": 20096,
+      "visibleControls": 0
+    }
+  }
+}

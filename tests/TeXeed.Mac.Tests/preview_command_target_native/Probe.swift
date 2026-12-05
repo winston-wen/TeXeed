@@ -7,6 +7,25 @@ import PDFKit
     static var exportURL: URL?
     static var exportName: String?
     static var printSource: PDFPrintSource?
+    static var holdCompile = false
+    static var compileGate: CheckedContinuation<Void, Never>?
+
+    static func waitIfHoldingCompile() async {
+        guard holdCompile else { return }
+        await withCheckedContinuation { compileGate = $0 }
+    }
+
+    static func releaseCompile() {
+        holdCompile = false
+        compileGate?.resume()
+        compileGate = nil
+    }
+}
+
+@MainActor private final class PreviewProbeWindow: TeXeedWindow {
+    // A local Quartz scroll event has no window number. Test the key-window routing
+    // without ever ordering the real test window or acquiring desktop focus.
+    override var isKeyWindow: Bool { true }
 }
 
 @main @MainActor private enum PreviewCommandProbe {
@@ -37,8 +56,11 @@ import PDFKit
         let defaults = try require(UserDefaults(suiteName: identifier), "Test preferences unavailable")
         defaults.setVolatileDomain(["live": false, "crop": false], forName: UserDefaults.argumentDomain)
         let initial = NSRect(x: 0, y: 0, width: 1270, height: 810)
-        let window = TeXeedWindow(contentRect: initial, styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                                  backing: .buffered, defer: false)
+        let wheelOnly = CommandLine.arguments.contains("--wheel-only")
+        let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
+        let window: TeXeedWindow = wheelOnly
+            ? PreviewProbeWindow(contentRect: initial, styleMask: style, backing: .buffered, defer: false)
+            : TeXeedWindow(contentRect: initial, styleMask: style, backing: .buffered, defer: false)
         let delegate = AppDelegate(window: window)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         try check(!window.isVisible && !app.isActive, "Test window must remain hidden")
@@ -132,6 +154,14 @@ import PDFKit
         root.layoutSubtreeIfNeeded()
         let previewA = workspace.preview
         let previewB = try require(workspace.additionalDocks.preview(for: b.path), "The alternate PDF is not mounted")
+        if wheelOnly {
+            let result = try await checkWheel(window: window, delegate: delegate, root: root, a: a.path, b: b.path,
+                                             previewA: previewA, previewB: previewB, measuring: measuring,
+                                             baseline: allowBaseline, chooseTab: chooseTab, runMenu: runMenu,
+                                             closePreview: { workspace.onCloseWorkspaceTabs?([$0]) })
+            try check(!window.isVisible && !app.isActive, "Wheel test activated a foreground window")
+            return result
+        }
         let pdfB = try viewer(previewB)
         let documentB = try require(pdfB.document, "The alternate PDF has no document")
         let selectionB = try require(documentB.findString("Bravo second page.", withOptions: []).first, "B page text missing")
@@ -247,6 +277,249 @@ import PDFKit
                extra: ["wroteSource": afterSave, "updatedPDF": afterPDF, "otherSourceUnchanged": unchangedA, "debounceMS": debounce])
         try check(!window.isVisible && !app.isActive, "The test activated a foreground window")
         return samples
+    }
+
+    private static func checkWheel(window: TeXeedWindow, delegate: AppDelegate, root: NSView, a: String, b: String,
+                                   previewA: PDFPreview, previewB: PDFPreview, measuring: Bool, baseline: Bool,
+                                   chooseTab: (String) throws -> Void, runMenu: (String, String) throws -> Void,
+                                   closePreview: (String) -> Void) async throws -> [String: Any] {
+        let viewerA = try require(views(previewA).compactMap { $0 as? PDFView }.first, "Missing PDFKit viewer A")
+        let viewerB = try require(views(previewB).compactMap { $0 as? PDFView }.first, "Missing PDFKit viewer B")
+        let scrollA = try require(viewerA.documentView?.enclosingScrollView, "Missing PDF scroll view A")
+        let scrollB = try require(viewerB.documentView?.enclosingScrollView, "Missing PDF scroll view B")
+        let documentB = try require(viewerB.document, "Missing document B")
+        let screenTop = try require(NSScreen.screens.first, "Missing primary display geometry").frame.maxY
+        typealias Reading = PDFReadingState
+        let middle = Reading(page: 2, zoom: 1.18, fitWidth: false, x: 240, y: 400)
+
+        func settle() async throws {
+            try await Task.sleep(for: .milliseconds(60))
+            root.layoutSubtreeIfNeeded()
+        }
+
+        func resetB() async throws {
+            previewB.restoreReadingState(middle)
+            try await settle()
+        }
+
+        func bodyPoint(in viewer: PDFView, over preview: PDFPreview) throws -> NSPoint {
+            for column in [0.5, 0.35, 0.65, 0.15, 0.85] {
+                for row in [0.5, 0.42, 0.58, 0.34, 0.66] {
+                    let point = NSPoint(x: viewer.bounds.minX + viewer.bounds.width * column,
+                                        y: viewer.bounds.minY + viewer.bounds.height * row)
+                    if preview.probeWheelHit(viewer.convert(point, to: nil)) { return point }
+                }
+            }
+            let frame = viewer.convert(viewer.bounds, to: nil)
+            throw Failure(errorDescription: "No PDF body hit for \(viewer === viewerA ? "A" : "B") at \(frame), visible \(!viewer.isHiddenOrHasHiddenAncestor)")
+        }
+
+        // Quartz phase values for begin/change/end are 1/2/4, momentum continuation is 2.
+        func wheel(over preview: PDFPreview, viewer: PDFView, into scroll: NSScrollView, delta: Int32,
+                   phase: Int64, momentum: Int64 = 0, flags: CGEventFlags = [], at pointer: NSPoint? = nil) throws -> Bool {
+            let event = try require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+                                             wheel1: delta, wheel2: 0, wheel3: 0), "Cannot make a trackpad scroll event")
+            let windowPoint = viewer.convert(try pointer ?? bodyPoint(in: viewer, over: preview), to: nil)
+            let screenPoint = window.convertPoint(toScreen: windowPoint)
+            event.location = CGPoint(x: screenPoint.x, y: screenTop - screenPoint.y)
+            event.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+            event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
+            event.flags = flags
+            let native = try require(NSEvent(cgEvent: event), "Cannot make an AppKit scroll event")
+            try check(native.hasPreciseScrollingDeltas, "The fixture stopped modeling precise scrolling")
+            if phase == 1 {
+                try check(native.phase.contains(.began), "The fixture stopped modeling a gesture start")
+                let actualPoint = native.window === window ? native.locationInWindow : window.convertPoint(fromScreen: native.locationInWindow)
+                let content = window.contentView!
+                let hitPoint = content.superview?.convert(actualPoint, from: nil) ?? actualPoint
+                let hit = content.hitTest(hitPoint).map { String(describing: type(of: $0)) + " \($0.frame)" }
+                try check(preview.probeWheelHit(actualPoint), "Local wheel missed: provided \(windowPoint), received \(actualPoint), hit \(hit ?? "nil"), content \(content.frame), PDF \(viewer.frame), scale \(viewer.scaleFactor), clip \(scroll.contentView.bounds)")
+            }
+            if phase == 2 { try check(native.phase.contains(.changed), "The fixture stopped modeling a gesture change") }
+            if phase == 4 { try check(native.phase.contains(.ended), "The fixture stopped modeling a gesture end") }
+            if momentum != 0 { try check(!native.momentumPhase.isEmpty, "The fixture stopped modeling momentum") }
+            let handled = preview.handlePreviewEvent(native)
+            if !handled { scroll.scrollWheel(with: native) }
+            return handled
+        }
+
+        func gesture(over preview: PDFPreview, viewer: PDFView, into scroll: NSScrollView, delta: Int32,
+                     flags: CGEventFlags = []) throws -> Bool {
+            let pointer = try bodyPoint(in: viewer, over: preview)
+            let begin = try wheel(over: preview, viewer: viewer, into: scroll, delta: delta / 3, phase: 1, flags: flags, at: pointer)
+            let change = try wheel(over: preview, viewer: viewer, into: scroll, delta: delta * 2 / 3, phase: 2, flags: flags, at: pointer)
+            let end = try wheel(over: preview, viewer: viewer, into: scroll, delta: 0, phase: 4, flags: flags, at: pointer)
+            try check(begin == change && !end, "The preview intercepted only part of a scroll gesture or intercepted its end")
+            return begin
+        }
+
+        func samePosition(_ actual: NSPoint, _ previous: NSPoint) -> Bool {
+            hypot(actual.x - previous.x, actual.y - previous.y) < 0.1
+        }
+
+        func printedFile() throws -> (String, Int) {
+            PreviewProbeCapture.printSource = nil
+            try runMenu("文件", "打印与预览…")
+            let source = try require(PreviewProbeCapture.printSource, "The print command selected no PDF")
+            return (source.originalURL?.lastPathComponent ?? "", source.sizes.count)
+        }
+
+        try await resetB()
+        previewA.beginAnnotation()
+        try check(previewA.probeMarking, "Cannot enter A's annotation mode")
+        let selection = try require(documentB.findString("Bravo second page.", withOptions: []).first, "Missing B text selection")
+        viewerB.setCurrentSelection(selection, animate: false)
+        await delegate.probeSettleDeferredWork()
+        let positionA = scrollA.contentView.bounds.origin
+        let positionB = scrollB.contentView.bounds.origin
+        let beforeHeap = heap()
+        let begin = DispatchTime.now().uptimeNanoseconds
+        let consumed = try gesture(over: previewB, viewer: viewerB, into: scrollB, delta: -126)
+        let dispatchTime = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1e6
+        try check(!consumed, "Ordinary wheel events were consumed before AppKit could scroll B")
+        try await settle()
+        let scrolledB = scrollB.contentView.bounds.origin
+        try check(abs(scrolledB.y - positionB.y) > 20, "B did not scroll through its own AppKit clip view: \(positionB) → \(scrolledB)")
+        try check(samePosition(scrollA.contentView.bounds.origin, positionA), "Scrolling B moved A")
+        try check(viewerB.document === documentB && viewerB.currentSelection?.string == selection.string,
+                  "Scrolling B reloaded its document or changed its text selection")
+        try check(!previewA.probeMarking, "Scrolling B did not end annotation mode in A")
+        let (file, pages) = try printedFile()
+        if !baseline {
+            try check(delegate.probeEntry == b && file == "B.pdf" && pages == 3, "Print still used A after scrolling B")
+        }
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1e6
+        await delegate.probeSettleDeferredWork()
+        root.layoutSubtreeIfNeeded()
+        let settled = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1e6
+        let controls = views(root).filter {
+            $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !root.bounds.intersection($0.convert($0.bounds, to: root)).isEmpty
+        }.count
+        var results: [String: Any] = ["wheelThenOutput": ["elapsedMS": elapsed, "settledMS": settled,
+            "dispatchMS": dispatchTime,
+            "liveBytesChanged": heap() - beforeHeap, "visibleControls": controls, "printURL": file, "printPages": pages,
+            "A": [positionA.x, positionA.y], "BBefore": [positionB.x, positionB.y], "BAfter": [scrolledB.x, scrolledB.y]]]
+        if measuring { return results }
+
+        // A move of the pointer during momentum still sends the wheel to its initial native scroll view.
+        previewB.beginAnnotation()
+        let routeBeforeMomentum = delegate.probeEntry
+        let beforeMomentum = scrollB.contentView.bounds.origin
+        for phase: Int64 in [1, 2, 3] {
+            let intercepted = try wheel(over: previewA, viewer: viewerA, into: scrollB, delta: phase == 3 ? 0 : -24,
+                                        phase: 0, momentum: phase)
+            try check(!intercepted, "The preview consumed AppKit's momentum event")
+        }
+        try await settle()
+        let afterMomentum = scrollB.contentView.bounds.origin
+        try check(delegate.probeEntry == routeBeforeMomentum && samePosition(scrollA.contentView.bounds.origin, positionA) && previewB.probeMarking,
+                  "Momentum over A changed the current output, moved A or left B's annotation mode")
+        results["momentum"] = ["B": [beforeMomentum.y, afterMomentum.y], "retainedAnnotation": true,
+                               "printURL": try printedFile().0]
+        let clipB = scrollB.contentView
+        var edges: [[String: Any]] = []
+        for (label, sign) in [("top", CGFloat(-1)), ("bottom", CGFloat(1))] {
+            try chooseTab(a)
+            previewB.beginAnnotation()
+            try await settle()
+            let shift = sign * (clipB.isFlipped ? 1e8 : -1e8)
+            let edge = clipB.constrainBoundsRect(clipB.bounds.offsetBy(dx: 0, dy: shift)).origin
+            clipB.scroll(to: edge)
+            scrollB.reflectScrolledClipView(clipB)
+            try await settle()
+            try check(previewB.probeMarking && delegate.probeEntry == a, "Cannot prepare the edge from active A")
+            let pointer = try bodyPoint(in: viewerB, over: previewB)
+            let region = try require(previewB.probeSeedWheelRegion(at: viewerB.convert(pointer, to: nil)), "Cannot prepare B's pending annotation rectangle")
+            let beforeAAtEdge = scrollA.contentView.bounds.origin
+            _ = try wheel(over: previewB, viewer: viewerB, into: scrollB, delta: Int32(-100 * sign), phase: 0, at: pointer)
+            try await settle()
+            let afterEdge = clipB.bounds.origin
+            try check(abs(afterEdge.y - edge.y) < 0.5 && samePosition(scrollA.contentView.bounds.origin, beforeAAtEdge) && previewB.probeMarking,
+                      "At the \(label) edge AppKit did not preserve the viewport or annotation mode: \(edge) → \(afterEdge), A \(beforeAAtEdge) → \(scrollA.contentView.bounds.origin), marking \(previewB.probeMarking)")
+            try check(previewB.probeWheelRegion == region, "A wheel at the \(label) edge changed B's pending annotation rectangle")
+            let (printed, pages) = try printedFile()
+            let printedPage = (PreviewProbeCapture.printSource?.readingPage ?? -1) + 1
+            let expectedPage = label == "top" ? 1 : 3
+            if !baseline {
+                try check(delegate.probeEntry == b && printed == "B.pdf" && pages == 3 && printedPage == expectedPage,
+                          "A deliberate wheel at B's \(label) edge selected \(printed), page \(printedPage)")
+            }
+            edges.append(["edge": label, "B": [edge.y, afterEdge.y], "retainedAnnotation": true,
+                          "retainedRegion": true, "printURL": printed, "printPages": pages, "readingPage": printedPage])
+        }
+        results["edges"] = edges
+
+        try chooseTab(a)
+        try await resetB()
+        let beforeZoomA = scrollA.contentView.bounds.origin
+        let pointer = try bodyPoint(in: viewerB, over: previewB)
+        let page = try require(viewerB.page(for: pointer, nearest: false), "The zoom pointer is not on a PDF page")
+        let source = viewerB.convert(pointer, to: page)
+        let originalPointer = viewerB.convert(pointer, to: nil)
+        let previousZoom = viewerB.scaleFactor
+        let zoomed = try wheel(over: previewB, viewer: viewerB, into: scrollB, delta: 40, phase: 0, flags: .maskControl, at: pointer)
+        try await settle()
+        let zoomPointer = viewerB.convert(viewerB.convert(source, from: page), to: nil)
+        let drift = hypot(zoomPointer.x - originalPointer.x, zoomPointer.y - originalPointer.y)
+        try check(zoomed && abs(viewerB.scaleFactor - previousZoom * 1.1) < 0.005 && drift < 1.1,
+                  "Control-scroll did not keep the cursor anchor: drift \(drift)")
+        try check(samePosition(scrollA.contentView.bounds.origin, beforeZoomA), "Zooming B moved A")
+        let (zoomFile, zoomPages) = try printedFile()
+        try check(delegate.probeEntry == a && zoomFile == "A.pdf" && zoomPages == 1, "Zooming B changed the active print source")
+        results["modifierZoom"] = ["factor": viewerB.scaleFactor / previousZoom, "anchorDrift": drift, "printURL": zoomFile, "printPages": zoomPages]
+
+        func scrollDuringCompile() async throws -> Double {
+            try chooseTab(a)
+            try await resetB()
+            PreviewProbeCapture.holdCompile = true
+            try runMenu("排版", "编译文档")
+            let deadline = Date(timeIntervalSinceNow: 5)
+            while PreviewProbeCapture.compileGate == nil {
+                try check(Date() < deadline, "No A compilation reached the gate: \(delegate.probeStatus)")
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try await settle()
+            let duringBefore = clipB.bounds.origin
+            _ = try wheel(over: previewB, viewer: viewerB, into: scrollB, delta: -168, phase: 0)
+            let afterDispatch = clipB.bounds.origin
+            try await settle()
+            try check(!delegate.probeIdle && delegate.probeEntry == a, "Scrolling B changed A's still-running build target")
+            let delta = clipB.bounds.origin.y - duringBefore.y
+            try check(abs(delta) > 20, "A's compilation stopped B from scrolling: \(duringBefore) → \(afterDispatch) → \(clipB.bounds.origin)")
+            return delta
+        }
+
+        func waitForBuild() async throws {
+            PreviewProbeCapture.releaseCompile()
+            let deadline = Date(timeIntervalSinceNow: 12)
+            while !delegate.probeIdle {
+                try check(Date() < deadline, "A compilation did not finish: \(delegate.probeStatus)")
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            await withCheckedContinuation { continuation in DispatchQueue.main.async { continuation.resume() } }
+        }
+
+        let deltaDuringCompile = try await scrollDuringCompile()
+        try await waitForBuild()
+        let (buildFile, buildPages) = try printedFile()
+        if !baseline {
+            try check(delegate.probeEntry == b && buildFile == "B.pdf" && buildPages == 3, "B's pending activation was lost after A's build")
+        }
+        let afterBuild = URL(fileURLWithPath: delegate.probeEntry ?? "").lastPathComponent
+
+        _ = try await scrollDuringCompile()
+        try chooseTab(a)
+        try await waitForBuild()
+        try check(delegate.probeEntry == a, "A's newer selection did not cancel an older pending wheel activation")
+
+        _ = try await scrollDuringCompile()
+        closePreview(b)
+        try await waitForBuild()
+        try check(delegate.probeEntry == a, "A closed preview still became active after the build")
+        results["pendingCompile"] = ["during": "A.tex", "bDeltaPoints": deltaDuringCompile, "after": afterBuild,
+                                     "printURL": buildFile, "printPages": buildPages,
+                                     "newerSelectionPreserved": true, "closedPreviewIgnored": true]
+        return results
     }
 
     private static func matchesReading(_ actual: PDFReadingState?, _ expected: PDFReadingState?) -> Bool {

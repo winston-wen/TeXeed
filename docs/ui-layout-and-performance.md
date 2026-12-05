@@ -1876,3 +1876,9 @@ AI 首次按中键，七对同步耗时差中位数为 +0.848 ms，净在用堆�
 展开轮号位于正文左侧，绘制右边界与首字间隔 10 点。轮号与提问首行的实际字形中线对齐，只有引文时采用引文首行。AppKit 复用阅读覆盖层，并用隐藏位图核对两种轮号。一级标题编号与汉字标题的可见中线相差 0.34 点。折叠轮从面板左侧第 8 点起命中，Windows、Mac 和浏览器均验证第 7 点无效、第 9 点有效。两端按 620→430→620 点复测，首行均从第 56 点起排，纯引文依次折成 3、4、3 行。原版轮号与三个对应首行的墨迹中心差均为 0 DIP，数据来自实际 WPF 绘制树。 [原版轮号读数](../tests/performance-baselines/macos-ai-turn-alignment-20261206/windows-ordinal-geometry.json) · [Mac 原生复测](../tests/TeXeed.Mac.Tests/ai_reading_lanes_native/run.py) · [浏览器复测](../prototypes/ai-chat-v02/reading-lanes-browser.test.cjs)
 
 同一台 Mac 与构建 44（`d183096`）交错运行七对优化构建。每个进程依次测 620 和 430 点的同一会话。首次排版的配对耗时中位差为 +0.35/+0.02 毫秒。计入延迟布局并绘制一次可见文字和阅读覆盖层后为 +1.66/+1.43 毫秒。可见控件均为 26 个。完整绘制后两种宽度的净在用堆配对中位差为 +201,376/−3,264 B，跳过绘制时为 +134,640/−4,368 B。宽窗口在绘制前已有较高的留存，占用受首次字体和布局缓存的波动影响。绘制使用现有阅读覆盖层，随可见区域绘制轮号。 [完整绘制样本](../tests/performance-baselines/macos-ai-turn-alignment-20261206/native-performance.json) · [省略绘制的样本](../tests/performance-baselines/macos-ai-turn-alignment-20261206/native-without-paint.json)
+
+### macOS PDF 滚动切换输出目标
+
+用同一份一页 A、三页 B 的项目，先激活 A，再在旁栏滚动 B。Windows 0.6.20 `2235abb` 经私有桌面的原生滚轮消息执行，Mac 经隐藏 AppKit 窗口的原生滚动视图执行。两端普通滚动后的打印均取三页 B，首尾限位外滚可从 B 的第 1 或第 3 页打印，保留 B 的圈点和待提交矩形。Control 缩放 B 后，当前打印源仍为一页 A。挂起 A 编译时滚动 B，A 继续保持活动，编译完成后再启用 B。 [共同夹具、原生记录与复测入口](../tests/performance-baselines/macos-pdf-wheel-target-20261206/)
+
+Apple M6、macOS 27.2.1 上与 `9061c64` 交错测七对。滚动事件分发的配对中位差为 +4.20 ms，含 60 ms 原生位置等待及实际打印数据源为 +7.90 ms。两版都保存阅读状态，候选切换入口后还经过 400 ms 延迟及桥接索引刷新，等待保存和索引均结束的差为 +132.51 ms。两版均有 53 个可见控件。净在用堆配对中位差为 +20,096 B，单对范围为 −98,800 至 +979,648 B，读数含 AppKit 缓存。候选只在普通滚动手势开始、输出目标不同或焦点改变时执行已有的入口切换。 [逐次样本](../tests/performance-baselines/macos-pdf-wheel-target-20261206/native.json)

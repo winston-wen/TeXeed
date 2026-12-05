@@ -20,7 +20,8 @@ final class PDFPreview: NSView {
     var onInverse: ((Int, Double, Double) -> Void)?
     var onUserScroll: (() -> Void)?
     var onUserInteraction: (() -> Void)?
-    var onActivate: (() -> Void)?
+    enum ActivationOrigin { case pointer, wheel }
+    var onActivate: ((ActivationOrigin) -> Void)?
     var onAnnotateSelection: (([AIPDFQuote], String) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
@@ -999,16 +1000,21 @@ final class PDFPreview: NSView {
             guard event.momentumPhase.isEmpty, eventHitsViewer(at: windowPoint) else { return false }
             onUserInteraction?()
             let modifiers = event.modifierFlags.intersection([.control, .command, .shift, .option])
-            guard (modifiers == .control || modifiers == .command), viewer.document != nil,
-                  event.scrollingDeltaY != 0 else { return false }
-            let factor: CGFloat = event.scrollingDeltaY > 0 ? 1.1 : 1 / 1.1
-            setZoom(viewer.scaleFactor * factor, at: viewer.convert(windowPoint, from: nil))
-            return true
+            if modifiers == .control || modifiers == .command {
+                guard viewer.document != nil, event.scrollingDeltaY != 0 else { return false }
+                let factor: CGFloat = event.scrollingDeltaY > 0 ? 1.1 : 1 / 1.1
+                setZoom(viewer.scaleFactor * factor, at: viewer.convert(windowPoint, from: nil))
+                return true
+            }
+            // AppKit sends the rest of a phased gesture to the view where it began.
+            let unphasedWheel = event.phase.isEmpty && (event.scrollingDeltaX != 0 || event.scrollingDeltaY != 0)
+            if viewer.document != nil, event.phase.contains(.began) || unphasedWheel { onActivate?(.wheel) }
+            return false
         case .rightMouseDown, .leftMouseDown:
             guard eventHitsViewer(event) else { return false }
             onUserInteraction?()
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
-                onActivate?()
+                onActivate?(.pointer)
                 secondaryMenu?.cancel()
                 let exitsMarking = marking && event.clickCount >= 2
                 secondaryPress = (event, viewer.document, !exitsMarking)
@@ -1021,7 +1027,7 @@ final class PDFPreview: NSView {
             }
             let modifiers = event.modifierFlags.intersection([.option, .command, .shift])
             guard modifiers.isEmpty else { return false }
-            onActivate?()
+            onActivate?(.pointer)
             guard canMark else { return false }
             viewer.clearSelection()
             window.makeFirstResponder(marking ? annotationOverlay : viewer)
@@ -1078,7 +1084,7 @@ final class PDFPreview: NSView {
     }
 
     func contextMenu(at windowPoint: NSPoint) -> NSMenu {
-        onActivate?()
+        onActivate?(.pointer)
         if let documentView = viewer.documentView, let region = annotationOverlay.selectedRegion,
            !region.contains(documentView.convert(windowPoint, from: nil)) {
             annotationOverlay.clearSelection()

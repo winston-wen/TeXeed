@@ -75,11 +75,26 @@ extension AppDelegate {
 }
 """
     files["AppDelegate.swift"] = delegate
+    files["Workspace.swift"] = replace(files["Workspace.swift"],
+                                       "                let (result, _) = try await compileSavedProject(current)",
+                                       "                await PreviewProbeCapture.waitIfHoldingCompile()\n"
+                                       "                let (result, _) = try await compileSavedProject(current)")
     files["Workspace.swift"] += "\nextension Workspace { func probeWaitForIndex() async { await indexTask?.value } }\n"
     pdf = files["PDFPreview.swift"]
     pdf = replace(pdf, "contextMenu(at: point).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)",
                   "PreviewProbeCapture.menuTitles = contextMenu(at: point).items.map(\\.title)")
-    files["PDFPreview.swift"] = pdf + "\nextension PDFPreview { var probeMarking: Bool { marking } }\n"
+    files["PDFPreview.swift"] = pdf + """
+extension PDFPreview {
+    var probeMarking: Bool { marking }
+    func probeWheelHit(_ point: NSPoint) -> Bool { eventHitsViewer(at: point) }
+    var probeWheelRegion: CGRect? { annotationOverlay.selectedRegion }
+    func probeSeedWheelRegion(at point: NSPoint) -> CGRect? {
+        guard annotationOverlay.startSelection(at: point) else { return nil }
+        annotationOverlay.finishSelection(at: NSPoint(x: point.x + 36, y: point.y + 24))
+        return annotationOverlay.selectedRegion
+    }
+}
+"""
     printing = files["AdvancedPrintWindow.swift"]
     first = printing.index("        let key = owner.map(ObjectIdentifier.init)")
     last = printing.index("    static func open(url: URL", first)
@@ -127,6 +142,7 @@ def main():
     parser.add_argument("--before", help="Baseline revision to build for paired measurement")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-preview-command-targets")
     parser.add_argument("--pairs", type=int, default=7)
+    parser.add_argument("--wheel-only", action="store_true", help="Check only preview switching on trackpad-like PDF scroll events")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("Number of pairs must be positive")
@@ -143,13 +159,18 @@ def main():
         before = pool.submit(build, run, "before", args.before) if args.before else None
         selected = candidate.result()
         baseline = before.result() if before else None
-    functional = {"defaultProjectName": execute(selected, run, bridge, "functional"),
-                  "configuredProjectName": execute(selected, run, bridge, "configured-name", project_name="Named project.pdf")}
+    scope = ["--wheel-only"] if args.wheel_only else []
+    functional = execute(selected, run, bridge, "functional", *scope)
+    if not args.wheel_only:
+        functional = {"defaultProjectName": functional,
+                      "configuredProjectName": execute(selected, run, bridge, "configured-name", project_name="Named project.pdf")}
     (run / "functional.json").write_text(json.dumps(functional, ensure_ascii=False, indent=2) + "\n")
-    print("PASS PDF context and output, main entry preview, and live compile after reenabling", flush=True)
+    finished = ("PDF scroll targets, clip view position, annotation mode, momentum and zoom" if args.wheel_only
+                else "PDF context and output, main entry preview, and live compile after reenabling")
+    print(f"PASS {finished}", flush=True)
     if baseline is None:
         return
-    baseline_functional = execute(baseline, run, bridge, "baseline-functional", "--baseline")
+    baseline_functional = execute(baseline, run, bridge, "baseline-functional", "--baseline", *scope)
     (run / "baseline-functional.json").write_text(json.dumps(baseline_functional, ensure_ascii=False, indent=2) + "\n")
     binaries = {"before": baseline, "candidate": selected}
     pairs = []
@@ -157,11 +178,13 @@ def main():
         pair = {}
         for name in (binaries if number % 2 == 0 else reversed(binaries)):
             flags = ["--baseline"] if name == "before" else []
-            pair[name] = execute(binaries[name], run, bridge, f"{number}-{name}", "--measure", *flags)
+            pair[name] = execute(binaries[name], run, bridge, f"{number}-{name}", "--measure", *flags, *scope)
         if number:
             pairs.append(pair)
         print(f"Paired run {number}/{args.pairs}", flush=True)
     measurements = ("elapsedMS", "settledMS", "liveBytesChanged", "visibleControls")
+    if args.wheel_only:
+        measurements = ("dispatchMS", *measurements)
     differences = {
         stage: {metric: median(pair["candidate"][stage][metric] - pair["before"][stage][metric] for pair in pairs)
                 for metric in measurements}
@@ -183,6 +206,11 @@ def main():
         "pairs": pairs,
         "pairedMedianChange": differences,
     }
+    if args.wheel_only:
+        evidence["conditions"]["output"] = ("Generated phased pixel scroll events stay in-process. "
+                                           "PDFPreview handles routing and AppKit's original clip view performs scrolling. "
+                                           "Capture the production print source before showing the panel.")
+        del evidence["conditions"]["live"]
     (run / "native.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(differences, indent=2), flush=True)
 
