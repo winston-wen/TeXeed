@@ -1547,13 +1547,23 @@ Chromium 159 以同一份刚保存的选择测量完成前后的控件，分别�
 
 ### AI 附件快照缩略图和混合粘贴（2026-12-05）
 
-Windows 原版 `--ai-attachment-grouping-only --offscreen` 通过 43 项检查。Windows 原版及 AppKit 专项都以同一张 2 × 2 PNG、文本文件和空目录验证混合粘贴。主编辑框采用剪贴板的文件清单，批注采用同时存在的位图。两端均保留编辑框原有文字。改动磁盘文本后，上传快照仍提供原内容，路径引用提供改动后的内容。Mac 附件列表展示项目相对目录和末尾斜杠。Windows 实测列表用完整路径，输入框中的 `@` 候选插入项目相对路径。 [Mac 原生复测](../tests/TeXeed.Mac.Tests/ai_attachment_thumbnails_native/run.py) · [Windows 原版缩略图专项](../tests/TeXeed.AppTests/AiAttachmentGroupingTests.cs)
+Windows 原版 `--ai-attachment-grouping-only --offscreen` 通过 43 项检查。Windows 原版及 AppKit 专项都以同一张 2 × 2 PNG、文本文件和空目录验证混合粘贴。主编辑框采用剪贴板的文件清单，批注采用同时存在的位图。两端均保留编辑框原有文字。改动磁盘文本后，上传快照仍提供原内容，路径引用提供改动后的内容。缩略图构建的 Mac 附件列表仍展示项目相对目录和末尾斜杠，完整路径在下述分组构建中验收。 [Mac 原生复测](../tests/TeXeed.Mac.Tests/ai_attachment_thumbnails_native/run.py) · [Windows 原版缩略图专项](../tests/TeXeed.AppTests/AiAttachmentGroupingTests.cs)
 
 原生缩略图为 36 点，打开附件列表后才读取已保存的上传图像。Mac 读取前校验快照，每批最多四张，解码在后台执行。Mac 实测改写项目中的原图后仍显示原快照，同时显示旧 Base64 图像。损坏图像保留文件名，路径引用显示路径。关闭列表后，两端均释放已解码的位图。
 
 Apple M6 上用 850 × 650 点 AppKit 窗口比较 `e525898` 和候选，两版共用同一个 Release 桥接和混合附件夹具。一对预热后交错采五对独立进程。点击到分发的中位耗时为 20.12→21.38 ms。650 ms 后，可见控件为 25→29，已解码缩略图为 0→2。净堆配对增加中位数为 243,520 B，范围 206,720–298,704 B，包含新增图像、文件名控件及 AppKit 缓存。 [逐次原生样本](../tests/performance-baselines/macos-ai-attachment-thumbnails-20261205/native.json)
 
 Chromium 159 在同一组快照和引用上打开及关闭原型附件列表，两次预热后各采七次。点击中位耗时均为 0.60 ms，等待两帧后为 26.20→25.20 ms，JS 采样分配为 21,352→29,532 B。两版打开时都显示两张可解码图像及六个操作。关闭时保留的图像元素由三个降为零，损坏图像的文件名仍可见。 [逐次浏览器样本](../tests/performance-baselines/macos-ai-attachment-thumbnails-20261205/browser.json)
+
+### AI 附件分组及路径溢出（2026-12-05）
+
+Windows 原版和 Mac 原生专项各先添加独立的 `earlier.txt`，再以同一顺序粘贴 `one.txt`、`tiny.png` 和空目录。关闭及恢复新组的勾选时，旧附件保持勾选。逐项点击 `×` 移除文本及 PNG，剩余目录继续属于原组，关闭并重开后仍在同一位置。Windows 同组补充试验耗时 4.03 秒。两端均按实际项数更新附件按钮，上传项显示文件名，引用显示完整路径。输入框的 `@` 引用沿用项目相对路径。
+
+Windows 和 Mac 都在 850 点宿主中打开 480 点宽的附件列表，再将宿主缩至 370 点，列表随之缩至 333 点。长前缀省略后保留末级目录名，过长末级保留右端完整字素。Mac 另检查了 22 点宽时末尾斜杠仍在。移除上传图片时释放这一行的缩略图，其他行继续显示。 [Mac 分组复测](../tests/TeXeed.Mac.Tests/ai_attachment_thumbnails_native/run.py) · [Windows 附件专项](../tests/TeXeed.AppTests/AiAttachmentGroupingTests.cs)
+
+在同一台 Apple M6 上用两版各自的 Release 桥接，交错采五对独立 AppKit 进程。两版使用相同文件、长路径和调整窗口的步骤。构建 `90516b6` 在两种窗宽下都撑到 965 点，本版为 480 和 333 点。点击分发的中位数均为 101.36 ms，含 AppKit 程序点击的高亮。两版都实际加载两张缩略图，宽窗口可见控件 39→41。计入延迟解码后，宽窗口净堆配对差中位数为 −557,152 B，调整为窄窗口后为 −285,584 B，采样包含弹层尺寸、非工具栏控件和 AppKit 缓存的变化。 [逐次原生样本](../tests/performance-baselines/macos-ai-attachment-groups-20261205/native.json)
+
+Chromium 159 在同一组混合附件和独立文件上分别预热两次、采七次。点击中位耗时为 0.90→0.80 ms，含两帧均为 23.50 ms。两版均显示两张缩略图，原型新增五个组选择框，可见操作由 7 个增至 12 个。JS 分配采样为 24,664→37,252 B。 [逐次浏览器样本](../tests/performance-baselines/macos-ai-attachment-groups-20261205/browser.json)
 
 ### macOS 标签条溢出导航（2026-12-05）
 

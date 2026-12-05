@@ -420,11 +420,13 @@ import AppKit
         return request
     }
 
-    private func writeComposer(_ request: BridgeRequest) -> Task<AINotebook, Error> {
+    private func writeComposer(_ request: BridgeRequest, applying: ((AINotebook) -> Void)? = nil) -> Task<AINotebook, Error> {
         let previous = composerWrite
         let writing = Task<AINotebook, Error> {
             _ = await previous?.result
-            return try await Bridge.required(request)
+            let saved: AINotebook = try await Bridge.required(request)
+            applying?(saved)
+            return saved
         }
         composerWrite = writing
         return writing
@@ -664,6 +666,7 @@ import AppKit
                     request.turnId = turn
                     request.formEdit = edit
                     request.attachments = panel.urls.map { .init(kind: kind == "upload" ? "upload" : "reference", path: $0.path) }
+                    request.combineFileAttachments = true
                     let value: AINotebook = try await Bridge.required(request)
                     if self.root == root, selectedID == id { apply(value, selection: id, replaceDraft: false) }
                 } catch { alert(error) }
@@ -951,7 +954,10 @@ import AppKit
 
     func addAttachments(_ inputs: [AIAttachmentInput]) {
         guard !inputs.isEmpty else { return }
-        changeEntries("aiAttachmentAdd") { $0.attachments = inputs }
+        changeEntries("aiAttachmentAdd") { request in
+            request.attachments = inputs
+            request.combineFileAttachments = true
+        }
     }
 
     private func attachMention(_ input: AIAttachmentInput, before: String, after: String) {
@@ -980,24 +986,35 @@ import AppKit
     }
 
     private func showEntries(_ kind: String, anchor: NSView) {
-        entriesKind = kind
-        refreshEntries()
         if itemsPopover.isShown { itemsPopover.close() }
+        entriesKind = kind
+        entriesController.attachmentAnchor = kind == "attachment" ? view : nil
+        refreshEntries()
+        itemsPopover.contentSize = entriesController.popoverSize
         itemsPopover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
     }
 
     private func refreshEntries() {
         guard let entriesKind, let conversation else { return }
         if entriesKind == "attachment" {
+            guard let root else { return }
             entriesController.display(title: "附件", entries: conversation.attachments.map { item in
-                AIEntriesController.Entry(name: item.name, detail: item.isFolder ? "" : item.typeLabel, selected: item.selected,
-                                          toggle: { [weak self] checked in
-                    self?.changeEntries("aiAttachmentSelect") { $0.attachmentId = item.id; $0.attachmentSelected = checked }
-                }, actions: [.init(name: "移除") { [weak self] in
+                let rows = (item.rows ?? []).map { row in
+                    AIEntriesController.AttachmentRow(id: row.id, path: row.displayPath(in: root), isFolder: row.isFolder, canPreview: row.canPreview) { [weak self] in
+                        self?.changeEntries("aiAttachmentRemove") { request in
+                            request.attachmentId = item.id
+                            request.attachmentItemId = row.id
+                        }
+                    }
+                }
+                let fallback = AIEntriesController.AttachmentRow(id: item.id, path: item.name, isFolder: item.isFolder, canPreview: false) { [weak self] in
                     self?.changeEntries("aiAttachmentRemove") { $0.attachmentId = item.id }
-                }], previews: item.previews ?? [], grouped: item.fileCount > 1)
+                }
+                return .init(name: item.name, detail: item.formOrigin ?? "", selected: item.selected, toggle: { [weak self] checked in
+                    self?.changeEntries("aiAttachmentSelect") { $0.attachmentId = item.id; $0.attachmentSelected = checked }
+                }, attachmentRows: rows.isEmpty ? [fallback] : rows)
             }, empty: "从加号上传文件、引用项目路径，也可以粘贴文件或图片。",
-               thumbnailScope: root.map { .init(root: $0, conversationId: conversation.id) })
+               thumbnailScope: .init(root: root, conversationId: conversation.id))
         } else {
             entriesController.display(title: "引用", entries: conversation.references.map { reference in
                 let toggle: ((Bool) -> Void)? = reference.selectionLocked ? nil : { [weak self] checked in
@@ -1024,15 +1041,20 @@ import AppKit
         guard let root, let id = selectedID else { return }
         let attachment = command == "aiAttachmentAdd" ? UUID() : nil
         if let attachment { pendingAttachmentReads.insert(attachment) }
+        var request = BridgeRequest(command)
+        request.root = root
+        request.conversationId = id
+        request.preserveActiveConversation = onOpenConversation != nil
+        configure(&request)
+        let writing = command.hasPrefix("aiAttachment") ? writeComposer(request) { [weak self] result in
+            guard let self, self.root == root, selectedID == id else { return }
+            apply(result, selection: id, replaceDraft: false)
+        } : nil
         Task { [weak self] in
             guard let self else { return }
             defer { if let attachment { pendingAttachmentReads.remove(attachment) } }
             do {
-                var request = BridgeRequest(command)
-                request.root = root
-                request.conversationId = id
-                request.preserveActiveConversation = onOpenConversation != nil
-                configure(&request)
+                if let writing { _ = try await writing.value; return }
                 let result: AINotebook = try await Bridge.required(request)
                 guard self.root == root, selectedID == id else { return }
                 apply(result, selection: id, replaceDraft: false)

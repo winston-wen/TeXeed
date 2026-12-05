@@ -1,0 +1,115 @@
+{
+  "baseline": "90516b6",
+  "system": "Apple M6, macOS 27.2.1, AppKit Swift probes using each build’s matching .NET Release bridge",
+  "bridgeAppHostSha256": {
+    "baseline": "e3e3dd6687fd7c62e77868d25c56a3ec1c30e3ce8801bad258b7d2f0feb97d9e",
+    "candidate": "e3e3dd6687fd7c62e77868d25c56a3ec1c30e3ce8801bad258b7d2f0feb97d9e"
+  },
+  "viewport": [
+    850,
+    650
+  ],
+  "scenario": "Open an actual attachment popover with identical mixed-paste and path inputs, with offscreen animations disabled. Observe deferred decode at 650 ms, then resize host to 370 × 650 and sample after 60 ms. Alternate five pairs after one warmup. Heap deltas are allocator bytes in use.",
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMs": 101.2217916577356,
+        "liveHeapDeltaBytes": 4441360,
+        "loadedImages": 2,
+        "narrowPopup": 333,
+        "visibleControls": 41,
+        "wideHeapDeltaBytes": 4066528,
+        "widePopup": 480
+      },
+      "baseline": {
+        "dispatchMs": 100.96695834363345,
+        "liveHeapDeltaBytes": 4724000,
+        "loadedImages": 2,
+        "narrowPopup": 965,
+        "visibleControls": 39,
+        "wideHeapDeltaBytes": 4623680,
+        "widePopup": 965
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMs": 101.35808333870955,
+        "liveHeapDeltaBytes": 4724400,
+        "loadedImages": 2,
+        "narrowPopup": 965,
+        "visibleControls": 39,
+        "wideHeapDeltaBytes": 4624784,
+        "widePopup": 965
+      },
+      "candidate": {
+        "dispatchMs": 100.40495834255125,
+        "liveHeapDeltaBytes": 4440240,
+        "loadedImages": 2,
+        "narrowPopup": 333,
+        "visibleControls": 41,
+        "wideHeapDeltaBytes": 4064976,
+        "widePopup": 480
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 101.35812500084285,
+        "liveHeapDeltaBytes": 4431184,
+        "loadedImages": 2,
+        "narrowPopup": 333,
+        "visibleControls": 41,
+        "wideHeapDeltaBytes": 4061264,
+        "widePopup": 480
+      },
+      "baseline": {
+        "dispatchMs": 101.37933332589455,
+        "liveHeapDeltaBytes": 4741424,
+        "loadedImages": 2,
+        "narrowPopup": 965,
+        "visibleControls": 39,
+        "wideHeapDeltaBytes": 4641456,
+        "widePopup": 965
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMs": 100.45154167164583,
+        "liveHeapDeltaBytes": 4738752,
+        "loadedImages": 2,
+        "narrowPopup": 965,
+        "visibleControls": 39,
+        "wideHeapDeltaBytes": 4634880,
+        "widePopup": 965
+      },
+      "candidate": {
+        "dispatchMs": 101.35754165821709,
+        "liveHeapDeltaBytes": 4453168,
+        "loadedImages": 2,
+        "narrowPopup": 333,
+        "visibleControls": 41,
+        "wideHeapDeltaBytes": 4080224,
+        "widePopup": 480
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 101.36849999253172,
+        "liveHeapDeltaBytes": 4446832,
+        "loadedImages": 2,
+        "narrowPopup": 333,
+        "visibleControls": 41,
+        "wideHeapDeltaBytes": 4069200,
+        "widePopup": 480
+      },
+      "baseline": {
+        "dispatchMs": 101.36758332373574,
+        "liveHeapDeltaBytes": 4760912,
+        "loadedImages": 2,
+        "narrowPopup": 965,
+        "visibleControls": 39,
+        "wideHeapDeltaBytes": 4619008,
+        "widePopup": 965
+      }
+    }
+  ]
+}

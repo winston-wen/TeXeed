@@ -260,7 +260,9 @@ internal static partial class Program
         public bool? ReferenceSelected { get; init; }
         public MacAiAttachmentRequest[]? Attachments { get; init; }
         public string? AttachmentId { get; init; }
+        public string? AttachmentItemId { get; init; }
         public bool? AttachmentSelected { get; init; }
+        public bool CombineFileAttachments { get; init; }
         public string[]? AttachmentPreviewIds { get; init; }
         public MacFormEdit? FormEdit { get; init; }
         public string? TurnId { get; init; }

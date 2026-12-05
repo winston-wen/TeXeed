@@ -351,7 +351,8 @@ enum AIKeychain {
         }
         composer.isEditable = next != nil && !savingFollowUps
         referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
-        attachmentsButton.title = "附件" + (next?.attachments.isEmpty == false ? " · \(next!.attachments.count)" : "")
+        let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
+        attachmentsButton.title = attachmentCount == 0 ? "附件" : "附件 · \(attachmentCount)"
         bookmarksButton.isHidden = next?.bookmarks?.isEmpty != false
         permissionButton.title = next?.permission.label ?? "只读"
         permissionButton.toolTip = next?.permission.description

@@ -203,9 +203,22 @@ struct AIAttachmentInput: Encodable {
 }
 
 struct AIAttachment: Decodable, Equatable {
-    struct Preview: Decodable, Equatable {
+    struct Row: Decodable, Equatable {
         let id: String
         let name: String
+        let isFolder: Bool
+        let canPreview: Bool
+        let referencePath: String?
+
+        func displayPath(in root: String) -> String {
+            guard let referencePath, !referencePath.isEmpty else { return name }
+            let windows = referencePath.hasPrefix("\\\\") || referencePath.dropFirst().hasPrefix(":\\") || referencePath.dropFirst().hasPrefix(":/")
+            let separator = windows && referencePath.contains("\\") ? "\\" : "/"
+            let absolute = referencePath.hasPrefix("/") || windows
+            let path = absolute ? referencePath : (root as NSString).appendingPathComponent(referencePath)
+            if !isFolder || path.hasSuffix("/") || windows && path.hasSuffix("\\") { return path }
+            return path + separator
+        }
     }
 
     let id: String
@@ -214,7 +227,11 @@ struct AIAttachment: Decodable, Equatable {
     let selected: Bool
     let fileCount: Int
     let isFolder: Bool
-    let previews: [Preview]?
+    let rows: [Row]?
+    let pastedImageCount: Int?
+    let formOrigin: String?
+
+    var badgeCount: Int { rows.map { $0.count + (pastedImageCount ?? 0) } ?? fileCount }
 
     var typeLabel: String {
         switch kind {

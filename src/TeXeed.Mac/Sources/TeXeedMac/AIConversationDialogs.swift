@@ -3,17 +3,45 @@ import AppKit
 @MainActor final class AIEntriesController: NSViewController, NSPopoverDelegate {
     private let list = NSStackView()
     private let scroll = NSScrollView()
+    private let attachmentHeading = NSStackView()
     private var thumbnails: [String: NSImageView] = [:]
     private var thumbnailOrder: [String] = []
     private var thumbnailScope: AIAttachmentThumbnailScope?
     private var thumbnailLoading: Task<Void, Never>?
     private var isOpen = false
+    private weak var popover: NSPopover?
+    private var resizeObserver: NSObjectProtocol?
+    weak var attachmentAnchor: NSView?
+
+    var popoverSize: NSSize {
+        let width = attachmentAnchor.map { min(480, max(150, $0.bounds.width - 37)) } ?? 410
+        return NSSize(width: width, height: 285)
+    }
+
+    deinit {
+        if let resizeObserver { NotificationCenter.default.removeObserver(resizeObserver) }
+    }
 
     override func loadView() {
         let base = NSView(frame: NSRect(x: 0, y: 0, width: 410, height: 285))
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
-        addPinned(scroll, to: base)
+        let title = NSTextField(labelWithString: "附件")
+        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        attachmentHeading.orientation = .horizontal
+        attachmentHeading.alignment = .centerY
+        attachmentHeading.edgeInsets = NSEdgeInsets(top: 8, left: 10, bottom: 0, right: 10)
+        attachmentHeading.addArrangedSubview(title)
+        attachmentHeading.addArrangedSubview(NSView())
+        attachmentHeading.addArrangedSubview(ActionButton("完成") { [weak self] in self?.popover?.close() })
+        attachmentHeading.isHidden = true
+        let shell = NSStackView(views: [attachmentHeading, scroll])
+        shell.orientation = .vertical
+        shell.alignment = .leading
+        shell.spacing = 0
+        addPinned(shell, to: base)
+        scroll.widthAnchor.constraint(equalTo: shell.widthAnchor).isActive = true
+        attachmentHeading.widthAnchor.constraint(equalTo: shell.widthAnchor).isActive = true
         let document = NSView()
         scroll.documentView = document
         document.translatesAutoresizingMaskIntoConstraints = false
@@ -29,21 +57,37 @@ import AppKit
     func display(title: String, entries: [Entry], empty: String, thumbnailScope: AIAttachmentThumbnailScope? = nil) {
         _ = self.view
         let previousScope = self.thumbnailScope
+        let previousOrigin = scroll.contentView.bounds.origin
         let previousOrder = thumbnailOrder
-        let previous = thumbnailScope == previousScope ? thumbnails : [:]
+        let oldThumbnails = thumbnails
+        let previous = thumbnailScope == previousScope ? oldThumbnails : [:]
         self.thumbnailScope = thumbnailScope
         thumbnails.removeAll(keepingCapacity: true)
         thumbnailOrder.removeAll(keepingCapacity: true)
+        attachmentHeading.isHidden = thumbnailScope == nil
         defer {
+            for (id, thumbnail) in oldThumbnails where thumbnails[id] !== thumbnail {
+                thumbnail.image = nil
+                thumbnail.isHidden = true
+            }
+            if isOpen, let thumbnailScope, thumbnailScope == previousScope, previousOrigin.y != 0 {
+                view.layoutSubtreeIfNeeded()
+                let clip = scroll.contentView
+                let bounds = NSRect(origin: previousOrigin, size: clip.bounds.size)
+                clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+                scroll.reflectScrolledClipView(clip)
+            }
             if thumbnailOrder != previousOrder || thumbnailScope != previousScope { loadThumbnails() }
         }
         for child in list.arrangedSubviews {
             list.removeArrangedSubview(child)
             child.removeFromSuperview()
         }
-        let heading = NSTextField(labelWithString: title)
-        heading.font = .systemFont(ofSize: 13, weight: .semibold)
-        list.addArrangedSubview(heading)
+        if thumbnailScope == nil {
+            let heading = NSTextField(labelWithString: title)
+            heading.font = .systemFont(ofSize: 13, weight: .semibold)
+            list.addArrangedSubview(heading)
+        }
         if entries.isEmpty {
             let help = NSTextField(wrappingLabelWithString: empty)
             help.textColor = .secondaryLabelColor
@@ -51,6 +95,10 @@ import AppKit
             return
         }
         for entry in entries {
+            if !entry.attachmentRows.isEmpty {
+                addAttachmentGroup(entry, previous: previous)
+                continue
+            }
             let check = AICheckBox(label: entry.name, selected: entry.selected, changed: entry.toggle)
             check.isEnabled = entry.toggle != nil
             check.lineBreakMode = .byTruncatingMiddle
@@ -71,21 +119,8 @@ import AppKit
             row.orientation = .vertical
             row.alignment = .leading
             row.spacing = 3
-            if !entry.grouped, let preview = entry.previews.first {
-                row.addArrangedSubview(previewRow(preview, beside: check, reusing: previous[preview.id]))
-            } else {
-                row.addArrangedSubview(check)
-                check.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
-                for preview in entry.previews {
-                    let label = NSTextField(labelWithString: preview.name)
-                    label.lineBreakMode = .byTruncatingMiddle
-                    label.toolTip = preview.name
-                    row.addArrangedSubview(previewRow(preview, beside: label, reusing: previous[preview.id]))
-                }
-            }
-            for child in row.arrangedSubviews where child is NSStackView {
-                child.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
-            }
+            row.addArrangedSubview(check)
+            check.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
             if !entry.detail.isEmpty {
                 row.addArrangedSubview(text)
                 text.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
@@ -98,11 +133,25 @@ import AppKit
 
     func popoverWillShow(_ notification: Notification) {
         isOpen = true
+        popover = notification.object as? NSPopover
+        if let attachmentAnchor {
+            attachmentAnchor.postsFrameChangedNotifications = true
+            resizeObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification,
+                                                                      object: attachmentAnchor, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, let popover = self.popover, popover.contentSize != self.popoverSize else { return }
+                    popover.contentSize = self.popoverSize
+                }
+            }
+        }
         loadThumbnails()
     }
 
     func popoverWillClose(_ notification: Notification) {
         isOpen = false
+        popover = nil
+        if let resizeObserver { NotificationCenter.default.removeObserver(resizeObserver) }
+        resizeObserver = nil
         thumbnailLoading?.cancel()
         thumbnailLoading = nil
         for thumbnail in thumbnails.values {
@@ -111,7 +160,48 @@ import AppKit
         }
     }
 
-    private func previewRow(_ preview: AIAttachment.Preview, beside label: NSView, reusing existing: NSImageView?) -> NSStackView {
+    private func addAttachmentGroup(_ entry: Entry, previous: [String: NSImageView]) {
+        let check = AICheckBox(label: "", selected: entry.selected, changed: entry.toggle)
+        check.setAccessibilityLabel(entry.name)
+        check.isEnabled = entry.toggle != nil
+        check.setContentHuggingPriority(.required, for: .horizontal)
+        check.setContentCompressionResistancePriority(.required, for: .horizontal)
+        let files = NSStackView()
+        files.orientation = .vertical
+        files.alignment = .leading
+        files.spacing = 4
+        if !entry.detail.isEmpty {
+            let origin = NSTextField(wrappingLabelWithString: entry.detail)
+            origin.textColor = .secondaryLabelColor
+            files.addArrangedSubview(origin)
+            origin.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
+        }
+        for file in entry.attachmentRows {
+            let label = AIAttachmentPathLabel(file.path, isDirectory: file.isFolder)
+            let remove = ActionButton("×", fire: file.remove)
+            remove.toolTip = "移除此附件"
+            remove.setAccessibilityLabel("移除附件 " + file.path)
+            remove.setContentHuggingPriority(.required, for: .horizontal)
+            remove.setContentCompressionResistancePriority(.required, for: .horizontal)
+            let row = NSStackView(views: [label, remove])
+            row.orientation = .horizontal
+            row.alignment = .centerY
+            row.spacing = 8
+            if file.canPreview {
+                row.insertArrangedSubview(thumbnail(for: file, reusing: previous[file.id]), at: 0)
+            }
+            files.addArrangedSubview(row)
+            row.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
+        }
+        let group = NSStackView(views: [check, files])
+        group.orientation = .horizontal
+        group.alignment = .top
+        group.spacing = 8
+        list.addArrangedSubview(group)
+        group.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -20).isActive = true
+    }
+
+    private func thumbnail(for file: AttachmentRow, reusing existing: NSImageView?) -> NSImageView {
         let thumbnail: NSImageView
         if let existing {
             existing.removeFromSuperview()
@@ -119,18 +209,14 @@ import AppKit
         } else {
             thumbnail = NSImageView()
             thumbnail.imageScaling = .scaleProportionallyUpOrDown
-            thumbnail.setAccessibilityLabel("图片附件：" + preview.name)
+            thumbnail.setAccessibilityLabel("图片附件：" + file.path)
             thumbnail.isHidden = true
             thumbnail.widthAnchor.constraint(equalToConstant: 36).isActive = true
             thumbnail.heightAnchor.constraint(equalToConstant: 36).isActive = true
         }
-        thumbnails[preview.id] = thumbnail
-        thumbnailOrder.append(preview.id)
-        let row = NSStackView(views: [thumbnail, label])
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 8
-        return row
+        thumbnails[file.id] = thumbnail
+        thumbnailOrder.append(file.id)
+        return thumbnail
     }
 
     private func loadThumbnails() {
@@ -165,8 +251,15 @@ import AppKit
         let selected: Bool
         let toggle: ((Bool) -> Void)?
         var actions: [Action] = []
-        var previews: [AIAttachment.Preview] = []
-        var grouped = false
+        var attachmentRows: [AttachmentRow] = []
+    }
+
+    struct AttachmentRow {
+        let id: String
+        let path: String
+        let isFolder: Bool
+        let canPreview: Bool
+        let remove: () -> Void
     }
 
     struct Action {

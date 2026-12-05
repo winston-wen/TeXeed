@@ -165,7 +165,7 @@
     img.src = file.data;
     parent.appendChild(img);
   }
-  function renderAttachments(parent, attachments, scope, ownerId) { for (const group of attachmentGroups(attachments)) { const file = group.files[0], chip = document.createElement('span'); chip.className = 'attachment-chip'; const image = !group.directory && file.type?.startsWith('image/') && file.data; const icon = parent.id === 'attachment-list' ? document.createElement('div') : chip; if (icon !== chip) { icon.className = 'attachment-icon'; chip.appendChild(icon); } if (image && (parent.id !== 'attachment-list' || $('attachments-panel').open)) appendAttachmentThumbnail(icon, file); if (group.directory) { const label = document.createElement('span'); label.className = 'folder-path'; label.title = group.label; const path = group.label.slice(0, -1); const separator = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')); const leaf = path.slice(separator + 1); const points = Array.from(leaf); const tail = separator >= 0 && points.length <= 12 ? path.slice(separator) : points.slice(-12).join(''); appendText('span', 'folder-path-stem', path.slice(0, path.length - tail.length), label); appendText('span', 'folder-path-tail', tail, label); appendText('span', 'folder-path-slash', '/', label); chip.appendChild(label); } else appendText('span', '', group.label, chip); if (file.formOrigin) appendText('span', 'attachment-purpose', '来自回答控件 · ' + file.formOrigin.purpose, chip); if (scope) { const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.dataset.attachmentRemove = file.id; remove.dataset.attachmentScope = scope; if (ownerId) remove.dataset.referenceId = ownerId; remove.setAttribute('aria-label', '移除附件 ' + group.label); chip.appendChild(remove); } parent.appendChild(chip); } }
+  function renderAttachments(parent, attachments, scope, ownerId) { for (const group of attachmentGroups(attachments)) { const file = group.files[0], chip = document.createElement('span'); chip.className = 'attachment-chip'; const image = !group.directory && file.type?.startsWith('image/') && file.data; const icon = scope === 'main' ? document.createElement('div') : chip; if (icon !== chip) { icon.className = 'attachment-icon'; chip.appendChild(icon); } if (image && (scope !== 'main' || $('attachments-panel').open)) appendAttachmentThumbnail(icon, file); if (group.directory) { const label = document.createElement('span'); label.className = 'folder-path'; label.title = group.label; const path = group.label.slice(0, -1); const separator = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')); const leaf = path.slice(separator + 1); const points = Array.from(leaf); const tail = separator >= 0 && points.length <= 12 ? path.slice(separator) : points.slice(-12).join(''); appendText('span', 'folder-path-stem', path.slice(0, path.length - tail.length), label); appendText('span', 'folder-path-tail', tail, label); appendText('span', 'folder-path-slash', '/', label); chip.appendChild(label); } else appendText('span', '', group.label, chip); if (file.formOrigin) appendText('span', 'attachment-purpose', '来自回答控件 · ' + file.formOrigin.purpose, chip); if (scope) { const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.dataset.attachmentRemove = file.id; remove.dataset.attachmentScope = scope; if (ownerId) remove.dataset.referenceId = ownerId; remove.setAttribute('aria-label', '移除附件 ' + group.label); chip.appendChild(remove); } parent.appendChild(chip); } }
   function textWithoutLinks(node) {
     if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || '';
     if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return '';
@@ -628,11 +628,11 @@
   }
   function submitFollowup(queued) {
     if (!running.has(current().id) || state.pending?.kind === 'branch' || pendingFileReads) return;
-    const refs = ensureSession(current()).references, selected = pendingReferences(current()).filter(ref => ref.selected !== false), files = mainAttachments();
+    const refs = ensureSession(current()).references, selected = pendingReferences(current()).filter(ref => ref.selected !== false), files = mainAttachments().filter(file => file.selected !== false);
     const question = composer.value.trim(); if (!question && !selected.length && !files.length) { composer.focus(); return; }
     if (!queued && !current().turns.length) { $('status').textContent = '没有可引导的模拟轮次。'; return; }
     const before = JSON.stringify(state), item = { id: uid(), question, references: structuredClone(selected), attachments: structuredClone(files) };
-    current().references = refs.filter(ref => ref.sourceLocked || ref.selected === false); current().references.filter(ref => ref.sourceLocked && ref.selected !== false).forEach(ref => { ref.selected = false; }); current().attachments = []; current().draft = '';
+    current().references = refs.filter(ref => ref.sourceLocked || ref.selected === false); current().references.filter(ref => ref.sourceLocked && ref.selected !== false).forEach(ref => { ref.selected = false; }); current().attachments = current().attachments.filter(file => file.selected === false); current().draft = '';
     if (!queued) Object.assign(item, { kind: 'steer', state: 'pending', turnId: current().turns.at(-1).id });
     state.followups ||= {};
     (state.followups[current().id] ||= []).push(item);
@@ -769,11 +769,41 @@
     refs.forEach((ref, i) => { const row = document.createElement('section'); row.className = 'reference-row'; const head = document.createElement('div'); head.className = 'reference-head'; const check = document.createElement('input'); check.type = 'checkbox'; check.checked = ref.selected !== false; check.dataset.referenceSelected = ref.id; check.setAttribute('aria-label', '携带引用 ' + (i + 1)); head.appendChild(check); appendText('span', '', ref.sourceLocked ? '追问来源' : '引用 ' + (i + 1), head); const edit = document.createElement('button'); edit.type = 'button'; edit.dataset.referenceEdit = ref.id; edit.textContent = '编辑'; head.appendChild(edit); const remove = document.createElement('button'); remove.type = 'button'; remove.dataset.referenceRemove = ref.id; remove.textContent = '删除'; if (ref.sourceLocked) { remove.disabled = true; remove.title = '追问来源暂不可删除'; } head.appendChild(remove); row.appendChild(head); renderReferencePreview(row, ref); if (ref.comment) appendText('div', '', ref.comment, row); renderAttachments(row, ref.attachments); list.appendChild(row); });
   }
   function mainAttachments() { const pending = state.pending?.kind === 'branch' && state.pending.parentId === state.active ? state.pending : null; if (pending) { pending.attachments ||= []; return pending.attachments; } return ensureSession(current()).attachments; }
-  function renderMainAttachments() { const box = $('attachment-list'); box.replaceChildren(); const attachments = mainAttachments(); renderAttachments(box, attachments, 'main'); if (!attachments.length) appendText('p', 'bookmarks-empty', '还没有附件。', box); $('attachments-toggle').textContent = '附件 · ' + attachmentGroups(attachments).length; }
+  function attachmentBatches(attachments) {
+    const batches = new Map();
+    for (const row of attachmentGroups(attachments)) {
+      const id = row.files[0].batchId || row.files[0].id;
+      if (!batches.has(id)) batches.set(id, []);
+      batches.get(id).push(...row.files);
+    }
+    return batches;
+  }
+  function renderMainAttachments() {
+    const box = $('attachment-list'), attachments = mainAttachments();
+    const offset = box.scrollTop;
+    box.replaceChildren();
+    for (const [id, files] of attachmentBatches(attachments)) {
+      const batch = document.createElement('section'); batch.className = 'attachment-batch';
+      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = files.every(file => file.selected !== false);
+      check.dataset.attachmentSelected = id;
+      check.setAttribute('aria-label', '携带附件 ' + (files.length === 1 ? files[0].name : files.length + ' 项'));
+      const contents = document.createElement('div'); contents.className = 'attachment-batch-files';
+      renderAttachments(contents, files, 'main');
+      batch.append(check, contents); box.appendChild(batch);
+    }
+    box.scrollTop = offset;
+    if (!attachments.length) appendText('p', 'bookmarks-empty', '还没有附件。', box);
+    $('attachments-toggle').textContent = '附件 · ' + attachmentGroups(attachments).length;
+  }
+  function pathReference(name, kind) {
+    const id = uid();
+    return kind === 'directory'
+      ? { id, name, path: name + '/', directory: name + '/', attachmentGroup: id, referenceKind: kind }
+      : { id, name, path: name, referenceKind: kind };
+  }
   function addPathReferences(names, kind, formOrigin = null) {
-    const target = mainAttachments(), added = names.map(name => kind === 'directory'
-      ? { id: uid(), name, path: name + '/', directory: name + '/', referenceKind: kind }
-      : { id: uid(), name, path: name, referenceKind: kind });
+    const target = mainAttachments(), added = names.map(name => pathReference(name, kind));
+    if (added.length > 1) { const batchId = uid(); added.forEach(item => { item.batchId = batchId; }); }
     if (formOrigin) added.forEach(item => { item.formOrigin = formOrigin; });
     target.push(...added);
     if (!saveDraft()) { target.splice(target.length - added.length, added.length); return; }
@@ -801,7 +831,7 @@
     composer.setRangeText(token + ' ', query.start, end, 'end');
     const target = mainAttachments(), name = item.kind === 'directory' ? item.path.replace(/\/$/, '') : item.path;
     const undoKey = state.active + (state.pending?.kind === 'branch' ? ':branch' : ''); mentionUndo.set(undoKey, (mentionUndo.get(undoKey) || []).filter(old => old.mentionToken !== token));
-    target.push({ id: uid(), name, path: item.path, ...(item.kind === 'directory' ? { directory: item.path } : {}), referenceKind: item.kind, mentionToken: token });
+    target.push({...pathReference(name,item.kind),mentionToken:token});
     composer.dispatchEvent(new Event('input', { bubbles: true })); renderMainAttachments(); $('mention-menu').hidden = true; composer.focus();
   }
   function mentionCount(text, token) { let count = 0, position = 0; while ((position = text.indexOf(token, position)) >= 0) { const end = position + token.length; if ((position === 0 || /[\s([]/.test(text[position - 1])) && (end === text.length || /[\s,.)\]]/.test(text[end]))) count++; position = end; } return count; }
@@ -817,7 +847,38 @@
     const ref = referenceId ? ensureSession(current()).references.find(r => r.id === referenceId) : null; if (referenceId && !ref) return;
     const target = ref ? (ref.attachments ||= []) : mainAttachments(); const staged = [], directoryGroups = new Map();
     pendingFileReads++; $('send').disabled = true; $('status').textContent = '正在读取附件。';
-    try { for (const entry of files) { const file = entry.file || entry; const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(reader.error); reader.readAsDataURL(file); }); const path = (entry.path || file.webkitRelativePath || file.name).replaceAll('\\', '/'); const directory = path.includes('/') ? path.split('/')[0] + '/' : ''; if (directory && !directoryGroups.has(directory)) directoryGroups.set(directory, uid()); staged.push({ id: uid(), name: file.name, path, ...(directory ? { directory, attachmentGroup: directoryGroups.get(directory) } : {}), ...(formOrigin ? { formOrigin } : {}), type: file.type, size: file.size, data }); } if (ref && !session(originSession)?.references?.includes(ref)) throw new Error('reference removed'); target.push(...staged); const moved = state.active !== originSession; const ok = moved ? save() : ref ? saveReferences() : saveDraft(); if (!ok) throw new Error('storage'); if (moved) { localStorage.removeItem(referencesKey(originSession)); localStorage.removeItem(draftKey(originSession)); } else { if (ref) renderReferenceEditor(); else renderMainAttachments(); } $('status').textContent = '附件已保存在此浏览器的示例会话中。'; }
+    const batchId = !ref && files.length > 1 ? uid() : null;
+    try {
+      for (const entry of files) {
+        let attachment;
+        if (entry.referenceKind) {
+          attachment = pathReference(entry.name,entry.referenceKind);
+        } else {
+          const file = entry.file || entry;
+          const data = await new Promise((resolve, reject) => {
+            const reader = new FileReader(); reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error); reader.readAsDataURL(file);
+          });
+          const path = (entry.path || file.webkitRelativePath || file.name).replaceAll('\\', '/');
+          const directory = path.includes('/') ? path.split('/')[0] + '/' : '';
+          if (directory && !directoryGroups.has(directory)) directoryGroups.set(directory, uid());
+          attachment = { id: uid(), name: file.name, path, type: file.type, size: file.size, data };
+          if (directory) Object.assign(attachment, {directory, attachmentGroup:directoryGroups.get(directory)});
+        }
+        if (formOrigin) attachment.formOrigin = formOrigin;
+        if (batchId) attachment.batchId = batchId;
+        staged.push(attachment);
+      }
+      if (ref && !session(originSession)?.references?.includes(ref)) throw new Error('reference removed');
+      target.push(...staged);
+      const moved = state.active !== originSession;
+      if (!(moved ? save() : ref ? saveReferences() : saveDraft())) throw new Error('storage');
+      if (moved) {
+        localStorage.removeItem(referencesKey(originSession)); localStorage.removeItem(draftKey(originSession));
+      } else if (ref) renderReferenceEditor();
+      else renderMainAttachments();
+      $('status').textContent = '附件已保存在此浏览器的示例会话中。';
+    }
     catch { for (const file of staged) { const i = target.indexOf(file); if (i >= 0) target.splice(i, 1); } $('status').textContent = '无法保存附件；文件可能超过浏览器存储容量。'; }
     finally { pendingFileReads--; $('send').disabled = pendingFileReads > 0 || running.has(current().id); }
   }
@@ -830,7 +891,8 @@
   function send() {
     if (running.has(current().id)) return;
     if (pendingFileReads) { $('status').textContent = '请等待附件读取完成。'; return; }
-    const question = composer.value.trim(); const refs = ensureSession(current()).references; const selected = pendingReferences(current()).filter(ref => ref.selected !== false); const files = mainAttachments();
+    const question = composer.value.trim(); const refs = ensureSession(current()).references; const selected = pendingReferences(current()).filter(ref => ref.selected !== false); const pendingFiles = mainAttachments();
+    const files = pendingFiles.filter(file => file.selected !== false), retainedFiles = pendingFiles.filter(file => file.selected === false);
     const openForms = current().turns.filter(turn => turn.formValues && !formState(turn).locked), hasFormValues = openForms.some(turn => Object.values(turn.formValues).some(value => Array.isArray(value) ? value.length : value !== '' && value != null));
     if (!question && !selected.length && !files.length && !hasFormValues) { composer.focus(); return; }
     dismissFormUnlock?.();
@@ -846,12 +908,12 @@
     const branching = pending && pending.kind === 'branch';
     if (branching) {
       const parent = current();
-      const child = { id: uid(), title: (question || selected[0]?.comment || '追问').slice(0, 36), parent: parent.id, source: { blockId: pending.blockId, endBlockId: pending.endBlockId, endTextOffset: pending.endTextOffset, textOffset: pending.sourceTextOffset, quote: pending.quote, kind: pending.sourceKind, svg: pending.svg, src: pending.src }, draft: '', references: [], attachments: [], turns: [], model: sessionModel(parent), effort: sessionEffort(parent) };
+      const child = { id: uid(), title: (question || selected[0]?.comment || '追问').slice(0, 36), parent: parent.id, source: { blockId: pending.blockId, endBlockId: pending.endBlockId, endTextOffset: pending.endTextOffset, textOffset: pending.sourceTextOffset, quote: pending.quote, kind: pending.sourceKind, svg: pending.svg, src: pending.src }, draft: '', references: [], attachments: retainedFiles, turns: [], model: sessionModel(parent), effort: sessionEffort(parent) };
       if (state.pendingBySession) delete state.pendingBySession[parent.id]; state.sessions.push(child); state.active = child.id; state.selected = child.id; state.pending = null;
       child.turns.push({ id: uid(), question, references: sentReferences, attachments: sentAttachments, answer: demoAnswer(question, pending.quote), demo: true });
     } else {
       current().turns.push({ id: uid(), question: question || (hasFormValues ? '已提交填写内容' : ''), references: sentReferences, attachments: sentAttachments, formResponses, formAssessment, quote: pending && pending.kind === 'quote' ? pending.quote : '', answer: formAssessment ? [block('paragraph', '示例判题已标在原表格中；这只是原型预设结果。')] : demoAnswer(question, pending && pending.quote), demo: true });
-      current().draft = ''; current().attachments = []; state.pending = null;
+      current().draft = ''; current().attachments = retainedFiles; state.pending = null;
     }
     if (!save()) { state = JSON.parse(previousState); $('status').textContent = '无法保存本次问题，输入内容已保留。'; composer.focus(); return; }
     mentionUndo.delete(previousSessionId); mentionUndo.delete(previousSessionId + ':branch'); mentionHistoryInput = false;
@@ -984,11 +1046,62 @@
   $('reference-attach').addEventListener('click', () => $('reference-file-input').click()); $('reference-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) appendFiles(files, editingReference); });
   function removeAttachment(e) { const button = e.target.closest('[data-attachment-remove]'); if (!button) return; const ref = button.dataset.attachmentScope === 'reference' ? ensureSession(current()).references.find(r => r.id === button.dataset.referenceId) : null; const target = ref ? ref.attachments : mainAttachments(); const group = attachmentGroups(target).find(item => item.files[0].id === button.dataset.attachmentRemove); if (!group) return; const previous = target.slice(), removing = new Set(group.files); target.splice(0, target.length, ...target.filter(file => !removing.has(file))); if (!(ref ? saveReferences() : saveDraft())) { target.splice(0, target.length, ...previous); return; } if (ref) renderReferenceEditor(); else renderMainAttachments(); }
   $('attachment-list').addEventListener('click', removeAttachment); $('reference-attachments').addEventListener('click', removeAttachment);
-  function pasteImages(e, referenceId) { const files = Array.from(e.clipboardData?.files || []).filter(file => file.type.startsWith('image/')); if (!files.length) return; if (!e.clipboardData.getData('text/plain')) e.preventDefault(); appendFiles(files, referenceId); }
-  function pasteMain(e) { const data = e.clipboardData; if (!data) return; let entries = []; try { entries = Array.from(data.items || []).filter(item => item.kind === 'file').map(item => typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null).filter(Boolean); } catch { /* Some browsers do not expose file system entries. */ } const files = Array.from(data.files || []); if (entries.some(entry => entry.isDirectory)) { e.preventDefault(); addPathReferences(entries.filter(entry => entry.isDirectory).map(entry => entry.name), 'directory'); if (files.length) appendFiles(files.filter(file => !entries.some(entry => entry.isDirectory && entry.name === file.name))); return; } if (files.length) { if (!data.getData('text/plain')) e.preventDefault(); appendFiles(files); return; } if (Array.from(data.types || []).includes('Files')) { e.preventDefault(); $('status').textContent = '浏览器无法读取粘贴的文件或文件夹，请使用添加附件。'; } }
+  $('attachment-list').addEventListener('change', e => {
+    const key = e.target.dataset.attachmentSelected;
+    const files = key && attachmentBatches(mainAttachments()).get(key);
+    if (!files) return;
+    const previous = files.map(file => file.selected);
+    files.forEach(file => { file.selected = e.target.checked; });
+    if (!saveDraft()) {
+      files.forEach((file, index) => { file.selected = previous[index]; });
+      e.target.checked = files.every(file => file.selected !== false);
+    }
+  });
+  function pasteImages(e, referenceId) {
+    const image = Array.from(e.clipboardData?.files || []).find(file => file.type.startsWith('image/'));
+    if (!image) return;
+    e.preventDefault(); appendFiles([image], referenceId);
+  }
+  function transferAttachments(data, pathsOnly = false) {
+    const files = Array.from(data.files || []), unused = new Set(files), rows = [];
+    const fileRow = file => pathsOnly ? {name:file.name,referenceKind:'file'} : file;
+    for (const item of Array.from(data.items || [])) {
+      if (item.kind !== 'file') continue;
+      let entry = null;
+      try { entry = item.webkitGetAsEntry?.(); } catch { /* This transfer only exposed files. */ }
+      if (entry?.isDirectory) {
+        rows.push({name:entry.name,referenceKind:'directory'});
+        const placeholder = files.find(file => unused.has(file) && file.name === entry.name && file.size === 0);
+        unused.delete(placeholder);
+        continue;
+      }
+      const file = item.getAsFile?.();
+      const match = file && (unused.has(file) ? file : files.find(candidate => unused.has(candidate) &&
+        candidate.name === file.name && candidate.type === file.type && candidate.size === file.size));
+      if (match || file && !files.length) {
+        rows.push(fileRow(match || file)); unused.delete(match);
+      }
+    }
+    return [...rows, ...Array.from(unused, fileRow)];
+  }
+  function pasteMain(e) {
+    const data = e.clipboardData;
+    if (!data) return;
+    const files = transferAttachments(data);
+    if (files.length) { e.preventDefault(); appendFiles(files); }
+    else if (Array.from(data.types || []).includes('Files')) {
+      e.preventDefault(); $('status').textContent = '浏览器无法读取粘贴的文件或文件夹，请使用添加附件。';
+    }
+  }
   composer.addEventListener('paste', pasteMain); $('reference-comment').addEventListener('paste', e => pasteImages(e, editingReference));
   composer.addEventListener('dragover', e => { if (Array.from(e.dataTransfer?.types || []).includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
-  composer.addEventListener('drop', e => { const data = e.dataTransfer; if (!data || !Array.from(data.types || []).includes('Files')) return; e.preventDefault(); const items = Array.from(data.items || []), directories = items.map(item => item.webkitGetAsEntry?.()).filter(entry => entry?.isDirectory); if (directories.length) addPathReferences(directories.map(entry => entry.name), 'directory'); const files = Array.from(data.files || []).filter(file => !directories.some(directory => directory.name === file.name)); if (files.length) { if (e.shiftKey) addPathReferences(files.map(file => file.name), 'file'); else appendFiles(files); } });
+  composer.addEventListener('drop', e => {
+    const data = e.dataTransfer;
+    if (!data || !Array.from(data.types || []).includes('Files')) return;
+    e.preventDefault();
+    const files = transferAttachments(data, e.shiftKey);
+    if (files.length) appendFiles(files);
+  });
   $('attach-toggle').addEventListener('click', () => { const open = $('attach-menu').hidden; $('attach-menu').hidden = !open; $('attach-toggle').setAttribute('aria-expanded', String(open)); });
   $('attach-files').addEventListener('click', () => { $('attach-menu').hidden = true; $('file-input').click(); }); $('attach-path-file').addEventListener('click', () => { $('attach-menu').hidden = true; $('path-file-input').click(); }); $('attach-folder').addEventListener('click', () => { $('attach-menu').hidden = true; $('folder-input').click(); });
   $('file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) appendFiles(files); });

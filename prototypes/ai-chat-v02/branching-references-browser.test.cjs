@@ -271,6 +271,47 @@ const artifact = name => path.join(__dirname, '../../artifacts', name);
     await page.setViewportSize({ width: 1000, height: 800 }); await wait(100);
     console.log('PASS image/file selection, synthetic file paste, directory input and persistence');
 
+    await page.evaluate(bytes => {
+      const fixture = branchDemo.makeFixture(1, 0), c = fixture.sessions[0];
+      c.draft = '分组草稿';
+      c.attachments = [{ id:'earlier', name:'earlier.txt', path:'earlier.txt', type:'text/plain', data:'data:text/plain;base64,b2xk' }];
+      branchDemo.setState(fixture);
+      const text = new File(['WRITTEN-OLD'],'one.txt',{type:'text/plain'}), image = new File([new Uint8Array(bytes)],'tiny.png',{type:'image/png'});
+      const directory = { name:'empty', isDirectory:true };
+      const event = new Event('paste', { bubbles:true, cancelable:true });
+      Object.defineProperty(event,'clipboardData',{value:{
+        items:[{kind:'file',getAsFile:()=>text},{kind:'file',getAsFile:()=>image},{kind:'file',webkitGetAsEntry:()=>directory}],
+        files:[text,image],types:['Files','text/plain'],getData:()=> 'PLAIN-CLIPBOARD'
+      }});
+      document.querySelector('#composer').dispatchEvent(event);
+    },Array.from(png));
+    await page.waitForFunction(() => branchDemo.getState().sessions[0].attachments.length === 4);
+    assert.equal(await page.locator('#composer').inputValue(),'分组草稿');
+    await page.locator('#attachments-toggle').click();
+    const batches = page.locator('#attachment-list .attachment-batch'), mixed = batches.nth(1);
+    assert.equal(await batches.count(), 2);
+    assert.deepEqual(await mixed.locator('.attachment-chip > span').allTextContents(), ['one.txt','tiny.png','empty/']);
+    await mixed.getByRole('checkbox').uncheck();
+    assert(await batches.first().getByRole('checkbox').isChecked());
+    assert.equal(await page.locator('#attachments-toggle').textContent(), '附件 · 4');
+    await mixed.getByRole('checkbox').check();
+    await mixed.getByRole('button',{name:'移除附件 one.txt'}).click();
+    await mixed.getByRole('button',{name:'移除附件 tiny.png'}).click();
+    assert.deepEqual(await mixed.locator('.attachment-chip > span').allTextContents(), ['empty/']);
+    await page.setViewportSize({width:390,height:800});
+    const terminal = await mixed.locator('.folder-path-slash').boundingBox();
+    assert(terminal.width > 0 && terminal.x + terminal.width < 390);
+    await mixed.getByRole('checkbox').uncheck();
+    await page.locator('#attachments-close').click(); await page.reload();
+    await page.locator('#attachments-toggle').click();
+    assert.equal(await mixed.getByRole('checkbox').isChecked(), false);
+    assert(await batches.first().getByRole('checkbox').isChecked());
+    await page.locator('#attachments-close').click(); await page.locator('#send').click();
+    assert.deepEqual((await session()).attachments.map(file => file.name), ['empty']);
+    assert.deepEqual((await session()).turns.at(-1).attachments.map(file => file.name), ['earlier.txt']);
+    await page.setViewportSize({width:1000,height:800});
+    console.log('PASS ordered mixed group, independent selection and removal, retained attachment and visible slash');
+
     await page.evaluate(() => { const fixture = branchDemo.makeFixture(1, 3); branchDemo.setState(fixture); }); await wait(100);
     await page.locator('#map-toggle').click();
     const boxes = await Promise.all([0,1,2].map(i => page.locator(`[data-node-id="fixture-branch-${i}"]`).boundingBox()));

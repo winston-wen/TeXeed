@@ -1,3 +1,6 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using TeXeed.App.AI;
 using TeXeed.App.Controls;
@@ -20,9 +23,17 @@ internal static partial class Program
         if (request.Command == BridgeCommand.AiAttachmentAdd)
         {
             var inputs = Required(request.Attachments, "attachments");
+            var combine = request.CombineFileAttachments && request.Text is null && inputs.Length > 1 &&
+                inputs.All(input => input is { Kind: "upload" or "reference" });
             using (await OpenNotebookLockAsync(notebookRoot, ct))
-                CheckCapacity(FindConversation(AiStorage.Load(notebookRoot), conversationId), inputs.Length);
+                CheckCapacity(FindConversation(AiStorage.Load(notebookRoot), conversationId), combine ? 1 : inputs.Length);
             var additions = await Task.Run(() => MacAiAttachments.CreateEntries(root, inputs, ct), ct);
+            if (combine)
+            {
+                var files = additions.SelectMany(entry => entry.Files).ToList();
+                var label = files.All(file => file.ReferenceKind == "file") ? "文件引用：" : "附件：";
+                additions = [new AiEntry { Title = $"{label}{files.Count} 个文件", EntryKind = "attachment", Files = files }];
+            }
             return await MutateAsync(conversation =>
             {
                 CheckCapacity(conversation, additions.Count);
@@ -61,9 +72,16 @@ internal static partial class Program
         var id = Required(request.AttachmentId, "attachmentId");
         return await MutateAsync(conversation =>
         {
-            var entry = conversation.Entries.FirstOrDefault(item => item.Id == id && item.HasAttachments)
-                ?? throw new InvalidOperationException("本会话没有此待发送附件。");
+            var entry = conversation.Entries.FirstOrDefault(item => item.Id == id && item.HasAttachments);
+            if (entry is null)
+            {
+                if (request.Command == BridgeCommand.AiAttachmentRemove && request.AttachmentItemId is not null) return;
+                throw new InvalidOperationException("本会话没有此待发送附件。");
+            }
             if (entry.State == "提交中") throw new InvalidOperationException("此附件正在发送。");
+            var hasReference = entry.HasReference;
+            var row = request.AttachmentItemId is { } itemId ? AttachmentRows(entry).FirstOrDefault(item => item.Id == itemId) : null;
+            if (request.AttachmentItemId is not null && row is null) return;
             if (AiFormAttachmentOrigins.TryGet(entry, out var origin) && origin!.ConversationId == conversation.Id &&
                 conversation.Turns.FirstOrDefault(turn => turn.Id == origin.TurnId) is { } source)
                 AiFormGrading.InvalidateField(source, "file", origin.FieldId);
@@ -72,7 +90,25 @@ internal static partial class Program
                 entry.AttachmentSelected = request.AttachmentSelected ?? throw new ArgumentException("缺少字段 attachmentSelected。");
                 return;
             }
-            if (!entry.HasReference && !entry.HasUnresolvedAttachmentMetadata)
+            if (row is not null)
+            {
+                foreach (var file in row.Item.Files) entry.Files.Remove(file);
+                if (entry.HasAttachments)
+                {
+                    if (!entry.HasReference)
+                    {
+                        var items = entry.AttachmentItems;
+                        entry.Title = items.Count switch
+                        {
+                            0 => "粘贴的图片",
+                            1 => "附件：" + items[0].DisplayPath,
+                            _ => $"附件：{items.Count} 项"
+                        };
+                    }
+                    return;
+                }
+            }
+            if (!hasReference && !entry.HasUnresolvedAttachmentMetadata)
             {
                 conversation.Entries.Remove(entry);
                 return;
@@ -134,30 +170,45 @@ internal static partial class Program
     private static object[] AttachmentSnapshot(AiConversation conversation) => conversation.Entries.Where(entry => entry.HasAttachments)
         .Select(entry =>
         {
-            var items = entry.AttachmentItems;
-            var first = items.FirstOrDefault();
+            var rows = AttachmentRows(entry);
+            var first = rows.FirstOrDefault()?.Item;
             var fileCount = entry.Files.Count + (entry.HasAttachmentImages ? entry.Images.Count : 0);
             var singleReference = fileCount == 1 && entry.Files.FirstOrDefault() is { } file && MacAiAttachments.IsReference(file) ? file : null;
             var name = fileCount == 1 ? singleReference?.Name ?? first?.DisplayPath ?? entry.Title : entry.Title;
             var kind = entry.Files.Count == 0 ? "image"
                 : entry.Files.All(MacAiAttachments.IsReference) ? "reference" : "upload";
-            var isFolder = singleReference is not null ? singleReference.ReferenceKind == "directory" : items.Any(item => item.IsFolder);
+            var isFolder = singleReference is not null ? singleReference.ReferenceKind == "directory" : rows.Any(row => row.Item.IsFolder);
             return (object)new
             {
                 entry.Id, Name = name, Kind = kind, Selected = entry.AttachmentSelected, FileCount = fileCount,
-                IsFolder = isFolder, Previews = AttachmentPreviews(entry, items).Select(preview => new { preview.Id, preview.File.Name }).ToArray()
+                PastedImageCount = entry.HasAttachmentImages ? entry.Images.Count : 0, FormOrigin = entry.AttachmentFormOrigin,
+                IsFolder = isFolder,
+                Rows = rows.Select(row => new {
+                    row.Id, Name = row.Item.DisplayPath, row.Item.IsFolder, row.CanPreview,
+                    ReferencePath = row.Item.Files.FirstOrDefault(MacAiAttachments.IsReference)?.ReferencePath
+                }).ToArray()
             };
         }).ToArray();
 
-    private static IEnumerable<(string Id, AiAttachedFile File)> AttachmentPreviews(AiEntry entry, IReadOnlyList<AiAttachmentItem> items)
+    private sealed record AttachmentRow(string Id, AiAttachmentItem Item, bool CanPreview);
+
+    private static IReadOnlyList<AttachmentRow> AttachmentRows(AiEntry entry)
     {
-        if (entry.HasUnresolvedAttachmentMetadata) yield break;
-        for (var i = 0; i < items.Count; i++)
+        var rows = new List<AttachmentRow>();
+        var occurrences = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var item in entry.AttachmentItems)
         {
-            var item = items[i];
-            if (!item.IsFolder && item.Files is [{ ReferenceKind: null } file] && file.MimeType.StartsWith("image/", StringComparison.Ordinal))
-                yield return ($"{entry.Id}:{i}", file);
+            var file = item.Files[0];
+            var identity = item.IsFolder ? "directory\0" + item.DisplayPath
+                : string.Join('\0', item.DisplayPath, file.MimeType, file.ReferenceKind, file.ReferencePath,
+                    file.BlobId ?? (string.IsNullOrEmpty(file.Base64) ? "" : Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(file.Base64.AsSpan())))));
+            var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
+            occurrences[digest] = occurrences.GetValueOrDefault(digest) + 1;
+            var canPreview = !entry.HasUnresolvedAttachmentMetadata && !item.IsFolder && item.Files.Count == 1 &&
+                file.ReferenceKind is null && file.MimeType.StartsWith("image/", StringComparison.Ordinal);
+            rows.Add(new($"{entry.Id}:{digest}:{occurrences[digest]}", item, canPreview));
         }
+        return rows;
     }
 
     private sealed record AttachmentThumbnail(string Id, string? Path = null, string? Base64 = null);
@@ -171,8 +222,8 @@ internal static partial class Program
         {
             var conversation = FindConversation(AiStorage.Load(root), conversationId);
             requested = conversation.Entries.Where(entry => entry.HasAttachments)
-                .SelectMany(entry => AttachmentPreviews(entry, entry.AttachmentItems))
-                .Where(preview => wanted.Contains(preview.Id)).ToArray();
+                .SelectMany(AttachmentRows).Where(row => row.CanPreview && wanted.Contains(row.Id))
+                .Select(row => (row.Id, row.Item.Files[0])).ToArray();
         }
         var sources = new List<AttachmentThumbnail>(requested.Length);
         foreach (var (id, file) in requested)

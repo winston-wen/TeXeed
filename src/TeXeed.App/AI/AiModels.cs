@@ -143,7 +143,7 @@ public sealed class AiEntry : System.ComponentModel.INotifyPropertyChanged, IJso
             foreach (var file in Files)
             {
                 var folder = file.FolderPath;
-                if (string.IsNullOrWhiteSpace(folder))
+                if (string.IsNullOrWhiteSpace(folder) && file.ReferenceKind != "file")
                 {
                     // Earlier versions saved directory attachments as relative paths.
                     var slash = file.Name.IndexOfAny(['/', '\\']);
