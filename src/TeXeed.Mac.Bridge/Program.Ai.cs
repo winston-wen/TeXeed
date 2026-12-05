@@ -239,6 +239,7 @@ internal static partial class Program
         List<AiEntry> batch;
         var retrying = request.TurnId is not null;
         var dispatching = request.Command == BridgeCommand.AiDispatchQueued;
+        BridgeOutput.QuestionCheckpoint? questionCheckpoint = null;
         if (dispatching && retrying) throw new ArgumentException("排队发送使用消息标识。");
         using (await OpenNotebookLockAsync(root, ct))
         {
@@ -324,12 +325,20 @@ internal static partial class Program
             context = new(ModelContextWindow(request, pending.Model), conversation.ContextMemory, conversation.ParentConversationId is not null);
             ct.ThrowIfCancellationRequested();
             AiStorage.Save(root, book);
+            if (!retrying && output is not null)
+            {
+                var sentQuestion = SentQuestion(pending);
+                var references = sentQuestion is null ? null : pending.SentAnnotations
+                    .Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
+                    .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{pending.Id}:{item.index}")).ToArray();
+                questionCheckpoint = new(QuestionText(pending), sentQuestion is not null, sentQuestion, references);
+            }
         }
 
         FormResponse result;
         await using (var steering = StartSteering(root, conversationId, pending.Id, output, ct))
         {
-            output?.Publish(new("accepted", "", pending.Id));
+            output?.Publish(new("accepted", "", pending.Id, Question: questionCheckpoint));
             if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, pending.Id));
             result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, context, output, ct, retrying, projectTools, steering);
         }

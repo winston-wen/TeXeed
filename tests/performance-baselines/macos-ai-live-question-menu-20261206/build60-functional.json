@@ -1,0 +1,50 @@
+{
+  "macBuild": 60,
+  "reopenedLiveBookmark": true,
+  "independentDraftPreserved": true,
+  "scenarios": [
+    {
+      "acceptedContextMenu": [
+        "为所选内容添加标签",
+        "复制",
+        "全选"
+      ],
+      "acceptedMs": 359.347875,
+      "controlsAtAcknowledgement": 26,
+      "netHeapAtAcknowledgement": 1247776,
+      "pendingContextMenu": [
+        "为所选内容添加标签",
+        "复制",
+        "全选"
+      ],
+      "preCheckpointMenuMs": 0.151333,
+      "session": "plain"
+    },
+    {
+      "acceptedContextMenu": [
+        "为所选内容添加标签",
+        "复制",
+        "全选"
+      ],
+      "acceptedMs": 721.755458,
+      "controlsAtAcknowledgement": 26,
+      "netHeapAtAcknowledgement": 367424,
+      "pendingContextMenu": [
+        "为所选内容添加标签",
+        "复制",
+        "全选"
+      ],
+      "preCheckpointMenuMs": 0.171417,
+      "selectedCitedQuestion": "请结合引文核对带引用的提问。\n1. 参照这一句\n",
+      "session": "cited"
+    }
+  ],
+  "longHistory": {
+    "priorTurns": 8,
+    "trimmedPrompt": "请结合引文核对带引用的提问。",
+    "oldSelection": "早期正文定位标记",
+    "oldSelectionPreserved": true,
+    "oldTextMovementPoints": 0,
+    "selectedCitedQuestion": "请结合引文核对带引用的提问。\n1. 参照这一句\n"
+  }
+}

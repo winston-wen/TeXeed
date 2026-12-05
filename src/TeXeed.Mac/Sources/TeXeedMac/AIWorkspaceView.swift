@@ -198,7 +198,7 @@ enum AIKeychain {
     private var replyFooters: [(id: String, range: NSRange)] = []
     private var viewportByConversation: [String: NSPoint] = [:]
     private var turnMenuAnchor = 0
-    private var questionSpans: [(turn: String, range: NSRange)] = []
+    private var questionSpans: [(turn: String, range: NSRange, live: Bool)] = []
     private struct CitationSpan {
         struct Piece {
             var visible: NSRange
@@ -314,6 +314,7 @@ enum AIKeychain {
     private var loadingDraft = false
     private var pendingQuestion: String?
     private var acceptedTurnID: String?
+    private var acceptedQuestion: AIQuestionCheckpoint?
     private var retryingTurn: String?
     private var practiceProgress: String?
     private var continuingPractice = false
@@ -493,6 +494,7 @@ enum AIKeychain {
             ReadingAutoScroll.stop(in: reading)
             cancelPracticeUnlock()
             acceptedTurnID = nil
+            acceptedQuestion = nil
             followsLiveReply = false
             openActivities.removeAll()
             activityDetails.removeAll()
@@ -536,7 +538,7 @@ enum AIKeychain {
         referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
         let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
         attachmentsButton.title = attachmentCount == 0 ? "附件" : "附件 · \(attachmentCount)"
-        bookmarkShelf?.update(next)
+        bookmarkShelf?.update(next, liveTurn: bookmarkableLiveTurn)
         permissionButton.title = next?.permission.label ?? "只读"
         permissionButton.toolTip = next?.permission.description
         updateBranchNavigation(conversations.map(AIConversationRelation.init))
@@ -570,7 +572,10 @@ enum AIKeychain {
         }
         isSending = sending
         if sending != previousSending { liveContextUsage = nil }
-        if !sending { acceptedTurnID = nil }
+        if !sending {
+            acceptedTurnID = nil
+            acceptedQuestion = nil
+        }
         if previousSending != sending {
             for turn in current?.turns ?? [] {
                 if let form = turn.form { practicePanels[turn.id]?.apply(form, busy: sending) }
@@ -588,6 +593,7 @@ enum AIKeychain {
         } else if previousSending != sending, current?.turns.last?.canRetry == true {
             renderTranscript(scrollToEnd: followsLiveReply)
         }
+        bookmarkShelf?.update(current, liveTurn: bookmarkableLiveTurn)
         if !sending { followsLiveReply = false }
         composer.isEditable = current != nil && !savingFollowUps
         stopButton.isHidden = !sending
@@ -684,10 +690,60 @@ enum AIKeychain {
     func acceptQueuedMessage(_ id: String) { followUps?.accepted(id) }
     func finishEditingQueuedMessage(_ id: String) { followUps?.finishEdit(id) }
 
-    func acceptLiveTurn(_ id: String) {
+    private var bookmarkableLiveTurn: String? {
+        guard isSending, retryingTurn == nil, let question = acceptedQuestion, !question.containsReferences,
+              let text = pendingQuestion, text == question.text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return acceptedTurnID
+    }
+
+    func acceptLiveTurn(_ id: String, question: AIQuestionCheckpoint? = nil) {
         guard isSending, id != acceptedTurnID else { return }
         acceptedTurnID = id
-        if current?.turns.contains(where: { $0.id == id }) == true { renderTranscript(scrollToEnd: followsLiveReply) }
+        acceptedQuestion = question
+        if current?.turns.contains(where: { $0.id == id }) == true {
+            renderTranscript(scrollToEnd: followsLiveReply)
+        } else if let question, let sent = question.sentQuestion, pendingQuestion != nil {
+            if !insertLiveCitations(sent, for: question, turn: id) {
+                renderTranscript(scrollToEnd: followsLiveReply)
+            }
+        } else if let index = questionSpans.lastIndex(where: { $0.live }) {
+            questionSpans[index].turn = id
+        }
+        bookmarkShelf?.update(current, liveTurn: bookmarkableLiveTurn)
+    }
+
+    private func insertLiveCitations(_ sent: AISentQuestion, for checkpoint: AIQuestionCheckpoint, turn: String) -> Bool {
+        guard let pendingQuestion, pendingOrder.isEmpty, let storage = transcript.textStorage,
+              let ordinal = turnOrdinals.last, NSMaxRange(ordinal.sample) == storage.length,
+              ordinal.sample.length == pendingQuestion.utf16.count + 2 else { return false }
+        let textStart = ordinal.sample.location
+        let keepPrompt = checkpoint.text == pendingQuestion && !pendingQuestion.isEmpty
+        let insertAt = keepPrompt ? textStart + pendingQuestion.utf16.count + 1 : textStart
+        var attributes = storage.attributes(at: textStart, effectiveRange: nil)
+        attributes[.font] = AIReadingTypography.body
+        let citations = NSMutableAttributedString()
+        if !keepPrompt, !checkpoint.text.isEmpty {
+            citations.append(AIReadingTypography.chatText(checkpoint.text + "\n", attributes: attributes))
+        }
+        appendSentQuestion(sent, turnID: turn, references: checkpoint.references ?? [],
+                           attributes: attributes, metadata: [:], to: citations, at: insertAt)
+        let extent = NSRange(location: textStart, length: insertAt + citations.length - textStart)
+        citations.append(AIReadingTypography.chatText("\n", attributes: attributes))
+        if questionSpans.last?.live == true { questionSpans.removeLast() }
+        questionSpans.append((turn, extent, true))
+        turnOrdinals[turnOrdinals.count - 1].sample.length = extent.length + 1
+        // The checkpoint precedes reply text, so only the pending question's tail needs new layout.
+        let clip = reading.contentView
+        let origin = clip.bounds.origin
+        storage.replaceCharacters(in: NSRange(location: insertAt, length: storage.length - insertAt), with: citations)
+        if followsLiveReply {
+            scrollToReadingTail()
+        } else if clip.bounds.origin != origin {
+            clip.scroll(to: origin)
+            reading.reflectScrolledClipView(clip)
+        }
+        updateVisibleFormulas()
+        return true
     }
 
     @discardableResult func clearDraft(ifMatching submitted: String) -> Bool {
@@ -1296,12 +1352,18 @@ enum AIKeychain {
             let ordinal = "[\(number + 1)]"
             let sample = appendOrdinal(ordinal)
             let userText = turn.questionText ?? turn.prompt ?? turn.question
+            let live = isSending && turn.id == acceptedTurnID && retryingTurn == nil
+            let liveCitations = live && turn.sentQuestion != nil
             if !userText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                questionSpans.append((turn.id, NSRange(location: result.length, length: userText.utf16.count)))
+                if !liveCitations {
+                    questionSpans.append((turn.id, NSRange(location: result.length, length: userText.utf16.count), live))
+                }
                 append(userText + "\n", citationBody)
             }
             if let sentQuestion = turn.sentQuestion {
-                appendSentQuestion(sentQuestion, turn: turn, attributes: citationBody, metadata: legacyCitation, to: result)
+                appendSentQuestion(sentQuestion, turnID: turn.id, references: turn.references,
+                                   attributes: citationBody, metadata: legacyCitation, to: result)
+                if liveCitations { questionSpans.append((turn.id, NSRange(location: sample, length: result.length - sample), true)) }
             } else {
                 for (idx, reference) in turn.references.enumerated() {
                     let key = "\(turn.id):\(idx)"
@@ -1403,9 +1465,21 @@ enum AIKeychain {
         if let pendingQuestion, retryingTurn == nil, !renderedAcceptedTurn {
             let ordinal = "[\(turns.count + 1)]"
             let sample = appendOrdinal(ordinal)
-            append(pendingQuestion + "\n\n", citationBody)
+            let turnID = acceptedTurnID ?? "@pending"
+            if let checkpoint = acceptedQuestion, let sentQuestion = checkpoint.sentQuestion {
+                if !checkpoint.text.isEmpty { append(checkpoint.text + "\n", citationBody) }
+                appendSentQuestion(sentQuestion, turnID: turnID, references: checkpoint.references ?? [],
+                                   attributes: citationBody, metadata: legacyCitation, to: result)
+                questionSpans.append((turnID, NSRange(location: sample, length: result.length - sample), true))
+                append("\n", citationBody)
+            } else {
+                if !pendingQuestion.isEmpty {
+                    questionSpans.append((turnID, NSRange(location: sample, length: pendingQuestion.utf16.count), true))
+                }
+                append(pendingQuestion + "\n\n", citationBody)
+            }
             turnOrdinals.append(.init(label: ordinal, sample: NSRange(location: sample, length: result.length - sample)))
-            appendPending(turn: acceptedTurnID ?? "@pending")
+            appendPending(turn: turnID)
         }
         transcript.textStorage?.setAttributedString(result)
         transcript.layoutManager?.delegate = activityRows.isEmpty && !visibleReferences.values.contains(where: { $0.citationHistory != nil }) ? nil : transcript
@@ -2593,15 +2667,15 @@ enum AIKeychain {
         }
     }
 
-    private func appendSentQuestion(_ model: AISentQuestion, turn: AITurn,
+    private func appendSentQuestion(_ model: AISentQuestion, turnID: String, references: [AIReference],
                                     attributes: [NSAttributedString.Key: Any], metadata: [NSAttributedString.Key: Any],
-                                    to result: NSMutableAttributedString) {
+                                    to result: NSMutableAttributedString, at offsetInTranscript: Int = 0) {
         let start = result.length
         var pieces: [CitationSpan.Piece] = []
         var offset = 0
         for row in model.rows {
-            let key = "\(turn.id):\(row.index)"
-            let reference = turn.references.first { $0.ownerId == "turn:" + key }
+            let key = "\(turnID):\(row.index)"
+            let reference = references.first { $0.ownerId == "turn:" + key }
             var style = attributes
             if let reference {
                 visibleReferences[key] = reference
@@ -2618,7 +2692,7 @@ enum AIKeychain {
                 if let formula { appendFormula(formula, copy: text, to: result, attributes: style, wraps: false) }
                 else { result.append(AIReadingTypography.chatText(layoutText ?? text, attributes: style)) }
                 let length = text.utf16.count
-                pieces.append(.init(visible: NSRange(location: begin, length: result.length - begin),
+                pieces.append(.init(visible: NSRange(location: offsetInTranscript + begin, length: result.length - begin),
                                     source: NSRange(location: offset, length: length), atomic: formula != nil || layoutText != nil))
                 offset += length
             }
@@ -2635,7 +2709,8 @@ enum AIKeychain {
             }
             append("\r\n", using: attributes, layoutText: "\n")
         }
-        citationSpans.append(.init(turn: turn.id, model: model, range: NSRange(location: start, length: result.length - start),
+        citationSpans.append(.init(turn: turnID, model: model,
+                                   range: NSRange(location: offsetInTranscript + start, length: result.length - start),
                                    pieces: pieces))
     }
 
@@ -3059,7 +3134,11 @@ enum AIKeychain {
         let visible = transcript.selectedRange()
         let scope: NSRange
         var bookmark: AIAnswerSelection?
-        if let citation = citationSpans.first(where: {
+        var bookmarkUnavailable: String?
+        let clickedQuestion = questionSpans.first {
+            NSLocationInRange(offset, $0.range) && questionBlock($0.range, contains: point)
+        }
+        if clickedQuestion?.live != true, let citation = citationSpans.first(where: {
             $0.range.location <= offset && offset <= NSMaxRange($0.range) && questionBlock($0.range, contains: point)
         }) {
             scope = citation.range
@@ -3070,24 +3149,30 @@ enum AIKeychain {
                                      length: selection.length, quote: quote, revision: citation.model.revision)
                 }
             }
-        } else if let question = questionSpans.first(where: {
-            NSLocationInRange(offset, $0.range) && questionBlock($0.range, contains: point)
-        }) {
+        } else if let question = clickedQuestion {
             scope = question.range
             let selection = NSIntersectionRange(visible, scope)
-            if selection.length > 0 {
+            if question.live, question.turn != bookmarkableLiveTurn {
+                if acceptedTurnID == nil { bookmarkUnavailable = "提问正在保存，请稍后添加标签。" }
+                else if acceptedQuestion?.containsReferences == true { bookmarkUnavailable = "带圈点的实时提问请在本轮结束后添加标签。" }
+                else { bookmarkUnavailable = "当前实时提问在本轮结束后可添加标签。" }
+            } else if selection.length > 0 {
                 let content = transcript.string as NSString
                 let text = content.substring(with: scope)
                 let revision = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02X", $0) }.joined()
-                bookmark = .init(turnId: question.turn, segmentId: "@question:0", offset: selection.location - scope.location,
-                                 length: selection.length, quote: content.substring(with: selection), revision: revision)
+                let quote = content.substring(with: selection)
+                if !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    bookmark = .init(turnId: question.turn, segmentId: "@question:0", offset: selection.location - scope.location,
+                                     length: selection.length, quote: quote, revision: revision)
+                }
             }
         } else { return nil }
         let selection = NSIntersectionRange(visible, scope)
         let menu = NSMenu()
         menu.autoenablesItems = false
-        addMenuItem(menu, "为所选内容添加标签", #selector(bookmarkQuestion(_:)), target: self, enabled: bookmark != nil)
-            .representedObject = bookmark
+        let addLabel = addMenuItem(menu, "为所选内容添加标签", #selector(bookmarkQuestion(_:)), target: self, enabled: bookmark != nil)
+        addLabel.representedObject = bookmark
+        addLabel.toolTip = bookmarkUnavailable
         let copy = addMenuItem(menu, "复制", #selector(AIReadingTextView.copyContextRange(_:)),
                                target: transcript, enabled: selection.length > 0)
         copy.keyEquivalent = "c"
@@ -3099,7 +3184,8 @@ enum AIKeychain {
     }
 
     private func questionRange(at offset: Int) -> NSRange? {
-        citationSpans.first { NSLocationInRange(offset, $0.range) }?.range
+        questionSpans.first { $0.live && NSLocationInRange(offset, $0.range) }?.range
+            ?? citationSpans.first { NSLocationInRange(offset, $0.range) }?.range
             ?? questionSpans.first { NSLocationInRange(offset, $0.range) }?.range
     }
 

@@ -61,6 +61,7 @@ class TeXeedWindow: NSWindow {
     private var pendingPlacement: ProjectWindowPlacement?
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
+    var onKeyDown: ((NSEvent) -> Bool)?
 
     func enableCaptionMenu(maximized: Bool, onMaximizedChange: @escaping (Bool) -> Void) {
         captionMenu = CaptionWindowMenu(window: self, wasMaximized: maximized, onMaximizedChange: onMaximizedChange)
@@ -184,8 +185,10 @@ class TeXeedWindow: NSWindow {
 
     override func sendEvent(_ event: NSEvent) {
         if captionMenu?.handle(event) == true { return }
-        if AIWorkspaceView.handleBookmarkShortcut(event, in: self) { return }
-        if event.type == .keyDown, event.keyCode == 53, onCancelPointerGesture?() == true { return }
+        if event.type == .keyDown {
+            if onKeyDown?(event) == true { return }
+            if event.keyCode == 53, onCancelPointerGesture?() == true { return }
+        }
         if event.type == .leftMouseDown, !event.modifierFlags.contains(.control) {
             onPrimaryPointer?(event.locationInWindow)
         }

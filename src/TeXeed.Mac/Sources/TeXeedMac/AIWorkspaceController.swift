@@ -916,7 +916,7 @@ import AppKit
                     if relayProjectTool(event, via: mailbox) || receiveSteering(event) { return }
                     if event.event == "accepted" {
                         accepted = true
-                        if let turn = event.id { view.acceptLiveTurn(turn) }
+                        if let turn = event.id { view.acceptLiveTurn(turn, question: event.question) }
                         if let queued {
                             view.acceptQueuedMessage(queued.id)
                             view.setActivity("正在等待答复…", sending: true, pending: text.isEmpty ? "引用与附件" : text)

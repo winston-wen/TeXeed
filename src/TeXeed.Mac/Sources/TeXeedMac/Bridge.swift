@@ -218,6 +218,13 @@ struct BridgeError: LocalizedError {
     var errorDescription: String? { message }
 }
 
+struct AIQuestionCheckpoint: Decodable {
+    let text: String
+    let containsReferences: Bool
+    let sentQuestion: AISentQuestion?
+    let references: [AIReference]?
+}
+
 struct BridgeProgress: Decodable {
     let event: String
     let id: String?
@@ -226,6 +233,7 @@ struct BridgeProgress: Decodable {
     let reset: Bool?
     var details: String? = nil
     var displayTime: String? = nil
+    var question: AIQuestionCheckpoint? = nil
 }
 
 enum Bridge {

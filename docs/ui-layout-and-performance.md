@@ -1400,6 +1400,14 @@ Windows 原版 `2235abb` 对同一 PDF 逐项点击，核对了相同范围顺�
 
 每组的三种入口按表格顺序操作。旧版先栅格化纵向第 1 页，候选版先栅格化横向第 2 页。净堆差按原生 `malloc` 在用字节统计，五对样本的增减方向混合，未拆分 PDFKit、AppKit 缓存及栅格的实际影响。 [复测脚本](../tests/TeXeed.Mac.Tests/print_entry_native/run.py) · [原始样本](../tests/performance-baselines/macos-print-entry-20261205/native.json)
 
+### macOS 高级打印窗口内提交（2026-12-06）
+
+打开同一三页彩色 PDF 的原生打印窗口，在「指定页」输入 `3,1` 后立即提交。两版都保留输入焦点。构建 57 `ef29d2d` 从打印按钮分发原生目标动作，候选从窗口分发 ⌘P，均经真实排版和渲染写出两张 A4，先绿后红。测试将设备能力固定为 A4 和 18 点边距，并将实际渲染所得保存到本地临时文件。候选的独立操作还覆盖 Control+P、提交后继续长按、无效页码以及页面设置浮窗。
+
+Windows 原版在私有桌面完成同一页序测试。从阅读器按 Control+P 开窗，在输入 `3,1` 后约 1.6 ms 再按 Control+P。此时输入框仍有焦点，延迟刷新的预览还是三面。单次任务生成本地 XPS，首页中央为第 3 页的绿色，次页为第 1 页的红色。四个自动重复事件中三个在任务完成后到达，任务总数仍为一。关窗后阅读器回到原来的第 2 页、180% 缩放和滚动位置。 [Windows 原版样本](../tests/performance-baselines/macos-print-submit-shortcut-20261206/windows-2235abb.json)
+
+Apple M6 和 macOS 27.2.1 上以交错顺序运行七对独立原生进程。同步分发中位数为 0.361 → 0.310 ms，输出与预览同时就绪为 190.29 → 188.29 ms，配对差为 −1.72 ms。持续到同一终点的净在用堆配对中位差为 −5,920 B，样本为 −37,744 至 +35,728 B。两版各有 49 个可见控件，耗时和分配样本的增减方向均有交叉。 [复测脚本](../tests/TeXeed.Mac.Tests/print_submit_shortcut_native/run.py) · [逐次原生样本](../tests/performance-baselines/macos-print-submit-shortcut-20261206/native.json)
+
 ### macOS 会话关系标签（2026-12-05）
 
 Apple M6、macOS 27.2.1，使用 1280 × 795 点的原生窗口、同一个 .NET Release 桥接和未经优化的 Swift 测试程序。夹具包含两条有关联的会话、一条无关会话和三页 PDF。构建 6 `22f7167` 与候选各运行两次，第二次颠倒先后顺序。每次预热两次后记录同一个关系视图的七次打开操作。净堆取操作前与点击后 500 ms 的原生 `malloc` 在用字节差，覆盖视图状态的延迟保存。 [逐次样本](../tests/performance-baselines/macos-ai-relations-20261205/native.json)
@@ -1946,3 +1954,7 @@ Windows 原版与 Mac 使用同一份含行内公式、两格表单及已有提�
 Windows 原版和 Mac 使用同一份带 UTF-8 BOM 和 CRLF 的 `notes.md`，在原位单元格输入 `A11-保存` 再由 AI 项目工具保存。Responses 回环服务收到原版的成功回执时，修改已写入磁盘。Mac 暂缓真实单元格桥接请求复现了构建 52 提前报告成功的问题，修正后的 AppDelegate 回调等待单元格更新，再核对项目标识和取消状态。两端最终文件的 122 字节及 SHA-256 一致，只更改所选格，保留 BOM、八处 CRLF 和末尾换行。两端均保留原格焦点，各按一次 Ctrl+Z 和 Cmd+Z 恢复草稿，磁盘仍保留此前保存的内容。Windows 还核对了保存时光标留在 UTF-16 偏移 6，撤销后回到偏移 3。 [Windows 原版实测](../tests/performance-baselines/macos-ai-save-live-cell-20261206/windows-2235abb.json) · [Mac 原生实测](../tests/performance-baselines/macos-ai-save-live-cell-20261206/native-functional.json)
 
 同机以构建 52（`eba860b`）配对七次已排版单元格的常态保存，使用同一桥接二进制。回执和延迟布局结束的每对耗时中位差分别为 +0.045 和 +0.659 毫秒。可见控件均为 22 个。AppKit 净在用堆增量的配对中位为 9,600 B，单次差值在 −8,976 至 +24,464 B 之间，包含保存后的排版和缓存。 [七对原生样本](../tests/performance-baselines/macos-ai-save-live-cell-20261206/native-performance.json)
+
+### AI 实时提问的引用和标签
+
+在相同回环 Responses 夹具中，Windows 和 Mac 的实时提问右键均可选中问题和已送出的批注。Mac 存盘回执只更新提问末尾，八轮旧答复的夹具中，原有选区的实际字形在延迟布局后移动 0 点。与构建 58 比较七对，纯文字和带引文的存盘用时配对中位差分别为 −0.53 和 −15.20 ms，可见控件均为 26 个。带引文的净在用堆增量中位为 67,584 B，包含新增可选链接及相关布局缓存。 [双端记录、分配量对照及原生复测](../tests/performance-baselines/macos-ai-live-question-menu-20261206/)

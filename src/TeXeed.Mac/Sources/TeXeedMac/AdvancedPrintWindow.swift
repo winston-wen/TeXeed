@@ -103,6 +103,7 @@ import UniformTypeIdentifiers
         realWindow.delegate = self
         realWindow.refresh = { [weak self] in self?.refresh() }
         realWindow.escape = { [weak self] in self?.dismiss() }
+        realWindow.submitPrint = { [weak self] in self?.printPressed() }
         realWindow.center()
         buildUI(showsSourceTitle: asSheet)
         updatePrinters()
@@ -540,9 +541,11 @@ import UniformTypeIdentifiers
     }
 
     private func readOptions() throws -> PDFPrintOptions {
+        func input(_ field: NSTextField) -> String {
+            (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
+        }
         func number(_ field: NSTextField, range: ClosedRange<Double>, label: String) throws -> Double {
-            let raw = (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
-            let text = raw.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+            let text = input(field).trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
             guard let value = Double(text), range.contains(value) else { throw PDFPrintIssue(message: "\(label)应在 \(range.lowerBound.formatted())–\(range.upperBound.formatted()) 内。") }
             return value
         }
@@ -568,7 +571,7 @@ import UniformTypeIdentifiers
         }
         settings.cutMarks = cutMarks.state == .on
         settings.scope = PDFPrintScope(rawValue: scope.first(where: { $0.state == .on })?.tag ?? 0) ?? .all
-        settings.range = range.stringValue
+        settings.range = input(range)
         settings.parity = PDFPrintParity(rawValue: parity.first(where: { $0.state == .on })?.tag ?? 0) ?? .all
         settings.reverse = reverse.state == .on
         settings.color = outputColor
@@ -848,8 +851,23 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
 @MainActor private final class AdvancedPrintNSWindow: TeXeedWindow {
     var refresh: (() -> Void)?
     var escape: (() -> Void)?
+    var submitPrint: (() -> Void)?
+
+    private func handlePrintShortcut(_ event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        guard event.type == .keyDown, attachedSheet == nil,
+              modifiers == .command || modifiers == .control,
+              event.charactersIgnoringModifiers?.lowercased() == "p" else { return false }
+        if !event.isARepeat { submitPrint?() }
+        return true
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        handlePrintShortcut(event) || super.performKeyEquivalent(with: event)
+    }
 
     override func sendEvent(_ event: NSEvent) {
+        if handlePrintShortcut(event) { return }
         if event.type == .keyDown, attachedSheet == nil {
             if event.keyCode == 96 { refresh?(); return }
             if event.keyCode == 53 { escape?(); return }

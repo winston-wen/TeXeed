@@ -125,6 +125,10 @@ import UniformTypeIdentifiers
             backing: .buffered, defer: false
         )
         super.init()
+        self.window.onKeyDown = { [weak window = self.window] event in
+            guard let window else { return false }
+            return AIWorkspaceView.handleBookmarkShortcut(event, in: window)
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

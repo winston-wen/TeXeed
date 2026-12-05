@@ -1,0 +1,46 @@
+{
+  "revision": "2235abb",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "fixturePageSizesPoints": [[612, 792], [792, 612], [288, 432]],
+  "source": {
+    "kind": "Windows Codex report of the native WPF run",
+    "turn": "01a24789-29ab-7bb3-8389-5012061f9c9e",
+    "rawEvents": "C:/Users/wojtek/Documents/Codex/2026-12-04/new-chat/work/print-native-ctrl-p-win-2235abb-1796496509379/native-5-final/events.jsonl",
+    "exitCode": 0,
+    "runSeconds": 7.21
+  },
+  "environment": "Original WPF application on a private Win32 desktop. Native printer submission produces local XPS via a redirected PORTPROMPT endpoint.",
+  "opening": {
+    "key": "Control+P",
+    "advancedPrintModalOpened": true,
+    "readerPage": 2,
+    "readerZoomPercent": 180
+  },
+  "submission": {
+    "input": "3,1",
+    "inputPath": "Native WM_CHAR text entry",
+    "key": "Control+P",
+    "millisecondsFromInputToKeyApproximate": 1.6,
+    "rangePreviewDebounceMilliseconds": 160,
+    "previewFacesAtDispatch": 3,
+    "printButtonEnabledAtDispatch": false,
+    "rangeFieldRetainedFocus": true,
+    "plannedPages": [3, 1],
+    "repeatedKeyEvents": 4,
+    "repeatedKeyEventsAfterCompletion": 3,
+    "submittedJobs": 1
+  },
+  "output": {
+    "fileType": "XPS",
+    "faces": 2,
+    "paper": "A4 portrait",
+    "pageCenterColors": ["#009900", "#FF0000"],
+    "physicalJobs": 0,
+    "sourceSHA256Unchanged": true
+  },
+  "readerAfterDismissal": {
+    "page": 2,
+    "zoomPercent": 180,
+    "scrollUnchanged": true
+  }
+}

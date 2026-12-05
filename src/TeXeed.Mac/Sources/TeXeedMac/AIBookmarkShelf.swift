@@ -6,6 +6,7 @@ import AppKit
     private var panel: AIBookmarkPanel?
     private var monitor: Any?
     private var conversation: AIConversation?
+    private var liveTurn: String?
     private var ballOrigin: NSPoint?
     private var sort = "document"
     private var palette = Palette(dark: true)
@@ -41,9 +42,11 @@ import AppKit
         position()
     }
 
-    func update(_ value: AIConversation?) {
+    func update(_ value: AIConversation?, liveTurn: String?) {
         let previous = conversation
+        let movedLiveTurn = self.liveTurn != liveTurn
         conversation = value
+        self.liveTurn = liveTurn
         isHidden = value == nil
         if previous?.id != value?.id {
             dismiss()
@@ -54,7 +57,8 @@ import AppKit
             sort = value?.bookmarkSort == "alphabetical" ? "alphabetical" : "document"
         }
         if panel?.isHidden == false,
-           previous?.bookmarks != value?.bookmarks || previous?.bookmarkSort != value?.bookmarkSort || previous?.turns != value?.turns {
+           movedLiveTurn || previous?.bookmarks != value?.bookmarks ||
+           previous?.bookmarkSort != value?.bookmarkSort || previous?.turns != value?.turns {
             refresh()
         }
     }
@@ -140,6 +144,7 @@ import AppKit
             }
             positions[turn.id] = (index, segments)
         }
+        if let liveTurn, positions[liveTurn] == nil { positions[liveTurn] = (conversation.turns.count, [:]) }
         let ordered = (conversation.bookmarks ?? []).enumerated().compactMap { index, bookmark -> (AIBookmark, Int, Int, Int, Int)? in
             guard let anchor = bookmark.anchor, !bookmark.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   let row = positions[anchor.turnId] else { return nil }

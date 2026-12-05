@@ -175,6 +175,8 @@ AI 输入区默认预留三行并显示行号。长行自动折行时只标记�
 
 ### 书签与跳转
 
+等待答复时，提问右键提供「为所选内容添加标签」「复制」「全选」。提问可靠保存后，可以立即为纯文字提问添加书签，标记和搜索结果随即出现。带引用的实时提问「全选」同时选中问题和已送引文。提问正在保存或本轮带有引用时，添加标签项显示原因，复制与全选继续可用。答复结束后，带引用的提问恢复添加标签。 [Windows 原版实测](../tests/performance-baselines/macos-ai-live-question-menu-20261206/windows-2235abb.json) · [Mac 原生复测](../tests/TeXeed.Mac.Tests/ai_live_question_native/run.py)
+
 会话侧边的圆形书签按钮可拖动。焦点在会话内时按 ⌘G 或 Ctrl+G，可按名称或引文搜索，方向键选中，Tab 补全，Enter 跳转。搜索面板可切换行文或字典顺序，也可独立删除某条标签。排序和按钮位置随会话保存。跳转只展开目标轮次及必需的标题，在可滚动范围内把引文放在视口顶部下 24 点。同行的多条书签共用一枚左侧旗。折叠时只显示当前正文位置已有的标签。 [书签面板双端复测](../tests/performance-baselines/macos-ai-bookmark-shelf-20261206/) · [阅读区旗标](../tests/performance-baselines/macos-ai-bookmark-flags-20261206/)
 
 ### 公式与表格
@@ -349,6 +351,10 @@ Mac 的「文件 → 打印与预览」支持阅读当前页、视口裁切、�
 同夹具的七对 Mac 样本中，切到第 3 页重开并显示首帧的中位数从 188 ms 增至 436 ms，可见控件从 48 个增至 49 个，新增为「取消」。该阶段每对净存活内存增量的中位数为 0.33 MB。打开空白 AppKit 模态窗口本身耗时约 270 ms，改用窗口动画选项或零时长动画上下文后耗时相近。 [耗时和分配样本](../tests/performance-baselines/macos-print-owner-20261206/native.json)
 
 范围、奇偶页及「单页」「每张多页」「小册子」「海报」均可直接点击。输入「指定页」会启用该范围，切换范围及版式后保留所填的页码。 [高级打印原生复测](../tests/TeXeed.Mac.Tests/print_entry_native/run.py)
+
+高级打印窗口内，⌘P 和 Control+P 与「打印」按钮走同一提交步骤。光标留在「指定页」输入框时，提交使用正在编辑的页码。无效页码留在窗口中提示。长按快捷键只提交一单。页面设置等浮窗打开时，打印窗口等待浮窗关闭。
+
+两端用同一三页彩色 PDF，在输入 `3,1` 后立即按 Control+P，光标仍在输入框时已提交第 3 页绿色、第 1 页红色的两张纵向 A4。重复按键事件均未追加任务。Windows 原版生成了本地 XPS，Mac 原生探针将实际排版所得 PDF 暂存为本地文件。 [Windows 原版](../tests/performance-baselines/macos-print-submit-shortcut-20261206/windows-2235abb.json) · [Mac 原生快捷键复测](../tests/TeXeed.Mac.Tests/print_submit_shortcut_native/run.py)
 
 「双面方式」提供单面和两种手动翻面，安装的打印队列报告支持某种翻面方式才会出现相应的自动选项。手动翻面默认逆序输出背面，选择短边时默认将背面旋转 180°。可以在排版窗口及开始打印背面之前调整这两项。未安装打印队列时，仍可预览和保存排版 PDF。
 
