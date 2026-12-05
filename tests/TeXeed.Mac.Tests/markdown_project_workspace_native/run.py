@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 TAB_PHASES = ("undo-tab-order", "undo-tab-single", "undo-tab-save")
+CELL_HISTORY_PHASES = ("undo-cell-history-document", "undo-cell-history-cell")
 
 
 def build(source_root, directory):
@@ -39,7 +40,7 @@ def trial(binary, bridge, directory, phase, before=False):
     project = directory / "project"
     (project / "assets").mkdir(parents=True)
     main = "# 主文稿\n\n正文 **原样**。\n"
-    if phase == "undo-table" or phase in TAB_PHASES:
+    if phase == "undo-table" or phase in TAB_PHASES or phase in CELL_HISTORY_PHASES:
         main += "\n| A |\n|---|\n| 原样 |\n"
     (project / "main.md").write_bytes(main.encode())
     (project / "sibling.md").write_bytes("# 同目录\n\n第二份 Markdown。\n".encode())
@@ -101,6 +102,7 @@ def main():
     scenario.add_argument("--save-attribution", action="store_true")
     scenario.add_argument("--source-undo", action="store_true")
     scenario.add_argument("--tab-order", action="store_true")
+    scenario.add_argument("--cell-undo-groups", action="store_true")
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/markdown-project-workspace")
     args = parser.parse_args()
@@ -116,6 +118,8 @@ def main():
     if args.paired_before:
         if args.tab_order:
             metrics = {"undo-tab-order": "navigation"}
+        elif args.cell_undo_groups:
+            metrics = dict.fromkeys(CELL_HISTORY_PHASES, "firstUndo")
         elif args.source_undo:
             metrics = {"undo-edit": "shortcut", "undo-tabs": "shortcut"}
         else:
@@ -131,6 +135,8 @@ def main():
     else:
         if args.tab_order:
             phases = TAB_PHASES
+        elif args.cell_undo_groups:
+            phases = CELL_HISTORY_PHASES
         elif args.source_undo:
             phases = ("undo-edit", "undo-tabs", "undo-table")
         else:

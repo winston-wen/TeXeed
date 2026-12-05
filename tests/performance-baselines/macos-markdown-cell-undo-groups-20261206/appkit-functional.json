@@ -1,0 +1,161 @@
+{
+  "method": "Native AppKit cell pointer target, Quartz Command+A, and two independent Unicode key-down events delivered to the focused native cell. Wait for each real bridge patch. Escape, switch tabs using their enrolled mouse tracking, then undo and redo from the real document menu shortcut or active cell command.",
+  "originalWindowsEvidence": "../macos-markdown-tab-switch-order-20261206/original-observations.json",
+  "sourceSelectionRangeFormat": "UTF-16 start and length",
+  "builds": {
+    "baseline 8b9cf4e": {
+      "undo-cell-history-cell": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "redoSelections": [
+          [
+            0,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "undoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "原样",
+          "原样"
+        ]
+      },
+      "undo-cell-history-document": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "redoSelections": [
+          [
+            35,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "undoSelections": [
+          [
+            38,
+            0
+          ],
+          [
+            33,
+            2
+          ],
+          [
+            33,
+            2
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "原样",
+          "原样"
+        ]
+      }
+    },
+    "candidate": {
+      "undo-cell-history-cell": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "redoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "undoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      },
+      "undo-cell-history-document": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "redoSelections": [
+          [
+            34,
+            0
+          ],
+          [
+            35,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "undoSelections": [
+          [
+            38,
+            0
+          ],
+          [
+            33,
+            1
+          ],
+          [
+            33,
+            2
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      }
+    }
+  },
+  "relatedMarkdownRegression": {
+    "normal": "Markdown Return, source toggling, Undo/Redo, Tab/Escape from cell, exact staged save bytes passed",
+    "windowsFixtures": "Two byte-exact BOM/CRLF Windows fixtures and LF redo passed"
+  }
+}

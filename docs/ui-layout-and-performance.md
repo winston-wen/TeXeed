@@ -1265,6 +1265,10 @@ Windows `2235abb` 与 Mac 使用同一份 Markdown 主稿，输入「新」后�
 
 同机交错七对，从释放第二个桥接请求测到草稿和编辑器布局落定。耗时配对中位差 +0.68 ms，70 ms 后的进程净在用堆差 −128,960 B，可见控件均为 22。再等 180 ms 验证最终标签。 [逐对样本](../tests/performance-baselines/macos-markdown-tab-switch-order-20261206/appkit-paired.json)
 
+### macOS Markdown 表格逐步撤销
+
+同机交错七对，用两次已确认进入原始草稿的原生字符输入替换同一格。切换标签回来后，分别从正文与原位格触发第一次撤销，测到实际对应文本完成排版。历史版一次恢复两字，候选先回到「已」，再次撤销恢复「原样」。正文和格内耗时配对中位差分别为 −2.05 和 −12.51 ms，520 ms 后进程净在用堆差分别为 −9,344 与 −3,504 B，可见控件均为 22。另有两端光标及 Mac 重做和文件状态的原生记录。 [功能与逐对样本](../tests/performance-baselines/macos-markdown-cell-undo-groups-20261206/)
+
 ### macOS Markdown 单元格退出后的焦点
 
 同一台 Apple M6、macOS 27.2.1 上，与构建 47 `a433aca` 在隐藏 AppKit 窗口交错测七对。使用同一份双表 Markdown，键入第一张表的 `A11-edited` 后分别按 Esc 点击第二张表、按 Enter 点击末段，以及只按 Esc。候选保留新输入框或末段所点的字符，单独 Esc 则立刻返回第一张表下方。两版都保留草稿，磁盘字节保持原样。 [共用夹具与原生复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)

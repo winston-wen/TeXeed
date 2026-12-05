@@ -319,9 +319,10 @@ import Darwin
                           "Sibling undo changed main's draft or focus")
                 evidence["independentHistories"] = true
             }
-        case "undo-table", "undo-tab-order", "undo-tab-single", "undo-tab-save":
+        case "undo-table", "undo-tab-order", "undo-tab-single", "undo-tab-save",
+             "undo-cell-history-document", "undo-cell-history-cell":
             let source = try require(editor(), "Markdown source missing")
-            func openCell(_ text: String) async throws -> NSTextView {
+            func openCell(_ text: String, atTextStart: Bool = false) async throws -> NSTextView {
                 let initial = try await until("visible table cell") {
                     views(source).compactMap { $0 as? AIReadingTable }.map(\.textView)
                         .first { !$0.visibleRect.isEmpty && $0.string.contains(text) }
@@ -331,7 +332,8 @@ import Darwin
                 let container = try require(initial.textContainer, "Table text container missing")
                 let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
                 let box = layout.boundingRect(forGlyphRange: glyphs, in: container)
-                let point = initial.convert(NSPoint(x: initial.textContainerOrigin.x + box.midX,
+                let x = atTextStart ? box.minX + 0.1 : box.midX
+                let point = initial.convert(NSPoint(x: initial.textContainerOrigin.x + x,
                                                    y: initial.textContainerOrigin.y + box.midY), to: nil)
                 initial.mouseDown(with: try mouse(.leftMouseDown, at: point))
                 return try await until("the actual cell becomes focused") {
@@ -340,21 +342,105 @@ import Darwin
                     return cell
                 }
             }
-            if phase != "undo-table" {
+            func nativeTab(_ url: URL) throws {
+                window.contentView?.layoutSubtreeIfNeeded()
+                let tab = try require(views(workspace).compactMap { $0 as? PDFDockTab }.first {
+                    $0.tabKey == WorkspaceView.sourceTabKey(url.path) && !$0.visibleRect.isEmpty
+                }, "Visible source tab missing: " + url.lastPathComponent)
+                let center = tab.convert(NSPoint(x: tab.bounds.midX, y: tab.bounds.midY), to: nil)
+                app.postEvent(try mouse(.leftMouseUp, at: center), atStart: true)
+                tab.mouseDown(with: try mouse(.leftMouseDown, at: center))
+            }
+            if phase.hasPrefix("undo-cell-history-") {
+                let editMenu = try require(app.mainMenu?.item(withTitle: "编辑")?.submenu, "Edit menu missing")
+                delegate.application(app, open: [sibling])
+                _ = try await until("sibling opened") { workspace.editor.documentPath == sibling.path ? true : nil }
+                try nativeTab(main)
+                let input = try await openCell("原样")
+                editMenu.update()
+                let selectAll = try key(0, modifiers: .maskCommand)
+                try check(app.mainMenu?.performKeyEquivalent(with: selectAll) == true &&
+                          input.selectedRange() == NSRange(location: 0, length: 2), "Command+A did not select the cell")
+                func typeCellCharacter(_ character: String) throws {
+                    let event = try require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true), "Missing Unicode key")
+                    let characters = Array(character.utf16)
+                    characters.withUnsafeBufferPointer { units in
+                        event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units.baseAddress)
+                    }
+                    input.keyDown(with: try require(NSEvent(cgEvent: event), "Missing AppKit Unicode key"))
+                }
+                let first = authored.replacingOccurrences(of: "| 原样 |", with: "| 已 |")
+                let second = authored.replacingOccurrences(of: "| 原样 |", with: "| 已改 |")
+                try typeCellCharacter("已")
+                _ = try await until("first separate Unicode edit reaches the source") {
+                    source.string == first && input.string == "已" ? true : nil
+                }
+                try typeCellCharacter("改")
+                _ = try await until("second separate Unicode edit reaches the source") {
+                    source.string == second && input.string == "已改" ? true : nil
+                }
+                input.keyDown(with: try key(53))
+                _ = try await until("Escape restores the Markdown source focus") {
+                    !workspace.isEditingMarkdownTable && window.firstResponder === source ? true : nil
+                }
+                try nativeTab(sibling)
+                _ = try await until("sibling selected through its tab") { workspace.editor.documentPath == sibling.path ? true : nil }
+                try nativeTab(main)
+                _ = try await until("main draft restored") {
+                    workspace.editor.documentPath == main.path && workspace.editor.text == second ? true : nil
+                }
+                let active = phase == "undo-cell-history-cell" ? try await openCell("已改", atTextStart: true) : source
+                func selection() -> [Int] {
+                    let selected = active.selectedRange()
+                    return [selected.location, selected.length]
+                }
+                var selections = [selection()]
+                func applyHistory(redo: Bool, draft: String, cell: String) async throws -> Bool {
+                    let event = try key(6, modifiers: redo ? [.maskCommand, .maskShift] : .maskCommand)
+                    let dispatched: Bool
+                    if active === source {
+                        editMenu.update()
+                        dispatched = app.mainMenu?.performKeyEquivalent(with: event) == true
+                    } else {
+                        dispatched = active.performKeyEquivalent(with: event)
+                    }
+                    _ = try await until("the app applies one native Undo/Redo command") {
+                        workspace.editor.text == draft && window.firstResponder === active &&
+                        (active === source || active.string == cell) ? true : nil
+                    }
+                    selections.append(selection())
+                    return dispatched
+                }
+                evidence["firstUndo"] = try await metric(late: true) {
+                    let dispatched = try await applyHistory(redo: false, draft: before ? authored : first, cell: before ? "原样" : "已")
+                    try check(dispatched, "First Undo did not dispatch")
+                }
+                let history = try require(source.undoManager, "Missing source UndoManager")
+                try check(history.canUndo == !before, "The first Undo did not leave the expected remaining history")
+                let nextUndo = try await applyHistory(redo: false, draft: authored, cell: "原样")
+                if !before { try check(nextUndo, "Second Undo did not dispatch") }
+                let undoSelections = selections
+                try check(!history.canUndo && history.canRedo && !window.isDocumentEdited, "The final Undo did not restore the original draft")
+                let redoFirst = try await applyHistory(redo: true, draft: before ? second : first, cell: before ? "已改" : "已")
+                try check(redoFirst, "First Redo did not dispatch")
+                if !before {
+                    let redoSecond = try await applyHistory(redo: true, draft: second, cell: "已改")
+                    try check(redoSecond, "Second Redo did not dispatch")
+                }
+                try check(window.isDocumentEdited && tabs() == ["main.md", "sibling.md"], "Redo changed project or tab state")
+                evidence["undoValues"] = before ? ["已改", "原样", "原样"] : ["已改", "已", "原样"]
+                evidence["redoValues"] = before ? ["原样", "已改"] : ["原样", "已", "已改"]
+                evidence["sameFocusThroughHistory"] = true
+                evidence["undoSelections"] = undoSelections
+                evidence["redoSelections"] = Array(selections.dropFirst(undoSelections.count))
+                break
+            }
+            if phase.hasPrefix("undo-tab-") {
                 let gate = URL(fileURLWithPath: try require(environment["TEXEED_MARKDOWN_WORKSPACE_GATE"], "Cell gate missing"))
                 let fileManager = FileManager.default
                 let state = try require(Mirror(reflecting: delegate).children.first { $0.label == "state" }?.value as? Workspace,
                                         "Workspace model missing")
                 func gateReached(_ name: String) -> Bool { fileManager.fileExists(atPath: gate.appendingPathComponent(name).path) }
-                func nativeTab(_ url: URL) throws {
-                    window.contentView?.layoutSubtreeIfNeeded()
-                    let tab = try require(views(workspace).compactMap { $0 as? PDFDockTab }.first {
-                        $0.tabKey == WorkspaceView.sourceTabKey(url.path) && !$0.visibleRect.isEmpty
-                    }, "Visible source tab missing: " + url.lastPathComponent)
-                    let center = tab.convert(NSPoint(x: tab.bounds.midX, y: tab.bounds.midY), to: nil)
-                    app.postEvent(try mouse(.leftMouseUp, at: center), atStart: true)
-                    tab.mouseDown(with: try mouse(.leftMouseDown, at: center))
-                }
                 delegate.application(app, open: [sibling])
                 _ = try await until("sibling tab available") { workspace.editor.documentPath == sibling.path ? true : nil }
                 try nativeTab(main)

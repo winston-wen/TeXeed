@@ -1154,13 +1154,14 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         let source = storage.string as NSString
         guard textView.isEditable, tableRange.location >= 0, tableRange.length >= 0, NSMaxRange(tableRange) <= source.length,
               range.location >= tableRange.location, range.length >= 0, NSMaxRange(range) <= NSMaxRange(tableRange),
-              source.substring(with: tableRange).utf16.elementsEqual(expectedTable.utf16),
-              textView.shouldChangeText(in: range, replacementString: replacement) else { return false }
-        textView.breakUndoCoalescing()
-        storage.replaceCharacters(in: range, with: replacement)
-        textView.didChangeText()
-        textView.breakUndoCoalescing()
-        return true
+              source.substring(with: tableRange).utf16.elementsEqual(expectedTable.utf16) else { return false }
+        return textView.withSeparateUndoGroup {
+            guard textView.shouldChangeText(in: range, replacementString: replacement) else { return false }
+            storage.replaceCharacters(in: range, with: replacement)
+            textView.didChangeText()
+            textView.breakUndoCoalescing()
+            return true
+        }
     }
 
     func returnFromMarkdownTable(after offset: Int) {
@@ -1836,21 +1837,27 @@ private final class EditorTextView: NSTextView {
             ?? Self.sourceClipboardNewline
         let indent = source.substring(with: NSRange(location: first, length: indentEnd - first))
         let replacement = delimiter + indent
+        let historySelections: (undo: NSRange, redo: NSRange)? = selection.length > 0
+            ? (selection, NSRange(location: start, length: delimiter.utf16.count))
+            : nil
+        _ = withSeparateUndoGroup {
+            // The whitespace after the break becomes the new line's indentation.
+            replaceSourceRange(NSRange(location: start, length: suffixEnd - start), with: replacement,
+                               selection: NSRange(location: start + replacement.utf16.count, length: 0),
+                               historySelections: historySelections)
+        }
+    }
+
+    func withSeparateUndoGroup<T>(_ change: () -> T) -> T {
         breakUndoCoalescing()
-        // Keep the break and its indentation together, apart from previous typing.
+        // Close the automatic typing group before registering this independent input.
         let separateUndoGroup = documentUndo.groupsByEvent && documentUndo.groupingLevel <= 1
         if separateUndoGroup {
             if documentUndo.groupingLevel == 1 { documentUndo.endUndoGrouping() }
             documentUndo.beginUndoGrouping()
         }
         defer { if separateUndoGroup { documentUndo.endUndoGrouping() } }
-        let historySelections: (undo: NSRange, redo: NSRange)? = selection.length > 0
-            ? (selection, NSRange(location: start, length: delimiter.utf16.count))
-            : nil
-        // The whitespace after the break becomes the new line's indentation.
-        replaceSourceRange(NSRange(location: start, length: suffixEnd - start), with: replacement,
-                           selection: NSRange(location: start + replacement.utf16.count, length: 0),
-                           historySelections: historySelections)
+        return change()
     }
 
     private func endOfIndentation(in source: NSString, from start: Int, through end: Int) -> Int {
