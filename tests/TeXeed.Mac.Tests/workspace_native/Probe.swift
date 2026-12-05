@@ -86,8 +86,10 @@ struct WorkspaceMenuProbe {
         workspace.layoutSubtreeIfNeeded()
         try check(abs(workspace.sidebarWidth() - initial) < 1, "Window widening grew the sidebar")
         let edge = divider.convert(NSPoint(x: 0, y: divider.bounds.midY), to: nil)
+        let wider = NSPoint(x: edge.x + 80, y: edge.y)
         divider.mouseDown(with: try mouse(.leftMouseDown, at: edge, in: window))
-        divider.mouseDragged(with: try mouse(.leftMouseDragged, at: NSPoint(x: edge.x + 80, y: edge.y), in: window))
+        divider.mouseDragged(with: try mouse(.leftMouseDragged, at: wider, in: window))
+        divider.mouseUp(with: try mouse(.leftMouseUp, at: wider, in: window))
         workspace.layoutSubtreeIfNeeded()
         if let cell = try? outlineCell(in: panel), let label = views(cell).compactMap({ $0 as? NSTextField }).first {
             print("Sidebar after widening: \(sidebarGeometry(panel: panel, cell: cell, label: label))")
