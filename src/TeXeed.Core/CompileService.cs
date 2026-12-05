@@ -318,10 +318,15 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
             {
                 var source = located.Groups["path"].Value.Trim('"', ' ', '(');
                 var path = ResolveDiagnosticPath(source, project);
-                if (!Path.IsPathRooted(source) && !File.Exists(path))
-                    path = FindWrappedDiagnosticPath(lines, index, source, project) ?? path;
+                var wrapped = File.Exists(Path.IsPathRooted(source) ? source : path) ? null
+                    : FindWrappedDiagnosticPath(lines, index, source, project);
                 var number = int.TryParse(located.Groups["line"].Value, out var value) ? Math.Max(1, value) : 1;
                 var message = located.Groups["message"].Value;
+                if (wrapped is { } location)
+                {
+                    path = location.Path;
+                    message = CompleteWrappedDiagnostic(lines, index, message, number, location.Width);
+                }
                 result.Add(new(message, path, number, message.Contains("warning", StringComparison.OrdinalIgnoreCase)));
                 continue;
             }
@@ -351,7 +356,7 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
     }
 
     // TeX Live can wrap a long filename before the :line: portion of a diagnostic.
-    private static string? FindWrappedDiagnosticPath(string[] lines, int index, string suffix, TexProject project)
+    private static (string Path, int Width)? FindWrappedDiagnosticPath(string[] lines, int index, string suffix, TexProject project)
     {
         var candidate = suffix;
         for (var look = index - 1; look >= 0 && candidate.Length < 4096; look--)
@@ -362,12 +367,27 @@ public sealed partial class CompileService(bool disableMiKTeXInstaller = false)
             try
             {
                 var full = Path.GetFullPath(candidate, EntryDirectory(project));
-                if (IsWithin(project.Root, full) && File.Exists(full)) return full;
+                if (IsWithin(project.Root, full) && File.Exists(full)) return (full, lines[look].Length);
             }
             catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { }
-            if (Path.IsPathRooted(candidate)) break;
         }
         return null;
+    }
+
+    private static string CompleteWrappedDiagnostic(string[] lines, int index, string message, int number, int width)
+    {
+        if (lines[index].Length != width) return message;
+        var context = $"l.{number}";
+        var tail = new StringBuilder();
+        for (var next = index + 1; next < Math.Min(index + 8, lines.Length); next++)
+        {
+            var line = lines[next];
+            if (line == context || line.StartsWith(context + " ", StringComparison.Ordinal))
+                return tail.Length == 0 ? message : message + lines[index][lines[index].TrimEnd().Length..] + tail;
+            if (lines[next - 1].Length != width || string.IsNullOrWhiteSpace(line) || line.StartsWith('!')) break;
+            tail.Append(line);
+        }
+        return message;
     }
 
     private static string ResolveDiagnosticPath(string value, TexProject project)

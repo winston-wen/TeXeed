@@ -200,6 +200,13 @@ public static class CompilerTests
             project.MainPath[..split] + "\n" + project.MainPath[split..] + ":7: Undefined control sequence.\n", project);
         Check.True(wrapped.Any(d => d.Path == project.MainPath && d.Line == 7),
             "Wrapped TeX diagnostic filenames retain their source paths");
+        const string detail = "Undefined control sequence.";
+        var physical = $"{project.MainPath}:7: {detail}";
+        var width = (physical.Length - detail.Length / 2) / 2;
+        var continued = string.Join('\n', physical.Chunk(width).Select(chars => new string(chars))) + "\nl.7 \\Unknown\n";
+        var longError = CompileService.ParseDiagnostics(continued, project);
+        Check.True(longError.Any(d => d.Path == project.MainPath && d.Line == 7 && d.Message == detail),
+            "Wrapped diagnostic text retains the full message before the TeX source line");
         var hostile = CompileService.ParseDiagnostics("../../outside.tex:4: Error\n", project);
         Check.True(hostile.All(d => d.Path == project.MainPath), "Diagnostic navigation cannot escape the project");
     }
