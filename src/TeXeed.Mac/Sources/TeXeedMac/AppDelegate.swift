@@ -61,9 +61,6 @@ import UniformTypeIdentifiers
     private var syncTask: Task<Void, Never>?
     private var isPDFReadingManually = false
     private var waitForSourceGesture = false
-    private var markdownTask: Task<Void, Never>?
-    private var markdownPath: String?
-    private var markdownVisible = false
     private var aiTabOpen = false
     private var welcomeAISettingsOpen = false
     private var aiSettingsTabOpen = false
@@ -240,7 +237,6 @@ import UniformTypeIdentifiers
         }
         for group in WorkspaceTabGroup.allCases { connectSourceEditor(workspace.sourceEditor(in: group)) }
         workspace.onCloseWorkspaceTabs = { [weak self] keys in self?.closeWorkspaceTabs(keys) }
-        workspace.onMarkdownTableRefresh = { [weak self] in self?.renderMarkdown() }
         workspace.onMarkdownTableError = { [weak self] message in self?.state.updateStatus(message) }
         wirePDFAnnotations(workspace.preview, for: nil)
         for group in WorkspaceTabGroup.allCases {
@@ -318,10 +314,10 @@ import UniformTypeIdentifiers
     }
 
     private func connectSourceEditor(_ editor: SourceEditor) {
+        editor.onMarkdownError = { [weak self] problem in self?.state.updateStatus(problem) }
         editor.onChange = { [weak self, weak editor] content in
             guard let self, let path = editor?.documentPath else { return }
             state.edit(content, for: path)
-            if markdownVisible, markdownPath == path { renderMarkdown() }
         }
         editor.onUserInteraction = { [weak self, weak editor] in
             guard let self, let path = editor?.documentPath else { return }
@@ -450,7 +446,6 @@ import UniformTypeIdentifiers
             window.isDocumentEdited = false
             restoredRoot = nil
             lastRestoredProject = nil
-            shownSource = nil
             primaryPreviewEntry = nil
             basePDFEntries.removeAll()
             basePDFFiles.removeAll()
@@ -535,18 +530,7 @@ import UniformTypeIdentifiers
         updatePreviewStatus()
         workspace.editor.completionLabels = state.index.labels.map(\.title)
         workspace.editor.completionCitations = state.index.citations.map(\.title)
-        let isNewDocument = shownSource != state.activePath
-        shownSource = state.activePath
-        if isNewDocument && markdownPath != state.activePath {
-            if let path = markdownPath {
-                workspace.displayMarkdown(html: nil, source: URL(fileURLWithPath: path))
-            }
-            markdownTask?.cancel()
-            markdownVisible = state.activeFile?.kind == "markdown"
-            markdownPath = state.activePath
-        }
         workspace.showEditor(path: state.activePath, text: state.activeText, language: language, wrap: wordWrap, editable: !state.opening)
-        if isNewDocument && markdownVisible { renderMarkdown() }
         updateTabs(project)
         updateRows()
 
@@ -556,7 +540,6 @@ import UniformTypeIdentifiers
         }
     }
 
-    private var shownSource: String?
     private var shownPreviewPath: String?
 
     private var language: String {
@@ -628,8 +611,7 @@ import UniformTypeIdentifiers
     private func renderBaseTabs() {
         for group in WorkspaceTabGroup.allCases {
             guard let tab = workspace.activeBaseTab(in: group) else {
-                let markdown = group == .right && markdownVisible ? workspace.markdownPresentation : nil
-                workspace.showBaseTab(in: group, view: markdown)
+                workspace.showBaseTab(in: group, view: nil)
                 continue
             }
             if let path = WorkspaceView.sourcePath(forTabKey: tab), let file = state.files[path] {
@@ -799,6 +781,7 @@ import UniformTypeIdentifiers
     }
 
     private func dockPreview(_ path: String, to destination: AdditionalPDFDocks.Destination) -> Bool {
+        if waitForMarkdownEdit({ _ = $0.dockPreview(path, to: destination) }) { return true }
         let isPDF = state.entries[path]?.project.isMarkdown == false
         let isDocked = workspace.additionalDocks.paths.contains(path)
         switch destination {
@@ -956,10 +939,6 @@ import UniformTypeIdentifiers
         if hiddenPreviews.remove(previous) != nil { hiddenPreviews.insert(next) }
         if let pdf = dockFiles.removeValue(forKey: previous) { dockFiles[next] = pdf }
         if let reading = previewReadings.removeValue(forKey: previous) { previewReadings[next] = reading }
-        if markdownPath == previous, state.files[next]?.kind == "markdown" {
-            markdownTask?.cancel()
-            markdownPath = next
-        }
         if lastRestoredProject == previous { lastRestoredProject = next }
         if recents.contains(previous) {
             recents.removeAll { $0 == next }
@@ -1104,7 +1083,7 @@ import UniformTypeIdentifiers
 
     private func navigateOutline(path: String, line: Int) {
         guard let entry = state.mainPath, let target = previewForEntry(entry),
-              state.entry?.current == true, !hiddenPreviews.contains(entry), !markdownVisible else {
+              state.entry?.current == true, !hiddenPreviews.contains(entry), state.files[path]?.kind != "markdown" else {
             navigate(path: path, line: line, column: 1)
             return
         }
@@ -1163,12 +1142,14 @@ import UniformTypeIdentifiers
 
     @objc private func showPreview() {
         guard let main = state.mainPath else { return }
+        guard state.entry?.project.isMarkdown != true else {
+            state.updateStatus("Markdown 文档在编辑区实时排版。"); return
+        }
         hiddenPreviews.remove(main)
         if workspace.additionalDocks.preview(for: main) == nil {
             requestBaseSelection(main)
             loadPrimaryPDF(entry: main, pdf: state.entry?.pdfPath)
         }
-        if markdownVisible { toggleMarkdown() }
         update()
     }
 
@@ -1253,7 +1234,7 @@ import UniformTypeIdentifiers
     private func scheduleSync(manual: Bool) {
         guard manual || !isPDFReadingManually else { return }
         syncTask?.cancel()
-        guard let path = state.activePath, let main = state.mainPath, !markdownVisible, previewForEntry(main) != nil,
+        guard let path = state.activePath, let main = state.mainPath, state.activeFile?.kind != "markdown", previewForEntry(main) != nil,
               !hiddenPreviews.contains(main) else { return }
         let loc = !manual && state.followMode == 2 ? workspace.editor.viewportLocation : workspace.editor.location
         syncTask = Task { [weak self] in
@@ -1298,41 +1279,10 @@ import UniformTypeIdentifiers
         }
     }
 
-    private func renderMarkdown() {
-        markdownTask?.cancel()
-        guard markdownVisible, !workspace.isEditingMarkdownTable, let path = state.activePath, state.activeFile?.kind == "markdown" else { return }
-        let text = state.activeText
-        markdownTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await Task.sleep(for: .milliseconds(220))
-                var request = BridgeRequest("markdown")
-                request.text = text
-                let content: RenderedMarkdown = try await Bridge.required(request)
-                try Task.checkCancellation()
-                guard state.activePath == path, markdownVisible else { return }
-                guard !workspace.isEditingMarkdownTable else { return }
-                workspace.displayMarkdown(html: content.html, formulas: content.formulas, tables: content.tables, source: URL(fileURLWithPath: path))
-                renderBaseTabs()
-                workspace.updateBaseVisibility()
-                updatePreviewStatus()
-            } catch is CancellationError {
-                return
-            } catch { state.updateStatus("Markdown 排版失败") }
-        }
-    }
-
     private func toggleMarkdown() {
         if waitForMarkdownEdit({ $0.toggleMarkdown() }) { return }
-        guard state.activeFile?.kind == "markdown", let path = state.activePath else { return }
-        markdownPath = path
-        markdownVisible.toggle()
-        if markdownVisible { renderMarkdown() }
-        else {
-            markdownTask?.cancel()
-            workspace.displayMarkdown(html: nil, source: URL(fileURLWithPath: path))
-        }
-        update()
+        guard state.activeFile?.kind == "markdown" else { return }
+        workspace.toggleSourceMarkdown()
     }
 
     private func open(_ path: String, separate: Bool = false, restore: Bool = true) {
@@ -1458,7 +1408,6 @@ import UniformTypeIdentifiers
         workspace.additionalDocks.applyAppearance(dark: dark, invert: invert, autoCrop: crop)
         home.update(recents: recents, dark: dark)
         update()
-        if markdownVisible { renderMarkdown() }
     }
 
     private func queueViewPersistence() {
@@ -1770,7 +1719,7 @@ import UniformTypeIdentifiers
 
     @objc private func save() {
         if showingAI && ai.isEditingAnswer { ai.commitAnswerIfEditing() }
-        else if workspace.isEditingMarkdownTable {
+        else if workspace.hasPendingMarkdownEdit {
             let path = state.activePath
             Task { [weak self] in
                 guard let self else { return }

@@ -23,6 +23,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onAnnotateSelection: (([AISourceQuote]) -> Void)?
     var onAnnotationModeChanged: ((Bool) -> Void)?
     var onAnnotationError: ((String) -> Void)?
+    var onMarkdownError: ((String) -> Void)?
     private(set) var annotationAnchor: NSRect?
     var completionLabels: [String] = []
     var completionCitations: [String] = []
@@ -52,6 +53,11 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     }
 
     var viewportLocation: (line: Int, column: Int) { activeDocument.viewportLocation }
+    var isPresentingMarkdown: Bool { activeDocument.isPresentingMarkdown }
+    var isEditingMarkdownCell: Bool { activeDocument.markdownPresentation?.editingCell == true }
+    var hasPendingMarkdownCell: Bool { activeDocument.markdownPresentation?.pendingTableEdit == true }
+
+    func flushMarkdownCell() async { await activeDocument.markdownPresentation?.flushTableEdits() }
 
     private var documents: [String: EditorDocument] = [:]
     private var restoredNavigation: [String: NavigationState] = [:]
@@ -132,6 +138,12 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     func focus() {
         window?.makeFirstResponder(activeDocument.textView)
+    }
+
+    func toggleMarkdownPresentation() {
+        activeDocument.toggleMarkdownPresentation()
+        focus()
+        activeDocument.updateMarkdownCaret()
     }
 
     func beginAnnotation() {
@@ -246,30 +258,11 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     }
 
     func replaceMarkdownRange(tableRange: NSRange, expectedTable: String, range: NSRange, replacement: String) -> Bool {
-        let editor = activeDocument.textView
-        let source = editor.string as NSString
-        guard isEditable, tableRange.location >= 0, tableRange.length >= 0, NSMaxRange(tableRange) <= source.length,
-              range.location >= tableRange.location, range.length >= 0, NSMaxRange(range) <= NSMaxRange(tableRange),
-              source.substring(with: tableRange) == expectedTable,
-              editor.shouldChangeText(in: range, replacementString: replacement) else { return false }
-        editor.breakUndoCoalescing()
-        editor.textStorage?.replaceCharacters(in: range, with: replacement)
-        editor.didChangeText()
-        editor.breakUndoCoalescing()
-        return true
+        activeDocument.replaceMarkdownRange(tableRange: tableRange, expectedTable: expectedTable, range: range, replacement: replacement)
     }
 
     func returnFromMarkdownTable(after offset: Int) {
-        let editor = activeDocument.textView
-        let source = editor.string as NSString
-        var end = min(max(0, offset), source.length)
-        if end < source.length {
-            let current = end
-            source.getLineStart(nil, end: &end, contentsEnd: nil, for: NSRange(location: current, length: 0))
-        }
-        editor.setSelectedRange(NSRange(location: end, length: 0))
-        editor.scrollRangeToVisible(NSRange(location: end, length: 0))
-        focus()
+        activeDocument.returnFromMarkdownTable(after: offset)
     }
 
     func undoMarkdownTableEdit(redo: Bool) {
@@ -325,6 +318,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         guard !activeDocument.isLoading, notification.object as? NSTextView === activeDocument.textView else { return }
         activeDocument.ruler.needsDisplay = true
         guard !activeDocument.textView.isProvisionalComposition else { return }
+        activeDocument.updateMarkdownCaret()
         onSelectionChange?()
     }
 
@@ -380,6 +374,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             handleAnnotation(ranges)
         }
         document.textView.cancelAnnotation = { [weak self] in self?.cancelAnnotation() }
+        document.markdownError = { [weak self] in self?.onMarkdownError?($0) }
         document.viewportChanged = { [weak self, weak document] in
             guard let self, document === activeDocument else { return }
             queueViewportNotification()
@@ -502,7 +497,14 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private(set) var lineStarts = [0]
     private(set) var isLoading = false
     private var language: SourceLanguage
+    private var path: String
     var usesTeXCommands: Bool { language != .markdown }
+    var isPresentingMarkdown: Bool { markdownPresentation != nil }
+    private(set) var markdownPresentation: MarkdownTextPresentation?
+    private var previouslyPresentedMarkdown: MarkdownEditorLayout?
+    private lazy var markdownMath = AIReadingMath()
+    var markdownError: ((String) -> Void)?
+    private var preferredWrap = true
     private let storage = NSTextStorage()
     private let layoutManager = NSLayoutManager()
     private let container = NSTextContainer()
@@ -512,6 +514,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private var wrapsLines: Bool?
 
     init(path: String) {
+        self.path = path
         language = SourceLanguage(path: path)
         let initialFrame = NSRect(x: 0, y: 0, width: 700, height: 400)
         textView = EditorTextView(frame: initialFrame, textContainer: container)
@@ -560,6 +563,12 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         ruler.document = self
         ruler.ruleThickness = 42
         setWrap(true)
+        if language == .markdown { setMarkdownPresentation(true) }
+        textView.markdownFocusChanged = { [weak self] in self?.updateMarkdownCaret() }
+        textView.drawMarkdownObjects = { [weak self] rect in self?.markdownPresentation?.draw(in: rect) }
+        textView.openMarkdownLink = { [weak self] point in self?.markdownPresentation?.openLink(at: point) == true }
+        textView.revealMarkdownObject = { [weak self] point in self?.markdownPresentation?.revealObject(at: point) == true }
+        textView.markdownCompositionEnded = { [weak self] in self?.markdownPresentation?.compositionEnded() }
     }
 
     func load(_ source: String) {
@@ -578,23 +587,90 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     }
 
     func updateLanguage(for path: String) {
+        self.path = path
+        markdownPresentation?.updatePath(path)
         let next = SourceLanguage(path: path)
         guard language != next else { return }
         language = next
+        setMarkdownPresentation(next == .markdown)
         textView.usesTeXCompletion = usesTeXCommands
         recolor(NSRange(location: 0, length: storage.length))
     }
 
+    func toggleMarkdownPresentation() {
+        if language == .markdown { setMarkdownPresentation(!isPresentingMarkdown) }
+    }
+
+    func updateMarkdownCaret() { markdownPresentation?.updateCaret() }
+
+    private func setMarkdownPresentation(_ enabled: Bool) {
+        guard enabled != isPresentingMarkdown else { return }
+        let anchor = MarkdownSourceViewport.capture(in: textView)
+        let previous = previouslyPresentedMarkdown
+        previouslyPresentedMarkdown = nil
+        scrollView.rulersVisible = !enabled
+        updateMarkdownInset(live: enabled)
+        if enabled {
+            let presentation = MarkdownTextPresentation(textView: textView, manager: layoutManager, storage: storage,
+                                                        container: container, path: path,
+                                                        baseFontSize: textView.sourceFont.pointSize, math: markdownMath)
+            markdownPresentation = presentation
+            presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement in
+                let tableRange = NSRange(location: start, length: source.utf16.count)
+                let range = NSRange(location: start + localRange.location, length: localRange.length)
+                return self?.replaceMarkdownRange(tableRange: tableRange, expectedTable: source, range: range, replacement: replacement) == true
+            }
+            presentation.returnToDocument = { [weak self] in self?.returnFromMarkdownTable(after: $0) }
+            presentation.onError = { [weak self] in self?.markdownError?($0) }
+            presentation.start(color: palette.foreground, dark: palette.dark, previous: previous)
+        } else {
+            previouslyPresentedMarkdown = language == .markdown ? markdownPresentation?.verifiedLayout : nil
+            markdownPresentation?.stop()
+            markdownPresentation = nil
+            textView.font = textView.sourceFont
+            recolor(NSRange(location: 0, length: storage.length))
+        }
+        updateTypingStyle()
+        setWrap(preferredWrap)
+        anchor?.restore(in: textView)
+    }
+
+    func replaceMarkdownRange(tableRange: NSRange, expectedTable: String, range: NSRange, replacement: String) -> Bool {
+        let source = storage.string as NSString
+        guard textView.isEditable, tableRange.location >= 0, tableRange.length >= 0, NSMaxRange(tableRange) <= source.length,
+              range.location >= tableRange.location, range.length >= 0, NSMaxRange(range) <= NSMaxRange(tableRange),
+              source.substring(with: tableRange).utf16.elementsEqual(expectedTable.utf16),
+              textView.shouldChangeText(in: range, replacementString: replacement) else { return false }
+        textView.breakUndoCoalescing()
+        storage.replaceCharacters(in: range, with: replacement)
+        textView.didChangeText()
+        textView.breakUndoCoalescing()
+        return true
+    }
+
+    func returnFromMarkdownTable(after offset: Int) {
+        let source = storage.string as NSString
+        var end = min(max(0, offset), source.length)
+        if end < source.length, source.character(at: end) == 13 { end += 1 }
+        if end < source.length, source.character(at: end) == 10 { end += 1 }
+        let selection = NSRange(location: end, length: 0)
+        textView.setSelectedRange(selection)
+        textView.scrollRangeToVisible(selection)
+        textView.window?.makeFirstResponder(textView)
+    }
+
     func setWrap(_ enabled: Bool) {
-        guard wrapsLines != enabled else { return }
-        wrapsLines = enabled
-        textView.isHorizontallyResizable = !enabled
-        textView.autoresizingMask = enabled ? [.width] : []
-        container.widthTracksTextView = enabled
-        container.containerSize = NSSize(width: enabled ? max(scrollView.contentSize.width, 1) : CGFloat.greatestFiniteMagnitude,
+        preferredWrap = enabled
+        let wrapped = enabled || isPresentingMarkdown
+        guard wrapsLines != wrapped else { return }
+        wrapsLines = wrapped
+        textView.isHorizontallyResizable = !wrapped
+        textView.autoresizingMask = wrapped ? [.width] : []
+        container.widthTracksTextView = wrapped
+        container.containerSize = NSSize(width: wrapped ? max(scrollView.contentSize.width, 1) : CGFloat.greatestFiniteMagnitude,
                                          height: CGFloat.greatestFiniteMagnitude)
-        if enabled { textView.setFrameSize(NSSize(width: scrollView.contentSize.width, height: textView.frame.height)) }
-        scrollView.hasHorizontalScroller = !enabled
+        if wrapped { textView.setFrameSize(NSSize(width: scrollView.contentSize.width, height: textView.frame.height)) }
+        scrollView.hasHorizontalScroller = !wrapped
         ruler.needsDisplay = true
         viewportChanged?()
     }
@@ -610,12 +686,13 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         updateTypingStyle()
         scrollView.backgroundColor = colors.background
         ruler.palette = colors
-        recolor(NSRange(location: 0, length: storage.length))
+        if let markdownPresentation { markdownPresentation.updateColor(colors.foreground, dark: colors.dark) }
+        else { recolor(NSRange(location: 0, length: storage.length)) }
         ruler.needsDisplay = true
     }
 
     private func updateTypingStyle() {
-        textView.typingAttributes = [.font: textView.sourceFont, .foregroundColor: palette.foreground]
+        textView.typingAttributes = [.font: markdownPresentation?.readingFont ?? textView.sourceFont, .foregroundColor: palette.foreground]
     }
 
     func lineIndex(at offset: Int) -> Int {
@@ -676,7 +753,15 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     }
 
     @objc private func viewportDidChange(_ notification: Notification) {
+        if isPresentingMarkdown { updateMarkdownInset(live: true) }
+        markdownPresentation?.viewportChanged()
         viewportChanged?()
+    }
+
+    private func updateMarkdownInset(live: Bool) {
+        let margin = max(20, floor((scrollView.contentSize.width - 880) / 2))
+        let inset = live ? NSSize(width: margin, height: 22) : NSSize(width: 9, height: 12)
+        if textView.textContainerInset != inset { textView.textContainerInset = inset }
     }
 
     @objc private func userDidScroll(_ notification: Notification) {
@@ -686,6 +771,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
                      range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
+        previouslyPresentedMarkdown = nil
         let source = storage.string as NSString
         var starts = [0]
         var offset = 0
@@ -703,19 +789,22 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         uncoloredRange = uncoloredRange == nil
             ? source.lineRange(for: NSRange(location: lower, length: upper - lower))
             : NSRange(location: 0, length: source.length)
+        markdownPresentation?.textChanged(in: editedRange, delta: delta)
     }
 
     func recolorEditedText() {
         guard let range = uncoloredRange else { return }
         uncoloredRange = nil
         // Layout-manager glyph ranges are current after NSTextStorage finishes the edit.
-        recolor(range)
+        if let markdownPresentation {
+            if !textView.hasMarkedText() { markdownPresentation.updateAfterEdit(in: range) }
+        } else { recolor(range) }
         ruler.ruleThickness = max(42, CGFloat(String(lineStarts.count).count) * 7 + 17)
         ruler.needsDisplay = true
     }
 
     private func recolor(_ range: NSRange) {
-        guard range.length > 0 else { return }
+        guard range.length > 0, markdownPresentation == nil else { return }
         let source = storage.string
         layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: range)
         for rule in language.rules {
@@ -747,6 +836,11 @@ private final class EditorTextView: NSTextView {
     var contextCommand: ((SourceContextCommand) -> Void)?
     var annotate: (([NSRange]) -> Void)?
     var cancelAnnotation: (() -> Void)?
+    var markdownFocusChanged: (() -> Void)?
+    var drawMarkdownObjects: ((NSRect) -> Void)?
+    var openMarkdownLink: ((NSPoint) -> Bool)?
+    var revealMarkdownObject: ((NSPoint) -> Bool)?
+    var markdownCompositionEnded: (() -> Void)?
     var isAnnotationMarking = false {
         didSet { window?.invalidateCursorRects(for: self) }
     }
@@ -851,6 +945,9 @@ private final class EditorTextView: NSTextView {
     override func mouseDown(with event: NSEvent) {
         userInteraction?()
         let modifiers = event.modifierFlags
+        let point = convert(event.locationInWindow, from: nil)
+        if modifiers.contains(.command), openMarkdownLink?(point) == true { return }
+        if modifiers.isDisjoint(with: [.shift, .option, .control, .command]), revealMarkdownObject?(point) == true { return }
         if usesTeXCompletion, modifiers.contains(.option), modifiers.isDisjoint(with: [.shift, .control, .command]) {
             beginCaretGesture(event, additive: true)
         } else {
@@ -1003,7 +1100,12 @@ private final class EditorTextView: NSTextView {
     }
 
     override func unmarkText() {
-        guard let composition, !restoringNativeComposition else { super.unmarkText(); return }
+        guard let composition, !restoringNativeComposition else {
+            let marked = hasMarkedText()
+            super.unmarkText()
+            if marked { markdownCompositionEnded?() }
+            return
+        }
         let marked = markedRange()
         guard marked.location != NSNotFound else { restorePrecomposition(composition); return }
         let text = (string as NSString).substring(with: marked)
@@ -1046,6 +1148,7 @@ private final class EditorTextView: NSTextView {
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
+        drawMarkdownObjects?(dirtyRect)
         guard hasAdditionalCarets, let layoutManager, let textContainer else { return }
         let origin = textContainerOrigin
         let tint = (selectedTextAttributes[.backgroundColor] as? NSColor ?? .selectedTextBackgroundColor).withAlphaComponent(0.32)
@@ -1074,6 +1177,18 @@ private final class EditorTextView: NSTextView {
                 NSRect(x: x, y: insertion.y, width: 1.5, height: insertion.height).intersection(dirtyRect).fill()
             }
         }
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        let allowed = super.becomeFirstResponder()
+        if allowed { DispatchQueue.main.async { [weak self] in self?.markdownFocusChanged?() } }
+        return allowed
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let allowed = super.resignFirstResponder()
+        if allowed { DispatchQueue.main.async { [weak self] in self?.markdownFocusChanged?() } }
+        return allowed
     }
 
     func clearAdditionalCarets() {

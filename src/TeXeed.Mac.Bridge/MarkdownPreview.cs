@@ -21,7 +21,9 @@ internal static class MarkdownPreview
 
     internal sealed record Result(string Html, IReadOnlyList<Formula> Formulas, IReadOnlyList<EditableTable> Tables);
     internal sealed record EditableTable(string Id, int Start, string Source, string[][] Cells, string Kind = "table");
-    internal sealed record CellResult(MarkdownTableEdit Edit, string Source, string[][] Cells, string Html, IReadOnlyList<Formula> Formulas);
+    internal sealed record LiveMarkdownCell(string Text, string Markdown, MarkdownInlineDecoration[] Inlines);
+    internal sealed record CellResult(MarkdownTableEdit Edit, string Source, string[][] Cells, string Html,
+        IReadOnlyList<Formula> Formulas, LiveMarkdownCell? LiveCell = null);
 
     internal sealed record Formula(string Id, string Source, bool Display, string? Number, string? Reference, bool Parenthesize)
     {
@@ -93,9 +95,25 @@ internal static class MarkdownPreview
 
         CellResult ResultFor(MarkdownTableLayout layout, MarkdownTableEdit changed)
         {
-            var cell = Render(layout.Rows[r].Cells[c].Markdown, editable: false);
-            return new(changed, layout.Source, CellTexts(layout), cell.Html, cell.Formulas);
+            var position = layout.Rows[r].Cells[c];
+            var cell = Render(position.Markdown, editable: false);
+            return new(changed, layout.Source, CellTexts(layout), cell.Html, cell.Formulas, BuildLiveCell(position));
         }
+    }
+
+    internal static LiveMarkdownCell BuildLiveCell(MarkdownTableCell cell)
+    {
+        if (cell.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&', '\\']) < 0)
+            return new(cell.Text, cell.Markdown, []);
+        var layout = MarkdownDocumentLayout.Parse(cell.Markdown);
+        var inlines = layout.Inlines.ToArray();
+        var block = layout.Blocks.FirstOrDefault(item => item.Kind is MarkdownBlockKind.Image or MarkdownBlockKind.Math);
+        if (block.Length > 0)
+        {
+            var kind = block.Kind == MarkdownBlockKind.Image ? MarkdownInlineKind.Image : MarkdownInlineKind.Math;
+            inlines = inlines.Append(new(block.Start, block.Length, kind, block.Value)).OrderBy(item => item.Start).ToArray();
+        }
+        return new(cell.Text, cell.Markdown, inlines);
     }
 
     internal static CellResult EditText(string source, string kind, string value)

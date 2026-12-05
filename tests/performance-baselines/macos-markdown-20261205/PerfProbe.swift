@@ -26,7 +26,6 @@ private struct ProbeFailure: LocalizedError {
         let workspace = WorkspaceView(frame: NSRect(x: 0, y: 0, width: 1150, height: 760))
         win.contentView = workspace
         win.orderBack(nil)
-        guard let web = views(in: workspace).compactMap({ $0 as? WKWebView }).first else { throw ProbeFailure("Missing WebKit") }
         let t0 = clock()
         var open = BridgeRequest("open"); open.mainPath = fixture.path
         let project: Project = try await Bridge.required(open)
@@ -39,6 +38,7 @@ private struct ProbeFailure: LocalizedError {
         #else
         workspace.displayMarkdown(html: rendered.html, formulas: rendered.formulas, source: fixture)
         #endif
+        guard let web = views(in: workspace).compactMap({ $0 as? WKWebView }).first else { throw ProbeFailure("Missing WebKit") }
         let script = """
         if (!document.querySelector('table th')?.getBoundingClientRect().height ||
             !document.querySelector('.katex') || document.readyState !== 'complete') return -1;

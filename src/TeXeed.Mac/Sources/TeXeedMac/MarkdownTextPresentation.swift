@@ -1,0 +1,667 @@
+import AppKit
+
+@MainActor struct MarkdownSourceViewport {
+    let offset: Int
+    let inset: CGFloat
+
+    static func capture(in textView: NSTextView) -> MarkdownSourceViewport? {
+        guard let scroll = textView.enclosingScrollView, let manager = textView.layoutManager,
+              let container = textView.textContainer, let source = textView.textStorage, source.length > 0 else { return nil }
+        let origin = textView.textContainerOrigin
+        let y = scroll.contentView.documentVisibleRect.minY - origin.y
+        guard y > 0 else { return nil }
+        let glyph = manager.glyphIndex(for: NSPoint(x: 0, y: y), in: container)
+        guard manager.isValidGlyphIndex(glyph) else { return nil }
+        let character = manager.characterIndexForGlyph(at: glyph)
+        let line = (source.string as NSString).lineRange(for: NSRange(location: character, length: 0))
+        guard let row = firstFragment(of: line, in: manager) else { return nil }
+        return MarkdownSourceViewport(offset: line.location, inset: max(0, y - row.minY))
+    }
+
+    func restore(in textView: NSTextView) {
+        guard let scroll = textView.enclosingScrollView, let manager = textView.layoutManager,
+              let source = textView.textStorage, offset < source.length else { return }
+        let line = (source.string as NSString).lineRange(for: NSRange(location: offset, length: 0))
+        guard let row = Self.firstFragment(of: line, in: manager) else { return }
+        scroll.layoutSubtreeIfNeeded()
+        let clip = scroll.contentView
+        var bounds = clip.bounds
+        bounds.origin.y = textView.textContainerOrigin.y + row.minY + inset
+        clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+        scroll.reflectScrolledClipView(clip)
+    }
+
+    private static func firstFragment(of line: NSRange, in manager: NSLayoutManager) -> NSRect? {
+        let glyphs = manager.glyphRange(forCharacterRange: line, actualCharacterRange: nil)
+        let glyph = (glyphs.location..<NSMaxRange(glyphs)).first { !manager.propertyForGlyph(at: $0).contains(.null) }
+            ?? glyphs.location
+        guard manager.isValidGlyphIndex(glyph) else { return nil }
+        return manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+    }
+}
+
+struct MarkdownEditorLayout: Decodable {
+    struct Inline: Decodable {
+        enum Kind: String, Decodable { case hidden, bold, italic, strike, code, link, math, image, marker, task }
+        let start: Int
+        let length: Int
+        let kind: Kind
+        let value: String?
+        let revealStart: Int
+        let revealLength: Int
+
+        var range: NSRange { NSRange(location: start, length: length) }
+        var isReplacement: Bool {
+            switch kind {
+            case .hidden, .math, .image, .marker, .task: true
+            case .bold, .italic, .strike, .code, .link: false
+            }
+        }
+    }
+
+    struct Block: Decodable {
+        enum Kind: String, Decodable { case heading, quote, listItem, thematicBreak, table, code, math, image }
+        let start: Int
+        let length: Int
+        let kind: Kind
+        let level: Int
+        let value: String?
+
+        var range: NSRange { NSRange(location: start, length: length) }
+    }
+
+    struct Table: Decodable {
+        struct Cell: Decodable {
+            let text: String
+            let markdown: String
+            let inlines: [Inline]
+        }
+
+        let start: Int
+        let source: String
+        let columns: [String?]
+        let rows: [[Cell]]
+        var range: NSRange { NSRange(location: start, length: source.utf16.count) }
+    }
+
+    let blocks: [Block]
+    let inlines: [Inline]
+    let tables: [Table]?
+
+    func retainingTable(_ table: Table) -> MarkdownEditorLayout {
+        let current = tables ?? []
+        return MarkdownEditorLayout(blocks: blocks, inlines: inlines,
+                                    tables: (current.filter { $0.start != table.start } + [table]).sorted { $0.start < $1.start })
+    }
+
+    func afterEdit(_ edited: NSRange, delta: Int) -> MarkdownEditorLayout {
+        let previous = NSRange(location: edited.location, length: max(0, edited.length - delta))
+        func adjust(_ range: NSRange, keepOverlaps: Bool) -> NSRange? {
+            if NSMaxRange(range) <= previous.location { return range }
+            if range.location >= NSMaxRange(previous) {
+                return NSRange(location: range.location + delta, length: range.length)
+            }
+            if keepOverlaps, range.location < previous.location, NSMaxRange(range) > NSMaxRange(previous) {
+                return NSRange(location: range.location, length: max(0, range.length + delta))
+            }
+            return nil
+        }
+        let adjustedInlines = inlines.compactMap { item -> Inline? in
+            guard let range = adjust(item.range, keepOverlaps: !item.isReplacement) else { return nil }
+            let reveal = item.revealStart < 0 ? nil : adjust(NSRange(location: item.revealStart, length: item.revealLength), keepOverlaps: true)
+            return Inline(start: range.location, length: range.length, kind: item.kind, value: item.value,
+                          revealStart: reveal?.location ?? -1, revealLength: reveal?.length ?? 0)
+        }
+        let adjustedBlocks = blocks.compactMap { item -> Block? in
+            guard let range = adjust(item.range, keepOverlaps: item.kind != .table) else { return nil }
+            return Block(start: range.location, length: range.length, kind: item.kind, level: item.level, value: item.value)
+        }
+        let adjustedTables = tables?.compactMap { table -> Table? in
+            guard let range = adjust(table.range, keepOverlaps: false) else { return nil }
+            return Table(start: range.location, source: table.source, columns: table.columns, rows: table.rows)
+        }
+        return MarkdownEditorLayout(blocks: adjustedBlocks, inlines: adjustedInlines, tables: adjustedTables)
+    }
+}
+
+@MainActor final class MarkdownTextPresentation: NSObject, @preconcurrency NSLayoutManagerDelegate {
+    private struct Decoration {
+        let range: NSRange
+        let reveal: NSRange?
+        let object: Object?
+    }
+
+    private struct Object {
+        enum Content { case label(NSAttributedString), image(NSImage), table(MarkdownNativeTable), rule }
+        let content: Content
+        let bounds: NSRect
+    }
+
+    private let textView: NSTextView
+    private let manager: NSLayoutManager
+    private let storage: NSTextStorage
+    private let container: NSTextContainer
+    private var sourcePath: String
+    private var layout: MarkdownEditorLayout?
+    private var parseTask: Task<Void, Never>?
+    private let math: AIReadingMath
+    private let images = NSCache<NSString, NSImage>()
+    private var decorations: [Decoration] = []
+    private var tableViews: [Int: MarkdownNativeTable] = [:]
+    private var unverifiedTables: Set<Int> = []
+    private var needsLayout = true
+    private var placing: Task<Void, Never>?
+    private var editingTable: MarkdownEditorLayout.Table?
+    private var lastWidth: CGFloat = 0
+    private var dark = false
+    var applyRawTablePatch: ((Int, String, NSRange, String) -> Bool)?
+    var returnToDocument: ((Int) -> Void)?
+    var onError: ((String) -> Void)?
+    private var hidden = IndexSet()
+    private var objects: [Int: Object] = [:]
+    private var revealed: IndexSet = []
+    private var caret = -1
+    private var color = NSColor.textColor
+    private let baseFontSize: CGFloat
+
+    init(textView: NSTextView, manager: NSLayoutManager, storage: NSTextStorage, container: NSTextContainer,
+         path: String, baseFontSize: CGFloat, math: AIReadingMath) {
+        self.textView = textView
+        self.manager = manager
+        self.storage = storage
+        self.container = container
+        self.sourcePath = path
+        self.baseFontSize = baseFontSize
+        self.math = math
+        super.init()
+        manager.delegate = self
+        math.onReady = { [weak self] _ in self?.refreshKeepingViewport() }
+    }
+
+    var readingFont: NSFont { .systemFont(ofSize: baseFontSize + 1) }
+
+    var verifiedLayout: MarkdownEditorLayout? { needsLayout ? nil : layout }
+
+    func start(color: NSColor, dark: Bool, previous: MarkdownEditorLayout?) {
+        self.color = color
+        self.dark = dark
+        layout = previous
+        needsLayout = previous == nil
+        applyTypography()
+        updateCaret()
+        if needsLayout { requestLayout(delay: false) }
+        else { refreshDecorations() }
+    }
+
+    func stop() {
+        parseTask?.cancel()
+        placing?.cancel()
+        math.onReady = nil
+        for table in tableViews.values {
+            table.retire()
+            table.removeFromSuperview()
+        }
+        tableViews.removeAll(keepingCapacity: true)
+        manager.delegate = nil
+        if storage.length > 0 {
+            let range = NSRange(location: 0, length: storage.length)
+            storage.removeAttribute(.strikethroughStyle, range: range)
+            storage.removeAttribute(.underlineStyle, range: range)
+            storage.removeAttribute(.backgroundColor, range: range)
+            storage.removeAttribute(.paragraphStyle, range: range)
+            invalidate(range)
+        }
+    }
+
+    func updatePath(_ path: String) {
+        sourcePath = path
+        refreshDecorations()
+    }
+
+    func updateColor(_ color: NSColor, dark: Bool) {
+        self.color = color
+        self.dark = dark
+        applyTypography()
+        refreshDecorations()
+    }
+
+    func textChanged(in range: NSRange, delta: Int) {
+        needsLayout = true
+        let previouslyEdited = NSRange(location: range.location, length: max(0, range.length - delta))
+        let previous = layout?.tables
+        layout = layout?.afterEdit(range, delta: delta)
+        if delta != 0, let previous {
+            let moving = previous.compactMap { table -> (Int, MarkdownNativeTable, Bool)? in
+                guard table.start >= NSMaxRange(previouslyEdited), let view = tableViews.removeValue(forKey: table.start) else { return nil }
+                return (table.start + delta, view, unverifiedTables.remove(table.start) != nil)
+            }
+            for (start, view, provisional) in moving {
+                tableViews[start] = view
+                if provisional { unverifiedTables.insert(start) }
+            }
+        }
+        if let editingTable, previouslyEdited.location >= editingTable.start,
+           NSMaxRange(previouslyEdited) <= NSMaxRange(editingTable.range) {
+            let updated = NSRange(location: editingTable.start, length: editingTable.range.length + delta)
+            if NSMaxRange(updated) <= storage.length, updated.length > 0 {
+                let raw = (storage.string as NSString).substring(with: updated)
+                let next = MarkdownEditorLayout.Table(start: editingTable.start, source: raw,
+                                                      columns: editingTable.columns, rows: editingTable.rows)
+                layout = layout?.retainingTable(next)
+                unverifiedTables.insert(next.start)
+            }
+        }
+        // Attributes are updated after NSTextStorage finishes its editing pass.
+        requestLayout(delay: true)
+    }
+
+    func updateAfterEdit(in range: NSRange) {
+        applyTypography(in: range)
+        refreshDecorations()
+    }
+
+    func compositionEnded() {
+        if needsLayout { requestLayout(delay: false) }
+    }
+
+    private func requestLayout(delay: Bool) {
+        parseTask?.cancel()
+        let source = storage.string
+        parseTask = Task { [weak self] in
+            do {
+                if delay { try await Task.sleep(for: .milliseconds(110)) }
+                var request = BridgeRequest("markdownLayout")
+                request.text = source
+                let value: MarkdownEditorLayout = try await Bridge.required(request)
+                guard let self, !Task.isCancelled, !textView.hasMarkedText(), self.storage.string.utf16.elementsEqual(source.utf16) else { return }
+                let anchor = MarkdownSourceViewport.capture(in: textView)
+                layout = value
+                needsLayout = false
+                unverifiedTables.removeAll(keepingCapacity: true)
+                applyTypography()
+                refreshDecorations()
+                anchor?.restore(in: textView)
+            } catch is CancellationError {
+                return
+            } catch {
+                if !Task.isCancelled { self?.onError?("Markdown 排版失败：\(error.localizedDescription)") }
+            }
+        }
+    }
+
+    func updateCaret() {
+        let next = textView.window?.firstResponder === textView ? textView.selectedRange().location : -1
+        guard next != caret else { return }
+        caret = next
+        applyReveal()
+    }
+
+    func viewportChanged() {
+        if abs(viewportWidth - lastWidth) >= 0.5 { refreshDecorations() }
+        schedulePlacement()
+    }
+
+    var editingCell: Bool { tableViews.values.contains(where: \.isEditing) }
+    var pendingTableEdit: Bool { tableViews.values.contains(where: \.hasPendingEdit) }
+
+    func flushTableEdits() async {
+        let views = Array(tableViews.values)
+        for view in views { await view.flush() }
+    }
+
+    private func applyTypography(in requested: NSRange? = nil) {
+        let all = NSRange(location: 0, length: storage.length)
+        let extent = requested.map { NSIntersectionRange($0, all) } ?? all
+        guard extent.length > 0 else { return }
+        let source = storage.string as NSString
+        let textFont = readingFont
+        let fonts = NSFontManager.shared
+        storage.beginEditing()
+        storage.addAttributes([.font: textFont, .foregroundColor: color], range: extent)
+        storage.removeAttribute(.strikethroughStyle, range: extent)
+        storage.removeAttribute(.underlineStyle, range: extent)
+        storage.removeAttribute(.backgroundColor, range: extent)
+        manager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: extent)
+        if let layout {
+            let headingFactors: [CGFloat] = [1, 1.85, 1.48, 1.23, 1.10, 1, 1]
+            for block in layout.blocks where NSMaxRange(block.range) <= all.length {
+                if block.kind == .heading, headingFactors.indices.contains(block.level) {
+                    let range = NSIntersectionRange(source.lineRange(for: block.range), extent)
+                    guard range.length > 0 else { continue }
+                    storage.addAttribute(.font, value: NSFont.systemFont(ofSize: textFont.pointSize * headingFactors[block.level], weight: .semibold), range: range)
+                } else if block.kind == .code {
+                    let range = NSIntersectionRange(block.range, extent)
+                    if range.length > 0 { storage.addAttribute(.font, value: NSFont.monospacedSystemFont(ofSize: textFont.pointSize, weight: .regular), range: range) }
+                }
+            }
+            for item in layout.inlines where !item.isReplacement && NSMaxRange(item.range) <= all.length {
+                let range = NSIntersectionRange(item.range, extent)
+                guard range.length > 0 else { continue }
+                switch item.kind {
+                case .bold, .italic:
+                    storage.enumerateAttribute(.font, in: range) { value, run, _ in
+                        let font = value as? NSFont ?? textFont
+                        storage.addAttribute(.font, value: fonts.convert(font, toHaveTrait: item.kind == .bold ? .boldFontMask : .italicFontMask), range: run)
+                    }
+                case .strike:
+                    storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
+                case .code:
+                    storage.addAttribute(.font, value: NSFont.monospacedSystemFont(ofSize: textFont.pointSize, weight: .regular), range: range)
+                    storage.addAttribute(.backgroundColor, value: color.withAlphaComponent(0.08), range: range)
+                case .link:
+                    storage.addAttributes([.foregroundColor: NSColor.linkColor, .underlineStyle: NSUnderlineStyle.single.rawValue], range: range)
+                default: break
+                }
+            }
+        }
+        storage.endEditing()
+    }
+
+    private func refreshDecorations() {
+        let source = storage.string as NSString
+        let old = decorations
+        guard let layout else { return }
+        var next: [Decoration] = []
+        var specs: [AIMathSpec] = []
+        let width = viewportWidth
+        lastWidth = width
+        let rich = layout.blocks.filter { [.math, .image, .thematicBreak].contains($0.kind) && NSMaxRange($0.range) <= source.length }
+        for block in rich {
+            let object: Object?
+            switch block.kind {
+            case .math:
+                let spec = AIMathSpec(source: block.value ?? "", display: true)
+                specs.append(spec)
+                object = formula(spec, width: width)
+            case .image: object = image(block.value, width: width)
+            case .thematicBreak: object = Object(content: .rule, bounds: NSRect(x: 0, y: -3, width: width, height: 13))
+            default: object = nil
+            }
+            if let object { next.append(Decoration(range: block.range, reveal: block.range, object: object)) }
+        }
+        for item in layout.inlines where item.isReplacement && NSMaxRange(item.range) <= source.length &&
+            !rich.contains(where: { NSIntersectionRange($0.range, item.range).length > 0 }) {
+            let reveal: NSRange?
+            if item.revealStart >= 0 {
+                reveal = NSRange(location: item.revealStart, length: item.revealLength)
+            } else {
+                var start = 0
+                var end = 0
+                source.getLineStart(&start, end: nil, contentsEnd: &end, for: NSRange(location: item.start, length: 0))
+                reveal = NSRange(location: start, length: end - start)
+            }
+            let object: Object?
+            switch item.kind {
+            case .marker, .task:
+                let text = NSAttributedString(string: item.value ?? "", attributes: [.font: readingFont, .foregroundColor: color])
+                let size = text.size()
+                object = Object(content: .label(text), bounds: NSRect(x: 0, y: -4, width: size.width, height: size.height))
+            case .math:
+                let spec = AIMathSpec(source: item.value ?? "", display: false)
+                specs.append(spec)
+                object = formula(spec, width: width)
+            case .image: object = image(item.value, width: min(320, width))
+            default: object = nil
+            }
+            if item.kind == .hidden || object != nil { next.append(Decoration(range: item.range, reveal: reveal, object: object)) }
+        }
+        next.append(contentsOf: tableDecorations(layout.tables ?? [], width: width))
+        decorations = next.sorted { $0.range.location < $1.range.location }
+        math.request(specs)
+        applyReveal(refresh: true, formerly: old)
+    }
+
+    private var viewportWidth: CGFloat {
+        let aperture = textView.enclosingScrollView?.contentSize.width ?? textView.bounds.width
+        return max(20, aperture - textView.textContainerInset.width * 2 - container.lineFragmentPadding * 2 - 1)
+    }
+
+    private func tableDecorations(_ tables: [MarkdownEditorLayout.Table], width: CGFloat) -> [Decoration] {
+        let old = tableViews
+        tableViews = [:]
+        var result: [Decoration] = []
+        for table in tables where NSMaxRange(table.range) <= storage.length {
+            let view = old[table.start] ?? MarkdownNativeTable(frame: .zero)
+            tableViews[table.start] = view
+            view.onApplyEdit = { [weak self] start, expected, patch, replacement, _ in
+                guard let self, let current = layout?.tables?.first(where: { $0.start == start }) else { return false }
+                editingTable = current
+                defer { editingTable = nil }
+                return applyRawTablePatch?(start, expected, patch, replacement) == true
+            }
+            view.onUndo = { [weak self] redo in
+                guard let self else { return false }
+                editingTable = layout?.tables?.first { $0.start == table.start }
+                defer { editingTable = nil }
+                let before = storage.string
+                if redo { textView.undoManager?.redo() }
+                else { textView.undoManager?.undo() }
+                return !before.utf16.elementsEqual(storage.string.utf16)
+            }
+            view.onReturn = { [weak self] end in self?.returnToDocument?(end) }
+            view.onError = { [weak self] problem in self?.onError?(problem) }
+            view.loadImage = { [weak self] path in self?.localImage(path) }
+            view.onSizeChanged = nil
+            view.display(table, width: width, palette: Palette(dark: dark), font: readingFont, verified: !unverifiedTables.contains(table.start))
+            view.onSizeChanged = { [weak self] in self?.refreshDecorations() }
+            let bounds = NSRect(x: 0, y: -2, width: width, height: view.preferredHeight)
+            result.append(Decoration(range: table.range, reveal: nil, object: Object(content: .table(view), bounds: bounds)))
+        }
+        for (location, view) in old where tableViews[location] !== view {
+            if tableViews[location] == nil { unverifiedTables.remove(location) }
+            view.retire()
+            view.removeFromSuperview()
+        }
+        return result
+    }
+
+    private func image(_ path: String?, width: CGFloat) -> Object? {
+        guard let path, let loaded = localImage(path) else { return nil }
+        let ratio = min(1, width / loaded.size.width)
+        let size = NSSize(width: loaded.size.width * ratio, height: loaded.size.height * ratio)
+        return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -3, width: size.width, height: size.height))
+    }
+
+    private func localImage(_ path: String) -> NSImage? {
+        guard !path.isEmpty, let url = URL(string: path, relativeTo: URL(fileURLWithPath: sourcePath)), url.isFileURL else { return nil }
+        let key = url.standardizedFileURL.path as NSString
+        guard let loaded = images.object(forKey: key) ?? NSImage(contentsOf: url),
+              loaded.size.width > 0, loaded.size.height > 0 else { return nil }
+        images.countLimit = 64
+        images.setObject(loaded, forKey: key)
+        return loaded
+    }
+
+    private func formula(_ spec: AIMathSpec, width: CGFloat) -> Object? {
+        guard !spec.source.isEmpty else { return nil }
+        let attachment = math.attachment(spec, color: color, maximumWidth: width, fontSize: readingFont.pointSize)
+        guard let image = attachment.image else { return nil }
+        return Object(content: .image(image), bounds: attachment.bounds)
+    }
+
+    private func applyReveal(refresh: Bool = false, formerly old: [Decoration] = []) {
+        var shows = IndexSet()
+        for (index, decoration) in decorations.enumerated() {
+            if let range = decoration.reveal, caret >= range.location, caret <= NSMaxRange(range) { shows.insert(index) }
+        }
+        guard refresh || shows != revealed else { return }
+        var changed: [NSRange] = []
+        if refresh {
+            changed = old.map(\.range) + decorations.map(\.range)
+            hidden.removeAll()
+            objects.removeAll(keepingCapacity: true)
+            for (index, decoration) in decorations.enumerated() where !shows.contains(index) { showDecoration(decoration) }
+        } else {
+            for index in revealed.subtracting(shows) { showDecoration(decorations[index]); changed.append(decorations[index].range) }
+            for index in shows.subtracting(revealed) {
+                let item = decorations[index]
+                hidden.remove(integersIn: item.range.location..<NSMaxRange(item.range))
+                objects.removeValue(forKey: item.range.location)
+                changed.append(item.range)
+            }
+        }
+        revealed = shows
+        let source = storage.string as NSString
+        var lines = IndexSet()
+        for range in changed where range.location < source.length {
+            let clipped = NSIntersectionRange(range, NSRange(location: 0, length: source.length))
+            manager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: clipped)
+            let line = source.lineRange(for: clipped)
+            lines.insert(integersIn: line.location..<NSMaxRange(line))
+        }
+        for index in shows where refresh || !changed.isEmpty {
+            let range = decorations[index].range
+            manager.addTemporaryAttribute(.foregroundColor, value: color.withAlphaComponent(0.60), forCharacterRange: range)
+        }
+        lines.rangeView.forEach { invalidate(NSRange(location: $0.lowerBound, length: $0.count)) }
+        textView.needsDisplay = true
+        schedulePlacement()
+    }
+
+    private func showDecoration(_ decoration: Decoration) {
+        let range = decoration.range
+        if let object = decoration.object { objects[range.location] = object }
+        let start = range.location + (decoration.object == nil ? 0 : 1)
+        hidden.insert(integersIn: start..<NSMaxRange(range))
+    }
+
+    private func invalidate(_ range: NSRange) {
+        manager.invalidateGlyphs(forCharacterRange: range, changeInLength: 0, actualCharacterRange: nil)
+        manager.invalidateLayout(forCharacterRange: range, actualCharacterRange: nil)
+    }
+
+    private func refreshKeepingViewport() {
+        let anchor = MarkdownSourceViewport.capture(in: textView)
+        refreshDecorations()
+        anchor?.restore(in: textView)
+    }
+
+    func draw(in dirtyRect: NSRect) {
+        guard !objects.isEmpty else { return }
+        let origin = textView.textContainerOrigin
+        let local = dirtyRect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let visibleGlyphs = manager.glyphRange(forBoundingRect: local, in: container)
+        let visible = manager.characterRange(forGlyphRange: visibleGlyphs, actualGlyphRange: nil)
+        for (start, object) in objects where NSLocationInRange(start, visible) {
+            let frame = objectFrame(from: start, bounds: object.bounds)
+            switch object.content {
+            case let .image(image): image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            case let .label(text): text.draw(in: frame)
+            case .table: break
+            case .rule:
+                color.withAlphaComponent(0.25).setFill()
+                NSRect(x: frame.minX, y: frame.midY, width: frame.width, height: 1).fill()
+            }
+        }
+    }
+
+    private func objectFrame(from start: Int, bounds: NSRect) -> NSRect {
+        let glyph = manager.glyphIndexForCharacter(at: start)
+        let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+        let location = manager.location(forGlyphAt: glyph)
+        let origin = textView.textContainerOrigin
+        let point = NSPoint(x: origin.x + line.minX + location.x, y: origin.y + line.minY + location.y - bounds.maxY)
+        return NSRect(origin: point, size: bounds.size)
+    }
+
+    private func schedulePlacement() {
+        guard !tableViews.isEmpty, placing == nil else { return }
+        placing = Task { [weak self] in
+            guard let self, !Task.isCancelled else { return }
+            placing = nil
+            placeTables()
+        }
+    }
+
+    private func placeTables() {
+        guard textView.window != nil else { return }
+        let origin = textView.textContainerOrigin
+        let room = textView.visibleRect.offsetBy(dx: -origin.x, dy: -origin.y).insetBy(dx: 0, dy: -90)
+        let glyphs = manager.glyphRange(forBoundingRect: room, in: container)
+        let visible = manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        for (index, table) in tableViews {
+            if let object = objects[index], NSLocationInRange(index, visible) || table.isEditing {
+                if table.superview !== textView { textView.addSubview(table) }
+                table.frame = objectFrame(from: index, bounds: object.bounds)
+            } else { table.removeFromSuperview() }
+        }
+    }
+
+    func openLink(at point: NSPoint) -> Bool {
+        let index = textView.characterIndexForInsertion(at: point)
+        guard let href = layout?.inlines.first(where: { $0.kind == .link && NSLocationInRange(index, $0.range) })?.value,
+              let url = URL(string: href), let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) else { return false }
+        return NSWorkspace.shared.open(url)
+    }
+
+    func revealObject(at point: NSPoint) -> Bool {
+        let origin = textView.textContainerOrigin
+        let glyph = manager.glyphIndex(for: NSPoint(x: point.x - origin.x, y: point.y - origin.y), in: container)
+        guard manager.isValidGlyphIndex(glyph) else { return false }
+        let index = manager.characterIndexForGlyph(at: glyph)
+        guard let object = objects[index], objectFrame(from: index, bounds: object.bounds).contains(point) else { return false }
+        switch object.content {
+        case .image, .rule:
+            textView.window?.makeFirstResponder(textView)
+            textView.setSelectedRange(NSRange(location: index, length: 0))
+            updateCaret()
+            return true
+        case .label, .table:
+            return false
+        }
+    }
+
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldGenerateGlyphs glyphs: UnsafePointer<CGGlyph>,
+                       properties props: UnsafePointer<NSLayoutManager.GlyphProperty>, characterIndexes indexes: UnsafePointer<Int>,
+                       font: NSFont, forGlyphRange range: NSRange) -> Int {
+        let characters = UnsafeBufferPointer(start: indexes, count: range.length)
+        guard characters.contains(where: { hidden.contains($0) || objects[$0] != nil }) else { return 0 }
+        var properties = Array(UnsafeBufferPointer(start: props, count: range.length))
+        var rendered = Array(UnsafeBufferPointer(start: glyphs, count: range.length))
+        for (index, character) in characters.enumerated() {
+            if hidden.contains(character) {
+                properties[index].insert(.null)
+                rendered[index] = 0
+            } else if objects[character] != nil {
+                properties[index].insert(.controlCharacter)
+                rendered[index] = 0xffff
+            }
+        }
+        properties.withUnsafeBufferPointer { flags in
+            rendered.withUnsafeBufferPointer { shapes in
+                layoutManager.setGlyphs(shapes.baseAddress!, properties: flags.baseAddress!, characterIndexes: indexes, font: font, forGlyphRange: range)
+            }
+        }
+        return range.length
+    }
+
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldUse action: NSLayoutManager.ControlCharacterAction,
+                       forControlCharacterAt index: Int) -> NSLayoutManager.ControlCharacterAction {
+        if hidden.contains(index) { return .zeroAdvancement }
+        return objects[index] != nil ? .whitespace : action
+    }
+
+    func layoutManager(_ layoutManager: NSLayoutManager, boundingBoxForControlGlyphAt glyphIndex: Int,
+                       for textContainer: NSTextContainer, proposedLineFragment proposedRect: NSRect,
+                       glyphPosition: NSPoint, characterIndex: Int) -> NSRect {
+        objects[characterIndex]?.bounds ?? .zero
+    }
+
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect lineFragment: UnsafeMutablePointer<NSRect>,
+                       lineFragmentUsedRect used: UnsafeMutablePointer<NSRect>, baselineOffset baseline: UnsafeMutablePointer<CGFloat>,
+                       in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
+        guard !objects.isEmpty else { return false }
+        let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+        var ascent = baseline.pointee
+        var descent = lineFragment.pointee.height - baseline.pointee
+        for (start, object) in objects where NSLocationInRange(start, characters) {
+            ascent = max(ascent, object.bounds.maxY)
+            descent = max(descent, -object.bounds.minY)
+        }
+        guard ascent + descent > lineFragment.pointee.height else { return false }
+        baseline.pointee = ascent
+        lineFragment.pointee.size.height = ascent + descent
+        used.pointee.size.height = ascent + descent
+        return true
+    }
+}

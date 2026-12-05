@@ -56,6 +56,8 @@ internal static partial class Program
                 ? MarkdownPreview.EditCell(source, request.TableRow, request.TableColumn, value)
                 : MarkdownPreview.EditText(source, request.TableKind, value);
         }
+        if (request.Command == BridgeCommand.MarkdownLayout)
+            return ReadMarkdownLayout(Required(request.Text, "text"));
         if (request.Command == BridgeCommand.AiProjectCreate)
             return await MacProjectToolSession.CreateSourceAsync(Required(request.Root, "root"), Required(request.Path, "path"),
                 Required(request.Text, "text"), ct);
@@ -92,7 +94,7 @@ internal static partial class Program
         {
             BridgeCommand.Open => Snapshot(await KeepFilesAsync(projectService, project, retained, ct)),
             BridgeCommand.Save => Snapshot(await SaveAsync(projectService, project, Required(request.Changes, "changes"), retained, ct)),
-            BridgeCommand.Index => LatexIndexer.Build(WithDrafts(await KeepFilesAsync(projectService, project, retained, ct), changeContents).Files),
+            BridgeCommand.Index => DocumentIndex(WithDrafts(await KeepFilesAsync(projectService, project, retained, ct), changeContents)),
             BridgeCommand.Search => LatexIndexer.Search(WithDrafts(await KeepFilesAsync(projectService, project, retained, ct), changeContents).Files, Required(request.Query, "query")),
             BridgeCommand.Compile => await CompileAsync(project, settings, ct),
             BridgeCommand.CachedPreview => await new CompileService().GetCachedPreviewAsync(project, settings, ct),
@@ -107,7 +109,7 @@ internal static partial class Program
     private static object Snapshot(TexProject project) => new
     {
         project.Root, project.MainPath, project.Name, project.DocumentTitle, project.IsMarkdown,
-        project.IsolateEntryOutputs, project.Warnings, project.Files, Index = LatexIndexer.Build(project.Files)
+        project.IsolateEntryOutputs, project.Warnings, project.Files, Index = DocumentIndex(project)
     };
 
     private static TexProject WithDrafts(TexProject project, Dictionary<string, string>? drafts) => drafts is null ? project : project with
@@ -185,7 +187,7 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, Save, Index, Search, Format, Markdown, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, RenameProjectFile,
+        Open, Read, Save, Index, Search, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, Forward, Inverse, AiMathAssets, AiProjectCreate, RenameProjectFile,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh,
         AiNotebook, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend,
         AiBranch, AiPermission, AiBookmarkAdd, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,

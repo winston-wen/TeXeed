@@ -8,6 +8,7 @@ struct PDFPrintSource: Sendable {
     let readingPage: Int
     let visibleRegion: CGRect?
     let originalURL: URL?
+    var fileName: String { originalURL?.lastPathComponent ?? title }
 
     init(data: Data, title: String, readingPage: Int, visiblePageRect: CGRect?, originalURL: URL? = nil) throws {
         let document = try Self.load(data)

@@ -1,0 +1,599 @@
+import AppKit
+
+/// A read-only TextKit table with one editable cell backed by the document's undo manager.
+@MainActor
+final class MarkdownNativeTable: NSView, NSTextViewDelegate {
+    var onApplyEdit: ((Int, String, NSRange, String, String) -> Bool)?
+    var onUndo: ((Bool) -> Bool)?
+    var onReturn: ((Int) -> Void)?
+    var onSizeChanged: (() -> Void)?
+    var onError: ((String) -> Void)?
+    var loadImage: ((String) -> NSImage?)?
+
+    private(set) var preferredHeight: CGFloat = 0
+    var isEditing: Bool { active != nil }
+    var hasPendingEdit: Bool { work != nil || !queued.isEmpty }
+
+    private struct Address: Hashable {
+        let row: Int
+        let column: Int
+    }
+
+    private enum Operation {
+        case edit(Address, String)
+        case undo(Bool)
+    }
+
+    private struct CellResult: Decodable {
+        struct Replacement: Decodable { let start: Int; let length: Int; let text: String }
+        let edit: Replacement
+        let source: String
+        let cells: [[String]]
+        let liveCell: MarkdownEditorLayout.Table.Cell?
+    }
+
+    private let surface = MarkdownTableSurface()
+    private lazy var input = makeInput()
+    private let math = AIReadingMath()
+    private lazy var table = AIReadingTable(textView: surface, equalColumns: true)
+    private var model: MarkdownEditorLayout.Table?
+    private var sourceFont = NSFont.systemFont(ofSize: 15)
+    private var palette = Palette(dark: true)
+    private var availableWidth: CGFloat = 0
+    private var hasMedia = false
+    private var ranges: [[NSRange]] = []
+    private var active: Address?
+    private var updatingInput = false
+    private var reservedHeight: CGFloat = 0
+    private var queued: [Operation] = []
+    private var working: Operation?
+    private var work: Task<Void, Never>?
+    private var awaitingUndo = false
+    private var pendingSizeNotification = false
+    private var retryDrafts: [Address: String] = [:]
+    private var waitingForReturn = false
+    private var flushed: [CheckedContinuation<Void, Never>] = []
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        configure()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func display(_ model: MarkdownEditorLayout.Table, width: CGFloat, palette: Palette, font: NSFont, verified: Bool = true) {
+        let previous = self.model
+        let width = max(20, width)
+        if verified || previous == nil {
+            self.model = model
+            awaitingUndo = false
+        } else if let previous, previous.source == model.source {
+            self.model = .init(start: model.start, source: previous.source, columns: previous.columns, rows: previous.rows)
+        }
+        let styleChanged = self.palette.dark != palette.dark || sourceFont != font
+        let shapeChanged = previous?.source != self.model?.source
+        let mediaWidthChanged = hasMedia && abs(availableWidth - width) >= 0.5
+        self.palette = palette
+        sourceFont = font
+        availableWidth = width
+
+        if let active, let current = cell(at: active) {
+            input.font = active.row == 0 ? NSFont.systemFont(ofSize: font.pointSize, weight: .semibold) : font
+            input.backgroundColor = palette.editor
+            input.insertionPointColor = palette.ink
+            input.textColor = palette.ink
+            input.layer?.borderColor = palette.accent.cgColor
+            if verified, draft(at: active) == nil, retryDrafts[active] == nil, input.string != current.text {
+                setInput(current.text, preservingSelection: true)
+            }
+        } else if active != nil {
+            deactivate(returning: false)
+        }
+        if shapeChanged || styleChanged || mediaWidthChanged || ranges.isEmpty { render() }
+        else {
+            table.resize(to: width)
+            placeLayout()
+        }
+        runQueue()
+        finishWhenSettled()
+    }
+
+    func retire() {
+        if active != nil { input.removeFromSuperview() }
+        active = nil
+        math.onReady = nil
+        waitingForReturn = false
+        awaitingUndo = false
+        queued.removeAll()
+        work?.cancel()
+        work = nil
+        working = nil
+        finishWhenSettled()
+    }
+
+    func flush() async {
+        guard hasPendingEdit else { return }
+        await withCheckedContinuation { flushed.append($0) }
+    }
+
+    override func layout() {
+        super.layout()
+        table.place(in: NSRect(origin: .zero, size: bounds.size))
+        _ = positionInput()
+    }
+
+    private func configure() {
+        setAccessibilityLabel("Markdown 表格")
+        setAccessibilityIdentifier("TeXeed.MarkdownNativeTable")
+        addSubview(table)
+        surface.clicked = { [weak self] point in self?.activateCell(at: point) == true }
+        table.setAccessibilityLabel("Markdown 表格")
+        math.onReady = { [weak self] _ in self?.render() }
+    }
+
+    private func makeInput() -> MarkdownNativeCellInput {
+        let input = MarkdownNativeCellInput()
+        input.delegate = self
+        input.isRichText = false
+        input.allowsUndo = false
+        input.isHorizontallyResizable = false
+        input.isVerticallyResizable = false
+        input.textContainer?.widthTracksTextView = true
+        input.textContainer?.heightTracksTextView = false
+        input.textContainer?.containerSize.height = CGFloat.greatestFiniteMagnitude
+        input.textContainer?.lineFragmentPadding = 0
+        input.textContainerInset = NSSize(width: 8, height: 4)
+        input.drawsBackground = true
+        input.wantsLayer = true
+        input.layer?.borderWidth = 1
+        input.isAutomaticQuoteSubstitutionEnabled = false
+        input.isAutomaticDashSubstitutionEnabled = false
+        input.navigate = { [weak self] step in self?.navigate(step) }
+        input.leave = { [weak self] in self?.deactivate(returning: true) }
+        input.undoSource = { [weak self] redo in
+            guard let self else { return }
+            stageInput()
+            queued.append(.undo(redo))
+            runQueue()
+        }
+        return input
+    }
+
+    private func cell(at address: Address) -> MarkdownEditorLayout.Table.Cell? {
+        guard let rows = model?.rows, rows.indices.contains(address.row),
+              rows[address.row].indices.contains(address.column) else { return nil }
+        return rows[address.row][address.column]
+    }
+
+    private func cellRange(_ address: Address) -> NSRange? {
+        guard ranges.indices.contains(address.row), ranges[address.row].indices.contains(address.column) else { return nil }
+        return ranges[address.row][address.column]
+    }
+
+    private func rect(for address: Address) -> NSRect? {
+        guard let range = cellRange(address), let storage = surface.textStorage,
+              let manager = surface.layoutManager, let container = surface.textContainer,
+              range.location < storage.length,
+              let paragraph = storage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle,
+              let block = paragraph.textBlocks.first as? NSTextTableBlock else { return nil }
+        manager.ensureLayout(for: container)
+        let glyph = manager.glyphIndexForCharacter(at: range.location)
+        let area = manager.boundsRect(for: block, at: glyph, effectiveRange: nil)
+        guard !area.isEmpty else { return nil }
+        return area.offsetBy(dx: surface.textContainerOrigin.x, dy: surface.textContainerOrigin.y)
+    }
+
+    private func activateCell(at point: NSPoint) -> Bool {
+        guard let manager = surface.layoutManager, let container = surface.textContainer,
+              let storage = surface.textStorage, storage.length > 0 else { return false }
+        let position = NSPoint(x: point.x - surface.textContainerOrigin.x, y: point.y - surface.textContainerOrigin.y)
+        let index = manager.characterIndexForGlyph(at: manager.glyphIndex(for: position, in: container))
+        if index < storage.length,
+           let style = storage.attribute(.paragraphStyle, at: index, effectiveRange: nil) as? NSParagraphStyle,
+           let block = style.textBlocks.first as? NSTextTableBlock {
+            let address = Address(row: block.startingRow, column: block.startingColumn)
+            if rect(for: address)?.contains(point) == true { return activate(address, selectAll: false, pointer: point) }
+        }
+        // TextKit can snap padded edges to the adjacent glyph. Check the actual cell bounds in that row.
+        for row in ranges.indices {
+            guard let lane = rect(for: Address(row: row, column: 0)), point.y >= lane.minY, point.y <= lane.maxY else { continue }
+            for column in ranges[row].indices {
+                let address = Address(row: row, column: column)
+                if rect(for: address)?.contains(point) == true { return activate(address, selectAll: false, pointer: point) }
+            }
+        }
+        return false
+    }
+
+    @discardableResult
+    private func activate(_ address: Address, selectAll: Bool, pointer: NSPoint? = nil) -> Bool {
+        guard let cell = cell(at: address), address != active else { return false }
+        stageInput()
+        waitingForReturn = false
+        active = address
+        reservedHeight = 0
+        let value = draft(at: address) ?? retryDrafts[address] ?? cell.text
+        input.font = address.row == 0 ? NSFont.systemFont(ofSize: sourceFont.pointSize, weight: .semibold) : sourceFont
+        input.alignment = alignment(model?.columns[address.column])
+        input.backgroundColor = palette.editor
+        input.insertionPointColor = palette.ink
+        input.textColor = palette.ink
+        input.layer?.borderColor = palette.accent.cgColor
+        input.setAccessibilityLabel("第 \(address.row + 1) 行，第 \(address.column + 1) 列")
+        setInput(value, preservingSelection: false)
+        if input.superview == nil { surface.addSubview(input) }
+        render()
+        if let range = cellRange(address) { table.reveal(range) }
+        window?.makeFirstResponder(input)
+        let length = value.utf16.count
+        if selectAll {
+            input.setSelectedRange(NSRange(location: 0, length: length))
+        } else {
+            let caret = pointer.map { input.characterIndexForInsertion(at: input.convert($0, from: surface)) }
+            input.setSelectedRange(NSRange(location: min(caret ?? length, length), length: 0))
+        }
+        return true
+    }
+
+    private func navigate(_ step: Int) {
+        guard let active, let model, !model.columns.isEmpty else { return }
+        let columns = model.columns.count
+        let next = active.row * columns + active.column + step
+        if (0..<(model.rows.count * columns)).contains(next) {
+            _ = activate(Address(row: next / columns, column: next % columns), selectAll: true)
+        } else {
+            deactivate(returning: true)
+        }
+    }
+
+    private func deactivate(returning: Bool) {
+        guard active != nil else { return }
+        if input.hasMarkedText() { input.unmarkText() }
+        stageInput()
+        active = nil
+        reservedHeight = 0
+        input.removeFromSuperview()
+        waitingForReturn = returning
+        render()
+        finishWhenSettled()
+    }
+
+    private func setInput(_ value: String, preservingSelection: Bool) {
+        updatingInput = true
+        let previous = input.selectedRange()
+        input.string = value
+        if preservingSelection {
+            let length = value.utf16.count
+            let start = min(previous.location, length)
+            input.setSelectedRange(NSRange(location: start, length: min(previous.length, length - start)))
+        }
+        updatingInput = false
+    }
+
+    func textDidChange(_ notification: Notification) {
+        guard !updatingInput, active != nil else { return }
+        if positionInput() { render() }
+        stageInput()
+    }
+
+    func textDidEndEditing(_ notification: Notification) {
+        guard !updatingInput else { return }
+        Task { [weak self] in
+            guard let self, input.window?.firstResponder !== input else { return }
+            deactivate(returning: false)
+        }
+    }
+
+    private func draft(at address: Address) -> String? {
+        for item in queued.reversed() {
+            if case let .edit(target, value) = item, target == address { return value }
+        }
+        if case let .edit(target, value) = working, target == address { return value }
+        return nil
+    }
+
+    private func stageInput() {
+        guard let active, let existing = cell(at: active), !updatingInput, !input.hasMarkedText() else { return }
+        let value = input.string.replacingOccurrences(of: "\r\n", with: " ")
+            .replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ")
+            .trimmingCharacters(in: CharacterSet(charactersIn: " \t"))
+        guard value != (draft(at: active) ?? existing.text) else { return }
+        if case let .edit(address, _) = queued.last, address == active { queued.removeLast() }
+        queued.append(.edit(active, value))
+        runQueue()
+    }
+
+    private func runQueue() {
+        guard work == nil, !awaitingUndo, !queued.isEmpty else { return }
+        work = Task { [weak self] in
+            guard let self else { return }
+            while !awaitingUndo, !queued.isEmpty, !Task.isCancelled {
+                let operation = queued.removeFirst()
+                working = operation
+                switch operation {
+                case let .edit(address, value):
+                    await apply(address, value: value)
+                case let .undo(redo):
+                    awaitingUndo = true
+                    if onUndo?(redo) != true { awaitingUndo = false }
+                }
+                working = nil
+            }
+            work = nil
+            finishWhenSettled()
+        }
+    }
+
+    private func apply(_ address: Address, value: String) async {
+        guard let previous = model, let original = cell(at: address), value != original.text else { return }
+        do {
+            var request = BridgeRequest("markdownTableCell")
+            request.text = previous.source
+            request.tableRow = address.row
+            request.tableColumn = address.column
+            request.tableValue = value
+            let result: CellResult = try await Bridge.required(request)
+            guard !Task.isCancelled else { return }
+            guard let current = model, current.source == previous.source else {
+                throw BridgeError(message: "源文档已改变，请在当前表格中重新编辑。")
+            }
+            guard result.source != previous.source else { return }
+            let patch = NSRange(location: result.edit.start, length: result.edit.length)
+            var rows = current.rows
+            if let converted = result.liveCell {
+                rows[address.row][address.column] = converted
+            } else if result.cells.indices.contains(address.row), result.cells[address.row].indices.contains(address.column) {
+                let text = result.cells[address.row][address.column]
+                rows[address.row][address.column] = .init(text: text, markdown: text, inlines: [])
+            }
+            model = .init(start: current.start, source: result.source, columns: current.columns, rows: rows)
+            guard onApplyEdit?(current.start, current.source, patch, result.edit.text, result.source) == true else {
+                if model?.source == result.source { model = current }
+                throw BridgeError(message: "源文档已改变，单元格输入可重新打开继续。")
+            }
+            retryDrafts[address] = nil
+            render()
+        } catch {
+            guard !Task.isCancelled else { return }
+            retryDrafts[address] = value
+            onError?(error.localizedDescription)
+        }
+    }
+
+    private func finishWhenSettled() {
+        guard !hasPendingEdit else { return }
+        let waiters = flushed
+        flushed.removeAll()
+        for waiter in waiters { waiter.resume() }
+        if waitingForReturn, !awaitingUndo, let model {
+            waitingForReturn = false
+            onReturn?(NSMaxRange(model.range))
+        }
+    }
+
+    private func render() {
+        guard let model, availableWidth > 0 else { return }
+        let cellWidth = max(1, availableWidth / CGFloat(max(1, model.columns.count)) - 18)
+        // The active input can grow a row without contributing its width to the table.
+        for _ in 0..<2 {
+            let text = NSMutableAttributedString()
+            var newRanges: [[NSRange]] = []
+            var specs: [AIMathSpec] = []
+            hasMedia = false
+            for (row, cells) in model.rows.enumerated() {
+                var line: [NSRange] = []
+                for (column, cell) in cells.enumerated() {
+                    let start = text.length
+                    let attributes = cellAttributes(header: row == 0)
+                    if active == Address(row: row, column: column) {
+                        if reservedHeight > 0 {
+                            let spacer = NSTextAttachment()
+                            spacer.image = NSImage(size: NSSize(width: 1, height: reservedHeight))
+                            spacer.bounds = NSRect(x: 0, y: 0, width: 0.01, height: reservedHeight)
+                            text.append(NSAttributedString(attachment: spacer))
+                        }
+                    } else {
+                        text.append(renderCell(cell, attributes: attributes, width: cellWidth, specs: &specs))
+                    }
+                    text.append(NSAttributedString(string: "\n", attributes: attributes))
+                    line.append(NSRange(location: start, length: text.length - start))
+                }
+                newRanges.append(line)
+            }
+            ranges = newRanges
+            let cells = ranges.map { row in
+                row.enumerated().map { column, range in
+                    AIReadingTable.Cell(range: range, alignment: model.columns[column])
+                }
+            }
+            table.install(content: text, rows: cells, originalSource: model.source, viewportWidth: availableWidth, palette: palette)
+            math.request(specs)
+            if !positionInput() { break }
+        }
+        placeLayout(remeasure: false)
+    }
+
+    private func placeLayout(remeasure: Bool = true) {
+        let next = table.preferredHeight
+        table.place(in: NSRect(x: 0, y: 0, width: availableWidth, height: bounds.height > 0 ? bounds.height : next))
+        if remeasure && positionInput() { render(); return }
+        if abs(next - preferredHeight) > 0.5 {
+            preferredHeight = next
+            invalidateIntrinsicContentSize()
+            guard !pendingSizeNotification else { return }
+            pendingSizeNotification = true
+            Task { [weak self] in
+                guard let self else { return }
+                pendingSizeNotification = false
+                onSizeChanged?()
+            }
+        }
+    }
+
+    private func positionInput() -> Bool {
+        guard let active, let area = rect(for: active),
+              let manager = input.layoutManager, let container = input.textContainer else { return false }
+        input.frame = area.insetBy(dx: 1, dy: 1)
+        manager.ensureLayout(for: container)
+        let height = ceil(manager.usedRect(for: container).height)
+        let next = height > 23 ? height - 3 : 0
+        guard abs(reservedHeight - next) > 0.5 else { return false }
+        reservedHeight = next
+        return true
+    }
+
+    private func cellAttributes(header: Bool) -> [NSAttributedString.Key: Any] {
+        let style = NSMutableParagraphStyle()
+        style.minimumLineHeight = 23
+        return [.font: header ? NSFont.systemFont(ofSize: sourceFont.pointSize, weight: .semibold) : sourceFont,
+                .foregroundColor: palette.ink, .paragraphStyle: style]
+    }
+
+    private func renderCell(_ cell: MarkdownEditorLayout.Table.Cell, attributes: [NSAttributedString.Key: Any], width: CGFloat,
+                            specs: inout [AIMathSpec]) -> NSAttributedString {
+        guard !cell.inlines.isEmpty else { return NSAttributedString(string: cell.text, attributes: attributes) }
+        let result = NSMutableAttributedString(string: cell.markdown, attributes: attributes)
+        let valid = cell.inlines.filter { $0.length > 0 && $0.start >= 0 && NSMaxRange($0.range) <= result.length }
+        for inline in valid where !inline.isReplacement {
+            switch inline.kind {
+            case .bold, .italic:
+                result.enumerateAttribute(.font, in: inline.range) { value, range, _ in
+                    let font = value as? NSFont ?? self.sourceFont
+                    let trait: NSFontTraitMask = inline.kind == .bold ? .boldFontMask : .italicFontMask
+                    result.addAttribute(.font, value: NSFontManager.shared.convert(font, toHaveTrait: trait), range: range)
+                }
+            case .strike: result.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: inline.range)
+            case .code:
+                result.addAttributes([.font: NSFont.monospacedSystemFont(ofSize: sourceFont.pointSize, weight: .regular),
+                                      .backgroundColor: palette.panel], range: inline.range)
+            case .link:
+                result.addAttributes([.foregroundColor: NSColor.linkColor,
+                                      .underlineStyle: NSUnderlineStyle.single.rawValue], range: inline.range)
+            default: break
+            }
+        }
+        var replacements: [MarkdownEditorLayout.Inline] = []
+        for inline in valid.filter(\.isReplacement).sorted(by: {
+            if $0.start == $1.start { return $0.length > $1.length }
+            return $0.start < $1.start
+        }) where replacements.last.map({ NSIntersectionRange($0.range, inline.range).length == 0 }) ?? true {
+            replacements.append(inline)
+        }
+        for inline in replacements.reversed() {
+            let attachment: NSTextAttachment?
+            switch (inline.kind, inline.value) {
+            case (.math, let source?):
+                let spec = AIMathSpec(source: source, display: false)
+                specs.append(spec)
+                hasMedia = true
+                attachment = math.attachment(spec, color: palette.ink, maximumWidth: width, fontSize: sourceFont.pointSize)
+            case (.image, let source?):
+                hasMedia = true
+                if let image = loadImage?(source), image.size.width > 0, image.size.height > 0 {
+                    let ratio = min(1, width / image.size.width)
+                    let preview = NSTextAttachment()
+                    preview.image = image
+                    preview.bounds = NSRect(x: 0, y: 0, width: image.size.width * ratio, height: image.size.height * ratio)
+                    attachment = preview
+                } else {
+                    attachment = nil
+                }
+            default:
+                attachment = nil
+            }
+            if let attachment {
+                let replacement = NSMutableAttributedString(attributedString: NSAttributedString(attachment: attachment))
+                replacement.addAttributes(attributes, range: NSRange(location: 0, length: replacement.length))
+                result.replaceCharacters(in: inline.range, with: replacement)
+            } else {
+                let replacement: String
+                switch inline.kind {
+                case .hidden:
+                    replacement = ""
+                case .image:
+                    let original = (cell.markdown as NSString).substring(with: inline.range)
+                    let alt = original.range(of: "](").map { String(original.dropFirst(2)[..<$0.lowerBound]) }
+                    replacement = "[图片] " + (alt ?? "")
+                default:
+                    replacement = inline.value ?? ""
+                }
+                result.replaceCharacters(in: inline.range, with: replacement)
+            }
+        }
+        // Keep raw ranges for inline layout, then remove the table's escape characters from the rendered text.
+        if cell.markdown.contains("\\|") {
+            let pipe: Unicode.Scalar = "|"
+            let backslash: Unicode.Scalar = "\\"
+            var slashes = 0
+            var escapes: [Int] = []
+            for (offset, character) in result.string.utf16.enumerated() {
+                if character == pipe.value, slashes % 2 != 0 { escapes.append(offset - 1) }
+                slashes = character == backslash.value ? slashes + 1 : 0
+            }
+            for offset in escapes.reversed() {
+                result.deleteCharacters(in: NSRange(location: offset, length: 1))
+            }
+        }
+        return result
+    }
+
+    private func alignment(_ value: String?) -> NSTextAlignment {
+        switch value {
+        case "center": .center
+        case "right": .right
+        default: .left
+        }
+    }
+}
+
+@MainActor
+private final class MarkdownTableSurface: NSTextView {
+    var clicked: ((NSPoint) -> Bool)?
+    override func mouseDown(with event: NSEvent) {
+        let modifiers = event.modifierFlags.intersection([.control, .command, .option])
+        if modifiers.isEmpty, clicked?(convert(event.locationInWindow, from: nil)) == true { return }
+        super.mouseDown(with: event)
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? { nil }
+}
+
+@MainActor
+private final class MarkdownNativeCellInput: NSTextView {
+    var navigate: ((Int) -> Void)?
+    var leave: (() -> Void)?
+    var undoSource: ((Bool) -> Void)?
+
+    override func keyDown(with event: NSEvent) {
+        if !hasMarkedText() {
+            let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
+            switch event.keyCode {
+            case 48 where modifiers.isEmpty || modifiers == .shift:
+                navigate?(modifiers == .shift ? -1 : 1)
+                return
+            case 36, 53, 76:
+                if modifiers.isEmpty { leave?(); return }
+            default: break
+            }
+        }
+        super.keyDown(with: event)
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
+        if modifiers.contains(.command) || modifiers.contains(.control) {
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "z":
+                undoSource?(modifiers.contains(.shift))
+                return true
+            case "y" where modifiers.contains(.control):
+                undoSource?(true)
+                return true
+            default: break
+            }
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
+}

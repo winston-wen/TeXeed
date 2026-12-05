@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import CUPS
 import PDFKit
 
 @MainActor
@@ -7,6 +8,30 @@ enum PDFPrintDevice {
     struct Profile {
         let layout: PDFPrintLayout
         fileprivate let info: NSPrintInfo
+    }
+
+    static func queueID(for name: String) -> String? {
+        guard let printer = NSPrinter(name: name) else { return nil }
+        let info = NSPrintInfo(dictionary: [:])
+        info.printer = printer
+        var current: PMPrinter?
+        guard PMSessionGetCurrentPrinter(OpaquePointer(info.pmPrintSession()), &current) == noErr, let current,
+              let identifier = PMPrinterGetID(current) else { return nil }
+        return identifier as String
+    }
+
+    nonisolated static func automaticDuplexModes(queueID: String) -> [PDFPrintDuplex] {
+        guard let destination = cupsGetNamedDest(nil, queueID, nil) else { return [] }
+        defer { cupsFreeDests(1, destination) }
+        guard let capabilities = cupsCopyDestInfo(nil, destination) else { return [] }
+        defer { cupsFreeDestInfo(capabilities) }
+        let options: [(PDFPrintDuplex, String)] = [
+            (.automaticLongEdge, "two-sided-long-edge"),
+            (.automaticShortEdge, "two-sided-short-edge")
+        ]
+        return options.compactMap { mode, side in
+            cupsCheckDestSupported(nil, destination, capabilities, "sides", side) != 0 ? mode : nil
+        }
     }
 
     static func profile(for request: PDFPrintPaperRequest, printer name: String, template: NSPrintInfo?) throws -> Profile {

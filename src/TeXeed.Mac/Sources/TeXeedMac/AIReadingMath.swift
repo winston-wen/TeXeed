@@ -131,11 +131,11 @@ extension NSAttributedString.Key {
     }
 
     func attachment(_ spec: AIMathSpec, color: NSColor, maximumWidth: CGFloat = 2_000,
-                    slice index: Int? = nil) -> NSTextAttachment {
+                    slice index: Int? = nil, fontSize: CGFloat? = nil) -> NSTextAttachment {
         let attachment = NSTextAttachment()
         if let asset = cache.object(forKey: key(spec)), let svg = asset.svg, asset.size.width > 0, asset.size.height > 0 {
             let slice = index.flatMap { asset.slices.indices.contains($0) ? asset.slices[$0] : nil }
-            let nativeScale = AIReadingTypography.bodySize / (10 * 72.0 / 72.27) * (spec.display ? 1.15 : 1)
+            let nativeScale = (fontSize ?? AIReadingTypography.bodySize) / (10 * 72.0 / 72.27) * (spec.display ? 1.15 : 1)
             let advance = slice?.width ?? asset.size.width
             let leftInset: CGFloat = index == nil || index == 0 ? 1 : 0
             let rightInset: CGFloat = index == nil || index == asset.slices.count - 1 ? 1 : 0

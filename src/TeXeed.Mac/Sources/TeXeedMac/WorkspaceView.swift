@@ -277,7 +277,8 @@ enum SidebarMode: Int, CaseIterable {
     private let status = NSTextField(labelWithString: "就绪")
     private let cursor = NSTextField(labelWithString: "")
     private let outputButton = ActionButton("展开输出", fire: {})
-    private let markdownButton = ActionButton("查看排版", fire: {})
+    private let markdownButton = ActionButton("就地编辑", fire: {})
+    private let rightMarkdownButton = ActionButton("就地编辑", fire: {})
     private let stopButton = ActionButton("停止编译", symbol: "stop.fill", fire: {})
     private let compileButton = ActionButton("编译文档", symbol: "play.fill", fire: {})
     private let previewStatus = NSTextField(labelWithString: "等待首次编译")
@@ -286,14 +287,8 @@ enum SidebarMode: Int, CaseIterable {
     private let logs = NSTabView()
     private let logText = NSTextView()
     private let diagnosticStack = NSStackView(frame: NSRect(x: 0, y: 0, width: 390, height: 150))
-    private let markdown: WKWebView = {
-        let config = WKWebViewConfiguration()
-        config.defaultWebpagePreferences.allowsContentJavaScript = false
-        config.websiteDataStore = .nonPersistent()
-        return WKWebView(frame: .zero, configuration: config)
-    }()
-    private lazy var markdownTable = MarkdownTableEditor(web: markdown, overlay: previewBody, source: editor)
-    private var markdownLoad: WKNavigation?
+    private var markdown: WKWebView?
+    private var markdownTable: MarkdownTableEditor?
     private var bars: [NSView] = []
     private var railButtons: [ActionButton] = []
     private var sourceCatalog: [TabDefinition] = []
@@ -485,11 +480,9 @@ enum SidebarMode: Int, CaseIterable {
         editor.isEditable = path != nil && editable
         editor.isHidden = path == nil
         noTab.isHidden = path != nil
-        let isMarkdown = language == "Markdown"
-        markdownButton.isHidden = !isMarkdown
-        if !isMarkdown {
+        if language != "Markdown" {
             showingMarkdown = false
-            markdown.isHidden = true
+            markdown?.isHidden = true
             preview.isHidden = isShowingAI || isShowingAISettings
         }
         if let path, editorPath != path || editorContent != text {
@@ -510,25 +503,43 @@ enum SidebarMode: Int, CaseIterable {
         target.stringValue = editor.documentPath == nil ? "" : "行 \(location.line)，列 \(location.column)  ·  \(language)"
     }
 
-    var isEditingMarkdownTable: Bool { markdownTable.isEditing }
-    var markdownPresentation: NSView { markdown }
-    var hasPendingMarkdownEdit: Bool { markdownTable.hasPendingEdit }
-    func flushMarkdownTable() async { await markdownTable.flush() }
+    var isEditingMarkdownTable: Bool { markdownTable?.isEditing == true || leftEditor.isEditingMarkdownCell || rightEditor.isEditingMarkdownCell }
+    var markdownPresentation: NSView? { markdown }
+    var hasPendingMarkdownEdit: Bool { markdownTable?.hasPendingEdit == true || leftEditor.hasPendingMarkdownCell || rightEditor.hasPendingMarkdownCell }
+
+    func flushMarkdownTable() async {
+        await markdownTable?.flush()
+        await leftEditor.flushMarkdownCell()
+        await rightEditor.flushMarkdownCell()
+    }
 
     func displayMarkdown(html: String?, formulas: [MarkdownFormula] = [], tables: [MarkdownTable] = [], source: URL) {
         showingMarkdown = html != nil
-        markdown.isHidden = html == nil || isShowingAI || isShowingAISettings
-        markdownButton.title = showingMarkdown ? "返回 PDF" : "查看排版"
         preview.isHidden = showingMarkdown || isShowingAI || isShowingAISettings
-        markdownTable.onRefresh = { [weak self] in self?.onMarkdownTableRefresh?() }
-        markdownTable.onError = { [weak self] in self?.onMarkdownTableError?($0) }
-        markdownTable.load(tables)
-        guard let html else { return }
+        guard let html else {
+            markdown?.isHidden = true
+            markdownTable?.load([])
+            return
+        }
+        if markdown == nil {
+            let config = WKWebViewConfiguration()
+            config.defaultWebpagePreferences.allowsContentJavaScript = false
+            config.websiteDataStore = .nonPersistent()
+            let web = WKWebView(frame: .zero, configuration: config)
+            web.navigationDelegate = self
+            addPinned(web, to: previewBody)
+            markdown = web
+            markdownTable = MarkdownTableEditor(web: web, overlay: previewBody, source: editor)
+            markdownTable?.onRefresh = { [weak self] in self?.onMarkdownTableRefresh?() }
+            markdownTable?.onError = { [weak self] in self?.onMarkdownTableError?($0) }
+        }
+        markdown?.isHidden = isShowingAI || isShowingAISettings
+        markdownTable?.load(tables)
         let css = palette.dark ? "color:#fff1f3;background:#2c2525" : "color:#24292f;background:#fff"
         let mathStyle = formulas.isEmpty ? "" : MathRenderer.css
         let body = MathRenderer.render(html, formulas: formulas)
         // Markdown files are user content. Local assets can be shown without allowing network loads.
-        markdownLoad = markdown.loadHTMLString("""
+        markdown?.loadHTMLString("""
         <html lang="zh"><head><meta charset="utf-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
         <style>
@@ -717,7 +728,34 @@ enum SidebarMode: Int, CaseIterable {
         source.wordWrap = wrap
         source.isEditable = editable
         if source.documentPath != path || source.text != text { source.openDocument(path: path, text: text) }
+        updateMarkdownButton(in: group)
         showBaseTab(in: group, view: source)
+    }
+
+    func toggleSourceMarkdown() { toggleSourceMarkdown(in: lastSourceGroup) }
+
+    private func toggleSourceMarkdown(in group: WorkspaceTabGroup) {
+        let source = sourceEditor(in: group)
+        if source.hasPendingMarkdownCell {
+            let path = source.documentPath
+            Task { [weak self, weak source] in
+                await source?.flushMarkdownCell()
+                if source?.documentPath == path { self?.toggleSourceMarkdown(in: group) }
+            }
+            return
+        }
+        source.toggleMarkdownPresentation()
+        updateMarkdownButton(in: group)
+    }
+
+    private func updateMarkdownButton(in group: WorkspaceTabGroup) {
+        let source = sourceEditor(in: group)
+        let button = group == .left ? markdownButton : rightMarkdownButton
+        let suffix = source.documentPath.map { URL(fileURLWithPath: $0).pathExtension.lowercased() }
+        button.isHidden = suffix != "md" && suffix != "markdown"
+        button.title = source.isPresentingMarkdown ? "就地编辑" : "源码"
+        button.toolTip = source.isPresentingMarkdown ? "切换到 Markdown 源码（⌘/）" : "切换到就地编辑（⌘/）"
+        button.setAccessibilityLabel(button.toolTip)
     }
 
     private func reconcileBaseTabs() {
@@ -766,11 +804,11 @@ enum SidebarMode: Int, CaseIterable {
         isShowingAI = showing
         isShowingAISettings = settings
         let hasAlternative = showing || settings
-        if hasAlternative { markdownTable.dismiss() }
+        if hasAlternative { markdownTable?.dismiss() }
         aiPane.isHidden = !showing
         aiSettingsHost.isHidden = !settings
         preview.isHidden = hasAlternative || showingMarkdown
-        markdown.isHidden = hasAlternative || !showingMarkdown
+        markdown?.isHidden = hasAlternative || !showingMarkdown
         previewFooter?.isHidden = hasAlternative
     }
 
@@ -1091,7 +1129,7 @@ enum SidebarMode: Int, CaseIterable {
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         cursor.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         outputButton.fire = { [weak self] in self?.toggleOutput() }
-        markdownButton.fire = { [weak self] in self?.onShowMarkdown?() }
+        markdownButton.fire = { [weak self] in self?.toggleSourceMarkdown(in: .left) }
         stopButton.fire = { [weak self] in self?.onStop?() }
         compileButton.fire = { [weak self] in self?.onBuild?() }
         compileButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
@@ -1111,13 +1149,10 @@ enum SidebarMode: Int, CaseIterable {
         append(previewBody, to: stack)
         previewBody.setContentHuggingPriority(.defaultLow, for: .vertical)
         addPinned(preview, to: previewBody)
-        addPinned(markdown, to: previewBody)
         addPinned(aiPane, to: previewBody)
         addPinned(aiSettingsHost, to: previewBody)
         aiPane.isHidden = true
         aiSettingsHost.isHidden = true
-        markdown.isHidden = true
-        markdown.navigationDelegate = self
         let footer = bar(in: stack, height: 29)
         previewFooter = footer
         footer.addArrangedSubview(previewStatus)
@@ -1126,7 +1161,9 @@ enum SidebarMode: Int, CaseIterable {
         let source = bar(in: stack, height: 29)
         rightSourceFooter = source
         source.addArrangedSubview(NSView())
+        source.addArrangedSubview(rightMarkdownButton)
         source.addArrangedSubview(rightCursor)
+        rightMarkdownButton.fire = { [weak self] in self?.toggleSourceMarkdown(in: .right) }
         source.isHidden = true
         rightCursor.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
     }

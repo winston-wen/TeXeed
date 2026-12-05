@@ -12,6 +12,7 @@ extension NSAttributedString.Key {
     }
 
     let textView: NSTextView
+    private let equalColumns: Bool
     private(set) var documentWidth: CGFloat = 0
     private(set) var originalSource = ""
     private(set) var preferredHeight: CGFloat = 0
@@ -24,8 +25,9 @@ extension NSAttributedString.Key {
     private var reportedViewport: NSRect = .zero
     var onVisibleColumnsChanged: (() -> Void)?
 
-    init(textView: NSTextView) {
+    init(textView: NSTextView, equalColumns: Bool = false) {
         self.textView = textView
+        self.equalColumns = equalColumns
         super.init(frame: .zero)
         drawsBackground = false
         scrollerStyle = .legacy
@@ -95,6 +97,10 @@ extension NSAttributedString.Key {
 
     private func measureColumns(in content: NSAttributedString) {
         let columns = rows.map(\.count).max() ?? 0
+        if equalColumns {
+            columnWidths = [CGFloat](repeating: 20, count: columns)
+            return
+        }
         columnWidths = [CGFloat](repeating: 80, count: columns)
         for cells in rows {
             for (column, cell) in cells.enumerated() where NSMaxRange(cell.range) <= content.length {

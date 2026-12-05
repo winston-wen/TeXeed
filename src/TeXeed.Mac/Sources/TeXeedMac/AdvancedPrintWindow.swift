@@ -36,7 +36,9 @@ import UniformTypeIdentifiers
     private var phase: Task<Void, Never>?
     private var update: Task<Void, Never>?
     private var imageUpdate: Task<Void, Never>?
-    private var pageIndex = 0
+    private var duplexUpdate: Task<Void, Never>?
+    private var duplexChoice = PDFPrintDuplex.single
+    private var pageIndex: Int
     private var busy = false
     private var printable = false
     private var zoom: CGFloat?
@@ -45,7 +47,7 @@ import UniformTypeIdentifiers
     private let form = NSStackView()
     private let device = NSPopUpButton()
     private let deviceSettings = NSButton(title: "打印机属性…", target: nil, action: nil)
-    private let scope = AdvancedPrintWindow.popup(["全部页面", "阅读当前页", "指定范围", "当前视图区域"])
+    private let scope: NSPopUpButton
     private let range = AdvancedPrintWindow.field("")
     private let parity = AdvancedPrintWindow.popup(["不分奇偶", "奇数页", "偶数页"])
     private let reverse = NSButton(checkboxWithTitle: "逆序打印", target: nil, action: nil)
@@ -73,7 +75,7 @@ import UniformTypeIdentifiers
     private let dpi = AdvancedPrintWindow.popup(["150 dpi", "300 dpi", "600 dpi", "1200 dpi"], selected: 1)
     private let copies = AdvancedPrintWindow.field("1")
     private let collate = NSButton(checkboxWithTitle: "逐份打印", target: nil, action: nil)
-    private let duplex = AdvancedPrintWindow.popup(["单面", "自动双面 · 长边", "自动双面 · 短边", "手动双面 · 长边", "手动双面 · 短边"])
+    private let duplex = NSPopUpButton()
     private let reverseBacks = NSButton(checkboxWithTitle: "背面逆序", target: nil, action: nil)
     private let rotateBacks = NSButton(checkboxWithTitle: "背面旋转 180°", target: nil, action: nil)
     private let status = NSTextField(wrappingLabelWithString: "")
@@ -96,10 +98,12 @@ import UniformTypeIdentifiers
 
     init(source: PDFPrintSource) {
         self.source = source
+        pageIndex = source.readingPage
+        scope = Self.popup(["全部", "当前页 \(source.readingPage + 1)", "指定页", "当前视图区域"])
         let realWindow = AdvancedPrintNSWindow(contentRect: NSRect(x: 0, y: 0, width: 1090, height: 700),
             styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         super.init(window: realWindow)
-        realWindow.title = "打印：\(source.title)"
+        realWindow.title = "打印：\(source.fileName)"
         realWindow.minSize = NSSize(width: 810, height: 590)
         realWindow.isReleasedWhenClosed = false
         realWindow.delegate = self
@@ -123,6 +127,7 @@ import UniformTypeIdentifiers
     func windowWillClose(_ notification: Notification) {
         update?.cancel()
         imageUpdate?.cancel()
+        duplexUpdate?.cancel()
         if let ownerKey { Self.windowsByOwner[ownerKey] = nil }
         keepAlive = nil
     }
@@ -160,6 +165,7 @@ import UniformTypeIdentifiers
         pin(form, in: container)
         container.widthAnchor.constraint(equalTo: pane.contentView.widthAnchor).isActive = true
 
+        range.stringValue = "1-\(source.sizes.count)"
         range.placeholderString = "例如 1, 3, 5-8"
         range.setAccessibilityLabel("指定页码范围")
         scale.stringValue = "100"
@@ -169,7 +175,9 @@ import UniformTypeIdentifiers
         collate.state = .on
         deviceSettings.target = self
         deviceSettings.action = #selector(changeDriverSettings)
-        scope.item(at: 3)?.isEnabled = source.visibleRegion != nil
+        let visibleRegion = scope.item(at: PDFPrintScope.visibleRegion.rawValue)
+        visibleRegion?.toolTip = "只打印打开此窗口前，阅读区当前页中可见的局部。"
+        visibleRegion?.isEnabled = source.visibleRegion != nil
         scope.menu?.autoenablesItems = false
         group("设备", rows: [row("打印机", device, deviceSettings)])
         let pageOrder = NSStackView(views: [parity, reverse])
@@ -196,6 +204,7 @@ import UniformTypeIdentifiers
             field.setAccessibilityLabel("\(label)边距，毫米")
         }
         form.addArrangedSubview(row("页边距 mm", sides))
+        duplex.setAccessibilityLabel("双面方式")
         group("输出", rows: [row("内容", content), row("颜色", color, dpi), row("份数", copies, collate), row("双面", duplex)])
         manualControls = conditional([reverseBacks, rotateBacks])
 
@@ -339,15 +348,67 @@ import UniformTypeIdentifiers
         if names.contains(selected) { device.selectItem(withTitle: selected) }
         device.isEnabled = !names.isEmpty
         deviceSettings.isEnabled = !names.isEmpty
+        refreshDuplexChoices()
     }
 
     private var printerName: String? { device.isEnabled ? device.titleOfSelectedItem : nil }
+
+    private var selectedDuplex: PDFPrintDuplex { PDFPrintDuplex(rawValue: duplex.selectedTag()) ?? .single }
+    private var resolvingSelectedDuplex: Bool { duplexChoice.isAutomatic && selectedDuplex == .single }
+
+    private func showDuplexModes(_ automatic: [PDFPrintDuplex]) {
+        let modes: [PDFPrintDuplex] = [.single, .manualLongEdge, .manualShortEdge] + automatic
+        if duplex.itemArray.map(\.tag) != modes.map(\.rawValue) {
+            duplex.removeAllItems()
+            for mode in modes {
+                let title: String
+                switch mode {
+                case .single: title = "单面"
+                case .manualLongEdge: title = "手动 · 长边"
+                case .manualShortEdge: title = "手动 · 短边"
+                case .automaticLongEdge: title = "自动 · 长边"
+                case .automaticShortEdge: title = "自动 · 短边"
+                }
+                duplex.addItem(withTitle: title)
+                duplex.lastItem?.tag = mode.rawValue
+            }
+        }
+        duplex.selectItem(withTag: modes.contains(duplexChoice) ? duplexChoice.rawValue : PDFPrintDuplex.single.rawValue)
+    }
+
+    private func refreshDuplexChoices() {
+        duplexUpdate?.cancel()
+        showDuplexModes([])
+        guard let name = printerName, let queueID = PDFPrintDevice.queueID(for: name) else {
+            duplexChoice = selectedDuplex
+            return
+        }
+        duplexUpdate = Task { [weak self] in
+            guard let modes = try? await printWorker({ PDFPrintDevice.automaticDuplexModes(queueID: queueID) }),
+                  !Task.isCancelled, let self else { return }
+            let previous = selectedDuplex
+            showDuplexModes(modes)
+            duplexChoice = selectedDuplex
+            if selectedDuplex != previous { scheduleRefresh() }
+            updateButtons()
+        }
+    }
 
     @objc private func optionChanged(_ sender: NSControl) {
         if sender === device {
             deviceProfiles.removeAll()
             deviceTemplate = nil
+            refreshDuplexChoices()
         }
+        if sender === duplex {
+            let selected = selectedDuplex
+            if selected != duplexChoice, selected.isManual {
+                reverseBacks.state = .on
+                rotateBacks.state = selected == .manualShortEdge ? .on : .off
+            }
+            duplexChoice = selected
+        }
+        if sender === device || sender === duplex { updateButtons() }
         scheduleRefresh()
     }
 
@@ -378,7 +439,7 @@ import UniformTypeIdentifiers
         bookletControls?.isHidden = mode != .booklet
         posterControls?.isHidden = mode != .poster
         customPaperControls?.isHidden = paper.indexOfSelectedItem != PDFPrintPaper.custom.rawValue
-        manualControls?.isHidden = !(PDFPrintDuplex(rawValue: duplex.indexOfSelectedItem)?.isManual ?? false)
+        manualControls?.isHidden = !selectedDuplex.isManual
         range.isEnabled = !busy
         scale.isEnabled = !busy && mode == .single
         sourcePaper.isHidden = mode != .single
@@ -472,7 +533,7 @@ import UniformTypeIdentifiers
         guard count.rounded() == count else { throw PDFPrintIssue(message: "打印份数必须是整数。") }
         settings.copies = Int(count)
         settings.collate = collate.state == .on
-        settings.duplex = PDFPrintDuplex(rawValue: duplex.indexOfSelectedItem) ?? .single
+        settings.duplex = selectedDuplex
         settings.reverseBacks = reverseBacks.state == .on
         settings.rotateBacks = rotateBacks.state == .on
         return settings
@@ -541,7 +602,7 @@ import UniformTypeIdentifiers
 
     private func showLargerPreview() {
         guard let window, let layout = preview.layout, detailPreview == nil else { return }
-        let detail = AdvancedPrintDetail { [weak self] in self?.goToFace($0) }
+        let detail = AdvancedPrintDetail(title: "打印预览：\(source.fileName)") { [weak self] in self?.goToFace($0) }
         detailPreview = detail
         detail.show(layout: layout, index: pageIndex, count: faces.count)
         detail.surface.image = preview.image
@@ -562,6 +623,7 @@ import UniformTypeIdentifiers
         deviceTemplate = info
         if let selected = device.itemTitles.first(where: { $0 == info.printer.name }) { device.selectItem(withTitle: selected) }
         deviceProfiles.removeAll()
+        refreshDuplexChoices()
         refresh()
     }
 
@@ -592,7 +654,7 @@ import UniformTypeIdentifiers
     }
 
     @objc private func printPressed() {
-        guard !busy, let name = printerName else { return }
+        guard !busy, !resolvingSelectedDuplex, let name = printerName else { return }
         refresh()
         guard printable, !faces.isEmpty else { return }
         let settings = options
@@ -683,7 +745,7 @@ import UniformTypeIdentifiers
     @objc private func cancelOutput() { phase?.cancel() }
 
     private func updateButtons() {
-        printButton.isEnabled = !busy && printable && !faces.isEmpty
+        printButton.isEnabled = !busy && !resolvingSelectedDuplex && printable && !faces.isEmpty
         exportButton.isEnabled = !busy && !faces.isEmpty
         cancelButton.isHidden = !busy
     }
@@ -776,11 +838,11 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
     private var zoom: CGFloat?
     private let navigate: (Int) -> Void
 
-    init(navigate: @escaping (Int) -> Void) {
+    init(title: String, navigate: @escaping (Int) -> Void) {
         self.navigate = navigate
         let window = TeXeedWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 620), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         super.init(window: window)
-        window.title = "打印预览"
+        window.title = title
         window.minSize = NSSize(width: 650, height: 450)
         window.delegate = self
         previous.target = self
