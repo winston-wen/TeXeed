@@ -67,11 +67,15 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await page.locator('.exercise textarea').getAttribute('rows'), '3');
     await page.waitForFunction(() => document.querySelectorAll('.exercise-line-numbers > span > span').length === 3);
     const initialHeight = await page.locator('.exercise textarea').evaluate(el => el.getBoundingClientRect().height);
+    assert.equal(initialHeight, 81, '三行空白区域保持实际输入框高度');
+    const initialGutter = await page.locator('.exercise-line-numbers').evaluate(el => el.getBoundingClientRect().width);
     await page.locator('.exercise textarea').fill(Array.from({ length: 12 }, (_, i) => '第 ' + (i + 1) + ' 行').join('\n'));
     const tall = await page.locator('.exercise textarea').evaluate(el => ({ height: el.getBoundingClientRect().height, client: el.clientHeight, scroll: el.scrollHeight, line: parseFloat(getComputedStyle(el).lineHeight), overflow: getComputedStyle(el).overflowY }));
-    assert.ok(Math.abs(tall.height - initialHeight - tall.line * 5) < 1 && tall.overflow === 'auto' && tall.scroll > tall.client,
+    assert.ok(tall.height === 202 && tall.line === 25 && tall.overflow === 'auto' && tall.scroll - tall.client === 100,
       '多行框最多显示八行，超出后可滚动：' + JSON.stringify(tall));
     assert.equal(await page.locator('.exercise-line-numbers > span > span').count(), 12, '多行框保留全部逻辑行号');
+    const tallGutter = await page.locator('.exercise-line-numbers').evaluate(el => el.getBoundingClientRect().width);
+    assert.ok(tallGutter - initialGutter >= 8 && tallGutter - initialGutter <= 11, '行号栏按数字位数扩展');
     await page.setViewportSize({ width: 390, height: 800 });
     await page.locator('.exercise textarea').fill('需要自动换行的长句子。'.repeat(25));
     await page.waitForTimeout(100);

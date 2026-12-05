@@ -219,6 +219,7 @@ enum AIKeychain {
         let view: NSView
         var size: NSSize
         let reader: AIReadingTextView?
+        let followsReadingWidth: Bool
     }
 
     private struct BodySpan {
@@ -247,6 +248,7 @@ enum AIKeychain {
     private var isSending = false
     private var followsLiveReply = false
     private var readingResize: Task<Void, Never>?
+    private var practiceWidthAnchor: (editor: NSTextView, conversation: String?, range: NSRange, screenY: CGFloat)?
     private enum PendingReadingSegment {
         case text(String)
         case activity(AIActivityRecord, String?)
@@ -285,6 +287,12 @@ enum AIKeychain {
     required init?(coder: NSCoder) { nil }
 
     override func setFrameSize(_ newSize: NSSize) {
+        if newSize.width != bounds.width, practiceWidthAnchor == nil,
+           let editor = window?.firstResponder as? NSTextView,
+           let field = editor.enclosingScrollView?.superview as? AIPracticeMultiline,
+           field.isDescendant(of: self), let anchor = practiceReadingAnchor() {
+            practiceWidthAnchor = (editor, current?.id, anchor.range, anchor.screenY)
+        }
         super.setFrameSize(newSize)
         updateComposerHeight()
     }
@@ -861,6 +869,7 @@ enum AIKeychain {
     }
 
     private func trackReadingNavigation(finished: Bool) {
+        if !finished { practiceWidthAnchor = nil }
         if isSending {
             followsLiveReply = finished && readingTailDistance <= 2 &&
                 (!continuingPractice || retryingTurn == current?.turns.last?.id)
@@ -882,6 +891,7 @@ enum AIKeychain {
     @objc private func readingScrollChanged() { trackReadingNavigation(finished: true) }
 
     private func scrollToReadingTail() {
+        practiceWidthAnchor = nil
         guard let storage = transcript.textStorage, storage.length > 0 else { return }
         transcript.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let clip = reading.contentView
@@ -1444,8 +1454,8 @@ enum AIKeychain {
     private func practicePanel(turn: String, state: AIPracticeState) -> AIPracticePanel {
         let phase = turn == retryingTurn ? practiceProgress : nil
         if let panel = practicePanels[turn] {
-            panel.apply(state, busy: isSending)
             panel.setReplyProgress(phase, palette: palette)
+            panel.apply(state, busy: isSending)
             return panel
         }
         let panel = AIPracticePanel(inline: true)
@@ -1463,23 +1473,18 @@ enum AIKeychain {
                 transcript.setSelectedRange(NSRange(location: offset, length: 0))
             }
         }
-        panel.onResize = { [weak self] in
-            self?.practiceLayout?.cancel()
-            self?.practiceLayout = Task { [weak self] in
-                do { try await Task.sleep(for: .milliseconds(30)) } catch { return }
-                self?.practiceLayout = nil
-                self?.renderTranscript(scrollToEnd: false)
-            }
-        }
-        panel.apply(state, busy: isSending)
+        panel.onResize = { [weak self] in self?.schedulePracticeLayout() }
         panel.setReplyProgress(phase, palette: palette)
+        panel.apply(state, busy: isSending)
         practicePanels[turn] = panel
         return panel
     }
 
     private func appendReadingSpacer(_ view: NSView, size: NSSize, to result: NSMutableAttributedString,
-                                      attributes: [NSAttributedString.Key: Any], reader: AIReadingTextView? = nil) {
-        practicePlacements.append(.init(offset: result.length, view: view, size: size, reader: reader))
+                                      attributes: [NSAttributedString.Key: Any], reader: AIReadingTextView? = nil,
+                                      followsReadingWidth: Bool = false) {
+        practicePlacements.append(.init(offset: result.length, view: view, size: size, reader: reader,
+                                        followsReadingWidth: followsReadingWidth))
         let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(size)))
         placeholder.addAttributes(attributes, range: NSRange(location: 0, length: placeholder.length))
         placeholder.addAttribute(.texeedBranchMarker, value: true, range: NSRange(location: 0, length: placeholder.length))
@@ -1576,8 +1581,53 @@ enum AIKeychain {
         }
     }
 
+    private func resizePracticeFields() {
+        let changes: [(Int, NSSize)] = practicePlacements.indices.compactMap { index in
+            let placement = practicePlacements[index]
+            guard let field = placement.view as? AIPracticeControl, field.hasMultiline else { return nil }
+            let width = placement.followsReadingWidth ? max(230, reading.contentSize.width - 40) : placement.size.width
+            let size = NSSize(width: width, height: field.preferredHeight(forWidth: width))
+            return size != placement.size ? (index, size) : nil
+        }
+        guard !changes.isEmpty else { return }
+        let anchor = changes.contains { practicePlacements[$0.0].reader == nil } ? practiceReadingAnchor() : nil
+        for (index, size) in changes {
+            let reader = practicePlacements[index].reader ?? transcript
+            guard let storage = reader.textStorage else { continue }
+            updateReadingPlacement(index, width: size.width, height: size.height, storage: storage)
+            if reader !== transcript {
+                tablePlacements.first(where: { $0.view.textView === reader })?.view.refreshMetrics()
+            }
+        }
+        if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
+    }
+
+    private func practiceReadingAnchor() -> (range: NSRange, screenY: CGFloat)? {
+        guard let layout = transcript.layoutManager, let container = transcript.textContainer, layout.numberOfGlyphs > 0 else { return nil }
+        let visibleY = reading.documentVisibleRect.minY
+        let point = NSPoint(x: 0, y: max(0, visibleY - transcript.textContainerOrigin.y))
+        let glyph = min(layout.glyphIndex(for: point, in: container), layout.numberOfGlyphs - 1)
+        let range = NSRange(location: layout.characterIndexForGlyph(at: glyph), length: 1)
+        guard let y = foldTextRect(range, line: true)?.minY else { return nil }
+        return (range, y - visibleY)
+    }
+
+    private func restorePracticeReading(_ range: NSRange, screenY: CGFloat) {
+        guard NSMaxRange(range) <= transcript.textStorage?.length ?? 0,
+              let y = foldTextRect(range, line: true)?.minY else { return }
+        let clip = reading.contentView
+        var target = clip.bounds
+        target.origin.y = y - screenY
+        let origin = clip.constrainBoundsRect(target).origin
+        if abs(origin.y - clip.bounds.minY) > 0.25 {
+            clip.scroll(to: origin)
+            reading.reflectScrolledClipView(clip)
+        }
+    }
+
     private func placeReadingOverlays() {
         let width = tableViewportWidth
+        resizePracticeFields()
         if let storage = transcript.textStorage {
             for index in practicePlacements.indices where abs(practicePlacements[index].size.width - width) >= 0.5 {
                 if let detail = practicePlacements[index].view as? AIActivityDetailView {
@@ -1628,6 +1678,12 @@ enum AIKeychain {
             else if placement.view.frame != frame { placement.view.frame = frame }
         }
         if needsFormulaAssets { updateVisibleFormulas() }
+        if let anchor = practiceWidthAnchor {
+            practiceWidthAnchor = nil
+            if window?.firstResponder === anchor.editor, current?.id == anchor.conversation {
+                restorePracticeReading(anchor.range, screenY: anchor.screenY)
+            }
+        }
     }
 
     private func visibleCharacters(of reader: AIReadingTextView) -> NSRange {
@@ -1789,7 +1845,10 @@ enum AIKeychain {
                     let width: CGFloat = inTable ? (candidate.field.type == "textarea" ? 140 : 115) :
                         (ownLine || candidate.field.type == "textarea" ? available : 165)
                     let start = output.length
-                    appendReadingSpacer(control, size: NSSize(width: width, height: control.preferredHeight), to: output, attributes: style, reader: nested)
+                    let followsReadingWidth = !inTable && control.hasMultiline
+                    let height = control.preferredHeight(forWidth: width)
+                    appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
+                                        reader: nested, followsReadingWidth: followsReadingWidth)
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: 1),
                                            source: candidate.range, atom: true, reader: nested))
                     cursor = NSMaxRange(candidate.range)
@@ -2167,6 +2226,7 @@ enum AIKeychain {
     }
 
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil) {
+        practiceWidthAnchor = nil
         let reader = target ?? transcript
         guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
         followsLiveReply = false

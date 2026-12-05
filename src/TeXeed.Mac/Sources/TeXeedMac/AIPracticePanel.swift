@@ -102,6 +102,9 @@ struct AIPracticeState: Decodable, Equatable {
 
     func setReplyProgress(_ phase: String?, palette: Palette) {
         self.phase = phase
+        if self.palette.dark != palette.dark {
+            for row in rows.values { row.applyTheme(palette) }
+        }
         self.palette = palette
         updateFooter()
     }
@@ -144,6 +147,7 @@ struct AIPracticeState: Decodable, Equatable {
 
     private func makeRow(_ position: Position, _ field: AIPracticeField) -> AIPracticeControl {
         let row = AIPracticeControl(field: field)
+        row.applyTheme(palette)
         let edit = AIPracticeEdit(segmentId: position.segment, type: field.type, id: field.id)
         row.onChange = { [weak self] value in
             guard let self, !busy else { return }
@@ -213,9 +217,9 @@ struct AIPracticeState: Decodable, Equatable {
 
     private var field: AIPracticeField
     private var singleLine: NSTextField?
-    private var multiline: NSTextView?
+    private var multilineArea: AIPracticeMultiline?
     private var multilineHeight: NSLayoutConstraint?
-    private var lineNumbers: AIPracticeLineNumbers?
+    private var multiline: NSTextView? { multilineArea?.editor }
     private var toggle: NSButton?
     private var picker: NSButton?
     private var fileLabel: NSTextField?
@@ -234,31 +238,19 @@ struct AIPracticeState: Decodable, Equatable {
         let control: NSView
         switch field.type {
         case "textarea":
-            let scroll = NSScrollView()
-            scroll.hasVerticalScroller = true
-            scroll.autohidesScrollers = true
-            scroll.borderType = .lineBorder
-            let text = NSTextView(frame: .zero)
-            text.isRichText = false
-            text.allowsUndo = true
-            text.isVerticallyResizable = true
-            text.autoresizingMask = [.width]
-            text.textContainer?.widthTracksTextView = true
-            text.textContainerInset = NSSize(width: 4, height: 4)
-            text.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-            text.delegate = self
-            text.setAccessibilityLabel(field.id)
-            scroll.documentView = text
-            let numbers = AIPracticeLineNumbers(scroll: scroll, text: text)
-            scroll.verticalRulerView = numbers
-            scroll.hasVerticalRuler = true
-            scroll.rulersVisible = true
-            let height = scroll.heightAnchor.constraint(equalToConstant: 60)
+            let area = AIPracticeMultiline(frame: .zero)
+            area.editor.delegate = self
+            area.editor.setAccessibilityLabel(field.id)
+            let height = area.heightAnchor.constraint(equalToConstant: AIPracticeMultiline.minimumHeight)
             height.isActive = true
-            self.multiline = text
+            self.multilineArea = area
             self.multilineHeight = height
-            self.lineNumbers = numbers
-            control = scroll
+            area.onResize = { [weak self] height in
+                guard let self else { return }
+                multilineHeight?.constant = height
+                if !updating { onResize?() }
+            }
+            control = area
         case "text":
             let text = NSTextField(string: "")
             text.usesSingleLineMode = true
@@ -302,6 +294,15 @@ struct AIPracticeState: Decodable, Equatable {
 
     var preferredHeight: CGFloat { ceil(max(24, fittingSize.height)) }
     var preferredWidth: CGFloat { ceil(max(85, fittingSize.width)) }
+    var hasMultiline: Bool { multilineArea != nil }
+
+    func preferredHeight(forWidth width: CGFloat) -> CGFloat {
+        guard let multilineArea else { return preferredHeight }
+        let height = multilineArea.height(forWidth: width)
+        return feedback.isHidden ? height : preferredHeight
+    }
+
+    func applyTheme(_ palette: Palette) { multilineArea?.applyTheme(palette) }
 
     override func mouseDown(with event: NSEvent) {
         if field.locked { onLocked?(); return }
@@ -321,6 +322,7 @@ struct AIPracticeState: Decodable, Equatable {
         if let singleLine, singleLine.currentEditor() == nil { singleLine.stringValue = field.value }
         if let multiline, multiline.window?.firstResponder !== multiline, multiline.string != field.value {
             multiline.string = field.value
+            multilineArea?.textChanged()
         }
         if let toggle {
             toggle.state = (field.type == "radio" ? field.value == field.option : field.value == "true") ? .on : .off
@@ -342,27 +344,11 @@ struct AIPracticeState: Decodable, Equatable {
         }
         feedback.stringValue = [mark, field.feedback ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
         feedback.isHidden = feedback.stringValue.isEmpty
-        updateTextArea()
     }
 
     func select(group: String, option: String) {
         guard field.type == "radio", field.id == group, !field.locked else { return }
         toggle?.state = field.option == option ? .on : .off
-    }
-
-    private func updateTextArea() {
-        guard let text = multiline, let manager = text.layoutManager, let container = text.textContainer else { return }
-        manager.ensureLayout(for: container)
-        let font = text.font ?? NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-        let lineHeight = manager.defaultLineHeight(for: font)
-        let height = manager.usedRect(for: container).height
-        let rows = min(8, max(3, Int(ceil(height / lineHeight)) + (text.string.hasSuffix("\n") ? 1 : 0)))
-        let fit = ceil(CGFloat(rows) * lineHeight) + 11
-        if multilineHeight?.constant != fit {
-            multilineHeight?.constant = fit
-            if !updating { onResize?() }
-        }
-        lineNumbers?.needsDisplay = true
     }
 
     func controlTextDidChange(_ notification: Notification) {
@@ -373,9 +359,9 @@ struct AIPracticeState: Decodable, Equatable {
     }
 
     func textDidChange(_ notification: Notification) {
-        guard !updating, enabled, !field.locked, let multiline, !multiline.hasMarkedText() else { return }
-        updateTextArea()
-        onChange?(multiline.string)
+        guard !updating, enabled, !field.locked, let multiline else { return }
+        multilineArea?.textChanged()
+        if !multiline.hasMarkedText() { onChange?(multiline.string) }
     }
 
     @objc private func toggled() {
@@ -401,50 +387,5 @@ struct AIPracticeState: Decodable, Equatable {
 
     @objc private func chooseFile(_ item: NSMenuItem) {
         if enabled, !field.locked, let kind = item.representedObject as? String { onAttachment?(kind) }
-    }
-}
-
-@MainActor private final class AIPracticeLineNumbers: NSRulerView {
-    private weak var text: NSTextView?
-
-    init(scroll: NSScrollView, text: NSTextView) {
-        self.text = text
-        super.init(scrollView: scroll, orientation: .verticalRuler)
-        ruleThickness = 23
-        clientView = text
-    }
-
-    required init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override var isFlipped: Bool { true }
-
-    override func drawHashMarksAndLabels(in rect: NSRect) {
-        guard let text, let manager = text.layoutManager, let container = text.textContainer else { return }
-        let source = text.string as NSString
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .regular)
-        let lineHeight = manager.defaultLineHeight(for: text.font ?? font)
-        let inset = text.textContainerOrigin.y
-        let offset = text.enclosingScrollView?.contentView.bounds.origin.y ?? 0
-        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
-        var index = 0
-        var number = 1
-        var finalY: CGFloat = inset
-        while index < source.length {
-            let line = source.lineRange(for: NSRange(location: index, length: 0))
-            let glyphs = manager.glyphRange(forCharacterRange: line, actualCharacterRange: nil)
-            let origin = manager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil).minY
-            let height = manager.boundingRect(forGlyphRange: glyphs, in: container).height
-            let y = inset + origin - offset
-            if y > rect.maxY { return }
-            if y + lineHeight >= rect.minY {
-                ("\(number)" as NSString).draw(at: NSPoint(x: 4, y: y + 2), withAttributes: attributes)
-            }
-            finalY = inset + origin + max(height, lineHeight)
-            index = NSMaxRange(line)
-            number += 1
-        }
-        if source.length == 0 || text.string.hasSuffix("\n") {
-            ("\(number)" as NSString).draw(at: NSPoint(x: 4, y: finalY - offset + 2), withAttributes: attributes)
-        }
     }
 }

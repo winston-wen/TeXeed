@@ -43,13 +43,16 @@ async function checkFirstTurnEditing(page) {
     if (reader.scrollTop < reader.clientHeight || field.top <= viewport.top || field.bottom >= viewport.bottom)
       throw new Error('预期首轮第四个练习在已下滚的视口内');
     const x = field.left + 10;
+    const style = getComputedStyle(el);
+    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const lineHeight = parseFloat(style.lineHeight);
     const sample = () => {
       const boxes = turns.map(turn => turn.getBoundingClientRect());
       const top = el.getBoundingClientRect().top;
       const readTurn = y => document.elementFromPoint(x, y)?.closest('.turn')?.dataset.turnId;
       return {
         shift: top - field.top,
-        rows: (el.clientHeight - 6) / 24,
+        rows: Math.floor((el.clientHeight - padding) / lineHeight),
         visibleTurn: readTurn(viewport.top + 20),
         hitsField: document.elementFromPoint(x, field.top + 12) === el,
         overlap: boxes.some((box, i) => i > 0 && box.top < boxes[i - 1].bottom - 1)
@@ -132,7 +135,9 @@ async function checkFirstTurnEditing(page) {
     });
     const notePosition = () => note.evaluate(el => {
       const reader = document.getElementById('reader'), numbers = el.previousElementSibling.firstElementChild;
-      return { top: el.getBoundingClientRect().top, outer: reader.scrollTop, inner: el.scrollTop, rows: (el.clientHeight - 6) / 24,
+      const style = getComputedStyle(el), topPadding = parseFloat(style.paddingTop);
+      const rows = Math.floor((el.clientHeight - topPadding - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight));
+      return { top: el.getBoundingClientRect().top, outer: reader.scrollTop, inner: el.scrollTop, rows, topPadding,
         overflow: el.scrollHeight - el.clientHeight, numberY: numbers.getBoundingClientRect().top - el.getBoundingClientRect().top,
         distance: reader.scrollHeight - reader.clientHeight - reader.scrollTop };
     });
@@ -157,17 +162,18 @@ async function checkFirstTurnEditing(page) {
     await page.keyboard.insertText('第九行');
     sized = await assertNoteStable('第九行');
     assert.equal(sized.rows, 8);
-    assert.ok(sized.overflow > 0 && sized.inner > 0 && Math.abs(sized.numberY + sized.inner - 4) < 1, '仅框内滚动，行号同步');
-    await page.keyboard.press('Control+Home');
-    await assertNoteStable('回到首行');
+    assert.ok(sized.overflow > 0 && sized.inner > 0 && Math.abs(sized.numberY + sized.inner - sized.topPadding) < 1, '仅框内滚动，行号同步');
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home');
+    sized = await assertNoteStable('回到首行');
+    assert.ok(sized.inner <= 2, '回到首行应复位框内视口');
     const box = await note.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, 18);
     await page.waitForFunction(() => document.querySelector('.exercise textarea').scrollTop > 0);
     sized = await assertNoteStable('框内滚轮');
-    assert.ok(Math.abs(sized.numberY + sized.inner - 4) < 1, '滚轮移动后行号仍与文本同向');
+    assert.ok(Math.abs(sized.numberY + sized.inner - sized.topPadding) < 1, '滚轮移动后行号仍与文本同向');
     if (process.env.TEXEED_LONG_FORM_VIEWPORT_SCREENSHOT) await page.screenshot({ path: process.env.TEXEED_LONG_FORM_VIEWPORT_SCREENSHOT });
-    await page.keyboard.press('Control+a');
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
     await page.keyboard.press('Backspace');
     sized = await assertNoteStable('删除内容后缩回三行');
     assert.equal(sized.rows, 3);

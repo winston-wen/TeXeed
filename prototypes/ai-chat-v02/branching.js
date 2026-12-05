@@ -310,11 +310,17 @@
       gutterOffset = note.scrollTop;
       numberTrack.style.transform = `translateY(${-gutterOffset}px)`;
     };
-    let lastWidth = 0, lastText = null;
+    let lastWidth = 0, lastText = null, lastDigits = 0;
     const updateLines = () => {
       if (!note.isConnected) { formResizeObserver.unobserve(note); return; }
       const width = note.clientWidth, text = note.value;
       if (!width || width === lastWidth && text === lastText) return;
+      const lines = text.split('\n');
+      const digits = String(lines.length).length;
+      if (digits !== lastDigits) {
+        numbers.style.setProperty('--gutter-digits', digits);
+        lastDigits = digits;
+      }
       const style = getComputedStyle(note);
       if (!nativeFieldSizing) {
         const scrollTop = note.scrollTop;
@@ -328,7 +334,6 @@
       lastWidth = note.clientWidth;
       lastText = text;
       mirror.style.width = `${lastWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)}px`;
-      const lines = text.split('\n');
       const lineHeight = parseFloat(style.lineHeight);
       const existing = numberTrack.children.length;
       // Measure the last line only when it can affect the three-row minimum.
