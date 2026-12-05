@@ -175,7 +175,7 @@ struct MarkdownEditorLayout: Decodable {
     private var revealed: IndexSet = []
     private var caret = -1
     private var color = NSColor.textColor
-    private let baseFontSize: CGFloat
+    private var baseFontSize: CGFloat
 
     init(textView: NSTextView, manager: NSLayoutManager, storage: NSTextStorage, container: NSTextContainer,
          path: String, baseFontSize: CGFloat, math: AIReadingMath) {
@@ -234,6 +234,13 @@ struct MarkdownEditorLayout: Decodable {
     func updateColor(_ color: NSColor, dark: Bool) {
         self.color = color
         self.dark = dark
+        applyTypography()
+        refreshDecorations()
+    }
+
+    func updateBaseFontSize(_ size: CGFloat) {
+        guard size != baseFontSize else { return }
+        baseFontSize = size
         applyTypography()
         refreshDecorations()
     }

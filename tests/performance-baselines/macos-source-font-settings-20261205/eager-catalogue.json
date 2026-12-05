@@ -1,0 +1,170 @@
+[
+  {
+    "candidate": {
+      "openLiveBytes": 10995648,
+      "openMilliseconds": 380.0865,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": 440384,
+      "saveMilliseconds": 271.21775,
+      "settingsControls": 32,
+      "settledSaveMilliseconds": 372.268625,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "openLiveBytes": 4871088,
+      "openMilliseconds": 304.220833,
+      "renderedMarkdownSize": 15,
+      "saveLiveBytes": 569040,
+      "saveMilliseconds": 271.139792,
+      "settingsControls": 28,
+      "settledSaveMilliseconds": 371.65875,
+      "sourceFont": "Sarasa-Mono-SC-Light",
+      "sourcePointSize": 15
+    }
+  },
+  {
+    "before": {
+      "openLiveBytes": 4845632,
+      "openMilliseconds": 304.86475,
+      "renderedMarkdownSize": 15,
+      "saveLiveBytes": 555840,
+      "saveMilliseconds": 268.814667,
+      "settingsControls": 28,
+      "settledSaveMilliseconds": 368.9715,
+      "sourceFont": "Sarasa-Mono-SC-Light",
+      "sourcePointSize": 15
+    },
+    "candidate": {
+      "openLiveBytes": 10976960,
+      "openMilliseconds": 377.109542,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": 457056,
+      "saveMilliseconds": 269.6785,
+      "settingsControls": 32,
+      "settledSaveMilliseconds": 374.602583,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "candidate": {
+      "openLiveBytes": 10978832,
+      "openMilliseconds": 382.095042,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": 446576,
+      "saveMilliseconds": 269.717333,
+      "settingsControls": 32,
+      "settledSaveMilliseconds": 370.977041,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "openLiveBytes": 4857376,
+      "openMilliseconds": 303.892667,
+      "renderedMarkdownSize": 15,
+      "saveLiveBytes": 575984,
+      "saveMilliseconds": 268.569041,
+      "settingsControls": 28,
+      "settledSaveMilliseconds": 375.310041,
+      "sourceFont": "Sarasa-Mono-SC-Light",
+      "sourcePointSize": 15
+    }
+  },
+  {
+    "before": {
+      "openLiveBytes": 5468736,
+      "openMilliseconds": 303.888708,
+      "renderedMarkdownSize": 15,
+      "saveLiveBytes": -10384,
+      "saveMilliseconds": 269.879,
+      "settingsControls": 28,
+      "settledSaveMilliseconds": 372.475417,
+      "sourceFont": "Sarasa-Mono-SC-Light",
+      "sourcePointSize": 15
+    },
+    "candidate": {
+      "openLiveBytes": 11571312,
+      "openMilliseconds": 445.225292,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -122720,
+      "saveMilliseconds": 270.967083,
+      "settingsControls": 32,
+      "settledSaveMilliseconds": 371.550583,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "candidate": {
+      "openLiveBytes": 11564544,
+      "openMilliseconds": 439.470666,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -142944,
+      "saveMilliseconds": 286.706125,
+      "settingsControls": 32,
+      "settledSaveMilliseconds": 388.785208,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "openLiveBytes": 5467040,
+      "openMilliseconds": 334.107375,
+      "renderedMarkdownSize": 15,
+      "saveLiveBytes": -9584,
+      "saveMilliseconds": 274.069209,
+      "settingsControls": 28,
+      "settledSaveMilliseconds": 382.308875,
+      "sourceFont": "Sarasa-Mono-SC-Light",
+      "sourcePointSize": 15
+    }
+  },
+  {
+    "before": {
+      "openLiveBytes": 4855696,
+      "openMilliseconds": 320.814666,
+      "renderedMarkdownSize": 15,
+      "saveLiveBytes": 569632,
+      "saveMilliseconds": 275.963042,
+      "settingsControls": 28,
+      "settledSaveMilliseconds": 382.492792,
+      "sourceFont": "Sarasa-Mono-SC-Light",
+      "sourcePointSize": 15
+    },
+    "candidate": {
+      "openLiveBytes": 11571408,
+      "openMilliseconds": 445.702791,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -122784,
+      "saveMilliseconds": 272.746708,
+      "settingsControls": 32,
+      "settledSaveMilliseconds": 378.34375,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "candidate": {
+      "openLiveBytes": 10973312,
+      "openMilliseconds": 380.761375,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": 449840,
+      "saveMilliseconds": 274.168209,
+      "settingsControls": 32,
+      "settledSaveMilliseconds": 374.567042,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "openLiveBytes": 4848944,
+      "openMilliseconds": 306.4405,
+      "renderedMarkdownSize": 15,
+      "saveLiveBytes": 562992,
+      "saveMilliseconds": 268.585958,
+      "settingsControls": 28,
+      "settledSaveMilliseconds": 375.331542,
+      "sourceFont": "Sarasa-Mono-SC-Light",
+      "sourcePointSize": 15
+    }
+  }
+]

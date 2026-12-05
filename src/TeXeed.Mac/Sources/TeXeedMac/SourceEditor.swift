@@ -10,11 +10,6 @@ private enum SourceTypography {
     static let leftInset: CGFloat = 12
     static let topInset: CGFloat = 14
     static let markdownBaseSize: CGFloat = 14
-
-    static func defaultFont(dark: Bool) -> NSFont {
-        if dark, let light = NSFont(name: "Sarasa-Mono-SC-Light", size: 15) { return light }
-        return NSFont(name: "Sarasa-Mono-SC-Regular", size: 15) ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
-    }
 }
 
 @MainActor
@@ -72,6 +67,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     func flushMarkdownCell() async { await activeDocument.markdownPresentation?.flushTableEdits() }
 
     private var documents: [String: EditorDocument] = [:]
+    private var sourceFontPreferences = SourceFontPreferences.defaults
     private var restoredNavigation: [String: NavigationState] = [:]
     private let emptyDocument = EditorDocument(path: "")
     private var activePath: String?
@@ -97,7 +93,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         cancelAnnotation()
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
-        let document = documents[path] ?? EditorDocument(path: path)
+        let document = documents[path] ?? EditorDocument(path: path, fontPreferences: sourceFontPreferences)
         documents[path] = document
         activePath = path
         document.load(text)
@@ -131,7 +127,14 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         guard let document = documents[path] else { return }
         if activePath == path { clearDocument() }
         documents[path] = nil
+        document.setSourceFontPreferences(editor.sourceFontPreferences)
         editor.documents[path] = document
+    }
+
+    func applySourceFont(_ preferences: SourceFontPreferences) {
+        guard preferences != sourceFontPreferences else { return }
+        sourceFontPreferences = preferences
+        for document in documents.values { document.setSourceFontPreferences(preferences) }
     }
 
     func navigationSnapshot() -> [String: NavigationState] {
@@ -523,13 +526,15 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private let layoutManager = NSLayoutManager()
     private let container = NSTextContainer()
     private var palette = EditorPalette(dark: false)
+    private var fontPreferences: SourceFontPreferences
     private var customSourceFont: NSFont?
     private var didApplyPalette = false
     private var uncoloredRange: NSRange?
     private var wrapsLines: Bool?
 
-    init(path: String) {
+    init(path: String, fontPreferences: SourceFontPreferences = .defaults) {
         self.path = path
+        self.fontPreferences = fontPreferences
         language = SourceLanguage(path: path)
         let initialFrame = NSRect(x: 0, y: 0, width: 700, height: 400)
         textView = EditorTextView(frame: initialFrame, textContainer: container)
@@ -557,6 +562,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.isAutomaticLinkDetectionEnabled = false
         textView.isContinuousSpellCheckingEnabled = false
+        textView.sourceFont = fontPreferences.font(dark: palette.dark)
         textView.font = textView.sourceFont
         textView.setAccessibilityLabel("源码编辑器")
 
@@ -633,8 +639,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         if enabled {
             let presentation = MarkdownTextPresentation(textView: textView, manager: layoutManager, storage: storage,
                                                         container: container, path: path,
-                                                        baseFontSize: customSourceFont?.pointSize ?? SourceTypography.markdownBaseSize,
-                                                        math: markdownMath)
+                                                        baseFontSize: markdownBaseSize, math: markdownMath)
             markdownPresentation = presentation
             presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement in
                 let tableRange = NSRange(location: start, length: source.utf16.count)
@@ -704,9 +709,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         didApplyPalette = true
         rememberSourceFont()
         palette = colors
-        let font = customSourceFont ?? SourceTypography.defaultFont(dark: colors.dark)
-        textView.sourceFont = font
-        if !isPresentingMarkdown, textView.font != font { textView.font = font }
+        updateSourceFont()
         textView.backgroundColor = colors.background
         textView.textColor = colors.foreground
         textView.insertionPointColor = colors.foreground
@@ -719,6 +722,30 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         else { recolor(NSRange(location: 0, length: storage.length)) }
         ruler.needsDisplay = true
         updateCurrentSourceLine()
+    }
+
+    func setSourceFontPreferences(_ preferences: SourceFontPreferences) {
+        guard preferences != fontPreferences else { return }
+        let anchor = MarkdownSourceViewport.capture(in: textView)
+        fontPreferences = preferences
+        customSourceFont = nil
+        updateSourceFont()
+        markdownPresentation?.updateBaseFontSize(markdownBaseSize)
+        updateTypingStyle()
+        ruler.updateWidth()
+        anchor?.restore(in: textView)
+    }
+
+    private var markdownBaseSize: CGFloat {
+        if let customSourceFont { return max(11, customSourceFont.pointSize) }
+        return fontPreferences.pointSize == SourceFontPreferences.defaults.pointSize
+            ? SourceTypography.markdownBaseSize : max(11, fontPreferences.pointSize)
+    }
+
+    private func updateSourceFont() {
+        let font = customSourceFont ?? fontPreferences.font(dark: palette.dark)
+        textView.sourceFont = font
+        if !isPresentingMarkdown, textView.font != font { textView.font = font }
     }
 
     private func updateTypingStyle() {
@@ -911,7 +938,7 @@ private final class EditorTextView: NSTextView {
         didSet { window?.invalidateCursorRects(for: self) }
     }
     var usesTeXCompletion = false
-    var sourceFont = SourceTypography.defaultFont(dark: false)
+    var sourceFont = SourceFontPreferences.defaults.font(dark: false)
     var sourceFontChanged: (() -> Void)?
     override var font: NSFont? {
         didSet { if font != oldValue { sourceFontChanged?() } }

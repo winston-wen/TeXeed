@@ -844,6 +844,11 @@ enum SidebarMode: Int, CaseIterable {
 
     func sourceEditor(in group: WorkspaceTabGroup) -> SourceEditor { group == .left ? leftEditor : rightEditor }
 
+    func applySourceFont(_ preferences: SourceFontPreferences) {
+        leftEditor.applySourceFont(preferences)
+        rightEditor.applySourceFont(preferences)
+    }
+
     func pdfPreview(in group: WorkspaceTabGroup) -> PDFPreview { group == .left ? leftPreview : preview }
 
     func showBaseTab(in group: WorkspaceTabGroup, view: NSView?) {

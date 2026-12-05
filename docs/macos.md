@@ -225,6 +225,8 @@ TeX 和 Markdown 文稿没有选区时，「剪切」及「复制」取光标所
 
 TeX 和 Markdown 源码默认使用 15 点等距更纱黑体 SC，深色优先 Light，浅色使用 Regular。缺字重时使用已安装的 Regular，缺少整套字体时使用系统等宽字体。行号使用正文的实际字体和首个视觉行的基线，栏宽从两位数字起随文档增长。Markdown 原位排版隐藏行号栏。 [原生字形和折行复测](../tests/TeXeed.Mac.Tests/source_gutter_native/run.py)
 
+在「排版 → 设置…」可选择已安装的编辑器字体，或键入字体名称。字号可设为 10–30 点。保存后两个源码栏与已有标签一起使用新的设置，重开仍沿用。留空字体可恢复默认字族。Markdown 原位排版沿用自己的字体，调整源码字号时也调整原位排版字号。Mac 的自选比例字体使用实际字宽。 [原生设置复测](../tests/TeXeed.Mac.Tests/source_font_settings_native/run.py)
+
 光标所在的逻辑行在正文区显示底色，覆盖该行的所有折行。切到查找框时保留当前行底色。Markdown 原位排版隐藏这层底色。
 
 ## Markdown 原位编辑对照

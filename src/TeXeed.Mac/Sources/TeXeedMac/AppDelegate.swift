@@ -1491,6 +1491,7 @@ import UniformTypeIdentifiers
         state.livePreview = defaults.bool(forKey: "live")
         state.followMode = defaults.integer(forKey: "follow")
         state.debounceMs = defaults.integer(forKey: "debounce")
+        workspace.applySourceFont(SourceFontPreferences.load(from: defaults))
         recents = defaults.stringArray(forKey: "recentProjects") ?? []
         if let settings = defaults.data(forKey: "bridgeSettings"),
            let decoded = try? JSONDecoder().decode(BridgeSettings.self, from: settings) {
@@ -2010,6 +2011,7 @@ import UniformTypeIdentifiers
         let dialog = SettingsPanel(
             settings: state.settings, follow: state.followMode, live: state.livePreview,
             invert: invert, crop: crop, compress: compressWhitespace, debounce: state.debounceMs,
+            sourceFont: SourceFontPreferences.load(from: defaults),
             preview: previewForEntry(outputEntry)
         ) { [weak self] width, invert, crop, compress in
             self?.applyPDFPreviewSettings(width: width, invert: invert, crop: crop, compress: compress)
@@ -2023,6 +2025,8 @@ import UniformTypeIdentifiers
             invert = choice.invert
             crop = choice.crop
             compressWhitespace = choice.compress
+            choice.sourceFont.save(to: defaults)
+            workspace.applySourceFont(choice.sourceFont)
             defaults.set(try? JSONEncoder().encode(choice.settings), forKey: "bridgeSettings")
             defaults.set(choice.follow, forKey: "follow")
             defaults.set(choice.live, forKey: "live")

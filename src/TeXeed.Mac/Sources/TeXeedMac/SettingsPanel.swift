@@ -9,6 +9,7 @@ import AppKit
         let crop: Bool
         let compress: Bool
         let debounce: Int
+        let sourceFont: SourceFontPreferences
     }
 
     private static let engines = [
@@ -31,6 +32,7 @@ import AppKit
     private let smaller = NSButton(title: "−", target: nil, action: nil)
     private let larger = NSButton(title: "+", target: nil, action: nil)
     private let debounce = NSTextField()
+    private let sourceFont: SourceFontControls
     private let detected = NSTextField(wrappingLabelWithString: "")
     private let preview: PDFPreview?
     private let originalReading: PDFReadingState?
@@ -44,8 +46,10 @@ import AppKit
     private var settings: BridgeSettings
 
     init(settings: BridgeSettings, follow: Int, live: Bool, invert: Bool, crop: Bool, compress: Bool, debounce: Int,
+         sourceFont: SourceFontPreferences = .defaults,
          preview: PDFPreview?, applyPDFSettings: @escaping (Double, Bool, Bool, Bool) -> Void) {
         self.settings = settings
+        self.sourceFont = SourceFontControls(preferences: sourceFont)
         self.preview = preview
         originalReading = preview?.readingState()
         originalWidth = settings.autoWidthMaximumCm
@@ -96,6 +100,7 @@ import AppKit
         alert.addButton(withTitle: "保存")
         alert.addButton(withTitle: "取消")
         alert.accessoryView = form()
+        self.sourceFont.onValidationChanged = { [weak self] in self?.updateZoomEntry() }
         updateZoomEntry()
     }
 
@@ -108,6 +113,7 @@ import AppKit
                 }
                 return
             }
+            guard let fontPreferences = sourceFont.preferences else { return }
             updateLiveZoom()
             settings.engine = Self.engines[max(0, engine.indexOfSelectedItem)].1
             settings.enginePath = enginePath.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -116,7 +122,8 @@ import AppKit
             complete(.init(
                 settings: settings, follow: follow.indexOfSelectedItem, live: live.state == .on,
                 invert: invert.state == .on, crop: crop.state == .on, compress: compress.state == .on,
-                debounce: min(15000, max(250, debounce.integerValue))
+                debounce: min(15000, max(250, debounce.integerValue)),
+                sourceFont: fontPreferences
             ))
         }
     }
@@ -166,18 +173,20 @@ import AppKit
 
     func controlTextDidChange(_ notification: Notification) { updateLiveZoom() }
 
-    private func updateZoomEntry() {
+    @discardableResult
+    private func updateZoomEntry() -> Bool {
         let auto = automaticWidth.state == .on
         zoom.isEnabled = !auto
         maximumWidth.isEnabled = auto
         let manual = numeric(zoom).map { manualZoomLimit.contains($0 / 100) } ?? false
-        alert.buttons.first?.isEnabled = auto ? validMaximumWidth != nil : manual
+        let validPDFZoom = auto ? validMaximumWidth != nil : manual
+        alert.buttons.first?.isEnabled = validPDFZoom && sourceFont.hasValidSize
+        return validPDFZoom
     }
 
     private func updateLiveZoom() {
-        updateZoomEntry()
+        guard updateZoomEntry() else { return }
         let auto = automaticWidth.state == .on
-        guard alert.buttons.first?.isEnabled == true else { return }
         if let width = validMaximumWidth, width != appliedWidth {
             previewChanged = true
             appliedWidth = width
@@ -193,7 +202,7 @@ import AppKit
     }
 
     private func form() -> NSView {
-        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: 376))
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: 438))
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -216,6 +225,8 @@ import AppKit
             [label("预览跟随"), follow],
             [label("PDF 预览"), zoomRow],
             [label("自动宽度上限"), widthRow],
+            [label("编辑器字体"), sourceFont.family],
+            [label("编辑器字号"), sourceFont.sizeRow],
             [label("实时预览延迟（毫秒）"), debounce],
             [NSGridCell.emptyContentView, live],
             [NSGridCell.emptyContentView, invert],
