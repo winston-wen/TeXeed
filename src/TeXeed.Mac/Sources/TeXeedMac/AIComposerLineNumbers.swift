@@ -3,8 +3,10 @@ import CoreText
 
 @MainActor final class AIComposerLineNumbers: NSRulerView {
     static let lineHeight: CGFloat = 20
-    static let defaultEditorHeight: CGFloat = lineHeight * 3 + 12 + 9
-    static let minimumEditorHeight: CGFloat = lineHeight + 12 + 9
+    static let topPadding: CGFloat = 12
+    static let bottomPadding: CGFloat = 9
+    static let defaultEditorHeight: CGFloat = lineHeight * 3 + topPadding + bottomPadding
+    static let minimumEditorHeight: CGFloat = lineHeight + topPadding + bottomPadding
     var ink = NSColor.secondaryLabelColor
     var paper = NSColor.textBackgroundColor
     var minimumLineNumbers = 3

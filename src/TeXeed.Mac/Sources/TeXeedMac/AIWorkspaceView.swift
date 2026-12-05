@@ -625,24 +625,19 @@ enum AIKeychain {
         references.alignment = .centerY
         attach(references, to: root)
 
-        let input = NSScrollView()
-        input.hasVerticalScroller = true
-        input.drawsBackground = false
+        let input = AIComposerViewport()
         composer.isRichText = false
         composer.allowsUndo = true
         let lines = NSMutableParagraphStyle()
         lines.minimumLineHeight = AIComposerLineNumbers.lineHeight
         lines.maximumLineHeight = AIComposerLineNumbers.lineHeight
         composer.defaultParagraphStyle = lines
-        composer.layoutManager?.usesFontLeading = false
-        composer.textContainerInset = NSSize(width: 0, height: 12)
-        composer.textContainer?.lineFragmentPadding = 0
-        composer.textContainer?.widthTracksTextView = true
+        composer.textContainerInset = NSSize(width: 0, height: AIComposerLineNumbers.topPadding)
         composer.isVerticallyResizable = true
         composer.autoresizingMask = [.width]
         composer.delegate = self
         composer.setAccessibilityLabel("AI 对话输入")
-        input.documentView = composer
+        input.attach(composer)
         composerLines.attach(to: composer, in: input)
         let followUpButtons = NSStackView(views: [steerButton, queueButton, NSView()])
         followUpButtons.orientation = .vertical

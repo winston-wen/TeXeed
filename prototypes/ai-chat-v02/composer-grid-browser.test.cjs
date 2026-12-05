@@ -81,9 +81,34 @@ async function checkLineNumbers(page) {
   assert.deepEqual(await composerInk(page), empty);
 }
 
+async function checkNumericWrap(page) {
+  const field = page.locator('#composer');
+  const draft = '123 '.repeat(38);
+  const size = width => field.evaluate((node, width) => { node.style.width = width ? width + 'px' : ''; }, width);
+  const geometry = () => field.evaluate(node => {
+    const style = getComputedStyle(node);
+    return [parseFloat(style.paddingLeft), node.clientWidth - parseFloat(style.paddingRight),
+      Math.max(0, node.scrollHeight - node.clientHeight)];
+  });
+  await field.fill('');
+  await size(320);
+  assert.deepEqual(await geometry(), [2, 308, 0]);
+  await field.fill(draft);
+  assert.deepEqual(await geometry(), [2, 294, 40]);
+  await size(650);
+  assert.deepEqual(await geometry(), [2, 638, 0]);
+  assert.equal(await field.inputValue(), draft);
+  await size(320);
+  assert.deepEqual(await geometry(), [2, 294, 40]);
+  await field.fill('');
+  assert.deepEqual(await geometry(), [2, 308, 0]);
+  await size(0);
+}
+
 (async () => {
   const browser = await chromium.launch({
-    headless: true, ...(process.env.TEXEED_BROWSER_PATH ? { executablePath: process.env.TEXEED_BROWSER_PATH } : {})
+    headless: true, ignoreDefaultArgs: ['--hide-scrollbars'],
+    ...(process.env.TEXEED_BROWSER_PATH ? { executablePath: process.env.TEXEED_BROWSER_PATH } : {})
   });
   try {
     for (const width of [1200, 420]) {
@@ -92,6 +117,7 @@ async function checkLineNumbers(page) {
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?preview=visual&test=1');
       await checkLineNumbers(page);
+      if (width === 1200) await checkNumericWrap(page);
       await page.locator('#composer').fill('保留这份草稿');
       await page.reload();
       assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');

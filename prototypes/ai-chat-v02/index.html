@@ -268,7 +268,8 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .editor-action svg { width:18px; height:18px }
 .editor-measure { position:absolute; visibility:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:break-word; top:0; left:0 }
 .composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0 auto; width:min(1100px,calc(100% - 40px)); grid-template-columns:minmax(calc(var(--text-inset) - 1px),max-content) minmax(0,1fr) }
-.composer-shell>.code-editor textarea { height:81px; min-height:calc(var(--editor-top) + 28px); max-height:none; padding:var(--editor-top) 16px 8px 0; font:15px/20px var(--composer-face) }
+.composer-shell>.code-editor textarea { height:81px; min-height:calc(var(--editor-top) + 28px); max-height:none; padding:var(--editor-top) 12px 8px 2px; font:15px/20px var(--composer-face) }
+.composer-shell>.code-editor textarea::-webkit-scrollbar { width:14px }
 .composer-shell .line-numbers { justify-self:end; font:15px/20px var(--composer-face); padding:var(--editor-top) 9px 8px 0; background:transparent; border:0 }
 .composer-shell .line-numbers>div { top:var(--editor-top); right:9px }
 .composer-shell .line-numbers span { min-height:20px }

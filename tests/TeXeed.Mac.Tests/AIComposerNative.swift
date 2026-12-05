@@ -9,7 +9,8 @@ private struct ComposerProbe {
         app.setActivationPolicy(.accessory)
         Task {
             do {
-                if CommandLine.arguments.contains("--alignment") { try await alignment() }
+                if CommandLine.arguments.contains("--numeric-wrap") { try await numericWrap() }
+                else if CommandLine.arguments.contains("--alignment") { try await alignment() }
                 else if CommandLine.arguments.contains("--measure") { try await measure() }
                 else {
                     #if TEXEED_COMPOSER_BASELINE
@@ -32,6 +33,133 @@ private struct ComposerProbe {
     private static let remainder = (2...15).map { "第 \($0) 个逻辑行" }.joined(separator: "\n")
 
     #if !TEXEED_COMPOSER_BASELINE
+    private final class NumericWindow: NSWindow {
+        override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+    }
+
+    private static func numericWrap() async throws {
+        let window = NumericWindow(contentRect: NSRect(x: -3000, y: 60, width: 390, height: 510),
+                                   styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = view
+        window.orderBack(nil)
+        guard let editor = all(view).compactMap({ $0 as? NSTextView }).first(where: { $0.accessibilityLabel() == "AI 对话输入" }),
+              let ruler = all(view).compactMap({ $0 as? AIComposerLineNumbers }).first,
+              let scroll = editor.enclosingScrollView, let container = editor.textContainer, let layout = editor.layoutManager else {
+            throw Failure(errorDescription: "Missing native numeric editor")
+        }
+        let controller = AIWorkspaceController(view: view, window: window)
+        controller.show(root: CommandLine.arguments[1])
+        try await wait { editor.isEditable }
+        let recordOnly = CommandLine.arguments.contains("--record-numeric")
+        let draft = String(repeating: "123 ", count: 38)
+
+        func arrange() {
+            view.layoutSubtreeIfNeeded()
+            layout.ensureLayout(for: container)
+        }
+        func resize(to width: CGFloat) {
+            // The line ruler and adjacent steering column are outside the measured text viewport.
+            window.setContentSize(NSSize(width: width + ruler.ruleThickness + 37, height: 510))
+            arrange()
+        }
+        func replace(_ text: String) {
+            view.focusComposer()
+            editor.insertText(text, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+            arrange()
+        }
+        func scrollTo(_ position: CGFloat) {
+            let clip = scroll.contentView
+            var bounds = clip.bounds
+            bounds.origin.y = editor.frame.minY + position
+            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            scroll.reflectScrolledClipView(clip)
+        }
+        func snapshot() -> [String: Any] {
+            scrollTo(0)
+            arrange()
+            let glyphRange = layout.glyphRange(for: container)
+            var starts: [Int] = []
+            var height: [CGFloat] = []
+            var firstX: [CGFloat] = []
+            layout.enumerateLineFragments(forGlyphRange: glyphRange) { fragment, _, _, glyphs, _ in
+                starts.append(layout.characterIndexForGlyph(at: glyphs.location))
+                height.append(fragment.minY + layout.location(forGlyphAt: glyphs.location).y)
+                if firstX.isEmpty {
+                    firstX = (glyphs.location..<min(NSMaxRange(glyphs), glyphs.location + 3)).map {
+                        layout.location(forGlyphAt: $0).x
+                    }
+                }
+            }
+            let rulerBaseline = ruler.visibleLabels().map { editor.convert($0.baseline, from: ruler).y - editor.textContainerOrigin.y }
+            return ["outerWidth": scroll.bounds.width - ruler.ruleThickness, "viewport": container.containerSize.width - container.lineFragmentPadding,
+                    "lineStarts": starts, "firstX": firstX, "bodyBaselines": height, "rulerBaselines": rulerBaseline,
+                    "labels": ruler.visibleLabels().map(\.number)]
+        }
+        func width() -> CGFloat { container.containerSize.width - container.lineFragmentPadding }
+
+        var evidence: [String: Any] = [:]
+        for dark in [true, false] {
+            let theme = dark ? "dark" : "light"
+            view.applyTheme(dark: dark)
+            resize(to: 320)
+            replace("")
+            let empty = snapshot()
+            replace("123\n123\n123")
+            let filled = snapshot()
+            replace("123\n123\n")
+            let threeWithTrailingNewline = width()
+            replace("123\n123\n123\n")
+            let fourWithTrailingNewline = width()
+            replace(draft)
+            let narrow = snapshot()
+            scrollTo(25)
+            let scrolled = scroll.contentView.documentVisibleRect.minY
+            resize(to: 650)
+            let wide = snapshot()
+            try check(editor.string == draft, "Resizing or scrolling changed the numeric draft")
+            replace("")
+            let cleared = snapshot()
+            evidence[theme] = ["empty": empty, "filled": filled, "narrow": narrow, "wide": wide,
+                               "cleared": cleared, "scroll": scrolled,
+                               "viewportWithTrailingNewline": [threeWithTrailingNewline, fourWithTrailingNewline]]
+            guard !recordOnly else { continue }
+            try check(editor.font?.fontName.hasPrefix("Sarasa-Mono-SC") == true, "This Windows comparison requires Sarasa Mono SC")
+            try check(empty["viewport"] as? CGFloat == 308 && filled["viewport"] as? CGFloat == 308 &&
+                      threeWithTrailingNewline == 308 && fourWithTrailingNewline == 294,
+                      "Overflow did not use only the rows needed, including a trailing insertion row")
+            try check(filled["firstX"] as? [CGFloat] == [2, 9.5, 17] &&
+                      filled["bodyBaselines"] as? [CGFloat] == filled["rulerBaselines"] as? [CGFloat],
+                      "Numeric glyph leading or the shared text and gutter baseline changed")
+            try check(narrow["viewport"] as? CGFloat == 294 && narrow["lineStarts"] as? [Int] == [0, 36, 72, 108, 144] &&
+                      narrow["labels"] as? [Int] == [1] && scrolled == 25,
+                      "Narrow numeric wrap, logical numbering or scrolling differs")
+            try check(wide["viewport"] as? CGFloat == 638 && wide["lineStarts"] as? [Int] == [0, 84] &&
+                      cleared["viewport"] as? CGFloat == 638 && cleared["labels"] as? [Int] == [1, 2, 3],
+                      "Widening or clearing the composer left the overflow gutter active")
+        }
+
+        view.applyTheme(dark: true)
+        resize(to: 320)
+        let longDraft = String(repeating: "同一长行 123 abc ", count: 3_200)
+        let insert = try await sample(view) { replace(longDraft) }
+        let edit = try await sample(view) {
+            editor.insertText("超", replacementRange: NSRange(location: editor.string.utf16.count, length: 0))
+            arrange()
+        }
+        let expand = try await sample(view) { resize(to: 650) }
+        let collapse = try await sample(view) { resize(to: 320) }
+        try check(editor.string == longDraft + "超", "Long draft changed after wrapping in both widths")
+        let clear = try await sample(view) { replace("") }
+        evidence["longDraft"] = ["characters": longDraft.utf16.count, "insert": insert, "edit": edit,
+                                 "expand": expand, "collapse": collapse, "clear": clear]
+        let json = try JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys])
+        FileHandle.standardOutput.write(json + Data([10]))
+        controller.close()
+        await controller.finishCleanup()
+        window.close()
+    }
+
     private struct AlignmentSample: Encodable {
         let rulerFont: String
         let typingFont: String
@@ -153,6 +281,10 @@ private struct ComposerProbe {
         return runs
     }
     #else
+    private static func numericWrap() async throws {
+        throw Failure(errorDescription: "The legacy composer fixture has no native ruler")
+    }
+
     private static func alignment() async throws {
         throw Failure(errorDescription: "The legacy composer fixture has no native ruler")
     }

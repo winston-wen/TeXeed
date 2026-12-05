@@ -1,0 +1,349 @@
+{
+  "baseline": "ecfd5a9",
+  "browser": "159.0.8154.6",
+  "viewport": [
+    1000,
+    850
+  ],
+  "dpr": 2,
+  "warmupPairs": 2,
+  "method": "Direct native textarea input event, style measurement and two animation frames. Browser scrollbars visible.",
+  "samples": [
+    {
+      "before": {
+        "narrow": {
+          "x": 0,
+          "visible": 294,
+          "scroll": 20,
+          "synchronousMs": 0.5,
+          "settledMs": 16.5
+        },
+        "wide": {
+          "x": 0,
+          "visible": 634,
+          "scroll": 0,
+          "synchronousMs": 0.7000000029802322,
+          "settledMs": 34.70000000298023
+        },
+        "clear": {
+          "x": 0,
+          "visible": 304,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 33.400000005960464
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "x": 2,
+          "visible": 294,
+          "scroll": 40,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 22.399999991059303
+        },
+        "wide": {
+          "x": 2,
+          "visible": 638,
+          "scroll": 0,
+          "synchronousMs": 0.6000000089406967,
+          "settledMs": 33.400000005960464
+        },
+        "clear": {
+          "x": 2,
+          "visible": 308,
+          "scroll": 0,
+          "synchronousMs": 0.29999999701976776,
+          "settledMs": 33.20000000298023
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "x": 2,
+          "visible": 294,
+          "scroll": 40,
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 22.599999994039536
+        },
+        "wide": {
+          "x": 2,
+          "visible": 638,
+          "scroll": 0,
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 33.30000001192093
+        },
+        "clear": {
+          "x": 2,
+          "visible": 308,
+          "scroll": 0,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 31.69999998807907
+        }
+      },
+      "before": {
+        "narrow": {
+          "x": 0,
+          "visible": 294,
+          "scroll": 20,
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 22.5
+        },
+        "wide": {
+          "x": 0,
+          "visible": 634,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 33.29999999701977
+        },
+        "clear": {
+          "x": 0,
+          "visible": 304,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 33.29999999701977
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "x": 0,
+          "visible": 294,
+          "scroll": 20,
+          "synchronousMs": 0.6000000089406967,
+          "settledMs": 19.400000005960464
+        },
+        "wide": {
+          "x": 0,
+          "visible": 634,
+          "scroll": 0,
+          "synchronousMs": 0.5999999940395355,
+          "settledMs": 33.3999999910593
+        },
+        "clear": {
+          "x": 0,
+          "visible": 304,
+          "scroll": 0,
+          "synchronousMs": 0.30000001192092896,
+          "settledMs": 31.30000001192093
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "x": 2,
+          "visible": 294,
+          "scroll": 40,
+          "synchronousMs": 0.5,
+          "settledMs": 21.099999994039536
+        },
+        "wide": {
+          "x": 2,
+          "visible": 638,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 34.900000005960464
+        },
+        "clear": {
+          "x": 2,
+          "visible": 308,
+          "scroll": 0,
+          "synchronousMs": 0.29999999701976776,
+          "settledMs": 33.20000000298023
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "x": 2,
+          "visible": 294,
+          "scroll": 40,
+          "synchronousMs": 0.29999999701976776,
+          "settledMs": 23
+        },
+        "wide": {
+          "x": 2,
+          "visible": 638,
+          "scroll": 0,
+          "synchronousMs": 0.5999999940395355,
+          "settledMs": 34.599999994039536
+        },
+        "clear": {
+          "x": 2,
+          "visible": 308,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 32.1000000089407
+        }
+      },
+      "before": {
+        "narrow": {
+          "x": 0,
+          "visible": 294,
+          "scroll": 20,
+          "synchronousMs": 0.5,
+          "settledMs": 22.399999991059303
+        },
+        "wide": {
+          "x": 0,
+          "visible": 634,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 33.30000001192093
+        },
+        "clear": {
+          "x": 0,
+          "visible": 304,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 33.29999999701977
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "x": 0,
+          "visible": 294,
+          "scroll": 20,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 21.299999997019768
+        },
+        "wide": {
+          "x": 0,
+          "visible": 634,
+          "scroll": 0,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 33.20000000298023
+        },
+        "clear": {
+          "x": 0,
+          "visible": 304,
+          "scroll": 0,
+          "synchronousMs": 0.29999999701976776,
+          "settledMs": 33.3999999910593
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "x": 2,
+          "visible": 294,
+          "scroll": 40,
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 19.799999997019768
+        },
+        "wide": {
+          "x": 2,
+          "visible": 638,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 33.79999999701977
+        },
+        "clear": {
+          "x": 2,
+          "visible": 308,
+          "scroll": 0,
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 34.6000000089407
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "x": 2,
+          "visible": 294,
+          "scroll": 40,
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 17.30000001192093
+        },
+        "wide": {
+          "x": 2,
+          "visible": 638,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 35
+        },
+        "clear": {
+          "x": 2,
+          "visible": 308,
+          "scroll": 0,
+          "synchronousMs": 0.5999999940395355,
+          "settledMs": 32.3999999910593
+        }
+      },
+      "before": {
+        "narrow": {
+          "x": 0,
+          "visible": 294,
+          "scroll": 20,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 21.899999991059303
+        },
+        "wide": {
+          "x": 0,
+          "visible": 634,
+          "scroll": 0,
+          "synchronousMs": 0.6000000089406967,
+          "settledMs": 32.20000000298023
+        },
+        "clear": {
+          "x": 0,
+          "visible": 304,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 34.5
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "x": 0,
+          "visible": 294,
+          "scroll": 20,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 22.5
+        },
+        "wide": {
+          "x": 0,
+          "visible": 634,
+          "scroll": 0,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 33.29999999701977
+        },
+        "clear": {
+          "x": 0,
+          "visible": 304,
+          "scroll": 0,
+          "synchronousMs": 0.5,
+          "settledMs": 33.5
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "x": 2,
+          "visible": 294,
+          "scroll": 40,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 20.5
+        },
+        "wide": {
+          "x": 2,
+          "visible": 638,
+          "scroll": 0,
+          "synchronousMs": 0.3999999910593033,
+          "settledMs": 33.29999999701977
+        },
+        "clear": {
+          "x": 2,
+          "visible": 308,
+          "scroll": 0,
+          "synchronousMs": 0.4000000059604645,
+          "settledMs": 33.400000005960464
+        }
+      }
+    }
+  ]
+}
