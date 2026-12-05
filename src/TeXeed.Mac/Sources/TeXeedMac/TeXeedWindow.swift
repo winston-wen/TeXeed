@@ -52,7 +52,13 @@ enum TeXeedTextContextMenu {
 class TeXeedWindow: NSWindow {
     private let textContext = TeXeedTextContextRouter()
     private var captionMenu: CaptionWindowMenu?
+    private struct FullscreenTransition {
+        let entering: Bool
+        let requestedPlacement: ProjectWindowPlacement?
+    }
+    private var fullscreenTransition: FullscreenTransition?
     private var fullscreenPlacement: ProjectWindowPlacement?
+    private var pendingPlacement: ProjectWindowPlacement?
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
 
@@ -61,31 +67,113 @@ class TeXeedWindow: NSWindow {
     }
 
     var projectWindowPlacement: ProjectWindowPlacement {
-        if let fullscreenPlacement { return fullscreenPlacement }
+        if let pendingPlacement { return pendingPlacement }
+        if let fullscreenPlacement, fullscreenTransition?.entering != false { return fullscreenPlacement }
+        if let fullscreenPlacement {
+            return ProjectWindowPlacement(frame: fullscreenPlacement.frame, maximized: fullscreenPlacement.maximized)
+        }
+        return ordinaryPlacement
+    }
+
+    private var ordinaryPlacement: ProjectWindowPlacement {
         let ordinaryFrame = captionMenu?.ordinaryFrame
         return ProjectWindowPlacement(frame: ordinaryFrame ?? frame, maximized: ordinaryFrame != nil && !isMiniaturized)
     }
 
     func restoreProjectWindowPlacement(_ placement: ProjectWindowPlacement) {
-        let screens = NSScreen.screens.map(\.frame)
-        let frame = placement.fittedFrame(screens: screens, minimum: minSize)
-        if let fullscreenPlacement {
-            self.fullscreenPlacement = ProjectWindowPlacement(frame: frame ?? fullscreenPlacement.frame,
-                                                              maximized: placement.maximized)
+        let fitted = placement.fittedFrame(screens: NSScreen.screens.map(\.frame), minimum: minSize)
+        if !placement.fullscreen, fullscreenTransition == nil, fullscreenPlacement == nil {
+            pendingPlacement = nil
+            applyOrdinaryPlacement(frame: fitted, maximized: placement.maximized)
             return
         }
-        if isMiniaturized { deminiaturize(nil) }
-        captionMenu?.restorePlacement(frame: frame, maximized: placement.maximized)
+        pendingPlacement = ProjectWindowPlacement(frame: fitted ?? projectWindowPlacement.frame,
+                                                  maximized: placement.maximized, fullscreen: placement.fullscreen)
+        advanceProjectPlacement()
     }
 
-    func capturePlacementForFullscreen() {
-        if fullscreenPlacement == nil { fullscreenPlacement = projectWindowPlacement }
+    func resumeProjectFullscreenRestore() {
+        guard pendingPlacement != nil else { return }
+        // AppKit may still be finishing a Space animation inside the delegate callback.
+        DispatchQueue.main.async { [weak self] in self?.advanceProjectPlacement() }
     }
 
-    func restorePlacementAfterFullscreen() {
-        guard let placement = fullscreenPlacement else { return }
+    func discardPendingProjectPlacement() {
+        pendingPlacement = nil
+        if let fullscreenTransition {
+            self.fullscreenTransition = FullscreenTransition(entering: fullscreenTransition.entering, requestedPlacement: nil)
+        }
+    }
+
+    func windowWillChangeFullscreen(entering: Bool) {
+        if fullscreenTransition == nil {
+            // The platform's green button or the application's menu started the transition.
+            pendingPlacement = nil
+            fullscreenTransition = FullscreenTransition(entering: entering, requestedPlacement: nil)
+        }
+        if entering, fullscreenPlacement == nil { captureOrdinaryPlacement() }
+    }
+
+    func windowDidChangeFullscreen(entered: Bool) {
+        if !entered { leaveFullscreenPlacement() }
+        fullscreenTransition = nil
+        resumeProjectFullscreenRestore()
+    }
+
+    func windowFailedToChangeFullscreen(entering: Bool) {
+        let failedPlacement = fullscreenTransition?.requestedPlacement
+        if entering { leaveFullscreenPlacement() }
+        fullscreenTransition = nil
+        if let pendingPlacement, pendingPlacement != failedPlacement {
+            resumeProjectFullscreenRestore()
+        } else if entering {
+            // Give the window another chance on activation without spinning on a failed request.
+            pendingPlacement = failedPlacement
+        }
+    }
+
+    var canRequestNativeFullscreen: Bool {
+        NSApp.isActive && isKeyWindow && isVisible && attachedSheet == nil
+    }
+
+    func requestNativeFullscreen() { toggleFullScreen(nil) }
+
+    private func advanceProjectPlacement() {
+        guard fullscreenTransition == nil, let placement = pendingPlacement else { return }
+        if fullscreenPlacement != nil {
+            guard canRequestNativeFullscreen else { return }
+            fullscreenTransition = FullscreenTransition(entering: false, requestedPlacement: placement)
+            requestNativeFullscreen()
+            return
+        }
+        applyOrdinaryPlacement(placement)
+        guard placement.fullscreen else { pendingPlacement = nil; return }
+        guard canRequestNativeFullscreen else { return }
+        pendingPlacement = nil
+        captureOrdinaryPlacement()
+        fullscreenTransition = FullscreenTransition(entering: true, requestedPlacement: fullscreenPlacement)
+        requestNativeFullscreen()
+    }
+
+    private func captureOrdinaryPlacement() {
+        let placement = ordinaryPlacement
+        fullscreenPlacement = ProjectWindowPlacement(frame: placement.frame, maximized: placement.maximized, fullscreen: true)
+    }
+
+    private func leaveFullscreenPlacement() {
+        let placement = fullscreenPlacement
         fullscreenPlacement = nil
-        restoreProjectWindowPlacement(placement)
+        if pendingPlacement == nil, let placement { applyOrdinaryPlacement(placement) }
+    }
+
+    private func applyOrdinaryPlacement(_ placement: ProjectWindowPlacement) {
+        let fitted = placement.fittedFrame(screens: NSScreen.screens.map(\.frame), minimum: minSize)
+        applyOrdinaryPlacement(frame: fitted, maximized: placement.maximized)
+    }
+
+    private func applyOrdinaryPlacement(frame: NSRect?, maximized: Bool) {
+        if isMiniaturized { deminiaturize(nil) }
+        captionMenu?.restorePlacement(frame: frame, maximized: maximized)
     }
 
     func cancelCaptionAdjustment() { captionMenu?.cancelAdjustment() }

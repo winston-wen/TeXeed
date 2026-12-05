@@ -149,6 +149,7 @@ import UniformTypeIdentifiers
         if waitForMarkdownEdit({ _ in sender.terminate(nil) }) { return .terminateCancel }
         persistView()
         guard state.closeProject(afterSaving: { sender.terminate(nil) }) else { return .terminateCancel }
+        window.discardPendingProjectPlacement()
         let cleanup = aiControllers.filter(\.hasCleanup)
         let retiring = Array(conversationCleanup.values)
         let focusWrites = conversationFocusWrites.values.map(\.task)
@@ -186,25 +187,47 @@ import UniformTypeIdentifiers
     func windowDidMiniaturize(_ notification: Notification) { queueViewPersistence() }
     func windowDidDeminiaturize(_ notification: Notification) { queueViewPersistence() }
 
-    func windowWillEnterFullScreen(_ notification: Notification) {
-        window.capturePlacementForFullscreen()
+    func applicationDidBecomeActive(_ notification: Notification) { window.resumeProjectFullscreenRestore() }
+    func windowDidBecomeKey(_ notification: Notification) { window.resumeProjectFullscreenRestore() }
+    func windowDidEndSheet(_ notification: Notification) { window.resumeProjectFullscreenRestore() }
+    func windowWillClose(_ notification: Notification) {
+        window.discardPendingProjectPlacement()
+        fullscreenMenu?.stop()
+        fullscreenMenu = nil
     }
 
+    func windowWillEnterFullScreen(_ notification: Notification) { window.windowWillChangeFullscreen(entering: true) }
+
     func windowDidEnterFullScreen(_ notification: Notification) {
-        if let menu = NSApp.mainMenu { fullscreenMenu = FullscreenMenu(window: window, mainMenu: menu) }
+        window.windowDidChangeFullscreen(entered: true)
+        startFullscreenMenu()
+        queueViewPersistence()
     }
 
     func windowWillExitFullScreen(_ notification: Notification) {
+        window.windowWillChangeFullscreen(entering: false)
         fullscreenMenu?.stop()
         fullscreenMenu = nil
     }
 
     func windowDidExitFullScreen(_ notification: Notification) {
-        window.restorePlacementAfterFullscreen()
+        window.windowDidChangeFullscreen(entered: false)
+        queueViewPersistence()
     }
 
     func windowDidFailToEnterFullScreen(_ sender: NSWindow) {
-        window.restorePlacementAfterFullscreen()
+        window.windowFailedToChangeFullscreen(entering: true)
+        queueViewPersistence()
+    }
+
+    func windowDidFailToExitFullScreen(_ sender: NSWindow) {
+        window.windowFailedToChangeFullscreen(entering: false)
+        startFullscreenMenu()
+        queueViewPersistence()
+    }
+
+    private func startFullscreenMenu() {
+        if fullscreenMenu == nil, let menu = NSApp.mainMenu { fullscreenMenu = FullscreenMenu(window: window, mainMenu: menu) }
     }
 
     func windowDidResignKey(_ notification: Notification) {

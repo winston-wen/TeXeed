@@ -18,7 +18,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 FIXTURE = "\\documentclass{{article}}\n\\begin{{document}}\n{title} fixture.\n\\end{{document}}\n"
-FILES = {"A/main.tex": "A", "B/main.tex": "B", "C/main.tex": "C", "E/main.tex": "E",
+FILES = {"A/main.tex": "A", "B/main.tex": "B", "C/main.tex": "C", "D/main.tex": "D", "E/main.tex": "E",
+         "F/main.tex": "F", "G/main.tex": "G", "Unknown/main.tex": "Unknown",
          "S/main.tex": "S", "S/other.tex": "other", "Invalid/max.tex": "max", "Invalid/normal.tex": "normal"}
 
 
@@ -40,7 +41,7 @@ def build(run, name, revision=None):
     end = delegate.index("@MainActor final class AppDelegate", start)
     delegate = delegate[:start] + delegate[end:]
     delegate = delegate.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
-    delegate = delegate.replace("        window.makeKeyAndOrderFront(nil)\n", "        window.orderBack(nil)\n", 1)
+    delegate = delegate.replace("        window.makeKeyAndOrderFront(nil)\n", "", 1)
     delegate = delegate.replace("private let defaults = UserDefaults.standard",
                                 'private let defaults = UserDefaults(suiteName: ProcessInfo.processInfo.environment["TEXEED_FRAME_DEFAULTS"]!)!')
     delegate = delegate.replace('        window.setFrameAutosaveName("TeXeed Main")\n', "", 1)
@@ -48,12 +49,13 @@ def build(run, name, revision=None):
                                 "        state.onError = { fputs(\"Bridge error: \\($0)\\n\", stderr) }")
     delegate += "\nextension AppDelegate { var probeReady: Bool { state.entry != nil && !state.opening } }\n"
     files["AppDelegate.swift"] = delegate
+    files["Probe.swift"] = (HERE / "Probe.swift").read_text()
     for file, source in files.items():
         (destination / file).write_text(source)
     flags = [] if revision else ["-D", "PROJECT_FRAME_CANDIDATE"]
     binary = destination / "probe"
     subprocess.run(["swiftc", "-swift-version", "5", "-O", "-j", "6", "-parse-as-library", *flags,
-                    *sorted(destination.glob("*.swift")), HERE / "Probe.swift", "-o", binary],
+                    *sorted(destination.glob("*.swift")), "-o", binary],
                    check=True, timeout=300)
     return binary
 
@@ -112,7 +114,8 @@ def main():
     try:
         verification = {"switchProjects": execute(candidate, env, run / "functional/probe.log")}
         verification["minimizedThenClosed"] = execute(candidate, env, run / "functional/seed-e.log", "--seed-e")
-        for target in ("a", "b", "e"):
+        verification["fullscreenThenClosed"] = execute(candidate, env, run / "functional/seed-d.log", "--seed-d")
+        for target in ("a", "b", "d", "e"):
             verification["coldLaunch" + target.upper()] = execute(candidate, env, run / f"functional/cold-{target}.log", f"--resume-{target}")
     finally:
         discard_preferences(env)
@@ -148,13 +151,13 @@ def main():
                         "swift": next(line for line in output("swiftc", "--version").splitlines() if "Apple Swift version" in line)},
         "bridgeSha256": hashlib.sha256(bridge.read_bytes()).hexdigest(),
         "fixtureSha256": hashlib.sha256(json.dumps({path: FIXTURE.format(title=title) for path, title in FILES.items()}).encode()).hexdigest(),
-        "conditions": {"windows": "AppKit accessory app, ordered behind existing windows; no native Space transitions",
+        "conditions": {"windows": "AppKit application with prohibited activation policy and a never-ordered window; native Space operations are captured without dispatch",
                        "configuration": "Optimized Swift with name-scoped preferences and Core data per process; global frame autosave disabled; cached-only PDF",
                        "readyMs": "Open dispatch to selected project's editable source, sampled at 4 ms",
-                       "displayedMs": "Through synchronous layout, display and Core Animation flush",
+                       "displayedMs": "Through test-driven fullscreen completion callbacks where requested, then layout, offscreen display and Core Animation flush",
                        "settledMs": "Through another 380 ms after display to include the 350 ms persistence debounce",
                        "liveMallocBytes": "Change in live malloc-zone bytes from before opening to settled stage",
-                       "visibleControls": "Available NSControl descendants with nonempty visible rect and no hidden ancestor"},
+                       "visibleControls": "NSControl descendants with bounds intersecting the content root and no hidden ancestor in the hidden layout"},
         "pairs": pairs,
         "pairedMedianChange": changes,
     }

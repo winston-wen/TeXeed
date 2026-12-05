@@ -3,15 +3,18 @@ import AppKit
 struct ProjectWindowPlacement: Equatable {
     let frame: NSRect?
     let maximized: Bool
+    let fullscreen: Bool
 
-    init(frame: NSRect?, maximized: Bool) {
+    init(frame: NSRect?, maximized: Bool, fullscreen: Bool = false) {
         self.frame = frame
         self.maximized = maximized
+        self.fullscreen = fullscreen
     }
 
     init?(record: [String: Any]) {
         guard record["version"] as? Int == 1 else { return nil }
         maximized = record["maximized"] as? Bool ?? false
+        fullscreen = record["fullscreen"] as? Bool ?? false
         if let x = record["x"] as? Double, let y = record["y"] as? Double,
            let width = record["width"] as? Double, let height = record["height"] as? Double {
             frame = NSRect(x: x, y: y, width: width, height: height)
@@ -21,7 +24,7 @@ struct ProjectWindowPlacement: Equatable {
     }
 
     var record: [String: Any] {
-        var result: [String: Any] = ["version": 1, "maximized": maximized]
+        var result: [String: Any] = ["version": 1, "maximized": maximized, "fullscreen": fullscreen]
         if let frame {
             result["x"] = Double(frame.origin.x)
             result["y"] = Double(frame.origin.y)
