@@ -61,7 +61,7 @@ import AppKit
               let editor = documentView as? NSTextView, let storage = editor.textStorage,
               let container = editor.textContainer else { return }
         let width = bounds.width - ruler.ruleThickness - Self.rightInset + Self.fragmentInset
-        let visibleHeight = bounds.height - AIComposerLineNumbers.topPadding - AIComposerLineNumbers.bottomPadding
+        let visibleHeight = contentView.bounds.height
         guard width > Self.fragmentInset * 2, visibleHeight > 0 else { return }
         let fitSize = CGSize(width: width, height: visibleHeight)
         guard lastFitSize != fitSize else { return }

@@ -87,21 +87,26 @@ async function checkNumericWrap(page) {
   const size = width => field.evaluate((node, width) => { node.style.width = width ? width + 'px' : ''; }, width);
   const geometry = () => field.evaluate(node => {
     const style = getComputedStyle(node);
+    const editor = node.closest('.code-editor');
+    const outer = editor.getBoundingClientRect();
+    const inner = node.getBoundingClientRect();
     return [parseFloat(style.paddingLeft), node.clientWidth - parseFloat(style.paddingRight),
-      Math.max(0, node.scrollHeight - node.clientHeight)];
+      Math.max(0, node.scrollHeight - node.clientHeight), inner.top - outer.top, inner.height,
+      outer.bottom - inner.bottom, editor.querySelector('.line-numbers').clientHeight];
   });
   await field.fill('');
   await size(320);
-  assert.deepEqual(await geometry(), [2, 308, 0]);
+  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 60]);
   await field.fill(draft);
-  assert.deepEqual(await geometry(), [2, 294, 40]);
+  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 60]);
+  assert.equal(await field.evaluate(node => { node.scrollTop = 1000; return node.scrollTop; }), 40);
   await size(650);
-  assert.deepEqual(await geometry(), [2, 638, 0]);
+  assert.deepEqual(await geometry(), [2, 638, 0, 12, 60, 9, 60]);
   assert.equal(await field.inputValue(), draft);
   await size(320);
-  assert.deepEqual(await geometry(), [2, 294, 40]);
+  assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 60]);
   await field.fill('');
-  assert.deepEqual(await geometry(), [2, 308, 0]);
+  assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 60]);
   await size(0);
 }
 
@@ -141,6 +146,9 @@ async function checkNumericWrap(page) {
       await page.keyboard.press('ArrowUp');
       const resized = await page.locator('.composer-shell').boundingBox();
       assert(Math.abs(resized.y + resized.height - 850) < 1);
+      assert.equal(await page.locator('#composer').evaluate(field => field.clientHeight), 80);
+      await page.keyboard.press('Home');
+      assert.equal(await page.locator('#composer').evaluate(field => field.clientHeight), 60);
       assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
       assert.deepEqual(errors, []);
       await page.close();

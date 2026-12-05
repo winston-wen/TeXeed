@@ -230,7 +230,7 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .activity-numbers pre { text-align:right; padding-right:8px }
 
 /* Composer uses one shell and one control baseline. */
-.composer-shell { --corner-radius:24px; --control-size:24px; --editor-top:13px; grid-row:4; position:relative; border-top:1px solid var(--guide); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
+.composer-shell { --corner-radius:24px; --control-size:24px; grid-row:4; position:relative; border-top:1px solid var(--guide); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
 .composer-shell:focus-within { border-top-color:#cf8fa09c }
 .composer-input { width:100%; display:block; border:0; background:transparent; min-height:56px; max-height:150px; padding:12px var(--text-inset); font:15px/22px var(--editor-font) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
@@ -267,11 +267,11 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .editor-action { grid-column:3; grid-row:1; align-self:end; width:30px; height:30px; padding:4px; margin:2px; color:#261c20; background:var(--focus) }
 .editor-action svg { width:18px; height:18px }
 .editor-measure { position:absolute; visibility:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:break-word; top:0; left:0 }
-.composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0 auto; width:min(1100px,calc(100% - 40px)); grid-template-columns:minmax(calc(var(--text-inset) - 1px),max-content) minmax(0,1fr) }
-.composer-shell>.code-editor textarea { height:81px; min-height:calc(var(--editor-top) + 28px); max-height:none; padding:var(--editor-top) 12px 8px 2px; font:15px/20px var(--composer-face) }
+.composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0 auto; width:min(1100px,calc(100% - 40px)); height:81px; padding-block:12px 9px; grid-template-columns:minmax(calc(var(--text-inset) - 1px),max-content) minmax(0,1fr); grid-template-rows:minmax(0,1fr) }
+.composer-shell>.code-editor textarea { height:100%; min-height:0; max-height:none; padding:0 12px 0 2px; font:15px/20px var(--composer-face) }
 .composer-shell>.code-editor textarea::-webkit-scrollbar { width:14px }
-.composer-shell .line-numbers { justify-self:end; font:15px/20px var(--composer-face); padding:var(--editor-top) 9px 8px 0; background:transparent; border:0 }
-.composer-shell .line-numbers>div { top:var(--editor-top); right:9px }
+.composer-shell .line-numbers { justify-self:end; font:15px/20px var(--composer-face); padding:0 9px 0 0; background:transparent; border:0 }
+.composer-shell .line-numbers>div { top:0; right:9px }
 .composer-shell .line-numbers span { min-height:20px }
 
 /* Annotation and snapshot surfaces. */
@@ -1421,13 +1421,13 @@ function mountEditors(root){for(const field of root.querySelectorAll('textarea')
  field.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||(composerOnMac&&event.metaKey))&&!event.shiftKey&&!event.altKey&&(field.dataset.question||field.id==='annotation-input')){event.preventDefault();event.stopPropagation();const id=field.dataset.question||editing;if(!event.repeat&&!event.isComposing&&id)confirmAnnotation(id);}else if(event.key==='Tab'){event.preventDefault();field.setRangeText('    ',field.selectionStart,field.selectionEnd,'end');field.dispatchEvent(new Event('input',{bubbles:true}));}});updateEditor(field);
  }}
 function updateEditor(field){const box=field.closest('.code-editor');if(!box||!field.clientWidth)return;const style=getComputedStyle(field),measure=document.createElement('div');measure.className='editor-measure';measure.style.font=style.font;measure.style.lineHeight=style.lineHeight;measure.style.width=(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px';measure.style.tabSize=style.tabSize;box.append(measure);const lineHeight=parseFloat(style.lineHeight)||24,lines=field.value.split('\n');if(field.id==='composer')while(lines.length<3)lines.push('');const heights=lines.map(line=>{measure.textContent=line||' ';return Math.max(lineHeight,measure.getBoundingClientRect().height);});measure.remove();if(field.id==='composer'||field.id==='annotation-input')box.querySelector('.line-numbers').style.width='calc('+String(heights.length).length+'ch + 8px)';box.querySelector('.line-numbers>div').innerHTML=heights.map((height,i)=>'<span style="height:'+height+'px">'+(i+1)+'</span>').join('');box.querySelector('.line-numbers>div').style.transform='translateY(-'+field.scrollTop+'px)';}
-function restoreComposerHeight(){const field=$('composer');field.style.height=Math.max(41,Math.min(composerHeights.get(current().id)||81,Math.max(41,$('chat').clientHeight*.65)))+'px';}
+function restoreComposerHeight(){const editor=$('composer').closest('.code-editor');editor.style.height=Math.max(41,Math.min(composerHeights.get(current().id)||81,Math.max(41,$('chat').clientHeight*.65)))+'px';}
 function resizeComposer(height){composerHeights.set(current().id,height);restoreComposerHeight();updateEditor($('composer'));}
-function installComposerResize(){const grip=document.createElement('div');grip.className='composer-resize';grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','horizontal');grip.setAttribute('aria-label','调整编辑栏高度');grip.tabIndex=0;$('composer').closest('.composer-shell').prepend(grip);let start;
- grip.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();start={y:e.clientY,height:$('composer').clientHeight};grip.setPointerCapture(e.pointerId);};
+function installComposerResize(){const grip=document.createElement('div');grip.className='composer-resize';grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','horizontal');grip.setAttribute('aria-label','调整编辑栏高度');grip.tabIndex=0;const editor=$('composer').closest('.code-editor');editor.closest('.composer-shell').prepend(grip);let start;
+ grip.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();start={y:e.clientY,height:editor.clientHeight};grip.setPointerCapture(e.pointerId);};
  grip.onpointermove=e=>{if(start)resizeComposer(start.height+start.y-e.clientY);};
  grip.onpointerup=grip.onpointercancel=()=>{start=null;};
- grip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();resizeComposer(e.key==='Home'?81:$('composer').clientHeight+(e.key==='ArrowUp'?20:-20));}};
+ grip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();resizeComposer(e.key==='Home'?81:editor.clientHeight+(e.key==='ArrowUp'?20:-20));}};
 }
 $('thread').addEventListener('toggle',e=>{
  const entry=e.target,key=entry.dataset.activityRecord;

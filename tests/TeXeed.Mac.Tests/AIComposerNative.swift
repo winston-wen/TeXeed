@@ -52,6 +52,7 @@ private struct ComposerProbe {
         controller.show(root: CommandLine.arguments[1])
         try await wait { editor.isEditable }
         let recordOnly = CommandLine.arguments.contains("--record-numeric")
+        let captureViewport = CommandLine.arguments.contains("--capture-viewport")
         let draft = String(repeating: "123 ", count: 38)
 
         func arrange() {
@@ -74,6 +75,12 @@ private struct ComposerProbe {
             bounds.origin.y = editor.frame.minY + position
             clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
             scroll.reflectScrolledClipView(clip)
+        }
+        func viewportInsets() -> [CGFloat] {
+            guard let area = scroll.superview else { return [] }
+            let top = area.isFlipped ? scroll.frame.minY - area.bounds.minY : area.bounds.maxY - scroll.frame.maxY
+            let bottom = area.bounds.height - top - scroll.frame.height
+            return [top, scroll.contentView.bounds.height, bottom]
         }
         func snapshot() -> [String: Any] {
             scrollTo(0)
@@ -112,16 +119,28 @@ private struct ComposerProbe {
             replace("123\n123\n123\n")
             let fourWithTrailingNewline = width()
             replace(draft)
+            let selected = NSRange(location: 4, length: 21)
+            editor.setSelectedRange(selected)
             let narrow = snapshot()
             scrollTo(25)
             let scrolled = scroll.contentView.documentVisibleRect.minY
+            let scrollLabels = ruler.visibleLabels().map(\.number)
+            if captureViewport, let area = scroll.superview { capture(area, "numeric-\(theme)-scroll25") }
+            scrollTo(1000)
+            let bottom = scroll.contentView.documentVisibleRect.minY
+            let bottomLabels = ruler.visibleLabels().map(\.number)
+            if captureViewport, let area = scroll.superview { capture(area, "numeric-\(theme)-bottom") }
+            let insets = viewportInsets()
             resize(to: 650)
             let wide = snapshot()
-            try check(editor.string == draft, "Resizing or scrolling changed the numeric draft")
+            if captureViewport, let area = scroll.superview { capture(area, "numeric-\(theme)-wide") }
+            try check(editor.string == draft && editor.selectedRange() == selected,
+                      "Resizing or scrolling changed the numeric draft or its selection")
             replace("")
             let cleared = snapshot()
             evidence[theme] = ["empty": empty, "filled": filled, "narrow": narrow, "wide": wide,
                                "cleared": cleared, "scroll": scrolled,
+                               "bottom": bottom, "scrollLabels": scrollLabels, "bottomLabels": bottomLabels, "verticalViewport": insets,
                                "viewportWithTrailingNewline": [threeWithTrailingNewline, fourWithTrailingNewline]]
             guard !recordOnly else { continue }
             try check(editor.font?.fontName.hasPrefix("Sarasa-Mono-SC") == true, "This Windows comparison requires Sarasa Mono SC")
@@ -134,9 +153,32 @@ private struct ComposerProbe {
             try check(narrow["viewport"] as? CGFloat == 294 && narrow["lineStarts"] as? [Int] == [0, 36, 72, 108, 144] &&
                       narrow["labels"] as? [Int] == [1] && scrolled == 25,
                       "Narrow numeric wrap, logical numbering or scrolling differs")
+            try check(insets == [12, 60, 9] && bottom == 40 && scrollLabels.isEmpty && bottomLabels.isEmpty,
+                      "The actual vertical viewport, scroll range or clipped line numbers differ")
             try check(wide["viewport"] as? CGFloat == 638 && wide["lineStarts"] as? [Int] == [0, 84] &&
+                      wide["labels"] as? [Int] == [1, 2] &&
                       cleared["viewport"] as? CGFloat == 638 && cleared["labels"] as? [Int] == [1, 2, 3],
                       "Widening or clearing the composer left the overflow gutter active")
+        }
+
+        if captureViewport {
+            let file = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("viewport-mention.txt")
+            try Data("Composer mention fixture".utf8).write(to: file)
+            replace("@viewport-mention")
+            guard let picker = all(view).compactMap({ $0 as? AIMentionPicker }).first, let area = scroll.superview else {
+                throw Failure(errorDescription: "Missing the composer mention picker")
+            }
+            try await wait { !picker.isHidden }
+            arrange()
+            let editorFrame = area.convert(area.bounds, to: view)
+            let gap = abs(picker.frame.minY - editorFrame.maxY)
+            try check(abs(gap - 3) < 0.5 && picker.frame.midY > editorFrame.maxY, "The picker shifted against the padded editor")
+            guard let enter = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r",
+                isARepeat: false, keyCode: 36) else { throw Failure(errorDescription: "Missing Return event") }
+            editor.keyDown(with: enter)
+            try await wait { editor.string == "@viewport-mention.txt " && picker.isHidden }
+            replace("")
         }
 
         view.applyTheme(dark: true)
@@ -308,7 +350,8 @@ private struct ComposerProbe {
         try check(empty.map(\.number) == [1, 2, 3] && composer.string.isEmpty, "Default labels did not reserve three blank rows")
         try check(zip(empty, empty.dropFirst()).allSatisfy { abs(abs($0.0.frame.midY - $0.1.frame.midY) - 20) < 0.5 },
                   "Blank labels did not align with the 20-point composition line grid")
-        try check(abs(scroll.bounds.height - 81) < 0.5 && abs(ruler.ruleThickness - 33) < 0.5, "Input or gutter dimensions differ from Windows")
+        try check(abs(scroll.bounds.height - 60) < 0.5 && abs((scroll.superview?.bounds.height ?? 0) - 81) < 0.5 &&
+                  abs(ruler.ruleThickness - 33) < 0.5, "Input or gutter dimensions differ from Windows")
         guard let intro = all(view).compactMap({ $0 as? NSTextField }).first(where: { $0.stringValue == "从一个问题，或一处圈点开始。" }) else {
             throw Failure(errorDescription: "Empty conversation help is missing")
         }
@@ -346,13 +389,13 @@ private struct ComposerProbe {
         }
         try drag(handle, by: 80, in: window)
         view.layoutSubtreeIfNeeded()
-        try check(abs(scroll.bounds.height - 161) < 0.5, "Dragging 80 points did not grow the editor and ruler")
+        try check(abs(scroll.bounds.height - 140) < 0.5, "Dragging 80 points did not grow the editor and ruler")
         try drag(handle, by: 1000, in: window)
         view.layoutSubtreeIfNeeded()
-        try check(abs(scroll.bounds.height - view.bounds.height * 0.65) < 0.5, "The native input could grow beyond 65% of the pane")
+        try check(abs(scroll.bounds.height + 21 - view.bounds.height * 0.65) < 0.5, "The native input could grow beyond 65% of the pane")
         try drag(handle, by: -1000, in: window)
         view.layoutSubtreeIfNeeded()
-        try check(abs(scroll.bounds.height - 41) < 0.5, "The native input could shrink below one row")
+        try check(abs(scroll.bounds.height - 20) < 0.5, "The native input could shrink below one row")
         try check(composer.string == wrapped + "\n" + remainder + "\n", "Resizing altered the draft")
         controller.close()
         await controller.finishCleanup()
@@ -366,7 +409,7 @@ private struct ComposerProbe {
         try await wait { restoredComposer.isEditable }
         reopened.layoutSubtreeIfNeeded()
         try check(restoredComposer.string == wrapped + "\n" + remainder + "\n", "Reopening lost the long draft or trailing newline")
-        try check(abs((restoredComposer.enclosingScrollView?.bounds.height ?? 0) - 81) < 0.5, "Reopening did not reset the editor height")
+        try check(abs((restoredComposer.enclosingScrollView?.bounds.height ?? 0) - 60) < 0.5, "Reopening did not reset the editor height")
         reloaded.close()
         await reloaded.finishCleanup()
         print("PASS native empty conversation, three-row editor, aligned wrap and scroll, resize limits and retained draft after reopen")

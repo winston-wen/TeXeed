@@ -130,6 +130,7 @@ enum AIKeychain {
     private var revisionResize: Task<Void, Never>?
     private let composer = AIComposer()
     private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
+    private weak var composerEditorArea: NSView?
     private var composerHeight: NSLayoutConstraint?
     private var requestedComposerHeight = AIComposerLineNumbers.defaultEditorHeight
     private var followUps: AIFollowUpQueueView?
@@ -306,6 +307,7 @@ enum AIKeychain {
         }
         revisionSurface?.applyTheme(palette)
         composer.backgroundColor = palette.sidebar
+        if let composerEditorArea { paint(composerEditorArea, palette.sidebar) }
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
         let regular = NSFont(name: "Sarasa Mono SC", size: 15)
@@ -626,13 +628,23 @@ enum AIKeychain {
         attach(references, to: root)
 
         let input = AIComposerViewport()
+        let editorArea = NSView()
+        composerEditorArea = editorArea
+        input.translatesAutoresizingMaskIntoConstraints = false
+        editorArea.addSubview(input)
+        NSLayoutConstraint.activate([
+            input.topAnchor.constraint(equalTo: editorArea.topAnchor, constant: AIComposerLineNumbers.topPadding),
+            input.bottomAnchor.constraint(equalTo: editorArea.bottomAnchor, constant: -AIComposerLineNumbers.bottomPadding),
+            input.leadingAnchor.constraint(equalTo: editorArea.leadingAnchor),
+            input.trailingAnchor.constraint(equalTo: editorArea.trailingAnchor)
+        ])
         composer.isRichText = false
         composer.allowsUndo = true
         let lines = NSMutableParagraphStyle()
         lines.minimumLineHeight = AIComposerLineNumbers.lineHeight
         lines.maximumLineHeight = AIComposerLineNumbers.lineHeight
         composer.defaultParagraphStyle = lines
-        composer.textContainerInset = NSSize(width: 0, height: AIComposerLineNumbers.topPadding)
+        composer.textContainerInset = .zero
         composer.isVerticallyResizable = true
         composer.autoresizingMask = [.width]
         composer.delegate = self
@@ -644,18 +656,18 @@ enum AIKeychain {
         followUpButtons.alignment = .centerX
         followUpButtons.edgeInsets = NSEdgeInsets(top: 8, left: 0, bottom: 0, right: 8)
         followUpButtons.widthAnchor.constraint(equalToConstant: 37).isActive = true
-        let editor = NSStackView(views: [input, followUpButtons])
+        let editor = NSStackView(views: [editorArea, followUpButtons])
         editor.alignment = .top
         editor.spacing = 0
         attach(editor, to: root)
         composerStack = root
         composerRow = editor
-        followUpButtons.heightAnchor.constraint(equalTo: input.heightAnchor).isActive = true
-        mentions.attach(to: self, above: input)
+        followUpButtons.heightAnchor.constraint(equalTo: editorArea.heightAnchor).isActive = true
+        mentions.attach(to: self, above: editorArea)
         mentions.onChoose = { [weak self] in self?.insertMention($0) }
         composer.mentionKey = { [weak self] in self?.mentions.handle($0) ?? false }
         composer.endMentions = { [weak self] in self?.mentions.dismiss() }
-        let height = input.heightAnchor.constraint(equalToConstant: requestedComposerHeight)
+        let height = editorArea.heightAnchor.constraint(equalToConstant: requestedComposerHeight)
         height.isActive = true
         composerHeight = height
         let resize = AIComposerResizeHandle(frame: .zero)
@@ -664,9 +676,9 @@ enum AIKeychain {
         resize.translatesAutoresizingMaskIntoConstraints = false
         addSubview(resize, positioned: .above, relativeTo: root)
         NSLayoutConstraint.activate([
-            resize.topAnchor.constraint(equalTo: input.topAnchor),
-            resize.leadingAnchor.constraint(equalTo: input.leadingAnchor),
-            resize.trailingAnchor.constraint(equalTo: input.trailingAnchor),
+            resize.topAnchor.constraint(equalTo: editorArea.topAnchor),
+            resize.leadingAnchor.constraint(equalTo: editorArea.leadingAnchor),
+            resize.trailingAnchor.constraint(equalTo: editorArea.trailingAnchor),
             resize.heightAnchor.constraint(equalToConstant: 4)
         ])
         resize.onDrag = { [weak self] delta in

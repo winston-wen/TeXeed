@@ -1,0 +1,4366 @@
+{
+  "baseline": "3057ef3 (B23 with horizontal wrap)",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "warmupPairs": 1,
+  "settleMs": 36,
+  "widths": [
+    320,
+    650
+  ],
+  "pairs": [
+    {
+      "candidate": {
+        "dark": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -735440,
+            "settledMs": 39.193666,
+            "synchronousMs": 0.576291,
+            "views": 73
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 67024,
+            "settledMs": 105.593125,
+            "synchronousMs": 65.376875,
+            "views": 73
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 23648,
+            "settledMs": 40.977125,
+            "synchronousMs": 1.593,
+            "views": 73
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -97872,
+            "settledMs": 100.247834,
+            "synchronousMs": 62.017167,
+            "views": 73
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1320688,
+            "settledMs": 108.098125,
+            "synchronousMs": 68.330792,
+            "views": 73
+          }
+        }
+      },
+      "before": {
+        "dark": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -729760,
+            "settledMs": 39.257333,
+            "synchronousMs": 0.545292,
+            "views": 72
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 61120,
+            "settledMs": 102.01625,
+            "synchronousMs": 62.644084,
+            "views": 72
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 22176,
+            "settledMs": 41.656541,
+            "synchronousMs": 1.496083,
+            "views": 72
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98048,
+            "settledMs": 99.143292,
+            "synchronousMs": 61.154042,
+            "views": 72
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1357808,
+            "settledMs": 106.550333,
+            "synchronousMs": 68.937916,
+            "views": 72
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "dark": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -729760,
+            "settledMs": 39.903959,
+            "synchronousMs": 0.485584,
+            "views": 72
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 61024,
+            "settledMs": 103.87275,
+            "synchronousMs": 63.751917,
+            "views": 72
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 28640,
+            "settledMs": 41.669125,
+            "synchronousMs": 1.567083,
+            "views": 72
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -97376,
+            "settledMs": 103.442666,
+            "synchronousMs": 63.324375,
+            "views": 72
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1311920,
+            "settledMs": 107.814083,
+            "synchronousMs": 68.378583,
+            "views": 72
+          }
+        }
+      },
+      "candidate": {
+        "dark": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -736256,
+            "settledMs": 39.256583,
+            "synchronousMs": 0.505917,
+            "views": 73
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 68288,
+            "settledMs": 104.67675,
+            "synchronousMs": 64.555583,
+            "views": 73
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 19296,
+            "settledMs": 41.533542,
+            "synchronousMs": 1.444125,
+            "views": 73
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98272,
+            "settledMs": 100.36375,
+            "synchronousMs": 61.467,
+            "views": 73
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1331536,
+            "settledMs": 106.5935,
+            "synchronousMs": 68.647917,
+            "views": 73
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "dark": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -736256,
+            "settledMs": 37.852958,
+            "synchronousMs": 0.53575,
+            "views": 73
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 67952,
+            "settledMs": 102.230958,
+            "synchronousMs": 62.602,
+            "views": 73
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 17440,
+            "settledMs": 39.826,
+            "synchronousMs": 1.424292,
+            "views": 73
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98384,
+            "settledMs": 98.677916,
+            "synchronousMs": 61.021208,
+            "views": 73
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1331600,
+            "settledMs": 107.168958,
+            "synchronousMs": 68.339083,
+            "views": 73
+          }
+        }
+      },
+      "before": {
+        "dark": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -729360,
+            "settledMs": 38.773709,
+            "synchronousMs": 0.556417,
+            "views": 72
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 66800,
+            "settledMs": 99.875875,
+            "synchronousMs": 63.349291,
+            "views": 72
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 27552,
+            "settledMs": 38.696334,
+            "synchronousMs": 1.439209,
+            "views": 72
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98496,
+            "settledMs": 99.839042,
+            "synchronousMs": 61.713708,
+            "views": 72
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1349712,
+            "settledMs": 104.830583,
+            "synchronousMs": 68.606166,
+            "views": 72
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "dark": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -729360,
+            "settledMs": 39.586916,
+            "synchronousMs": 0.520333,
+            "views": 72
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 61024,
+            "settledMs": 101.962333,
+            "synchronousMs": 61.830208,
+            "views": 72
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 13584,
+            "settledMs": 38.416125,
+            "synchronousMs": 1.42925,
+            "views": 72
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98880,
+            "settledMs": 100.526167,
+            "synchronousMs": 60.664625,
+            "views": 72
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1366928,
+            "settledMs": 106.295458,
+            "synchronousMs": 68.217166,
+            "views": 72
+          }
+        }
+      },
+      "candidate": {
+        "dark": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -736256,
+            "settledMs": 36.999958,
+            "synchronousMs": 0.501042,
+            "views": 73
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 73728,
+            "settledMs": 100.679458,
+            "synchronousMs": 62.568292,
+            "views": 73
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 26352,
+            "settledMs": 37.855167,
+            "synchronousMs": 1.439292,
+            "views": 73
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98256,
+            "settledMs": 99.058083,
+            "synchronousMs": 61.3225,
+            "views": 73
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1317472,
+            "settledMs": 106.322458,
+            "synchronousMs": 67.803083,
+            "views": 73
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "dark": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -736256,
+            "settledMs": 40.202125,
+            "synchronousMs": 0.552125,
+            "views": 73
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 67568,
+            "settledMs": 100.958916,
+            "synchronousMs": 61.154958,
+            "views": 73
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 22144,
+            "settledMs": 40.658958,
+            "synchronousMs": 1.420833,
+            "views": 73
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -97872,
+            "settledMs": 100.829625,
+            "synchronousMs": 60.655916,
+            "views": 73
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1326992,
+            "settledMs": 105.432375,
+            "synchronousMs": 66.389958,
+            "views": 73
+          }
+        }
+      },
+      "before": {
+        "dark": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -723840,
+            "settledMs": 38.587792,
+            "synchronousMs": 0.600375,
+            "views": 72
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 55456,
+            "settledMs": 103.446958,
+            "synchronousMs": 64.825625,
+            "views": 72
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 21824,
+            "settledMs": 39.747833,
+            "synchronousMs": 1.461833,
+            "views": 72
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98464,
+            "settledMs": 103.560625,
+            "synchronousMs": 63.413833,
+            "views": 72
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1324000,
+            "settledMs": 108.306833,
+            "synchronousMs": 70.144333,
+            "views": 72
+          }
+        }
+      }
+    },
+    {
+      "before": {
+        "dark": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -728944,
+            "settledMs": 39.883333,
+            "synchronousMs": 0.560875,
+            "views": 72
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 61584,
+            "settledMs": 101.550291,
+            "synchronousMs": 63.211083,
+            "views": 72
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 14096,
+            "settledMs": 41.255042,
+            "synchronousMs": 1.572042,
+            "views": 72
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98048,
+            "settledMs": 100.823041,
+            "synchronousMs": 62.06575,
+            "views": 72
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1367280,
+            "settledMs": 107.651583,
+            "synchronousMs": 67.577583,
+            "views": 72
+          }
+        }
+      },
+      "candidate": {
+        "dark": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -735040,
+            "settledMs": 40.711333,
+            "synchronousMs": 0.5455,
+            "views": 73
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 66688,
+            "settledMs": 99.352291,
+            "synchronousMs": 61.901083,
+            "views": 73
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 13408,
+            "settledMs": 41.58575,
+            "synchronousMs": 1.545625,
+            "views": 73
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -93008,
+            "settledMs": 101.077917,
+            "synchronousMs": 60.9435,
+            "views": 73
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1326000,
+            "settledMs": 108.341,
+            "synchronousMs": 68.369666,
+            "views": 73
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "dark": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 40,
+          "bottomLabels": [],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [],
+          "verticalViewport": [
+            12,
+            60,
+            9
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -735856,
+            "settledMs": 40.152625,
+            "synchronousMs": 0.498625,
+            "views": 73
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 69568,
+            "settledMs": 101.116375,
+            "synchronousMs": 62.263875,
+            "views": 73
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 22960,
+            "settledMs": 39.303417,
+            "synchronousMs": 1.50625,
+            "views": 73
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -90240,
+            "settledMs": 99.447334,
+            "synchronousMs": 60.568292,
+            "views": 73
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1324848,
+            "settledMs": 106.111667,
+            "synchronousMs": 67.91275,
+            "views": 73
+          }
+        }
+      },
+      "before": {
+        "dark": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "light": {
+          "bottom": 43,
+          "bottomLabels": [
+            2
+          ],
+          "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 638
+          },
+          "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "filled": {
+            "bodyBaselines": [
+              17,
+              37,
+              57
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              4,
+              8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17,
+              37,
+              57
+            ],
+            "viewport": 308
+          },
+          "narrow": {
+            "bodyBaselines": [
+              17,
+              37,
+              57,
+              77,
+              97
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1
+            ],
+            "lineStarts": [
+              0,
+              36,
+              72,
+              108,
+              144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+              17
+            ],
+            "viewport": 294
+          },
+          "scroll": 25,
+          "scrollLabels": [
+            1
+          ],
+          "verticalViewport": [
+            0,
+            81,
+            0
+          ],
+          "viewportWithTrailingNewline": [
+            308,
+            294
+          ],
+          "wide": {
+            "bodyBaselines": [
+              17,
+              37
+            ],
+            "firstX": [
+              2,
+              9.5,
+              17
+            ],
+            "labels": [
+              1,
+              2,
+              3
+            ],
+            "lineStarts": [
+              0,
+              84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+              17,
+              57,
+              77
+            ],
+            "viewport": 638
+          }
+        },
+        "longDraft": {
+          "characters": 41600,
+          "clear": {
+            "controls": 28,
+            "netHeapBytes": -723840,
+            "settledMs": 39.97075,
+            "synchronousMs": 0.56275,
+            "views": 72
+          },
+          "collapse": {
+            "controls": 28,
+            "netHeapBytes": 55456,
+            "settledMs": 103.783708,
+            "synchronousMs": 63.619833,
+            "views": 72
+          },
+          "edit": {
+            "controls": 28,
+            "netHeapBytes": 22272,
+            "settledMs": 41.675,
+            "synchronousMs": 1.457917,
+            "views": 72
+          },
+          "expand": {
+            "controls": 28,
+            "netHeapBytes": -98304,
+            "settledMs": 101.4915,
+            "synchronousMs": 62.295959,
+            "views": 72
+          },
+          "insert": {
+            "controls": 28,
+            "netHeapBytes": 1326928,
+            "settledMs": 106.333167,
+            "synchronousMs": 68.095959,
+            "views": 72
+          }
+        }
+      }
+    }
+  ]
+}

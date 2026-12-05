@@ -1,0 +1,474 @@
+{
+  "baseline": "3057ef3",
+  "version": "159.0.8154.6",
+  "window": [
+    1000,
+    850
+  ],
+  "devicePixelRatio": 2,
+  "warmupPairs": 2,
+  "pairs": [
+    {
+      "before": {
+        "insert": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 24.200000002980232
+        },
+        "wide": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.6000000089406967,
+          "settled": 33.400000005960464
+        },
+        "clear": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.5999999940395355,
+          "settled": 34.099999994039536
+        }
+      },
+      "candidate": {
+        "insert": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 40,
+          "synchron": 0.5999999940395355,
+          "settled": 28.099999994039536
+        },
+        "wide": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.7000000029802322,
+          "settled": 34.20000000298023
+        },
+        "clear": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.5,
+          "settled": 32.20000000298023
+        }
+      }
+    },
+    {
+      "candidate": {
+        "insert": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 40,
+          "synchron": 0.5999999940395355,
+          "settled": 23
+        },
+        "wide": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.7999999970197678,
+          "settled": 33.099999994039536
+        },
+        "clear": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.4000000059604645,
+          "settled": 33.30000001192093
+        }
+      },
+      "before": {
+        "insert": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 26.399999991059303
+        },
+        "wide": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.7000000029802322,
+          "settled": 33.400000005960464
+        },
+        "clear": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.5,
+          "settled": 33.29999999701977
+        }
+      }
+    },
+    {
+      "before": {
+        "insert": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 29.69999998807907
+        },
+        "wide": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.800000011920929,
+          "settled": 33.400000005960464
+        },
+        "clear": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.5999999940395355,
+          "settled": 33.20000000298023
+        }
+      },
+      "candidate": {
+        "insert": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 25.299999997019768
+        },
+        "wide": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.6000000089406967,
+          "settled": 33.6000000089407
+        },
+        "clear": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.5,
+          "settled": 33.099999994039536
+        }
+      }
+    },
+    {
+      "candidate": {
+        "insert": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 20.299999997019768
+        },
+        "wide": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.7000000029802322,
+          "settled": 33
+        },
+        "clear": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.5,
+          "settled": 34.70000000298023
+        }
+      },
+      "before": {
+        "insert": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 28.599999994039536
+        },
+        "wide": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.6000000089406967,
+          "settled": 33.30000001192093
+        },
+        "clear": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.3999999910593033,
+          "settled": 33.29999999701977
+        }
+      }
+    },
+    {
+      "before": {
+        "insert": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 29.700000002980232
+        },
+        "wide": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.5999999940395355,
+          "settled": 33.400000005960464
+        },
+        "clear": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.5999999940395355,
+          "settled": 33.3999999910593
+        }
+      },
+      "candidate": {
+        "insert": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 22
+        },
+        "wide": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.5,
+          "settled": 34.599999994039536
+        },
+        "clear": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.6000000089406967,
+          "settled": 33.400000005960464
+        }
+      }
+    },
+    {
+      "candidate": {
+        "insert": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 27.5
+        },
+        "wide": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.5999999940395355,
+          "settled": 34.29999999701977
+        },
+        "clear": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.5,
+          "settled": 32.20000000298023
+        }
+      },
+      "before": {
+        "insert": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 40,
+          "synchron": 0.5999999940395355,
+          "settled": 28.799999997019768
+        },
+        "wide": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.6000000089406967,
+          "settled": 32
+        },
+        "clear": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.6000000089406967,
+          "settled": 32.900000005960464
+        }
+      }
+    },
+    {
+      "before": {
+        "insert": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 26
+        },
+        "wide": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.5,
+          "settled": 31.599999994039536
+        },
+        "clear": {
+          "viewport": [
+            0,
+            81,
+            0
+          ],
+          "scroll": 0,
+          "synchron": 0.5999999940395355,
+          "settled": 35.099999994039536
+        }
+      },
+      "candidate": {
+        "insert": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 40,
+          "synchron": 0.5,
+          "settled": 21.899999991059303
+        },
+        "wide": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.6000000089406967,
+          "settled": 34.6000000089407
+        },
+        "clear": {
+          "viewport": [
+            12,
+            60,
+            9
+          ],
+          "scroll": 0,
+          "synchron": 0.5999999940395355,
+          "settled": 33.29999999701977
+        }
+      }
+    }
+  ]
+}
