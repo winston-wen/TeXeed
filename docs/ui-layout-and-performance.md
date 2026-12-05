@@ -1735,6 +1735,12 @@ Apple M6 上，比较 `4501f1b`、候选和强制旧版重画同一区域的对�
 
 ### macOS 源码字体设置（2026-12-05）
 
-Mac 由「排版 → 设置…」输入字体及 10–30 点字号，确认前两栏沿用各自的字体。保存之后两栏、先前打开的标签及冷启动读回新设置。保留源码选区、未保存内容及撤销。清空字体后恢复默认字族，原字号仍保留。Windows 以 Consolas 24 和 Arial 15.5 实测两栏应用，并在新进程恢复清空字体后保存的默认字族与 15.5 DIP。Mac 用本机 Menlo 24 验证等宽字体及冷重开，用 Arial 15.5 验证两栏设置。Mac 的无效字号在原表单提示并停用保存。Windows 的保存动作显示「检查设置」。手动设置 10 和 15.5 点时，Mac 实测 Markdown 原位正文为 12 和 16.5 点。Windows 实测 Arial 15.5 时，原位正文继续使用 Segoe UI，字号为 16.5 DIP。默认原位正文 Mac 保留 15 点，Windows 为 16 DIP。两端以 Arial 15.5 排版同一份含 `Wiii` 的源码，字形原始宽度均约为 `W` 14.63、`i` 3.44。Mac 正文使用各自字宽。Windows 原生光标实测每个英文字母移动 7.75 DIP，过宽的 `W` 横向缩至约 53%。 [Mac 原生交互及字距](../tests/performance-baselines/macos-source-font-settings-20261205/) · [Windows 字号和网格](../src/TeXeed.App/Controls/LatexEditor.FixedGrid.cs)
+Mac 由「排版 → 设置…」输入字体及 10–30 点字号，确认前两栏沿用各自的字体。保存之后两栏、先前打开的标签及冷启动读回新设置。保留源码选区、未保存内容及撤销。清空字体后恢复默认字族，原字号仍保留。Windows 以 Consolas 24 和 Arial 15.5 实测两栏应用，并在新进程恢复清空字体后保存的默认字族与 15.5 DIP。Mac 用本机 Menlo 24 验证等宽字体及冷重开，用 Arial 15.5 验证两栏设置。两端保存无效字号时显示「检查设置」，确认后回到原输入框。手动设置 10 和 15.5 点时，Mac 实测 Markdown 原位正文为 12 和 16.5 点。Windows 实测 Arial 15.5 时，原位正文继续使用 Segoe UI，字号为 16.5 DIP。默认原位正文 Mac 保留 15 点，Windows 为 16 DIP。两端以 Arial 15.5 排版同一份含 `Wiii` 的源码，字形原始宽度均约为 `W` 14.63、`i` 3.44。Mac 正文使用各自字宽。Windows 原生光标实测每个英文字母移动 7.75 DIP，过宽的 `W` 横向缩至约 53%。 [Mac 原生交互及字距](../tests/performance-baselines/macos-source-font-settings-20261205/) · [Windows 字号和网格](../src/TeXeed.App/Controls/LatexEditor.FixedGrid.cs)
 
 Apple M6 上，七对以相同三份文档分别打开设置并确认。与 `7383fe3` 相比，启动表单中位数为 300.40→302.62 ms，可见控件为 28→32 个，AppKit 在用堆配对增加 521,728 B。中间版本在打开表单时枚举字体，配对增加 78.20 ms 和 6,124,368 B。最终版延迟到使用字体框时加载，首次聚焦并录入字体与字号的中位数为 63.47 ms，含在用堆变化 11,025,344 B。原版直接保存，候选同时应用新字号和字体。含延迟更新的保存中位数为 375.44→375.69 ms。 [逐次样本](../tests/performance-baselines/macos-source-font-settings-20261205/native.json) · [打开时预载的对照](../tests/performance-baselines/macos-source-font-settings-20261205/eager-catalogue.json)
+
+### macOS 源码设置检查（2026-12-05）
+
+两端在排版设置中输入 `9`、`31`、`abc` 再点保存，均打开由设置窗口持有的「检查设置」。确认后设置仍打开，输入值和焦点回到字号框，取消不写入设置。Mac 还验证了编译延迟输入 `10001` 时回到延迟框，以及 400、10000 两端边界可保存。原来保存的 250 毫秒在打开及取消时保留。字体下方延迟在左、字号在右。 [原生验证和样本](../tests/performance-baselines/macos-source-settings-warning-20261205/)
+
+同一台 Mac 与 `310e3dc` 交错测七对。两版打开排版设置的中位数为 300.71→299.89 ms，可见控件均为 33 个，打开阶段的在用堆配对中位差为 −69,280 B。录入相同字体字号后，保存同步耗时的配对中位差小于 0.01 ms。无效保存时的原生提示按需创建，四次从点击到打开为 271.70–275.34 ms，在用堆增加 1.26–1.54 MB。 [逐次设置样本](../tests/performance-baselines/macos-source-settings-warning-20261205/native.json) · [提示样本](../tests/performance-baselines/macos-source-settings-warning-20261205/warning.json)

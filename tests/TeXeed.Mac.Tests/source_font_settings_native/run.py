@@ -86,7 +86,8 @@ def main():
         subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
         baseline = build(previous, run / "baseline")
         pairs = []
-        variants = [("before", baseline, "--baseline"), ("candidate", current, "--measure")]
+        baseline_mode = "--baseline-font" if (previous / SWIFT / "SourceFontPreferences.swift").exists() else "--baseline"
+        variants = [("before", baseline, baseline_mode), ("candidate", current, "--measure")]
         for index in range(args.measure + 1):
             pair = {}
             for name, binary, mode in variants[::(-1 if index % 2 else 1)]:

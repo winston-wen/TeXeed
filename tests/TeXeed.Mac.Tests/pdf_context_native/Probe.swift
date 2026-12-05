@@ -163,11 +163,13 @@ private struct PDFContextProbe {
                         "Footer source position after \(operation): \(state)")
         }
 
+        func views(_ root: NSView) -> [NSView] {
+            [root] + root.subviews.flatMap(views)
+        }
+
         func setting(_ name: String, sheet: NSWindow) throws -> NSButton {
-            func buttons(_ view: NSView) -> [NSButton] {
-                ((view as? NSButton).map { [$0] } ?? []) + view.subviews.flatMap(buttons)
-            }
-            return try unwrap(sheet.contentView.flatMap { buttons($0).first { $0.title == name } }, "Missing \(name)")
+            return try unwrap(sheet.contentView.flatMap { views($0).compactMap { $0 as? NSButton }.first { $0.title == name } },
+                              "Missing \(name)")
         }
 
         preview.applyAppearance(dark: false, invert: false, autoCrop: true, compress: true)
@@ -241,6 +243,23 @@ private struct PDFContextProbe {
         crop.performClick(nil)
         try require(compress.isEnabled && compress.state == .on, "Re-enabling crop lost the checked compression preference")
         compress.performClick(nil)
+        let sizeField = try unwrap(sheet.contentView.flatMap { views($0).compactMap { $0 as? NSTextField }.first {
+            $0.accessibilityLabel() == "编辑器字号"
+        } }, "Missing font size field")
+        try require(sheet.makeFirstResponder(sizeField), "The font size field did not focus")
+        let editor = try unwrap(sizeField.currentEditor() as? NSTextView, "Missing font field editor")
+        editor.insertText("9", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        try setting("保存", sheet: sheet).performClick(nil)
+        try await until({ sheet.attachedSheet != nil }, "Invalid font size did not warn during the PDF draft")
+        let warning = try unwrap(sheet.attachedSheet, "Missing owned warning")
+        try require(window.attachedSheet === sheet && saved == nil && compress.state == .off,
+                    "A warning dismissed the settings or applied the PDF draft")
+        try await until({
+            viewer.document?.page(at: 19)?.bounds(for: viewer.displayBox).height == 274
+        }, "The source warning rolled back the provisional PDF crop")
+        try verifyFooter("invalid font setting")
+        try setting("确定", sheet: warning).performClick(nil)
+        try await until({ sheet.attachedSheet == nil }, "The source warning did not close")
         begin()
         try setting("取消", sheet: sheet).performClick(nil)
         try await until({ window.attachedSheet == nil }, "Cancel did not close the crop sheet")

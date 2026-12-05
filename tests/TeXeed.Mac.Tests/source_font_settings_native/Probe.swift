@@ -29,6 +29,7 @@ private enum Probe {
         let suite = ProcessInfo.processInfo.environment["TEXEED_FONT_PROBE_DEFAULTS"]!
         let defaults = try require(UserDefaults(suiteName: suite), "Missing isolated settings")
         defaults.set(false, forKey: "live")
+        if mode == "--verify" { defaults.set(250, forKey: "debounce") }
         let window = ProbeWindow(contentRect: NSRect(x: -2500, y: -1500, width: 1110, height: 720),
                                  styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: window)
@@ -98,26 +99,48 @@ private enum Probe {
         if mode == "--verify" {
             let canceled = try await settings(window)
             let size = try control(NSTextField.self, in: canceled, label: "编辑器字号")
+            let delay = try control(NSTextField.self, in: canceled, label: "编译延迟（毫秒）")
             let save = try control(NSButton.self, in: canceled, label: "保存")
             let combo = try control(NSComboBox.self, in: canceled, label: "编辑器字体")
+            let sheetView = try require(canceled.contentView, "Missing settings contents")
+            sheetView.layoutSubtreeIfNeeded()
+            let sizeRect = size.convert(size.bounds, to: nil)
+            let delayRect = delay.convert(delay.bounds, to: nil)
+            try check(delayRect.maxX < sizeRect.minX && abs(delayRect.midY - sizeRect.midY) < 0.1,
+                      "The compile delay and font size are not in the expected order on one row")
             try check(combo.objectValues.isEmpty && canceled.makeFirstResponder(combo),
                       "The native font list should load only when it is used")
             try check(combo.objectValues.contains { ($0 as? String) == "Menlo" }, "The editable combo does not list installed families")
-            for value in ["9", "31", "nan"] {
+            try check(delay.stringValue == "250", "Opening changed an existing older delay preference")
+            let originalFont = defaults.data(forKey: "sourceFontPreferences")
+            for value in ["9", "31", "abc"] {
                 try enter(value, into: size, in: canceled)
-                try check(!save.isEnabled && window.attachedSheet === canceled, "Invalid size \(value) could save")
+                try await verifyWarning(save, focused: size, value: value, settings: canceled, owner: window)
+                try check(defaults.data(forKey: "sourceFontPreferences") == originalFont &&
+                          defaults.integer(forKey: "debounce") == 250, "Invalid size saved a preference")
+                try expectFace(left, name: "Sarasa-Mono-SC-Light", size: 15)
             }
+            let pdfWidth = try control(NSTextField.self, in: canceled, label: "自动宽度上限（厘米）")
+            try enter("0", into: pdfWidth, in: canceled)
+            try check(!save.isEnabled && canceled.attachedSheet == nil, "Invalid PDF width no longer disables Save")
+            try enter("30", into: pdfWidth, in: canceled)
             try enter("15.5", into: size, in: canceled)
             try check(save.isEnabled, "A fractional size within the allowed range is unavailable")
+            try enter("10001", into: delay, in: canceled)
+            try await verifyWarning(save, focused: delay, value: "10001", settings: canceled, owner: window)
             try expectFace(left, name: "Sarasa-Mono-SC-Light", size: 15)
             try await close(canceled, owner: window, action: "取消")
             try expectFace(left, name: "Sarasa-Mono-SC-Light", size: 15)
+            try check(defaults.data(forKey: "sourceFontPreferences") == originalFont &&
+                      defaults.integer(forKey: "debounce") == 250, "Cancel changed an existing preference")
 
-            for value in ["10", "15.5"] {
+            for (value, validDelay) in [("10", "400"), ("15.5", "10000")] {
                 let proportional = try await settings(window)
                 try enter("Arial", into: control(NSComboBox.self, in: proportional, label: "编辑器字体"), in: proportional)
                 try enter(value, into: control(NSTextField.self, in: proportional, label: "编辑器字号"), in: proportional)
+                try enter(validDelay, into: control(NSTextField.self, in: proportional, label: "编译延迟（毫秒）"), in: proportional)
                 try await close(proportional, owner: window, action: "保存")
+                try check(defaults.integer(forKey: "debounce") == Int(validDelay), "A valid delay boundary did not save")
                 let size = try require(Double(value), "Missing numeric fixture size")
                 try expectFace(left, name: "ArialMT", size: size)
                 let live = try inspectedFont(right)
@@ -180,7 +203,7 @@ private enum Probe {
             try expectFace(left, name: "Menlo-Regular", size: 24)
             try trigger(["视图", "主题", "One Dark Pro Ristretto"])
             try expectFace(left, name: "Menlo-Regular", size: 24)
-            print("PASS native settings cancel, invalid/fractional sizes, Save, both panes, cached selection, Markdown, draft and undo")
+            print("PASS owned warning, size/delay focus restoration and draft, Cancel, PDF validity, both panes, Markdown, and undo")
         } else {
             let font = try inspectedFont(left)
             try printJSON(["openMilliseconds": openMilliseconds, "openLiveBytes": extraOpen, "settingsControls": controls,
@@ -210,6 +233,30 @@ private enum Probe {
     static func close(_ sheet: NSWindow, owner: NSWindow, action: String) async throws {
         try control(NSButton.self, in: sheet, label: action).performClick(nil)
         try await until("Settings did not close after \(action)") { owner.attachedSheet == nil }
+    }
+
+    static func verifyWarning(_ save: NSButton, focused field: NSTextField, value: String,
+                              settings: NSWindow, owner: NSWindow) async throws {
+        try check(save.isEnabled, "Source draft unexpectedly disabled the Save command")
+        let before = heap()
+        let started = DispatchTime.now().uptimeNanoseconds
+        save.performClick(nil)
+        try await until("Save did not present an owned settings warning") { settings.attachedSheet != nil }
+        let warning = try require(settings.attachedSheet, "Missing native warning")
+        let warningView = try require(warning.contentView, "Missing warning content")
+        let labels = views(warningView).compactMap { ($0 as? NSTextField)?.stringValue }
+        let okay = try control(NSButton.self, in: warning, label: "确定")
+        try check(warning.sheetParent === settings && owner.attachedSheet === settings &&
+                  labels.contains("检查设置") && labels.contains("编译延迟须为 400–10000 毫秒，字号须为 10–30。") &&
+                  warning.defaultButtonCell === okay.cell, "Wrong native warning text, ownership or default action")
+        try printJSON(["value": value, "warningMilliseconds": elapsed(started), "warningLiveBytes": heap() - before])
+        okay.performClick(nil)
+        try await until("Closing the warning did not restore the invalid input's focus") {
+            settings.attachedSheet == nil && owner.attachedSheet === settings &&
+                field.currentEditor() != nil && settings.firstResponder === field.currentEditor()
+        }
+        let typed = (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
+        try check(typed == value, "Returning from the warning lost the typed value")
     }
 
     static func control<T: NSControl>(_ type: T.Type, in sheet: NSWindow, label: String) throws -> T {

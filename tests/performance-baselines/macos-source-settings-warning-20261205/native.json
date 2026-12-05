@@ -1,0 +1,226 @@
+[
+  {
+    "candidate": {
+      "fontEntry": {
+        "liveBytes": 11015472,
+        "milliseconds": 64.403375
+      },
+      "openLiveBytes": 5613248,
+      "openMilliseconds": 298.916167,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4513712,
+      "saveMilliseconds": 267.407291,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 367.867083,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "fontEntry": {
+        "liveBytes": 11065312,
+        "milliseconds": 64.958041
+      },
+      "openLiveBytes": 5583424,
+      "openMilliseconds": 299.378625,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4513680,
+      "saveMilliseconds": 267.406875,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 367.98425,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "before": {
+      "fontEntry": {
+        "liveBytes": 11029632,
+        "milliseconds": 63.761333
+      },
+      "openLiveBytes": 5572752,
+      "openMilliseconds": 300.119042,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4473456,
+      "saveMilliseconds": 267.273333,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 373.991166,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "candidate": {
+      "fontEntry": {
+        "liveBytes": 11020160,
+        "milliseconds": 64.021084
+      },
+      "openLiveBytes": 5553136,
+      "openMilliseconds": 299.082208,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4534544,
+      "saveMilliseconds": 267.415041,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 372.937791,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "candidate": {
+      "fontEntry": {
+        "liveBytes": 11021200,
+        "milliseconds": 63.84
+      },
+      "openLiveBytes": 5581904,
+      "openMilliseconds": 299.037875,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4560400,
+      "saveMilliseconds": 267.676959,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 369.684709,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "fontEntry": {
+        "liveBytes": 11064672,
+        "milliseconds": 64.284042
+      },
+      "openLiveBytes": 5645776,
+      "openMilliseconds": 299.393208,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4497248,
+      "saveMilliseconds": 267.998459,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 374.722209,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "before": {
+      "fontEntry": {
+        "liveBytes": 11049632,
+        "milliseconds": 66.038625
+      },
+      "openLiveBytes": 5589056,
+      "openMilliseconds": 301.309541,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4487264,
+      "saveMilliseconds": 268.098834,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 368.87025,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "candidate": {
+      "fontEntry": {
+        "liveBytes": 11045296,
+        "milliseconds": 67.228792
+      },
+      "openLiveBytes": 5492768,
+      "openMilliseconds": 300.88025,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4486320,
+      "saveMilliseconds": 268.322583,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 369.35175,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "candidate": {
+      "fontEntry": {
+        "liveBytes": 11044480,
+        "milliseconds": 66.839583
+      },
+      "openLiveBytes": 5501456,
+      "openMilliseconds": 299.888041,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4478688,
+      "saveMilliseconds": 267.682667,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 371.957667,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "fontEntry": {
+        "liveBytes": 11045056,
+        "milliseconds": 66.402709
+      },
+      "openLiveBytes": 5570736,
+      "openMilliseconds": 300.843166,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4478336,
+      "saveMilliseconds": 267.862,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 374.672709,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "before": {
+      "fontEntry": {
+        "liveBytes": 11055504,
+        "milliseconds": 76.224458
+      },
+      "openLiveBytes": 5557008,
+      "openMilliseconds": 300.921541,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4493712,
+      "saveMilliseconds": 272.407958,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 373.645208,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "candidate": {
+      "fontEntry": {
+        "liveBytes": 11045216,
+        "milliseconds": 67.049375
+      },
+      "openLiveBytes": 5467184,
+      "openMilliseconds": 300.0655,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4472528,
+      "saveMilliseconds": 268.166917,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 374.90025,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  },
+  {
+    "candidate": {
+      "fontEntry": {
+        "liveBytes": 11045328,
+        "milliseconds": 67.549792
+      },
+      "openLiveBytes": 5496208,
+      "openMilliseconds": 300.508875,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4479200,
+      "saveMilliseconds": 268.590333,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 375.328041,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    },
+    "before": {
+      "fontEntry": {
+        "liveBytes": 11062400,
+        "milliseconds": 65.599667
+      },
+      "openLiveBytes": 5594112,
+      "openMilliseconds": 300.707333,
+      "renderedMarkdownSize": 25,
+      "saveLiveBytes": -4476656,
+      "saveMilliseconds": 267.41975,
+      "settingsControls": 33,
+      "settledSaveMilliseconds": 374.145375,
+      "sourceFont": "Menlo-Regular",
+      "sourcePointSize": 24
+    }
+  }
+]

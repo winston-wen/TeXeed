@@ -74,7 +74,8 @@ import AppKit
         self.compress.state = compress ? .on : .off
         self.compress.isEnabled = crop
         self.compress.toolTip = "进一步压缩正文内部的大段空白，保留图表内部留白。"
-        self.debounce.integerValue = debounce
+        self.debounce.stringValue = String(debounce)
+        self.debounce.setAccessibilityLabel("编译延迟（毫秒）")
         manualZoom.state = preview?.isAutomaticWidth == false ? .on : .off
         automaticWidth.state = manualZoom.state == .on ? .off : .on
         zoom.stringValue = formatZoom(preview?.previewZoom ?? 1)
@@ -97,23 +98,24 @@ import AppKit
             button.setAccessibilityLabel(label)
         }
         alert.messageText = "排版设置"
-        alert.addButton(withTitle: "保存")
+        let save = alert.addButton(withTitle: "保存")
+        save.target = self
+        save.action = #selector(saveSettings)
         alert.addButton(withTitle: "取消")
         alert.accessoryView = form()
-        self.sourceFont.onValidationChanged = { [weak self] in self?.updateZoomEntry() }
         updateZoomEntry()
     }
 
     func begin(for window: NSWindow, complete: @escaping (Choice) -> Void) {
         alert.beginTeXeedSheetModal(for: window) { [self] result in
-            guard result == .alertFirstButtonReturn else {
+            guard result == .alertFirstButtonReturn,
+                  let fontPreferences = sourceFont.preferences, let delay = validDebounce else {
                 if previewChanged {
                     applyPDFSettings(originalWidth, originalInvert, originalCrop, originalCompression)
                     if let originalReading { preview?.restoreReadingState(originalReading) }
                 }
                 return
             }
-            guard let fontPreferences = sourceFont.preferences else { return }
             updateLiveZoom()
             settings.engine = Self.engines[max(0, engine.indexOfSelectedItem)].1
             settings.enginePath = enginePath.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -122,10 +124,34 @@ import AppKit
             complete(.init(
                 settings: settings, follow: follow.indexOfSelectedItem, live: live.state == .on,
                 invert: invert.state == .on, crop: crop.state == .on, compress: compress.state == .on,
-                debounce: min(15000, max(250, debounce.integerValue)),
-                sourceFont: fontPreferences
+                debounce: delay, sourceFont: fontPreferences
             ))
         }
+    }
+
+    @objc private func saveSettings() {
+        let sheet = alert.window
+        guard let owner = sheet.sheetParent, sheet.attachedSheet == nil, updateZoomEntry() else { return }
+        let font = sourceFont.preferences
+        guard font != nil, validDebounce != nil else {
+            let focus = font == nil ? sourceFont.size : debounce
+            let warning = NSAlert()
+            warning.alertStyle = .warning
+            warning.messageText = "检查设置"
+            warning.informativeText = "编译延迟须为 400–10000 毫秒，字号须为 10–30。"
+            let confirm = warning.addButton(withTitle: "确定")
+            warning.window.initialFirstResponder = confirm
+            warning.beginSheetModal(for: sheet) { [weak sheet, weak focus] _ in
+                if let focus { sheet?.makeFirstResponder(focus) }
+            }
+            return
+        }
+        owner.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+    }
+
+    private var validDebounce: Int? {
+        guard let milliseconds = Int(draft(in: debounce)), (400...10000).contains(milliseconds) else { return nil }
+        return milliseconds
     }
 
     private var validMaximumWidth: Double? {
@@ -134,9 +160,13 @@ import AppKit
 
     private var manualZoomLimit: ClosedRange<Double> { 0.2...(crop.state == .on ? 8 : 3) }
 
-    private func numeric(_ field: NSTextField) -> Double? {
+    private func draft(in field: NSTextField) -> String {
         let source = (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
-        let text = source.trimmingCharacters(in: .whitespacesAndNewlines)
+        return source.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func numeric(_ field: NSTextField) -> Double? {
+        let text = draft(in: field)
             .trimmingCharacters(in: CharacterSet(charactersIn: "%％"))
             .replacingOccurrences(of: ",", with: ".")
         guard let number = Double(text), number.isFinite else { return nil }
@@ -180,7 +210,7 @@ import AppKit
         maximumWidth.isEnabled = auto
         let manual = numeric(zoom).map { manualZoomLimit.contains($0 / 100) } ?? false
         let validPDFZoom = auto ? validMaximumWidth != nil : manual
-        alert.buttons.first?.isEnabled = validPDFZoom && sourceFont.hasValidSize
+        alert.buttons.first?.isEnabled = validPDFZoom
         return validPDFZoom
     }
 
@@ -218,6 +248,13 @@ import AppKit
         maximumWidth.widthAnchor.constraint(equalToConstant: 65).isActive = true
         let compressionRow = NSStackView(views: [compress])
         compressionRow.edgeInsets = NSEdgeInsets(top: 0, left: 18, bottom: 0, right: 0)
+        let editNumbers = NSGridView(views: [
+            [NSTextField(labelWithString: "编译延迟（毫秒）"), NSTextField(labelWithString: "编辑器字号")],
+            [debounce, sourceFont.size]
+        ])
+        editNumbers.columnSpacing = 12
+        for index in 0..<2 { editNumbers.column(at: index).xPlacement = .fill }
+        debounce.widthAnchor.constraint(equalTo: sourceFont.size.widthAnchor).isActive = true
         let grid = NSGridView(views: [
             [label("编译引擎"), engineRow],
             [label("引擎路径"), enginePath],
@@ -226,8 +263,7 @@ import AppKit
             [label("PDF 预览"), zoomRow],
             [label("自动宽度上限"), widthRow],
             [label("编辑器字体"), sourceFont.family],
-            [label("编辑器字号"), sourceFont.sizeRow],
-            [label("实时预览延迟（毫秒）"), debounce],
+            [NSGridCell.emptyContentView, editNumbers],
             [NSGridCell.emptyContentView, live],
             [NSGridCell.emptyContentView, invert],
             [NSGridCell.emptyContentView, crop],

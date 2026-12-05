@@ -42,48 +42,28 @@ struct SourceFontPreferences: Codable, Equatable {
 }
 
 @MainActor
-final class SourceFontControls: NSObject, NSTextFieldDelegate {
+final class SourceFontControls {
     let family: NSComboBox = SourceFontFamilyBox()
     let size = NSTextField()
-    private let sizeHint = NSTextField(labelWithString: "字号须为 10–30。")
-    private var pointSize: Double?
-    var onValidationChanged: (() -> Void)?
 
     init(preferences: SourceFontPreferences) {
-        pointSize = preferences.pointSize
-        super.init()
         family.completes = true
         family.stringValue = preferences.family
         family.setAccessibilityLabel("编辑器字体")
         size.stringValue = preferences.pointSize.formatted(
             .number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0...12)))
         size.setAccessibilityLabel("编辑器字号")
-        size.delegate = self
-        sizeHint.textColor = .systemRed
-        sizeHint.isHidden = true
     }
-
-    var sizeRow: NSView {
-        size.widthAnchor.constraint(equalToConstant: 65).isActive = true
-        return NSStackView(views: [size, sizeHint])
-    }
-
-    var hasValidSize: Bool { pointSize != nil }
 
     var preferences: SourceFontPreferences? {
-        pointSize.map { SourceFontPreferences(family: text(in: family), pointSize: $0) }
+        let value = text(in: size).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard value.range(of: #"^\+?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$"#, options: .regularExpression) != nil,
+              let size = Double(value), SourceFontPreferences.validSizes.contains(size) else { return nil }
+        return SourceFontPreferences(family: text(in: family), pointSize: size)
     }
 
     private func text(in field: NSTextField) -> String {
         (field.currentEditor() as? NSTextView)?.string ?? field.stringValue
-    }
-
-    func controlTextDidChange(_ notification: Notification) {
-        let value = text(in: size).trimmingCharacters(in: .whitespacesAndNewlines)
-        let isDecimal = value.range(of: #"^\+?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$"#, options: .regularExpression) != nil
-        pointSize = isDecimal ? Double(value).flatMap { SourceFontPreferences.validSizes.contains($0) ? $0 : nil } : nil
-        sizeHint.isHidden = hasValidSize
-        onValidationChanged?()
     }
 }
 
