@@ -1,0 +1,188 @@
+{
+  "withPDF": {
+    "pairs": [
+      {
+        "underPointer": {
+          "syncHeap": 332432,
+          "liveHeap": 476656,
+          "settledHeap": 1471808
+        },
+        "releaseAway": {
+          "syncHeap": 255600,
+          "liveHeap": 347616,
+          "settledHeap": 1418416
+        }
+      },
+      {
+        "releaseAway": {
+          "syncHeap": 291456,
+          "liveHeap": 348928,
+          "settledHeap": 1554992
+        },
+        "underPointer": {
+          "syncHeap": 318240,
+          "liveHeap": 389136,
+          "settledHeap": -276160
+        }
+      },
+      {
+        "underPointer": {
+          "syncHeap": 148416,
+          "liveHeap": 264912,
+          "settledHeap": 563792
+        },
+        "releaseAway": {
+          "syncHeap": 160752,
+          "liveHeap": 222176,
+          "settledHeap": 1368096
+        }
+      },
+      {
+        "releaseAway": {
+          "syncHeap": 189968,
+          "liveHeap": 381408,
+          "settledHeap": 1456032
+        },
+        "underPointer": {
+          "syncHeap": 109936,
+          "liveHeap": 220624,
+          "settledHeap": 1357824
+        }
+      },
+      {
+        "underPointer": {
+          "syncHeap": 292480,
+          "liveHeap": 492832,
+          "settledHeap": -417376
+        },
+        "releaseAway": {
+          "syncHeap": 281712,
+          "liveHeap": 101552,
+          "settledHeap": 1216912
+        }
+      },
+      {
+        "releaseAway": {
+          "syncHeap": 84944,
+          "liveHeap": 75312,
+          "settledHeap": 1208928
+        },
+        "underPointer": {
+          "syncHeap": 294896,
+          "liveHeap": 111584,
+          "settledHeap": 1274800
+        }
+      },
+      {
+        "underPointer": {
+          "syncHeap": 275760,
+          "liveHeap": 200608,
+          "settledHeap": 1095248
+        },
+        "releaseAway": {
+          "syncHeap": 308192,
+          "liveHeap": 204160,
+          "settledHeap": 708240
+        }
+      }
+    ],
+    "hoverMinusReleaseAway": {
+      "syncHeap": 10768,
+      "liveHeap": 40208,
+      "settledHeap": -98208
+    }
+  },
+  "withoutPDF": {
+    "pairs": [
+      {
+        "underPointer": {
+          "syncHeap": 52624,
+          "liveHeap": 55328,
+          "settledHeap": 53264
+        },
+        "releaseAway": {
+          "syncHeap": 56720,
+          "liveHeap": 54368,
+          "settledHeap": 52304
+        }
+      },
+      {
+        "releaseAway": {
+          "syncHeap": 56720,
+          "liveHeap": 58336,
+          "settledHeap": 56240
+        },
+        "underPointer": {
+          "syncHeap": 52528,
+          "liveHeap": 54832,
+          "settledHeap": 52768
+        }
+      },
+      {
+        "underPointer": {
+          "syncHeap": 56624,
+          "liveHeap": 54832,
+          "settledHeap": 52768
+        },
+        "releaseAway": {
+          "syncHeap": 56624,
+          "liveHeap": 53744,
+          "settledHeap": 51680
+        }
+      },
+      {
+        "releaseAway": {
+          "syncHeap": 56624,
+          "liveHeap": 53744,
+          "settledHeap": 51680
+        },
+        "underPointer": {
+          "syncHeap": 56624,
+          "liveHeap": 59504,
+          "settledHeap": 56832
+        }
+      },
+      {
+        "underPointer": {
+          "syncHeap": 56720,
+          "liveHeap": 60064,
+          "settledHeap": 57424
+        },
+        "releaseAway": {
+          "syncHeap": 56624,
+          "liveHeap": 54320,
+          "settledHeap": 51648
+        }
+      },
+      {
+        "releaseAway": {
+          "syncHeap": 56720,
+          "liveHeap": 58336,
+          "settledHeap": 56272
+        },
+        "underPointer": {
+          "syncHeap": 56624,
+          "liveHeap": 58928,
+          "settledHeap": 57216
+        }
+      },
+      {
+        "underPointer": {
+          "syncHeap": 56624,
+          "liveHeap": 59504,
+          "settledHeap": 56864
+        },
+        "releaseAway": {
+          "syncHeap": 56624,
+          "liveHeap": 53936,
+          "settledHeap": 51680
+        }
+      }
+    ],
+    "hoverMinusReleaseAway": {
+      "syncHeap": 0,
+      "liveHeap": 1088,
+      "settledHeap": 1088
+    }
+  }
+}

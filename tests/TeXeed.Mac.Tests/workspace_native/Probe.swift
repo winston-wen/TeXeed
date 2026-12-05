@@ -33,13 +33,14 @@ struct WorkspaceMenuProbe {
     static func run(_ app: NSApplication) async throws {
         let renameOnly = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_RENAME"] == "1"
         let catalogueMode = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_CATALOGUE"]
-        if renameOnly || catalogueMode != nil { UserDefaults.standard.set(false, forKey: "live") }
+        let historyTarget = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"]
+        if renameOnly || catalogueMode != nil || historyTarget != nil { UserDefaults.standard.set(false, forKey: "live") }
         let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
                                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: workspaceWindow)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try require(app.windows.first { $0.title == "TeXeed" }, "Welcome window missing")
-        if !renameOnly && catalogueMode == nil {
+        if !renameOnly && catalogueMode == nil && historyTarget == nil {
             try await layoutSettings(window)
             try await aiSettings(window, workspace: nil)
         }
@@ -48,6 +49,10 @@ struct WorkspaceMenuProbe {
         delegate.application(app, open: [URL(fileURLWithPath: file)])
         try await until("Workspace fixture did not open") { window.representedURL?.path == file }
         let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "No workspace view")
+        if let historyTarget {
+            try await dividerHistory(app, delegate: delegate, window: window, workspace: workspace, first: file, second: historyTarget)
+            return
+        }
         if let catalogueMode {
             window.setFrameOrigin(NSPoint(x: -2500, y: 60))
             try await catalogueWorkflow(window, workspace: workspace, baseline: catalogueMode == "before", file: file)
@@ -116,6 +121,52 @@ struct WorkspaceMenuProbe {
         try sourceMenus(window, workspace: workspace)
         print("PASS ResearchNote: rail toggles, preserved 42pt rail, flexible sidebar rows, layout settings, AI settings tab and source menus")
         try await renameWorkflow(window, workspace: workspace, main: file)
+    }
+
+    static func dividerHistory(_ app: NSApplication, delegate: AppDelegate, window: NSWindow,
+                               workspace: WorkspaceView, first: String, second: String) async throws {
+        window.setFrameAutosaveName("")
+        window.setContentSize(NSSize(width: 1260, height: 675))
+        workspace.layoutSubtreeIfNeeded()
+        let defaults = UserDefaults.standard
+        func saved(_ path: String) -> [String: Any]? {
+            defaults.dictionary(forKey: "projectViews")?[path] as? [String: Any]
+        }
+        func open(_ path: String) async throws {
+            delegate.application(app, open: [URL(fileURLWithPath: path)])
+            try await until("Project did not open: \(path)") { window.representedURL?.path == path }
+            try await Task.sleep(for: .milliseconds(70))
+        }
+        try check(saved(second) == nil, "Second project already has history")
+        let firstWidth = 333.0
+        let secondWidth = 402.0
+        let firstFraction = 0.61
+        let secondFraction = 0.43
+        workspace.restoreSidebar(visible: true, width: firstWidth)
+        workspace.restoreBaseSplitLeftFraction(firstFraction)
+        workspace.onWorkspaceGeometry?()
+        try await until("First divider geometry did not save") {
+            abs((saved(first)?["baseSplitLeftFraction"] as? Double ?? 0) - firstFraction) < 0.001
+        }
+        try await open(second)
+        try check(abs(workspace.sidebarWidth() - firstWidth) < 0.01 &&
+                  abs(workspace.baseSplitLeftFraction - firstFraction) < 0.001,
+                  "Opening a project without history discarded the current divider layout")
+        workspace.restoreSidebar(visible: true, width: secondWidth)
+        workspace.restoreBaseSplitLeftFraction(secondFraction)
+        workspace.onWorkspaceGeometry?()
+        try await until("Second divider geometry did not save") {
+            abs((saved(second)?["baseSplitLeftFraction"] as? Double ?? 0) - secondFraction) < 0.001
+        }
+        try await open(first)
+        try check(abs(workspace.sidebarWidth() - firstWidth) < 0.01 &&
+                  abs(workspace.baseSplitLeftFraction - firstFraction) < 0.001,
+                  "First project did not restore its own saved divider layout")
+        try await open(second)
+        try check(abs(workspace.sidebarWidth() - secondWidth) < 0.01 &&
+                  abs(workspace.baseSplitLeftFraction - secondFraction) < 0.001,
+                  "Second project did not restore its own saved divider layout")
+        print("PASS new projects inherit current dividers and saved projects restore their own widths")
     }
 
     static func catalogueWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool, file: String) async throws {

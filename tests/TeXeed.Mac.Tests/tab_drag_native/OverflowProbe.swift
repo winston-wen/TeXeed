@@ -44,9 +44,23 @@ private struct OverflowProbe {
         workspace.setPreviewTabs(preview, selection: { _ in }, close: { _ in })
         workspace.updateBaseVisibility()
         workspace.layoutSubtreeIfNeeded()
-        let split = try need(walk(workspace).compactMap { $0 as? NSSplitView }.first { $0.subviews.count > 1 },
-                             "Missing base workspace split")
-        split.setPosition(split.bounds.width - 330 - split.dividerThickness, ofDividerAt: 0)
+        if let grip = walk(workspace).first(where: { $0.accessibilityIdentifier() == "TeXeed.PreviewDivider" }) {
+            let split = try need(grip.superview, "Preview divider has no pane host")
+            let start = grip.convert(NSPoint(x: grip.bounds.midX, y: grip.bounds.midY), to: nil)
+            let target = split.convert(NSPoint(x: split.bounds.maxX - 331, y: split.bounds.midY), to: nil)
+            func mouse(_ type: NSEvent.EventType, at point: NSPoint) throws -> NSEvent {
+                try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1),
+                    "Cannot dispatch preview divider event")
+            }
+            grip.mouseDown(with: try mouse(.leftMouseDown, at: start))
+            grip.mouseDragged(with: try mouse(.leftMouseDragged, at: target))
+            grip.mouseUp(with: try mouse(.leftMouseUp, at: target))
+        } else {
+            let split = try need(walk(workspace).compactMap { $0 as? NSSplitView }.first { $0.subviews.count > 1 },
+                                 "Missing base workspace split")
+            split.setPosition(split.bounds.width - 330 - split.dividerThickness, ofDividerAt: 0)
+        }
         try await settle(workspace)
         let docks = workspace.additionalDocks
         let right = try need(strip(for: paths[0], in: workspace), "Missing preview tab strip")

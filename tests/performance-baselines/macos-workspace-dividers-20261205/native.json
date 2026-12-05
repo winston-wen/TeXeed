@@ -1,0 +1,681 @@
+{
+  "beforeRevision": "de6ca07",
+  "system": "Apple M6, macOS 27.2.1",
+  "quietIntervalMilliseconds": 65,
+  "fixture": {
+    "main.tex": "da422bfb40ce1744f8993ae5b90fbb26c99250d903671d3872a82dbe633b3a6e",
+    "main.pdf": "191082e1f9db68cb2b58edd01e51990cbae471147b1ee443ceb9372baf5b66b1"
+  },
+  "samples": 7,
+  "performance": {
+    "sidebar": {
+      "sameCenterPickupPlus25": [
+        {
+          "syncMS": [
+            2.614792,
+            2.802084
+          ],
+          "displayMS": [
+            6.080542,
+            5.338959
+          ],
+          "settledMS": [
+            73.365917,
+            72.42525
+          ],
+          "syncHeap": [
+            111744,
+            306752
+          ],
+          "liveHeap": [
+            259648,
+            382448
+          ],
+          "settledHeap": [
+            242160,
+            618560
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            2.800292,
+            2.491167
+          ],
+          "displayMS": [
+            6.130375,
+            4.957584
+          ],
+          "settledMS": [
+            72.4045,
+            70.919167
+          ],
+          "syncHeap": [
+            80864,
+            209104
+          ],
+          "liveHeap": [
+            253136,
+            465232
+          ],
+          "settledHeap": [
+            242192,
+            610800
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            2.462792,
+            2.474125
+          ],
+          "displayMS": [
+            4.866458,
+            4.744875
+          ],
+          "settledMS": [
+            71.930375,
+            70.950833
+          ],
+          "syncHeap": [
+            162832,
+            192784
+          ],
+          "liveHeap": [
+            259744,
+            448176
+          ],
+          "settledHeap": [
+            242160,
+            -255296
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            2.434,
+            2.585541
+          ],
+          "displayMS": [
+            4.798875,
+            4.983083
+          ],
+          "settledMS": [
+            71.056459,
+            72.252375
+          ],
+          "syncHeap": [
+            201664,
+            246544
+          ],
+          "liveHeap": [
+            253264,
+            446000
+          ],
+          "settledHeap": [
+            246224,
+            617072
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            2.533417,
+            2.486959
+          ],
+          "displayMS": [
+            5.1565,
+            4.783959
+          ],
+          "settledMS": [
+            72.425458,
+            72.04225
+          ],
+          "syncHeap": [
+            176528,
+            145856
+          ],
+          "liveHeap": [
+            265136,
+            351072
+          ],
+          "settledHeap": [
+            242144,
+            1499152
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            2.804625,
+            2.51725
+          ],
+          "displayMS": [
+            5.522583,
+            4.843708
+          ],
+          "settledMS": [
+            73.217125,
+            72.089041
+          ],
+          "syncHeap": [
+            283824,
+            -11376
+          ],
+          "liveHeap": [
+            345760,
+            171552
+          ],
+          "settledHeap": [
+            246448,
+            193696
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            2.353417,
+            2.411334
+          ],
+          "displayMS": [
+            4.697792,
+            4.718042
+          ],
+          "settledMS": [
+            70.198917,
+            70.931084
+          ],
+          "syncHeap": [
+            179424,
+            270096
+          ],
+          "liveHeap": [
+            226704,
+            431296
+          ],
+          "settledHeap": [
+            246224,
+            -287872
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        }
+      ],
+      "pairedMedianChange": {
+        "syncMS": 0.011333000000000037,
+        "displayMS": -0.372541,
+        "settledMS": -0.9406669999999906,
+        "syncHeap": 44880,
+        "liveHeap": 188432,
+        "settledHeap": 368608,
+        "visibleControls": 0
+      }
+    },
+    "center": {
+      "sameCenterPickupPlus25": [
+        {
+          "syncMS": [
+            4.983791,
+            1.418666
+          ],
+          "displayMS": [
+            5.229458,
+            4.09975
+          ],
+          "settledMS": [
+            72.455583,
+            71.199958
+          ],
+          "syncHeap": [
+            13184,
+            -1033008
+          ],
+          "liveHeap": [
+            12448,
+            784208
+          ],
+          "settledHeap": [
+            3824,
+            -97584
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            4.655333,
+            1.413334
+          ],
+          "displayMS": [
+            4.907875,
+            4.266459
+          ],
+          "settledMS": [
+            70.214541,
+            70.03475
+          ],
+          "syncHeap": [
+            13184,
+            1724176
+          ],
+          "liveHeap": [
+            12448,
+            2548560
+          ],
+          "settledHeap": [
+            3824,
+            984768
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            4.176208,
+            1.405
+          ],
+          "displayMS": [
+            4.424916,
+            4.223958
+          ],
+          "settledMS": [
+            70.329625,
+            70.523583
+          ],
+          "syncHeap": [
+            13184,
+            736112
+          ],
+          "liveHeap": [
+            12448,
+            -258512
+          ],
+          "settledHeap": [
+            4224,
+            -825376
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            4.823292,
+            1.6785
+          ],
+          "displayMS": [
+            5.105,
+            4.8735
+          ],
+          "settledMS": [
+            72.360417,
+            70.63975
+          ],
+          "syncHeap": [
+            13088,
+            -700976
+          ],
+          "liveHeap": [
+            12352,
+            -415024
+          ],
+          "settledHeap": [
+            4128,
+            265712
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            5.298042,
+            1.401958
+          ],
+          "displayMS": [
+            5.58675,
+            4.232958
+          ],
+          "settledMS": [
+            72.461458,
+            69.628083
+          ],
+          "syncHeap": [
+            13184,
+            1283312
+          ],
+          "liveHeap": [
+            12448,
+            1289424
+          ],
+          "settledHeap": [
+            3824,
+            714368
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            4.342625,
+            1.44575
+          ],
+          "displayMS": [
+            4.628708,
+            4.146292
+          ],
+          "settledMS": [
+            71.873875,
+            71.398458
+          ],
+          "syncHeap": [
+            -135248,
+            102672
+          ],
+          "liveHeap": [
+            -135984,
+            -52064
+          ],
+          "settledHeap": [
+            -144208,
+            45280
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            5.14925,
+            1.449875
+          ],
+          "displayMS": [
+            5.491666,
+            4.235625
+          ],
+          "settledMS": [
+            72.787458,
+            70.2315
+          ],
+          "syncHeap": [
+            13088,
+            138896
+          ],
+          "liveHeap": [
+            12352,
+            804688
+          ],
+          "settledHeap": [
+            3728,
+            -759168
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        }
+      ],
+      "pairedMedianChange": {
+        "syncMS": -3.241999,
+        "displayMS": -0.6414159999999995,
+        "settledMS": -1.255625000000009,
+        "syncHeap": 237920,
+        "liveHeap": 771760,
+        "settledHeap": 189488,
+        "visibleControls": 0
+      }
+    },
+    "sidebarReleaseAway": {
+      "sameCenterPickupPlus25": [
+        {
+          "syncMS": [
+            1.843584,
+            1.806708
+          ],
+          "displayMS": [
+            4.174792,
+            4.224041
+          ],
+          "settledMS": [
+            71.496125,
+            71.4765
+          ],
+          "syncHeap": [
+            65568,
+            60336
+          ],
+          "liveHeap": [
+            64288,
+            60528
+          ],
+          "settledHeap": [
+            53600,
+            50752
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            1.881125,
+            1.862625
+          ],
+          "displayMS": [
+            5.715208,
+            4.362958
+          ],
+          "settledMS": [
+            73.045916,
+            70.986292
+          ],
+          "syncHeap": [
+            65696,
+            64432
+          ],
+          "liveHeap": [
+            65264,
+            64624
+          ],
+          "settledHeap": [
+            53776,
+            55200
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            1.738709,
+            1.761167
+          ],
+          "displayMS": [
+            4.0865,
+            4.0785
+          ],
+          "settledMS": [
+            71.358042,
+            70.332125
+          ],
+          "syncHeap": [
+            65632,
+            60272
+          ],
+          "liveHeap": [
+            64576,
+            60640
+          ],
+          "settledHeap": [
+            53168,
+            50576
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            1.784584,
+            1.8715
+          ],
+          "displayMS": [
+            3.982792,
+            4.1335
+          ],
+          "settledMS": [
+            71.231667,
+            71.384
+          ],
+          "syncHeap": [
+            65568,
+            64384
+          ],
+          "liveHeap": [
+            68832,
+            64752
+          ],
+          "settledHeap": [
+            56544,
+            54688
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            1.886458,
+            1.807834
+          ],
+          "displayMS": [
+            4.070375,
+            4.090709
+          ],
+          "settledMS": [
+            71.333166,
+            71.33925
+          ],
+          "syncHeap": [
+            65712,
+            64384
+          ],
+          "liveHeap": [
+            64832,
+            60512
+          ],
+          "settledHeap": [
+            53344,
+            50592
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            1.899416,
+            1.816167
+          ],
+          "displayMS": [
+            6.808666,
+            4.208042
+          ],
+          "settledMS": [
+            74.099458,
+            71.4485
+          ],
+          "syncHeap": [
+            65776,
+            69312
+          ],
+          "liveHeap": [
+            69040,
+            -21344
+          ],
+          "settledHeap": [
+            56752,
+            -16976
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        },
+        {
+          "syncMS": [
+            1.795875,
+            1.827791
+          ],
+          "displayMS": [
+            4.04375,
+            4.221541
+          ],
+          "settledMS": [
+            71.293167,
+            71.487458
+          ],
+          "syncHeap": [
+            61472,
+            60400
+          ],
+          "liveHeap": [
+            63424,
+            61136
+          ],
+          "settledHeap": [
+            52848,
+            50880
+          ],
+          "visibleControls": [
+            35,
+            35
+          ]
+        }
+      ],
+      "pairedMedianChange": {
+        "syncMS": -0.01849999999999996,
+        "displayMS": 0.020334000000000074,
+        "settledMS": -0.01962500000000489,
+        "syncHeap": -1264,
+        "liveHeap": -3936,
+        "settledHeap": -2592,
+        "visibleControls": 0
+      }
+    }
+  }
+}

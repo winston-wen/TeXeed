@@ -53,10 +53,80 @@ struct Palette {
     @objc private func invoke() { fire?() }
 }
 
-private final class ChromeSplitView: NSSplitView {
-    var line = NSColor.separatorColor
-    override var dividerThickness: CGFloat { 2 }
-    override var dividerColor: NSColor { line }
+@MainActor private final class WorkspaceSplitView: NSView {
+    static let minimumPaneWidth: CGFloat = 240
+    private static let initialLeftFraction: CGFloat = 1 / 1.95
+
+    let grip = WorkspaceDivider()
+    private let left: NSView
+    private let right: NSView
+    private(set) var leftFraction = initialLeftFraction
+
+    init(left: NSView, right: NSView) {
+        self.left = left
+        self.right = right
+        super.init(frame: .zero)
+        setAccessibilityIdentifier("TeXeed.BaseSplit")
+        grip.isHidden = true
+        grip.setAccessibilityIdentifier("TeXeed.PreviewDivider")
+        grip.currentPosition = { [weak left] in left?.frame.maxX ?? 0 }
+        addSubview(left)
+        addSubview(right)
+        addSubview(grip)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    var minimumWidth: CGFloat {
+        left.isHidden || right.isHidden ? Self.minimumPaneWidth : 2 * Self.minimumPaneWidth + WorkspaceDivider.lineWidth
+    }
+
+    var persistentLeftFraction: Double {
+        let total = left.frame.width + right.frame.width
+        return grip.isHidden || total <= 0 ? leftFraction : left.frame.width / total
+    }
+
+    func restoreLeftFraction(_ saved: Double?) {
+        leftFraction = saved.flatMap { $0 > 0 && $0 < 1 ? $0 : nil } ?? Self.initialLeftFraction
+        arrangePanes()
+    }
+
+    override func resizeSubviews(withOldSize oldSize: NSSize) { arrangePanes() }
+
+    func arrangePanes() {
+        let isSinglePane = left.isHidden || right.isHidden
+        if grip.isHidden != isSinglePane { grip.isHidden = isSinglePane }
+        if isSinglePane {
+            let visible = left.isHidden ? right : left
+            if visible.frame != bounds { visible.frame = bounds }
+            return
+        }
+        let width = max(0, bounds.width - WorkspaceDivider.lineWidth)
+        let leftWidth = boundedLeftWidth(width * leftFraction, in: width)
+        let leftFrame = NSRect(x: bounds.minX, y: bounds.minY, width: leftWidth, height: bounds.height)
+        let rightFrame = NSRect(x: leftFrame.maxX + WorkspaceDivider.lineWidth, y: bounds.minY,
+                                width: width - leftWidth, height: bounds.height)
+        if left.frame != leftFrame { left.frame = leftFrame }
+        if right.frame != rightFrame { right.frame = rightFrame }
+        let gripFrame = NSRect(x: leftFrame.maxX - WorkspaceDivider.overlap, y: bounds.minY,
+                               width: WorkspaceDivider.hitWidth, height: bounds.height)
+        if grip.frame != gripFrame { grip.frame = gripFrame }
+    }
+
+    func setPosition(_ position: CGFloat) {
+        guard !grip.isHidden else { return }
+        let width = max(0, bounds.width - WorkspaceDivider.lineWidth)
+        guard width > 0 else { return }
+        let leftWidth = boundedLeftWidth(position - bounds.minX, in: width)
+        guard abs(leftWidth - left.frame.width) > 0.0001 else { return }
+        leftFraction = leftWidth / width
+        arrangePanes()
+    }
+
+    private func boundedLeftWidth(_ width: CGFloat, in available: CGFloat) -> CGFloat {
+        let minimum = min(Self.minimumPaneWidth, available / 2)
+        return min(max(width, minimum), available - minimum)
+    }
 }
 
 @MainActor private final class ProjectFileContextMenu: NSMenu {
@@ -81,40 +151,140 @@ private final class ChromeSplitView: NSSplitView {
     }
 }
 
-@MainActor private final class SidebarDivider: NSView {
-    var onDrag: ((CGFloat) -> Void)?
+@MainActor private final class WorkspaceDivider: NSView {
+    static let lineWidth: CGFloat = 2
+    static let overlap: CGFloat = 3
+    static let hitWidth = lineWidth + 2 * overlap
+
+    var line = NSColor.separatorColor
+    var accent = NSColor.controlAccentColor
+    var currentPosition: (() -> CGFloat)?
+    var onMove: ((CGFloat) -> Void)?
+    var undoOnPress: (() -> (() -> Void))?
+    private var press: (pointer: CGFloat, position: CGFloat, undo: (() -> Void)?)?
+    private var track: NSTrackingArea?
+    private var hovered = false
+    private var dragging = false
 
     override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard !isHidden, let superview else { return nil }
+        let local = convert(point, from: superview)
+        return local.x >= bounds.minX && local.x <= bounds.maxX &&
+            local.y >= bounds.minY && local.y < bounds.maxY ? self : nil
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        line.setFill()
+        bounds.insetBy(dx: Self.overlap, dy: 0).fill()
+        if hovered || dragging {
+            accent.withAlphaComponent(dragging ? 0.55 : 0.30).setFill()
+            bounds.fill()
+        }
+    }
+
     override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeLeftRight) }
 
-    override func mouseDown(with event: NSEvent) { window?.makeFirstResponder(self) }
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard track == nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        track = area
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if window !== newWindow {
+            cancelDrag()
+            let center = NotificationCenter.default
+            if let window { center.removeObserver(self, name: NSWindow.didResignKeyNotification, object: window) }
+            if let newWindow {
+                center.addObserver(self, selector: #selector(windowResignedKey(_:)), name: NSWindow.didResignKeyNotification,
+                                   object: newWindow)
+            }
+        }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        cancelDrag()
+        setHovered(false)
+    }
+
+    override func mouseEntered(with event: NSEvent) { setHovered(true) }
+
+    override func mouseExited(with event: NSEvent) { setHovered(false) }
+
+    @objc private func windowResignedKey(_ notification: Notification) {
+        cancelDrag()
+        setHovered(false)
+    }
+
+    private func setHovered(_ value: Bool) {
+        guard hovered != value else { return }
+        hovered = value
+        needsDisplay = true
+    }
+
+    override func resignFirstResponder() -> Bool {
+        cancelDrag()
+        return super.resignFirstResponder()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let position = currentPosition?() else { return }
+        window?.makeFirstResponder(self)
+        press = (event.locationInWindow.x, position, undoOnPress?())
+    }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let superview else { return }
-        onDrag?(superview.convert(event.locationInWindow, from: nil).x)
+        guard let press else { return }
+        let delta = event.locationInWindow.x - press.pointer
+        if !dragging, delta != 0 {
+            dragging = true
+            needsDisplay = true
+        }
+        guard dragging, let position = currentPosition?() else { return }
+        // WPF's splitter snaps each movement relative to the current line to a full DIP.
+        let movement = (press.position + delta - position).rounded(.toNearestOrEven)
+        if movement != 0 { onMove?(position + movement) }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        press = nil
+        setHovered(bounds.contains(convert(event.locationInWindow, from: nil)))
+        if dragging {
+            dragging = false
+            needsDisplay = true
+        }
+    }
+
+    private func cancelDrag() {
+        let undo = press?.undo
+        press = nil
+        if dragging {
+            dragging = false
+            needsDisplay = true
+            undo?()
+        }
     }
 
     override func keyDown(with event: NSEvent) {
+        if press != nil {
+            if event.keyCode == 53 { cancelDrag() }
+            return
+        }
+        guard let position = currentPosition?() else { return }
         switch event.keyCode {
-        case 123: onDrag?(frame.minX - 8)
-        case 124: onDrag?(frame.minX + 8)
+        case 123: onMove?(position - 10)
+        case 124: onMove?(position + 10)
+        case 125, 126: break
         default: super.keyDown(with: event)
         }
-    }
-}
-
-@MainActor private final class WorkspaceBaseView: NSView {
-    var layoutDidChange: (() -> Void)?
-
-    override func setFrameSize(_ newSize: NSSize) {
-        let changed = abs(frame.width - newSize.width) > 0.5
-        super.setFrameSize(newSize)
-        if changed { layoutDidChange?() }
-    }
-
-    override func layout() {
-        super.layout()
-        layoutDidChange?()
     }
 }
 
@@ -379,7 +549,7 @@ enum SidebarMode: Int, CaseIterable {
     var filterable: Bool { self == .files || self == .search || self == .bookmarks || self == .labels }
 }
 
-@MainActor final class WorkspaceView: NSView, NSTableViewDelegate, NSTableViewDataSource, NSSearchFieldDelegate, NSSplitViewDelegate, WKNavigationDelegate {
+@MainActor final class WorkspaceView: NSView, NSTableViewDelegate, NSTableViewDataSource, NSSearchFieldDelegate, WKNavigationDelegate {
     private let leftEditor = SourceEditor(frame: .zero)
     private let rightEditor = SourceEditor(frame: .zero)
     private let leftPreview = PDFPreview(frame: .zero)
@@ -388,22 +558,23 @@ enum SidebarMode: Int, CaseIterable {
     let preview = PDFPreview(frame: .zero)
     let aiPane = AIWorkspaceView(frame: .zero)
     let additionalDocks = AdditionalPDFDocks(frame: NSRect(x: 0, y: 0, width: 380, height: 570))
-    private let baseWorkspace = WorkspaceBaseView()
+    private let baseWorkspace = NSView()
     private let primaryPreviewPane = NSView(frame: NSRect(x: 0, y: 0, width: 477, height: 767))
     let search = NSSearchField()
     private(set) var mode = SidebarMode.outline
     private var palette = Palette(dark: true)
     private var rows: [SidebarRow] = []
     private var localFilter: [SidebarMode: String] = [:]
-    private let split = ChromeSplitView(frame: NSRect(x: 0, y: 0, width: 1260, height: 767))
+    private lazy var split = WorkspaceSplitView(left: editorPane, right: previewPane)
     private static let railWidth: CGFloat = 42
     private static let railButtonHeight: CGFloat = 32
     private static let railInset: CGFloat = 3
     private static let sidebarMinimum: CGFloat = 242
     private let railHost = SidebarRail()
-    private let sidebarDivider = SidebarDivider()
+    private let sidebarDivider = WorkspaceDivider()
     private var sidebarWidthConstraint: NSLayoutConstraint!
-    private var sidebarDividerWidth: NSLayoutConstraint!
+    private var sidebarDividerSpacing: NSLayoutConstraint!
+    private var baseSplitMinimumWidth: NSLayoutConstraint!
     private let rail = NSStackView()
     private let sidebarPane = NSView(frame: NSRect(x: 42, y: 0, width: 252, height: 767))
     private let sidebarTitle = NSTextField(labelWithString: "文档大纲")
@@ -487,7 +658,7 @@ enum SidebarMode: Int, CaseIterable {
     var onExpandGroups: ((Bool) -> Void)?
     var onPriority: ((String, Bool) -> Void)?
     var onSidebarOrder: (([SidebarMode]) -> Void)?
-    var onSidebarVisibility: (() -> Void)?
+    var onWorkspaceGeometry: (() -> Void)?
     var onPreviewDock: ((String, AdditionalPDFDocks.Destination) -> Bool)?
     var filterText: String { search.stringValue }
 
@@ -513,9 +684,7 @@ enum SidebarMode: Int, CaseIterable {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        split.isVertical = true
-        split.dividerStyle = .thin
-        split.delegate = self
+        baseWorkspace.clipsToBounds = true
         railHost.setAccessibilityIdentifier("TeXeed.SidebarRail")
         sidebarPane.setAccessibilityIdentifier("TeXeed.SidebarPanel")
         railHost.translatesAutoresizingMaskIntoConstraints = false
@@ -541,10 +710,13 @@ enum SidebarMode: Int, CaseIterable {
         }
         baseWorkspace.addSubview(railHost)
         baseWorkspace.addSubview(sidebarPane)
-        baseWorkspace.addSubview(sidebarDivider)
         baseWorkspace.addSubview(split)
+        baseWorkspace.addSubview(sidebarDivider)
         sidebarWidthConstraint = sidebarPane.widthAnchor.constraint(equalToConstant: expandedSidebarWidth - Self.railWidth)
-        sidebarDividerWidth = sidebarDivider.widthAnchor.constraint(equalToConstant: 2)
+        sidebarDividerSpacing = split.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor,
+                                                               constant: WorkspaceDivider.lineWidth)
+        baseSplitMinimumWidth = split.widthAnchor.constraint(greaterThanOrEqualToConstant: split.minimumWidth)
+        split.trailingAnchor.constraint(equalTo: baseWorkspace.trailingAnchor).priorityActivate(.defaultHigh)
         NSLayoutConstraint.activate([
             railHost.leadingAnchor.constraint(equalTo: baseWorkspace.leadingAnchor),
             railHost.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
@@ -554,22 +726,38 @@ enum SidebarMode: Int, CaseIterable {
             sidebarPane.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
             sidebarPane.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
             sidebarWidthConstraint,
-            sidebarDivider.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor),
+            sidebarDivider.leadingAnchor.constraint(equalTo: sidebarPane.trailingAnchor, constant: -WorkspaceDivider.overlap),
             sidebarDivider.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
             sidebarDivider.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor),
-            sidebarDividerWidth,
-            split.leadingAnchor.constraint(equalTo: sidebarDivider.trailingAnchor),
+            sidebarDivider.widthAnchor.constraint(equalToConstant: WorkspaceDivider.hitWidth),
+            sidebarDividerSpacing,
+            baseSplitMinimumWidth,
             split.topAnchor.constraint(equalTo: baseWorkspace.topAnchor),
-            split.trailingAnchor.constraint(equalTo: baseWorkspace.trailingAnchor),
             split.bottomAnchor.constraint(equalTo: baseWorkspace.bottomAnchor)
         ])
-        split.addArrangedSubview(editorPane)
-        split.addArrangedSubview(previewPane)
         sidebarDivider.setAccessibilityIdentifier("TeXeed.SidebarDivider")
-        sidebarDivider.onDrag = { [weak self] width in self?.resizeSidebar(to: width) }
-        baseWorkspace.layoutDidChange = { [weak self] in self?.applySidebarWidth() }
-        editorPane.widthAnchor.constraint(greaterThanOrEqualToConstant: 250).priorityActivate(.defaultHigh)
-        previewPane.widthAnchor.constraint(greaterThanOrEqualToConstant: 240).priorityActivate(.defaultHigh)
+        sidebarDivider.currentPosition = { [weak self] in self?.expandedSidebarWidth ?? 0 }
+        sidebarDivider.onMove = { [weak self] width in self?.resizeSidebar(to: width) }
+        sidebarDivider.undoOnPress = { [weak self] in
+            let width = self?.expandedSidebarWidth
+            return { [weak self] in
+                if let width { self?.resizeSidebar(to: width) }
+            }
+        }
+        split.grip.undoOnPress = { [weak self] in
+            let fraction = self?.split.leftFraction
+            return { [weak self] in
+                guard let self, let fraction else { return }
+                split.restoreLeftFraction(fraction)
+                onWorkspaceGeometry?()
+            }
+        }
+        split.grip.onMove = { [weak self] position in
+            guard let self else { return }
+            let before = split.leftFraction
+            split.setPosition(position)
+            if before != split.leftFraction { onWorkspaceGeometry?() }
+        }
         buildSidebar()
         buildEditor()
         buildPreview()
@@ -581,9 +769,11 @@ enum SidebarMode: Int, CaseIterable {
     func applyTheme(dark: Bool) {
         palette = Palette(dark: dark)
         appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        split.line = palette.line
-        split.needsDisplay = true
-        paint(sidebarDivider, palette.line)
+        for divider in [sidebarDivider, split.grip] {
+            divider.line = palette.line
+            divider.accent = palette.accent
+            divider.needsDisplay = true
+        }
         for view in [sidebarPane, railHost] + bars { paint(view, palette.sidebar) }
         leftTabsScroll.applyPalette(palette)
         rightTabsScroll.applyPalette(palette)
@@ -888,8 +1078,7 @@ enum SidebarMode: Int, CaseIterable {
             previewPane.isHidden = !hasRight
             primaryPreviewPane.isHidden = !hasRight
             showsPreview = hasRight
-            split.adjustSubviews()
-            applySidebarWidth()
+            updateBaseSplitWidth()
         }
     }
 
@@ -1002,13 +1191,15 @@ enum SidebarMode: Int, CaseIterable {
         additionalDocks.layoutState?.outerRatio
     }
 
-    func sidebarWidth() -> Double {
-        showsSidebar ? Double(Self.railWidth + sidebarWidthConstraint.constant) : Double(expandedSidebarWidth)
-    }
+    func sidebarWidth() -> Double { expandedSidebarWidth }
+
+    var baseSplitLeftFraction: Double { split.persistentLeftFraction }
+
+    func restoreBaseSplitLeftFraction(_ saved: Double?) { split.restoreLeftFraction(saved) }
 
     func restoreSidebar(visible: Bool, width: Double?) {
         if showsSidebar != visible { setSidebar(visible, notify: false) }
-        expandedSidebarWidth = width.flatMap { $0.isFinite ? max(Self.sidebarMinimum, $0) : nil } ?? 294
+        expandedSidebarWidth = width.flatMap { $0.isFinite ? min(1000, max(Self.sidebarMinimum, $0)) : nil } ?? 294
         applySidebarWidth()
     }
 
@@ -1036,45 +1227,43 @@ enum SidebarMode: Int, CaseIterable {
         }
     }
 
+    private func updateBaseSplitWidth() {
+        baseSplitMinimumWidth.constant = split.minimumWidth
+        split.arrangePanes()
+    }
+
     private func applySidebarWidth() {
-        let contentWidth = max(0, baseWorkspace.bounds.width - Self.railWidth - 2)
-        let minimum = min(Self.sidebarMinimum - Self.railWidth, contentWidth)
-        let tabGroups = editorPane.isHidden || previewPane.isHidden ? 1 : 2
-        let tabMinimum = min(240, contentWidth * 0.2)
-        let available = max(minimum, contentWidth - CGFloat(tabGroups) * tabMinimum - split.dividerThickness)
-        let width = showsSidebar ? min(expandedSidebarWidth - Self.railWidth, available) : 0
-        if abs(sidebarWidthConstraint.constant - width) > 0.5 { sidebarWidthConstraint.constant = width }
+        sidebarWidthConstraint.constant = showsSidebar ? expandedSidebarWidth - Self.railWidth : 0
     }
 
     private func resizeSidebar(to width: CGFloat) {
-        expandedSidebarWidth = max(Self.sidebarMinimum, width)
+        let bounded = max(Self.sidebarMinimum, width)
+        guard bounded != expandedSidebarWidth else { return }
+        expandedSidebarWidth = bounded
         applySidebarWidth()
-        onSidebarVisibility?()
+        onWorkspaceGeometry?()
     }
 
     func toggleSidebar() { setSidebar(!showsSidebar, notify: true) }
 
     private func setSidebar(_ visible: Bool, notify: Bool) {
-        if !visible {
-            table.stopRevealingTitle()
-            expandedSidebarWidth = sidebarWidth()
-        }
+        if !visible { table.stopRevealingTitle() }
         let focusWasInPanel = (window?.firstResponder as? NSView)?.isDescendant(of: sidebarPane) == true
         showsSidebar = visible
         sidebarPane.isHidden = !visible
         sidebarDivider.isHidden = !visible
-        sidebarDividerWidth.constant = visible ? 2 : 0
+        sidebarDividerSpacing.constant = visible ? WorkspaceDivider.lineWidth : 0
         applySidebarWidth()
         if !visible, focusWasInPanel { editor.focus() }
         refreshRail()
-        if notify { onSidebarVisibility?() }
+        if notify { onWorkspaceGeometry?() }
     }
 
     func setPreviewVisible(_ show: Bool) {
         guard showsPreview != show else { return }
         showsPreview = show
         previewPane.isHidden = !show
-        split.adjustSubviews()
+        updateBaseSplitWidth()
     }
 
     func toggleOutput() {
@@ -1548,14 +1737,6 @@ enum SidebarMode: Int, CaseIterable {
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         SidebarCell(row: rows[row], color: palette.muted)
-    }
-
-    func splitView(_ splitView: NSSplitView, constrainMinCoordinate value: CGFloat, ofSubviewAt index: Int) -> CGFloat {
-        min(value + 250, split.bounds.width / 2)
-    }
-
-    func splitView(_ splitView: NSSplitView, constrainMaxCoordinate value: CGFloat, ofSubviewAt index: Int) -> CGFloat {
-        max(value - 240, split.bounds.width / 2)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,

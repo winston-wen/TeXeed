@@ -42,6 +42,7 @@ def main():
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-workspace-menu")
     parser.add_argument("--settings-only", action="store_true")
     parser.add_argument("--rename-only", action="store_true")
+    parser.add_argument("--divider-history", action="store_true", help="Check pane widths across project switches and saved history")
     parser.add_argument("--catalogue-only", action="store_true", help="Check the native project tree with empty and linked directories")
     parser.add_argument("--catalogue-before", action="store_true", help="Measure the catalogue before directory rows were supported")
     args = parser.parse_args()
@@ -61,7 +62,7 @@ def main():
             start = code.index("@main struct TeXeedMain")
             end = code.index("@MainActor final class AppDelegate")
             code = code[:start] + code[end:]
-            if args.catalogue_only:
+            if args.catalogue_only or args.divider_history:
                 code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
             (source / original.name).write_text(code)
         else:
@@ -78,6 +79,10 @@ def main():
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"), TEXEED_MAC_BRIDGE=str(bridge))
     if args.rename_only:
         env["TEXEED_WORKSPACE_PROBE_RENAME"] = "1"
+    if args.divider_history:
+        other = run / "SecondNote"
+        shutil.copytree(REPO / "examples/ResearchNote", other, ignore=shutil.ignore_patterns(".texeed"))
+        env["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"] = str(other / "main.tex")
     if args.catalogue_only:
         env["TEXEED_WORKSPACE_PROBE"] = str(catalogue_fixture(run))
         env["TEXEED_WORKSPACE_PROBE_CATALOGUE"] = "before" if args.catalogue_before else "check"

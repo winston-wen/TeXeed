@@ -327,7 +327,7 @@ import UniformTypeIdentifiers
                 present(error)
             }
         }
-        workspace.onSidebarVisibility = { [weak self] in self?.queueViewPersistence() }
+        workspace.onWorkspaceGeometry = { [weak self] in self?.queueViewPersistence() }
         workspace.onExpandGroups = { [weak self] expanded in
             guard let self else { return }
             switch workspace.mode {
@@ -1565,6 +1565,7 @@ import UniformTypeIdentifiers
         let navigation = leftNavigation.merging(rightNavigation) { _, right in right }
         snapshot["sourceNavigation"] = try? JSONEncoder().encode(navigation.filter { state.files[$0.key]?.isEditable == true })
         snapshot["sidebarWidth"] = workspace.sidebarWidth()
+        snapshot["baseSplitLeftFraction"] = workspace.baseSplitLeftFraction
         snapshot["dockFraction"] = workspace.dockFraction()
         snapshot["dockLayout"] = try? JSONEncoder().encode(workspace.additionalDocks.layoutState)
         snapshot["baseTabs"] = try? JSONEncoder().encode(workspace.baseTabLayout)
@@ -1584,14 +1585,12 @@ import UniformTypeIdentifiers
     }
 
     private func restoreView(_ project: Project) {
-        guard let view = savedView(project.mainPath) else {
-            workspace.restoreSidebar(visible: true, width: nil)
-            return
-        }
+        guard let view = savedView(project.mainPath) else { return }
         restoringDocument = true
         defer { restoringDocument = false }
         let layout = (view["baseTabs"] as? Data).flatMap { try? JSONDecoder().decode(WorkspaceTabLayout.self, from: $0) }
         workspace.restoreSidebar(visible: view["sidebarVisible"] as? Bool ?? true, width: view["sidebarWidth"] as? Double)
+        workspace.restoreBaseSplitLeftFraction(view["baseSplitLeftFraction"] as? Double)
         hiddenPreviews = Set(view["hiddenPreviews"] as? [String] ?? [])
         if let data = view["pdfReadings"] as? Data,
            let saved = try? JSONDecoder().decode([String: PDFReadingState].self, from: data) {
