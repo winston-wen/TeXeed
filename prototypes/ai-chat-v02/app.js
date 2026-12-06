@@ -1136,7 +1136,7 @@ function prepareAnswerContext(e){
 }
 let pointerReadingContext, translatedControlContext;
 function readingContextTarget(target){
- return target.closest('.answer .passage,.turn-footer:not(.folded),[data-question-citation],.question-text');
+ return target.closest('.answer .passage,.revision-row,.turn-footer:not(.folded),[data-question-citation],.question-text');
 }
 $('thread').addEventListener('mousedown',event=>{
  if((event.button!==2&&!(event.button===0&&event.ctrlKey&&!event.shiftKey&&!event.altKey&&!event.metaKey))||!readingContextTarget(event.target))return;

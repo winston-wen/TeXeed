@@ -265,7 +265,7 @@ async function checkCaretBlink(page,editor,dir){
     await paragraph.scrollIntoViewIfNeeded();
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     await paragraph.click({button:'right'});
-    await page.getByRole('button',{name:label,exact:true}).click();
+    await page.getByRole('menuitem',{name:label,exact:true}).click();
   }
   async function caret(locator,side,selectAll=false){await locator.evaluate((el,{side,selectAll})=>{
     el.focus({preventScroll:true});const range=document.createRange();range.selectNodeContents(el);if(!selectAll)range.collapse(side==='start');
@@ -316,7 +316,22 @@ async function checkCaretBlink(page,editor,dir){
   await caret(first,'start',true);await page.keyboard.press('Backspace');
   await caret(row('up-p0'),'end');await page.keyboard.press('Enter');await page.keyboard.insertText('恢复条件');
   const newId=await page.evaluate(()=>document.activeElement.closest('.revision-row').dataset.id);
-  await actionAt(row(newId),'段落类型');await page.getByRole('menuitemradio',{name:'2 级标题',exact:true}).click();
+  await row(newId).click({button:'right'});
+  const revisionMenu=page.locator('.revision-menu:not(.revision-submenu,.locked)');
+  const kind=revisionMenu.getByRole('menuitem',{name:'段落类型',exact:true});
+  assert.ok(Math.abs((await revisionMenu.boundingBox()).width-137.06)<.1);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await kind.evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('ArrowRight');
+  const childMenu=page.locator('.revision-submenu');
+  const childBox=await childMenu.boundingBox(),parentRow=await kind.boundingBox();
+  assert.ok(childBox&&Math.abs(childBox.width-128.59)<.1&&Math.abs(childBox.height-184.68)<.2);
+  assert.ok(Math.abs(childBox.x-(parentRow.x+parentRow.width-1))<.1);
+  assert.equal(await childMenu.getByRole('menuitemradio',{name:'正文',exact:true}).getAttribute('aria-checked'),'true');
+  await page.keyboard.press('ArrowLeft');assert.equal(await childMenu.count(),0);
+  assert.equal(await kind.evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('ArrowRight');
+  await childMenu.getByRole('menuitemradio',{name:'2 级标题',exact:true}).click();
   const editedHeading=page.locator('.revision-row[data-id="'+newId+'"] .revision-number');
   assert.equal(await editedHeading.textContent(),'## ');
   assert.equal(await row(newId).textContent(),'恢复条件','标题层级标记由界面绘制，独立于可编辑正文');
@@ -326,7 +341,23 @@ async function checkCaretBlink(page,editor,dir){
   await caret(row('up-p3'),'start');await page.keyboard.press('Backspace');
   assert.equal(await row('up-p3').count(),0);
   // Reversibility for whole-paragraph selection. Inline source can be deleted; display math is locked.
+  for(const [target,height] of [[row('up-p5'),77],[row('up-p6'),95.375]]){
+    await target.click({button:'right'});
+    const locked=page.locator('.revision-menu.locked');
+    assert.ok(Math.abs((await locked.boundingBox()).height-height)<.25);
+    assert.equal(await locked.getByRole('menuitem',{name:'剪切(T)',exact:true}).isDisabled(),true);
+    assert.equal(await locked.getByRole('menuitem',{name:'复制(C)',exact:true}).isEnabled(),true);
+    assert.equal(await locked.getByRole('menuitem',{name:'粘贴(P)',exact:true}).isDisabled(),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await locked.count(),0);
+  }
+  await row('up-p0').click({button:'right'});
+  assert.equal(await revisionMenu.getByRole('menuitem',{name:'选择段落',exact:true}).isEnabled(),true);
+  await page.keyboard.press('Escape');
   await actionAt(row('up-p0'),'选择段落');
+  await page.locator('.revision-row[data-id="up-p0"]').click({button:'right'});
+  assert.equal(await revisionMenu.getByRole('menuitem',{name:'删除所选 0 段',exact:true}).isDisabled(),true);
+  await page.keyboard.press('Escape');
   await page.locator('.revision-row[data-id="up-p0"]').click();await page.locator('.revision-row[data-id="up-p4"]').click();
   await actionAt(page.locator('.revision-row[data-id="up-p4"]'),'删除所选 2 段');
   assert.equal(await page.locator('.revision-editor .same-turn-link').count(),2);

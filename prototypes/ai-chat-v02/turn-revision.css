@@ -1,7 +1,17 @@
 .revision-editor { --revision-caret:light-dark(#005fcc,#62e5ff); font:inherit; color:inherit; line-height:inherit; outline:0 }
-.revision-menu { inset:auto;margin:0;color:inherit }
-.revision-menu [aria-haspopup=menu]::after { content:'';float:right;width:.4em;height:.4em;margin:.4em .15em;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg) }
-.revision-menu [aria-checked=true] { color:var(--accent) }
+.revision-menu { inset:auto; width:137.06px; }
+.revision-menu.selecting { width:144.14px; }
+.revision-menu.revision-submenu { width:128.59px; padding:3px 17px 3px 3px; }
+.revision-menu [aria-haspopup=menu]::after { content:'';width:5px;height:5px;flex:none;margin-right:4px;
+ border:solid var(--muted);border-width:1px 1px 0 0;transform:rotate(45deg) }
+.revision-menu button { position:relative }
+.revision-menu [aria-checked=true]::before { content:'';position:absolute;left:14px;top:50%;width:7px;height:4px;
+ border:solid var(--muted);border-width:0 0 1.25px 1.25px;transform:translateY(-65%) rotate(-45deg) }
+.revision-menu.locked { width:175.33px; padding:2px 8px 7px 3px; border-radius:0;
+ --menu-bg:#f5f5f5; --menu-edge:#959595; --menu-hot:#d9ebfa; --menu-line:22px; }
+.revision-menu.locked.table { --menu-line:28.125px; }
+.revision-menu.locked button:not([hidden]) { height:var(--menu-line); padding:0 20px 0 35px; }
+.revision-menu.locked button:disabled { opacity:1;color:#707070 }
 .sent-summary:has(+ .source-updated) { display:inline-block }
 .sent-summaries .source-updated { margin-inline-start:.6em;padding:0 .25em;border:0;background:transparent;color:var(--quiet);font:inherit;font-size:.8em;white-space:nowrap }
 .source-updated:hover,.source-updated:focus-visible { text-decoration:underline;color:var(--ink) }

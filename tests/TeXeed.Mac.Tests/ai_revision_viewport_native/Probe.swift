@@ -5,6 +5,11 @@ import AppKit
     override var isKeyWindow: Bool { true }
 }
 
+@MainActor private final class RevisionMenuProbeWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
 @main @MainActor struct RevisionViewportProbe {
     struct Failure: LocalizedError { let errorDescription: String? }
 
@@ -26,6 +31,10 @@ import AppKit
     static func run() async throws {
         let project = CommandLine.arguments[1]
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
+        if CommandLine.arguments.contains("--menus") {
+            try await runMenus(project: project, output: output, baseline: CommandLine.arguments.contains("--baseline"))
+            return
+        }
         if CommandLine.arguments.contains("--structure") {
             try await runStructure(project: project)
             return
@@ -195,6 +204,161 @@ import AppKit
             }
         }
         print("PASS AppKit paragraph 44 \(before) → \(entry) and saved \(saveBefore) → \(after) → \(stable), single caret, actual split/join")
+    }
+
+    static func runMenus(project: String, output: URL, baseline: Bool) async throws {
+        let window = RevisionMenuProbeWindow(contentRect: NSRect(x: -800, y: 78, width: 720, height: 780),
+                                             styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: .zero)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        window.contentView = pane
+        window.orderBack(nil)
+        controller.show(root: project, selecting: "main")
+        let reader = try require("native transcript", walk(pane).compactMap { $0 as? AIReadingTextView }.first)
+        try await until("conversation fixture") { reader.string.contains("起始段。") && reader.string.contains("表格后。") }
+        pane.layoutSubtreeIfNeeded()
+        let prose = (reader.string as NSString).range(of: "起始段。")
+        reader.scrollRangeToVisible(prose)
+        let proseBox = try textRect(NSRange(location: prose.location, length: 1), in: reader)
+        func pointer(_ phase: NSEvent.EventType, at point: NSPoint) throws -> NSEvent {
+            try require("native pointer", NSEvent.mouseEvent(with: phase, location: point, modifierFlags: [],
+                timestamp: clock() / 1000, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        let event = try pointer(.rightMouseDown, at: NSPoint(x: proseBox.midX, y: proseBox.midY))
+        let command = try require("open revision", reader.menu(for: event)?.item(withTitle: "整理这一段"))
+        try check(NSApp.sendAction(try require("revision action", command.action), to: command.target, from: command),
+                  "could not open revision")
+        func source() -> NSTextView? {
+            walk(pane).compactMap { $0 as? NSTextView }.first {
+                $0.accessibilityLabel() == "正在整理的回答段落" && !$0.isHiddenOrHasHiddenAncestor
+            }
+        }
+        try await until("revision source focus") { source()?.string == "起始段。" && window.firstResponder === source() }
+        let revision = try require("active revision controller", walk(pane).compactMap { $0 as? AIRevisionPanel }.first)
+        func popup(child: Bool = false) -> NSWindow? {
+            window.childWindows?.first { $0.accessibilityIdentifier() == (child ? "TeXeed.AI.ReadingSubmenuPopup" : "TeXeed.AI.ReadingMenuPopup") }
+        }
+        func rows(_ popup: NSWindow) -> [NSView] {
+            popup.contentView.map { walk($0).filter { $0.accessibilityRole() == .menuItem }.sorted { $0.frame.minY < $1.frame.minY } } ?? []
+        }
+        func shoot(_ point: NSPoint) throws {
+            NSApp.sendEvent(try pointer(.rightMouseDown, at: point))
+            if !baseline { try check(popup() == nil, "revision context opened on press") }
+            NSApp.sendEvent(try pointer(.rightMouseUp, at: point))
+        }
+        func press(_ panel: NSWindow, _ code: UInt16, _ char: String) throws {
+            NSApp.sendEvent(try key(panel, code: code, characters: char))
+        }
+        var stock: (timestamp: Double, count: Int)?
+        let token = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification,
+                                                            object: nil, queue: nil) { note in
+            MainActor.assumeIsolated {
+                guard let menu = note.object as? NSMenu else { return }
+                stock = (clock(), menu.items.count)
+                let timer = Timer(timeInterval: 0.03, repeats: false) { _ in
+                    MainActor.assumeIsolated { menu.cancelTrackingWithoutAnimation() }
+                }
+                RunLoop.main.add(timer, forMode: .eventTracking)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(token) }
+        var readings: [[String: Double]] = []
+        for _ in 0..<6 {
+            let editor = try require("revision editor", source())
+            let box = try textRect(NSRange(location: 0, length: 1), in: editor)
+            let point = NSPoint(x: box.midX, y: box.midY)
+            stock = nil
+            let memory = heap()
+            let started = clock()
+            if baseline {
+                // A generated secondary event cannot enter stock tracking in this
+                // offscreen editor, so start the exact AppKit menu at the same hit.
+                let menu = try require("old revision descriptor", editor.menu(for: pointer(.rightMouseDown, at: point)))
+                menu.popUp(positioning: nil, at: editor.convert(point, from: nil), in: editor)
+            } else {
+                try shoot(point)
+            }
+            let time = clock()
+            let count: Int, visibleViews: Int
+            var width = 0.0
+            var opened = 0.0
+            if baseline {
+                let sample = try require("legacy AppKit context", stock)
+                count = sample.count
+                opened = sample.timestamp - started
+                visibleViews = 0 // AppKit's menu tracking window is not in the application view tree.
+            } else {
+                let parent = try require("revision parent menu", popup())
+                count = rows(parent).count
+                width = parent.frame.width
+                opened = time - started
+                visibleViews = parent.contentView.map { walk($0).count } ?? 0
+                try check(abs(width - 137.06) < 1 && abs(parent.frame.height - 85.72) < 1, "wrong revision parent frame")
+                try check(rows(parent).compactMap { $0.accessibilityLabel() } == ["段落类型", "选择段落", "取消整理"], "wrong revision parent commands")
+                try press(parent, 53, "\u{1b}")
+            }
+            try await Task.sleep(for: .milliseconds(75))
+            readings.append(["openMs": opened, "netHeapBytes": Double(heap() - memory), "rows": Double(count),
+                             "popupViewsInProcess": Double(visibleViews), "width": width])
+        }
+        if !baseline {
+            let source = try require("source before submenu", source())
+            let sourceBox = try textRect(NSRange(location: 0, length: 1), in: source)
+            try shoot(NSPoint(x: sourceBox.midX, y: sourceBox.midY))
+            let parent = try require("revision parent menu", popup())
+            try press(parent, 125, "\u{f701}")
+            try press(parent, 124, "\u{f703}")
+            let branch = try require("paragraph type submenu", popup(child: true))
+            let types = rows(branch)
+            try check(types.compactMap { $0.accessibilityLabel() } == ["正文"] + (1...6).map { "\($0) 级标题" },
+                      "wrong heading level order")
+            try check(types.filter { $0.isAccessibilitySelected() }.count == 1 && types[0].isAccessibilitySelected(),
+                      "current level checkmark did not match the paragraph")
+            try check(abs(branch.frame.width - 128.59) < 1 && abs(branch.frame.height - 184.68) < 1, "wrong submenu frame")
+            try press(parent, 123, "\u{f702}")
+            try check(popup(child: true) == nil && popup() === parent && parent.firstResponder === rows(parent)[0],
+                      "Left should leave submenu and return to paragraph type")
+            try press(parent, 125, "\u{f701}")
+            try press(parent, 36, "\r")
+            try await until("paragraph selection") { revision.selectingRows }
+            let proseLine = try textRect((reader.string as NSString).range(of: "起始段。"), in: reader)
+            try shoot(NSPoint(x: proseLine.midX, y: proseLine.midY))
+            let selection = try require("revision selection menu", popup())
+            try check(rows(selection).compactMap { $0.accessibilityLabel() } == ["取消选择", "删除所选 0 段", "取消整理"] &&
+                      rows(selection).map { $0.isAccessibilityEnabled() } == [true, false, true], "wrong zero-selection commands")
+            try press(selection, 125, "\u{f701}")
+            try press(selection, 36, "\r")
+            let storage = try require("reader content", reader.textStorage)
+            var formula: NSRange?
+            storage.enumerateAttribute(.texeedFormulaGroup, in: NSRange(location: 0, length: storage.length)) { value, range, stop in
+                if (value as? AIFormulaGroup)?.specification.display == true { formula = range; stop.pointee = true }
+            }
+            let formulaRange = try require("display formula", formula)
+            reader.scrollRangeToVisible(formulaRange)
+            let formulaRect = try textRect(formulaRange, in: reader)
+            try shoot(NSPoint(x: formulaRect.midX, y: formulaRect.midY))
+            let locked = try require("locked formula menu", popup())
+            try check(abs(locked.frame.width - 175.33) < 1 && abs(locked.frame.height - 77) < 1 &&
+                      rows(locked).map { $0.isAccessibilityEnabled() } == [false, true, false], "wrong locked formula geometry or commands")
+            try press(locked, 53, "\u{1b}")
+            let afterTable = (reader.string as NSString).range(of: "表格后。")
+            reader.scrollRangeToVisible(afterTable)
+            func tableReader() -> AIReadingTextView? {
+                walk(reader).compactMap { ($0 as? AIReadingTable)?.textView as? AIReadingTextView }.first
+            }
+            try await until("locked table mounted") { tableReader()?.string.contains("项目") == true }
+            let table = try require("locked table reader", tableReader())
+            let cell = try textRect((table.string as NSString).range(of: "项目"), in: table)
+            try shoot(NSPoint(x: cell.midX, y: cell.midY))
+            let tableMenu = try require("locked table menu", popup())
+            try check(abs(tableMenu.frame.width - 175.33) < 1 && abs(tableMenu.frame.height - 95.375) < 1 &&
+                      rows(tableMenu).map { $0.isAccessibilityEnabled() } == [false, true, false], "wrong locked table geometry or commands")
+            try press(tableMenu, 53, "\u{1b}")
+        }
+        let data = try JSONSerialization.data(withJSONObject: readings, options: [.sortedKeys, .prettyPrinted])
+        try data.write(to: output.appendingPathComponent("menus.json"))
+        print("PASS native revision menu samples (\(baseline ? "baseline" : "owned menus, heading submenu and locked formula"))")
+        withExtendedLifetime(controller) {}
     }
 
     static func runStructure(project: String) async throws {

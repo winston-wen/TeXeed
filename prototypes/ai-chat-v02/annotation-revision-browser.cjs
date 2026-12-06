@@ -121,6 +121,7 @@ module.exports=async function checkAnnotationRevision(page){
  await attach(source,'请把「d=b-a」改为「d=b+a」');
  await attach(page.locator('#ann-9 .equation .math').first(),'把「a_0=0」改为「a_0=1」');
  await attach(page.locator('#ann-10 .equation .math'),'');
+ await page.locator('#composer').fill('请按已填写的批注逐项处理，空白批注仅供参考。');
  await page.locator('#send').click();
  assert.equal((await histories())[8],2);
  assert.equal((await histories())[9],0);

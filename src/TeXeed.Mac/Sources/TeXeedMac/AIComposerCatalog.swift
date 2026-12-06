@@ -12,6 +12,8 @@ struct AIComposerChoice {
     var help: String? = nil
     var startsGroup = false
     var shortcut: String? = nil
+    var checked = false
+    var subchoices: [Self] = []
 
     static func adjacent(in options: [Self], to selected: String?, step: Int) -> Self? {
         let index = options.firstIndex { $0.id == selected } ?? (step > 0 ? -1 : options.count)

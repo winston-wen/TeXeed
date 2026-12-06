@@ -2494,3 +2494,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### macOS AI 阅读区右键菜单的自有弹窗
 
 正文、所提问题、已发送引文和答复时间使用统一的拥有式弹窗，按下处理选区、松开弹出。主题决定颜色，不决定菜单行高；从表格打开时保留阅读区行框。键盘导航跨过禁用项与分隔线，收起还原原先的焦点。 [KUMA 菜单实测](../tests/performance-baselines/windows-ai-composer-2235abb6/reading-menus.md) · [布局、Mac 性能及复测](../tests/performance-baselines/macos-ai-reading-menus-20261207/)
+
+### macOS AI 原位整理菜单和锁定内容
+
+段落、段落类型子菜单和锁定内容的文本命令各自使用实测的容器、间距和命中规则。子菜单按工作区边缘翻转，按 Left 返回父项；锁定表格和行间公式只允许复制。 [布局、比较口径与性能样本](../tests/performance-baselines/macos-ai-revision-menus-20261207/)

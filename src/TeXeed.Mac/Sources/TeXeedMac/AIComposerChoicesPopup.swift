@@ -5,7 +5,9 @@ import AppKit
     struct ReadingLayout {
         let width: CGFloat
         let captionHeight: CGFloat
-        let centered: Bool
+        var centered = false
+        var childAnchor: NSRect?
+        var locked = false
     }
     static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
@@ -39,11 +41,18 @@ import AppKit
     private var isCommandMenu = false
     private var readingLayout: ReadingLayout?
     private var isReadingMenu: Bool { readingLayout != nil }
+    private var isChildMenu: Bool { readingLayout?.childAnchor != nil }
+    private var isLockedMenu: Bool { readingLayout?.locked == true }
+    private var submenu: AIComposerChoicesPopup?
+    private var submenuIndex: Int?
+    private var submenuRequest: Task<Void, Never>?
     private var menuPoint: NSPoint?
     private var rowOffsets: [CGFloat] = []
     private var documentHeight: CGFloat = 0
-    private var rowHeight: CGFloat { readingLayout.map { $0.captionHeight + 10 } ?? (isCommandMenu ? 25.24 : Self.rowHeight) }
-    private var margin: CGFloat { isCommandMenu ? 4 : 0 }
+    private var rowHeight: CGFloat {
+        readingLayout.map { $0.captionHeight + ($0.locked ? 0 : 10) } ?? (isCommandMenu ? 25.24 : Self.rowHeight)
+    }
+    private var margin: CGFloat { isLockedMenu ? 2 : isChildMenu ? 3 : isCommandMenu ? 4 : 0 }
 
     var isOpen: Bool { panel?.parent != nil }
     var isShowingOptions: Bool { isOpen && isCommandMenu && !isReadingMenu }
@@ -107,7 +116,7 @@ import AppKit
         isCommandMenu = commandPoint != nil
         self.readingLayout = readingLayout
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
-        panel.setAccessibilityIdentifier(isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
+        panel.setAccessibilityIdentifier(isChildMenu ? "TeXeed.AI.ReadingSubmenuPopup" : isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
             isCommandMenu ? "TeXeed.AI.OptionsPopup" : "TeXeed.AI.ChoicesPopup")
         list.setAccessibilityRole(isCommandMenu ? .menu : .list)
         var offset = margin
@@ -116,7 +125,7 @@ import AppKit
             defer { offset += rowHeight }
             return offset
         }
-        documentHeight = offset + margin
+        documentHeight = offset + margin + (isLockedMenu ? 5 : 0)
         list.separators = choices.indices.compactMap { index in
             isCommandMenu && index > 0 && choices[index].startsGroup ? rowOffsets[index] - 3 : nil
         }
@@ -138,24 +147,28 @@ import AppKit
         if !isReadingMenu { owner.makeFirstResponder(anchor) }
         owner.addChildWindow(panel, ordered: .above)
         panel.orderFront(nil)
-        if NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
+        if !isChildMenu && NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
         if let highlighted { focusRow(highlighted, scrollIntoView: true) }
         else { panel.makeFirstResponder(list) }
-        monitor(owner: owner, panel: panel)
+        if !isChildMenu { monitor(owner: owner, panel: panel) }
     }
 
     func updateTheme(dark: Bool) {
         palette = Palette(dark: dark)
         surface.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        surface.layer?.backgroundColor = palette.editor.cgColor
-        surface.layer?.borderColor = (isCommandMenu ? palette.practiceGuide : palette.line).cgColor
+        surface.layer?.cornerRadius = isLockedMenu ? 0 : 5
+        surface.layer?.backgroundColor = isLockedMenu ? NSColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1).cgColor : palette.editor.cgColor
+        surface.layer?.borderColor = isLockedMenu ? NSColor(srgbRed: 0.584, green: 0.584, blue: 0.584, alpha: 1).cgColor
+            : (isCommandMenu ? palette.practiceGuide : palette.line).cgColor
         rail.applyTheme(dark: dark)
+        if submenu?.isOpen == true { submenu?.updateTheme(dark: dark) }
         for row in rows.keys {
             updateRow(row)
         }
     }
 
     func close(restoreAnchor: Bool = true, swallowing: NSEvent.EventType? = nil) {
+        dismissSubmenu()
         guard let panel, let owner = panel.parent else {
             if swallowing == nil { clearMonitor() }
             return
@@ -215,7 +228,12 @@ import AppKit
         var x = leading
         var bottom = opensBelow ? lowerEdge - height : upperEdge
         if let readingLayout {
-            if readingLayout.centered {
+            if let side = readingLayout.childAnchor {
+                x = side.maxX - 1
+                if let available, x + width > available.maxX { x = side.minX - width - 1 }
+                bottom = side.maxY - height
+                if let available, bottom < available.minY { bottom = side.minY }
+            } else if readingLayout.centered {
                 x -= width / 2
                 bottom = lowerEdge - height / 2
             } else {
@@ -245,6 +263,7 @@ import AppKit
             guard generation == current, let panel, let owner = panel.parent,
                   let anchor, anchor.window === owner, !anchor.isHiddenOrHasHiddenAncestor else { return }
             position(panel: panel, owner: owner, anchor: anchor)
+            if let index = submenuIndex, submenu?.isOpen == true { showSubmenu(index, fromKeyboard: false) }
         }
     }
 
@@ -318,6 +337,18 @@ import AppKit
             return false
         }
         guard let panel, let owner = panel.parent else { return false }
+        if let submenu, let child = submenu.panel, submenu.isOpen {
+            let childHasKeyboard = event.window === child ||
+                submenu.focused != nil && (event.window === panel || event.window === owner)
+            if event.type == .keyDown, childHasKeyboard {
+                if [53, 123].contains(event.keyCode) {
+                    dismissSubmenu()
+                    return true
+                }
+                return submenu.routeKey(event)
+            }
+            if event.window === child || event.type == .leftMouseUp && submenu.pressed != nil { return submenu.route(event) }
+        }
         if event.type == .keyDown, event.window === owner || event.window === panel { return routeKey(event) }
         if event.type == .leftMouseUp, let row = pressed {
             pressed = nil
@@ -325,6 +356,7 @@ import AppKit
             return true
         }
         if event.window !== panel {
+            if event.type == .mouseMoved, submenu?.isOpen != true, submenuRequest != nil { dismissSubmenu() }
             if isCommandMenu { return routeOutsideCommandMenu(event, owner: owner) }
             let hitsAnchor = event.window === owner && anchor.map {
                 $0.bounds.contains($0.convert(event.locationInWindow, from: nil))
@@ -349,6 +381,7 @@ import AppKit
                 if isCommandMenu && !entries[row].isAvailable { return pressed != nil }
                 if isCommandMenu && focused != row { focusRow(row, scrollIntoView: false) }
                 else { highlight(row) }
+                if isReadingMenu, !isChildMenu { queueSubmenu(row) }
             }
             return pressed != nil
         case .leftMouseDown:
@@ -420,19 +453,27 @@ import AppKit
             case 53: close()
             case 36, 76:
                 if !event.isARepeat, let highlighted { accept(highlighted) }
-            case 49, 123, 124: break
+            case 49, 123: break
+            case 124:
+                if let focused { showSubmenu(focused, fromKeyboard: true) }
             case 48, 125, 126:
                 let step = event.keyCode == 126 || event.keyCode == 48 && flags.contains(.shift) ? -1 : 1
                 let current = focused ?? (step > 0 ? -1 : 0)
                 for distance in 1...entries.count {
                     let index = (current + step * distance + entries.count) % entries.count
-                    if entries[index].isAvailable { focusRow(index, scrollIntoView: true); break }
+                    if entries[index].isAvailable {
+                        if index != submenuIndex { dismissSubmenu() }
+                        focusRow(index, scrollIntoView: true)
+                        break
+                    }
                 }
             case 0...127 where flags == .control || flags == .command:
                 let key = event.charactersIgnoringModifiers?.uppercased() ?? ""
                 if let index = entries.firstIndex(where: { $0.shortcut == "Ctrl+" + key && $0.isAvailable }) {
                     accept(index)
                 } else { return false }
+            case 8 where isLockedMenu && flags.isEmpty:
+                if let index = entries.firstIndex(where: { $0.shortcut == "Ctrl+C" && $0.isAvailable }) { accept(index) }
             default: return false
             }
             return true
@@ -495,12 +536,58 @@ import AppKit
     private func accept(_ index: Int) {
         guard entries.indices.contains(index) else { return }
         let chosen = entries[index], action = commit
+        if !chosen.subchoices.isEmpty { showSubmenu(index, fromKeyboard: true); return }
         close()
         if chosen.isAvailable { action?(chosen.id) }
     }
 
+    private func queueSubmenu(_ index: Int) {
+        if submenuIndex == index { return }
+        dismissSubmenu()
+        guard !entries[index].subchoices.isEmpty else { return }
+        submenuIndex = index
+        submenuRequest = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            self?.showSubmenu(index, fromKeyboard: false)
+        }
+    }
+
+    private func showSubmenu(_ index: Int, fromKeyboard: Bool) {
+        guard isOpen, entries.indices.contains(index), !entries[index].subchoices.isEmpty,
+              let workspace, let panel, let anchor, let row = rows[index] else { return }
+        let side = panel.convertToScreen(row.convert(row.bounds, to: nil))
+        let submenu = submenu ?? AIComposerChoicesPopup()
+        let prior = submenu.isOpen && submenuIndex == index ? submenu.focused : nil
+        self.submenu = submenu
+        submenuIndex = index
+        submenuRequest?.cancel()
+        submenuRequest = nil
+        let origin = NSPoint(x: side.maxX, y: side.maxY)
+        submenu.show(entries[index].subchoices, selectedID: nil, anchor: anchor, workspace: workspace,
+                     openedFromMouse: false, commandPoint: origin,
+                     readingLayout: .init(width: 128.59, captionHeight: 15.24, childAnchor: side)) { [weak self] id in
+            guard let self else { return }
+            let perform = commit
+            close()
+            perform?(id)
+        }
+        if let focus = prior ?? (fromKeyboard ? submenu.entries.firstIndex(where: \.isAvailable) : nil) {
+            submenu.focusRow(focus, scrollIntoView: true)
+        }
+    }
+
+    private func dismissSubmenu() {
+        submenu?.close(restoreAnchor: false)
+        submenuIndex = nil
+        submenuRequest?.cancel()
+        submenuRequest = nil
+    }
+
     private func rowFrame(_ index: Int) -> NSRect {
-        NSRect(x: margin, y: rowOffsets[index], width: max(0, list.bounds.width - 2 * margin), height: rowHeight)
+        let left: CGFloat = isLockedMenu ? 3 : margin
+        let reserved: CGFloat = isLockedMenu ? 6 : isChildMenu ? 14 : 0
+        return NSRect(x: left, y: rowOffsets[index], width: max(0, list.bounds.width - left - margin - reserved), height: rowHeight)
     }
 
     private func layoutRows() {
@@ -546,7 +633,7 @@ import AppKit
     private func updateRow(_ row: Int) {
         guard entries.indices.contains(row), let view = rows[row] else { return }
         view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette,
-                   isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight)
+                   isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight, isLocked: isLockedMenu)
     }
 
     private final class ChoiceList: NSView {
@@ -588,6 +675,8 @@ import AppKit
         private var gesture: NSTextField?
         private var gestureWidth: NSLayoutConstraint?
         private var gestureHeight: NSLayoutConstraint?
+        private var gestureTrailing: NSLayoutConstraint?
+        private var mark: MenuMark?
         private var command = false
         var activate: (() -> Void)?
 
@@ -616,7 +705,7 @@ import AppKit
         override var acceptsFirstResponder: Bool { true }
 
         func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
-                   isCommand: Bool, readingCaptionHeight: CGFloat?) {
+                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool) {
             let label = item.label
             if caption.stringValue != label {
                 caption.stringValue = label
@@ -624,10 +713,10 @@ import AppKit
             }
             if command != isCommand {
                 command = isCommand
-                leading.constant = isCommand ? 28 : 8
                 caption.font = .systemFont(ofSize: isCommand ? 12 : 13)
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
+            leading.constant = isLocked ? 35 : isCommand ? 28 : 8
             height.constant = readingCaptionHeight ?? (isCommand ? 15.24 : 17.29)
             toolTip = isCommand ? item.help : label
             if isCommand {
@@ -635,27 +724,54 @@ import AppKit
                 if !key.isEmpty {
                     let hint = gesture ?? makeGesture()
                     if hint.stringValue != key { hint.stringValue = key }
-                    hint.textColor = readingCaptionHeight == nil ? palette.muted : palette.practiceMuted
+                    hint.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
+                        : readingCaptionHeight == nil ? palette.muted : palette.practiceMuted
                     hint.isHidden = false
-                    let width: CGFloat = key == "Ctrl+A" ? 37.6167 : 37.2
+                    let width: CGFloat = isLocked ? 37.29 : key == "Ctrl+A" ? 37.6167 : 37.2
+                    let right: CGFloat = isLocked ? 20 : 8
                     gestureWidth?.constant = width
                     gestureHeight?.constant = readingCaptionHeight ?? 15.24
-                    if trailing.constant != -32 - width { trailing.constant = -32 - width }
+                    gestureTrailing?.constant = -right
+                    if trailing.constant != -right - 24 - width { trailing.constant = -right - 24 - width }
                 } else {
                     gesture?.isHidden = true
                     if trailing.constant != -32 { trailing.constant = -32 }
                 }
                 setAccessibilityEnabled(item.isAvailable)
-                alphaValue = item.isAvailable ? 1 : 0.4
+                alphaValue = item.isAvailable || isLocked ? 1 : 0.4
             } else {
                 gesture?.isHidden = true
                 if trailing.constant != -8 { trailing.constant = -8 }
                 setAccessibilityEnabled(true)
                 alphaValue = 1
             }
-            setAccessibilitySelected(selected)
-            caption.textColor = selected ? palette.accent : readingCaptionHeight == nil ? palette.ink : palette.practiceInk
-            layer?.backgroundColor = highlighted ? palette.composerChoiceHover.cgColor : NSColor.clear.cgColor
+            let arrow = !item.subchoices.isEmpty
+            if arrow || item.checked || mark != nil {
+                let symbol = mark ?? makeMark()
+                symbol.isHidden = !arrow && !item.checked
+                symbol.checked = item.checked
+                symbol.arrow = arrow
+                symbol.ink = palette.practiceMuted
+                symbol.needsDisplay = true
+            }
+            setAccessibilitySelected(selected || item.checked)
+            caption.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
+                : selected ? palette.accent : readingCaptionHeight == nil ? palette.ink : palette.practiceInk
+            let hover = isLocked ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
+            layer?.backgroundColor = highlighted ? hover.cgColor : NSColor.clear.cgColor
+        }
+
+        private func lockedInk(_ enabled: Bool, palette: Palette) -> NSColor {
+            enabled ? palette.practiceInk : NSColor(srgbRed: 0.439, green: 0.439, blue: 0.439, alpha: 1)
+        }
+
+        private func makeMark() -> MenuMark {
+            let view = MenuMark(frame: bounds)
+            view.autoresizingMask = [.width, .height]
+            view.setAccessibilityElement(false)
+            addSubview(view)
+            mark = view
+            return view
         }
 
         private func makeGesture() -> NSTextField {
@@ -668,10 +784,12 @@ import AppKit
             addSubview(label)
             let width = label.widthAnchor.constraint(equalToConstant: 37.2)
             let height = label.heightAnchor.constraint(equalToConstant: 15.24)
+            let trailing = label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8)
             gestureWidth = width
             gestureHeight = height
+            gestureTrailing = trailing
             NSLayoutConstraint.activate([
-                label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+                trailing,
                 label.centerYAnchor.constraint(equalTo: centerYAnchor),
                 width, height
             ])
@@ -680,5 +798,32 @@ import AppKit
         }
 
         override func accessibilityPerformPress() -> Bool { activate?(); return true }
+    }
+
+    private final class MenuMark: NSView {
+        var checked = false
+        var arrow = false
+        var ink = NSColor.labelColor
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func draw(_ dirtyRect: NSRect) {
+            ink.setStroke()
+            let center = bounds.midY
+            let path = NSBezierPath()
+            path.lineWidth = 1.15
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            if checked {
+                path.move(to: NSPoint(x: 12, y: center))
+                path.line(to: NSPoint(x: 15.5, y: center - 3.5))
+                path.line(to: NSPoint(x: 23, y: center + 4))
+            }
+            if arrow {
+                let x = bounds.width - 15
+                path.move(to: NSPoint(x: x, y: center + 3.25))
+                path.line(to: NSPoint(x: x + 3.25, y: center))
+                path.line(to: NSPoint(x: x, y: center - 3.25))
+            }
+            path.stroke()
+        }
     }
 }

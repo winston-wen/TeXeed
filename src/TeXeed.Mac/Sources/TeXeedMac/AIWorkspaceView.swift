@@ -1099,6 +1099,7 @@ enum AIKeychain {
         if panel == nil, revisionSurface == nil { return }
         let previous = revisionSurface
         revisionSurface = panel
+        if previous !== panel { composerChoicesPopup?.close(restoreAnchor: false) }
         previous?.removeFromSuperview()
         if let panel {
             cancelAnnotation()
@@ -1116,6 +1117,9 @@ enum AIKeychain {
                 if let panel { self?.scheduleRevisionResize(panel) }
             }
             panel.onNotice = { [weak self] in self?.showNotice($0) }
+            panel.onContextMenu = { [weak self] menu, point, anchor in
+                self?.showReadingMenu(menu, at: point, in: anchor) ?? false
+            }
             panel.onRevealSource = { [weak self, weak panel] in
                 guard let self, let panel, let placement = practicePlacements.first(where: { $0.view === panel }) else { return }
                 if panel.superview === transcript, reading.documentVisibleRect.intersects(panel.frame) { return }
@@ -3448,6 +3452,9 @@ enum AIKeychain {
               let turn = current?.turns.first(where: { $0.id == turnId }) else { return nil }
         if let panel = revisionSurface, panel.revision.turnId == turnId,
            let row = revisionRow(at: offset, in: reader, panel: panel) {
+            if row.locked, reader !== transcript || reader.isDisplayFormula(at: offset) {
+                return lockedReadingMenu(in: reader, table: reader !== transcript)
+            }
             return panel.paragraphMenu(row.id)
         }
         menuReader = reader
@@ -3489,6 +3496,19 @@ enum AIKeychain {
         if canReviseAnswer(turn), !turn.segments.isEmpty {
             menu.addItem(.separator())
             addRevisionItems(to: menu, turn: turnId, paragraph: true)
+        }
+        return menu
+    }
+
+    private func lockedReadingMenu(in reader: AIReadingTextView, table: Bool) -> NSMenu {
+        let menu = AIReadingCommandMenu(table ? .lockedTable : .lockedFormula)
+        menu.autoenablesItems = false
+        let cut = addMenuItem(menu, "剪切(T)", #selector(NSText.cut(_:)), target: reader, enabled: false)
+        let copy = addMenuItem(menu, "复制(C)", #selector(NSText.copy(_:)), target: reader, enabled: reader.selectedRange().length > 0)
+        let paste = addMenuItem(menu, "粘贴(P)", #selector(NSText.paste(_:)), target: reader, enabled: false)
+        for (item, key) in [(cut, "x"), (copy, "c"), (paste, "v")] {
+            item.keyEquivalent = key
+            item.keyEquivalentModifierMask = .control
         }
         return menu
     }
@@ -3636,6 +3656,9 @@ enum AIKeychain {
         }
         guard let menu else { return false }
         if let commands = menu as? AIReadingCommandMenu {
+            if commands.kind.isRevision {
+                return showReadingMenu(commands, at: NSPoint(x: visible.minX, y: visible.maxY), in: reader)
+            }
             let scope = commands.kind == .question ? questionRange(at: offset) : bodySpans.first {
                 ($0.reader ?? transcript) === reader && NSLocationInRange(offset, $0.range)
             }?.range
@@ -3665,30 +3688,43 @@ enum AIKeychain {
         return showReadingMenu(makeReplyFooterMenu(footer.id), at: NSPoint(x: readingLanes.textLeading, y: rect.maxY), in: transcript)
     }
 
-    fileprivate func showReadingMenu(_ menu: NSMenu, at point: NSPoint, in reader: AIReadingTextView,
+    fileprivate func showReadingMenu(_ menu: NSMenu, at point: NSPoint, in anchor: NSView,
                                      centered: Bool = false) -> Bool {
-        guard let menu = menu as? AIReadingCommandMenu, let window = reader.window,
-              !reader.isHiddenOrHasHiddenAncestor else { return false }
-        var commands: [AIComposerChoice] = []
-        var group = false
-        for (index, item) in menu.items.enumerated() where !item.isHidden {
-            if item.isSeparatorItem { group = !commands.isEmpty; continue }
-            // Keep Cocoa's actual action and argument, without inheriting its
-            // popup geometry or letting it enter a native menu tracking loop.
-            let shortcut = item.keyEquivalent.isEmpty ? nil : "Ctrl+" + item.keyEquivalent.uppercased()
-            commands.append(.init(id: String(index), label: item.title, isAvailable: item.isEnabled,
-                                  help: item.toolTip, startsGroup: group, shortcut: shortcut))
-            group = false
+        guard let menu = menu as? AIReadingCommandMenu, let window = anchor.window,
+              !anchor.isHiddenOrHasHiddenAncestor else { return false }
+        var actions: [String: NSMenuItem] = [:]
+        func choices(from source: NSMenu, prefix: String) -> [AIComposerChoice] {
+            var commands: [AIComposerChoice] = []
+            var group = false
+            for (index, item) in source.items.enumerated() where !item.isHidden {
+                if item.isSeparatorItem { group = !commands.isEmpty; continue }
+                let id = prefix + String(index)
+                let shortcut = item.keyEquivalent.isEmpty ? nil : "Ctrl+" + item.keyEquivalent.uppercased()
+                let children = item.submenu.map { choices(from: $0, prefix: id + ".") } ?? []
+                actions[id] = item
+                commands.append(.init(id: id, label: item.title, isAvailable: item.isEnabled,
+                                      help: item.toolTip, startsGroup: group, shortcut: shortcut,
+                                      checked: item.state == .on, subchoices: children))
+                group = false
+            }
+            return commands
         }
+        // Keep Cocoa's command targets and arguments, but draw and route both
+        // levels with TeXeed's popup instead of entering a tracking loop.
+        let commands = choices(from: menu, prefix: "")
         guard !commands.isEmpty else { return false }
         let list = composerChoicesPopup ?? AIComposerChoicesPopup()
         composerChoicesPopup = list
-        let screenPoint = window.convertPoint(toScreen: reader.convert(point, to: nil))
-        let lineHeight: CGFloat = menu.inheritsReadingLineHeight?() == true ? 28.125 : 15.24
-        list.show(commands, selectedID: nil, anchor: reader, workspace: self, openedFromMouse: false,
-                  commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width, captionHeight: lineHeight, centered: centered)) { index in
-            guard let value = Int(index), menu.items.indices.contains(value) else { return }
-            let item = menu.items[value]
+        let screenPoint = window.convertPoint(toScreen: anchor.convert(point, to: nil))
+        let lineHeight: CGFloat = menu.kind == .lockedFormula ? 22
+            : menu.kind == .lockedTable || menu.inheritsReadingLineHeight?() == true ? 28.125 : 15.24
+        let selectionWidth: CGFloat = menu.kind == .revisionSelection
+            ? CGFloat(max(0, (commands.first(where: { $0.label.hasPrefix("删除所选") })?.label.count ?? 8) - "删除所选 0 段".count)) * 7
+            : 0
+        list.show(commands, selectedID: nil, anchor: anchor, workspace: self, openedFromMouse: false,
+                  commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width + selectionWidth, captionHeight: lineHeight,
+                                                                  centered: centered, locked: menu.kind.isLocked)) { id in
+            guard let item = actions[id] else { return }
             if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
         }
         return true
@@ -4440,14 +4476,19 @@ private extension NSAttributedString.Key {
 
 // The three flat reading menus use the WPF shared grid: 70 pt of chrome and
 // the largest measured title plus gesture on a single row.
-@MainActor private final class AIReadingCommandMenu: NSMenu {
+@MainActor final class AIReadingCommandMenu: NSMenu {
     enum Kind {
-        case answer, question, replyTime
+        case answer, question, replyTime, revision, revisionSelection, lockedTable, lockedFormula
+        var isLocked: Bool { self == .lockedTable || self == .lockedFormula }
+        var isRevision: Bool { self == .revision || self == .revisionSelection || isLocked }
         var width: CGFloat {
             switch self {
             case .answer: 70 + 85.2
             case .question: 70 + 108
             case .replyTime: 70 + 79.07
+            case .revision: 137.06
+            case .revisionSelection: 144.14
+            case .lockedTable, .lockedFormula: 175.33
             }
         }
     }
@@ -4706,6 +4747,11 @@ private extension NSAttributedString.Key {
             }
         }
         return result.map { ($0, true, true) }
+    }
+
+    func isDisplayFormula(at offset: Int) -> Bool {
+        guard let storage = textStorage, offset >= 0, offset < storage.length else { return false }
+        return (storage.attribute(.texeedFormulaGroup, at: offset, effectiveRange: nil) as? AIFormulaGroup)?.specification.display == true
     }
 
     private func atomicSelection(_ range: NSRange) -> NSRange {

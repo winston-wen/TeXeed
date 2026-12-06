@@ -1,6 +1,6 @@
 import AppKit
 
-@MainActor final class AIRevisionPanel: NSView, NSTextViewDelegate {
+@MainActor final class AIRevisionPanel: NSView, NSTextViewDelegate, TeXeedPointerContextMenu {
     var onDraft: ((AIRevisionChange) -> Void)?
     var onChangeStructure: (([AIRevisionChange], String?) -> Void)?
     var onCommit: (() -> Void)?
@@ -15,6 +15,7 @@ import AppKit
     var onFocusLocked: ((String, Bool) -> Void)?
     var onFlushDraft: (() -> Void)?
     var onNotice: ((String) -> Void)?
+    var onContextMenu: ((NSMenu, NSPoint, NSView) -> Bool)?
     var readingTop: ((AIRevisionRow) -> CGFloat?)?
     private(set) var revision: AIRevision
     private var active: String?
@@ -34,6 +35,7 @@ import AppKit
     private var structureCursor: Cursor?
     private var clearedRowUndo: UndoStep?
     private var history: [UndoStep] = []
+    private var pointerMenu = RevisionPointerMenu()
 
     private struct Cursor {
         let row: String
@@ -187,6 +189,9 @@ import AppKit
         }
         editor.onJoin = { [weak self] backward in self?.join(backward: backward) ?? false }
         editor.onNavigate = { [weak self] forward in self?.visitAdjacentParagraph(forward: forward) ?? false }
+        editor.onContextMenu = { [weak self] menu, point, view in
+            self?.onContextMenu?(menu, point, view) ?? false
+        }
         editing.documentView = editor
     }
 
@@ -300,12 +305,17 @@ import AppKit
 
     override func menu(for event: NSEvent) -> NSMenu? { paragraphMenu(active) }
 
+    var ownsPointerContextMenu: Bool { onContextMenu != nil }
+    func preparePointerContextMenu(_ event: NSEvent) { pointerMenu.prepare(paragraphMenu(active), at: event) }
+    func presentPointerContextMenu(_ event: NSEvent) { pointerMenu.present(event, in: self, using: onContextMenu) }
+
     func paragraphMenu(_ id: String?) -> NSMenu? {
         guard !busy else { return nil }
-        let menu = NSMenu()
+        let menu = AIReadingCommandMenu(selectedRows == nil ? .revision : .revisionSelection)
         menu.autoenablesItems = false
         if selectedRows == nil, let id, let row = rows.first(where: { $0.id == id && !$0.locked }) {
             let types = NSMenu()
+            types.autoenablesItems = false
             for level in 0...6 {
                 let item = NSMenuItem(title: level == 0 ? "正文" : "\(level) 级标题", action: #selector(changeLevel(_:)), keyEquivalent: "")
                 item.tag = level
@@ -619,8 +629,26 @@ private final class RevisionPartBox: NSObject {
     init(_ part: AIRevisionPart) { self.part = part }
 }
 
-@MainActor private final class AIRevisionTextView: NSTextView {
+@MainActor private struct RevisionPointerMenu {
+    var pending: (menu: NSMenu, windowLocation: NSPoint)?
+
+    mutating func prepare(_ menu: NSMenu?, at event: NSEvent) {
+        pending = menu.map { ($0, event.locationInWindow) }
+    }
+
+    mutating func present(_ event: NSEvent, in view: NSView, using show: ((NSMenu, NSPoint, NSView) -> Bool)?) {
+        let source = pending
+        pending = nil
+        guard let source, view.visibleRect.contains(view.convert(source.windowLocation, from: nil)) else { return }
+        let point = view.convert(event.locationInWindow, from: nil)
+        guard view.visibleRect.contains(point) else { return }
+        if show?(source.menu, point, view) != true { source.menu.popUp(positioning: nil, at: point, in: view) }
+    }
+}
+
+@MainActor private final class AIRevisionTextView: NSTextView, TeXeedPointerContextMenu {
     var context: (() -> NSMenu?)?
+    var onContextMenu: ((NSMenu, NSPoint, NSView) -> Bool)?
     var onSave: (() -> Void)?
     var onEscape: (() -> Void)?
     var onSplit: (() -> Void)?
@@ -631,6 +659,7 @@ private final class RevisionPartBox: NSObject {
     private var caretStart: TimeInterval = 0
     private var caretBox = NSRect.zero
     private var visibleCaret = false
+    private var pointerMenu = RevisionPointerMenu()
     private var caretTimer: Timer?
     private static let halfPeriod = 0.25
 
@@ -725,6 +754,10 @@ private final class RevisionPartBox: NSObject {
 
     override func menu(for event: NSEvent) -> NSMenu? { context?() }
 
+    var ownsPointerContextMenu: Bool { onContextMenu != nil }
+    func preparePointerContextMenu(_ event: NSEvent) { pointerMenu.prepare(context?(), at: event) }
+    func presentPointerContextMenu(_ event: NSEvent) { pointerMenu.present(event, in: self, using: onContextMenu) }
+
     func replaceProtectedText(_ range: NSRange, _ inserted: NSAttributedString, caret: Int) {
         guard let storage = textStorage, NSMaxRange(range) <= storage.length else { return }
         storage.replaceCharacters(in: range, with: inserted)
@@ -743,6 +776,13 @@ private final class RevisionPartBox: NSObject {
 
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if !hasMarkedText(), event.keyCode == 109,
+           modifiers.intersection([.control, .shift, .command, .option]) == .shift,
+           let window, let menu = context?(), let onContextMenu {
+            let screen = firstRect(forCharacterRange: selectedRange(), actualRange: nil)
+            let point = convert(window.convertPoint(fromScreen: NSPoint(x: screen.minX, y: screen.minY)), from: nil)
+            if visibleRect.insetBy(dx: -1, dy: -1).contains(point), onContextMenu(menu, point, self) { return }
+        }
         if !hasMarkedText(), modifiers == .control, event.charactersIgnoringModifiers == "z", onUndo?() == true { return }
         if !hasMarkedText(), modifiers == .control, event.charactersIgnoringModifiers == "s" {
             onSave?()

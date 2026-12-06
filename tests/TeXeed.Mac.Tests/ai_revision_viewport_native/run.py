@@ -83,7 +83,7 @@ def run(args):
     if args.structure:
         bridge_fixture = runpy.run_path(str(HERE.parent / 'ai_revision_undo_bridge.py'))
         project, home, notebook, branches = bridge_fixture['seed'](directory)
-    elif args.navigation:
+    elif args.navigation or args.menus:
         project, home, notebook, answer = navigation_fixture(directory)
     else:
         project, home, notebook, paragraphs = fixture(directory)
@@ -99,10 +99,12 @@ def run(args):
         invocation.append('--structure')
     if args.navigation:
         invocation.append('--navigation')
+    if args.menus:
+        invocation.append('--menus')
     subprocess.run(invocation, env=env, timeout=60, check=True)
     book = json.loads(notebook.read_text())
     saved = book['Conversations'][0]
-    if args.navigation:
+    if args.navigation or args.menus:
         [turn] = saved['Turns']
         assert turn['Answer'] == answer and not turn.get('UserRevisionDraft') and not turn.get('RevisionHistory')
         assert saved['Draft'] == '保留'
@@ -135,5 +137,6 @@ if __name__ == '__main__':
     parser.add_argument('--escape', action='store_true')
     parser.add_argument('--structure', action='store_true')
     parser.add_argument('--navigation', action='store_true')
+    parser.add_argument('--menus', action='store_true', help='Exercise revision context commands, submenu and protected rows')
     parser.add_argument('--measure', action='store_true', help='Measure UI without screenshot drawing between operations')
     run(parser.parse_args())
