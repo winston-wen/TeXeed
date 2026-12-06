@@ -31,6 +31,10 @@ jobs:
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-settings-login-only --output artifacts/ci-ai-settings-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-presentation-only --output artifacts/ci-ai-presentation-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-tab-rename-input-only --output artifacts/ci-ai-tab-rename-check
+      - name: Observe tab menu Escape on the Windows input desktop
+        if: github.ref == 'refs/heads/codex/macos-port'
+        continue-on-error: true
+        run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --tab-context-escape-input-only --output artifacts/ci-tab-context-escape
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-magpie-agent-only --offscreen --output artifacts/ci-ai-magpie-compile
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --welcome-only --output artifacts/ci-welcome-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --markdown-document-only --output artifacts/ci-markdown-document-check

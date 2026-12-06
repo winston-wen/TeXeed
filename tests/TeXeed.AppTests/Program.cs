@@ -130,12 +130,18 @@ internal static partial class Program
                     await ExerciseWorkspaceChromeAsync(window, output);
                     await CheckWorkspaceTabInputAsync(output);
                     await CheckSourceGutterContextInputAsync(output);
+                    await CheckSourceTypingInputAsync(output);
                     await CloseAndObserveAsync(window, "workspace chrome"); result = 0; return;
                 }
                 if (args.Contains("--tab-padding-drag-native"))
                 {
                     await CheckTabPaddingDragAsync(window, output);
                     await CloseAndObserveAsync(window, "tab padding drag"); result = 0; return;
+                }
+                if (args.Contains("--tab-context-escape-input-only"))
+                {
+                    await CheckTabContextEscapeInputAsync(window, output);
+                    await CloseAndObserveAsync(window, "tab context native Escape"); result = 0; return;
                 }
                 if (args.Contains("--ai-tab-rename-input-native"))
                 {

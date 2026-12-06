@@ -510,6 +510,8 @@ internal static partial class Program
 
         internal Task PressUnmodifiedSpaceAsync() => PressUnmodifiedKeyAsync(_handle, window, Key.Space, 0x20, 0x39, "AI wizard Space");
 
+        internal Task PressSourceBackspaceAsync() => PressUnmodifiedKeyAsync(_handle, window, Key.Back, 0x08, 0x0e, "Source Backspace");
+
         internal async Task DismissContextMenuAsync(ContextMenu menu, Point outside, bool tryEscape)
         {
             var popup = PresentationSource.FromVisual(menu) as HwndSource;
