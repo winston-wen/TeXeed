@@ -17,7 +17,8 @@ struct WorkspaceMenuProbe {
         let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
         let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
-        app.setActivationPolicy(fileFilter == nil && filenameOrdinal == nil && fileOrder == nil ? .accessory : .prohibited)
+        let sidebarFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"]
+        app.setActivationPolicy(fileFilter == nil && filenameOrdinal == nil && fileOrder == nil && sidebarFocus == nil ? .accessory : .prohibited)
         Task { @MainActor in
             do {
                 try await run(app)
@@ -39,23 +40,28 @@ struct WorkspaceMenuProbe {
         let fileFilter = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_FILTER"]
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
         let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
+        let sidebarFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"]
         let projectCatalogue = catalogueMode != nil || fileFilter != nil || filenameOrdinal != nil || fileOrder != nil
         let historyTarget = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"]
-        if renameOnly || projectCatalogue || historyTarget != nil { UserDefaults.standard.set(false, forKey: "live") }
+        if renameOnly || projectCatalogue || historyTarget != nil || sidebarFocus != nil { UserDefaults.standard.set(false, forKey: "live") }
         let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
                                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: workspaceWindow)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try require(app.windows.first { $0.title == "TeXeed" }, "Welcome window missing")
-        if !renameOnly && !projectCatalogue && historyTarget == nil {
+        if !renameOnly && !projectCatalogue && historyTarget == nil && sidebarFocus == nil {
             try await layoutSettings(window)
             try await aiSettings(window, workspace: nil)
         }
         guard let configuredFile = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE"] else { return }
-        let file = projectCatalogue ? URL(fileURLWithPath: configuredFile).standardizedFileURL.path : configuredFile
+        let file = projectCatalogue || sidebarFocus != nil ? URL(fileURLWithPath: configuredFile).standardizedFileURL.path : configuredFile
         delegate.application(app, open: [URL(fileURLWithPath: file)])
         try await until("Workspace fixture did not open") { window.representedURL?.path == file }
         let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "No workspace view")
+        if let sidebarFocus {
+            try await sidebarFocusWorkflow(window, workspace: workspace, baseline: sidebarFocus == "before")
+            return
+        }
         if let historyTarget {
             try await dividerHistory(app, delegate: delegate, window: window, workspace: workspace, first: file, second: historyTarget)
             return
@@ -139,6 +145,63 @@ struct WorkspaceMenuProbe {
         try sourceMenus(window, workspace: workspace)
         print("PASS ResearchNote: rail toggles, preserved 42pt rail, flexible sidebar rows, layout settings, AI settings tab and source menus")
         try await renameWorkflow(window, workspace: workspace, main: file)
+    }
+
+    static func sidebarFocusWorkflow(_ window: NSWindow, workspace: WorkspaceView, baseline: Bool) async throws {
+        let rail = try identified("TeXeed.SidebarRail", in: workspace)
+        let panel = try identified("TeXeed.SidebarPanel", in: workspace)
+        let outline = try identified("TeXeed.Sidebar.outline", in: workspace)
+        let searchButton = try identified("TeXeed.Sidebar.search", in: workspace)
+        let source = try require(views(workspace.editor).compactMap { $0 as? NSTextView }.first, "No source editor")
+        let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                                                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                context: nil, characters: "b", charactersIgnoringModifiers: "b",
+                                                isARepeat: false, keyCode: 11), "No workspace shortcut event")
+        func toggle() throws {
+            try check(NSApp.mainMenu?.performKeyEquivalent(with: event) == true, "Workspace shortcut did not dispatch")
+            workspace.layoutSubtreeIfNeeded()
+        }
+        func liveHeap() -> Int {
+            var stats = malloc_statistics_t()
+            malloc_zone_statistics(nil, &stats)
+            return stats.size_in_use
+        }
+        workspace.restoreSidebar(visible: true, width: 374)
+        try await until("Sidebar outline missing") { (try? outlineCell(in: panel)) != nil }
+        for index in 0...7 {
+            workspace.changeMode(.outline, notify: false)
+            try check(window.makeFirstResponder(outline), "Could not focus the outline button")
+            try toggle()
+            try check(panel.isHidden && (window.firstResponder as? NSView)?.isDescendant(of: rail) == true,
+                      "Collapse moved focus off the selected sidebar icon")
+            let heapBefore = liveHeap()
+            let started = DispatchTime.now().uptimeNanoseconds
+            try toggle()
+            let dispatch = DispatchTime.now().uptimeNanoseconds
+            let outlineFocus = (window.firstResponder as? NSView)?.isDescendant(of: panel) == true
+            try check(workspace.sidebarVisible && workspace.sidebarWidth() == 374 && outlineFocus != baseline,
+                      "Outline focus after reopening was \(String(describing: window.firstResponder))")
+            try await Task.sleep(for: .milliseconds(60))
+            let settled = DispatchTime.now().uptimeNanoseconds
+            let heapDelta = liveHeap() - heapBefore
+            let visibleControls = views(workspace).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
+
+            workspace.changeMode(.search, notify: false)
+            try check(window.makeFirstResponder(searchButton), "Could not focus the search button")
+            try toggle()
+            try toggle()
+            let searchFocus = workspace.search.currentEditor() != nil && window.firstResponder === workspace.search.currentEditor()
+            try check(searchFocus != baseline, "Search focus after reopening was \(String(describing: window.firstResponder))")
+            try check(window.makeFirstResponder(workspace.search), "Could not focus the sidebar field editor")
+            try toggle()
+            try check(window.firstResponder === source, "Collapsing the focused field did not restore the source editor")
+            try toggle()
+            try check(window.firstResponder === source, "Reopening from the source stole its keyboard focus")
+            if index > 0 {
+                print("SIDEBAR_FOCUS \(index) \(outlineFocus) \(searchFocus) \(Double(dispatch - started) / 1e6) \(Double(settled - started) / 1e6) \(heapDelta) \(visibleControls)")
+            }
+        }
+        try check(!window.isVisible && !NSApp.isActive, "Sidebar probe activated the desktop")
     }
 
     static func dividerHistory(_ app: NSApplication, delegate: AppDelegate, window: NSWindow,

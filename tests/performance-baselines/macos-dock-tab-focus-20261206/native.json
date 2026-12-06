@@ -1,0 +1,181 @@
+{
+  "pairs": [
+    {
+      "previous": {
+        "closeMs": 15.684875,
+        "controls": 41,
+        "dropMs": 45.985458,
+        "heapChange": 6039664,
+        "pdfRetained": true,
+        "settingsRetained": false,
+        "settledMs": 428.928167
+      },
+      "candidate": {
+        "closeMs": 30.28,
+        "controls": 41,
+        "dropMs": 43.089083,
+        "heapChange": 6245696,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 425.48325
+      }
+    },
+    {
+      "candidate": {
+        "closeMs": 29.498416,
+        "controls": 41,
+        "dropMs": 45.946666,
+        "heapChange": 6400000,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 426.644666
+      },
+      "previous": {
+        "closeMs": 11.632625,
+        "controls": 41,
+        "dropMs": 48.983292,
+        "heapChange": 4481456,
+        "pdfRetained": true,
+        "settingsRetained": false,
+        "settledMs": 450.909459
+      }
+    },
+    {
+      "previous": {
+        "closeMs": 12.599583,
+        "controls": 41,
+        "dropMs": 45.29425,
+        "heapChange": 6381600,
+        "pdfRetained": true,
+        "settingsRetained": false,
+        "settledMs": 450.98675
+      },
+      "candidate": {
+        "closeMs": 29.819416,
+        "controls": 41,
+        "dropMs": 47.153542,
+        "heapChange": 6091152,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 434.659584
+      }
+    },
+    {
+      "candidate": {
+        "closeMs": 22.715333,
+        "controls": 41,
+        "dropMs": 43.287,
+        "heapChange": 5859760,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 431.510625
+      },
+      "previous": {
+        "closeMs": 9.517959,
+        "controls": 41,
+        "dropMs": 46.5255,
+        "heapChange": 6473184,
+        "pdfRetained": true,
+        "settingsRetained": false,
+        "settledMs": 431.022125
+      }
+    },
+    {
+      "previous": {
+        "closeMs": 10.431417,
+        "controls": 41,
+        "dropMs": 43.361,
+        "heapChange": 5957824,
+        "pdfRetained": true,
+        "settingsRetained": false,
+        "settledMs": 448.943333
+      },
+      "candidate": {
+        "closeMs": 29.750459,
+        "controls": 41,
+        "dropMs": 53.034125,
+        "heapChange": 3708160,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 435.03375
+      }
+    },
+    {
+      "candidate": {
+        "closeMs": 29.729958,
+        "controls": 41,
+        "dropMs": 46.04275,
+        "heapChange": 6171744,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 451.744541
+      },
+      "previous": {
+        "closeMs": 11.514708,
+        "controls": 41,
+        "dropMs": 45.993209,
+        "heapChange": 6332896,
+        "pdfRetained": true,
+        "settingsRetained": false,
+        "settledMs": 428.198
+      }
+    },
+    {
+      "previous": {
+        "closeMs": 12.826708,
+        "controls": 41,
+        "dropMs": 46.718875,
+        "heapChange": 6331600,
+        "pdfRetained": true,
+        "settingsRetained": false,
+        "settledMs": 434.075708
+      },
+      "candidate": {
+        "closeMs": 29.850542,
+        "controls": 41,
+        "dropMs": 45.074584,
+        "heapChange": 7556352,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 446.641584
+      }
+    }
+  ],
+  "medians": {
+    "dropMs": {
+      "previous": 45.993209,
+      "candidate": 45.946666
+    },
+    "settledMs": {
+      "previous": 434.075708,
+      "candidate": 434.659584
+    },
+    "heapChange": {
+      "previous": 6331600,
+      "candidate": 6171744
+    },
+    "controls": {
+      "previous": 41,
+      "candidate": 41
+    },
+    "closeMs": {
+      "previous": 11.632625,
+      "candidate": 29.750459
+    }
+  },
+  "previousCommit": "23dedca98476d87d139a234a8dd2ad095b7b0a1a",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "conditions": {
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "macOS": "27.2.1 (26B7131)",
+    "presentation": "AppKit headless window, both cases, no active system foreground switch",
+    "swiftOptimization": "-O",
+    "independentProcessesPerPair": 2,
+    "warmupsDiscarded": 1,
+    "pairsRetained": 7,
+    "asyncObservationMilliseconds": 380
+  }
+}

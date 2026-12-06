@@ -1,0 +1,349 @@
+{
+  "answerCaret": {
+    "dispatchMs": 27.368292,
+    "enabled": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 886448,
+    "openMs": 0.165584,
+    "targetRange": [
+      136,
+      0
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 75
+  },
+  "answerSelection": {
+    "dispatchMs": 26.7675,
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 861664,
+    "openMs": 0.224542,
+    "targetRange": [
+      132,
+      4
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 75
+  },
+  "appKitFocus": {
+    "activationObserved": false,
+    "endedFrontmost": false,
+    "startedFrontmost": false
+  },
+  "bookmarkAction": {
+    "dispatchMs": 27.526917,
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 850144,
+    "openMs": 0.150625,
+    "targetRange": [
+      132,
+      4
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 75
+  },
+  "editAction": {
+    "dispatchMs": 26.7645,
+    "enabled": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 784672,
+    "openMs": 0.16125,
+    "targetRange": [
+      136,
+      0
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 75
+  },
+  "initialViews": {
+    "_NSBannerDecorationView": 1,
+    "_NSRulerContentView": 1,
+    "ActionButton": 12,
+    "AIBookmarkBall": 1,
+    "AIBookmarkShelf": 1,
+    "AIComposer": 1,
+    "AIComposerFooter": 1,
+    "AIComposerLineNumbers": 1,
+    "AIComposerResizeHandle": 1,
+    "AIComposerViewport": 1,
+    "AIPracticeControl": 1,
+    "AIReadingTable": 1,
+    "AIReadingTextView": 2,
+    "AITurnFoldOverlay": 1,
+    "AIWorkspaceView": 1,
+    "NSBannerView": 1,
+    "NSButtonImageView": 5,
+    "NSButtonTextField": 8,
+    "NSClipView": 3,
+    "NSHardPocketView": 1,
+    "NSScroller": 2,
+    "NSScrollView": 1,
+    "NSStackView": 8,
+    "NSTextField": 3,
+    "NSTextFieldSimpleLabel": 11,
+    "NSView": 5
+  },
+  "mouseReference": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      132,
+      4
+    ],
+    "netHeapBytes": 3672736,
+    "openMs": 14.446417,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 75
+  },
+  "readOnlyHistory": {
+    "dispatchMs": 29.7215,
+    "enabled": [
+      false,
+      true,
+      false
+    ],
+    "netHeapBytes": 1051520,
+    "openMs": 0.233667,
+    "targetRange": [
+      0,
+      4
+    ],
+    "titles": [
+      "剪切",
+      "复制",
+      "粘贴"
+    ],
+    "visibleViews": 75
+  },
+  "savedBookmarkAndRevision": true,
+  "selectionBackward": {
+    "dispatchMs": 27.389166,
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 870032,
+    "openMs": 0.15875,
+    "targetRange": [
+      41,
+      14
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 75
+  },
+  "selectionForward": {
+    "dispatchMs": 27.456625,
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 866032,
+    "openMs": 0.174667,
+    "targetRange": [
+      41,
+      14
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 75
+  },
+  "sentCitation": {
+    "dispatchMs": 27.891917,
+    "enabled": [
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": -1751616,
+    "openMs": 0.360625,
+    "targetRange": [
+      193,
+      4
+    ],
+    "titles": [
+      "为所选内容添加标签",
+      "复制",
+      "全选"
+    ],
+    "visibleViews": 75
+  },
+  "tableCaret": {
+    "dispatchMs": 27.238,
+    "enabled": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 823264,
+    "openMs": 0.1665,
+    "targetRange": [
+      11,
+      0
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 80
+  },
+  "tableSelection": {
+    "dispatchMs": 27.564125,
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "netHeapBytes": 870752,
+    "openMs": 0.176125,
+    "targetRange": [
+      11,
+      4
+    ],
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "visibleViews": 80
+  }
+}

@@ -298,6 +298,16 @@ final class AdditionalPDFDocks: NSView {
     func setPDF(path: String, url: URL?) { preview(for: path)?.display(url) }
     func preview(for path: String) -> PDFPreview? { previews[path] }
 
+    func activePreview(atWindowPoint point: NSPoint) -> (String, PDFPreview)? {
+        for (id, pane) in panes where !pane.isHiddenOrHasHiddenAncestor && pane.bounds.contains(pane.convert(point, from: nil)) {
+            if let path = layoutState?.group(id: id)?.active, let preview = previews[path],
+               preview.bounds.contains(preview.convert(point, from: nil)) {
+                return (path, preview)
+            }
+        }
+        return nil
+    }
+
     func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool, compress: Bool = true, maximumWidth: Double = 30) {
         palette = Palette(dark: dark)
         self.invert = invert

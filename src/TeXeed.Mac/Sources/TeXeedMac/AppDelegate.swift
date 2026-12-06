@@ -86,6 +86,10 @@ import UniformTypeIdentifiers
     private var pendingBaseSelection: String?
     private var baseTabInteraction = 0
     private var focusedBaseTab: String? { workspace.activeBaseTab(in: workspace.baseTabLayout.focused) }
+    private var focusedPDFDockID: String?
+    private var focusedWorkspaceTab: String? {
+        focusedPDFDockID.flatMap { workspace.additionalDocks.layoutState?.group(id: $0)?.active } ?? focusedBaseTab
+    }
     private var showingAI: Bool { focusedBaseTab == Self.aiTab || focusedBaseTab.flatMap(Self.conversationID(for:)) != nil }
     private var showingAISettings: Bool { state.entry == nil ? welcomeAISettingsOpen : focusedBaseTab == Self.aiSettingsTab }
     private var hiddenPreviews: Set<String> = []
@@ -305,12 +309,17 @@ import UniformTypeIdentifiers
         window.onPrimaryPointer = { [weak self] point in
             guard let self else { return }
             cancelPendingPreviewActivation()
-            guard let root = state.entry?.project.root, let key = workspace.activeTab(atWindowPoint: point) else { return }
+            guard let root = state.entry?.project.root else { return }
+            if let (entry, preview) = workspace.additionalDocks.activePreview(atWindowPoint: point) {
+                activateVisiblePreview(preview, entry: entry)
+                return
+            }
+            guard let key = workspace.activeTab(atWindowPoint: point) else { return }
             if state.entries[key] != nil, let preview = previewForEntry(key) {
                 activateVisiblePreview(preview, entry: key)
                 return
             }
-            guard key != focusedBaseTab else { return }
+            guard key != focusedWorkspaceTab else { return }
             requestBaseSelection(key)
             if let id = Self.conversationID(for: key) { rememberConversationFocus(id, root: root) }
             queueViewPersistence()
@@ -579,7 +588,7 @@ import UniformTypeIdentifiers
 
     private func selectSourceFromEditor(_ path: String) {
         let key = WorkspaceView.sourceTabKey(path)
-        if focusedBaseTab != key { requestBaseSelection(key) }
+        if focusedWorkspaceTab != key { requestBaseSelection(key) }
         if state.activePath != path { state.selectSource(path) }
     }
 
@@ -614,6 +623,7 @@ import UniformTypeIdentifiers
             basePDFFiles.removeAll()
             shownPreviewPath = nil
             workspace.preview.display(nil)
+            focusedPDFDockID = nil
             workspace.additionalDocks.restoreLayout(nil)
             dockFiles.removeAll()
             previewReadings.removeAll()
@@ -648,6 +658,7 @@ import UniformTypeIdentifiers
             basePDFEntries.removeAll()
             basePDFFiles.removeAll()
             shownPreviewPath = nil
+            focusedPDFDockID = nil
             workspace.additionalDocks.restoreLayout(nil)
             dockFiles.removeAll()
             previewReadings.removeAll()
@@ -791,7 +802,17 @@ import UniformTypeIdentifiers
     private func requestBaseSelection(_ key: String) {
         cancelPendingPreviewActivation()
         baseTabInteraction += 1
+        focusedPDFDockID = nil
         pendingBaseSelection = workspace.activateBaseTab(key) == nil ? key : nil
+    }
+
+    private func selectDockedPreview(_ path: String) {
+        let dock = workspace.additionalDocks
+        guard let group = dock.layoutState?.group(containing: path) else { return }
+        baseTabInteraction += 1
+        pendingBaseSelection = nil
+        focusedPDFDockID = group.id
+        if dock.selectedPath != path || group.active != path { dock.select(path) }
     }
 
     private func renderBaseTabs() {
@@ -982,10 +1003,10 @@ import UniformTypeIdentifiers
         if !state.building {
             let dock = workspace.additionalDocks
             let isDocked = dock.preview(for: entry) === preview
-            let changesFocus = isDocked ? dock.selectedPath != entry : focusedBaseTab != entry
+            let changesFocus = focusedWorkspaceTab != entry
             let changesEntry = state.mainPath != entry
             if changesFocus {
-                if isDocked { dock.select(entry) }
+                if isDocked { selectDockedPreview(entry) }
                 else { requestBaseSelection(entry) }
             }
             if changesEntry {
@@ -1695,7 +1716,7 @@ import UniformTypeIdentifiers
         }
         persistView()
         if workspace.additionalDocks.paths.contains(path) {
-            workspace.additionalDocks.select(path)
+            selectDockedPreview(path)
         } else {
             requestBaseSelection(path)
             loadPrimaryPDF(entry: path, pdf: state.entries[path]?.pdfPath)
@@ -1714,7 +1735,7 @@ import UniformTypeIdentifiers
         if let pendingPreviewActivation, keys.contains(pendingPreviewActivation.entry) { cancelPendingPreviewActivation() }
         if keys.contains(Self.aiHistoryTab), waitForHistoryEdit({ $0.closeWorkspaceTabs(tabs) }) { return }
         baseTabInteraction += 1
-        let priorFocus = focusedBaseTab
+        let priorFocus = focusedWorkspaceTab
         let sourcePaths = Set(keys.compactMap(WorkspaceView.sourcePath(forTabKey:)))
         let pdfPaths = keys.intersection(workspace.additionalDocks.paths)
             .union(keys.filter { state.entries[$0]?.project.isMarkdown == false })
@@ -1742,7 +1763,16 @@ import UniformTypeIdentifiers
         for key in relationshipOrder.filter(keys.contains) { removeRelationship(key) }
         state.closeSources(sourcePaths)
         hiddenPreviews.formUnion(pdfPaths)
-        workspace.additionalDocks.close(pdfPaths)
+        let dock = workspace.additionalDocks
+        dock.close(pdfPaths)
+        let closedFocusedDock = focusedPDFDockID.map { dock.layoutState?.group(id: $0) == nil } ?? false
+        if closedFocusedDock || focusedWorkspaceTab == nil {
+            if let fallback = workspace.activeBaseTab(in: .left) ?? workspace.activeBaseTab(in: .right) {
+                requestBaseSelection(fallback)
+            } else {
+                focusedPDFDockID = dock.layoutState?.groups.first?.id
+            }
+        }
         if state.mainPath.map(pdfPaths.contains) == true,
            let next = (workspace.baseTabLayout.left.tabs + workspace.baseTabLayout.right.tabs + workspace.additionalDocks.paths)
             .first(where: { state.entries[$0]?.project.isMarkdown == false }) {
@@ -1752,7 +1782,7 @@ import UniformTypeIdentifiers
             state.updateStatus("标签已关闭 · 未保存内容仍保留，重新打开可继续编辑")
         } else { update() }
         if priorFocus.map(keys.contains) == true, let root = state.entry?.project.root,
-           let id = focusedBaseTab.flatMap(Self.conversationID(for:)) { rememberConversationFocus(id, root: root) }
+           let id = focusedWorkspaceTab.flatMap(Self.conversationID(for:)) { rememberConversationFocus(id, root: root) }
         queueViewPersistence()
     }
 
@@ -1997,6 +2027,7 @@ import UniformTypeIdentifiers
         snapshot["dockFraction"] = workspace.dockFraction()
         snapshot["dockLayout"] = try? JSONEncoder().encode(workspace.additionalDocks.layoutState)
         snapshot["baseTabs"] = try? JSONEncoder().encode(workspace.baseTabLayout)
+        snapshot["focusedPDFDock"] = focusedPDFDockID
         for (group, entry) in basePDFEntries {
             if let reading = workspace.pdfPreview(in: group).readingState() { previewReadings[entry] = reading }
         }
@@ -2062,6 +2093,9 @@ import UniformTypeIdentifiers
                 state.selectSource(path)
             } else if navigation?[path] != nil { selectSource(path) }
             else { navigate(path: path, line: view["line"] as? Int ?? 1, column: view["column"] as? Int ?? 1) }
+        }
+        if let id = view["focusedPDFDock"] as? String, workspace.additionalDocks.layoutState?.group(id: id) != nil {
+            focusedPDFDockID = id
         }
         let generation = baseTabInteraction
         state.restoreOtherEntries(view["mainEntries"] as? [String] ?? []) { [weak self] in
@@ -2371,9 +2405,9 @@ import UniformTypeIdentifiers
     @objc private func sync() { showPreview(); scheduleSync(manual: true) }
     @objc private func closeTab() {
         if state.entry == nil, welcomeAISettingsOpen { closePreview(Self.aiSettingsTab); return }
-        guard let focusedBaseTab else { return }
-        if let source = WorkspaceView.sourcePath(forTabKey: focusedBaseTab) { closeSource(source) }
-        else { closePreview(focusedBaseTab) }
+        guard let focusedWorkspaceTab else { return }
+        if let source = WorkspaceView.sourcePath(forTabKey: focusedWorkspaceTab) { closeSource(source) }
+        else { closePreview(focusedWorkspaceTab) }
     }
     @objc private func closeWorkspace() {
         if waitForHistoryEdit({ $0.closeWorkspace() }) { return }
@@ -2627,7 +2661,7 @@ import UniformTypeIdentifiers
         case #selector(build), #selector(sync), #selector(showProjectPreview): return project?.isMarkdown == false && !state.opening
         case #selector(printPDF): return project != nil && !state.opening
         case #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
-        case #selector(closeTab): return welcomeAISettingsOpen || focusedBaseTab != nil
+        case #selector(closeTab): return welcomeAISettingsOpen || focusedWorkspaceTab != nil
         case #selector(find): return AIWorkspaceView.focused(in: window) != nil || state.activePath != nil
         case #selector(replace), #selector(complete), #selector(indent), #selector(outdent):
             return state.activePath != nil

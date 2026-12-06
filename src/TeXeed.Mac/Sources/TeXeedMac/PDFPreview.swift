@@ -1095,6 +1095,7 @@ final class PDFPreview: NSView {
             secondaryMenu?.cancel()
             secondaryPress = nil
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
+                discardAnnotationSelection(outside: windowPoint)
                 let press = SecondaryPress(event: event, document: viewer.document, location: sourceLocation(at: windowPoint))
                 secondaryPress = press
                 afterActivation { [weak self, weak press] input in
@@ -1169,20 +1170,24 @@ final class PDFPreview: NSView {
             guard !Task.isCancelled, input.isCurrent(), let self, viewer.document === press.document,
                   window === press.event.window, !isHiddenOrHasHiddenAncestor, eventHitsViewer(at: point) else { return }
             secondaryMenu = nil
-            makeContextMenu(at: point, source: press.location).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)
+            makeContextMenu(source: press.location).popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)
         }
     }
 
     func contextMenu(at windowPoint: NSPoint) -> NSMenu {
+        discardAnnotationSelection(outside: windowPoint)
         onActivate?(nil)
-        return makeContextMenu(at: windowPoint, source: sourceLocation(at: windowPoint))
+        return makeContextMenu(source: sourceLocation(at: windowPoint))
     }
 
-    private func makeContextMenu(at windowPoint: NSPoint, source location: SourceLocation?) -> NSMenu {
+    private func discardAnnotationSelection(outside windowPoint: NSPoint) {
         if let documentView = viewer.documentView, let region = annotationOverlay.selectedRegion,
            !region.contains(documentView.convert(windowPoint, from: nil)) {
             annotationOverlay.clearSelection()
         }
+    }
+
+    private func makeContextMenu(source location: SourceLocation?) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         let inverse = NSMenuItem(title: "跳转到源码", action: #selector(jumpFromContext(_:)), keyEquivalent: "")

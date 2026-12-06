@@ -18,7 +18,7 @@ BUILD.__globals__["HERE"] = HERE
 SOURCES = "src/TeXeed.Mac/Sources/TeXeedMac"
 
 
-def seed(directory, actions):
+def seed(directory, actions, keyboard_context=False):
     project = directory / "Project"
     project.mkdir(parents=True)
     home = directory / "core"
@@ -41,14 +41,22 @@ def seed(directory, actions):
                                     segments=[segment("waiting-body", waiting), segment("waiting-form", field)],
                                     EndReason="input", PendingInputSegmentIds=["waiting-form"],
                                     texeedFormProtocolVersion=1, texeedFormDraftV1={"textarea:clarification": "未确认答案"} if actions else {})])
+    if keyboard_context:
+        reference = dict(Id="keyboard-citation", Number=1, Title="AI 回答批注", Question="核对已发送引文",
+                         AnswerAnchor=dict(TurnId="completed-plain", SegmentId="completed-plain-answer",
+                                           Quote=waiting, Offset=0, TextOffset=0, Length=len(waiting),
+                                           Revision=sha256(waiting.encode()).hexdigest().upper()))
+        conversation["Turns"].insert(2, turn("keyboard-table", "键盘表格夹具", "| 标题 | 右栏 |\n| --- | --- |\n| 左栏文字 | 右栏词句 |",
+                                             AnsweredAt=stamp, EndedAt=stamp, SentAnnotations=[reference]))
     name = sha256(str(project).upper().encode()).hexdigest().upper() + ".json"
     (projects / name).write_text(json.dumps(dict(ActiveConversationId=conversation["Id"], Conversations=[conversation]),
                                             ensure_ascii=False))
     return project, home
 
 
-def run(executable, work, bridge, baseline, actions, baseline_glyph, number_performance=False):
-    project, home = seed(work, actions)
+def run(executable, work, bridge, baseline, actions, baseline_glyph, number_performance=False, keyboard_context=False,
+        keyboard_actions=False):
+    project, home = seed(work, actions, keyboard_context)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     flags = ["--baseline"] if baseline else []
     if baseline and baseline_glyph:
@@ -57,6 +65,10 @@ def run(executable, work, bridge, baseline, actions, baseline_glyph, number_perf
         flags.append("--actions")
     if number_performance:
         flags.append("--number-performance")
+    if keyboard_context:
+        flags.append("--keyboard-context")
+    if keyboard_actions:
+        flags.append("--keyboard-actions")
     replay = subprocess.run([executable.resolve(), project, *flags], env=environment, text=True, capture_output=True, timeout=25)
     (work / "native.log").write_text(replay.stdout + replay.stderr)
     if replay.returncode:
@@ -110,6 +122,8 @@ def main():
     parser.add_argument("--before")
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--number-performance", action="store_true")
+    parser.add_argument("--keyboard-context", action="store_true")
+    parser.add_argument("--keyboard-actions", action="store_true")
     parser.add_argument("--pairs", type=int, default=1)
     parser.add_argument("--existing", type=Path)
     parser.add_argument("--actions", action="store_true", help="Save a waiting-turn annotation, bookmark and follow-up")
@@ -117,6 +131,8 @@ def main():
     args = parser.parse_args()
     if args.number_performance and (not args.before or args.actions):
         parser.error("--number-performance compares two versions outside the action replay")
+    if args.keyboard_actions and (not args.keyboard_context or args.before):
+        parser.error("--keyboard-actions runs on a single candidate with --keyboard-context")
     args.output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="menus-", dir=args.output.resolve()))
     print("Evidence:", work, flush=True)
@@ -141,7 +157,8 @@ def main():
         order = list(binaries) if index % 2 else list(reversed(binaries))
         pairs.append({key: run(binaries[key], work / f"{index:02}-{key}",
                                (args.before_bridge if key == "baseline" and args.before_bridge else args.bridge).resolve(),
-                               key == "baseline", args.actions, args.baseline_glyph, args.number_performance)
+                               key == "baseline", args.actions, args.baseline_glyph, args.number_performance,
+                               args.keyboard_context, args.keyboard_actions)
                       for key in order})
         print(f"PASS AppKit context menus, pair {index + 1}", flush=True)
     if args.actions:

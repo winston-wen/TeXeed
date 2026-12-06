@@ -52,6 +52,8 @@ import Darwin
         let baselineGlyph = CommandLine.arguments.contains("--baseline-glyph")
         let testActions = CommandLine.arguments.contains("--actions")
         let numberPerformance = CommandLine.arguments.contains("--number-performance")
+        let keyboardContext = CommandLine.arguments.contains("--keyboard-context")
+        let keyboardActions = CommandLine.arguments.contains("--keyboard-actions")
         let workspace = NSWorkspace.shared
         let process = ProcessInfo.processInfo.processIdentifier
         let probeStartedFrontmost = workspace.frontmostApplication?.processIdentifier == process
@@ -124,8 +126,8 @@ import Darwin
         }
         defer { NotificationCenter.default.removeObserver(observed) }
 
-        func point(_ range: NSRange) -> NSPoint {
-            let rect = reader.firstRect(forCharacterRange: range, actualRange: nil)
+        func point(_ range: NSRange, in target: AIReadingTextView? = nil) -> NSPoint {
+            let rect = (target ?? reader).firstRect(forCharacterRange: range, actualRange: nil)
             return window.convertPoint(fromScreen: NSPoint(x: rect.midX, y: rect.midY))
         }
         let bodyMenu = ["批注到当前会话", "开辟新会话", "添加标签", "复制所选", "复制所在段落"]
@@ -167,6 +169,140 @@ import Darwin
         }
         func click(_ name: String, _ location: NSPoint, secondary: Bool = true) throws -> Tracked {
             try require(measure(name, location, secondary: secondary), "Missing native menu for \(name)")
+        }
+
+        if keyboardContext {
+            let body = bodyMenu + revisionMenu
+            let table = try require(views(pane).compactMap { $0 as? AIReadingTextView }
+                .first { $0 !== reader && $0.string.contains("右栏词句") }, "Missing native table reader")
+            func key(_ name: String, in target: AIReadingTextView, selection: NSRange,
+                     menuTitle: [String], enabled: [Bool], affinity: NSSelectionAffinity? = nil) throws -> Tracked? {
+                try check(selection.location != NSNotFound, "No fixture for \(name)")
+                try check(window.makeFirstResponder(target), "Could not focus \(name)")
+                if let affinity {
+                    target.setSelectedRanges([NSValue(range: selection)], affinity: affinity, stillSelecting: false)
+                } else {
+                    target.setSelectedRange(selection)
+                }
+                let initial = tracked.count
+                let y = viewport.bounds.minY
+                let before = heap()
+                let start = DispatchTime.now().uptimeNanoseconds
+                let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .shift,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    characters: "\u{F70D}", charactersIgnoringModifiers: "\u{F70D}", isARepeat: false, keyCode: 109),
+                    "Could not make Shift+F10")
+                NSApp.sendEvent(event)
+                let end = DispatchTime.now().uptimeNanoseconds
+                let hits = Array(tracked.dropFirst(initial))
+                try check(baseline ? hits.isEmpty : hits.count == 1 && hits[0].titles == menuTitle && hits[0].enabled == enabled,
+                          "Wrong \(name) keyboard menu: \(hits.map(\.titles)), \(hits.map(\.enabled))")
+                let hit = hits.first
+                try check(target.selectedRange() == selection && window.firstResponder === target &&
+                          abs(viewport.bounds.minY - y) < 0.5, "Keyboard menu changed focus, selection or viewport for \(name)")
+                results[name] = ["titles": hit?.titles ?? [], "enabled": hit?.enabled ?? [],
+                                 "targetRange": [selection.location, selection.length],
+                                 "dispatchMs": Double(end - start) / 1e6,
+                                 "openMs": hit.map { Double($0.start - start) / 1e6 as Any } ?? NSNull(),
+                                 "netHeapBytes": heap() - before, "visibleViews": visibleViews().count]
+                return hit
+            }
+            reader.scrollRangeToVisible(completed)
+            let phrase = NSRange(location: completed.location + 3, length: 4)
+            reader.setSelectedRange(phrase)
+            let mouse = try click("mouseReference", point(phrase))
+            try check(mouse.titles == body && mouse.enabled.allSatisfy { $0 }, "Wrong pointer reference menu")
+            let selected = try key("answerSelection", in: reader, selection: phrase, menuTitle: body, enabled: mouse.enabled)
+            let cursor = NSRange(location: NSMaxRange(phrase), length: 0)
+            let bare = try key("answerCaret", in: reader, selection: cursor, menuTitle: body,
+                               enabled: [true, false, false, false, true, true, true, true])
+            if let selected, let bare {
+                let ranges = [mouse, selected, bare].map { $0.menu.item(withTitle: "复制所在段落")?.representedObject as? NSValue }
+                try check(ranges[0] != nil && ranges[0] == ranges[1] && ranges[1] == ranges[2] &&
+                          NSIntersectionRange(ranges[0]!.rangeValue, completed) == completed,
+                          "Keyboard commands did not target the pointed paragraph")
+            }
+            let tableSelection = (table.string as NSString).range(of: "右栏词句")
+            table.enclosingScrollView?.scroll(NSPoint.zero)
+            _ = try key("tableSelection", in: table, selection: tableSelection, menuTitle: body, enabled: mouse.enabled)
+            _ = try key("tableCaret", in: table, selection: NSRange(location: tableSelection.location, length: 0),
+                        menuTitle: body, enabled: [true, false, false, false, true, true, true, true])
+            if keyboardActions {
+                let tail = source.range(of: "后述")
+                reader.scrollRangeToVisible(tail)
+                let across = NSUnionRange(unrelated, tail)
+                for (name, affinity, expected) in [("selectionForward", NSSelectionAffinity.downstream, tail),
+                                                    ("selectionBackward", .upstream, unrelated)] {
+                    let popup = try key(name, in: reader, selection: across, menuTitle: body,
+                                        enabled: mouse.enabled, affinity: affinity)
+                    let paragraph = try require(popup?.menu.item(withTitle: "复制所在段落")?.representedObject as? NSValue,
+                                                "Missing active paragraph for \(name)").rangeValue
+                    try check(NSIntersectionRange(paragraph, expected) == expected, "Wrong active paragraph for \(name)")
+                }
+                func invoke(_ title: String, on menu: Tracked?) throws {
+                    let popup = try require(menu, "Missing \(title) keyboard menu").menu
+                    let item = try require(popup.item(withTitle: title), "Missing \(title) command")
+                    try check(item.isEnabled, "Disabled \(title) command")
+                    popup.performActionForItem(at: popup.index(of: item))
+                }
+                reader.scrollRangeToVisible(phrase)
+                try invoke("添加标签", on: key("bookmarkAction", in: reader, selection: phrase,
+                                           menuTitle: body, enabled: mouse.enabled))
+                let sheet = try await awaitValue("keyboard bookmark sheet") { window.attachedSheet?.contentView }
+                let label = try require(views(sheet).compactMap { $0 as? NSTextField }
+                    .first { $0.accessibilityLabel() == "标签名称" }, "Missing bookmark label")
+                label.stringValue = "键盘正文标签"
+                try require(views(sheet).compactMap { $0 as? NSButton }.first { $0.title == "添加" },
+                            "Missing bookmark confirmation").performClick(nil)
+                let notebook = try await awaitValue("saved keyboard bookmark") {
+                    var request = BridgeRequest("aiNotebook")
+                    request.root = CommandLine.arguments[1]
+                    let value: AINotebook = try await Bridge.required(request)
+                    let anchor = value.conversations.first(where: { $0.id == "context-fixture" })?
+                        .bookmarks?.first(where: { $0.label == "键盘正文标签" })?.anchor
+                    return anchor?.segmentId == "completed-plain-answer" && anchor?.quote == source.substring(with: phrase) ? value : nil
+                }
+                let saved = try require(notebook.conversations.first(where: { $0.id == "context-fixture" }), "Missing saved conversation")
+                try check(saved.draft == draft, "Keyboard bookmark changed saved draft")
+
+                let citation = (reader.string as NSString).range(of: "核对已发送引文")
+                reader.scrollRangeToVisible(citation)
+                let clipped = NSRange(location: citation.location, length: 4)
+                _ = try key("sentCitation", in: reader, selection: clipped,
+                            menuTitle: ["为所选内容添加标签", "复制", "全选"], enabled: [true, true, true])
+
+                var target: AIRevisionLocation?
+                let original = pane.onEditAnswer
+                pane.onEditAnswer = { id, location in
+                    if id == "completed-plain" { target = location }
+                    original?(id, location)
+                }
+                reader.scrollRangeToVisible(cursor)
+                try invoke("整理这一段", on: key("editAction", in: reader, selection: cursor,
+                                              menuTitle: body, enabled: [true, false, false, false, true, true, true, true]))
+                try check(target?.segmentID == "completed-plain-answer" && target?.sourceOffset == cursor.location - completed.location,
+                          "Keyboard paragraph revision did not target the actual caret")
+                _ = try await awaitValue("keyboard paragraph revision") {
+                    views(pane).compactMap { $0 as? AIRevisionPanel }.first { $0.revision.turnId == "completed-plain" }
+                }
+
+                let historical = AIWorkspaceView(frame: host.bounds, historyOnly: true)
+                host.addSubview(historical)
+                let data = try JSONSerialization.data(withJSONObject: [
+                    "turnId": "completed-plain", "segmentId": "completed-plain-answer", "offset": 0,
+                    "length": 6, "quote": "历史只读文字", "revision": "history"])
+                historical.displayHistoricalQuote(try JSONDecoder().decode(AIAnswerAnchor.self, from: data))
+                host.layoutSubtreeIfNeeded()
+                let archived = try require(views(historical).compactMap { $0 as? AIReadingTextView }.first, "Missing history reader")
+                let quote = (archived.string as NSString).range(of: "历史只读")
+                _ = try key("readOnlyHistory", in: archived, selection: quote,
+                            menuTitle: ["剪切", "复制", "粘贴"], enabled: [false, true, false])
+                results["savedBookmarkAndRevision"] = true
+            }
+            try check(composer.string == draft, "Keyboard menu changed the draft")
+            results["appKitFocus"] = focusObservation()
+            print(String(decoding: try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys]), as: UTF8.self))
+            return
         }
 
         reader.scrollRangeToVisible(display)

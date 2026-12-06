@@ -77,6 +77,7 @@ def main():
     parser.add_argument("--settings-only", action="store_true")
     parser.add_argument("--rename-only", action="store_true")
     parser.add_argument("--divider-history", action="store_true", help="Check pane widths across project switches and saved history")
+    parser.add_argument("--sidebar-focus", choices=("before", "check"), help="Check keyboard focus when the sidebar closes and reopens")
     parser.add_argument("--catalogue-only", action="store_true", help="Check the native project tree with empty and linked directories")
     parser.add_argument("--catalogue-before", action="store_true", help="Measure the catalogue before directory rows were supported")
     parser.add_argument("--file-filter", choices=("before", "check"), help="Compare project file filtering on a ResearchNote copy")
@@ -104,7 +105,7 @@ def main():
                 start = code.index("@main struct TeXeedMain")
                 end = code.index("@MainActor final class AppDelegate")
                 code = code[:start] + code[end:]
-                offscreen = args.file_filter or args.filename_ordinal or args.file_order
+                offscreen = args.file_filter or args.filename_ordinal or args.file_order or args.sidebar_focus
                 if args.catalogue_only or args.divider_history or offscreen:
                     code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
                 if offscreen:
@@ -115,7 +116,7 @@ def main():
         binary = run / "TeXeedWorkspaceProbe"
         probe = run / "Probe.swift"
         shutil.copy2(HERE / "Probe.swift", probe)
-        optimization = ["-O"] if args.catalogue_only or args.file_filter or args.filename_ordinal or args.file_order else []
+        optimization = ["-O"] if args.catalogue_only or args.file_filter or args.filename_ordinal or args.file_order or args.sidebar_focus else []
         subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *map(str, source.glob("*.swift")),
                         str(probe), "-o", str(binary)], check=True)
 
@@ -141,6 +142,8 @@ def main():
         project = run / "ResearchNote"
         shutil.copytree(REPO / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
         env["TEXEED_WORKSPACE_PROBE"] = str(project / "main.tex")
+        if args.sidebar_focus:
+            env["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"] = args.sidebar_focus
         if args.file_filter:
             (project / "other.tex").write_text("\\documentclass{article}\n\\begin{document}\nSecond entry.\n\\end{document}\n")
             env["TEXEED_WORKSPACE_PROBE_FILE_FILTER"] = args.file_filter

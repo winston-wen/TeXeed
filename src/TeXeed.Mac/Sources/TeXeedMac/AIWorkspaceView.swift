@@ -809,7 +809,10 @@ enum AIKeychain {
             if historyOnly { return TeXeedTextContextMenu.atPointer(event.locationInWindow, in: transcript) }
             return answerMenu(event)
         }
-        transcript.footerMenuKey = { [weak self] in self?.openFocusedReplyFooterMenu() == true }
+        transcript.contextMenuKey = { [weak self] in
+            guard let self else { return false }
+            return openReadingContextMenu(in: transcript)
+        }
         transcript.questionSelectionScope = { [weak self] offset in self?.questionRange(at: offset) }
         transcript.onRevisionCommand = { [weak self] command in
             guard let self, let panel = revisionSurface,
@@ -2167,6 +2170,10 @@ enum AIKeychain {
             guard let reader else { return nil }
             return self?.answerMenu(event, in: reader)
         }
+        reader.contextMenuKey = { [weak self, weak reader] in
+            guard let reader else { return false }
+            return self?.openReadingContextMenu(in: reader) == true
+        }
         reader.annotationSelected = { [weak self, weak reader] in
             guard let reader else { return }
             self?.menuReader = reader
@@ -3235,6 +3242,10 @@ enum AIKeychain {
         } else if picture == nil, reader !== transcript, reader.selectedRange().length == 0 {
             reader.setSelectedRange(NSRange(location: 0, length: (reader.string as NSString).length))
         }
+        return answerBodyMenu(in: reader, at: offset)
+    }
+
+    private func answerBodyMenu(in reader: AIReadingTextView, at offset: Int) -> NSMenu? {
         let selection = readSelection(in: reader)
         let defaultTurn = reader === transcript ? answerSpans.first { NSLocationInRange(offset, $0.range) }?.id
             : bodySpans.first { $0.reader === reader }?.turn
@@ -3286,8 +3297,8 @@ enum AIKeychain {
         !turn.incomplete && turn.endReason != "input"
     }
 
-    private func questionMenu(at point: NSPoint) -> NSMenu? {
-        let offset = transcript.characterIndexForInsertion(at: point)
+    private func questionMenu(at point: NSPoint, offset focusedOffset: Int? = nil) -> NSMenu? {
+        let offset = focusedOffset ?? transcript.characterIndexForInsertion(at: point)
         let visible = transcript.selectedRange()
         let scope: NSRange
         var bookmark: AIAnswerSelection?
@@ -3383,6 +3394,35 @@ enum AIKeychain {
         menu.autoenablesItems = false
         addRevisionItems(to: menu, turn: id, paragraph: false)
         return menu
+    }
+
+    private func openReadingContextMenu(in reader: AIReadingTextView) -> Bool {
+        guard let window = reader.window, window.firstResponder === reader,
+              let length = reader.textStorage?.length, length > 0 else { return false }
+        if !historyOnly, reader === transcript, openFocusedReplyFooterMenu() { return true }
+
+        let selection = reader.selectedRange()
+        guard selection.location != NSNotFound else { return false }
+        let activeEnd = selection.length > 0 && reader.selectionAffinity == .downstream
+            ? NSMaxRange(selection) - 1 : selection.location
+        let offset = min(activeEnd, length - 1)
+        let character = NSRange(location: offset, length: 1)
+        let screen = reader.firstRect(forCharacterRange: character, actualRange: nil)
+        let rect = reader.convert(window.convertFromScreen(screen), from: nil)
+        let visible = rect.intersection(reader.visibleRect)
+        guard !visible.isEmpty else { return false }
+
+        let menu: NSMenu?
+        if historyOnly {
+            menu = selection.length > 0 ? TeXeedTextContextMenu.editing(reader) : nil
+        } else if reader === transcript, let question = questionMenu(at: NSPoint(x: visible.midX, y: visible.midY), offset: offset) {
+            menu = question
+        } else {
+            menu = answerBodyMenu(in: reader, at: offset)
+        }
+        guard let menu else { return false }
+        menu.popUp(positioning: nil, at: NSPoint(x: visible.minX, y: reader.isFlipped ? visible.maxY : visible.minY), in: reader)
+        return true
     }
 
     private func openFocusedReplyFooterMenu() -> Bool {
@@ -4083,7 +4123,7 @@ private extension NSAttributedString.Key {
     var onVerticalNavigation: ((Bool) -> Void)?
     var onFormulaScroll: ((NSEvent) -> Bool)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
-    var footerMenuKey: (() -> Bool)?
+    var contextMenuKey: (() -> Bool)?
     var questionSelectionScope: ((Int) -> NSRange?)?
     var annotationSelected: (() -> Void)?
     var annotationCancelled: (() -> Void)?
@@ -4140,7 +4180,7 @@ private extension NSAttributedString.Key {
 
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 109, event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
-           footerMenuKey?() == true { return }
+           contextMenuKey?() == true { return }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .control,
            let command = event.charactersIgnoringModifiers, ["s", "z"].contains(command),
            onRevisionCommand?(command) == true { return }

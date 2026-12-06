@@ -4,6 +4,7 @@ import AppKit
     private weak var window: NSWindow?
     private let mainMenu: NSMenu
     private var eventMonitor: Any?
+    private var topEdge: TopEdge?
     private var optionKey: UInt16?
     private weak var returnFocus: NSResponder?
     private weak var commandResponder: NSResponder?
@@ -19,6 +20,24 @@ import AppKit
     init(window: NSWindow, mainMenu: NSMenu) {
         self.window = window
         self.mainMenu = mainMenu
+        if let content = window.contentView {
+            let edge = TopEdge()
+            edge.onHover = { [weak self] in self?.reveal(focusMenu: false) }
+            edge.translatesAutoresizingMaskIntoConstraints = false
+            content.addSubview(edge)
+            let safeArea = content.safeAreaLayoutGuide
+            NSLayoutConstraint.activate([
+                edge.topAnchor.constraint(equalTo: safeArea.topAnchor),
+                edge.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+                edge.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
+                edge.heightAnchor.constraint(equalToConstant: 3)
+            ])
+            // Report drag crossings while the button is held so release does not produce a deferred enter.
+            edge.addTrackingArea(NSTrackingArea(rect: .zero,
+                options: [.inVisibleRect, .activeInKeyWindow, .mouseEnteredAndExited, .mouseMoved, .enabledDuringMouseDrag],
+                owner: edge, userInfo: nil))
+            topEdge = edge
+        }
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]) {
             [weak self] event in
             guard let self else { return event }
@@ -49,6 +68,8 @@ import AppKit
 
     func stop() {
         close()
+        topEdge?.removeFromSuperview()
+        topEdge = nil
         if let eventMonitor { NSEvent.removeMonitor(eventMonitor) }
         eventMonitor = nil
     }
@@ -92,13 +113,19 @@ import AppKit
             }
         default:
             optionKey = nil
-            if let surface, !surface.bounds.contains(surface.convert(event.locationInWindow, from: nil)) { close() }
+            if let surface {
+                if surface.bounds.contains(surface.convert(event.locationInWindow, from: nil)) {
+                    rememberFocus(in: window)
+                } else {
+                    close()
+                }
+            }
         }
         return event
     }
 
-    private func reveal() {
-        guard surface == nil, let window, let content = window.contentView else { return }
+    private func rememberFocus(in window: NSWindow) {
+        guard commandResponder == nil else { return }
         returnFocus = window.firstResponder
         commandResponder = returnFocus
         if let editor = returnFocus as? NSTextView, editor.isFieldEditor,
@@ -106,6 +133,11 @@ import AppKit
             returnFocus = control
             fieldSelection = editor.selectedRange()
         }
+    }
+
+    private func reveal(focusMenu: Bool = true) {
+        guard surface == nil, let window, let content = window.contentView else { return }
+        if focusMenu { rememberFocus(in: window) }
         let surface = NSVisualEffectView()
         surface.material = .menu
         surface.blendingMode = .withinWindow
@@ -131,17 +163,19 @@ import AppKit
             header.addArrangedSubview(button)
             return (item, button)
         }
+        let safeArea = content.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            surface.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 8),
-            surface.topAnchor.constraint(equalTo: content.topAnchor, constant: 4),
-            surface.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -8),
+            surface.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 8),
+            surface.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: 4),
+            surface.trailingAnchor.constraint(lessThanOrEqualTo: safeArea.trailingAnchor, constant: -8),
             header.topAnchor.constraint(equalTo: surface.topAnchor),
             header.leadingAnchor.constraint(equalTo: surface.leadingAnchor),
             header.trailingAnchor.constraint(equalTo: surface.trailingAnchor)
         ])
         showCommands()
-        let first = titles.first(where: { $0.item.identifier?.rawValue == "f" })?.button ?? titles.first?.button
-        if let first { window.makeFirstResponder(first) }
+        if focusMenu, let first = titles.first(where: { $0.item.identifier?.rawValue == "f" })?.button ?? titles.first?.button {
+            window.makeFirstResponder(first)
+        }
     }
 
     private func showCommands(selecting selected: NSMenuItem? = nil) {
@@ -232,6 +266,7 @@ import AppKit
 
     private func open(_ item: NSMenuItem, from parent: [NSMenuItem]) {
         guard let menu = item.submenu else { return }
+        if let window { rememberFocus(in: window) }
         path = parent + [item]
         menu.delegate?.menuWillOpen?(menu)
         showCommands()
@@ -278,6 +313,24 @@ import AppKit
         default: return false
         }
         return true
+    }
+
+    @MainActor private final class TopEdge: NSView {
+        var onHover: (() -> Void)?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func mouseEntered(with event: NSEvent) { reveal(for: event) }
+        override func mouseExited(with event: NSEvent) {}
+        override func mouseMoved(with event: NSEvent) { reveal(for: event) }
+
+        private func reveal(for event: NSEvent) {
+            guard let window, window.isKeyWindow, window.attachedSheet == nil,
+                  event.window === window, NSEvent.pressedMouseButtons == 0 else { return }
+            let location = convert(event.locationInWindow, from: nil)
+            guard location.x >= bounds.minX, location.x < bounds.maxX,
+                  location.y >= bounds.minY, location.y <= bounds.maxY else { return }
+            onHover?()
+        }
     }
 
     @MainActor private final class MenuButton: NSButton {

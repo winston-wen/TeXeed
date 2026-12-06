@@ -83,7 +83,9 @@ extension AppDelegate {
                                        "                let (result, _) = try await compileSavedProject(current)")
     files["Workspace.swift"] += "\nextension Workspace { func probeWaitForIndex() async { await indexTask?.value } }\n"
     pdf = files["PDFPreview.swift"]
-    menu = "makeContextMenu(at: point, source: press.location)" if "presentReleasedContextMenu" in pdf else "contextMenu(at: point)"
+    menu = next(call for call in ("makeContextMenu(source: press.location)",
+                                  "makeContextMenu(at: point, source: press.location)",
+                                  "contextMenu(at: point)") if call + ".popUp(" in pdf)
     pdf = replace(pdf, menu + ".popUp(positioning: nil, at: viewer.convert(point, from: nil), in: viewer)",
                   f"PreviewProbeCapture.capture(menu: {menu}, at: point)")
     files["PDFPreview.swift"] = pdf + """
@@ -150,6 +152,7 @@ def main():
     input_scope.add_argument("--wheel-only", action="store_true", help="Check only preview switching on trackpad-like PDF scroll events")
     input_scope.add_argument("--inverse-only", action="store_true", help="Check PDF-to-source navigation from an inactive preview")
     input_scope.add_argument("--busy-inverse", action="store_true", help="Check PDF-to-source and context inputs during a gated build")
+    input_scope.add_argument("--busy-context-selection", action="store_true", help="Check rectangle dismissal on press before a queued menu can open")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("Number of pairs must be positive")
@@ -177,6 +180,9 @@ def main():
     elif args.busy_inverse:
         scope = ["--busy-inverse"]
         finished = "gated build, queued PDF input, latest selection, and print target"
+    elif args.busy_context_selection:
+        scope = ["--busy-context-selection"]
+        finished = "PDF rectangle response to an inside and outside press before queued menu cancellation"
     functional = execute(selected, run, bridge, "functional", *scope)
     if not scope:
         functional = {"defaultProjectName": functional,
@@ -198,7 +204,7 @@ def main():
             pairs.append(pair)
         print(f"Paired run {number}/{args.pairs}", flush=True)
     measurements = ("elapsedMS", "settledMS", "liveBytesChanged", "visibleControls")
-    if args.wheel_only:
+    if args.wheel_only or args.busy_context_selection:
         measurements = ("dispatchMS", *measurements)
     differences = {
         stage: {metric: median(pair["candidate"][stage][metric] - pair["before"][stage][metric] for pair in pairs)
@@ -234,6 +240,11 @@ def main():
         evidence["conditions"]["output"] = ("A real A build waits at a controlled pre-compiler gate. Native PDF events target B.pdf's second page. "
                                                "The ordinary AppKit menu is captured at its presentation boundary and its real action invokes SyncTeX.")
         evidence["conditions"]["settledMS"] = "Through release, actual compilation, resolving the clicked source, and deferred workspace work"
+        del evidence["conditions"]["live"]
+    if args.busy_context_selection:
+        evidence["conditions"]["output"] = ("The alternate PDF retains a rectangle after an inside press during gated compilation. "
+                                              "Measure the outside press, supersede the queued menu and finish the real build.")
+        evidence["conditions"]["settledMS"] = "Through the superseding source selection, complete compilation, and deferred workspace work"
         del evidence["conditions"]["live"]
     (run / "native.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(differences, indent=2), flush=True)

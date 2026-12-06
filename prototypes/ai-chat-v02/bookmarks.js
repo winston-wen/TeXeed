@@ -99,6 +99,7 @@
  function currentSelection(event){
   const selection=window.getSelection(),media=event.target.closest('.math,img,table');
   const range=selection?.rangeCount&&!selection.isCollapsed?selection.getRangeAt(0):null;
+  if(!range&&event instanceof ReadingKeyboardContextEvent)return null;
   const wholeMedia=media&&range?.startContainer===media.parentNode&&range.endContainer===media.parentNode
    &&range.endOffset===range.startOffset+1&&media.parentNode.childNodes[range.startOffset]===media;
   if(!range||(media&&(!range.intersectsNode(media)||wholeMedia))){

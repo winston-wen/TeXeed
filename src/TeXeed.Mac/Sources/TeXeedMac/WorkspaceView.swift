@@ -1296,7 +1296,20 @@ enum SidebarMode: Int, CaseIterable {
         onWorkspaceGeometry?()
     }
 
-    func toggleSidebar() { setSidebar(!showsSidebar, notify: true) }
+    func toggleSidebar() {
+        let focusWasOnRail = !showsSidebar && (window?.firstResponder as? NSView)?.isDescendant(of: railHost) == true
+        setSidebar(!showsSidebar, notify: true)
+        if focusWasOnRail { focusSidebarPanel() }
+    }
+
+    private func focusSidebarPanel() {
+        guard let window else { return }
+        if !sidebarTreeActions.isHidden, let first = sidebarTreeActions.arrangedSubviews.first,
+           window.makeFirstResponder(first) { return }
+        let field = mode.usesProjectSearchField ? search : listFilter
+        if !field.isHidden, window.makeFirstResponder(field) { return }
+        window.makeFirstResponder(table)
+    }
 
     private func setSidebar(_ visible: Bool, notify: Bool) {
         if !visible { table.stopRevealingTitle() }
@@ -1380,7 +1393,7 @@ enum SidebarMode: Int, CaseIterable {
             let button = ActionButton(item.title, symbol: item.glyph) { [weak self] in
                 guard let self, !railPanSuppressClicks else { return }
                 if showsSidebar, mode == item { toggleSidebar(); return }
-                if !showsSidebar { toggleSidebar() }
+                if !showsSidebar { setSidebar(true, notify: true) }
                 changeMode(item)
             }
             button.tag = item.rawValue

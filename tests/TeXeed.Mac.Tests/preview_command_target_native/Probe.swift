@@ -67,6 +67,7 @@ import PDFKit
         let wheelOnly = CommandLine.arguments.contains("--wheel-only")
         let inverseOnly = CommandLine.arguments.contains("--inverse-only")
         let busyInverse = CommandLine.arguments.contains("--busy-inverse")
+        let busyContextSelection = CommandLine.arguments.contains("--busy-context-selection")
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         let window: TeXeedWindow = wheelOnly
             ? PreviewProbeWindow(contentRect: initial, styleMask: style, backing: .buffered, defer: false)
@@ -175,11 +176,12 @@ import PDFKit
         let pdfB = try viewer(previewB)
         let documentB = try require(pdfB.document, "The alternate PDF has no document")
         let selectionB = try require(documentB.findString("Bravo second page.", withOptions: []).first, "B page text missing")
-        if busyInverse {
+        if busyInverse || busyContextSelection {
             return try await checkBusyInverse(app: app, window: window, delegate: delegate, root: root,
                                                workspace: workspace, a: a.path, b: b.path, previewA: previewA,
                                                previewB: previewB, pdfB: pdfB, documentB: documentB, selectionB: selectionB,
-                                               measuring: measuring, baseline: allowBaseline, chooseTab: chooseTab, runMenu: runMenu)
+                                               measuring: measuring, baseline: allowBaseline, contextSelection: busyContextSelection,
+                                               chooseTab: chooseTab, runMenu: runMenu)
         }
         if inverseOnly {
             let page = try require(documentB.page(at: 1), "Missing second page in B")
@@ -357,7 +359,7 @@ import PDFKit
     private static func checkBusyInverse(app: NSApplication, window: TeXeedWindow, delegate: AppDelegate,
                                          root: NSView, workspace: WorkspaceView, a: String, b: String,
                                          previewA: PDFPreview, previewB: PDFPreview, pdfB: PDFView, documentB: PDFDocument,
-                                         selectionB: PDFSelection, measuring: Bool, baseline: Bool,
+                                         selectionB: PDFSelection, measuring: Bool, baseline: Bool, contextSelection: Bool,
                                          chooseTab: (String) throws -> Void, runMenu: (String, String) throws -> Void) async throws -> [String: Any] {
         let pdfA = try require(views(previewA).compactMap { $0 as? PDFView }.first, "A viewer missing")
 
@@ -442,6 +444,58 @@ import PDFKit
         func returnedToB() -> Bool { workspace.editor.documentPath == b && workspace.editor.location.line == 8 }
         defer { PreviewProbeCapture.releaseCompile() }
         var result: [String: Any] = [:]
+
+        if contextSelection {
+            for method in ["rightClick", "controlClick"] {
+                let target = try await prepare()
+                let start = CGPoint(x: target.x - 20, y: target.y - 15)
+                let end = CGPoint(x: target.x + 20, y: target.y + 15)
+                let outside = CGPoint(x: target.x + 58, y: target.y)
+                try check(previewB.probeWheelHit(outside), "The outside press would miss the PDF viewer")
+                for (kind, location) in [(NSEvent.EventType.leftMouseDown, start), (.leftMouseDragged, end), (.leftMouseUp, end)] {
+                    try check(previewB.handlePreviewEvent(try mouse(kind, at: location)), "Could not drag a pending PDF rectangle")
+                }
+                let region = try require(previewB.probeWheelRegion, "The PDF drag did not leave a rectangle")
+                try activate(method, previewB, target)
+                try check(previewB.probeWheelRegion == region && PreviewProbeCapture.menu == nil,
+                          "Pressing inside the rectangle changed the current selection")
+                try chooseTab(WorkspaceView.sourceTabKey(a))
+                try check(delegate.probeQueuedPreview == nil && previewB.probeWheelRegion == region,
+                          "Cancelling an inside menu request disturbed its rectangle")
+
+                let beforeHeap = heap()
+                let began = DispatchTime.now().uptimeNanoseconds
+                let control = method == "controlClick"
+                let flags: NSEvent.ModifierFlags = control ? .control : []
+                try check(previewB.handlePreviewEvent(try mouse(control ? .leftMouseDown : .rightMouseDown, at: outside, flags: flags)),
+                          "Outside press missed the PDF")
+                let dispatched = DispatchTime.now().uptimeNanoseconds
+                let clearedOnPress = previewB.probeWheelRegion == nil
+                try check(clearedOnPress != baseline && PreviewProbeCapture.menu == nil,
+                          "The outside press had an unexpected effect on the pending rectangle: \(clearedOnPress)")
+                try check(previewB.handlePreviewEvent(try mouse(control ? .leftMouseUp : .rightMouseUp, at: outside, flags: flags)),
+                          "Outside release missed the preview")
+                try check(delegate.probeQueuedPreview == b && PreviewProbeCapture.menu == nil,
+                          "The outside click did not wait for the build")
+                try chooseTab(WorkspaceView.sourceTabKey(a))
+                try await finish()
+                let elapsed = DispatchTime.now().uptimeNanoseconds
+                try check(PreviewProbeCapture.menu == nil && delegate.probeEntry == a && pdfB.document === documentB,
+                          "The superseded menu changed the preview or appeared after compilation")
+                try check((previewB.probeWheelRegion == nil) == clearedOnPress,
+                          "Cancelling the queued menu changed the result of the earlier press")
+                await delegate.probeSettleDeferredWork()
+                result[method] = ["elapsedMS": Double(elapsed - began) / 1e6,
+                                  "settledMS": Double(DispatchTime.now().uptimeNanoseconds - began) / 1e6,
+                                  "dispatchMS": Double(dispatched - began) / 1e6,
+                                  "liveBytesChanged": heap() - beforeHeap,
+                                  "visibleControls": views(root).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
+                                  "preservedInside": true, "clearedOnPress": clearedOnPress,
+                                  "clearedAfterCancellation": previewB.probeWheelRegion == nil, "cancelledMenu": true]
+            }
+            try check(!window.isVisible && !app.isActive, "The PDF selection test activated the desktop")
+            return result
+        }
 
         for method in measuring ? ["commandClick", "rightClick"] : ["commandClick", "rightClick", "controlClick"] {
             let target = try await prepare()

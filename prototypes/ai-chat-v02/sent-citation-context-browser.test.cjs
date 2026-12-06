@@ -82,6 +82,13 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       await page.locator('#copy-citation').click();
       assert.equal(await page.evaluate(() => window.testCopy), '清晨开始');
 
+      await page.locator('#reader').focus();
+      await selectSubstring(sent, '清晨开始');
+      await page.keyboard.press('Shift+F10');
+      assert.deepEqual(await menu.locator('button:visible').allTextContents(), labels);
+      await page.locator('#copy-citation').click();
+      assert.equal(await page.evaluate(() => window.testCopy), '清晨开始');
+
       await selectSubstring(page.locator('#context-citing .question-text'), '复核这段');
       await openAt(number);
       assert.equal(await page.locator('#copy-citation').isDisabled(), true);

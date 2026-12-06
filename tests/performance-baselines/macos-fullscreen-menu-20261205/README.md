@@ -2,6 +2,8 @@
 
 Apple M6、macOS 27.2.1（26B7131）。使用优化版 AppKit 测试程序，构建 28（9017907）和候选版使用同一个 800 × 580 点离屏 TeXeed 窗口、同一套原生菜单项和同一选区。每组用各自的进程，顺序交替。第 0 组为额外预热，不计入配对中位数。
 
+在 `c03c820` 的检出目录复跑以下命令。当前版本的应用顶边复测见[独立记录](../macos-fullscreen-hover-20261206/)。
+
 ```sh
 python3 tests/TeXeed.Mac.Tests/fullscreen_menu_native/run.py --pairs 7 --output artifacts/macos-fullscreen-menu
 ```
