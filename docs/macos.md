@@ -12,6 +12,18 @@ scripts/build-macos.sh
 
 TeX 自动检测覆盖 MacTeX 的 `/Library/TeX/texbin`、常见 TeX Live 目录和 Homebrew。设置中可指定引擎或 SyncTeX 的绝对路径。随包提供 ResearchNote，首次打开时复制到个人应用支持目录。
 
+### 本机正式发布
+
+```sh
+scripts/publish-macos.sh
+# 已经构建和验证时，安装同一个已签名的包
+scripts/publish-macos.sh --app artifacts/macos/TeXeed.app
+```
+
+正式发布更新固定安装路径 `~/Applications/TeXeed.app`，保留旧版应用，并注册同一应用身份 `TeXeed.Desktop`。若程序坞已经固定 TeXeed，发布脚本刷新原固定项的路径和书签，不改变位置或其他项目，也不会新建固定项。程序坞有变化时会短暂重载；单独验证可用 `/usr/bin/python3 scripts/update-macos-dock.py --app "$HOME/Applications/TeXeed.app" --check`。如果旧版仍在运行，先保存并正常退出，再从程序坞打开新版；发布脚本不会强行关闭编辑器。
+
+预发布、CI 和不需要修改系统入口的构建用 `scripts/build-macos.sh`。只跳过程序坞更新可用 `--skip-dock`；使用 `--install-dir` 指向临时目录可验证安装而不变更当前用户的系统入口。
+
 ## 对照验证
 
 Windows 基准为 TeXeed 0.6.20（`2235abb`），在 Hyper-V 中执行，使用 Windows App 观察原版。两端各自复制仓库中的 ResearchNote，原始样例保持干净。文档编译的早期 Windows 基线使用 Tectonic 0.17.0。其后虚拟机安装了 TeX Live 2026，完成了本轮 Windows AI 公式专项。Mac 使用本机 TeX Live 的 latexmk、LaTeX、XeLaTeX 和 dvisvgm。PDF 采用同一源文件和验证文字，页数及内容位置可比较，字体栅格和字节大小受引擎与渲染器影响。
