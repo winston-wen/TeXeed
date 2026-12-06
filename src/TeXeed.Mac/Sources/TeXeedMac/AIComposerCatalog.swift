@@ -141,12 +141,6 @@ struct AIComposerCatalog {
         if profile != nil, panes.allObjects.contains(where: { $0.window != nil }) { _ = load() }
     }
 
-    func adoptCatalog(_ catalog: AIComposerCatalog) {
-        cancelLoad()
-        publishProfile(catalog.profile)
-        publish(catalog)
-    }
-
     func load(refresh: Bool = false) -> Task<AIComposerCatalog?, Error> {
         if refresh { cancelLoad() }
         if let pending { return pending }

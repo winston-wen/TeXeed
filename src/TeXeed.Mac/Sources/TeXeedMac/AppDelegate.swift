@@ -44,8 +44,8 @@ import UniformTypeIdentifiers
         if let focusedBaseTab, let id = Self.conversationID(for: focusedBaseTab), let tab = conversationTabs[id] { return tab.controller }
         return recentConversationID.flatMap { conversationTabs[$0]?.controller } ?? implicitAI
     }
-    private let aiSettingsPane = AISettingsView()
-    private let aiComposerModels = AIComposerModelDirectory()
+    private let aiComposerModels: AIComposerModelDirectory
+    private let aiSettingsPane: AISettingsView
     private let aiHistoryPane = AIHistoryView(frame: .zero)
     private let aiHistoryMenu = NSMenu(title: "AI 历史")
     private var aiHistoryOpen = false
@@ -126,6 +126,9 @@ import UniformTypeIdentifiers
     private var restoringDocument = false
 
     init(window: TeXeedWindow? = nil) {
+        let models = AIComposerModelDirectory()
+        aiComposerModels = models
+        aiSettingsPane = AISettingsView(modelDirectory: models)
         self.window = window ?? TeXeedWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1260, height: 795),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -322,12 +325,6 @@ import UniformTypeIdentifiers
         }
         home.onOpenExample = { [weak self] in self?.openExample() }
         home.onAISettings = { [weak self] in self?.aiSettings() }
-        aiSettingsPane.onActiveProfileChanged = { [weak self] profile, credentialsChanged in
-            self?.aiComposerModels.profileChanged(profile, credentialsChanged: credentialsChanged)
-        }
-        aiSettingsPane.onActiveModelsRefreshed = { [weak self] catalog in
-            self?.aiComposerModels.adoptCatalog(catalog)
-        }
         aiHistoryPane.openConversationIDs = { [weak self] in
             guard let self else { return [] }
             return Set(conversationOrder).union(retiringConversations.keys)

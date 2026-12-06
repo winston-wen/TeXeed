@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -18,10 +19,14 @@ def compile_probe(workspace, sources):
         shutil.copy2(file, swift / file.name)
     delegate = swift / "AppDelegate.swift"
     code = delegate.read_text()
+    settings_constructor = re.search(r"AISettingsView\((modelDirectory: \w+)?\)", code)
+    if not settings_constructor:
+        raise ValueError("Update the offscreen settings constructor for this AppDelegate version")
+    settings_arguments = settings_constructor.group(1) or ""
+    settings_probe_arguments = ", ".join(arg for arg in (settings_arguments, "openAuthorization: OAuthUIProbe.openMockBrowser") if arg)
     replacements = {
         "@main struct TeXeedMain": "struct TeXeedMain",
-        "private let aiSettingsPane = AISettingsView()":
-            "private let aiSettingsPane = AISettingsView(openAuthorization: OAuthUIProbe.openMockBrowser)",
+        f"AISettingsView({settings_arguments})": f"AISettingsView({settings_probe_arguments})",
         "window.makeKeyAndOrderFront(nil)\n        NSApp.activate(ignoringOtherApps: true)": "window.orderFront(nil)",
         "        window.center()\n": "",
     }

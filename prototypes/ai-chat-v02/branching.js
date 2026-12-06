@@ -1213,8 +1213,13 @@
   $('references-list').addEventListener('change', e => { const id = e.target.dataset.referenceSelected; const ref = ensureSession(current()).references.find(r => r.id === id); if (ref) { const old = ref.selected; ref.selected = e.target.checked; if (!saveReferences()) { ref.selected = old; e.target.checked = old !== false; } } });
   $('reference-comment').addEventListener('input', () => { const ref = ensureSession(current()).references.find(r => r.id === editingReference); if (ref) { ref.comment = $('reference-comment').value; saveReferences(); } });
   const macShortcuts = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform);
-  $('reference-confirm').title = '保存并关闭浮窗\n' + (macShortcuts ? '⌘Enter' : 'Ctrl+Enter');
-  $('reference-comment').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || (macShortcuts && e.metaKey)) && !e.shiftKey && !e.altKey) { e.preventDefault(); $('reference-confirm').click(); } });
+  $('reference-confirm').title = '保存并关闭浮窗\nCtrl+Enter';
+  $('reference-comment').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || (macShortcuts && e.metaKey)) && !e.shiftKey && !e.altKey && !e.isComposing) {
+      e.preventDefault();
+      if (!e.repeat) $('reference-confirm').click();
+    }
+  });
   $('reference-confirm').addEventListener('click', () => { if (!saveReferences()) return; $('reference-editor').close(); editingReference = null; $('status').textContent = '引用已加入待发区；尚未请求 AI。'; }); $('reference-close').addEventListener('click', () => { $('reference-editor').close(); editingReference = null; });
   $('reference-attach').addEventListener('click', () => $('reference-file-input').click()); $('reference-file-input').addEventListener('change', e => { const files = Array.from(e.target.files || []); e.target.value = ''; if (files.length) appendFiles(files, editingReference); });
   function removeAttachment(e) { const button = e.target.closest('[data-attachment-remove]'); if (!button) return; const ref = button.dataset.attachmentScope === 'reference' ? ensureSession(current()).references.find(r => r.id === button.dataset.referenceId) : null; const target = ref ? ref.attachments : mainAttachments(); const group = attachmentGroups(target).find(item => item.files[0].id === button.dataset.attachmentRemove); if (!group) return; const previous = target.slice(), removing = new Set(group.files); target.splice(0, target.length, ...target.filter(file => !removing.has(file))); if (!(ref ? saveReferences() : saveDraft())) { target.splice(0, target.length, ...previous); return; } if (ref) renderReferenceEditor(); else renderMainAttachments(); }

@@ -291,8 +291,7 @@ import AppKit
     private let editor = AICommentTextView()
     private let pictures = NSStackView()
     private let deletionStatus = NSTextField(labelWithString: "")
-    private var deleteArmedAt: Date?
-    private var deleteHint: Task<Void, Never>?
+    private weak var deleteButton: AIAnnotationDeleteButton?
     private let quoteImage: NSImage?
     private let formulaPreview = NSImageView()
     private var formulaSummary: NSTextField?
@@ -313,14 +312,28 @@ import AppKit
 
     override func loadView() {
         let hasFormula = reference.answerAnchor?.previewKind == "formula"
+        let isAnswer = reference.answerAnchor != nil
         let height = (reference.summary.isEmpty ? 245.0 : 295.0) + (quoteImage == nil ? 0 : 82) + (hasFormula ? 55 : 0)
-        let base = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: height))
+        let base = AIAnnotationSurface(frame: NSRect(x: 0, y: 0, width: 420, height: height))
         let title = NSTextField(labelWithString: reference.title)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
         let done = ActionButton("✓ 完成") { [weak self] in self?.finish() }
-        done.toolTip = "保存并关闭浮窗\n⌘↩"
-        let remove = ActionButton("删除批注", symbol: "trash") { [weak self] in self?.armOrRemove() }
-        remove.isHidden = !canDelete
+        done.toolTip = "保存并关闭浮窗\nCtrl+Enter"
+        let remove = AIAnnotationDeleteButton("删除批注", symbol: "trash", fire: {})
+        remove.configure(answer: isAnswer)
+        remove.onDelete = { [weak self] in self?.onRemove?() }
+        remove.onHint = { [weak self] message in
+            guard let self else { return }
+            if let message { deletionStatus.stringValue = message }
+            else if deletionStatus.stringValue == AIAnnotationDeleteButton.hint { deletionStatus.stringValue = "" }
+        }
+        deleteButton = remove
+        if isAnswer { base.onPointerExit = { [weak remove] in remove?.resetConfirmation() } }
+        remove.isEnabled = canDelete
+        if !canDelete {
+            remove.toolTip = "追问出处暂不可删除"
+            remove.setAccessibilityLabel("追问出处暂不可删除")
+        }
         let header = NSStackView(views: [title, NSView(), remove, done])
         header.orientation = .horizontal
         header.alignment = .centerY
@@ -393,33 +406,19 @@ import AppKit
         view.window?.makeFirstResponder(editor)
     }
 
-    func textDidChange(_ notification: Notification) { onDraft?(editor.string, images) }
+    func textDidChange(_ notification: Notification) {
+        deleteButton?.resetConfirmation()
+        onDraft?(editor.string, images)
+    }
     var value: (String, [AIPastedQuoteImage]) { (editor.string, images) }
 
     private func finish() {
-        deleteArmedAt = nil
-        deleteHint?.cancel()
+        deleteButton?.resetConfirmation()
         onDone?(editor.string, images)
     }
 
-    private func armOrRemove() {
-        guard canDelete else { return }
-        if let previous = deleteArmedAt, Date().timeIntervalSince(previous) < 5 {
-            onRemove?()
-        } else {
-            deleteArmedAt = Date()
-            deletionStatus.stringValue = "再点一下删除"
-            deleteHint?.cancel()
-            deleteHint = Task { [weak self] in
-                do { try await Task.sleep(for: .seconds(5)) } catch { return }
-                guard let self, deletionStatus.stringValue == "再点一下删除" else { return }
-                deletionStatus.stringValue = ""
-                deleteArmedAt = nil
-            }
-        }
-    }
-
     private func addImage(_ data: Data) {
+        deleteButton?.resetConfirmation()
         let existing = images.reduce(0) { $0 + $1.imageBase64.utf8.count }
         guard data.count <= 8_000_000, images.count < 12, existing + ((data.count + 2) / 3 * 4) <= 16_000_000 else {
             deletionStatus.stringValue = "单张图片最多 8 MB，每条批注的图片合计最多 12 MB。"
@@ -446,6 +445,7 @@ import AppKit
             if let bytes = Data(base64Encoded: image.imageBase64), let bitmap = NSImage(data: bytes) {
                 let button = ActionButton("移除图片 \(index + 1)") { [weak self] in
                     guard let self, self.images.indices.contains(index) else { return }
+                    self.deleteButton?.resetConfirmation()
                     self.images.remove(at: index)
                     self.updatePictures()
                     self.onDraft?(self.editor.string, self.images)
@@ -457,6 +457,97 @@ import AppKit
                 button.heightAnchor.constraint(equalToConstant: 34).isActive = true
                 row?.addArrangedSubview(button)
             }
+        }
+    }
+}
+
+@MainActor private final class AIAnnotationSurface: NSView {
+    var onPointerExit: (() -> Void)?
+    private var pointerArea: NSTrackingArea?
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard pointerArea == nil, onPointerExit != nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        pointerArea = area
+    }
+
+    override func mouseExited(with event: NSEvent) { onPointerExit?() }
+}
+
+@MainActor private final class AIAnnotationDeleteButton: ActionButton {
+    static let hint = "再点一下删除"
+    var onDelete: (() -> Void)?
+    var onHint: ((String?) -> Void)?
+    private var isAnswer = false
+    private var armed = false
+    private var keyActivation: TimeInterval?
+    private var trackingMouse = false
+
+    func configure(answer: Bool) {
+        isAnswer = answer
+        toolTip = answer ? "点击两次删除此条批注" : "双击删除此条批注"
+        setAccessibilityLabel(answer ? "删除此条批注，点击或按两次回车或空格" : "删除此条批注，双击或连续按两次回车或空格")
+        fire = { [weak self] in
+            guard let self, isAnswer || !trackingMouse else { return }
+            activate(at: ProcessInfo.processInfo.systemUptime)
+        }
+    }
+
+    func resetConfirmation() {
+        keyActivation = nil
+        guard armed else { return }
+        armed = false
+        setAccessibilityHelp(nil)
+        onHint?(nil)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        keyActivation = nil
+        guard isEnabled else { return }
+        if !isAnswer && event.clickCount == 2 {
+            onDelete?()
+            return
+        }
+        trackingMouse = true
+        defer { trackingMouse = false }
+        super.mouseDown(with: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if !handleKey(event) { super.keyDown(with: event) }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self && handleKey(event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    override func resignFirstResponder() -> Bool {
+        keyActivation = nil
+        return super.resignFirstResponder()
+    }
+
+    private func handleKey(_ event: NSEvent) -> Bool {
+        guard isEnabled, [36, 49, 76].contains(event.keyCode),
+              event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty else { return false }
+        if !event.isARepeat { activate(at: event.timestamp) }
+        return true
+    }
+
+    private func activate(at time: TimeInterval) {
+        guard isEnabled else { return }
+        if isAnswer && !armed {
+            armed = true
+            setAccessibilityHelp(Self.hint)
+            onHint?(Self.hint)
+        } else if isAnswer || keyActivation.map({ (0...NSEvent.doubleClickInterval).contains(time - $0) }) == true {
+            resetConfirmation()
+            onDelete?()
+        } else {
+            keyActivation = time
         }
     }
 }

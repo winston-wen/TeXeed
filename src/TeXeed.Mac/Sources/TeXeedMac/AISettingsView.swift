@@ -15,11 +15,12 @@ import AppKit
     private let accountLabel = NSTextField(wrappingLabelWithString: "")
     private let model = NSComboBox()
     private let effort = NSPopUpButton()
+    private let modelDirectory: AIComposerModelDirectory
     private let openAuthorization: (URL) -> Bool
-    var onActiveProfileChanged: ((AIProfile?, Bool) -> Void)?
-    var onActiveModelsRefreshed: ((AIComposerCatalog) -> Void)?
     private var profiles = AIProfiles(profiles: [], activeProfileId: nil) {
-        didSet { if profiles.active != oldValue.active { onActiveProfileChanged?(profiles.active, false) } }
+        didSet {
+            if profiles.active != oldValue.active { modelDirectory.profileChanged(profiles.active, credentialsChanged: false) }
+        }
     }
     private var page: Page = .connections
     private var operation: Task<Void, Never>?
@@ -29,11 +30,14 @@ import AppKit
     private var editorKind = ""
     private var selectedConnection: AIProfile? { profiles.profiles.first { $0.id == editorId } }
     private var modelOptions: [AIModelChoice] = []
+    private var modelDefaults: (model: String, effort: String)?
+    private var modelPresentation: Task<Void, Never>?
     private var wizardDraft: [String: (name: String, address: String, secret: String)] = [:]
     private weak var authorizationButton: NSButton?
     private var authorizationTitle: String?
 
-    init(openAuthorization: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
+    init(modelDirectory: AIComposerModelDirectory, openAuthorization: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
+        self.modelDirectory = modelDirectory
         self.openAuthorization = openAuthorization
         super.init(frame: .zero)
         setAccessibilityIdentifier("TeXeed.AISettings")
@@ -85,18 +89,23 @@ import AppKit
             let loaded: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
             try Task.checkCancellation()
             profiles = loaded
-            if page == .connections { showConnections(status.stringValue) }
+            if page == .connections {
+                showConnections(status.stringValue)
+                loadActiveModels()
+            }
         }
     }
 
     func close() {
         cancelOperation()
+        modelPresentation?.cancel()
         showConnections()
     }
 
     private func startPage(_ next: Page, title: String) {
         page = next
         authorizationButton = nil
+        modelDefaults = nil
         content.arrangedSubviews.forEach { content.removeArrangedSubview($0); $0.removeFromSuperview() }
         let heading = NSTextField(labelWithString: title)
         heading.font = .systemFont(ofSize: 22, weight: .semibold)
@@ -207,11 +216,12 @@ import AppKit
         }
         if let profile, profiles.activeProfileId == profile.id {
             modelOptions = []
+            modelDefaults = (profile.model, profile.reasoningEffort)
             model.removeAllItems()
             model.stringValue = profile.model
             add(NSTextField(labelWithString: "默认模型"))
             model.setContentHuggingPriority(.defaultLow, for: .horizontal)
-            add(row([model, button("刷新模型") { [weak self] in self?.refreshModels(profile) }]), fill: true)
+            add(row([model, button("刷新模型") { [weak self] in self?.loadActiveModels(refresh: true) }]), fill: true)
             setEfforts(profile.reasoningEffort)
             add(row([NSTextField(labelWithString: "推理强度"), effort]))
         }
@@ -220,6 +230,7 @@ import AppKit
         add(row([save, button(creating ? "上一步" : "取消") { [weak self] in self?.backFromEditor() }]))
         add(status, fill: true)
         window?.makeFirstResponder(name)
+        if modelDefaults != nil { loadActiveModels() }
     }
 
     private func providerName(_ kind: String) -> String {
@@ -294,7 +305,10 @@ import AppKit
             let saved: AIProfiles = try await Bridge.required(request)
             try Task.checkCancellation()
             profiles = saved
-            if page == .connections { showConnections((activate ? "已激活「" : "已停用「") + profile.name + "」。") }
+            if page == .connections {
+                showConnections((activate ? "已激活「" : "已停用「") + profile.name + "」。")
+                loadActiveModels()
+            }
         }
     }
 
@@ -364,7 +378,7 @@ import AppKit
             let activeUnchanged = saved.active == profiles.active
             profiles = saved
             if activeUnchanged, saved.activeProfileId == profile.id, removeSecret || !token.isEmpty {
-                onActiveProfileChanged?(saved.active, true)
+                modelDirectory.profileChanged(saved.active, credentialsChanged: true)
             }
             showConnections(previous == nil ? "已添加「\(title)」。可在列表中激活。" : "已保存「\(title)」。")
         }
@@ -377,9 +391,12 @@ import AppKit
             let account = try await signIn(initialLabel: prior == nil ? "登录 ChatGPT" : "重新授权", prior: prior)
             try Task.checkCancellation()
             try AIOAuth.store(account, for: profile)
-            if profiles.activeProfileId == profile.id { onActiveProfileChanged?(profiles.active, true) }
             refreshAuthorizationUI(account)
             status.stringValue = "已完成授权。"
+            if profiles.activeProfileId == profile.id {
+                modelDirectory.profileChanged(profiles.active, credentialsChanged: true)
+                loadActiveModels()
+            }
         }
     }
 
@@ -435,44 +452,46 @@ import AppKit
             .compactMap { $0 as? NSButton }.first { $0.title == "退出登录" }?.isEnabled = account != nil
     }
 
-    private func refreshModels(_ profile: AIProfile) {
-        run { [self] in
-            status.stringValue = "正在刷新模型…"
-            var request = BridgeRequest("aiModels")
-            request.profileId = profile.id
-            request.bearer = try await AIOAuth.bearer(for: profile)
-            try Task.checkCancellation()
-            let choices: [AIModelChoice]
-            let refreshedProfile: AIProfile
-            if profiles.activeProfileId == profile.id {
-                request.syncActiveModelDefaults = true
-                let result: AIActiveModelCatalog = try await Bridge.required(request)
-                refreshedProfile = result.profile
-                choices = result.models
-            } else {
-                refreshedProfile = profile
-                choices = try await Bridge.required(request)
-            }
-            try Task.checkCancellation()
-            guard editorId == profile.id else { return }
-            if profiles.activeProfileId == profile.id {
-                if profiles.active != refreshedProfile {
-                    profiles = AIProfiles(profiles: profiles.profiles.map { $0.id == profile.id ? refreshedProfile : $0 },
-                                          activeProfileId: profiles.activeProfileId)
-                }
-                onActiveModelsRefreshed?(.init(profile: refreshedProfile, models: choices))
-            }
-            let previous = model.stringValue
-            let previousEffort = effort.selectedItem?.representedObject as? String ?? ""
-            modelOptions = choices
-            model.removeAllItems()
-            model.addItems(withObjectValues: choices.map(\.id))
-            model.stringValue = previous == profile.model ? refreshedProfile.model : previous
-            let retainedEffort = previous == profile.model && previousEffort == profile.reasoningEffort
-                ? refreshedProfile.reasoningEffort : previousEffort
-            setEfforts(retainedEffort)
-            status.stringValue = choices.isEmpty ? "连接未提供模型列表。" : ""
+    private func loadActiveModels(refresh: Bool = false) {
+        modelPresentation?.cancel()
+        guard let profile = profiles.active else { return }
+        if !refresh, let catalog = modelDirectory.catalog, catalog.profile.id == profile.id {
+            displayModels(catalog)
+            return
         }
+
+        let progress = "正在刷新模型…"
+        if refresh { status.stringValue = progress }
+        let request = modelDirectory.load(refresh: refresh)
+        guard editorId == profile.id else { return }
+        let revision = modelDirectory.revision
+        modelPresentation = Task { [weak self] in
+            let result = await request.result
+            guard let self, !Task.isCancelled, modelDirectory.revision == revision,
+                  profiles.activeProfileId == profile.id, editorId == profile.id else { return }
+            switch result {
+            case .success(let catalog):
+                if let catalog, catalog.profile.id == profile.id { displayModels(catalog) }
+                if refresh && status.stringValue == progress {
+                    status.stringValue = catalog?.models.isEmpty == false ? "" : "连接未提供模型列表。"
+                }
+            case .failure(let error):
+                if refresh && status.stringValue == progress { status.stringValue = error.localizedDescription }
+            }
+        }
+    }
+
+    private func displayModels(_ catalog: AIComposerCatalog) {
+        guard editorId == catalog.profile.id, let defaults = modelDefaults else { return }
+        let editedModel = model.stringValue
+        let editedEffort = effort.selectedItem?.representedObject as? String ?? ""
+        let keepDraft = editedModel != defaults.model || editedEffort != defaults.effort
+        modelDefaults = (catalog.profile.model, catalog.profile.reasoningEffort)
+        modelOptions = catalog.models
+        model.removeAllItems()
+        model.addItems(withObjectValues: modelOptions.map(\.id))
+        model.stringValue = keepDraft ? editedModel : catalog.profile.model
+        setEfforts(keepDraft ? editedEffort : catalog.profile.reasoningEffort)
     }
 
     @objc private func selectedModelChanged() {

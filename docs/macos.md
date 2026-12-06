@@ -72,6 +72,8 @@ AI 写回原轮后会复核同一会话里沿用被改公式、定义或结论�
 
 等待提交的回答批注在原文行右侧显示编号，超出阅读区边界的部分随视口裁切。点击编号可直接重开已有批注，光标停在原有批注文字末尾。用 ⌘Return、Ctrl+Enter 或「✓ 完成」保存并关闭浮窗，主输入框草稿继续保留。两端用同一份两段回答实测了点击各自编号、立即续写、保存，以及缩窄窗口和滚回原文后的编号。保存后批注仍是原来的两个条目，原文和主草稿逐字保留。 [Windows 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/native.json) · [底边裁切复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/viewport-clip.json)
 
+回答批注的垃圾桶首次激活显示「再点一下删除」。续写、调整图片或移出浮窗会取消确认。源码和 PDF 批注沿用双击删除，也可在垃圾桶有焦点时连续按两次回车或空格。受保护的追问出处显示停用的垃圾桶。 [批注删除和确认复测](../tests/performance-baselines/macos-annotation-delete-scope-20261206/)
+
 同夹具七对 Mac 样本中，首次重开到编辑框获得焦点的中位数由从「引用」列表打开的 323 ms 降至点击原文编号的 208 ms。重开第二条由 339 ms 降至 327 ms。首条的配对净存活内存增量中位数减少约 2.07 MB。阅读区新增两枚编号按钮，每枚包含一个 AppKit 文本子控件。 [原始样本与控件核对](../tests/performance-baselines/macos-answer-annotation-pins-20261206/)
 
 已保存且待发送的源码批注在原文行右端显示编号，切换文件标签时只显示当前文件的标记。冷开项目时先读取轻量批注索引，点击编号才载入对应的 AI 会话。浮窗从原批注末尾接收输入，确认后保存同一条批注。编辑前文时编号随锚点移动。旧批注按原版版本和 UTF-16 位置定位，版本变化时在唯一匹配的原文处重现。找不到原文或匹配不唯一时，引用继续保留在会话中。
@@ -317,6 +319,8 @@ AI 回答可以显示项目相对路径、本地文件地址和 HTTP 图片。�
 退出登录先清除所选连接的本机凭据。如果该连接处于激活状态，立即停用它。远端撤销在后台完成，设置页仍可操作。撤销未确认时，设置页指出可在 ChatGPT 设置中断开 TeXeed。 [OAuth 本机复测](../tests/TeXeed.Mac.Tests/chatgpt_oauth_probe/)
 
 连接列表只允许激活已获授权的 ChatGPT 连接。退出登录后再次尝试激活会显示提示，并保留当前激活的其他连接及各自的模型设置。已保存的授权即使令牌过期也能激活，实际请求时按原流程刷新。 [本机切换复测](../tests/performance-baselines/macos-oauth-activation-20261206/README.md)
+
+从欢迎页打开 AI 设置或切换激活连接后，编辑该连接即可查看其模型目录。设置和会话共用同一次目录读取，「刷新模型」可重新请求。更换连接后，晚到的结果不会覆盖当前目录。读取期间修改模型或推理强度，返回的目录仍保留表单中未保存的选择。 [AppKit 与原型复测](../tests/TeXeed.Mac.Tests/ai_settings_models_native/)
 
 ### 项目文件写入
 

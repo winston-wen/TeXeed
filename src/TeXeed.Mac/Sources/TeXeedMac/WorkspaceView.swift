@@ -30,7 +30,7 @@ struct Palette {
     }
 }
 
-@MainActor final class ActionButton: NSButton {
+@MainActor class ActionButton: NSButton {
     var fire: (() -> Void)?
 
     convenience init(_ title: String, symbol: String? = nil, fire: @escaping () -> Void) {
