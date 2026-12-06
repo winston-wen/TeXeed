@@ -287,7 +287,7 @@ struct AIPracticeState: Decodable, Equatable {
 
     private var field: AIPracticeField
     private let content = NSStackView()
-    private var singleLine: NSTextField?
+    private var singleLine: AIPracticeReadOnlyField?
     private var multilineArea: AIPracticeMultiline?
     private var multilineHeight: NSLayoutConstraint?
     private var multiline: NSTextView? { multilineArea?.editor }
@@ -331,14 +331,12 @@ struct AIPracticeState: Decodable, Equatable {
             control = area
             gradeTarget = area.editor
         case "text":
-            let text = AIPracticeReadOnlyField(string: "")
-            text.isSelectable = true
+            let text = AIPracticeReadOnlyField(frame: .zero)
             text.onReadOnlyActivation = { [weak self] in self?.showReadOnlyPrompt() }
-            text.usesSingleLineMode = true
-            text.placeholderString = "输入答案"
             text.setAccessibilityLabel(field.id)
             text.delegate = self
             singleLine = text
+            content.distribution = .fill
             control = text
             gradeTarget = text
         case "radio", "checkbox":
@@ -378,21 +376,29 @@ struct AIPracticeState: Decodable, Equatable {
 
     required init?(coder: NSCoder) { nil }
 
-    var preferredHeight: CGFloat { ceil(max(24, fittingSize.height)) }
-    var preferredWidth: CGFloat { ceil(max(85, fittingSize.width)) }
+    var preferredHeight: CGFloat {
+        singleLine == nil ? ceil(max(24, fittingSize.height)) : AIPracticeReadOnlyField.fieldHeight
+    }
+    var preferredWidth: CGFloat {
+        if singleLine != nil { return AIPracticeReadOnlyField.fieldWidth + gradeColumnWidth }
+        return ceil(max(85, fittingSize.width))
+    }
+    var hasSingleLine: Bool { singleLine != nil }
     var hasMultiline: Bool { multilineArea != nil }
+
+    private var gradeColumnWidth: CGFloat {
+        guard let mark = gradeMark, !mark.isHidden else { return 0 }
+        return mark.fittingSize.width + content.spacing + content.edgeInsets.right - mark.alignmentRectInsets.right
+    }
 
     func preferredHeight(forWidth width: CGFloat) -> CGFloat {
         guard let multilineArea else { return preferredHeight }
-        let reserved: CGFloat
-        if let mark = gradeMark, !mark.isHidden {
-            reserved = mark.fittingSize.width + content.spacing + content.edgeInsets.right - mark.alignmentRectInsets.right
-        } else { reserved = 0 }
-        return multilineArea.height(forWidth: max(1, width - reserved))
+        return multilineArea.height(forWidth: max(1, width - gradeColumnWidth))
     }
 
     func applyTheme(_ palette: Palette) {
         self.palette = palette
+        singleLine?.applyTheme(palette)
         multilineArea?.applyTheme(palette)
         gradeMark?.textColor = palette.practiceGrade
     }

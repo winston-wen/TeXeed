@@ -253,18 +253,6 @@ import CoreText
     }
 }
 
-@MainActor final class AIPracticeReadOnlyField: NSTextField {
-    var onReadOnlyActivation: (() -> Void)?
-    // AppKit's default refuses a read-only NSTextField before creating its
-    // field editor, even when it is selectable. Keep the selection path open.
-    override var acceptsFirstResponder: Bool { isEnabled && (isSelectable || super.acceptsFirstResponder) }
-
-    override func mouseDown(with event: NSEvent) {
-        super.mouseDown(with: event)
-        if !isEditable { onReadOnlyActivation?() }
-    }
-}
-
 @MainActor final class AIPracticeReadOnlyTextView: NSTextView {
     var onReadOnlyActivation: (() -> Void)?
 

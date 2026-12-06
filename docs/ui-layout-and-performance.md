@@ -2534,3 +2534,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 构建 128 中，空白提示与首轮追问来源布置在阅读文档内，追问标题行独立右停靠返回按钮；来源引用不可删除但可切换是否附带。原型主阅读轨单独接受分页输入，避免平台滚动条同时翻页。 [KUMA 实测](../tests/performance-baselines/windows-ai-composer-2235abb6/conversation-intro.md) · [Mac、原型和配对数据](../tests/performance-baselines/macos-ai-conversation-intro-20261207/README.md)
 
 构建 129 的流式状态和 13 点矢量灯由当前答复末尾的一层控件布置，阶段变更复用它、不缩减阅读视口，可靠落盘的提问时间使用自己的保留行。 [KUMA 实测](../tests/performance-baselines/windows-ai-composer-2235abb6/stream-status.md) · [Mac、原型和配对数据](../tests/performance-baselines/macos-ai-live-reply-status-20261207/README.md)
+
+### macOS AI 单行练习字段
+
+单行框本身为 120×36.5 DIP，独占一行时随回答栏变宽；锁定仍为可选择的文本框。边框及内缩统一，深浅主题分别用 18 DIP 等距更纱黑体 SC Light／Regular。判题标记是右侧独立列，不压缩行内文本框。Mac 合成值在普通绘制及实际编辑时的首墨均约 (11,11)；同一值的 KUMA 首墨约 (11.044,10.996)。构建 135 与 136 的七对同步／含后续布局配对中位差 −1.080／−1.623 ms，净在用堆中位差 −42,384 B，原生可见控件数不变；配对分布跨零。[两端条件、字面、网格及原型结果](../tests/performance-baselines/macos-ai-practice-single-line-20261207/)

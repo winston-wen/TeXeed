@@ -2590,8 +2590,9 @@ enum AIKeychain {
         let changes: [(Int, NSSize)] = practicePlacements.indices.compactMap { index in
             let placement = practicePlacements[index]
             guard let field = placement.view as? AIPracticeControl,
-                  field.hasMultiline || placement.followsReadingWidth else { return nil }
-            let width = placement.followsReadingWidth ? tableViewportWidth : placement.size.width
+                  field.hasMultiline || field.hasSingleLine || placement.followsReadingWidth else { return nil }
+            let width = placement.followsReadingWidth ? tableViewportWidth
+                : field.hasSingleLine ? min(tableViewportWidth, field.preferredWidth) : placement.size.width
             let size = NSSize(width: width, height: field.preferredHeight(forWidth: width))
             return size != placement.size ? (index, size) : nil
         }
@@ -2991,8 +2992,11 @@ enum AIKeychain {
                     let span = source.lineRange(for: candidate.range)
                     let ownLine = source.substring(with: span).trimmingCharacters(in: .whitespacesAndNewlines) == candidate.field.token
                     let followsReadingWidth = !inTable && (ownLine || candidate.field.type == "textarea")
-                    let width: CGFloat = inTable ? (candidate.field.type == "textarea" ? 140 : 115) :
-                        (followsReadingWidth ? tableViewportWidth : min(165, tableViewportWidth))
+                    let width: CGFloat
+                    if followsReadingWidth { width = tableViewportWidth }
+                    else if candidate.field.type == "text" { width = min(tableViewportWidth, control.preferredWidth) }
+                    else if inTable { width = candidate.field.type == "textarea" ? 140 : 115 }
+                    else { width = min(165, tableViewportWidth) }
                     let start = output.length
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,

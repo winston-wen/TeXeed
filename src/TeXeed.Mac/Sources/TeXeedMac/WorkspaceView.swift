@@ -16,6 +16,8 @@ struct Palette {
     var line: NSColor { color(0x403838, 0xd0d7de) }
     var composerChoiceHover: NSColor { color(0x4b4242, 0xddf4ff) }
     var practiceInk: NSColor { color(0xfff1f3, 0x1f2328) }
+    var practiceSelection: NSColor { color(0xa8c7fa, 0x0969da) }
+    var practiceSelectionInk: NSColor { color(0x17243a, 0xffffff) }
     var practiceMuted: NSColor { color(0xc3b7b8, 0x656d76) }
     var practiceGuide: NSColor { color(0x5b5353, 0xd8dee4) }
     var practiceGrade: NSColor { color(0xd8c09b, 0x8b6428) }

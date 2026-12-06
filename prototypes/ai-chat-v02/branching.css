@@ -34,7 +34,8 @@
 .followup-actions button:hover:not(:disabled),.followup-actions button:focus-visible{background:#47383a;color:#fff}
 .followup-actions button:disabled{opacity:.35;cursor:default}
 .followup-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-@font-face{font-family:'TeXeed Sarasa Light';src:local('Sarasa Mono SC Light');font-weight:400}
+@font-face{font-family:'TeXeed Sarasa Light';src:local('Sarasa Mono SC Light'),local('Sarasa-Mono-SC-Light');font-weight:400}
+@font-face{font-family:'TeXeed Sarasa Regular';src:local('Sarasa Mono SC'),local('Sarasa-Mono-SC-Regular');font-weight:400}
 .composer-input textarea{padding-right:40px;font-family:'TeXeed Sarasa Light','Sarasa Mono SC',var(--mono);font-weight:400}
 .composer-input .line-numbers{font-family:'TeXeed Sarasa Light','Sarasa Mono SC',var(--mono);font-weight:400}
 .followup-queue{max-height:120px;overflow:auto;margin-bottom:5px}
@@ -54,6 +55,8 @@
 @media(max-width:650px){.followup-actions{right:15px}}
 .exercise{overflow-x:auto}.exercise table{width:100%;border-collapse:collapse;min-width:520px}.exercise th,.exercise td{text-align:left;padding:10px;border-bottom:1px solid var(--guide,#59494a)}.exercise th{background:#393132}.exercise th:nth-child(-n+2),.exercise td:nth-child(-n+2){width:70px;white-space:nowrap}.exercise input[type=text],.exercise textarea{box-sizing:border-box;width:100%;min-width:60px;border:1px solid #80696a;border-radius:3px;background:#302829;color:inherit;font:inherit;font-size:16px;line-height:25px;padding:3px 7px}.exercise input:disabled,.exercise textarea:disabled{opacity:.7}.exercise-label{display:block;margin:18px 0}.exercise-label textarea{display:block;margin-top:5px}.exercise fieldset{display:flex;flex-wrap:wrap;gap:8px 20px;border:0;padding:0;margin:12px 0}.exercise legend{padding:0}.exercise fieldset label{display:inline-flex;align-items:center;gap:6px}.exercise-locked{color:#aa9999;font:13px var(--sans)}
 .exercise .exercise-single-full{display:block;margin-top:5px}
+.exercise input[type=text]{height:36.5px;min-width:90px;padding:6px 9px;border:1px solid #403838;border-radius:0;background:#211c1c;color:#fff1f3;font-size:18px;line-height:22.5px;font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--mono)}
+.exercise input[type=text]::selection{color:#17243a;background:#a8c7fa}
 .exercise-multiline{position:relative;display:flex;width:100%;box-sizing:border-box;margin-top:5px;align-items:stretch;overflow-anchor:none;border:1px solid var(--guide);background:var(--panel)}
 .exercise-line-numbers{position:relative;flex:0 0 calc(var(--gutter-digits,1) * 1ch + 8px);box-shadow:inset -1px 0 var(--guide);overflow:hidden;text-align:right;color:var(--muted);user-select:none}
 .exercise-line-numbers>span{position:absolute;top:1px;right:4px;left:0}
@@ -66,7 +69,7 @@
 .exercise .exercise-multiline textarea.scroll-active::-webkit-scrollbar-thumb{background:#f9cc6cbf}
 .exercise-multiline:focus-within{outline:2px solid var(--focus);outline-offset:-1px}
 .exercise .exercise-multiline textarea:focus-visible{outline:none}
-.exercise .exercise-multiline textarea,.exercise-line-numbers,.exercise-line-mirror{font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--editor-font);font-size:18px;line-height:25px;tab-size:8}
+.exercise .exercise-multiline textarea,.exercise-line-numbers,.exercise-line-mirror{font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--mono);font-size:18px;line-height:25px;tab-size:8}
 .exercise-line-mirror{position:absolute;top:2px;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;pointer-events:none}
 .exercise fieldset button{border:1px solid #80696a;border-radius:3px;padding:4px 9px;color:inherit;font:inherit}.exercise fieldset button:disabled{opacity:.55}.attachment-purpose{color:#a79595;font-size:12px}
 .exercise [aria-disabled=true]{opacity:.7}.exercise-unlock-popover{display:flex;align-items:center;gap:8px;position:fixed;z-index:40;border:1px solid var(--guide);border-radius:4px;background:var(--panel);color:var(--muted);font:18px/23px var(--sans);padding:5px 7px;white-space:nowrap}

@@ -113,6 +113,13 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.setViewportSize({ width: 1000, height: 800 });
     const full = await page.locator('.exercise-single-full').evaluate(el => [el.getBoundingClientRect().width, el.parentElement.getBoundingClientRect().width]);
     assert.ok(Math.abs(full[0] - full[1]) < 2, '独占一行的单行框铺满宽度');
+    for (const field of [page.locator('.exercise-single-full'), page.getByLabel('A 的 a')]) {
+      const metrics = await field.evaluate(el => {
+        const style = getComputedStyle(el);
+        return [el.getBoundingClientRect().height, style.paddingLeft, style.paddingTop, style.borderLeftWidth, style.fontSize, style.lineHeight];
+      });
+      assert.deepEqual(metrics, [36.5, '9px', '6px', '1px', '18px', '22.5px'], '表格和独占单行框共用边框、内缩和文字行框');
+    }
     await page.locator('.exercise textarea').fill('相邻值跨越了取整边界');
     await page.getByText('进一格', { exact: true }).click();
     await page.getByText('先取模', { exact: true }).click();
