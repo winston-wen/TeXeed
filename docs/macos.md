@@ -131,6 +131,8 @@ Win 0.6.20（`2235abb`）与 Mac 在 520 × 640 的阅读区打开 SHA-256 一�
 
 项目树右键或 Control+点击文件行时，菜单命令作用于鼠标所在文件，原有选中项保持。TeX 文件提供「作为主文件打开」「重命名」「优先显示」。已置顶的文件可取消优先显示。单击文件夹可展开或收起，右键菜单只用于文件行。 [项目树原生复测](../tests/TeXeed.Mac.Tests/sidebar_context_native/run.py)
 
+焦点在项目文件树时，Shift+F10 可在所选的可见文件行打开同一菜单。使用媒体键的键盘可加按 Fn。按 Esc 收起菜单，回到该文件行。 [键盘菜单复测](../tests/performance-baselines/macos-project-keyboard-context-20261206/)
+
 AI 请求运行时仍可从文件行打开「重命名」。名称无效时在对话框内显示原因，取消保留当时的状态。确认有效名称后返回工作区，状态栏提示「AI 正在工作，请完成或停止后再重命名文件。」。 [原生复测](../tests/performance-baselines/macos-project-rename-busy-20261206/README.md)
 
 普通编译期间可确认重命名。应用等待已经开始的源文件保存，停止正在运行的编译，保留上一次预览。如果正在等待的保存失败，先显示真实错误并等待确认，再继续更名。重命名前排队的旧编译请求会清除，已请求的 Markdown 保存随文件的新路径继续。之后可对任一入口重新编译。 [TeX 与 Markdown 原生复测](../tests/performance-baselines/macos-project-rename-build-20261206/README.md)

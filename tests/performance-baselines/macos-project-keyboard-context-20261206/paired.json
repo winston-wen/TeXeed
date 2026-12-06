@@ -1,0 +1,570 @@
+{
+  "beforeRevision": "adbb3e1",
+  "architecture": "arm64",
+  "macOS": "27.2.1",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "actions": [],
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 93824,
+        "settledMilliseconds": 67.985417,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.403833,
+        "selectedRow": 1,
+        "settledLiveHeap": 335056,
+        "settledMilliseconds": 119.601166
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 105008,
+        "settledMilliseconds": 68.366292,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.406625,
+        "selectedRow": 1,
+        "settledLiveHeap": 272304,
+        "settledMilliseconds": 120.031
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 119360,
+        "settledMilliseconds": 72.182125,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.4055,
+        "selectedRow": 1,
+        "settledLiveHeap": 262448,
+        "settledMilliseconds": 116.971166
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 105696,
+        "settledMilliseconds": 73.123417,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 2.061792,
+        "selectedRow": 1,
+        "settledLiveHeap": 256544,
+        "settledMilliseconds": 124.307167
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 104752,
+        "settledMilliseconds": 74.387,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.462083,
+        "selectedRow": 1,
+        "settledLiveHeap": 250576,
+        "settledMilliseconds": 131.868833
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 107648,
+        "settledMilliseconds": 66.97775,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 5.382833,
+        "selectedRow": 1,
+        "settledLiveHeap": 336160,
+        "settledMilliseconds": 136.68025
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 92848,
+        "settledMilliseconds": 76.101042,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 1.678917,
+        "selectedRow": 1,
+        "settledLiveHeap": 325808,
+        "settledMilliseconds": 125.13075
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "actions": [],
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 0.656625,
+        "selectedRow": 1,
+        "settledLiveHeap": 363424,
+        "settledMilliseconds": 116.004542,
+        "titles": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 5.199625,
+        "selectedRow": 1,
+        "settledLiveHeap": 328192,
+        "settledMilliseconds": 128.189792
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 0.523917,
+        "selectedRow": 1,
+        "settledLiveHeap": 457888,
+        "settledMilliseconds": 113.349792,
+        "titles": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.415625,
+        "selectedRow": 1,
+        "settledLiveHeap": 269376,
+        "settledMilliseconds": 119.631958
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 0.52375,
+        "selectedRow": 1,
+        "settledLiveHeap": 454848,
+        "settledMilliseconds": 125.372,
+        "titles": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.421,
+        "selectedRow": 1,
+        "settledLiveHeap": 241248,
+        "settledMilliseconds": 117.972709
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 0.511666,
+        "selectedRow": 1,
+        "settledLiveHeap": 373984,
+        "settledMilliseconds": 124.516791,
+        "titles": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.45425,
+        "selectedRow": 1,
+        "settledLiveHeap": 335680,
+        "settledMilliseconds": 120.818542
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 0.533583,
+        "selectedRow": 1,
+        "settledLiveHeap": 371760,
+        "settledMilliseconds": 123.99175,
+        "titles": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 2.220917,
+        "selectedRow": 1,
+        "settledLiveHeap": 334272,
+        "settledMilliseconds": 125.489875
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 0.536084,
+        "selectedRow": 1,
+        "settledLiveHeap": 360992,
+        "settledMilliseconds": 118.931417,
+        "titles": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 2.6875,
+        "selectedRow": 1,
+        "settledLiveHeap": 346976,
+        "settledMilliseconds": 122.125792
+      }
+    },
+    {
+      "actions": [],
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 0.506792,
+        "selectedRow": 1,
+        "settledLiveHeap": 368784,
+        "settledMilliseconds": 115.161959,
+        "titles": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "作为主文件打开",
+            "重命名",
+            "优先显示"
+          ]
+        ],
+        "openedMilliseconds": 0.405416,
+        "selectedRow": 1,
+        "settledLiveHeap": 309952,
+        "settledMilliseconds": 119.247916
+      }
+    }
+  ]
+}

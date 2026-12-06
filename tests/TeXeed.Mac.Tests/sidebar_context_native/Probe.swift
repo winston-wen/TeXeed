@@ -8,17 +8,55 @@ private enum SidebarContextProbe {
         init(_ message: String) { errorDescription = message }
     }
 
+    @MainActor private final class MenuEscape {
+        var armed = false
+        var usedFallback = false
+        private var keyTimer: Timer?
+        private var fallback: Timer?
+
+        func schedule(for menu: NSMenu) {
+            let keyTimer = Timer(timeInterval: 0.035, repeats: false) { _ in
+                MainActor.assumeIsolated {
+                    if let key = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil,
+                        characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53) {
+                        NSApp.postEvent(key, atStart: true)
+                    }
+                }
+            }
+            self.keyTimer = keyTimer
+            RunLoop.main.add(keyTimer, forMode: .eventTracking)
+            let fallback = Timer(timeInterval: 0.2, repeats: false) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.usedFallback = true
+                    menu.cancelTrackingWithoutAnimation()
+                }
+            }
+            self.fallback = fallback
+            RunLoop.main.add(fallback, forMode: .eventTracking)
+        }
+
+        func stop() {
+            keyTimer?.invalidate()
+            fallback?.invalidate()
+            keyTimer = nil
+            fallback = nil
+            armed = false
+        }
+    }
+
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        let keyboardFiles = CommandLine.arguments.contains("--keyboard-files")
+        app.setActivationPolicy(keyboardFiles ? .prohibited : .accessory)
         Task { @MainActor in
             do {
                 let baseline = CommandLine.arguments.contains("--before")
                 let output: [String: Any]
                 if CommandLine.arguments.contains("--rail-order") {
                     output = try await reorderRail(app, baseline: baseline)
-                } else if CommandLine.arguments.contains("--project-files") {
-                    output = try await projectFileMenus(app, baseline: baseline)
+                } else if keyboardFiles || CommandLine.arguments.contains("--project-files") {
+                    output = try await projectFileMenus(app, baseline: baseline, keyboard: keyboardFiles)
                 } else {
                     output = try await run(app, baseline: baseline)
                 }
@@ -134,7 +172,7 @@ private enum SidebarContextProbe {
         return ["initial": initial, "blankRail": committed, "outsideRail": cancelled, "escaped": escaped, "centers": centers]
     }
 
-    private static func projectFileMenus(_ app: NSApplication, baseline: Bool) async throws -> [String: Any] {
+    private static func projectFileMenus(_ app: NSApplication, baseline: Bool, keyboard: Bool) async throws -> [String: Any] {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("texeed-tree-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -151,6 +189,8 @@ private enum SidebarContextProbe {
 
         let frame = NSRect(x: -2400, y: 40, width: 1040, height: 675)
         let window = TeXeedWindow(contentRect: frame, styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        if keyboard { window.alphaValue = 0 }
         let workspace = WorkspaceView(frame: NSRect(origin: .zero, size: frame.size))
         window.contentView = workspace
         window.orderBack(nil)
@@ -185,6 +225,7 @@ private enum SidebarContextProbe {
         var menuMilliseconds: Double?
         var clickedAt = DispatchTime.now().uptimeNanoseconds
         var action: String?
+        let menuEscape = MenuEscape()
         let observation = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification,
                                                                   object: nil, queue: nil) { note in
             MainActor.assumeIsolated {
@@ -192,6 +233,10 @@ private enum SidebarContextProbe {
                 menus.append(menu.items.map(\.title))
                 enabled.append(menu.items.map(\.isEnabled))
                 menuMilliseconds = elapsed(clickedAt)
+                if menuEscape.armed {
+                    menuEscape.schedule(for: menu)
+                    return
+                }
                 let selected = action
                 let dismiss = Timer(timeInterval: 0.04, repeats: false) { _ in
                     MainActor.assumeIsolated {
@@ -237,6 +282,81 @@ private enum SidebarContextProbe {
             }
             return ["menus": menus, "enabled": enabled, "selectedRow": table.selectedRow, "openedMilliseconds": menuMilliseconds as Any? ?? NSNull(),
                     "settledMilliseconds": elapsed(clickedAt), "settledLiveHeap": allocated() - beforeClick]
+        }
+        if keyboard {
+            let commands = ["作为主文件打开", "重命名", "优先显示"]
+            let measuring = CommandLine.arguments.contains("--measure-keyboard-files")
+            let key = try unwrap(CGEvent(keyboardEventSource: nil, virtualKey: 109, keyDown: true), "Missing Quartz F10 event")
+            key.flags = .maskShift
+            let native = try unwrap(NSEvent(cgEvent: key), "Missing NSEvent Shift-F10")
+            try require(native.keyCode == 109 && native.modifierFlags.contains(.shift), "The test did not build Shift-F10")
+            let differentRow = table.convert(NSPoint(x: 75, y: table.rect(ofRow: 2).midY), to: nil)
+            func snapshot() -> [String: Any] {
+                ["titles": menus, "enabled": enabled, "focusedTable": window.firstResponder === table,
+                 "selectedRow": table.selectedRow, "visibleControls": controls]
+            }
+            func keyEvent(_ rawCode: UInt16, _ characters: String, _ modifiers: NSEvent.ModifierFlags) throws -> NSEvent {
+                try unwrap(NSEvent.keyEvent(with: .keyDown, location: differentRow, modifierFlags: modifiers,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                    characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: rawCode),
+                    "Missing keyboard menu event")
+            }
+            func press(selected: Int?, focused: Bool = true, invoke: String? = nil,
+                       modifiers: NSEvent.ModifierFlags = .shift) async throws -> [String: Any] {
+                if let selected { table.selectRowIndexes(IndexSet(integer: selected), byExtendingSelection: false) }
+                else { table.deselectAll(nil) }
+                try require(window.makeFirstResponder(focused ? table : nil), "Could not set the requested focus")
+                let event = try keyEvent(native.keyCode, native.charactersIgnoringModifiers ?? "", modifiers)
+                menus.removeAll()
+                enabled.removeAll()
+                menuMilliseconds = nil
+                action = invoke
+                menuEscape.usedFallback = false
+                menuEscape.armed = invoke == nil && !measuring
+                clickedAt = DispatchTime.now().uptimeNanoseconds
+                let heap = allocated()
+                window.sendEvent(event)
+                menuEscape.stop()
+                try await Task.sleep(for: .milliseconds(65))
+                let expected = !baseline && focused && (selected ?? 0) > 0 && modifiers == .shift
+                try require(menus == (expected ? [commands] : []),
+                            "Wrong keyboard menu for \(selected ?? -1), focused \(focused), modifiers \(modifiers): \(menus)")
+                try require(!expected || enabled == [[true, true, true]], "The keyboard menu changed command availability")
+                try require(table.selectedRow == (selected ?? -1) && rowActivations.isEmpty &&
+                            ((window.firstResponder === table) == focused), "Keyboard menu changed selection, focus or opened a file")
+                var result = snapshot()
+                if expected && invoke == nil {
+                    result["dismissal"] = measuring || menuEscape.usedFallback ? "cancelTracking" : "escape"
+                }
+                result["openedMilliseconds"] = menuMilliseconds
+                result["settledMilliseconds"] = elapsed(clickedAt)
+                result["settledLiveHeap"] = allocated() - heap
+                return result
+            }
+            try require(window.makeFirstResponder(table), "Could not focus the native file tree")
+            let right = try await click(row: 2, control: false, invoke: measuring ? nil : "重命名")
+            try require(menus == [commands], "The ordinary right-click positive control did not open the production menu")
+            var results: [String: Any] = ["right": right, "escape": try await press(selected: 1)]
+            if !measuring {
+                results["openAsEntry"] = try await press(selected: 1, invoke: "作为主文件打开")
+                results["rename"] = try await press(selected: 1, invoke: "重命名")
+                results["priority"] = try await press(selected: 1, invoke: "优先显示")
+                results["directory"] = try await press(selected: 0)
+                results["noSelection"] = try await press(selected: nil)
+                results["otherFocus"] = try await press(selected: 1, focused: false)
+                results["extraModifiers"] = try await press(selected: 1, modifiers: [.control, .shift])
+                let control = try await click(row: 2, control: true, invoke: "优先显示")
+                try require(menus == [commands], "Control-click stopped opening the existing production menu")
+                results["control"] = control
+                let keyboardActions = baseline ? [] : ["entry:loaded.tex", "rename:loaded.tex", "priority:loaded.tex"]
+                try require(actions == ["rename:readonly.tex"] + keyboardActions + ["priority:readonly.tex"],
+                            "A keyboard or pointer action used a different file: \(actions)")
+            }
+            try require(!app.isActive && window.alphaValue == 0 && NSWorkspace.shared.frontmostApplication?.processIdentifier == front,
+                        "The keyboard menu test changed the foreground application")
+            results["actions"] = actions
+            results["fileSelectionUnchanged"] = rowActivations.isEmpty
+            return results
         }
         let locations: [(String, Int?)] = [("folder", 0), ("loaded", 1), ("readOnly", 2), ("externalLink", 3), ("blank", nil)]
         var results: [String: Any] = [:]

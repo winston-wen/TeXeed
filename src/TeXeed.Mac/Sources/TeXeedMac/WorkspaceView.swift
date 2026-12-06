@@ -337,6 +337,15 @@ struct Palette {
     }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == 109, !event.isARepeat,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
+           window?.firstResponder === self, let projectFileMenu, selectedRow >= 0 {
+            let row = rect(ofRow: selectedRow).intersection(visibleRect)
+            if !row.isEmpty, let menu = projectFileMenu(selectedRow) {
+                menu.popUp(positioning: nil, at: NSPoint(x: row.midX, y: row.midY), in: self)
+                return
+            }
+        }
         if handleOutlineKey?(event) != true { super.keyDown(with: event) }
     }
 
