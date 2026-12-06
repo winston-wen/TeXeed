@@ -5,7 +5,6 @@ import AppKit
 final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContextMenu {
     var captureSourceSelection: (() -> MarkdownTableSelection?)?
     var onApplyEdit: ((Int, String, NSRange, String, String, MarkdownTableSelection?) -> Bool)?
-    var onUndo: ((Bool) -> Bool)?
     var onReturn: ((Int) -> Void)?
     var onDocumentContextMenu: ((NSPoint) -> NSMenu?)?
     var onSizeChanged: (() -> Void)?
@@ -14,14 +13,13 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     private(set) var preferredHeight: CGFloat = 0
     var isEditing: Bool { active != nil }
-    var hasPendingEdit: Bool { work != nil || !queued.isEmpty }
 
-    private struct Address: Hashable {
+    fileprivate struct Address: Hashable {
         let row: Int
         let column: Int
     }
 
-    private enum Operation {
+    fileprivate enum Operation {
         case edit(Address, String, MarkdownTableSelection?)
         case undo(Bool)
     }
@@ -47,15 +45,12 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private var active: Address?
     private var updatingInput = false
     private var reservedHeight: CGFloat = 0
-    private var queued: [Operation] = []
-    private var working: Operation?
-    private var work: Task<Void, Never>?
-    private var awaitingUndo = false
+    private let edits: MarkdownTableEditQueue
     private var pendingSizeNotification = false
     private var retryDrafts: [Address: String] = [:]
-    private var flushed: [CheckedContinuation<Void, Never>] = []
 
-    override init(frame frameRect: NSRect) {
+    init(frame frameRect: NSRect, edits: MarkdownTableEditQueue) {
+        self.edits = edits
         super.init(frame: frameRect)
         configure()
     }
@@ -67,7 +62,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let width = max(20, width)
         if verified || previous == nil {
             self.model = model
-            awaitingUndo = false
         } else if let previous, previous.source == model.source {
             self.model = .init(start: model.start, source: previous.source, columns: previous.columns, rows: previous.rows)
         }
@@ -95,25 +89,13 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             table.resize(to: width)
             placeLayout()
         }
-        runQueue()
-        finishWhenSettled()
     }
 
     func retire() {
         if active != nil { input.removeFromSuperview() }
         active = nil
         math.onReady = nil
-        awaitingUndo = false
-        queued.removeAll()
-        work?.cancel()
-        work = nil
-        working = nil
-        finishWhenSettled()
-    }
-
-    func flush() async {
-        guard hasPendingEdit else { return }
-        await withCheckedContinuation { flushed.append($0) }
+        edits.remove(self)
     }
 
     override func layout() {
@@ -167,8 +149,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         input.undoSource = { [weak self] redo in
             guard let self else { return }
             stageInput()
-            queued.append(.undo(redo))
-            runQueue()
+            edits.enqueueHistory(redo: redo)
         }
         return input
     }
@@ -269,7 +250,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         render()
         // The exit key returns focus immediately. A queued edit only changes the document text.
         if returning, let model { onReturn?(NSMaxRange(model.range)) }
-        finishWhenSettled()
     }
 
     private func setInput(_ value: String, preservingSelection: Bool) {
@@ -299,11 +279,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     private func draft(at address: Address) -> String? {
-        for item in queued.reversed() {
-            if case let .edit(target, value, _) = item, target == address { return value }
-        }
-        if case let .edit(target, value, _) = working, target == address { return value }
-        return nil
+        edits.draft(in: self, at: address)
     }
 
     private func stageInput() {
@@ -313,32 +289,10 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             .trimmingCharacters(in: CharacterSet(charactersIn: " \t"))
         guard value != (draft(at: active) ?? existing.text) else { return }
         // Each accepted input registers its own document Undo step, even while a previous edit is pending.
-        queued.append(.edit(active, value, captureSourceSelection?()))
-        runQueue()
+        edits.enqueue(.edit(active, value, captureSourceSelection?()), in: self)
     }
 
-    private func runQueue() {
-        guard work == nil, !awaitingUndo, !queued.isEmpty else { return }
-        work = Task { [weak self] in
-            guard let self else { return }
-            while !awaitingUndo, !queued.isEmpty, !Task.isCancelled {
-                let operation = queued.removeFirst()
-                working = operation
-                switch operation {
-                case let .edit(address, value, selection):
-                    await apply(address, value: value, selection: selection)
-                case let .undo(redo):
-                    awaitingUndo = true
-                    if onUndo?(redo) != true { awaitingUndo = false }
-                }
-                working = nil
-            }
-            work = nil
-            finishWhenSettled()
-        }
-    }
-
-    private func apply(_ address: Address, value: String, selection: MarkdownTableSelection?) async {
+    fileprivate func apply(_ address: Address, value: String, selection: MarkdownTableSelection?) async {
         guard let previous = model, let original = cell(at: address), value != original.text else { return }
         do {
             var request = BridgeRequest("markdownTableCell")
@@ -372,13 +326,6 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             retryDrafts[address] = value
             onError?(error.localizedDescription)
         }
-    }
-
-    private func finishWhenSettled() {
-        guard !hasPendingEdit else { return }
-        let waiters = flushed
-        flushed.removeAll()
-        for waiter in waiters { waiter.resume() }
     }
 
     private func render() {
@@ -553,6 +500,101 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         case "center": .center
         case "right": .right
         default: .left
+        }
+    }
+}
+
+/// Sequences table input and history in the order received by one source document.
+@MainActor
+final class MarkdownTableEditQueue {
+    private struct Entry {
+        weak var table: MarkdownNativeTable?
+        let operation: MarkdownNativeTable.Operation
+
+        var canRun: Bool {
+            if case .undo = operation { return true }
+            return table != nil
+        }
+
+        func draft(in owner: MarkdownNativeTable, at address: MarkdownNativeTable.Address) -> String? {
+            guard table === owner, case let .edit(target, value, _) = operation, target == address else { return nil }
+            return value
+        }
+    }
+
+    private var pending: [Entry] = []
+    private var current: Entry?
+    private var task: Task<Void, Never>?
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    var onHistory: ((Bool) async -> Void)?
+
+    var hasPendingEdit: Bool { current != nil || !pending.isEmpty }
+    var redoAvailability: Bool? {
+        switch pending.last?.operation ?? current?.operation {
+        case .edit: false
+        case .undo(false): true
+        default: nil
+        }
+    }
+
+    fileprivate func enqueue(_ operation: MarkdownNativeTable.Operation, in table: MarkdownNativeTable) {
+        pending.append(Entry(table: table, operation: operation))
+        runNext()
+    }
+
+    func enqueueHistory(redo: Bool) {
+        pending.append(Entry(table: nil, operation: .undo(redo)))
+        runNext()
+    }
+
+    fileprivate func draft(in table: MarkdownNativeTable, at address: MarkdownNativeTable.Address) -> String? {
+        for item in pending.reversed() {
+            if let value = item.draft(in: table, at: address) { return value }
+        }
+        return current?.draft(in: table, at: address)
+    }
+
+    fileprivate func remove(_ table: MarkdownNativeTable) {
+        pending.removeAll { !$0.canRun || $0.table === table }
+        if current?.table === table { task?.cancel() }
+        runNext()
+    }
+
+    func cancelAll() {
+        pending.removeAll()
+        task?.cancel()
+        runNext()
+    }
+
+    func flush() async {
+        guard hasPendingEdit else { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    private func runNext() {
+        guard current == nil else { return }
+        pending.removeAll { !$0.canRun }
+        guard !pending.isEmpty else {
+            let finished = waiters
+            waiters.removeAll()
+            for waiter in finished { waiter.resume() }
+            return
+        }
+        let entry = pending.removeFirst()
+        current = entry
+        task = Task { [weak self] in
+            if !Task.isCancelled {
+                switch entry.operation {
+                case let .edit(address, value, selection):
+                    await entry.table?.apply(address, value: value, selection: selection)
+                case let .undo(redo):
+                    await self?.onHistory?(redo)
+                }
+            }
+            guard let self else { return }
+            current = nil
+            task = nil
+            runNext()
         }
     }
 }

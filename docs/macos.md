@@ -390,6 +390,8 @@ CRLF 夹具的七对源码重做样本中，从重做到完成源码布局的用
 
 单元格连续输入时，每次生效的输入都可单独撤销、重做。即使前一次输入仍在处理，也可先用 Tab 到相邻格，再用 Shift+Tab 返回继续编辑。两格各自保留草稿，已有的正文选区和磁盘文件保持原样。 [连续输入原生复测](../tests/performance-baselines/macos-markdown-rapid-undo-20261206/)
 
+同一文稿的不同表格也按实际输入顺序更新草稿。点进第二张表继续输入后，第一次撤销恢复第二张表，再撤销恢复第一张表。编辑仍在处理时可继续输入或按撤销，切换或关闭文稿标签后仍可从草稿继续。另一篇文稿的编辑和撤销可同时完成。 [跨表原生复测](../tests/performance-baselines/macos-markdown-cross-table-undo-20261206/)
+
 末格的 Tab 和首格的 Shift+Tab 都返回表格后的正文。两端在同一份双表文档中连续输入和跨行选格，正向和反向操作均保留输入、另一张表和原文件。 [双端连续 Tab 记录](../tests/performance-baselines/macos-markdown-cell-tab-20261206/)
 
 单元格读态按 Markdown 解析显示转义后的标点，输入时保留作者写入的转义。引用内的分隔线随引用标记显示为行内横线，光标进入本行后同时显示引用和分隔线源码，离开后恢复排版。两端用同一份无 BOM 的 UTF-8 夹具验证进格、Esc、跳到文首、返回末行及文件字节。[实测与夹具](../tests/performance-baselines/macos-markdown-inline-boundaries-20261206/README.md)

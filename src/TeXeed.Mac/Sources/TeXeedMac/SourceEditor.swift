@@ -1139,6 +1139,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                                                         container: container, path: path,
                                                         sourceFontSize: textView.sourceFont.pointSize, math: markdownMath)
             markdownPresentation = presentation
+            textView.markdownHistory = presentation
             presentation.captureTableSelection = { [weak self] in self?.captureMarkdownTableSelection() }
             presentation.applyRawTablePatch = { [weak self] start, source, localRange, replacement, selection in
                 let tableRange = NSRange(location: start, length: source.utf16.count)
@@ -1154,6 +1155,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
             previouslyPresentedMarkdown = language == .markdown ? markdownPresentation?.verifiedLayout : nil
             markdownPresentation?.stop()
             markdownPresentation = nil
+            textView.markdownHistory = nil
             textView.font = textView.sourceFont
             recolor(NSRange(location: 0, length: storage.length))
         }
@@ -1542,6 +1544,7 @@ private final class EditorTextView: NSTextView {
     var annotate: (([NSRange]) -> Void)?
     var cancelAnnotation: (() -> Void)?
     var markdownFocusChanged: (() -> Void)?
+    weak var markdownHistory: MarkdownTextPresentation?
     var drawMarkdownObjects: ((NSRect) -> Void)?
     var openMarkdownLink: ((NSPoint) -> Bool)?
     var revealMarkdownObject: ((NSPoint) -> Bool)?
@@ -1805,15 +1808,15 @@ private final class EditorTextView: NSTextView {
         }
     }
 
-    private var canUndoDocumentEdit: Bool { isEditable && documentUndo.canUndo }
-    private var canRedoDocumentEdit: Bool { isEditable && documentUndo.canRedo }
+    private var canUndoDocumentEdit: Bool { isEditable && (documentUndo.canUndo || markdownHistory?.pendingTableEdit == true) }
+    private var canRedoDocumentEdit: Bool { isEditable && (markdownHistory?.pendingTableRedoAvailability ?? documentUndo.canRedo) }
 
     @objc private func undo(_ sender: Any?) {
-        if canUndoDocumentEdit { documentUndo.undo() }
+        if canUndoDocumentEdit, markdownHistory?.enqueueHistoryIfPending(redo: false) != true { documentUndo.undo() }
     }
 
     @objc private func redo(_ sender: Any?) {
-        if canRedoDocumentEdit { documentUndo.redo() }
+        if canRedoDocumentEdit, markdownHistory?.enqueueHistoryIfPending(redo: true) != true { documentUndo.redo() }
     }
 
     @objc private func runContextCommand(_ item: NSMenuItem) {

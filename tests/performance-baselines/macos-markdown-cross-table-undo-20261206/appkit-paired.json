@@ -1,0 +1,1084 @@
+{
+  "baselineCommit": "4384b3f",
+  "macOS": "27.2.1",
+  "cpu": "Apple M6",
+  "window": "hidden AppKit window",
+  "layout": "real .NET bridge from the Build 89 package",
+  "swiftFlags": [
+    "-O",
+    "-j",
+    "6"
+  ],
+  "warmupPairs": 1,
+  "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+  "pairs": [
+    {
+      "candidate": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "B11"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 108.19629167020321,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 1078240,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 240.27187499403954,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 109.3661250025034,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 31616,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.24929167330265045,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      },
+      "baseline": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 12.952999994158745,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 717664,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 88.62895832955837,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 230.51895834505558,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 31136,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.21137499809265137,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "baseline": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 12.777916669845581,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 719504,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 94.092375010252,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 233.41866666078568,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 31232,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.25470833480358124,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      },
+      "candidate": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "B11"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 113.54108333587646,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 1084144,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 210.1460833400488,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 114.91075000166893,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 57120,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.22754167020320892,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "candidate": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "B11"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 110.52850000560284,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 1103920,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 244.0302500128746,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 110.27162499725819,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 55808,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.30162499845027924,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      },
+      "baseline": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 11.897541671991348,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 718448,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 96.36120833456516,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 229.03791666030884,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 60032,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.22325000166893005,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "baseline": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 13.466708332300186,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 719120,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 91.08904165029526,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 239.81133334338665,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 62352,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.23104168474674225,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      },
+      "candidate": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "B11"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 110.49745833873749,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 1121152,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 320.4720416814089,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 111.17429165542126,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 66976,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.21412499248981476,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "candidate": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "B11"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 106.87158332765102,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 1113856,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 237.2590416520834,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 110.61637498438358,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 60000,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.22058333456516266,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      },
+      "baseline": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 10.604083329439163,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 717696,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 85.62695832550526,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 243.4087916612625,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 63984,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.3050000071525574,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "baseline": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 11.008666664361954,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 700224,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 96.48520831763744,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 239.1047916561365,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 31168,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.2317499965429306,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      },
+      "candidate": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "B11"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 114.76141667366028,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 1081040,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 258.33366668224335,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 101.42983332276344,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 18464,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.22354166209697723,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "candidate": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "B11"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 105.27837498486042,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 1077760,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 232.53516666591167,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 113.08104167878628,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 55072,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.24820832908153534,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      },
+      "baseline": {
+        "overlap": {
+          "beforeGateRelease": [
+            "A11",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 14.740166664123535,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 713392,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 99.17454166710377,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "A11",
+              "后"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        },
+        "ordered": {
+          "beforeGateRelease": [
+            "已",
+            "后"
+          ],
+          "closedAndReopenedTab": false,
+          "firstUndoMS": 236.0849166661501,
+          "independentDocumentFinishedBeforeRelease": false,
+          "netLiveHeapAfter300MS": 59280,
+          "secondCellRetainedFocus": true,
+          "settlementMS": 0.23087501525878906,
+          "undoThenRedo": [
+            [
+              "已",
+              "后"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "A11",
+              "B11"
+            ],
+            [
+              "已",
+              "B11"
+            ],
+            [
+              "已",
+              "后"
+            ]
+          ],
+          "visibleControls": 4
+        }
+      }
+    }
+  ],
+  "medians": {
+    "overlap": {
+      "settlementMS": {
+        "baseline": 94.092375010252,
+        "candidate": 240.27187499403954,
+        "pairedDelta": 151.63208332657814
+      },
+      "firstUndoMS": {
+        "baseline": 12.777916669845581,
+        "candidate": 110.49745833873749,
+        "pairedDelta": 97.0307500064373
+      },
+      "netLiveHeapAfter300MS": {
+        "baseline": 717696,
+        "candidate": 1084144,
+        "pairedDelta": 380816
+      },
+      "visibleControls": {
+        "baseline": 4,
+        "candidate": 4,
+        "pairedDelta": 0
+      }
+    },
+    "ordered": {
+      "settlementMS": {
+        "baseline": 0.23104168474674225,
+        "candidate": 0.22754167020320892,
+        "pairedDelta": -0.00820833444595337
+      },
+      "firstUndoMS": {
+        "baseline": 236.0849166661501,
+        "candidate": 110.61637498438358,
+        "pairedDelta": -123.00387498736382
+      },
+      "netLiveHeapAfter300MS": {
+        "baseline": 59280,
+        "candidate": 55808,
+        "pairedDelta": -3984
+      },
+      "visibleControls": {
+        "baseline": 4,
+        "candidate": 4,
+        "pairedDelta": 0
+      }
+    }
+  }
+}

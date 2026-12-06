@@ -156,6 +156,7 @@ struct MarkdownEditorLayout: Decodable {
     private var sourcePath: String
     private var layout: MarkdownEditorLayout?
     private var parseTask: Task<Void, Never>?
+    private var layoutRequest = 0
     private let math: AIReadingMath
     private let images = NSCache<NSString, NSImage>()
     private var decorations: [Decoration] = []
@@ -164,6 +165,8 @@ struct MarkdownEditorLayout: Decodable {
     private var needsLayout = true
     private var placing: Task<Void, Never>?
     private var editingTable: MarkdownEditorLayout.Table?
+    private var applyingTableHistory = false
+    private let tableEdits = MarkdownTableEditQueue()
     private var lastWidth: CGFloat = 0
     private var dark = false
     var captureTableSelection: (() -> MarkdownTableSelection?)?
@@ -188,6 +191,7 @@ struct MarkdownEditorLayout: Decodable {
         readingPointSize = Self.readingPointSize(forSourceSize: sourceFontSize)
         self.math = math
         super.init()
+        tableEdits.onHistory = { [weak self] redo in await self?.applyTableHistory(redo: redo) }
         manager.delegate = self
         math.onReady = { [weak self] _ in self?.refreshKeepingViewport() }
     }
@@ -212,6 +216,7 @@ struct MarkdownEditorLayout: Decodable {
     func stop() {
         parseTask?.cancel()
         placing?.cancel()
+        tableEdits.cancelAll()
         math.onReady = nil
         for table in tableViews.values {
             table.retire()
@@ -253,10 +258,18 @@ struct MarkdownEditorLayout: Decodable {
         needsLayout = true
         let previouslyEdited = NSRange(location: range.location, length: max(0, range.length - delta))
         let previous = layout?.tables
+        // Undo in one cell can change a different table in the same document.
+        let changedTable = editingTable ?? (applyingTableHistory ? previous?.first {
+            previouslyEdited.location >= $0.start && NSMaxRange(previouslyEdited) <= NSMaxRange($0.range)
+        } : nil)
+        let retained = changedTable.flatMap { table in
+            previouslyEdited.location >= table.start && NSMaxRange(previouslyEdited) <= NSMaxRange(table.range) ? table : nil
+        }
         layout = layout?.afterEdit(range, delta: delta)
         if delta != 0, let previous {
             let moving = previous.compactMap { table -> (Int, MarkdownNativeTable, Bool)? in
-                guard table.start >= NSMaxRange(previouslyEdited), let view = tableViews.removeValue(forKey: table.start) else { return nil }
+                guard table.start != retained?.start, table.start >= NSMaxRange(previouslyEdited),
+                      let view = tableViews.removeValue(forKey: table.start) else { return nil }
                 return (table.start + delta, view, unverifiedTables.remove(table.start) != nil)
             }
             for (start, view, provisional) in moving {
@@ -264,19 +277,18 @@ struct MarkdownEditorLayout: Decodable {
                 if provisional { unverifiedTables.insert(start) }
             }
         }
-        if let editingTable, previouslyEdited.location >= editingTable.start,
-           NSMaxRange(previouslyEdited) <= NSMaxRange(editingTable.range) {
-            let updated = NSRange(location: editingTable.start, length: editingTable.range.length + delta)
+        if let retained {
+            let updated = NSRange(location: retained.start, length: retained.range.length + delta)
             if NSMaxRange(updated) <= storage.length, updated.length > 0 {
                 let raw = (storage.string as NSString).substring(with: updated)
-                let next = MarkdownEditorLayout.Table(start: editingTable.start, source: raw,
-                                                      columns: editingTable.columns, rows: editingTable.rows)
+                let next = MarkdownEditorLayout.Table(start: retained.start, source: raw,
+                                                      columns: retained.columns, rows: retained.rows)
                 layout = layout?.retainingTable(next)
                 unverifiedTables.insert(next.start)
             }
         }
         // Attributes are updated after NSTextStorage finishes its editing pass.
-        requestLayout(delay: true)
+        requestLayout(delay: !applyingTableHistory)
     }
 
     func updateAfterEdit(in range: NSRange) {
@@ -290,6 +302,7 @@ struct MarkdownEditorLayout: Decodable {
 
     private func requestLayout(delay: Bool) {
         parseTask?.cancel()
+        layoutRequest += 1
         let source = storage.string
         parseTask = Task { [weak self] in
             do {
@@ -326,11 +339,29 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     var editingCell: Bool { tableViews.values.contains(where: \.isEditing) }
-    var pendingTableEdit: Bool { tableViews.values.contains(where: \.hasPendingEdit) }
+    var pendingTableEdit: Bool { tableEdits.hasPendingEdit }
+    var pendingTableRedoAvailability: Bool? { tableEdits.redoAvailability }
 
-    func flushTableEdits() async {
-        let views = Array(tableViews.values)
-        for view in views { await view.flush() }
+    func flushTableEdits() async { await tableEdits.flush() }
+
+    func enqueueHistoryIfPending(redo: Bool) -> Bool {
+        guard tableEdits.hasPendingEdit else { return false }
+        tableEdits.enqueueHistory(redo: redo)
+        return true
+    }
+
+    private func applyTableHistory(redo: Bool) async {
+        let before = storage.string
+        applyingTableHistory = true
+        if redo { textView.undoManager?.redo() }
+        else { textView.undoManager?.undo() }
+        applyingTableHistory = false
+        guard !before.utf16.elementsEqual(storage.string.utf16) else { return }
+        while needsLayout, !Task.isCancelled, let parseTask {
+            let request = layoutRequest
+            await parseTask.value
+            if layoutRequest == request { return }
+        }
     }
 
     private func applyTypography(in requested: NSRange? = nil) {
@@ -468,7 +499,7 @@ struct MarkdownEditorLayout: Decodable {
         tableViews = [:]
         var result: [Decoration] = []
         for table in tables where NSMaxRange(table.range) <= storage.length {
-            let view = old[table.start] ?? MarkdownNativeTable(frame: .zero)
+            let view = old[table.start] ?? MarkdownNativeTable(frame: .zero, edits: tableEdits)
             tableViews[table.start] = view
             view.captureSourceSelection = { [weak self] in self?.captureTableSelection?() }
             view.onApplyEdit = { [weak self] start, expected, patch, replacement, _, selection in
@@ -476,15 +507,6 @@ struct MarkdownEditorLayout: Decodable {
                 editingTable = current
                 defer { editingTable = nil }
                 return applyRawTablePatch?(start, expected, patch, replacement, selection) == true
-            }
-            view.onUndo = { [weak self] redo in
-                guard let self else { return false }
-                editingTable = layout?.tables?.first { $0.start == table.start }
-                defer { editingTable = nil }
-                let before = storage.string
-                if redo { textView.undoManager?.redo() }
-                else { textView.undoManager?.undo() }
-                return !before.utf16.elementsEqual(storage.string.utf16)
             }
             view.onReturn = { [weak self] end in self?.returnToDocument?(end) }
             view.onDocumentContextMenu = { [weak self] point in self?.onTableContextMenu?(point) }
