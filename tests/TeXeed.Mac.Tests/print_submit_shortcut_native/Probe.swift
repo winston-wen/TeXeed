@@ -69,7 +69,7 @@ import Darwin
                               "Missing native preview")
 
         func ready() -> Bool {
-            printButton.isEnabled && value("image", on: preview) as CGImage? != nil
+            printButton.isEnabled && value("image", on: preview) as PrintPreviewTestArtwork? != nil
         }
         func hasLabel(_ prefix: String) -> Bool {
             labels.contains { $0.stringValue.hasPrefix(prefix) }

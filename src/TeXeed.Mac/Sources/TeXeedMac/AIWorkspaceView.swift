@@ -3199,10 +3199,24 @@ enum AIKeychain {
             }
             if let sourcePoint {
                 revealHeadingPath(turnID: anchor.turnId, segment: segment, offset: max(0, sourcePoint - 1))
-                if let span = bodySpans.last(where: {
-                    $0.turn == anchor.turnId && $0.segment.id == segment.id &&
-                        $0.source.location <= sourcePoint && sourcePoint <= NSMaxRange($0.source)
-                }) {
+                func containsSavedPoint(_ span: BodySpan) -> Bool {
+                    span.turn == anchor.turnId && span.segment.id == segment.id &&
+                        span.source.location <= sourcePoint && sourcePoint <= NSMaxRange(span.source)
+                }
+                if let nested = bodySpans.last(where: { $0.reader != nil && containsSavedPoint($0) }),
+                   let reader = nested.reader, nested.range.length > 0 {
+                    let at = nested.atom ? NSMaxRange(nested.range) : nested.range.location + sourcePoint - nested.source.location
+                    // A zero-length TextKit range has no horizontal bounds. Reveal the adjacent actual glyph.
+                    let near = min(at, NSMaxRange(nested.range) - 1)
+                    revealReadingRange(NSRange(location: near, length: 1), in: reader, select: false,
+                                       topInset: bookmark ? 24 : nil)
+                    if !bookmark {
+                        reader.setSelectedRange(NSRange(location: at, length: 0))
+                        window?.makeFirstResponder(reader)
+                    }
+                    return
+                }
+                if let span = bodySpans.last(where: containsSavedPoint) {
                     let at = span.atom ? NSMaxRange(span.range) : span.range.location + sourcePoint - span.source.location
                     revealReadingRange(NSRange(location: at, length: 0), in: span.reader, select: !bookmark, topInset: bookmark ? 24 : nil)
                     return

@@ -92,12 +92,20 @@ import Darwin
             let label = try get(children.compactMap { $0 as? NSTextField }.first { $0.stringValue.contains("纸张 ·") },
                                 "Missing native paper size summary")
             let preview = try get(children.first { $0.accessibilityLabel() == "打印纸张预览" }, "Missing native paper preview")
-            func image() -> CGImage? { read("image", on: preview) }
+            func image() -> PrintPreviewTestArtwork? { read("image", on: preview) }
             try await wait("paper preview raster") { image() != nil }
             let raster = try get(image(), "Missing rendered preview")
             let layout: PDFPrintLayout = try get(read("layout", on: preview), "Missing native paper layout")
-            return ["label": label.stringValue, "paperPoints": [Double(layout.paper.width), Double(layout.paper.height)],
-                    "previewPixels": [raster.width, raster.height]]
+            var summary: [String: Any] = ["label": label.stringValue,
+                "paperPoints": [Double(layout.paper.width), Double(layout.paper.height)]]
+            #if TEXEED_VECTOR_PRINT_PROBE
+            try check(abs(raster.size.width - layout.paper.width) < 0.01 &&
+                      abs(raster.size.height - layout.paper.height) < 0.01, "Artwork and preview layout disagree")
+            summary["artworkPoints"] = [Double(raster.size.width), Double(raster.size.height)]
+            #else
+            summary["previewPixels"] = [raster.width, raster.height]
+            #endif
+            return summary
         }
 
         var geometry: [String: Any] = [:]

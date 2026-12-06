@@ -29,13 +29,15 @@ extension NSAttributedString.Key {
 
 @MainActor final class AIReadingMath {
     private final class Asset {
-        let svg: NSImage?
+        private let markup: String?
+        private var tinted: (ink: UInt32, image: NSImage)?
+        lazy var svg: NSImage? = markup.flatMap(Self.vectorImage)
         let size: NSSize
         let baseline: CGFloat
         let slices: [AIMathSlice]
 
         init(_ result: AIMathResult) {
-            svg = result.asset.flatMap { NSImage(data: Data($0.utf8)) }
+            markup = result.asset
             size = NSSize(width: result.width, height: result.height)
             baseline = result.baseline
             let proposed = result.slices ?? []
@@ -47,6 +49,29 @@ extension NSAttributedString.Key {
                 end = slice.left + slice.width
             }
             slices = contiguous && proposed.count > 1 && abs(end - result.width) < 0.001 ? proposed : []
+        }
+
+        func image(ink color: NSColor) -> NSImage? {
+            guard let markup, markup.hasPrefix("<svg "),
+                  let color = color.usingColorSpace(.sRGB) else { return svg }
+            func byte(_ value: CGFloat) -> UInt32 { UInt32((min(1, max(0, value)) * 255).rounded()) }
+            let opacity = byte(color.alphaComponent)
+            let rgb = (byte(color.redComponent) << 16) | (byte(color.greenComponent) << 8) | byte(color.blueComponent)
+            if rgb == 0 && opacity == 255 { return svg }
+            let ink = (rgb << 8) | opacity
+            if let tinted, tinted.ink == ink { return tinted.image }
+            // The bridge returns normalized monochrome geometry with no explicit fill.
+            // Color the paths themselves; a source-atop rectangle does not replay in vector PDF.
+            let fill = String(format: "#%06x", rgb)
+            let image = Self.vectorImage("<svg fill=\"\(fill)\" fill-opacity=\"\(Double(opacity) / 255)\"" + markup.dropFirst(4))
+            if let image { tinted = (ink, image) }
+            return image
+        }
+
+        private static func vectorImage(_ svg: String) -> NSImage? {
+            let image = NSImage(data: Data(svg.utf8))
+            image?.cacheMode = .never
+            return image
         }
     }
 
@@ -151,7 +176,7 @@ extension NSAttributedString.Key {
     func attachment(_ spec: AIMathSpec, color: NSColor, maximumWidth: CGFloat = 2_000,
                     slice index: Int? = nil, fontSize: CGFloat? = nil) -> NSTextAttachment {
         let attachment = NSTextAttachment()
-        if let asset = cache.object(forKey: key(spec)), let svg = asset.svg, asset.size.width > 0, asset.size.height > 0 {
+        if let asset = cache.object(forKey: key(spec)), let svg = asset.image(ink: color), asset.size.width > 0, asset.size.height > 0 {
             let slice = index.flatMap { asset.slices.indices.contains($0) ? asset.slices[$0] : nil }
             let nativeScale = (fontSize ?? AIReadingTypography.bodySize) / (10 * 72.0 / 72.27) * (spec.display ? 1.15 : 1)
             let advance = slice?.width ?? asset.size.width
@@ -166,17 +191,13 @@ extension NSAttributedString.Key {
                 let inkRect = NSRect(x: rect.minX + leftInset, y: rect.minY + 1,
                                      width: drawWidth, height: size.height - 2)
                 context.clip(to: inkRect)
-                context.saveGState()
                 // Keep the full SVG in one coordinate system across fractional seams.
                 context.translateBy(x: inkRect.minX - (slice?.left ?? 0) * factor, y: inkRect.minY)
                 svg.draw(in: NSRect(x: 0, y: 0, width: asset.size.width * factor, height: inkRect.height))
                 context.restoreGState()
-                context.setBlendMode(.sourceAtop)
-                context.setFillColor(color.cgColor)
-                context.fill(inkRect)
-                context.restoreGState()
                 return true
             }
+            image.cacheMode = .never
             attachment.image = image
             attachment.bounds = NSRect(x: 0, y: (asset.baseline - asset.size.height) * factor - 1,
                                        width: size.width, height: size.height)
@@ -187,10 +208,12 @@ extension NSAttributedString.Key {
                 .foregroundColor: color
             ])
             let size = NSSize(width: max(8, min(maximumWidth, ceil(label.size().width + 3))), height: 19)
-            attachment.image = NSImage(size: size, flipped: false) { rect in
+            let image = NSImage(size: size, flipped: false) { rect in
                 label.draw(in: rect.insetBy(dx: 1, dy: 0))
                 return true
             }
+            image.cacheMode = .never
+            attachment.image = image
             attachment.bounds = NSRect(x: 0, y: -4, width: size.width, height: size.height)
         }
         return attachment

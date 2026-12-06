@@ -1,0 +1,16 @@
+{
+  "base-tk1": {
+    "peakExtraRelativeBefore": 32,
+    "retainedAtEndRelativeStartIdle": 17584,
+    "perSampleDrawnMinusIdle": 32.0,
+    "idleAt250ms": 18832,
+    "last10MinusFirst10Idle": 14704.0
+  },
+  "direct-tk1": {
+    "peakExtraRelativeBefore": 86640,
+    "retainedAtEndRelativeStartIdle": 520784,
+    "perSampleDrawnMinusIdle": 32.0,
+    "idleAt250ms": 608464,
+    "last10MinusFirst10Idle": 130216.0
+  }
+}

@@ -53,8 +53,10 @@ def compile_probe(sources, destination, offscreen=False, owner_sheet=False):
             shutil.copy2(source, target)
     optimization = ["-O", "-j", "6"] if offscreen else []
     layout = ["-D", "WORKSPACE_TAB_LAYOUT"] if (source_dir / "WorkspaceTabLayout.swift").is_file() else []
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *layout, *sorted(source_dir.glob("*.swift")),
-                    HERE / "Probe.swift", "-o", destination], check=True, timeout=180)
+    document = (source_dir / "PDFPrintDocument.swift").read_text()
+    artwork = ["-D", "TEXEED_VECTOR_PRINT_PROBE"] if "class PDFPrintArtwork:" in document else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *artwork, *optimization, *layout, *sorted(source_dir.glob("*.swift")),
+                    HERE.parent / "PrintPreviewTestArtwork.swift", HERE / "Probe.swift", "-o", destination], check=True, timeout=180)
 
 
 def run_trial(binary, root, fixture, bridge, flags):

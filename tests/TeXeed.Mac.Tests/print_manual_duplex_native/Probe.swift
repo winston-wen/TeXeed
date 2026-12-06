@@ -116,13 +116,15 @@ import CryptoKit
         let visibleParentControls = controls.filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
         var previewSHA: String?
         var exportSHA: String?
+        var previewFootprint: [String: [Int]]?
+        var exportFootprints: [[String: [Int]]]?
         if customBacks {
             let preview = try need(views(window.contentView).first { $0.accessibilityLabel() == "打印纸张预览" }, "print preview")
             let export = try button("保存排版 PDF…")
             let exportAction = try need(export.action, "export action")
-            func settledRaster(replacing old: CGImage?) async throws -> CGImage {
+            func settledRaster(replacing old: PrintPreviewTestArtwork?) async throws -> PrintPreviewTestArtwork {
                 try await wait("Fresh print raster") {
-                    guard let image: CGImage = property("image", on: preview) else { return false }
+                    guard let image: PrintPreviewTestArtwork = property("image", on: preview) else { return false }
                     return image !== old
                 }
                 return try need(property("image", on: preview), "preview image")
@@ -136,13 +138,13 @@ import CryptoKit
                 }
                 return try pixels(exports[count])
             }
-            let initialRaster: CGImage? = property("image", on: preview)
+            let initialRaster: PrintPreviewTestArtwork? = property("image", on: preview)
             try button("刷新").performClick(nil)
             let original = try await settledRaster(replacing: initialRaster)
-            let originalBytes = try need(original.dataProvider?.data, "original preview bytes") as Data
+            let originalBytes = try need(printPreviewColorPixelTestBytes(original), "original preview bytes")
             let firstExport = try await exportPixels()
             if baseline {
-                let beforeToggle: CGImage = try need(property("image", on: preview), "preview before toggling")
+                let beforeToggle: PrintPreviewTestArtwork = try need(property("image", on: preview), "preview before toggling")
                 for control in parentChoices {
                     control.state = .off
                     _ = control.sendAction(control.action, to: control.target)
@@ -153,7 +155,7 @@ import CryptoKit
                         (property("rotateBacks", on: configured) as Bool?) == false
                 }
                 let refreshed = try await settledRaster(replacing: beforeToggle)
-                let bytes = try need(refreshed.dataProvider?.data, "refreshed preview bytes") as Data
+                let bytes = try need(printPreviewColorPixelTestBytes(refreshed), "refreshed preview bytes")
                 try check(bytes == originalBytes, "The old parent controls changed the preview")
             }
             let secondExport = try await exportPixels()
@@ -161,6 +163,10 @@ import CryptoKit
                 ["green","red","green","red","blue","white","blue","white"], "Direct PDF export changed layout order or pixels")
             previewSHA = hash([originalBytes])
             exportSHA = hash(firstExport.map { Data($0) })
+            let previewSample = try samplePixels { drawPrintPreviewForPixelTest(original, in: $1, to: $0) }
+            try check(classify(previewSample) == "green", "The first preview did not render the selected green page")
+            previewFootprint = colorBounds(previewSample)
+            exportFootprints = firstExport.map(colorBounds)
         }
         let printAction = try need(printButton.action, "print action")
         let refeedStart = ProcessInfo.processInfo.systemUptime
@@ -233,6 +239,13 @@ import CryptoKit
         if customBacks {
             result["previewSHA256"] = previewSHA
             result["exportPixelsSHA256"] = exportSHA
+            result["previewFootprint"] = previewFootprint
+            result["exportFootprints"] = exportFootprints
+            #if TEXEED_VECTOR_PRINT_PROBE
+            result["artworkBackend"] = "vector"
+            #else
+            result["artworkBackend"] = "raster"
+            #endif
             try check(app.sendAction(printAction, to: printButton.target, from: printButton), "Reprint did not dispatch")
             try await wait("Reopened paper refeed sheet") { window.attachedSheet != nil && jobs.count == 3 }
             let next = try need(window.attachedSheet, "no second refeed sheet")
@@ -314,18 +327,44 @@ import CryptoKit
         let document = try need(CGPDFDocument(url as CFURL), "no local PDF")
         return try (1...document.numberOfPages).map { index in
             let page = try need(document.page(at: index), "missing output page")
-            let frame = CGRect(x: 0, y: 0, width: 96, height: 96)
-            let context = try need(CGContext(data: nil, width: 96, height: 96, bitsPerComponent: 8, bytesPerRow: 384,
-                                            space: CGColorSpaceCreateDeviceRGB(),
-                                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue), "no local context")
-            context.setFillColor(gray: 1, alpha: 1)
-            context.fill(frame)
-            context.concatenate(page.getDrawingTransform(.mediaBox, rect: frame, rotate: 0, preserveAspectRatio: false))
-            context.drawPDFPage(page)
-            let data = try need(context.data, "no local pixels").assumingMemoryBound(to: UInt8.self)
-            return Array(UnsafeBufferPointer(start: data, count: 96*96*4))
+            return try samplePixels { context, frame in
+                context.concatenate(page.getDrawingTransform(.mediaBox, rect: frame, rotate: 0, preserveAspectRatio: false))
+                context.drawPDFPage(page)
+            }
         }
     }
+
+    static func samplePixels(_ draw: (CGContext, CGRect) -> Void) throws -> [UInt8] {
+        let frame = CGRect(x: 0, y: 0, width: 96, height: 96)
+        let context = try need(CGContext(data: nil, width: 96, height: 96, bitsPerComponent: 8, bytesPerRow: 384,
+                                        space: CGColorSpaceCreateDeviceRGB(),
+                                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue), "no local context")
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(frame)
+        draw(context, frame)
+        let data = try need(context.data, "no local pixels").assumingMemoryBound(to: UInt8.self)
+        return Array(UnsafeBufferPointer(start: data, count: 96*96*4))
+    }
+
+    static func colorBounds(_ pixels: [UInt8]) -> [String: [Int]] {
+        var result: [String: [Int]] = [:]
+        for (channel, color) in ["red", "green", "blue"].enumerated() {
+            var minX = 96, minY = 96, maxX = -1, maxY = -1, count = 0
+            for index in stride(from: 0, to: pixels.count, by: 4) where
+                Int(pixels[index + channel]) > 2 * Int(pixels[index + (channel + 1) % 3]) &&
+                Int(pixels[index + channel]) > 2 * Int(pixels[index + (channel + 2) % 3]) {
+                let x = (index / 4) % 96, y = (index / 4) / 96
+                minX = min(minX, x)
+                minY = min(minY, y)
+                maxX = max(maxX, x)
+                maxY = max(maxY, y)
+                count += 1
+            }
+            if count > 0 { result[color] = [minX, minY, maxX, maxY, count] }
+        }
+        return result
+    }
+
     static func classify(_ pixels: [UInt8]) -> String {
         var counts = [0,0,0]
         for index in stride(from: 0, to: pixels.count, by: 4) {

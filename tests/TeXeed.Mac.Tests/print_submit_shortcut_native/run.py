@@ -71,8 +71,10 @@ def compile_probe(output, revision=None, probe_file=HERE / "Probe.swift", captur
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 """)
         (source_folder / name).write_text(text)
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", "-O", "-j", "6",
-                    *sorted(source_folder.glob("*.swift")), probe_file, "-o", output],
+    document = (source_folder / "PDFPrintDocument.swift").read_text()
+    artwork = ["-D", "TEXEED_VECTOR_PRINT_PROBE"] if "class PDFPrintArtwork:" in document else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *artwork, "-O", "-j", "6",
+                    *sorted(source_folder.glob("*.swift")), HERE.parent / "PrintPreviewTestArtwork.swift", probe_file, "-o", output],
                    check=True, timeout=120)
 
 

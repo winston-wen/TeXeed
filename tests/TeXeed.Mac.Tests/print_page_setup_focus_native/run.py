@@ -58,8 +58,10 @@ def compile_probe(binary, revision=None):
     override var isKeyWindow: Bool { title == "页面设置" || super.isKeyWindow }
 """)
         (directory / name).write_text(text)
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", "-O", "-j", "4",
-                    *sorted(directory.glob("*.swift")), HERE / "Probe.swift", "-o", binary], check=True, timeout=120)
+    document = (directory / "PDFPrintDocument.swift").read_text()
+    artwork = ["-D", "TEXEED_VECTOR_PRINT_PROBE"] if "class PDFPrintArtwork:" in document else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *artwork, "-O", "-j", "4",
+                    *sorted(directory.glob("*.swift")), HERE.parent / "PrintPreviewTestArtwork.swift", HERE / "Probe.swift", "-o", binary], check=True, timeout=120)
 
 
 def main():

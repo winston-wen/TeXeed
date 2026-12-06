@@ -44,6 +44,8 @@
 
 提交时关闭驱动对 TeXeed 排版面的再次拼版。打印任务中的纸张、份数和双面方式照当前排版及所选设备提交，其他设备选项沿用原先设定。驱动的拼版预设保留在打印机属性里。 [系统票据及输出复测](../tests/performance-baselines/macos-print-driver-nup-20261206/)
 
+Mac 的主预览、独立预览、页面设置缩略图和排版 PDF 都按纸张点数绘制，不将整张纸转换为图片。彩色保留原页颜色；灰度按亮度去色；黑白进一步压至黑、白，裁切线在颜色转换后绘制。原稿中的图片保留为图像；文字和路径沿用原有的 PDF 内容。所选 DPI 提交给支持该设置的物理打印队列，不改变生成 PDF 的文字和路径。Windows 的既有 PDFium/XPS 输出仍使用该平台的实现。
+
 Mac 可用“保存排版 PDF…”生成同一排版计划的文件，包含页码顺序、份数及双面补页。用同一混合尺寸三页 PDF 验证打印窗口、独立预览、裁切及设置面板，使用原生文件输出和回环 IPP 复测。 [原生窗口复测](../tests/TeXeed.Mac.Tests/print_entry_native/run.py) · [份数及双面复测](../tests/TeXeed.Mac.Tests/print_duplex_native/run.py)
 
 ## 验证

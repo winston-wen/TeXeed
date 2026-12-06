@@ -83,9 +83,9 @@ private enum Probe {
         Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
     }
 
-    @MainActor private static func waitForImage(in preview: NSView, replacing old: CGImage?) async throws {
+    @MainActor private static func waitForImage(in preview: NSView, replacing old: PrintPreviewTestArtwork?) async throws {
         for _ in 0..<600 {
-            if let image: CGImage = value("image", on: preview), image !== old { return }
+            if let image: PrintPreviewTestArtwork = value("image", on: preview), image !== old { return }
             try await Task.sleep(for: .milliseconds(4))
         }
         throw Failure("Timed out waiting for a new raster in the native preview")
@@ -125,8 +125,8 @@ private enum Probe {
         try require(popup.itemTitles == expectedModes, "Unexpected duplex choices: \(popup.itemTitles)")
         try require(!printButton.isEnabled && export.isEnabled, "Offline preview must permit PDF export only")
         func raster() throws -> Data {
-            let image: CGImage = try unwrap(value("image", on: view), "No preview raster")
-            return try unwrap(image.dataProvider?.data, "No preview raster bytes") as Data
+            let image: PrintPreviewTestArtwork = try unwrap(value("image", on: view), "No preview raster")
+            return try unwrap(printPreviewColorPixelTestBytes(image), "No preview raster bytes")
         }
         let initialRaster = try raster()
 
@@ -137,7 +137,7 @@ private enum Probe {
         let openCount = visibleControls()
 
         func change(_ control: NSControl, choosing title: String? = nil) async throws -> [String: Double] {
-            let beforeImage: CGImage? = value("image", on: view)
+            let beforeImage: PrintPreviewTestArtwork? = value("image", on: view)
             let beforeBytes = allocatedBytes()
             let start = DispatchTime.now().uptimeNanoseconds
             if let title { popup.selectItem(withTitle: title) }

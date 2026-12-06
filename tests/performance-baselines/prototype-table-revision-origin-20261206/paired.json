@@ -1,0 +1,950 @@
+{
+  "current": {
+    "warmup": {
+      "old": {
+        "legacy": false,
+        "leftCase": false,
+        "returned": {
+          "localX": 0,
+          "readerX": 0,
+          "viewport": [
+            56,
+            661
+          ],
+          "endpoint": [
+            1880.921875,
+            262.640625
+          ],
+          "owner": false,
+          "offset": 0,
+          "visibleColumn": false,
+          "visibleRow": true
+        },
+        "sample": {
+          "synchronousMS": 3.8999999994412065,
+          "settledMS": 32.5,
+          "netHeapBytes": 1656201,
+          "visibleControls": 2
+        }
+      },
+      "new": {
+        "legacy": false,
+        "leftCase": false,
+        "returned": {
+          "localX": 1224,
+          "readerX": 0,
+          "viewport": [
+            56,
+            661
+          ],
+          "endpoint": [
+            656.921875,
+            291.640625
+          ],
+          "owner": true,
+          "offset": 6,
+          "visibleColumn": true,
+          "visibleRow": true
+        },
+        "sample": {
+          "synchronousMS": 4.2000000001862645,
+          "settledMS": 31.5,
+          "netHeapBytes": 1670332,
+          "visibleControls": 2
+        }
+      }
+    },
+    "pairs": [
+      {
+        "old": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.8999999994412065,
+            "settledMS": 32.19999999925494,
+            "netHeapBytes": 1654481,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4,
+            "settledMS": 32.09999999962747,
+            "netHeapBytes": 1668600,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "new": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.2000000001862645,
+            "settledMS": 32.10000000055879,
+            "netHeapBytes": 1668600,
+            "visibleControls": 2
+          }
+        },
+        "old": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4,
+            "settledMS": 32.200000000186265,
+            "netHeapBytes": 1654481,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "old": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.8999999994412065,
+            "settledMS": 32.299999999813735,
+            "netHeapBytes": 1652677,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 33,
+            "netHeapBytes": 1668600,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "new": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.099999999627471,
+            "settledMS": 31.799999999813735,
+            "netHeapBytes": 1668600,
+            "visibleControls": 2
+          }
+        },
+        "old": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 32,
+            "netHeapBytes": 1656197,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "old": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4,
+            "settledMS": 32.200000000186265,
+            "netHeapBytes": 1650753,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.5,
+            "settledMS": 29.200000000186265,
+            "netHeapBytes": 1661912,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "new": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 31.90000000037253,
+            "netHeapBytes": 1658436,
+            "visibleControls": 2
+          }
+        },
+        "old": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 31.799999999813735,
+            "netHeapBytes": 1654457,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "old": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.099999999627471,
+            "settledMS": 33,
+            "netHeapBytes": 1654469,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": false,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.400000000372529,
+            "settledMS": 31.5,
+            "netHeapBytes": 1665296,
+            "visibleControls": 2
+          }
+        }
+      }
+    ],
+    "summary": {
+      "synchronousMS": {
+        "old": 3.900000000372529,
+        "new": 4.099999999627471,
+        "paired": 0.19999999925494194,
+        "range": [
+          0.0,
+          0.5
+        ]
+      },
+      "settledMS": {
+        "old": 32.200000000186265,
+        "new": 31.90000000037253,
+        "paired": -0.09999999962747097,
+        "range": [
+          -3.0,
+          0.7000000001862645
+        ]
+      },
+      "netHeapBytes": {
+        "old": 1654469,
+        "new": 1668600,
+        "paired": 12403,
+        "range": [
+          3979,
+          15923
+        ]
+      },
+      "visibleControls": {
+        "old": 2,
+        "new": 2,
+        "paired": 0,
+        "range": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "legacy": {
+    "warmup": {
+      "old": {
+        "legacy": true,
+        "leftCase": false,
+        "returned": {
+          "localX": 0,
+          "readerX": 0,
+          "viewport": [
+            56,
+            661
+          ],
+          "endpoint": [
+            1880.921875,
+            262.640625
+          ],
+          "owner": false,
+          "offset": 0,
+          "visibleColumn": false,
+          "visibleRow": true
+        },
+        "sample": {
+          "synchronousMS": 3.7999999998137355,
+          "settledMS": 31.5,
+          "netHeapBytes": 1654457,
+          "visibleControls": 2
+        }
+      },
+      "new": {
+        "legacy": true,
+        "leftCase": false,
+        "returned": {
+          "localX": 1224,
+          "readerX": 0,
+          "viewport": [
+            56,
+            661
+          ],
+          "endpoint": [
+            656.921875,
+            291.640625
+          ],
+          "owner": true,
+          "offset": 6,
+          "visibleColumn": true,
+          "visibleRow": true
+        },
+        "sample": {
+          "synchronousMS": 4.099999999627471,
+          "settledMS": 32.200000000186265,
+          "netHeapBytes": 1677122,
+          "visibleControls": 2
+        }
+      }
+    },
+    "pairs": [
+      {
+        "old": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.800000000745058,
+            "settledMS": 32,
+            "netHeapBytes": 1652701,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 31.700000000186265,
+            "netHeapBytes": 1677146,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "new": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 32.10000000055879,
+            "netHeapBytes": 1677146,
+            "visibleControls": 2
+          }
+        },
+        "old": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 32.200000000186265,
+            "netHeapBytes": 1652941,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "old": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.8999999994412065,
+            "settledMS": 32.299999999813735,
+            "netHeapBytes": 1652953,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.2999999998137355,
+            "settledMS": 31.699999999254942,
+            "netHeapBytes": 1663886,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "new": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.2999999998137355,
+            "settledMS": 31.59999999962747,
+            "netHeapBytes": 1674518,
+            "visibleControls": 2
+          }
+        },
+        "old": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4,
+            "settledMS": 31.799999999813735,
+            "netHeapBytes": 1654469,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "old": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.900000000372529,
+            "settledMS": 31.90000000037253,
+            "netHeapBytes": 1651841,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.2000000001862645,
+            "settledMS": 32.200000000186265,
+            "netHeapBytes": 1677146,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "new": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.400000000372529,
+            "settledMS": 32.200000000186265,
+            "netHeapBytes": 1677134,
+            "visibleControls": 2
+          }
+        },
+        "old": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.2000000001862645,
+            "settledMS": 32.200000000186265,
+            "netHeapBytes": 1650133,
+            "visibleControls": 2
+          }
+        }
+      },
+      {
+        "old": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 0,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              1880.921875,
+              262.640625
+            ],
+            "owner": false,
+            "offset": 0,
+            "visibleColumn": false,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 3.599999999627471,
+            "settledMS": 32.09999999962747,
+            "netHeapBytes": 1652953,
+            "visibleControls": 2
+          }
+        },
+        "new": {
+          "legacy": true,
+          "leftCase": false,
+          "returned": {
+            "localX": 1224,
+            "readerX": 0,
+            "viewport": [
+              56,
+              661
+            ],
+            "endpoint": [
+              656.921875,
+              291.640625
+            ],
+            "owner": true,
+            "offset": 6,
+            "visibleColumn": true,
+            "visibleRow": true
+          },
+          "sample": {
+            "synchronousMS": 4.2000000001862645,
+            "settledMS": 31.100000000558794,
+            "netHeapBytes": 1677134,
+            "visibleControls": 2
+          }
+        }
+      }
+    ],
+    "summary": {
+      "synchronousMS": {
+        "old": 3.900000000372529,
+        "new": 4.2000000001862645,
+        "paired": 0.2999999998137355,
+        "range": [
+          0.0,
+          0.6000000005587935
+        ]
+      },
+      "settledMS": {
+        "old": 32.09999999962747,
+        "new": 31.700000000186265,
+        "paired": -0.20000000018626451,
+        "range": [
+          -0.9999999990686774,
+          0.2999999998137355
+        ]
+      },
+      "netHeapBytes": {
+        "old": 1652941,
+        "new": 1677134,
+        "paired": 24205,
+        "range": [
+          10933,
+          27001
+        ]
+      },
+      "visibleControls": {
+        "old": 2,
+        "new": 2,
+        "paired": 0,
+        "range": [
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

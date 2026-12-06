@@ -59,7 +59,8 @@ enum PDFPrintDevice {
         return Profile(layout: PDFPrintLayout(paper: oriented, printable: printable), info: info)
     }
 
-    static func job(title: String, profiles: [Profile], faces: [PDFPrintFace], duplex: PDFPrintDuplex) throws -> PDFPrintSpoolJob {
+    static func job(title: String, profiles: [Profile], faces: [PDFPrintFace], duplex: PDFPrintDuplex,
+                    resolution: Int? = nil) throws -> PDFPrintSpoolJob {
         guard let first = faces.first, let firstProfile = profiles.first(where: { $0.layout.paper == first.layout.paper }) else {
             throw PDFPrintIssue(message: "没有可用的打印机纸张配置。")
         }
@@ -84,6 +85,14 @@ enum PDFPrintDevice {
         try PDFPrintSpoolJob.check(PMPrintSettingsSetValue(settings, kPMLayoutColumnsStr as CFString, one, false), "设置每张纸为一列")
         let desired = PMDuplexMode(duplex == .automaticLongEdge ? kPMDuplexNoTumble : duplex == .automaticShortEdge ? kPMDuplexTumble : kPMDuplexNone)
         try PDFPrintSpoolJob.check(PMSetDuplex(settings, desired), "设置双面打印")
+        if let resolution {
+            var printer: PMPrinter?
+            if PMSessionGetCurrentPrinter(session, &printer) == noErr, let printer {
+                // Resolution is a device preference. Drivers without this capability keep their default.
+                var requested = PMResolution(hRes: Double(resolution), vRes: Double(resolution))
+                _ = PMPrinterSetOutputResolution(printer, settings, &requested)
+            }
+        }
         var changed: DarwinBoolean = false
         try PDFPrintSpoolJob.check(PMSessionValidatePrintSettings(session, settings, &changed), "验证打印设置")
         var nUp: Unmanaged<CFTypeRef>?

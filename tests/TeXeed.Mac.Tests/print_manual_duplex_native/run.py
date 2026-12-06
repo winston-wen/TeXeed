@@ -37,6 +37,18 @@ def run(binary, fixture, output, action, baseline=False, measure=False, baseline
     return json.loads(result.stdout)
 
 
+def compare_color_footprints(before, candidate):
+    if before.keys() != candidate.keys():
+        raise RuntimeError("The set of printed fixture colors changed")
+    for color, old in before.items():
+        new = candidate[color]
+        if any(abs(a - b) > 1 for a, b in zip(old[:4], new[:4])):
+            raise RuntimeError(f"The {color} outline moved: {old[:4]} to {new[:4]}")
+        perimeter = 2 * (old[2] - old[0] + old[3] - old[1] + 2) + 4
+        if abs(old[4] - new[4]) > perimeter:
+            raise RuntimeError(f"The {color} coverage changed: {old[4]} to {new[4]}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture", type=Path, required=True)
@@ -80,9 +92,21 @@ def main():
             for action in ("confirm", "cancel", "escape", "override", "long-cancel")
         }
         if options.baseline:
-            for field in ("previewSHA256", "exportPixelsSHA256", "colors"):
-                if functional["override"]["before"][field] != functional["override"]["candidate"][field]:
-                    raise RuntimeError(f"Preview, export or local print output changed for {field}")
+            before, candidate = (functional["override"][name] for name in ("before", "candidate"))
+            if before["colors"] != candidate["colors"]:
+                raise RuntimeError("Local print page colors changed")
+            if before["artworkBackend"] == candidate["artworkBackend"]:
+                for field in ("previewSHA256", "exportPixelsSHA256"):
+                    if before[field] != candidate[field]:
+                        raise RuntimeError(f"Preview or export changed for {field}")
+            else:
+                # Rendered boundaries admit a one-pixel antialiasing difference when
+                # comparing a source PDF to the same PDF downsampled through a bitmap.
+                compare_color_footprints(before["previewFootprint"], candidate["previewFootprint"])
+                if len(before["exportFootprints"]) != len(candidate["exportFootprints"]):
+                    raise RuntimeError("Export changed face count")
+                for a, b in zip(before["exportFootprints"], candidate["exportFootprints"]):
+                    compare_color_footprints(a, b)
     samples, differences = {}, {}
     if options.pairs:
         for action in ("confirm", "cancel"):

@@ -45,11 +45,17 @@ struct PDFPrintPageSettings {
         issue.setAccessibilityLabel("打印设置错误")
     }
 
-    static func pageSetup(on owner: NSWindow, settings: PDFPrintPageSettings, orientation: PDFPrintOrientation, image: CGImage?,
+    static func pageSetup(on owner: NSWindow, settings: PDFPrintPageSettings, orientation: PDFPrintOrientation, image: PDFPrintArtwork?,
                           apply: @escaping (PDFPrintPageSettings, PDFPrintOrientation) -> Void) {
         let sheet = AdvancedPrintSettingsSheet(title: "页面设置", width: 460)
         if let image {
-            let thumbnail = NSImageView(image: NSImage(cgImage: image, size: .zero))
+            let artwork = NSImage(size: image.size, flipped: false) { bounds in
+                guard let context = NSGraphicsContext.current?.cgContext else { return false }
+                image.draw(in: bounds, to: context)
+                return true
+            }
+            artwork.cacheMode = .never
+            let thumbnail = NSImageView(image: artwork)
             thumbnail.imageScaling = .scaleProportionallyUpOrDown
             thumbnail.widthAnchor.constraint(equalToConstant: 100).isActive = true
             thumbnail.heightAnchor.constraint(equalToConstant: 112).isActive = true
@@ -116,7 +122,7 @@ struct PDFPrintPageSettings {
         let colors = popup(["彩色", "灰度", "黑白"], selected: color.rawValue)
         sheet.row("输出分辨率", dpi)
         sheet.row("颜色", colors)
-        let guidance = NSTextField(wrappingLabelWithString: "每面图像限制为 32 MP，大纸张会自动降低分辨率。")
+        let guidance = NSTextField(wrappingLabelWithString: "分辨率取决于打印机支持的设置，不改变排版 PDF。")
         guidance.textColor = .secondaryLabelColor
         sheet.form.addArrangedSubview(guidance)
         sheet.present(on: owner) {

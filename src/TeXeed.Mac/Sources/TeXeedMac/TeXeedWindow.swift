@@ -69,6 +69,10 @@ class TeXeedWindow: NSWindow {
     private var fullscreenTransition: FullscreenTransition?
     private var fullscreenPlacement: ProjectWindowPlacement?
     private var pendingPlacement: ProjectWindowPlacement?
+    private var pendingFullscreenLayout = false
+    private var placementRevision = 0
+    private var layingOutForFullscreen = false
+    var canRestoreProjectPlacement: (() -> Bool)?
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onSecondaryPointer: (() -> Void)?
     var onTabGridPress: ((String) -> Void)?
@@ -94,7 +98,9 @@ class TeXeedWindow: NSWindow {
         return ProjectWindowPlacement(frame: ordinaryFrame ?? frame, maximized: ordinaryFrame != nil && !isMiniaturized)
     }
 
-    func restoreProjectWindowPlacement(_ placement: ProjectWindowPlacement) {
+    func restoreProjectWindowPlacement(_ placement: ProjectWindowPlacement, waitsForLayout: Bool = false) {
+        placementRevision &+= 1
+        pendingFullscreenLayout = placement.fullscreen && waitsForLayout
         let fitted = placement.fittedFrame(screens: NSScreen.screens.map(\.frame), minimum: minSize)
         if !placement.fullscreen, fullscreenTransition == nil, fullscreenPlacement == nil {
             pendingPlacement = nil
@@ -106,6 +112,12 @@ class TeXeedWindow: NSWindow {
         advanceProjectPlacement()
     }
 
+    func completeProjectFullscreenLayout() {
+        guard pendingFullscreenLayout else { return }
+        pendingFullscreenLayout = false
+        resumeProjectFullscreenRestore()
+    }
+
     func resumeProjectFullscreenRestore() {
         guard pendingPlacement != nil else { return }
         // AppKit may still be finishing a Space animation inside the delegate callback.
@@ -113,7 +125,9 @@ class TeXeedWindow: NSWindow {
     }
 
     func discardPendingProjectPlacement() {
+        placementRevision &+= 1
         pendingPlacement = nil
+        pendingFullscreenLayout = false
         if let fullscreenTransition {
             self.fullscreenTransition = FullscreenTransition(entering: fullscreenTransition.entering, requestedPlacement: nil)
         }
@@ -122,7 +136,7 @@ class TeXeedWindow: NSWindow {
     func windowWillChangeFullscreen(entering: Bool) {
         if fullscreenTransition == nil {
             // The platform's green button or the application's menu started the transition.
-            pendingPlacement = nil
+            discardPendingProjectPlacement()
             fullscreenTransition = FullscreenTransition(entering: entering, requestedPlacement: nil)
         }
         if entering, fullscreenPlacement == nil { captureOrdinaryPlacement() }
@@ -153,16 +167,25 @@ class TeXeedWindow: NSWindow {
     func requestNativeFullscreen() { toggleFullScreen(nil) }
 
     private func advanceProjectPlacement() {
-        guard fullscreenTransition == nil, let placement = pendingPlacement else { return }
+        guard fullscreenTransition == nil, !layingOutForFullscreen, canRestoreProjectPlacement?() != false,
+              let placement = pendingPlacement else { return }
         if fullscreenPlacement != nil {
             guard canRequestNativeFullscreen else { return }
             fullscreenTransition = FullscreenTransition(entering: false, requestedPlacement: placement)
             requestNativeFullscreen()
             return
         }
+        let revision = placementRevision
         applyOrdinaryPlacement(placement)
+        guard placementRevision == revision else { return }
         guard placement.fullscreen else { pendingPlacement = nil; return }
-        guard canRequestNativeFullscreen else { return }
+        guard !pendingFullscreenLayout, canRequestNativeFullscreen else { return }
+        // Use the restored project's view hierarchy at its restored frame.
+        layingOutForFullscreen = true
+        contentView?.layoutSubtreeIfNeeded()
+        layingOutForFullscreen = false
+        guard placementRevision == revision, fullscreenTransition == nil,
+              canRestoreProjectPlacement?() != false, canRequestNativeFullscreen else { return }
         pendingPlacement = nil
         captureOrdinaryPlacement()
         fullscreenTransition = FullscreenTransition(entering: true, requestedPlacement: fullscreenPlacement)

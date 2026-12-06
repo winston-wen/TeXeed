@@ -173,7 +173,7 @@ private enum Probe {
             let controller = try unwrap(window.windowController as? AdvancedPrintWindow, "Missing native print controller")
             let surface = try unwrap(views(in: window.contentView).first { $0.accessibilityLabel() == "打印纸张预览" },
                                      "Missing native sheet raster view")
-            try await wait("raster after \(route)") { (value("image", on: surface) as CGImage?) != nil }
+            try await wait("raster after \(route)") { (value("image", on: surface) as PrintPreviewTestArtwork?) != nil }
             let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
             let bytes = liveMallocBytes() - beforeBytes
             window.contentView?.layoutSubtreeIfNeeded()
@@ -226,7 +226,7 @@ private enum Probe {
             }
 
             if route == "commandShiftP" {
-                let before: CGImage? = value("image", on: surface)
+                let before: PrintPreviewTestArtwork? = value("image", on: surface)
                 let point = surface.convert(CGPoint(x: surface.bounds.midX, y: surface.bounds.midY), to: nil)
                 let doubleClick = try unwrap(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
                     timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
@@ -237,9 +237,9 @@ private enum Probe {
                 if CommandLine.arguments.contains("--controls") {
                     controlsAudit = try await auditControls(parent: window, detail: sheet, controller: controller, face: number)
                 } else { window.endSheet(sheet) }
-                let beforeCrop: CGImage? = value("image", on: surface) ?? before
+                let beforeCrop: PrintPreviewTestArtwork? = value("image", on: surface) ?? before
                 try choose("当前视图区域", in: window)
-                try await wait("selected crop output") { (value("image", on: surface) as CGImage?) !== beforeCrop && (value("image", on: surface) as CGImage?) != nil }
+                try await wait("selected crop output") { (value("image", on: surface) as PrintPreviewTestArtwork?) !== beforeCrop && (value("image", on: surface) as PrintPreviewTestArtwork?) != nil }
                 let cropped: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing crop plan")
                 try require(cropped.count == 1 && cropped[0].items.first?.page == 1 && cropped[0].items.first?.source == viewRegion,
                             "Current viewport output is not the captured page-two rectangle")
@@ -319,7 +319,7 @@ private enum Probe {
         let scroll = try unwrap(surface.enclosingScrollView, "Missing print scroll view")
         let field = try unwrap(views(in: window.contentView).compactMap { $0 as? NSTextField }
             .first { $0.accessibilityLabel() == "输出面编号" }, "Missing output face control")
-        try await wait("the initial rendered print face") { (value("image", on: surface) as CGImage?) != nil }
+        try await wait("the initial rendered print face") { (value("image", on: surface) as PrintPreviewTestArtwork?) != nil }
         try require(window.alphaValue == 0 && field.integerValue == 2, "Wrong starting print window or face")
         window.contentView?.layoutSubtreeIfNeeded()
         let beforeChange = CommandLine.arguments.contains("--before-paper-hit")
@@ -459,7 +459,7 @@ private enum Probe {
             let controller = try unwrap(window.windowController as? AdvancedPrintWindow, "Missing native print controller")
             let surface = try unwrap(views(in: window.contentView).first { $0.accessibilityLabel() == "打印纸张预览" },
                                      "Missing native print raster")
-            try await wait("rendering \(phase)") { (value("image", on: surface) as CGImage?) != nil }
+            try await wait("rendering \(phase)") { (value("image", on: surface) as PrintPreviewTestArtwork?) != nil }
             let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
             let allocations = liveMallocBytes() - bytes
             window.contentView?.layoutSubtreeIfNeeded()
@@ -475,7 +475,7 @@ private enum Probe {
                 try requireVisibleChoice(heading)
             }
             try require(sibling.attachedSheet == nil && sibling.isVisible, "An unrelated native window was blocked")
-            let raster: CGImage = try unwrap(value("image", on: surface), "Missing initial print raster")
+            let raster: PrintPreviewTestArtwork = try unwrap(value("image", on: surface), "Missing initial print raster")
             let pixels = try colors(in: raster)
             try require(pixels[color, default: 0] > 100, "Preview did not contain the PDF page's \(color) marker")
             samples[phase] = ["dispatchMilliseconds": dispatch, "rasterMilliseconds": elapsed,
@@ -515,11 +515,11 @@ private enum Probe {
         let region = try unwrap(crop.source.visibleRegion, "The second page-three snapshot has no visible crop")
         try require(region != prior && region.width <= prior.width && region.height < prior.height,
                     "Reopening did not capture the new visible area")
-        let previous: CGImage? = value("image", on: crop.surface)
+        let previous: PrintPreviewTestArtwork? = value("image", on: crop.surface)
         try choose("当前视图区域", in: crop.window)
         try await wait("rendering the new visible crop") {
             let faces: [PDFPrintFace] = value("faces", on: crop.controller) ?? []
-            let image: CGImage? = value("image", on: crop.surface)
+            let image: PrintPreviewTestArtwork? = value("image", on: crop.surface)
             return faces.count == 1 && faces[0].items.first?.source == region && image != nil && image !== previous
         }
         let point = crop.surface.convert(CGPoint(x: crop.surface.bounds.midX, y: crop.surface.bounds.midY), to: nil)
@@ -578,8 +578,8 @@ private enum Probe {
         [rect.minX, rect.minY, rect.width, rect.height]
     }
 
-    private static func colors(in image: CGImage) throws -> [String: Int] {
-        try sampleColors { context, bounds in context.draw(image, in: bounds) }
+    private static func colors(in image: PrintPreviewTestArtwork) throws -> [String: Int] {
+        try sampleColors { context, bounds in drawPrintPreviewForPixelTest(image, in: bounds, to: context) }
     }
 
     private static func colors(in page: CGPDFPage) throws -> [String: Int] {
@@ -678,7 +678,7 @@ private enum Probe {
                         frames[0].maxX <= frames[1].minX && frames[2].maxX <= frames[3].minX &&
                         frames[0].minY > frames[2].maxY, "The two rows of scale choices do not align")
         }
-        try await wait("initial fit raster") { (value("image", on: surface) as CGImage?) != nil }
+        try await wait("initial fit raster") { (value("image", on: surface) as PrintPreviewTestArtwork?) != nil }
         func validate(_ mode: PDFPrintScale) throws -> [CGFloat] {
             let plan: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing print scale plan")
             try require(plan.count == 3, "A scale choice changed the number of output faces")
@@ -701,12 +701,12 @@ private enum Probe {
         try edit(scale, to: "150.00", in: window)
         try await wait("editing selects custom scale") {
             let options: PDFPrintOptions? = value("options", on: controller)
-            return options?.scaleMode == .custom && options?.scale == 150 && (value("image", on: surface) as CGImage?) != nil
+            return options?.scaleMode == .custom && options?.scale == 150 && (value("image", on: surface) as PrintPreviewTestArtwork?) != nil
         }
         _ = try validate(.custom)
         var samples: [String: Any] = [:]
         for (title, mode) in choices {
-            var before: CGImage? = value("image", on: surface)
+            var before: PrintPreviewTestArtwork? = value("image", on: surface)
             let heap = liveMallocBytes()
             let start = DispatchTime.now().uptimeNanoseconds
             if measuring, let button = radio.first(where: { $0.title == title }) {
@@ -717,7 +717,7 @@ private enum Probe {
             let dispatched = DispatchTime.now().uptimeNanoseconds
             try await wait("rendering \(title)") {
                 let options: PDFPrintOptions? = value("options", on: controller)
-                let image: CGImage? = value("image", on: surface)
+                let image: PrintPreviewTestArtwork? = value("image", on: surface)
                 return options?.scaleMode == mode && image != nil && image !== before
             }
             let ready = DispatchTime.now().uptimeNanoseconds
@@ -741,7 +741,7 @@ private enum Probe {
         try await wait("restoring the custom single-page choice") {
             let options: PDFPrintOptions? = value("options", on: controller)
             return options?.mode == .single && options?.scaleMode == .custom && options?.scale == 150 &&
-                (value("image", on: surface) as CGImage?) != nil
+                (value("image", on: surface) as PrintPreviewTestArtwork?) != nil
         }
         _ = try validate(.custom)
         return ["directChoices": radio.map(\.title), "actions": samples, "physicalJobs": 0]
@@ -797,13 +797,13 @@ private enum Probe {
 
         var samples: [String: Any] = [:]
         func select(_ title: String, until planned: () -> Bool) async throws {
-            let before: CGImage? = value("image", on: surface)
+            let before: PrintPreviewTestArtwork? = value("image", on: surface)
             let bytes = liveMallocBytes()
             let start = DispatchTime.now().uptimeNanoseconds
             try choose(title, in: window)
             let actionMilliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
             try await wait("planning and rasterizing \(title)") {
-                guard planned(), let raster: CGImage = value("image", on: surface) else { return false }
+                guard planned(), let raster: PrintPreviewTestArtwork = value("image", on: surface) else { return false }
                 return raster !== before
             }
             let rasterMilliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
@@ -870,14 +870,14 @@ private enum Probe {
         var observations: [String: Any] = [:]
         func measure(_ phase: String, mode: PDFPrintMode, usingSourcePaper: Bool,
                      action: () throws -> Void) async throws {
-            let beforeImage: CGImage? = value("image", on: surface)
+            let beforeImage: PrintPreviewTestArtwork? = value("image", on: surface)
             let beforeBytes = liveMallocBytes()
             let start = DispatchTime.now().uptimeNanoseconds
             try action()
             let actionEnd = DispatchTime.now().uptimeNanoseconds
             try await wait("rendering \(phase)") {
                 guard let options: PDFPrintOptions = value("options", on: controller),
-                      let image: CGImage = value("image", on: surface) else { return false }
+                      let image: PrintPreviewTestArtwork = value("image", on: surface) else { return false }
                 return image !== beforeImage && options.mode == mode
             }
             window.contentView?.layoutSubtreeIfNeeded()

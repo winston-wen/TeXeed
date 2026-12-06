@@ -1,0 +1,218 @@
+{
+  "displayScroll": {
+    "dispatchMs": {
+      "before": 0.175208,
+      "after": 0.137041,
+      "pairedDiffMedian": -0.012292000000000025,
+      "pairedDiffs": [
+        -0.049917,
+        0.0016670000000000018,
+        -0.0005010000000000014,
+        -0.06312499999999999,
+        -0.012292000000000025,
+        -0.02158300000000002,
+        -0.006290999999999991
+      ]
+    },
+    "settledMs": {
+      "before": 0.226792,
+      "after": 0.164208,
+      "pairedDiffMedian": -0.02216700000000002,
+      "pairedDiffs": [
+        -0.07983399999999999,
+        0.007458999999999993,
+        4.099999999998549e-05,
+        -0.067751,
+        -0.02216700000000002,
+        -0.030334,
+        -0.009790999999999994
+      ]
+    },
+    "liveBytes": {
+      "before": 0,
+      "after": 0,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "visibleControls": {
+      "before": 9,
+      "after": 9,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "bufferScale": {
+      "before": 2,
+      "after": 2,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "inline": {
+    "dispatchMs": {
+      "before": 0.166,
+      "after": 0.595834,
+      "pairedDiffMedian": 0.4159170000000001,
+      "pairedDiffs": [
+        0.39416700000000005,
+        0.17904199999999992,
+        0.47862499999999997,
+        0.412501,
+        0.46195800000000004,
+        0.45966799999999997,
+        0.4159170000000001
+      ]
+    },
+    "settledMs": {
+      "before": 0.206458,
+      "after": 0.637959,
+      "pairedDiffMedian": 0.416416,
+      "pairedDiffs": [
+        0.381875,
+        0.142959,
+        0.46929199999999993,
+        0.41329199999999994,
+        0.44837499999999997,
+        0.46704300000000004,
+        0.416416
+      ]
+    },
+    "liveBytes": {
+      "before": 0,
+      "after": 0,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "visibleControls": {
+      "before": 9,
+      "after": 9,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "bufferScale": {
+      "before": 2,
+      "after": 2,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "reference": {
+    "dispatchMs": {
+      "before": 0.133375,
+      "after": 0.031625,
+      "pairedDiffMedian": -0.097416,
+      "pairedDiffs": [
+        -0.12170799999999998,
+        -0.05904200000000001,
+        -0.071376,
+        -0.10429100000000001,
+        -0.11425000000000002,
+        -0.097416,
+        -0.092334
+      ]
+    },
+    "settledMs": {
+      "before": 0.176792,
+      "after": 0.063792,
+      "pairedDiffMedian": -0.09208400000000001,
+      "pairedDiffs": [
+        -0.145376,
+        -0.060417000000000005,
+        -0.071917,
+        -0.111083,
+        -0.132667,
+        -0.09208400000000001,
+        -0.08858300000000001
+      ]
+    },
+    "liveBytes": {
+      "before": 0,
+      "after": 0,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "visibleControls": {
+      "before": 9,
+      "after": 9,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "bufferScale": {
+      "before": 2,
+      "after": 2,
+      "pairedDiffMedian": 0,
+      "pairedDiffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -280,6 +280,61 @@ function renderTurns(){
 }
 function sourceTextNodes(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement.closest('.same-turn-link,.heading-marker,.margin-notes,.math,svg'))nodes.push(node);}return nodes;}
 function sourceText(root){return sourceTextNodes(root).map(node=>node.nodeValue).join('');}
+function readingTableEndpoint(body,node,offset){
+ const element=node.nodeType===Node.TEXT_NODE?node.parentElement:node;
+ const cell=element?.closest('td,th'),table=cell?.closest('table');
+ if(!table||!body.contains(table)||element.closest('.math,svg'))return null;
+ const prefix=document.createRange();prefix.selectNodeContents(cell);prefix.setEnd(node,offset);
+ const fragment=prefix.cloneContents();fragment.querySelectorAll('.same-turn-link,.heading-marker,.margin-notes,.math,svg').forEach(el=>el.remove());
+ return {table:[...body.querySelectorAll('table')].indexOf(table),row:cell.parentElement.rowIndex,column:cell.cellIndex,
+  offset:fragment.textContent.length};
+}
+function legacyTableEndpoint(turn,source){
+ if(!Number.isInteger(source.endTextOffset)||!Number.isInteger(source.endMediaIndex))return null;
+ const original=document.createElement('template');original.innerHTML=svgHtml(turn);
+ const body=original.content.getElementById(source.endBlock||source.block)?.querySelector('.passage-body');
+ if(!body)return null;
+ const table=body.querySelectorAll('.math,img,table')[source.endMediaIndex];
+ if(!table?.matches('table'))return null;
+ let offset=source.endTextOffset;
+ for(const node of sourceTextNodes(body)){
+  if(offset<=node.length)return table.contains(node)?readingTableEndpoint(body,node,offset):null;
+  offset-=node.length;
+ }
+ return null;
+}
+function revealRevisedTableEndpoint(turn,source,passage){
+ if(!turn.readingRevisions?.length||source.preview?.kind==='formula')return false;
+ const location=source.tableEndpoint||(source.preview?.kind==='table'?legacyTableEndpoint(turn,source):null);
+ if(!location||![location.table,location.row,location.column,location.offset].every(n=>Number.isSafeInteger(n)&&n>=0))return false;
+ const table=passage?.querySelectorAll('.passage-body table')[location.table];
+ const cell=table?.rows[location.row]?.cells[location.column],wrap=cell?.closest('.table-wrap');
+ if(!wrap)return false;
+ const nodes=sourceTextNodes(cell);
+ let offset=location.offset,node;
+ for(const candidate of nodes){
+  node=candidate;
+  if(offset<=candidate.length)break;
+  offset-=candidate.length;
+  // Clamp an endpoint in text that the new draft shortened.
+  if(candidate===nodes.at(-1))offset=candidate.length;
+ }
+ if(!node)return false;
+ // Do not leave a caret in the middle of a surrogate pair or composed glyph.
+ const value=node.nodeValue;
+ if(typeof Intl.Segmenter==='function'&&offset<value.length){
+  offset=new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(value).containing(offset)?.index??offset;
+ }
+ const range=document.createRange();range.setStart(node,offset);range.collapse(true);
+ const area=$('reader');
+ cancelReadingRestore();lastReaderBounds=area.getBoundingClientRect();readerRounding=0;chromeScrollOffset=null;
+ const caret=range.getBoundingClientRect(),clip=wrap.getBoundingClientRect();
+ if(caret.left<clip.left+4)wrap.scrollLeft+=caret.left-clip.left-4;
+ else if(caret.right>clip.right-4)wrap.scrollLeft+=caret.right-clip.right+4;
+ area.scrollTop+=caret.top-lastReaderBounds.top+(caret.height-lastReaderBounds.height)/2;
+ getSelection()?.collapse(node,offset);
+ return true;
+}
 function addSameTurnLinks(){
  const turns=current().turns,positions=new Map();
  const incoming=turns.flatMap((turn,index)=>(turn.request?.annotations||turn.annotations||[]).map((entry,i)=>({turn,index,entry,key:'turn:'+turn.id+':'+(entry.id||i)})));
@@ -628,7 +683,7 @@ function showWholeFormulaSelection(target,selectObject=false){
 function targetContext(target,event,selectMedia=true){
  const p=target.closest('.passage'),answer=target.closest('.answer');if(!p||!answer)return null;
  const sel=window.getSelection(),media=target.closest('.math,img,table'),body=p.querySelector('.passage-body');
- let quote='',copyQuote='',selected=false,startBlock=p.id,endBlock,endTextOffset,endMediaIndex,endInMedia=false;
+ let quote='',copyQuote='',selected=false,startBlock=p.id,endBlock,endTextOffset,endMediaIndex,tableEndpoint,endInMedia=false;
  if(sel?.rangeCount&&!sel.isCollapsed){
   const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement,end=r.endContainer.nodeType===1?r.endContainer:r.endContainer.parentElement;
   const inside=!event||Array.from(r.getClientRects()).some(rect=>event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom);
@@ -638,7 +693,8 @@ function targetContext(target,event,selectMedia=true){
    const imageOnly=media?.matches('img')&&fragment.childNodes.length===1&&fragment.firstChild.matches?.('img');
    quote=imageOnly?serialize(fragment).trim():serialize(fragment);copyQuote=serializeReadingClipboard(fragment);selected=true;startBlock=start.closest('.passage')?.id||p.id;endInMedia=imageOnly||!!media?.contains(r.endContainer);
    const block=end.closest('.passage'),endBody=block?.querySelector('.passage-body');
-   if(endBody?.contains(r.endContainer)){const prefix=document.createRange();prefix.selectNodeContents(endBody);prefix.setEnd(r.endContainer,r.endOffset);const fragment=prefix.cloneContents();fragment.querySelectorAll('.same-turn-link,.heading-marker,.margin-notes,.math,svg').forEach(el=>el.remove());endBlock=block.id;endTextOffset=fragment.textContent.length;}
+   if(endBody?.contains(r.endContainer)){const prefix=document.createRange();prefix.selectNodeContents(endBody);prefix.setEnd(r.endContainer,r.endOffset);const fragment=prefix.cloneContents();fragment.querySelectorAll('.same-turn-link,.heading-marker,.margin-notes,.math,svg').forEach(el=>el.remove());endBlock=block.id;endTextOffset=fragment.textContent.length;
+    tableEndpoint=readingTableEndpoint(endBody,r.endContainer,r.endOffset);}
   }
  }
  const unit=media?.matches('table')?media:target.closest('p,li,blockquote,h1,h2,h3,h4,h5,h6,.equation')||body;
@@ -657,7 +713,7 @@ function targetContext(target,event,selectMedia=true){
  const child=target.closest('.passage-body > *'),index=Array.from(body.children).indexOf(child);
  const revisionBlock=index>0?p.id+'-sub'+index:p.id;
  const equationId=media&&(!selected||quote.trim()===serialize(media).trim())?media.closest('.equation')?.id:undefined;
- return {block:startBlock,revisionBlock,equationId,tableObject:!selected&&selectMedia&&media?.matches('table'),quote,copyQuote,selected:selected||!!media&&selectMedia,turn:answer.dataset.turn,endBlock,endTextOffset,endMediaIndex,paragraph,preview};
+ return {block:startBlock,revisionBlock,equationId,tableObject:!selected&&selectMedia&&media?.matches('table'),quote,copyQuote,selected:selected||!!media&&selectMedia,turn:answer.dataset.turn,endBlock,endTextOffset,endMediaIndex,tableEndpoint,paragraph,preview};
 }
 function addAnnotation(ctx){if(!ctx?.selected||!ctx.quote.trim())return;const c=current();if(!canReferenceTurn(c.turns.find(turn=>turn.id===ctx.turn)))return;const e={id:crypto.randomUUID(),number:c.next++,title:'AI 回答批注',question:'',selected:true,state:'待提交',sources:[],pdf:[],block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,citation:window.turnRevision?.citationAt(ctx)};c.entries.push(e);renderEntries();record('add-answer-annotation',{number:e.number,quote:e.quote});openEditor(e.id);}
 let answerMarking=false;
@@ -684,7 +740,8 @@ function branchOriginHtml(source){
 }
 function openBranchFrom(ctx){
  if(running||!ctx?.quote.trim())return;const parent=current(),index=parent.turns.findIndex(turn=>turn.id===ctx.turn);if(!canReferenceTurn(parent.turns[index]))return;
- const source={parentId:parent.id,turn:ctx.turn,block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,quote:ctx.quote,preview:ctx.preview};
+ const source={parentId:parent.id,turn:ctx.turn,block:ctx.block,endBlock:ctx.endBlock,endTextOffset:ctx.endTextOffset,endMediaIndex:ctx.endMediaIndex,
+  ...(ctx.tableEndpoint?{tableEndpoint:ctx.tableEndpoint}:{}),quote:ctx.quote,preview:ctx.preview};
  const inherited=[...(parent.inheritedContext||[]),...parent.turns.slice(0,index+1).map(turn=>({question:turn.question,answer:window.turnRevision?.snapshot(turn)??turn.answer,annotations:turn.annotations||[],...(turn.decisions?.length?{decisions:turn.decisions}:{})}))];
  const entry={id:crypto.randomUUID(),number:1,title:'追问来源',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,block:null,sourceLocked:true};
  const child={id:crypto.randomUUID(),title:shortTitle(ctx.quote),updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
@@ -694,7 +751,9 @@ function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}
  revealFoldedTurn(turn,parent.turns);openConversation(parent.id);cancelReadingRestore();const marker=()=>document.querySelector('[data-revision-ref="'+CSS.escape('branch:'+child.id)+'"]'),owner=()=>marker()?.closest('.passage')||$(source.block);
  if(revealHeadingAncestors(turn,owner()))renderTurns();
- scrollToReadingTarget(marker()||owner(),'center');saveReading();
+ if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner()))
+  scrollToReadingTarget(marker()||owner(),'center');
+ saveReading();
 }
 function revealHeadingAncestors(turn,target){
  const passage=target?.closest('.passage'),answer=passage?.closest('.answer');

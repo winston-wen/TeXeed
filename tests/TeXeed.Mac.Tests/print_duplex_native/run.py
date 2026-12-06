@@ -28,8 +28,10 @@ def compile_probe(folder, binary, candidate):
         optional_source = folder / name
         if optional_source.is_file():
             sources.append(optional_source)
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags, *sources,
-                    HERE / "Probe.swift", "-o", binary], check=True, timeout=120)
+    document = (folder / "PDFPrintDocument.swift").read_text()
+    artwork = ["-D", "TEXEED_VECTOR_PRINT_PROBE"] if "class PDFPrintArtwork:" in document else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *artwork, *flags, *sources,
+                    HERE.parent / "PrintPreviewTestArtwork.swift", HERE / "Probe.swift", "-o", binary], check=True, timeout=120)
 
 
 def main():

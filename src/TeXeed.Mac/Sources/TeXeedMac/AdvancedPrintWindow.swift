@@ -149,7 +149,28 @@ import UniformTypeIdentifiers
         settings.widthAnchor.constraint(greaterThanOrEqualToConstant: 380).isActive = true
         paperView.widthAnchor.constraint(greaterThanOrEqualToConstant: 390).isActive = true
         split.setHoldingPriority(.defaultHigh, forSubviewAt: 0)
-        window.contentView = split
+        let root = NSView()
+        let footer = outputFooter()
+        let border = separator()
+        for view in [split, border, footer] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            root.addSubview(view)
+        }
+        NSLayoutConstraint.activate([
+            split.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            split.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            split.topAnchor.constraint(equalTo: root.topAnchor),
+            split.bottomAnchor.constraint(equalTo: border.topAnchor),
+            border.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            border.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            border.heightAnchor.constraint(equalToConstant: 1),
+            border.bottomAnchor.constraint(equalTo: footer.topAnchor),
+            footer.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            footer.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            footer.bottomAnchor.constraint(equalTo: root.bottomAnchor)
+        ])
+        window.contentView = root
+        root.layoutSubtreeIfNeeded()
         split.adjustSubviews()
         split.setPosition(407, ofDividerAt: 0)
     }
@@ -164,9 +185,14 @@ import UniformTypeIdentifiers
         form.alignment = .leading
         form.spacing = 10
         form.edgeInsets = NSEdgeInsets(top: 15, left: 17, bottom: 16, right: 17)
+        container.translatesAutoresizingMaskIntoConstraints = false
         pane.documentView = container
         pin(form, in: container)
-        container.widthAnchor.constraint(equalTo: pane.contentView.widthAnchor).isActive = true
+        NSLayoutConstraint.activate([
+            container.topAnchor.constraint(equalTo: pane.contentView.topAnchor),
+            container.leadingAnchor.constraint(equalTo: pane.contentView.leadingAnchor),
+            container.widthAnchor.constraint(equalTo: pane.contentView.widthAnchor)
+        ])
 
         range.stringValue = "1-\(source.sizes.count)"
         range.placeholderString = "例如 1, 3, 5-8"
@@ -210,11 +236,9 @@ import UniformTypeIdentifiers
         multipleControls = conditional([row("每张", nUp, order), border])
         bookletControls = conditional([row("小册子", binding, bookletSide)])
         posterControls = conditional([row("拼接倍率 %", posterScale), row("重叠边 mm", overlap), cutMarks])
-        let setup = NSButton(title: "页面设置…", target: self, action: #selector(showPageSetup))
-        group("纸张", rows: [row("方向", orientation, setup), sourcePaper])
+        group("纸张", rows: [row("方向", orientation), sourcePaper])
         duplex.setAccessibilityLabel("双面方式")
-        let advanced = NSButton(title: "高级打印设置…", target: self, action: #selector(showAdvancedSettings))
-        group("输出", rows: [row("内容", content), row("份数", copies, collate), row("颜色", gray, advanced), row("双面", duplex)])
+        group("输出", rows: [row("内容", content), row("份数", copies, collate), row("颜色", gray), row("双面", duplex)])
 
         let buttons: [NSControl] = [device, reverse, mode, nUp, order, border, binding, bookletSide,
             cutMarks, orientation, sourcePaper, gray, content, collate, duplex] + scope + parity + scaleModes
@@ -263,8 +287,20 @@ import UniformTypeIdentifiers
 
         sheetInfo.textColor = .secondaryLabelColor
         sheetInfo.font = .systemFont(ofSize: 11)
+        for view in [toolbar, previewScroll, sheetInfo] {
+            pane.addArrangedSubview(view)
+            view.widthAnchor.constraint(equalTo: pane.widthAnchor, constant: -24).isActive = true
+        }
+        return pane
+    }
+
+    private func outputFooter() -> NSView {
+        let setup = NSButton(title: "页面设置…", target: self, action: #selector(showPageSetup))
+        let advanced = NSButton(title: "高级打印设置…", target: self, action: #selector(showAdvancedSettings))
         status.font = .systemFont(ofSize: 12)
         status.setAccessibilityLabel("打印状态")
+        status.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         printButton.target = self
         printButton.action = #selector(printPressed)
         exportButton.target = self
@@ -274,13 +310,34 @@ import UniformTypeIdentifiers
         cancelButton.isHidden = true
         dismissButton.target = self
         dismissButton.action = #selector(dismiss)
-        let footer = NSStackView(views: [NSView(), cancelButton, dismissButton, exportButton, printButton])
-        footer.spacing = 8
-        for view in [toolbar, previewScroll, sheetInfo, status, footer] {
-            pane.addArrangedSubview(view)
-            view.widthAnchor.constraint(equalTo: pane.widthAnchor, constant: -24).isActive = true
+        let footer = NSView()
+        let leading = NSStackView(views: [setup, advanced])
+        let trailing = NSStackView()
+        trailing.setViews([cancelButton, dismissButton, exportButton, printButton], in: .trailing)
+        for group in [leading, trailing] {
+            group.orientation = .horizontal
+            group.alignment = .centerY
+            group.spacing = 8
         }
-        return pane
+        for view in [leading, trailing, status] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            footer.addSubview(view)
+            NSLayoutConstraint.activate([
+                view.centerYAnchor.constraint(equalTo: footer.centerYAnchor),
+                view.topAnchor.constraint(greaterThanOrEqualTo: footer.topAnchor, constant: 6),
+                view.bottomAnchor.constraint(lessThanOrEqualTo: footer.bottomAnchor, constant: -6)
+            ])
+        }
+        let compactHeight = footer.heightAnchor.constraint(equalTo: leading.heightAnchor, constant: 12)
+        compactHeight.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            leading.leadingAnchor.constraint(equalTo: footer.leadingAnchor, constant: 16),
+            trailing.trailingAnchor.constraint(equalTo: footer.trailingAnchor, constant: -16),
+            status.leadingAnchor.constraint(equalTo: leading.trailingAnchor, constant: 12),
+            status.trailingAnchor.constraint(equalTo: trailing.leadingAnchor, constant: -12),
+            compactHeight
+        ])
+        return footer
     }
 
     private func pin(_ child: NSView, in parent: NSView) {
@@ -774,7 +831,7 @@ import UniformTypeIdentifiers
 
     private func submit(source: PDFPrintSource, faces: [PDFPrintFace], settings: PDFPrintOptions,
                         profiles: [PDFPrintDevice.Profile], duplex: PDFPrintDuplex) async throws {
-        let job = try PDFPrintDevice.job(title: source.title, profiles: profiles, faces: faces, duplex: duplex)
+        let job = try PDFPrintDevice.job(title: source.title, profiles: profiles, faces: faces, duplex: duplex, resolution: settings.dpi)
         try await printWorker {
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("texeed-spool-\(UUID().uuidString)", isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
@@ -922,7 +979,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
 @MainActor private final class AdvancedPrintPreview: NSView {
     override var acceptsFirstResponder: Bool { true }
     var layout: PDFPrintLayout? { didSet { needsDisplay = true } }
-    var image: CGImage? { didSet { needsDisplay = true } }
+    var image: PDFPrintArtwork? { didSet { needsDisplay = true } }
     var scale: CGFloat = 1 { didSet { needsDisplay = true } }
     var onDoubleClick: (() -> Void)?
 
@@ -958,8 +1015,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
         context.fill(frame)
         context.restoreGState()
         if let image {
-            context.interpolationQuality = .high
-            context.draw(image, in: frame)
+            image.draw(in: frame, to: context)
         }
         let guide = layout.printable
         let outline = CGRect(x: frame.minX + guide.minX * scale, y: frame.minY + (paper.height - guide.maxY) * scale,
@@ -1007,7 +1063,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
     private var imageUpdate: Task<Void, Never>?
     private(set) var faceIndex: Int
 
-    init(source: PDFPrintSource, faces: [PDFPrintFace], options: PDFPrintOptions, index: Int, image: CGImage?) {
+    init(source: PDFPrintSource, faces: [PDFPrintFace], options: PDFPrintOptions, index: Int, image: PDFPrintArtwork?) {
         self.source = source
         self.faces = faces
         self.options = options
@@ -1057,7 +1113,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
 
     required init?(coder: NSCoder) { nil }
 
-    private func renderFace(image: CGImage? = nil) {
+    private func renderFace(image: PDFPrintArtwork? = nil) {
         imageUpdate?.cancel()
         let face = faces[faceIndex]
         number.integerValue = faceIndex + 1
@@ -1072,7 +1128,7 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
         let options = self.options
         imageUpdate = Task { [weak self] in
             do {
-                let rendered = try await printWorker { try PDFPrintDocument.preview(source: source, face: face, options: options, dpi: 120) }
+                let rendered = try await printWorker { try PDFPrintDocument.preview(source: source, face: face, options: options) }
                 try Task.checkCancellation()
                 self?.surface.image = rendered
             } catch is CancellationError { return }

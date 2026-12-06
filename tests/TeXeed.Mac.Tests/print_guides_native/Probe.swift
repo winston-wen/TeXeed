@@ -12,9 +12,31 @@ private struct Timing: Encodable {
     let netLiveMallocBytes: Int
 }
 
+private struct SourcePixels: Encodable {
+    let bounds: [Int]
+    let interiorGray: UInt8
+    let darkPixels: Int
+}
+
 private struct Snapshot {
     let on: [UInt8]
     let off: [UInt8]
+
+    func sourcePixels(width: Int, maximumGray: UInt8) -> SourcePixels {
+        let height = off.count / width
+        var minX = width, minY = height, maxX = -1, maxY = -1, count = 0
+        for (index, gray) in off.enumerated() where gray <= maximumGray {
+            let x = index % width, y = index / width
+            minX = min(minX, x)
+            minY = min(minY, y)
+            maxX = max(maxX, x)
+            maxY = max(maxY, y)
+            count += 1
+        }
+        guard count > 0 else { return SourcePixels(bounds: [], interiorGray: 255, darkPixels: 0) }
+        let center = ((minY + maxY) / 2) * width + (minX + maxX) / 2
+        return SourcePixels(bounds: [minX, minY, maxX, maxY], interiorGray: off[center], darkPixels: count)
+    }
 
     var marksOnWhite: Int {
         zip(on, off).lazy.filter { $0 < 255 && $1 == 255 }.count
@@ -57,6 +79,8 @@ private struct Comparison: Encodable {
         var closed = open
         closed.cutMarks = false
         var cases: [String: ColorCase] = [:]
+        var previewContent: [String: SourcePixels] = [:]
+        var exportContent: [String: SourcePixels] = [:]
         for (color, label) in [(PDFPrintColor.color, "color"), (.gray, "gray"), (.monochrome, "monochrome")] {
             settings.color = color
             let (previewOn, previewTime) = try measure { try PDFPrintDocument.preview(source: source, face: open, options: settings) }
@@ -65,11 +89,16 @@ private struct Comparison: Encodable {
             let offPath = folder.appendingPathComponent(label + "-off.pdf")
             let (_, exportTime) = try measure { try PDFPrintDocument.write(source: source, faces: [open], options: settings, to: onPath) }
             try PDFPrintDocument.write(source: source, faces: [closed], options: settings, to: offPath)
-            cases[label] = ColorCase(
-                preview: Snapshot(on: try pixels(previewOn), off: try pixels(previewOff)),
-                export: Snapshot(on: try exportedPixels(onPath), off: try exportedPixels(offPath)),
-                timings: ["preview": previewTime, "export": exportTime]
-            )
+            let preview = Snapshot(on: try pixels(previewOn), off: try pixels(previewOff))
+            let export = Snapshot(on: try exportedPixels(onPath), off: try exportedPixels(offPath))
+            cases[label] = ColorCase(preview: preview, export: export,
+                                    timings: ["preview": previewTime, "export": exportTime])
+            // A half-tone edge may be a solid pixel in vector output and covered fractionally
+            // in the historical raster. Measure black-and-white ink at the binary midpoint.
+            let ink: UInt8 = color == .monochrome ? 127 : 224
+            previewContent[label] = preview.sourcePixels(width: printPreviewPixelTestSize(previewOff, dpi: 110).width,
+                                                         maximumGray: ink)
+            exportContent[label] = export.sourcePixels(width: exportPixelWidth, maximumGray: ink)
         }
         guard let color = cases["color"], let gray = cases["gray"], let mono = cases["monochrome"] else {
             throw Failure("Missing poster color cases")
@@ -96,6 +125,9 @@ private struct Comparison: Encodable {
             }
         }
         struct Result: Encodable {
+            let artworkBackend: String
+            let previewContent: [String: SourcePixels]
+            let exportContent: [String: SourcePixels]
             let previewsOnWhite: [String: Int]
             let exportsOnWhite: [String: Int]
             let previewsWithoutGuidesSHA256: [String: String]
@@ -104,7 +136,15 @@ private struct Comparison: Encodable {
             let exportCoordinates: Comparison
             let timings: [String: [String: Timing]]
         }
+        #if TEXEED_VECTOR_PRINT_PROBE
+        let artworkBackend = "vector"
+        #else
+        let artworkBackend = "raster"
+        #endif
         let result = Result(
+            artworkBackend: artworkBackend,
+            previewContent: previewContent,
+            exportContent: exportContent,
             previewsOnWhite: cases.mapValues { $0.preview.marksOnWhite },
             exportsOnWhite: cases.mapValues { $0.export.marksOnWhite },
             previewsWithoutGuidesSHA256: cases.mapValues { $0.preview.withoutGuidesSHA256 },
@@ -131,21 +171,27 @@ private struct Comparison: Encodable {
                           monochromePixelsAtGrayGuide: overlap)
     }
 
+    private static let exportPixelWidth = 992
+
     private static func exportedPixels(_ url: URL) throws -> [UInt8] {
         guard let document = CGPDFDocument(url as CFURL), document.numberOfPages == 1,
               let page = document.page(at: 1) else { throw Failure("Could not open the exported poster face") }
-        let size = page.getBoxRect(.mediaBox)
-        guard abs(size.width - 595.28) < 0.1, abs(size.height - 841.89) < 0.1 else {
-            throw Failure("The export changed the A4 page box")
+        let paper = page.getBoxRect(.mediaBox)
+        guard paper.origin == .zero, page.rotationAngle == 0,
+              abs(paper.width - 595.28) < 0.1, abs(paper.height - 841.89) < 0.1 else {
+            throw Failure("The export changed the unrotated A4 page box")
         }
-        return try pixels(width: 992, height: 1403) { context, box in
-            context.concatenate(page.getDrawingTransform(.mediaBox, rect: box, rotate: 0, preserveAspectRatio: false))
+        return try pixels(width: exportPixelWidth, height: 1403) { context, box in
+            // Sample the whole zero-origin A4 face. getDrawingTransform may
+            // center the unscaled page in a larger rectangle instead.
+            context.scaleBy(x: box.width / paper.width, y: box.height / paper.height)
             context.drawPDFPage(page)
         }
     }
 
-    private static func pixels(_ image: CGImage) throws -> [UInt8] {
-        try pixels(width: image.width, height: image.height) { $0.draw(image, in: $1) }
+    private static func pixels(_ image: PrintPreviewTestArtwork) throws -> [UInt8] {
+        let (width, height) = printPreviewPixelTestSize(image, dpi: 110)
+        return try pixels(width: width, height: height) { drawPrintPreviewForPixelTest(image, in: $1, to: $0) }
     }
 
     private static func pixels(width: Int, height: Int, draw: (CGContext, CGRect) -> Void) throws -> [UInt8] {

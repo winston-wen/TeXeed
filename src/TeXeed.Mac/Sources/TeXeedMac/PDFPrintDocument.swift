@@ -55,9 +55,9 @@ struct PDFPrintSource: Sendable {
 }
 
 enum PDFPrintDocument {
-    static func preview(source: PDFPrintSource, face: PDFPrintFace, options: PDFPrintOptions, dpi: Int = 110) throws -> CGImage {
+    static func preview(source: PDFPrintSource, face: PDFPrintFace, options: PDFPrintOptions) throws -> PDFPrintArtwork {
         let document = try PDFPrintSource.load(source.data)
-        return try render(face: face, source: source, document: document, options: options, dpi: dpi)
+        return PDFPrintArtwork(source: source, document: document, face: face, options: options)
     }
 
     static func write(source: PDFPrintSource, faces: [PDFPrintFace], options: PDFPrintOptions, to destination: URL) throws {
@@ -78,14 +78,12 @@ enum PDFPrintDocument {
             for face in faces {
                 try Task.checkCancellation()
                 try autoreleasepool {
-                    let image = try render(face: face, source: source, document: document, options: options, dpi: options.dpi)
                     var box = CGRect(origin: .zero, size: face.layout.paper)
                     let boxBytes = Data(bytes: &box, count: MemoryLayout<CGRect>.size)
                     let attributes = [kCGPDFContextMediaBox as String: boxBytes] as CFDictionary
                     output.beginPDFPage(attributes)
-                    output.interpolationQuality = .high
-                    output.draw(image, in: box)
-                    output.endPDFPage()
+                    defer { output.endPDFPage() }
+                    try draw(face: face, source: source, document: document, options: options, in: output)
                 }
             }
         }
@@ -108,37 +106,65 @@ enum PDFPrintDocument {
         return false
     }
 
-    private static func render(face: PDFPrintFace, source: PDFPrintSource, document: PDFDocument,
-                               options: PDFPrintOptions, dpi: Int) throws -> CGImage {
-        let paper = face.layout.paper
-        let pixels = dpi <= 120 ? 4.0 * 1024 * 1024 : 32.0 * 1024 * 1024
-        let scale = min(Double(dpi) / 72, sqrt(pixels / (paper.width * paper.height)), 10_000 / max(paper.width, paper.height))
-        let width = max(1, Int(floor(paper.width * scale)))
-        let height = max(1, Int(floor(paper.height * scale)))
-        let gray = options.color != .color
-        let colorSpace = gray ? CGColorSpaceCreateDeviceGray() : CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-        let alpha = gray ? CGImageAlphaInfo.none : CGImageAlphaInfo.noneSkipLast
-        guard let image = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                    bytesPerRow: 0, space: colorSpace, bitmapInfo: alpha.rawValue) else {
-            throw PDFPrintIssue(message: "无法为这一打印面分配图像空间。")
-        }
-        image.scaleBy(x: CGFloat(width) / paper.width, y: CGFloat(height) / paper.height)
-        try draw(face: face, source: source, document: document, options: options, in: image)
-        guard let rendered = image.makeImage() else { throw PDFPrintIssue(message: "无法生成这一打印面的图像。") }
-        return rendered
-    }
-
-    private static func draw(face: PDFPrintFace, source: PDFPrintSource, document: PDFDocument,
+    fileprivate static func draw(face: PDFPrintFace, source: PDFPrintSource, document: PDFDocument,
                              options: PDFPrintOptions, in context: CGContext) throws {
         let paper = face.layout.paper
-        context.setFillColor(gray: 1, alpha: 1)
-        context.fill(CGRect(origin: .zero, size: paper))
+        let box = CGRect(origin: .zero, size: paper)
+        func placeContents() throws {
+            context.setFillColor(gray: 1, alpha: 1)
+            context.fill(box)
+            context.saveGState()
+            defer { context.restoreGState() }
+            if face.rotate180 {
+                context.translateBy(x: paper.width, y: paper.height)
+                context.scaleBy(x: -1, y: -1)
+            }
+            try drawContents(face: face, source: source, document: document, options: options, in: context)
+        }
+        try placeContents()
+        if options.color != .color {
+            // A neutral Color blend keeps the paper's luminosity without flattening the PDF.
+            blendPaper(box, gray: 0, mode: .color, in: context)
+        }
+        if options.color == .monochrome {
+            // Burn the lower half to zero, then amplify the upper half.
+            // Avoid white as the dodge operand: PDF renderers differ at 0/0.
+            blendPaper(box, gray: 128.0 / 255, mode: .colorBurn, in: context)
+            blendPaper(box, gray: 254.5 / 255, mode: .colorDodge, in: context)
+        }
+        // Poster guides are added after conversion and rotate with the imposition.
+        if face.cutMarks {
+            context.saveGState()
+            defer { context.restoreGState() }
+            if face.rotate180 {
+                context.translateBy(x: paper.width, y: paper.height)
+                context.scaleBy(x: -1, y: -1)
+            }
+            let guide = face.layout.printable.flipped(in: paper.height)
+            let overlap = PDFPrintPlan.points(options.overlapMm)
+            context.setStrokeColor(gray: 0.5, alpha: 1)
+            context.setLineWidth(0.375)
+            context.setLineDash(phase: 0, lengths: [3, 2])
+            context.stroke(guide)
+            context.move(to: CGPoint(x: guide.maxX - overlap, y: guide.minY))
+            context.addLine(to: CGPoint(x: guide.maxX - overlap, y: guide.maxY))
+            context.move(to: CGPoint(x: guide.minX, y: guide.minY + overlap))
+            context.addLine(to: CGPoint(x: guide.maxX, y: guide.minY + overlap))
+            context.strokePath()
+        }
+    }
+
+    private static func blendPaper(_ paper: CGRect, gray: CGFloat, mode: CGBlendMode, in context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
-        if face.rotate180 {
-            context.translateBy(x: paper.width, y: paper.height)
-            context.scaleBy(x: -1, y: -1)
-        }
+        context.setBlendMode(mode)
+        context.setFillColor(red: gray, green: gray, blue: gray, alpha: 1)
+        context.fill(paper)
+    }
+
+    private static func drawContents(face: PDFPrintFace, source: PDFPrintSource, document: PDFDocument,
+                                     options: PDFPrintOptions, in context: CGContext) throws {
+        let paper = face.layout.paper
         for item in face.items {
             try Task.checkCancellation()
             guard let page = document.page(at: item.page), let reference = page.pageRef else {
@@ -171,29 +197,33 @@ enum PDFPrintDocument {
             }
             context.restoreGState()
         }
-        // Poster guides are added to the sheet after converting its contents to black and white.
-        if options.color == .monochrome, let bytes = context.data?.assumingMemoryBound(to: UInt8.self) {
-            let width = context.width
-            let stride = context.bytesPerRow
-            for row in 0..<context.height {
-                if row % 128 == 0 { try Task.checkCancellation() }
-                let start = bytes.advanced(by: row * stride)
-                for index in 0..<width { start[index] = start[index] >= 128 ? 255 : 0 }
-            }
-        }
-        if face.cutMarks {
-            let guide = face.layout.printable.flipped(in: paper.height)
-            let overlap = PDFPrintPlan.points(options.overlapMm)
-            context.setStrokeColor(gray: 0.5, alpha: 1)
-            context.setLineWidth(0.375)
-            context.setLineDash(phase: 0, lengths: [3, 2])
-            context.stroke(guide)
-            context.move(to: CGPoint(x: guide.maxX - overlap, y: guide.minY))
-            context.addLine(to: CGPoint(x: guide.maxX - overlap, y: guide.maxY))
-            context.move(to: CGPoint(x: guide.minX, y: guide.minY + overlap))
-            context.addLine(to: CGPoint(x: guide.maxX, y: guide.minY + overlap))
-            context.strokePath()
-        }
+    }
+}
+
+// The worker opens a read-only document, then transfers this face to the main
+// actor. Preview views reuse it without recording and importing a second PDF.
+final class PDFPrintArtwork: @unchecked Sendable {
+    private let source: PDFPrintSource
+    private let document: PDFDocument
+    private let face: PDFPrintFace
+    private let options: PDFPrintOptions
+
+    fileprivate init(source: PDFPrintSource, document: PDFDocument, face: PDFPrintFace, options: PDFPrintOptions) {
+        self.source = source
+        self.document = document
+        self.face = face
+        self.options = options
+    }
+
+    var size: CGSize { face.layout.paper }
+
+    func draw(in rect: CGRect, to context: CGContext) {
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.clip(to: rect)
+        context.translateBy(x: rect.minX, y: rect.minY)
+        context.scaleBy(x: rect.width / size.width, y: rect.height / size.height)
+        try? PDFPrintDocument.draw(face: face, source: source, document: document, options: options, in: context)
     }
 }
 

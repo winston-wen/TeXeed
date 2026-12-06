@@ -1637,6 +1637,9 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func keyDown(with event: NSEvent) {
         userInteraction?(event)
+        if event.keyCode == 109, !event.isARepeat,
+           event.modifierFlags.intersection([.control, .shift, .command, .option]) == .shift,
+           openSourceContextMenuFromKeyboard() { return }
         if handleSourceLineShortcut(event) { return }
         if isAnnotationMarking, event.keyCode == 53 {
             cancelAnnotation?()
@@ -1769,6 +1772,21 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         sourceContextMenu(selection: annotationRanges)
     }
 
+    private func openSourceContextMenuFromKeyboard() -> Bool {
+        guard hasSourceDocument, !hasMarkedText(), let window, window.firstResponder === self,
+              !isHiddenOrHasHiddenAncestor else { return false }
+        let viewport = visibleRect
+        guard !viewport.isEmpty else { return false }
+
+        let caret = NSRange(location: sourceContextCaret, length: 0)
+        let screen = firstRect(forCharacterRange: caret, actualRange: nil)
+        let box = convert(window.convertFromScreen(screen), from: nil)
+        let point = NSPoint(x: min(max(box.minX, viewport.minX), viewport.maxX),
+                            y: min(max(isFlipped ? box.maxY : box.minY, viewport.minY), viewport.maxY))
+        sourceContextMenu(selection: annotationRanges).popUp(positioning: nil, at: point, in: self)
+        return true
+    }
+
     private func prepareSourceContextMenu(for event: NSEvent) -> [NSRange] {
         userInteraction?(event)
         return contextSelection(at: convert(event.locationInWindow, from: nil))
@@ -1827,13 +1845,17 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             }
             if hit { return ranges }
         }
-        let primary = selectedRange()
-        let towardEnd = hasAdditionalCarets || trackedSourceAnchor(for: primary) == primary.location
-        let location = towardEnd ? NSMaxRange(primary) : primary.location
+        let location = sourceContextCaret
         clearAdditionalCarets()
         setSelectedRange(NSRange(location: location, length: 0))
         sourceSelectionAnchor = nil
         return []
+    }
+
+    private var sourceContextCaret: Int {
+        let primary = selectedRange()
+        let towardEnd = hasAdditionalCarets || trackedSourceAnchor(for: primary) == primary.location
+        return towardEnd ? NSMaxRange(primary) : primary.location
     }
 
     private func trackedSourceAnchor(for selection: NSRange) -> Int? {

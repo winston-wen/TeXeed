@@ -35,7 +35,7 @@ private enum Probe {
                 try await run(app, hidden: hidden)
                 if hidden {
                     let after = NSWorkspace.shared.frontmostApplication?.processIdentifier
-                    let recordsForeground = CommandLine.arguments.contains { $0.hasPrefix("--gutter-context") || $0.hasPrefix("--typing-pairs") }
+                    let recordsForeground = CommandLine.arguments.contains { $0.hasPrefix("--gutter-context") || $0.hasPrefix("--typing-pairs") || $0.hasPrefix("--keyboard-context") }
                     try check(!app.isActive && after != ProcessInfo.processInfo.processIdentifier && (recordsForeground || after == foreground),
                               "The AppKit probe observed unexpected activation")
                 }
@@ -66,8 +66,10 @@ private enum Probe {
         }
         let gutterBefore = CommandLine.arguments.contains("--gutter-context-before")
         let gutterContext = gutterBefore || CommandLine.arguments.contains("--gutter-context")
-        let openingText = try gutterContext ? require(String(data: saved, encoding: .utf8), "Missing UTF-8 TeX fixture") : decoded(saved)
-        try check(openingText == (gutterContext ? gutterDocument : original), "Windows source fixture differs")
+        let keyboardBefore = CommandLine.arguments.contains("--keyboard-context-before")
+        let keyboardContext = keyboardBefore || CommandLine.arguments.contains("--keyboard-context")
+        let openingText = try (gutterContext || keyboardContext) ? require(String(data: saved, encoding: .utf8), "Missing UTF-8 TeX fixture") : decoded(saved)
+        try check(openingText == ((gutterContext || keyboardContext) ? gutterDocument : original), "Windows source fixture differs")
         let contextBefore = CommandLine.arguments.contains("--context-caret-before")
         let measureContextMouse = CommandLine.arguments.contains("--measure-context-caret-mouse")
         let measureContext = measureContextMouse || CommandLine.arguments.contains("--measure-context-caret")
@@ -80,11 +82,12 @@ private enum Probe {
         host.contentView = editor
         editor.openDocument(path: file.path, text: openingText)
         editor.focus()
-        if gutterContext, let offscreen = host as? UnorderedEditorWindow {
+        if (gutterContext || keyboardContext), let offscreen = host as? UnorderedEditorWindow {
             offscreen.alphaValue = 0
             offscreen.keepOffscreenFrame = true
             offscreen.setFrameOrigin(NSPoint(x: -4000, y: 50))
             offscreen.orderBack(nil)
+            editor.focus()
             try check(NSScreen.screens.allSatisfy { !$0.frame.intersects(offscreen.frame) }, "The gutter window intersects a display")
         } else if !hidden { host.orderBack(nil) }
         func nativeSource() throws -> NSTextView {
@@ -98,6 +101,12 @@ private enum Probe {
             source.setSelectedRange(NSRange(location: location, length: selectionLength))
             board.clearContents()
             board.setString("上一次", forType: .string)
+        }
+
+        if keyboardContext {
+            try await checkKeyboardContext(in: host, editor: editor, source: source, file: file, saved: saved,
+                                           before: keyboardBefore, board: board)
+            return
         }
 
         var enabled: [String: Bool] = [:]
@@ -681,6 +690,239 @@ private enum Probe {
         try check(board.data(forType: marker) == Data([1]) && editor.text == markdown && (try Data(contentsOf: file)) == saved,
                   "Local actions or whole-line source commands wrote the fixture to disk")
         print("PASS AppKit source line menu, keyboard, read-only, CRLF, undo, tagged/ordinary paste, existing selections and Markdown cell isolation")
+    }
+
+    private static func checkKeyboardContext(in window: NSWindow, editor: SourceEditor, source: NSTextView,
+                                             file: URL, saved: Data, before: Bool, board: NSPasteboard) async throws {
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        await Task.yield()
+        editor.focus()
+        window.contentView?.layoutSubtreeIfNeeded()
+        try check(window.firstResponder === source, "Source editor did not obtain the actual keyboard focus")
+        let sourceString = gutterDocument as NSString
+        let first = sourceString.range(of: "First source line.").location
+        let second = sourceString.range(of: "Second source line.").location
+        let leading = first + 4
+        let trailing = second + 8
+        let pair = NSRange(location: leading, length: trailing - leading)
+        let caret = second + 5
+        let expected = ["批注到当前会话", "撤销", "重做", "剪切", "复制", "粘贴", "全选",
+                        "切换注释", "增加缩进", "减少缩进", "查找", "替换", "格式化文档"]
+        var quotes: [AISourceQuote] = []
+        var marking = false
+        editor.onAnnotateSelection = { quotes += $0 }
+        editor.onAnnotationModeChanged = { marking = $0 }
+        let originalBounds = try require(source.enclosingScrollView?.contentView.bounds, "No source viewport")
+
+        // Observe the production popup point as well as the system menu-tracking notification.
+        let popup = try require(class_getInstanceMethod(NSMenu.self, #selector(NSMenu.popUp(positioning:at:in:))),
+                                "Could not observe AppKit menu placement")
+        typealias PopUp = @convention(c) (AnyObject, Selector, AnyObject?, NSPoint, AnyObject?) -> ObjCBool
+        let original = method_getImplementation(popup)
+        let invoke = unsafeBitCast(original, to: PopUp.self)
+        let selector = method_getName(popup)
+        var popupPoint: NSPoint?
+        var popupInSource = false
+        let hook = imp_implementationWithBlock({ menu, item, location, view in
+            MainActor.assumeIsolated {
+                popupPoint = location
+                popupInSource = view === source
+            }
+            return invoke(menu, selector, item, location, view)
+        } as @convention(block) (AnyObject, AnyObject?, NSPoint, AnyObject?) -> ObjCBool)
+        method_setImplementation(popup, hook)
+        defer { method_setImplementation(popup, original); imp_removeBlock(hook) }
+
+        var opened: UInt64?
+        var labels: [String] = []
+        var enabled: [String: Bool] = [:]
+        var selectionAtOpening: [Int]?
+        var action: String?
+        var phase = ""
+        var openingPhase = ""
+        let observer = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { note in
+            MainActor.assumeIsolated {
+                guard let menu = note.object as? NSMenu else { return }
+                opened = DispatchTime.now().uptimeNanoseconds
+                openingPhase = phase
+                let items = menu.items.filter { !$0.isSeparatorItem }
+                labels = items.map(\.title)
+                enabled = Dictionary(uniqueKeysWithValues: items.map { ($0.title, $0.isEnabled) })
+                let range = source.selectedRange()
+                selectionAtOpening = [range.location, range.length]
+                let request = action
+                let timer = Timer(timeInterval: 0.022, repeats: false) { _ in
+                    MainActor.assumeIsolated {
+                        menu.cancelTrackingWithoutAnimation()
+                        if let request, let item = menu.item(withTitle: request), item.isEnabled {
+                            menu.performActionForItem(at: menu.index(of: item))
+                        }
+                    }
+                }
+                RunLoop.main.add(timer, forMode: .eventTracking)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        func sendKey(_ code: UInt16, _ symbol: String, _ modifiers: NSEvent.ModifierFlags = []) throws {
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: symbol, charactersIgnoringModifiers: symbol, isARepeat: false, keyCode: code), "Missing source key")
+            window.sendEvent(event)
+        }
+        func select(from: Int, to: Int) throws {
+            source.setSelectedRange(NSRange(location: from, length: 0))
+            for _ in 0..<abs(to - from) { try sendKey(to < from ? 123 : 124, to < from ? "\u{F702}" : "\u{F703}", .shift) }
+            try check(source.selectedRange() == NSRange(location: min(from, to), length: abs(from - to)),
+                      "Native arrows did not prepare the intended selection")
+        }
+        func rectangle(at offset: Int) -> NSRect {
+            let screen = source.firstRect(forCharacterRange: NSRange(location: offset, length: 0), actualRange: nil)
+            return source.convert(window.convertFromScreen(screen), from: nil)
+        }
+        func snapshot(_ operation: () throws -> Void) async throws -> [String: Any] {
+            opened = nil; labels = []; enabled = [:]; popupPoint = nil; popupInSource = false
+            selectionAtOpening = nil; openingPhase = ""
+            let memory = heap()
+            let start = DispatchTime.now().uptimeNanoseconds
+            try operation()
+            let dispatched = DispatchTime.now().uptimeNanoseconds
+            try await Task.sleep(for: .milliseconds(45))
+            window.contentView?.layoutSubtreeIfNeeded()
+            let settled = DispatchTime.now().uptimeNanoseconds
+            let liveBytes = heap() - memory
+            let visible = views(editor).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            let range = source.selectedRange()
+            return ["opened": opened != nil, "items": labels, "enabled": enabled, "phase": openingPhase,
+                    "popupPointInSource": (popupInSource ? popupPoint.map { [$0.x, $0.y] } : nil) as Any? ?? NSNull(),
+                    "menuStartMs": opened.map { Double($0 - start) / 1e6 } as Any? ?? NSNull(),
+                    "inputReturnedMs": Double(dispatched - start) / 1e6, "settledMs": Double(settled - start) / 1e6,
+                    "netLiveMallocBytes": liveBytes, "visibleControls": visible.filter { $0 is NSControl }.count,
+                    "visibleEditorViews": visible.count, "menuItems": labels.count,
+                    "selectionAtOpening": selectionAtOpening as Any? ?? NSNull(),
+                    "selection": [range.location, range.length],
+                    "copied": board.string(forType: .string) ?? "",
+                    "sourceFocused": window.firstResponder === source]
+        }
+        func menuIsCorrect(clipboardAvailable: Bool = true, editable: Bool = true, cutAllowed: Bool = true) throws {
+            try check(labels == expected && enabled["批注到当前会话"] == true && enabled["复制"] == true &&
+                      enabled["全选"] == true && enabled["撤销"] == false && enabled["重做"] == false &&
+                      enabled["剪切"] == cutAllowed && enabled["粘贴"] == (editable && clipboardAvailable),
+                      "Wrong context actions: \(labels), \(enabled)")
+        }
+        let resetBoard = {
+            board.clearContents()
+            board.setString("上一次", forType: .string)
+        }
+        var evidence: [String: Any] = [:]
+        let draft = "\n% unsaved footer"
+        source.insertText(draft, replacementRange: NSRange(location: sourceString.length, length: 0))
+        source.undoManager?.removeAllActions()
+        for (name, from, to, command) in [
+            ("reverseCopy", trailing, leading, "复制"),
+            ("forwardCopy", leading, trailing, "复制"),
+            ("caretLineCopy", caret, caret, "复制"),
+            ("reverseAnnotate", trailing, leading, "批注到当前会话"),
+            ("caretBeginAnnotate", caret, caret, "批注到当前会话"),
+        ] {
+            try select(from: from, to: to)
+            resetBoard()
+            action = command
+            phase = "key"
+            let result = try await snapshot { try sendKey(109, "\u{F70D}", .shift) }
+            let currentSelection = command == "复制" && name == "caretLineCopy"
+                ? NSRange(location: caret, length: 0) : NSRange(location: min(from, to), length: abs(from - to))
+            try check((opened != nil) == !before && source.selectedRange() == currentSelection &&
+                      window.firstResponder === source, "Keyboard menu altered the source selection or focus: \(result)")
+            if before {
+                try check(board.string(forType: .string) == "上一次" && quotes.isEmpty && !marking,
+                          "In the baseline the missing menu ran an action")
+            } else {
+                try menuIsCorrect()
+                try check(selectionAtOpening == [currentSelection.location, currentSelection.length] && openingPhase == "key",
+                          "The menu did not retain the current range at opening")
+                let expectedPosition = rectangle(at: to)
+                let expectedY = source.isFlipped ? expectedPosition.maxY : expectedPosition.minY
+                let point = try require(popupPoint, "No actual AppKit popup position")
+                try check(popupInSource && abs(point.x - expectedPosition.minX) < 0.5 && abs(point.y - expectedY) < 0.5,
+                          "Menu did not use the active selection end \(to): saw \(point), expected \(expectedPosition)")
+                if name == "caretLineCopy" {
+                    try check(board.string(forType: .string) == "Second source line.\r\n" &&
+                              board.data(forType: marker) == Data([1]), "No caret-line copy")
+                } else if command == "复制" {
+                    try check(board.string(forType: .string) == sourceString.substring(with: pair) &&
+                              board.data(forType: marker) == nil, "Selected Copy changed the selected source")
+                } else if name == "reverseAnnotate" {
+                    try check(quotes.count == 1 && quotes[0].text == sourceString.substring(with: pair) &&
+                              quotes[0].offset == leading && quotes[0].startLine == 3 && quotes[0].endLine == 4,
+                              "Annotation did not capture the actual reverse selection")
+                    quotes.removeAll()
+                } else {
+                    try check(marking && quotes.isEmpty, "Caret annotation did not enter range selection")
+                    editor.cancelAnnotation()
+                }
+            }
+            evidence[name] = result
+        }
+
+        for control in [false, true] {
+            try select(from: trailing, to: leading)
+            resetBoard()
+            action = "复制"
+            let outside = try point(on: NSRange(location: second + 13, length: 1), in: source)
+            let result = try await snapshot {
+                let flags: NSEvent.ModifierFlags = control ? .control : []
+                phase = "press"
+                window.sendEvent(try pointer(control ? .leftMouseDown : .rightMouseDown, outside, in: window, modifiers: flags))
+                try check(opened == nil && source.selectedRange() == NSRange(location: leading, length: 0),
+                          "A secondary press did not retain the existing collapse rule")
+                phase = "release"
+                window.sendEvent(try pointer(control ? .leftMouseUp : .rightMouseUp, outside, in: window, modifiers: flags))
+            }
+            try menuIsCorrect()
+            try check(openingPhase == "release" && board.string(forType: .string) == "First source line.\r\n" &&
+                      board.data(forType: marker) == Data([1]), "Secondary gesture changed its existing menu route")
+            evidence[control ? "control" : "right"] = result
+        }
+
+        source.setSelectedRange(NSRange(location: caret, length: 0))
+        action = nil
+        resetBoard()
+        editor.isEditable = false
+        let readOnly = try await snapshot { try sendKey(109, "\u{F70D}", .shift) }
+        try check((opened != nil) == !before, "Read-only source did not follow the same context routing")
+        if !before { try menuIsCorrect(editable: false) }
+        evidence["readOnly"] = readOnly
+        editor.isEditable = true
+
+        try select(from: trailing, to: leading)
+        editor.isEditable = false
+        let readOnlySelection = try await snapshot { try sendKey(109, "\u{F70D}", .shift) }
+        try check((opened != nil) == !before && source.selectedRange() == pair, "Read-only selection was not preserved")
+        if !before { try menuIsCorrect(editable: false, cutAllowed: false) }
+        evidence["readOnlySelection"] = readOnlySelection
+        editor.isEditable = true
+        board.clearContents()
+        let emptyBoard = try await snapshot { try sendKey(109, "\u{F70D}", .shift) }
+        if !before { try menuIsCorrect(clipboardAvailable: false) }
+        evidence["emptyBoard"] = emptyBoard
+
+        let field = NSTextField(string: "Unrelated field")
+        field.frame = NSRect(x: 135, y: 34, width: 200, height: 24)
+        editor.addSubview(field)
+        try check(window.makeFirstResponder(field), "Could not focus the independent native field")
+        let outside = try await snapshot { try sendKey(109, "\u{F70D}", .shift) }
+        try check(opened == nil && (window.firstResponder as? NSTextView) === field.currentEditor(),
+                  "Shift+F10 in a different native responder triggered the source menu")
+        evidence["otherFocus"] = outside
+        field.removeFromSuperview()
+        editor.focus()
+
+        try check(editor.text == gutterDocument + draft && (try Data(contentsOf: file)) == saved &&
+                  source.enclosingScrollView?.contentView.bounds == originalBounds && !NSApp.isActive,
+                  "Keyboard context changed the document, disk, viewport or foreground")
+        evidence["foregroundChanged"] = front != NSWorkspace.shared.frontmostApplication?.processIdentifier
+        try log(evidence)
     }
 
     private static func pointer(_ type: NSEvent.EventType, _ location: NSPoint, in window: NSWindow,

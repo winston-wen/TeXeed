@@ -53,6 +53,8 @@ def main():
     parser.add_argument("--hidden-menu", action="store_true")
     parser.add_argument("--gutter-context", action="store_true")
     parser.add_argument("--gutter-context-before", action="store_true")
+    parser.add_argument("--keyboard-context", action="store_true", help="Open the source context with Shift+F10")
+    parser.add_argument("--keyboard-context-before", action="store_true")
     parser.add_argument("--typing-pairs", action="store_true")
     parser.add_argument("--typing-pairs-before", action="store_true")
     parser.add_argument("--candidate-probe", type=Path)
@@ -60,7 +62,8 @@ def main():
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
     typing = args.typing_pairs or args.typing_pairs_before
-    optimized = args.context_caret or args.gutter_context or args.gutter_context_before or typing
+    keyboard_context = args.keyboard_context or args.keyboard_context_before
+    optimized = args.context_caret or args.gutter_context or args.gutter_context_before or typing or keyboard_context
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
@@ -71,14 +74,15 @@ def main():
             return
 
     gutter = args.gutter_context or args.gutter_context_before
-    hidden = args.context_caret or args.context_caret_before or args.hidden_menu or gutter or typing
-    fixtures = {"main.tex": GUTTER_FIXTURE} if gutter else FIXTURES
+    hidden = args.context_caret or args.context_caret_before or args.hidden_menu or gutter or typing or keyboard_context
+    source_context = gutter or keyboard_context
+    fixtures = {"main.tex": GUTTER_FIXTURE} if source_context else FIXTURES
 
     def probe(binary, sample, flags=()):
         sample.mkdir()
         for name, contents in fixtures.items():
             (sample / name).write_bytes(contents)
-        file = sample / ("main.tex" if gutter else "without-final-newline.tex")
+        file = sample / ("main.tex" if source_context else "without-final-newline.tex")
         home = sample / "home"
         home.mkdir()
         env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(sample / "core"),
@@ -93,6 +97,8 @@ def main():
     if not args.build_only:
         if typing:
             scenario = ("--typing-pairs-before",) if args.typing_pairs_before else ("--typing-pairs",)
+        elif keyboard_context:
+            scenario = ("--keyboard-context-before",) if args.keyboard_context_before else ("--keyboard-context",)
         elif gutter:
             scenario = ("--gutter-context-before",) if args.gutter_context_before else ("--gutter-context",)
         else:
@@ -116,7 +122,8 @@ def main():
             for index in range(args.measure + 1):
                 pair = {}
                 for name, binary in variants[::(-1 if index % 2 else 1)]:
-                    baseline_mode = {"--gutter-context": "--gutter-context-before", "--typing-pairs": "--typing-pairs-before"}.get(mode, mode)
+                    baseline_mode = {"--gutter-context": "--gutter-context-before", "--typing-pairs": "--typing-pairs-before",
+                                 "--keyboard-context": "--keyboard-context-before"}.get(mode, mode)
                     flags = (baseline_mode,) if name == "baseline" else (mode,)
                     raw = probe(binary, run / f"{mode[2:]}-{index:02}-{name}", flags)
                     pair[name] = json.loads(raw)
@@ -126,6 +133,12 @@ def main():
 
         if typing:
             report = {"baselineCommit": args.baseline, "warmupPairs": 1, "pairs": pairs("--typing-pairs")}
+        elif keyboard_context:
+            report = {"baselineCommit": args.baseline, "warmupPairs": 1,
+                      "macOS": subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip(),
+                      "hardware": subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip(),
+                      "pairs": pairs("--keyboard-context")}
+            assert not any(sample["foregroundChanged"] for pair in report["pairs"] for sample in pair.values())
         elif gutter:
             report = {"baselineCommit": args.baseline, "warmupPairs": 1, "pairs": pairs("--gutter-context")}
         elif args.context_caret:

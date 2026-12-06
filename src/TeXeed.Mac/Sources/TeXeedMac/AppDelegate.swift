@@ -130,6 +130,7 @@ import UniformTypeIdentifiers
     private var restoredRoot: String?
     private var lastRestoredProject: String?
     private var lastRestoredWindowSession: Int?
+    private var projectWasOpening = false
     private var sidebarCache: (root: String, date: Date, catalog: ProjectFileCatalog)?
     private var sidebarCatalogDirty = false
     private var sidebarCatalogNeedsDisplay = false
@@ -373,9 +374,14 @@ import UniformTypeIdentifiers
             try await flushAIHistoryWrites(root: root)
         }
         aiHistoryPane.onMutation = { [weak self] mutation in self?.applyHistoryMutation(mutation) }
+        window.canRestoreProjectPlacement = { [weak self] in self?.state.opening == false }
         state.onState = { [weak self] in
-            self?.update()
-            self?.schedulePendingPreviewActivation()
+            guard let self else { return }
+            let finishedOpening = projectWasOpening && !state.opening
+            projectWasOpening = state.opening
+            update()
+            schedulePendingPreviewActivation()
+            if finishedOpening { window.resumeProjectFullscreenRestore() }
         }
         state.onStatusMessage = { [weak self] status in
             guard let self else { return }
@@ -673,6 +679,10 @@ import UniformTypeIdentifiers
             restoredRoot = nil
             observeProjectDirectory(nil)
             lastRestoredProject = nil
+            if !state.opening, lastRestoredWindowSession != nil {
+                lastRestoredWindowSession = nil
+                window.discardPendingProjectPlacement()
+            }
             restoringSavedTabs = false
             primaryPreviewEntry = nil
             basePDFEntries.removeAll()
@@ -783,16 +793,27 @@ import UniformTypeIdentifiers
         synchronizeDocumentAnnotationPins()
         updateRows()
 
-        if !state.opening, let path = state.projectPath, lastRestoredWindowSession != state.projectSession {
-            lastRestoredWindowSession = state.projectSession
+        let session = state.projectSession
+        let restoresPlacement = !state.opening && state.projectPath != nil && lastRestoredWindowSession != session
+        let restoresView = lastRestoredProject == nil && !state.opening
+        // Claim both restores before frame or source callbacks can reenter update().
+        if restoresView { lastRestoredProject = project.mainPath }
+        if restoresPlacement, let path = state.projectPath {
+            lastRestoredWindowSession = session
+            window.discardPendingProjectPlacement()
             let history = defaults.dictionary(forKey: "projectWindowPlacements")
             if let record = history?[path] as? [String: Any], let placement = ProjectWindowPlacement(record: record) {
-                window.restoreProjectWindowPlacement(placement)
+                window.restoreProjectWindowPlacement(placement, waitsForLayout: true)
             }
         }
-        if lastRestoredProject == nil, !state.opening {
-            lastRestoredProject = project.mainPath
-            restoreView(project)
+        if restoresView {
+            restoreView(project) { [weak self] in
+                guard let self, state.projectSession == session else { return }
+                window.completeProjectFullscreenLayout()
+            }
+        } else if restoresPlacement {
+            // An explicit same-root project switch keeps the existing workspace layout.
+            window.completeProjectFullscreenLayout()
         }
     }
 
@@ -2188,8 +2209,8 @@ import UniformTypeIdentifiers
         workspace.additionalDocks.restoreLayout(layout, legacyEdge: dockEdge, legacyRatio: view["dockFraction"] as? Double ?? 0.5)
     }
 
-    private func restoreView(_ project: Project) {
-        guard let view = savedView(project.mainPath) else { return }
+    private func restoreView(_ project: Project, afterLayout: @escaping () -> Void) {
+        guard let view = savedView(project.mainPath) else { afterLayout(); return }
         restoringDocument = true
         defer { restoringDocument = false }
         let layout = (view["baseTabs"] as? Data).flatMap { try? JSONDecoder().decode(WorkspaceTabLayout.self, from: $0) }
@@ -2241,8 +2262,11 @@ import UniformTypeIdentifiers
             selectDockedPreview(active)
         }
         let generation = baseTabInteraction
+        let session = state.projectSession
         state.restoreOtherEntries(view["mainEntries"] as? [String] ?? []) { [weak self] in
-            guard let self, let layout, generation == baseTabInteraction, restoredRoot == project.root else { return }
+            guard let self, state.projectSession == session else { return }
+            defer { afterLayout() }
+            guard let layout, generation == baseTabInteraction, restoredRoot == project.root else { return }
             workspace.restoreBaseTabLayout(layout)
             update()
         }
@@ -2607,7 +2631,10 @@ import UniformTypeIdentifiers
     @objc private func toggleLogs() { workspace.toggleOutput() }
     @objc private func toggleLive() { state.livePreview.toggle(); defaults.set(state.livePreview, forKey: "live") }
     @objc private func toggleWrap() { wordWrap.toggle(); defaults.set(wordWrap, forKey: "wrap"); update() }
-    @objc private func toggleFullscreen() { window.toggleFullScreen(nil) }
+    @objc private func toggleFullscreen() {
+        window.discardPendingProjectPlacement()
+        window.toggleFullScreen(nil)
+    }
     @objc private func themeDark() { dark = true; defaults.set(dark, forKey: "dark"); applyTheme() }
     @objc private func themeLight() { dark = false; defaults.set(dark, forKey: "dark"); applyTheme() }
 
