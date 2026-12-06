@@ -1,0 +1,33 @@
+{
+  "afterHorizontalMomentumX" : 159,
+  "afterVerticalMomentumX" : 75,
+  "allForwardedEvents" : 5,
+  "directVerticalChange" : 0,
+  "dispatchMilliseconds" : 0.550875,
+  "forwardedMomentum" : [
+    0,
+    0,
+    1,
+    4,
+    8
+  ],
+  "forwardedPhases" : [
+    4,
+    8,
+    0,
+    0,
+    0
+  ],
+  "horizontalX" : 75,
+  "horizontalY" : 135.87535800000001,
+  "netLiveHeapBytes" : 60704,
+  "readerWidth" : 510,
+  "selectionPreserved" : true,
+  "settledMilliseconds" : 76.878541999999996,
+  "shiftX" : 189,
+  "startX" : 0,
+  "startY" : 135.87535800000001,
+  "verticalY" : 135.87535800000001,
+  "visibleControls" : 27,
+  "windowWidth" : 645
+}

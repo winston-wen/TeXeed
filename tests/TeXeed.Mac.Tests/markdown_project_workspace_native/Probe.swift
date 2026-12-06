@@ -321,7 +321,8 @@ import Darwin
             }
         case "undo-table", "undo-tab-order", "undo-tab-single", "undo-tab-save",
              "undo-cell-history-document", "undo-cell-history-cell", "undo-cell-selection-zero", "undo-cell-selection-above",
-             "undo-cell-selection-below", "undo-cell-selection-range", "undo-cell-selection-active", "undo-cell-selection-fast":
+             "undo-cell-selection-below", "undo-cell-selection-range", "undo-cell-selection-active", "undo-cell-selection-fast",
+             "undo-cell-rapid":
             let source = try require(editor(), "Markdown source missing")
             func cellPoint(_ text: String, in reading: NSTextView, atTextStart: Bool = false) throws -> NSPoint {
                 let range = (reading.string as NSString).range(of: text)
@@ -353,6 +354,87 @@ import Darwin
                 let center = tab.convert(NSPoint(x: tab.bounds.midX, y: tab.bounds.midY), to: nil)
                 app.postEvent(try mouse(.leftMouseUp, at: center), atStart: true)
                 tab.mouseDown(with: try mouse(.leftMouseDown, at: center))
+            }
+            func typeCellCharacter(_ character: String, in input: NSTextView) throws {
+                let event = try require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true), "Missing Unicode key")
+                let characters = Array(character.utf16)
+                characters.withUnsafeBufferPointer { units in
+                    event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units.baseAddress)
+                }
+                input.keyDown(with: try require(NSEvent(cgEvent: event), "Missing AppKit Unicode key"))
+            }
+            if phase == "undo-cell-rapid" {
+                let gate = URL(fileURLWithPath: try require(environment["TEXEED_MARKDOWN_WORKSPACE_GATE"], "Cell gate missing"))
+                func gateReached(_ name: String) -> Bool {
+                    FileManager.default.fileExists(atPath: gate.appendingPathComponent(name).path)
+                }
+                func document(_ cell: String) -> String {
+                    authored.replacingOccurrences(of: "| 原样 |", with: "| \(cell) |")
+                }
+                let sourceSelection = NSRange(location: (authored as NSString).range(of: "正文").location, length: 2)
+                source.setSelectedRange(sourceSelection)
+                let input = try await openCell("原样")
+                app.mainMenu?.item(withTitle: "编辑")?.submenu?.update()
+                let selectAll = try key(0, modifiers: .maskCommand)
+                try check(app.mainMenu?.performKeyEquivalent(with: selectAll) == true &&
+                          input.selectedRange() == NSRange(location: 0, length: 2), "Command+A did not select the active cell")
+                try typeCellCharacter("已", in: input)
+                _ = try await until("first request is held before subsequent input") { gateReached("first-started") ? true : nil }
+                try typeCellCharacter("测", in: input)
+                try check(input.string == "已测", "Second native key did not enter the cell")
+                try typeCellCharacter("完", in: input)
+                try check(input.string == "已测完" && source.string == authored && !gateReached("third-seen"),
+                          "Two further native edits must reach the focused cell before the first response")
+                input.keyDown(with: try key(48))
+                try check(window.firstResponder === input && input.string == "保留" && input.selectedRange() == NSRange(location: 0, length: 2),
+                          "Tab did not enter the adjacent unchanged cell while the first edit was held")
+                input.keyDown(with: try key(48, modifiers: .maskShift))
+                try check(window.firstResponder === input && input.string == "已测完" && input.selectedRange() == NSRange(location: 0, length: 3),
+                          "Shift+Tab did not restore the latest waiting cell value")
+                input.moveRight(nil)
+                let editingSelection = input.selectedRange()
+                try check(editingSelection == NSRange(location: 3, length: 0), "The real editing point must be at the end of the draft")
+                evidence["cellWrites"] = try await metric(late: true) {
+                    try Data().write(to: gate.appendingPathComponent("first-release"))
+                    await workspace.flushMarkdownTable()
+                }
+                try check(source.string == document("已测完") && workspace.editor.text == source.string && input.string == "已测完" &&
+                          window.firstResponder === input && input.selectedRange() == editingSelection && source.selectedRange() == sourceSelection,
+                          "Bridge reconciliation changed the last draft, either selection, or the active cell")
+                try check(gateReached("third-seen") && before != gateReached("middle-seen"),
+                          "Unexpected sequence of real cell requests")
+
+                let history = try require(source.undoManager, "Missing document undo history")
+                var expectedCaret = editingSelection.location
+                func applyHistory(_ value: String, redo: Bool) async throws {
+                    let event = try key(6, modifiers: redo ? [.maskCommand, .maskShift] : .maskCommand)
+                    try check(input.performKeyEquivalent(with: event), "The focused cell did not dispatch the native history shortcut")
+                    _ = try await until("one history step reaches both cell and source") {
+                        workspace.editor.text == document(value) && source.string == document(value) && input.string == value ? true : nil
+                    }
+                    expectedCaret = min(expectedCaret, value.utf16.count)
+                    try check(window.firstResponder === input && source.selectedRange() == sourceSelection &&
+                              input.selectedRange() == NSRange(location: expectedCaret, length: 0),
+                              "A history step changed the focused cell or a preserved selection")
+                }
+                let undoValues = before ? ["已", "原样"] : ["已测", "已", "原样"]
+                evidence["firstUndo"] = try await metric(late: true) {
+                    try await applyHistory(undoValues[0], redo: false)
+                }
+                for value in undoValues.dropFirst() { try await applyHistory(value, redo: false) }
+                try check(!history.canUndo && history.canRedo && !window.isDocumentEdited, "Final Undo did not restore the clean original")
+                let redoValues = Array(undoValues.dropLast().reversed()) + ["已测完"]
+                for value in redoValues { try await applyHistory(value, redo: true) }
+                let currentBytes = try Data(contentsOf: main)
+                let currentTime = try main.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+                try check(history.canUndo && !history.canRedo && window.isDocumentEdited && currentBytes == original && currentTime == mainTime,
+                          "Redo changed the persistent file or left the draft clean")
+                evidence["undoValues"] = undoValues
+                evidence["redoValues"] = redoValues
+                evidence["middleRequestReached"] = gateReached("middle-seen")
+                evidence["adjacentTabAndBack"] = true
+                evidence["preservedDraftFocusSelectionAndDisk"] = true
+                break
             }
             if phase.hasPrefix("undo-cell-history-") || phase.hasPrefix("undo-cell-selection-") {
                 let checksSelection = phase.hasPrefix("undo-cell-selection-")
@@ -406,14 +488,6 @@ import Darwin
                           input.selectedRange() == NSRange(location: 0, length: 2), "Command+A did not select the cell")
                 try checkEditingOrigin(after: "opening the cell")
                 if checksSelection { try check(source.selectedRange() == originalSelection, "Opening the cell moved the source selection") }
-                func typeCellCharacter(_ character: String) throws {
-                    let event = try require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true), "Missing Unicode key")
-                    let characters = Array(character.utf16)
-                    characters.withUnsafeBufferPointer { units in
-                        event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units.baseAddress)
-                    }
-                    input.keyDown(with: try require(NSEvent(cgEvent: event), "Missing AppKit Unicode key"))
-                }
                 let first = authored.replacingOccurrences(of: "| 原样 |", with: "| 已 |")
                 let second = authored.replacingOccurrences(of: "| 原样 |", with: "| 已改 |")
                 let gate = environment["TEXEED_MARKDOWN_WORKSPACE_GATE"].map { URL(fileURLWithPath: $0) }
@@ -425,7 +499,7 @@ import Darwin
                     location: originalSelection.location - (checksSelection && !zeroSelection && phase != "undo-cell-selection-above" ? 1 : 0),
                     length: originalSelection.length)
                 func typeCellCharacters() async throws {
-                    try typeCellCharacter("已")
+                    try typeCellCharacter("已", in: input)
                     if fast {
                         _ = try await until("the first genuine bridge request is held") { gateReached("first-started") ? true : nil }
                     } else {
@@ -438,7 +512,7 @@ import Darwin
                                       "The first original cell write misplaced source selection")
                         }
                     }
-                    try typeCellCharacter("改")
+                    try typeCellCharacter("改", in: input)
                     if fast {
                         try check(input.string == "已改" && source.string == authored, "Both inputs must precede the held patches")
                     } else {

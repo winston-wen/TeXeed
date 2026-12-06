@@ -12,6 +12,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
+CELL_RAPID_PHASE = "undo-cell-rapid"
 TAB_PHASES = ("undo-tab-order", "undo-tab-single", "undo-tab-save")
 CELL_HISTORY_PHASES = ("undo-cell-history-document", "undo-cell-history-cell")
 CELL_SELECTION_PHASES = ("undo-cell-selection-zero", "undo-cell-selection-above", "undo-cell-selection-below",
@@ -46,6 +47,8 @@ def trial(binary, bridge, directory, phase, before=False):
         main += "\n正文上方锚点\n\n" + "正文上方间距\n\n" * 36
         main += "| A |\n|---|\n| 原样 |\n\n"
         main += "正文下方间距\n\n" * 36 + "正文下方锚点\n"
+    elif phase == CELL_RAPID_PHASE:
+        main += "\n| A | B |\n|---|---|\n| 原样 | 保留 |\n"
     elif phase in ("undo-table", "undo-cell-selection-zero") or phase in TAB_PHASES or phase in CELL_HISTORY_PHASES:
         main += "\n| A |\n|---|\n| 原样 |\n"
     (project / "main.md").write_bytes(main.encode())
@@ -56,7 +59,7 @@ def trial(binary, bridge, directory, phase, before=False):
     env = dict(os.environ, TEXEED_HOME=str(directory / "core"), CFFIXED_USER_HOME=str(home),
                TEXEED_MAC_BRIDGE=str(bridge), TEXEED_MARKDOWN_WORKSPACE_PROJECT=str(project),
                TEXEED_MARKDOWN_WORKSPACE_PHASE=phase)
-    if phase == "race" or phase in TAB_PHASES or phase == "undo-cell-selection-fast":
+    if phase == "race" or phase in TAB_PHASES or phase in ("undo-cell-selection-fast", CELL_RAPID_PHASE):
         gate = directory / "gate"
         gate.mkdir()
         script = "read_gate.py" if phase == "race" else "table_edit_gate.py"
@@ -113,6 +116,7 @@ def main():
     scenario.add_argument("--source-undo", action="store_true")
     scenario.add_argument("--tab-order", action="store_true")
     scenario.add_argument("--cell-undo-groups", action="store_true")
+    scenario.add_argument("--cell-undo-rapid", action="store_true")
     scenario.add_argument("--cell-undo-selection", action="store_true")
     scenario.add_argument("--cell-undo-selection-fast", action="store_true")
     parser.add_argument("--samples", type=int, default=7)
@@ -130,6 +134,8 @@ def main():
     if args.paired_before:
         if args.tab_order:
             metrics = {"undo-tab-order": "navigation"}
+        elif args.cell_undo_rapid:
+            metrics = {CELL_RAPID_PHASE: "firstUndo"}
         elif args.cell_undo_groups:
             metrics = dict.fromkeys(CELL_HISTORY_PHASES, "firstUndo")
         elif args.cell_undo_selection:
@@ -149,6 +155,8 @@ def main():
     else:
         if args.tab_order:
             phases = TAB_PHASES
+        elif args.cell_undo_rapid:
+            phases = (CELL_RAPID_PHASE,)
         elif args.cell_undo_groups:
             phases = CELL_HISTORY_PHASES
         elif args.cell_undo_selection:

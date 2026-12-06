@@ -107,6 +107,15 @@ private enum Probe {
             return state.page == 2 && abs(state.zoom - 1.8) < 0.01
         }
 
+        if CommandLine.arguments.contains("--paper-hit") {
+            let key = try keyboardEvent(35, .maskCommand)
+            try require(app.mainMenu?.performKeyEquivalent(with: key) == true, "The native Command-P print route failed")
+            let result = try await auditPaperHit(reader: reader)
+            try require(!app.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == front,
+                        "The hidden print hit probe changed the foreground")
+            return result
+        }
+
         let viewer = try unwrap(views(in: workspace.preview).compactMap { $0 as? PDFView }.first, "Missing working PDF viewer")
         let expectedMainTitle = baseline ? "打印：main" : "打印：main.pdf"
         let expectedDetailTitle = baseline ? "打印预览" : "打印预览：main.pdf"
@@ -276,6 +285,124 @@ private enum Probe {
             cancel.performClick(nil)
         }
         try await wait("dismissing the print sheet") { owner.attachedSheet == nil && !window.isVisible }
+    }
+
+    private static func auditPaperHit(reader: NSWindow) async throws -> [String: Any] {
+        let window = try unwrap(reader.attachedSheet, "Command-P did not open advanced print")
+        let surface = try unwrap(views(in: window.contentView).first { $0.accessibilityLabel() == "打印纸张预览" },
+                                 "Missing print paper surface")
+        let scroll = try unwrap(surface.enclosingScrollView, "Missing print scroll view")
+        let field = try unwrap(views(in: window.contentView).compactMap { $0 as? NSTextField }
+            .first { $0.accessibilityLabel() == "输出面编号" }, "Missing output face control")
+        try await wait("the initial rendered print face") { (value("image", on: surface) as CGImage?) != nil }
+        try require(window.alphaValue == 0 && field.integerValue == 2, "Wrong starting print window or face")
+        window.contentView?.layoutSubtreeIfNeeded()
+        let beforeChange = CommandLine.arguments.contains("--before-paper-hit")
+        let measuring = CommandLine.arguments.contains("--measure-paper-hit")
+
+        func paper() throws -> CGRect {
+            let layout: PDFPrintLayout = try unwrap(value("layout", on: surface), "Missing rendered paper layout")
+            let scale: CGFloat = try unwrap(value("scale", on: surface), "Missing preview zoom")
+            let width = layout.paper.width * scale
+            let height = layout.paper.height * scale
+            return CGRect(x: surface.bounds.midX - width / 2, y: surface.bounds.midY - height / 2, width: width, height: height)
+        }
+
+        func click(_ point: CGPoint, in window: NSWindow) throws -> [NSEvent] {
+            let now = ProcessInfo.processInfo.systemUptime
+            let location = surface.convert(point, to: nil)
+            let content = try unwrap(window.contentView, "Missing print content view")
+            let hitPoint = content.superview?.convert(location, from: nil) ?? location
+            try require(content.hitTest(hitPoint) === surface && surface.visibleRect.contains(point), "Click did not hit the visible print surface")
+            return try [1, 2].flatMap { count in
+                try [NSEvent.EventType.leftMouseDown, .leftMouseUp].map { type in
+                    try unwrap(NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
+                        timestamp: now + Double(count) * 0.08, windowNumber: window.windowNumber, context: nil,
+                        eventNumber: count, clickCount: count, pressure: type == .leftMouseDown ? 1 : 0),
+                        "Missing local print pointer event")
+                }
+            }
+        }
+
+        func sample(_ label: String, point: CGPoint, onPaper: Bool, face: Int) async throws -> [String: Any] {
+            let rectangle = try paper()
+            try require(rectangle.contains(point) == onPaper, "Invalid test point for \(label)")
+            let clicks = try click(point, in: window)
+            let startHeap = liveMallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            // Transparent, prohibited windows have no WindowServer mouse target.
+            // The hit test above verifies the receiving view before local dispatch.
+            for event in clicks {
+                if event.type == .leftMouseDown { surface.mouseDown(with: event) }
+                else { surface.mouseUp(with: event) }
+            }
+            let dispatch = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let detail = window.attachedSheet
+            try require((detail != nil) == (onPaper || beforeChange), "Unexpected detail-sheet result for \(label)")
+            detail?.contentView?.layoutSubtreeIfNeeded()
+            if let detail {
+                let number = try unwrap(views(in: detail.contentView).compactMap { $0 as? NSTextField }
+                    .first { $0.accessibilityLabel() == "指定输出面" }, "Missing detailed output face control")
+                try require(detail.title == "打印预览：main.pdf" && number.integerValue == face,
+                            "Double-click opened the wrong source or output face")
+            } else {
+                try require(window.firstResponder === surface, "The paper margin lost preview keyboard focus")
+            }
+            try await Task.sleep(for: .milliseconds(50))
+            let controlRoot = detail?.contentView ?? window.contentView
+            let settled = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let bytes = liveMallocBytes() - startHeap
+            let controls = views(in: controlRoot).filter { $0 is NSControl && !$0.visibleRect.isEmpty && !$0.isHiddenOrHasHiddenAncestor }.count
+            if let detail {
+                let close = try unwrap(views(in: detail.contentView).compactMap { $0 as? NSButton }
+                    .first { $0.title == "关闭预览" }, "Missing native preview close button")
+                close.performClick(nil)
+                try await wait("dismissing the detailed preview") { window.attachedSheet == nil }
+            }
+            try require(field.integerValue == face, "Double-click changed the selected print face")
+            return ["openedDetail": detail != nil, "previewFocused": window.firstResponder === surface,
+                    "outputFace": face, "point": [point.x, point.y], "paperRect": rectComponents(rectangle),
+                    "clipRect": rectComponents(surface.visibleRect), "dispatchMilliseconds": dispatch,
+                    "settledMilliseconds": settled, "netLiveMallocBytes": bytes, "visibleNativeControls": controls]
+        }
+
+        func targets() throws -> (side: CGPoint, top: CGPoint, center: CGPoint) {
+            let rectangle = try paper()
+            let visible = surface.visibleRect
+            let inner = rectangle.intersection(visible)
+            try require(!inner.isEmpty && rectangle.minX - visible.minX >= 8 && visible.maxY - rectangle.maxY >= 8,
+                        "The fixture must expose visible side and top paper margins")
+            return (CGPoint(x: rectangle.minX - 8, y: inner.midY), CGPoint(x: inner.midX, y: rectangle.maxY + 8),
+                    CGPoint(x: inner.midX, y: inner.midY))
+        }
+        let original = try targets()
+        let paperSample = try await sample("fit paper", point: original.center, onPaper: true, face: 2)
+        let sideSample = try await sample("fit side", point: original.side, onPaper: false, face: 2)
+        var results = ["paper": paperSample, "side": sideSample] as [String: Any]
+        if !measuring {
+            results["top"] = try await sample("fit top", point: original.top, onPaper: false, face: 2)
+            results["repeatSide"] = try await sample("fit side again", point: original.side, onPaper: false, face: 2)
+            let zoom = try unwrap(views(in: window.contentView).compactMap { $0 as? NSButton }
+                .first { $0.title == "放大" }, "Missing native print zoom button")
+            for _ in 0..<4 { zoom.performClick(nil) }
+            let clip = scroll.contentView
+            let top = NSPoint(x: 4, y: surface.bounds.height - clip.bounds.height)
+            clip.scroll(to: clip.constrainBoundsRect(CGRect(origin: top, size: clip.bounds.size)).origin)
+            scroll.reflectScrolledClipView(clip)
+            try require(clip.bounds.origin.y > 0, "The fixture did not scroll the enlarged paper")
+            let enlarged = try targets()
+            results["zoomedSide"] = try await sample("zoomed left margin", point: enlarged.side, onPaper: false, face: 2)
+            results["zoomedTop"] = try await sample("zoomed top margin", point: enlarged.top, onPaper: false, face: 2)
+            results["zoomedPaper"] = try await sample("zoomed paper", point: enlarged.center, onPaper: true, face: 2)
+            let beforeScroll = clip.bounds.origin.y
+            let wheel = try unwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1,
+                                           wheel1: -1, wheel2: 0, wheel3: 0), "Missing native preview wheel event")
+            scroll.scrollWheel(with: try unwrap(NSEvent(cgEvent: wheel), "Could not construct the preview scroll event"))
+            try require(clip.bounds.origin.y < beforeScroll, "Leaving the detail preview changed wheel behavior")
+            results["wheelPoints"] = beforeScroll - clip.bounds.origin.y
+        }
+        try await closePrint(window, usingEscape: true)
+        return results
     }
 
     private static func auditOwnerSheet(reader: NSWindow, preview: PDFPreview, sourceURL: URL, ownerCommandsEnabled: () -> Bool,

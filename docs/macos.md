@@ -238,6 +238,8 @@ Windows 的完整公式批注专项及同夹具流程均通过。另两项扩展
 
 Mac 从仓库根目录运行 `python3 tests/TeXeed.Mac.Tests/ai_resize_native/run.py`，使用打包版桥接和 AppKit 窗口复测。桥接和 SVG 像素断言的入口为 `tests/TeXeed.Mac.Tests/ai_math_breaks_bridge.py`。 [性能对照和方法](ui-layout-and-performance.md#macos-ai-长公式折行和宽表格滚动2026-12-05)
 
+触控板改变主要滚动方向后，表格只移动横向位置，纵向事件和随后停手、惯性阶段由阅读区接收。Shift 与滚轮可横滚表格，当前文字选区保留。 [AppKit 事件与对照](../tests/performance-baselines/macos-ai-table-wheel-20261206/)
+
 Mac 的对话气泡显示为 Apple Color Emoji 的 💬。行内追问链接、引用预览和编辑段落中的气泡使用同一系统字形，并保留原有链接和正文内容。
 
 用原生阅读区和整理段落确认字形与原有引用操作。Mac Chromium 的两条追问链接夹具对照构建 18，七次配对测量中，连续十二次渲染及布局稳定的中位耗时由 20.3 ms 变为 20.1 ms，净保留的 JavaScript 堆用量由 135,096 字节变为 139,100 字节，可见控件均为 5 个。深色主题里正文与气泡的可见中线相差 0.5 CSS 像素。[样本和测量入口](../tests/performance-baselines/macos-ai-emoji-20261205/)
@@ -374,6 +376,8 @@ CRLF 夹具的七对源码重做样本中，从重做到完成源码布局的用
 
 单击表格进入单元格。Tab 和 Shift+Tab 移动并选中相邻单元格的内容，Enter 或 Esc 立即返回表格后的正文并保留输入。接着点击另一张表或正文时，焦点和光标留在新位置，先前的单元格内容继续写入草稿。表格沿用整篇文档的撤销、重做和保存。缩窄窗口时，单元格中的长输入换行，其他单元格保持排版。 [双表焦点复测](../tests/performance-baselines/macos-markdown-cell-focus-20261206/)
 
+单元格连续输入时，每次生效的输入都可单独撤销、重做。即使前一次输入仍在处理，也可先用 Tab 到相邻格，再用 Shift+Tab 返回继续编辑。两格各自保留草稿，已有的正文选区和磁盘文件保持原样。 [连续输入原生复测](../tests/performance-baselines/macos-markdown-rapid-undo-20261206/)
+
 末格的 Tab 和首格的 Shift+Tab 都返回表格后的正文。两端在同一份双表文档中连续输入和跨行选格，正向和反向操作均保留输入、另一张表和原文件。 [双端连续 Tab 记录](../tests/performance-baselines/macos-markdown-cell-tab-20261206/)
 
 单元格读态按 Markdown 解析显示转义后的标点，输入时保留作者写入的转义。引用内的分隔线随引用标记显示为行内横线，光标进入本行后同时显示引用和分隔线源码，离开后恢复排版。两端用同一份无 BOM 的 UTF-8 夹具验证进格、Esc、跳到文首、返回末行及文件字节。[实测与夹具](../tests/performance-baselines/macos-markdown-inline-boundaries-20261206/README.md)
@@ -401,6 +405,8 @@ CRLF 夹具的七对源码重做样本中，从重做到完成源码布局的用
 Mac 的「文件 → 打印与预览」支持阅读当前页、视口裁切、多种纸张和物理边距、缩放、拼版、批注分离、灰度和黑白，可直接保存排版 PDF。提交打印使用 macOS 系统队列，纸张和双面能力由设备核定。Windows 的 `--print-only` 专项通过 100 项并生成本地 XPS。Mac 验证输出面、渲染像素和导出 PDF，源文件未改写。两端均未向实体设备提交测试任务。
 
 从文件菜单、⌘P 或 ⇧⌘P 打开打印时，页码范围默认为「全部」，右侧从 PDF 阅读位置对应的输出面开始。「当前页」显示打开打印时的页号，「当前视图区域」使用该页在阅读器中的可见矩形。高级打印只阻止操作发起它的阅读窗口，Esc 或「取消」关闭。返回阅读区调整页码、缩放或滚动位置后，再打开即采集当前 PDF 的页码和区域。打印和大图预览均显示 PDF 文件名。
+
+双击预览中的白纸可打开当前输出面的大图。双击纸张周围的留白后仍可在主预览滚动或使用键盘。缩放和滚动后按屏幕上实际可见的白纸确定点击位置。 [白纸双击复测](../tests/performance-baselines/macos-print-paper-hit-20261206/)
 
 两端用同一三页彩色 PDF 验证了关闭打印后从第 1 页切到第 3 页重新打开，并用各自阅读器的缩放与滚动位置裁切第 3 页。Windows 实测模态期间原阅读器未接收鼠标事件，关闭后立即恢复。Mac 在同页从 210% 放大至 360% 后，重新获取的裁切为 130.14 × 177.22 点，导出的一面 PDF 保留第 3 页绿块。 [Windows 实测](../tests/performance-baselines/macos-print-owner-20261206/windows.json) · [Mac 样本与复测条件](../tests/performance-baselines/macos-print-owner-20261206/native.json)
 

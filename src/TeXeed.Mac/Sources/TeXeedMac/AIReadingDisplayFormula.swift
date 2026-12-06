@@ -42,9 +42,8 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
 }
 
 @MainActor final class AIReadingFormulaScrollView: NSScrollView {
-    private enum WheelAxis { case horizontal, vertical }
     let formula: AIReadingDisplayFormulaAttachment
-    private var wheelAxis: WheelAxis?
+    private var wheel = AIReadingWheelRouting()
 
     init(_ formula: AIReadingDisplayFormulaAttachment) {
         self.formula = formula
@@ -91,22 +90,30 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     }
 
     func scrollFormula(with event: NSEvent) -> Bool {
-        let shift = event.modifierFlags.contains(.shift)
-        let horizontal = shift && abs(event.scrollingDeltaX) < 0.01 ? event.scrollingDeltaY : event.scrollingDeltaX
-        let vertical = shift ? 0 : event.scrollingDeltaY
-        if event.phase == .began || event.phase == .mayBegin { wheelAxis = nil }
-        let hasMovement = max(abs(horizontal), abs(vertical)) > 0.01
-        if hasMovement { wheelAxis = abs(horizontal) >= abs(vertical) ? .horizontal : .vertical }
-        let local = wheelAxis != .vertical
-        if local, hasMovement {
-            let speed: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 10
-            scrollHorizontally(to: contentView.bounds.minX - horizontal * speed)
-        }
-        if event.momentumPhase == .ended { wheelAxis = nil }
-        return local
+        guard let distance = wheel.horizontalDistance(for: event) else { return false }
+        if distance != 0 { scrollHorizontally(to: contentView.bounds.minX - distance) }
+        return true
     }
 
     override func scrollWheel(with event: NSEvent) {
         if !scrollFormula(with: event) { superview?.enclosingScrollView?.scrollWheel(with: event) }
+    }
+}
+
+struct AIReadingWheelRouting {
+    private enum Axis { case horizontal, vertical }
+    private var axis: Axis?
+
+    // nil forwards the native event, including its stationary phases, to the transcript.
+    mutating func horizontalDistance(for event: NSEvent) -> CGFloat? {
+        let shift = event.modifierFlags.contains(.shift)
+        let horizontal = shift && abs(event.scrollingDeltaX) < 0.01 ? event.scrollingDeltaY : event.scrollingDeltaX
+        let vertical = shift ? 0 : event.scrollingDeltaY
+        if event.phase == .began || event.phase == .mayBegin { axis = nil }
+        let hasMovement = max(abs(horizontal), abs(vertical)) > 0.01
+        if hasMovement { axis = abs(horizontal) >= abs(vertical) ? .horizontal : .vertical }
+        defer { if event.momentumPhase == .ended { axis = nil } }
+        guard axis != .vertical else { return nil }
+        return hasMovement ? horizontal * (event.hasPreciseScrollingDeltas ? 1 : 10) : 0
     }
 }

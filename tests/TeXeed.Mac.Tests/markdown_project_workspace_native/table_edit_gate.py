@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hold the two individual cell edit requests until the native test releases them."""
+"""Hold selected cell edit requests until the native test releases them."""
 import json
 import os
 from pathlib import Path
@@ -10,7 +10,11 @@ from time import monotonic, sleep
 body = sys.stdin.buffer.read()
 request = json.loads(body)
 gate = Path(os.environ["TEXEED_MARKDOWN_WORKSPACE_GATE"])
-key = {"已": "first", "已改": "second"}.get(request.get("tableValue"))
+value = request.get("tableValue")
+key = {"已": "first", "已改": "second"}.get(value)
+if request["command"] == "markdownTableCell" and value in ("已测", "已测完"):
+    marker = "middle-seen" if value == "已测" else "third-seen"
+    (gate / marker).touch()
 if request["command"] == "markdownTableCell" and key:
     (gate / f"{key}-started").touch()
     deadline = monotonic() + 8

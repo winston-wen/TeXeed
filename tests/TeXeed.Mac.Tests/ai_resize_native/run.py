@@ -66,6 +66,8 @@ def main():
     parser.add_argument("--appearance", choices=("dark", "light"), default="dark")
     parser.add_argument("--baseline", action="store_true", help="record geometry of the previous non-wrapping app")
     parser.add_argument("--measure", action="store_true", help="only run repeatable width measurements")
+    parser.add_argument("--table-wheel", action="store_true", help="test mixed-axis AppKit gestures over the wide table")
+    parser.add_argument("--allow-old-table-wheel", action="store_true", help="record routing from a previous release")
     args = parser.parse_args()
     Provider.records.clear()
     resources = args.app.resolve() / "Contents/Resources"
@@ -89,6 +91,12 @@ def main():
         for original in args.source_dir.glob("*.swift"):
             if original.name != "AppDelegate.swift":
                 shutil.copy2(original, source / original.name)
+        if args.table_wheel:
+            reader = source / "AIWorkspaceView.swift"
+            original = reader.read_text()
+            start = "private let reading = NSScrollView()"
+            assert original.count(start) == 1
+            reader.write_text(original.replace(start, "private let reading = ResizeWheelProbeOuter()"))
         swift = sorted(source.glob("*.swift"))
         subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *map(str, swift),
                         str(HERE / "Probe.swift"), "-o", str(binary),
@@ -123,6 +131,11 @@ def main():
             "model": "fixture", "reasoningEffort": "", "kind": "responses"}, activateProfile=True)
         parent = request(command="aiNotebook", root=str(project))["activeConversationId"]
         request(command="aiPermission", root=str(project), conversationId=parent, permission="fullAccess")
+        if args.table_wheel:
+            mode = ["--allow-old-table-wheel"] if args.allow_old_table_wheel else []
+            run("--table-wheel", *mode)
+            assert [name for name, _ in Provider.records] == ["root"]
+            return
         run(*(["--baseline"] if args.baseline else ["--measure"] if args.measure else []))
         if args.baseline or args.measure:
             return

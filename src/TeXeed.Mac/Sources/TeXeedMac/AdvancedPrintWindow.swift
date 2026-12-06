@@ -947,13 +947,18 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
                             height: max(viewport.height, paper.height * scale + 32)))
     }
 
+    private var paperFrame: CGRect? {
+        guard let paper = layout?.paper else { return nil }
+        let width = paper.width * scale
+        let height = paper.height * scale
+        return CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width, height: height)
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         NSColor.windowBackgroundColor.setFill()
         dirtyRect.fill()
-        guard let layout, let context = NSGraphicsContext.current?.cgContext else { return }
+        guard let layout, let frame = paperFrame, let context = NSGraphicsContext.current?.cgContext else { return }
         let paper = layout.paper
-        let size = CGSize(width: paper.width * scale, height: paper.height * scale)
-        let frame = CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
         context.saveGState()
         context.setShadow(offset: CGSize(width: 0, height: -2), blur: 5, color: NSColor.black.withAlphaComponent(0.3).cgColor)
         context.setFillColor(gray: 1, alpha: 1)
@@ -975,8 +980,16 @@ private func printWorker<T: Sendable>(_ work: @escaping @Sendable () throws -> T
     }
 
     override func mouseDown(with event: NSEvent) {
-        if event.clickCount == 2 { onDoubleClick?() }
-        else { window?.makeFirstResponder(self); super.mouseDown(with: event) }
+        if event.clickCount == 2 {
+            guard let onDoubleClick else { return }
+            let point = convert(event.locationInWindow, from: nil)
+            if paperFrame?.contains(point) == true && visibleRect.contains(point) {
+                onDoubleClick()
+                return
+            }
+        }
+        window?.makeFirstResponder(self)
+        super.mouseDown(with: event)
     }
 
     override func keyDown(with event: NSEvent) {

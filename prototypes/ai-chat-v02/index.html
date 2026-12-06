@@ -1644,7 +1644,9 @@ $('copy-answer').onclick=()=>{if(context)copy(context.paragraph);closePopups();}
 const stopReaderAutoScroll=installReaderAutoScroll($('reader'),cancelReadingRestore);
 $('reader').addEventListener('wheel',event=>{
  const inner=event.target.closest('.table-wrap,.equation > .math');
- if(inner&&inner.scrollWidth>inner.clientWidth&&Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+ const horizontal=Math.abs(event.shiftKey&&Math.abs(event.deltaX)<0.01?event.deltaY:event.deltaX);
+ const vertical=event.shiftKey?0:Math.abs(event.deltaY);
+ if(inner&&inner.scrollWidth>inner.clientWidth&&horizontal>0.01&&horizontal>=vertical)return;
  cancelReadingRestore();
 },{passive:true});
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1)cancelReadingRestore();},{passive:true});

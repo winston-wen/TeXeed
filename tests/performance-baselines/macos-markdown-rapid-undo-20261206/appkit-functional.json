@@ -1,0 +1,578 @@
+{
+  "baseline": {
+    "adjacentTabAndBack": true,
+    "cellWrites": {
+      "milliseconds": 198.283292,
+      "netLiveHeap": 861760,
+      "netLiveHeapAt520ms": 887392,
+      "visibleControls": 19
+    },
+    "firstUndo": {
+      "milliseconds": 230.889417,
+      "netLiveHeap": 213936,
+      "netLiveHeapAt520ms": 220448,
+      "visibleControls": 19
+    },
+    "foregroundUnchanged": true,
+    "markdownDiskUnchanged": true,
+    "middleRequestReached": false,
+    "phase": "undo-cell-rapid",
+    "preservedDraftFocusSelectionAndDisk": true,
+    "redoValues": [
+      "已",
+      "已测完"
+    ],
+    "undoValues": [
+      "已",
+      "原样"
+    ]
+  },
+  "baselineVersion": "adbb3e1",
+  "candidate": {
+    "adjacentTabAndBack": true,
+    "cellWrites": {
+      "milliseconds": 445.112333,
+      "netLiveHeap": 737584,
+      "netLiveHeapAt520ms": 976704,
+      "visibleControls": 19
+    },
+    "firstUndo": {
+      "milliseconds": 277.72475,
+      "netLiveHeap": -15824,
+      "netLiveHeapAt520ms": -14192,
+      "visibleControls": 19
+    },
+    "foregroundUnchanged": true,
+    "markdownDiskUnchanged": true,
+    "middleRequestReached": true,
+    "phase": "undo-cell-rapid",
+    "preservedDraftFocusSelectionAndDisk": true,
+    "redoValues": [
+      "已",
+      "已测",
+      "已测完"
+    ],
+    "undoValues": [
+      "已测",
+      "已",
+      "原样"
+    ]
+  },
+  "candidateRegressions": {
+    "groups": {
+      "undo-cell-history-cell": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "phase": "undo-cell-history-cell",
+        "redoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "undoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      },
+      "undo-cell-history-document": {
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "phase": "undo-cell-history-document",
+        "redoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "undoSelections": [
+          [
+            38,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      }
+    },
+    "selection": {
+      "undo-cell-selection-above": {
+        "foregroundUnchanged": true,
+        "initialSourceSelection": [
+          21,
+          0
+        ],
+        "markdownDiskUnchanged": true,
+        "openingAndEditingPreservedViewport": true,
+        "phase": "undo-cell-selection-above",
+        "redoSelections": [
+          [
+            21,
+            0
+          ],
+          [
+            21,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "sourceSelectionAfterEachHistoryStep": [
+          [
+            21,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            21,
+            0
+          ]
+        ],
+        "undoSelections": [
+          [
+            334,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            21,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      },
+      "undo-cell-selection-active": {
+        "foregroundUnchanged": true,
+        "initialSourceSelection": [
+          625,
+          2
+        ],
+        "markdownDiskUnchanged": true,
+        "openingAndEditingPreservedViewport": true,
+        "phase": "undo-cell-selection-active",
+        "redoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "sourceSelectionAfterEachHistoryStep": [
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ],
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ]
+        ],
+        "undoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      },
+      "undo-cell-selection-below": {
+        "foregroundUnchanged": true,
+        "initialSourceSelection": [
+          625,
+          0
+        ],
+        "markdownDiskUnchanged": true,
+        "openingAndEditingPreservedViewport": true,
+        "phase": "undo-cell-selection-below",
+        "redoSelections": [
+          [
+            624,
+            0
+          ],
+          [
+            625,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "sourceSelectionAfterEachHistoryStep": [
+          [
+            624,
+            0
+          ],
+          [
+            625,
+            0
+          ],
+          [
+            624,
+            0
+          ],
+          [
+            625,
+            0
+          ]
+        ],
+        "undoSelections": [
+          [
+            334,
+            0
+          ],
+          [
+            624,
+            0
+          ],
+          [
+            625,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      },
+      "undo-cell-selection-fast": {
+        "deferredEditsPreservedViewport": true,
+        "escapeBeforeEitherResponse": true,
+        "explicitSelectionAfterEscape": [
+          20,
+          1
+        ],
+        "foregroundUnchanged": true,
+        "initialSourceSelection": [
+          625,
+          2
+        ],
+        "markdownDiskUnchanged": true,
+        "openingAndEditingPreservedViewport": true,
+        "phase": "undo-cell-selection-fast",
+        "redoSelections": [
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "sourceSelectionAfterEachHistoryStep": [
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ],
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ]
+        ],
+        "undoSelections": [
+          [
+            20,
+            1
+          ],
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      },
+      "undo-cell-selection-range": {
+        "foregroundUnchanged": true,
+        "initialSourceSelection": [
+          625,
+          2
+        ],
+        "markdownDiskUnchanged": true,
+        "openingAndEditingPreservedViewport": true,
+        "phase": "undo-cell-selection-range",
+        "redoSelections": [
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "sourceSelectionAfterEachHistoryStep": [
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ],
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ]
+        ],
+        "undoSelections": [
+          [
+            334,
+            0
+          ],
+          [
+            624,
+            2
+          ],
+          [
+            625,
+            2
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      },
+      "undo-cell-selection-zero": {
+        "foregroundUnchanged": true,
+        "initialSourceSelection": [
+          0,
+          0
+        ],
+        "markdownDiskUnchanged": true,
+        "openingAndEditingPreservedViewport": true,
+        "phase": "undo-cell-selection-zero",
+        "redoSelections": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "redoValues": [
+          "原样",
+          "已",
+          "已改"
+        ],
+        "sameFocusThroughHistory": true,
+        "sourceSelectionAfterEachHistoryStep": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "undoSelections": [
+          [
+            38,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "undoValues": [
+          "已改",
+          "已",
+          "原样"
+        ]
+      }
+    },
+    "tab-order": {
+      "undo-tab-order": {
+        "allCellChangesPreserved": true,
+        "finalSource": "main.md",
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "phase": "undo-tab-order",
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md",
+          "main.md"
+        ],
+        "visibleDuringSecondRequest": "main.md"
+      },
+      "undo-tab-save": {
+        "allCellChangesPreserved": true,
+        "finalSource": "main.md",
+        "foregroundUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "phase": "undo-tab-save",
+        "savedOnDisk": true,
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md",
+          "main.md"
+        ],
+        "visibleDuringSecondRequest": "main.md"
+      },
+      "undo-tab-single": {
+        "allCellChangesPreserved": true,
+        "finalSource": "sibling.md",
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "phase": "undo-tab-single",
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md"
+        ],
+        "visibleDuringSecondRequest": "main.md"
+      }
+    }
+  },
+  "fixture": {
+    "mainMarkdown": "# 主文稿\n\n正文 **原样**。\n\n| A | B |\n|---|---|\n| 原样 | 保留 |\n",
+    "sha256": "34ced18b598d66d0a9acde5ea82b45ace6ece8a5302a3b53a7ebfd17fc534f06"
+  }
+}

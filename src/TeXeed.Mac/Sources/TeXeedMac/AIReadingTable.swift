@@ -20,7 +20,7 @@ extension NSAttributedString.Key {
     private var rows: [[Cell]] = []
     private var columnWidths: [CGFloat] = []
     private var palette = Palette(dark: true)
-    private var horizontalGesture = false
+    private var wheel = AIReadingWheelRouting()
     private var requestedHorizontalOffset: CGFloat = 0
     private var reportedViewport: NSRect = .zero
     var onVisibleColumnsChanged: (() -> Void)?
@@ -229,17 +229,9 @@ extension NSAttributedString.Key {
     }
 
     override func scrollWheel(with event: NSEvent) {
-        let horizontal = event.modifierFlags.contains(.shift) && abs(event.scrollingDeltaX) < 0.01
-            ? event.scrollingDeltaY : event.scrollingDeltaX
-        let vertical = event.modifierFlags.contains(.shift) ? 0 : event.scrollingDeltaY
-        if event.phase == .began || event.phase == .mayBegin { horizontalGesture = false }
-        let horizontalMotion = abs(horizontal) > 0.01 && abs(horizontal) >= abs(vertical)
-        if horizontalMotion { horizontalGesture = true }
-        if horizontalMotion || (horizontalGesture && event.momentumPhase != []) {
-            let move = horizontal * (event.hasPreciseScrollingDeltas ? 1 : 10)
-            scrollHorizontally(to: contentView.bounds.minX - move)
-            if event.momentumPhase == .ended { horizontalGesture = false }
-        } else if abs(vertical) > 0.01 {
+        if let distance = wheel.horizontalDistance(for: event) {
+            if distance != 0 { scrollHorizontally(to: contentView.bounds.minX - distance) }
+        } else {
             superview?.enclosingScrollView?.scrollWheel(with: event)
         }
     }

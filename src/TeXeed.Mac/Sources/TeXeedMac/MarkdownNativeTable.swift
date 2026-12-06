@@ -312,7 +312,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             .replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ")
             .trimmingCharacters(in: CharacterSet(charactersIn: " \t"))
         guard value != (draft(at: active) ?? existing.text) else { return }
-        if case let .edit(address, _, _) = queued.last, address == active { queued.removeLast() }
+        // Each accepted input registers its own document Undo step, even while a previous edit is pending.
         queued.append(.edit(active, value, captureSourceSelection?()))
         runQueue()
     }

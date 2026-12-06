@@ -6,6 +6,21 @@ import CoreText
     override var canBecomeMain: Bool { true }
 }
 
+@MainActor final class ResizeWheelProbeOuter: NSScrollView {
+    struct Record {
+        let phase, momentumPhase: NSEvent.Phase
+    }
+
+    private(set) var wheelEvents: [Record] = []
+
+    func prepareWheelLog() { wheelEvents.reserveCapacity(12) }
+
+    override func scrollWheel(with event: NSEvent) {
+        wheelEvents.append(.init(phase: event.phase, momentumPhase: event.momentumPhase))
+        super.scrollWheel(with: event)
+    }
+}
+
 @main @MainActor
 private struct AIResizeProbe {
     static let parentPrompt = "请解释长行内公式并附宽表。"
@@ -98,6 +113,12 @@ private struct AIResizeProbe {
         try await send(parentPrompt, composer: composer, window: window, pane: pane)
         try await until("The parent native answer or formula assets did not finish") {
             await ready(in: reader, pane: pane, historical: historical)
+        }
+        if paths.contains("--table-wheel") {
+            resizeReader(to: 510, window, pane, reader)
+            try await checkTableWheel(window: window, pane: pane, reader: reader, outer: outer, root: root,
+                                      checkingCurrent: !paths.contains("--allow-old-table-wheel"))
+            return
         }
         if matchedWidths { try requireReaderWidth(922, reader) }
         var samples = [measure("open", since: start, heapBefore: openingHeap, window: window, pane: pane, reader: reader)]
@@ -258,6 +279,98 @@ private struct AIResizeProbe {
             return model.activeConversationId != parentID && reader.string.contains(childAnswer)
         }
         log("PASS native annotation send, formula follow-up, and bidirectional navigation after window resize")
+    }
+
+    private static func checkTableWheel(window: NSWindow, pane: AIWorkspaceView, reader: NSTextView,
+                                        outer scroll: NSScrollView, root: String, checkingCurrent: Bool) async throws {
+        try await settle(pane, reader)
+        let outer = try unwrap(scroll as? ResizeWheelProbeOuter, "The probe must capture events at the real outer scroll view")
+        let table = try unwrap(tableView(in: pane), "No native wide table")
+        let inner = try unwrap(table.documentView as? NSTextView, "No selectable native table text")
+        let selected = try find("LEFT-EDGE-0620", in: inner).range
+        inner.setSelectedRange(selected)
+        let position = table.convert(table.bounds, to: reader)
+        outer.contentView.scroll(to: NSPoint(x: 0, y: max(0, position.midY - outer.contentSize.height / 2)))
+        outer.reflectScrolledClipView(outer.contentView)
+        try await settle(pane, reader)
+        try check(table.hasHorizontalScroller && outer.wheelEvents.isEmpty, "The fixed-width table probe did not start at the overflow")
+        outer.prepareWheelLog()
+
+        func event(_ x: Int32, _ y: Int32, phase: Int64 = 0, momentum: Int64 = 0, shift: Bool = false) throws -> NSEvent {
+            let quartz = try unwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
+                                            wheel1: y, wheel2: x, wheel3: 0), "Cannot create a precise native wheel event")
+            let local = NSPoint(x: table.bounds.midX, y: table.bounds.midY)
+            let screen = window.convertPoint(toScreen: table.convert(local, to: nil))
+            quartz.location = CGPoint(x: screen.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - screen.y)
+            quartz.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+            quartz.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
+            if shift { quartz.flags = .maskShift }
+            return try unwrap(NSEvent(cgEvent: quartz), "Cannot convert the wheel event to AppKit")
+        }
+
+        let elapsed = ContinuousClock.now, initialHeap = heap()
+        let startY = outer.contentView.bounds.minY, startX = table.contentView.bounds.minX
+        // Quartz phase values for begin, change, and end. Momentum uses 1, 2, 3.
+        table.scrollWheel(with: try event(-75, -10, phase: 1))
+        let horizontalX = table.contentView.bounds.minX
+        let horizontalY = outer.contentView.bounds.minY
+        let mixed = try event(-6, 72, phase: 2)
+        table.scrollWheel(with: mixed)
+        let firstDispatch = millisecondsSince(elapsed)
+        try await settle(pane, reader)
+        let verticalY = outer.contentView.bounds.minY
+        let remaining = ContinuousClock.now
+        table.scrollWheel(with: try event(0, 0, phase: 4))
+        table.scrollWheel(with: try event(0, 24, momentum: 1))
+        table.scrollWheel(with: try event(0, 30, momentum: 2))
+        table.scrollWheel(with: try event(0, 0, momentum: 3))
+        let momentumX = table.contentView.bounds.minX
+        let forwardedCount = outer.wheelEvents.count
+        table.scrollWheel(with: try event(-48, 0, phase: 1))
+        table.scrollWheel(with: try event(0, 0, phase: 4))
+        table.scrollWheel(with: try event(-36, -6, momentum: 1))
+        table.scrollWheel(with: try event(0, 0, momentum: 3))
+        let horizontalMomentumX = table.contentView.bounds.minX
+        table.scrollWheel(with: try event(0, -30, shift: true))
+        let shiftX = table.contentView.bounds.minX
+        let synchronous = firstDispatch + millisecondsSince(remaining)
+        try await settle(pane, reader)
+        let settled = millisecondsSince(elapsed), retained = heap() - initialHeap
+        let forwarded = Array(outer.wheelEvents.prefix(forwardedCount))
+        let allForwarded = outer.wheelEvents.count
+        let visibleControls = walk(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let directBefore = outer.contentView.bounds.minY
+        // The hidden test window may lack a WindowServer scroll session. Compare
+        // the visible result with the identical event sent to AppKit directly.
+        outer.scrollWheel(with: mixed)
+        try await settle(pane, reader)
+        let directChange = outer.contentView.bounds.minY - directBefore
+        let sample: [String: Any] = [
+            "readerWidth": effectiveWidth(of: reader), "startX": startX, "startY": startY,
+            "horizontalX": horizontalX, "horizontalY": horizontalY, "verticalY": verticalY,
+            "afterVerticalMomentumX": momentumX, "afterHorizontalMomentumX": horizontalMomentumX,
+            "shiftX": shiftX, "forwardedPhases": forwarded.map { $0.phase.rawValue },
+            "forwardedMomentum": forwarded.map { $0.momentumPhase.rawValue },
+            "allForwardedEvents": allForwarded, "selectionPreserved": inner.selectedRange() == selected,
+            "dispatchMilliseconds": synchronous, "settledMilliseconds": settled,
+            "netLiveHeapBytes": retained, "directVerticalChange": directChange, "visibleControls": visibleControls,
+            "windowWidth": window.contentView!.bounds.width
+        ]
+        let url = URL(fileURLWithPath: root).deletingLastPathComponent().appendingPathComponent("table-wheel.json")
+        try JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys, .prettyPrinted]).write(to: url)
+        try check(horizontalX - startX > 70 && abs(horizontalY - startY) < 0.1 &&
+                  abs(momentumX - horizontalX) < 0.1 && (abs(verticalY - startY) > 10 || abs(directChange) < 0.1),
+                  "Mixed input did not keep horizontal scrolling in the table and vertical scrolling in the transcript")
+        try check(horizontalMomentumX - momentumX > 80 && shiftX - horizontalMomentumX > 25,
+                  "The native table lost horizontal momentum or Shift-wheel scrolling")
+        try check(inner.selectedRange() == selected, "A wheel event disturbed the table text selection")
+        if checkingCurrent {
+            try check(forwarded.count == 5 && forwarded[0].phase == .changed && forwarded[1].phase == .ended &&
+                      forwarded[2].momentumPhase == .began && forwarded[3].momentumPhase == .changed &&
+                      forwarded[4].momentumPhase == .ended && allForwarded == forwarded.count,
+                      "The table routed vertical continuation or horizontal momentum to the wrong scroll view")
+        }
+        log("PASS native table wheel phases, table offset, and preserved text selection")
     }
 
     private static func checkTable(window: NSWindow, pane: AIWorkspaceView, reader: NSTextView,
