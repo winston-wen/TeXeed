@@ -14,6 +14,7 @@ internal static partial class Program
 {
     private sealed record WorkspaceTabFixture(MainWindow Window, WorkspaceTabInput Input, TabWorkspace Tabs, TabSide Dock,
         string Main, string Chapter, string PaperKey, PdfPreview Preview);
+    private enum ContextBaseline { LeftEditor, RightEditor, LeftAiSettings, PdfBackdrop }
 
     private static async Task CheckWorkspaceTabInputAsync(string output)
     {
@@ -21,7 +22,10 @@ internal static partial class Program
         {
             ("base source", CheckSourceTabInputAsync),
             ("independent PDF", CheckIndependentPdfTabInputAsync),
-            ("right source context menu", CheckRightTabContextFocusAsync),
+            ("right source context menu from left editor", fixture => CheckRightTabContextFocusAsync(fixture, ContextBaseline.LeftEditor)),
+            ("right source context menu from right editor", fixture => CheckRightTabContextFocusAsync(fixture, ContextBaseline.RightEditor)),
+            ("right source context menu from AI settings", fixture => CheckRightTabContextFocusAsync(fixture, ContextBaseline.LeftAiSettings)),
+            ("right source context menu from PDF backdrop", fixture => CheckRightTabContextFocusAsync(fixture, ContextBaseline.PdfBackdrop)),
             ("AI connection wizard input", CheckAiConnectionWizardInputAsync),
             ("AI settings", CheckSettingsTabInputAsync)
         };
@@ -161,7 +165,7 @@ internal static partial class Program
         Console.WriteLine("PASS: workspace tab native input (independent PDF): middle close preserves active preview, focused Ctrl+F4 closes the remaining preview");
     }
 
-    private static async Task CheckRightTabContextFocusAsync(WorkspaceTabFixture fixture)
+    private static async Task CheckRightTabContextFocusAsync(WorkspaceTabFixture fixture, ContextBaseline baseline)
     {
         var (window, input, tabs, dock, main, chapter, paperKey, preview) = fixture;
         var paper = Path.Combine(Path.GetDirectoryName(main)!, "paper.tex");
@@ -170,16 +174,48 @@ internal static partial class Program
         Invoke(window, "ActivateFile", paper);
         Invoke(window, "MoveWorkspaceTab", paper, TabSide.Right, int.MaxValue, false);
         Point Title(string key) => input.Center((Button)((Grid)WorkspaceTab(window, tabs, key).Child).Children[0]);
-        await input.LeftClickAsync(Title(main));
         var leftEditor = (LatexEditor)window.FindName("LeftEditor");
         var rightEditor = (LatexEditor)window.FindName("RightEditor");
-        CheckWorkspaceInput(tabs.FocusedSide == TabSide.Left && tabs.FocusedTab == main && leftEditor.CurrentFilePath == main
-            && tabs.Tabs(TabSide.Right).SequenceEqual([chapter, paper]) && tabs.Active(TabSide.Right) == paper && rightEditor.CurrentFilePath == paper
+        var settings = (AiSettingsPanel)Field(window, "_aiSettings")!;
+        var leftActive = main;
+        string KeyboardTarget() => leftEditor.IsKeyboardFocusWithin ? "left editor/" + Path.GetFileName(leftEditor.CurrentFilePath)
+            : rightEditor.IsKeyboardFocusWithin ? "right editor/" + Path.GetFileName(rightEditor.CurrentFilePath)
+            : settings.IsKeyboardFocusWithin ? "AI settings/" + (Keyboard.FocusedElement as FrameworkElement)?.Name
+            : preview.IsKeyboardFocusWithin ? "independent PDF/" + Keyboard.FocusedElement?.GetType().Name
+            : Keyboard.FocusedElement?.GetType().Name ?? "<none>";
+
+        if (baseline == ContextBaseline.LeftAiSettings)
+        {
+            new AiCredentials().Save();
+            Invoke(window, "OpenAiSettings");
+            Invoke(window, "MoveWorkspaceTab", TabWorkspace.AiSettingsKey, TabSide.Left, int.MaxValue, false);
+            leftActive = TabWorkspace.AiSettingsKey;
+            Invoke(window, "SelectWorkspaceTab", TabSide.Right, paper);
+            await input.SettleAsync();
+            T Visible<T>(string name) where T : FrameworkElement => Descendants<T>(settings).Single(control => control.Name == name && control.IsVisible);
+            await input.LeftClickAsync(input.Center(Visible<Button>("NewConnectionButton")));
+            await input.LeftClickAsync(input.Center(Visible<Button>("OAuthChoice")));
+            var nameBox = Visible<TextBox>("ConnectionNameBox");
+            await input.LeftClickAsync(input.Center(nameBox));
+            CheckWorkspaceInput(ReferenceEquals(Keyboard.FocusedElement, nameBox), "The actual AI settings name field did not receive keyboard focus");
+        }
+        else
+        {
+            await input.LeftClickAsync(Title(main));
+            await input.LeftClickAsync(input.Center(baseline == ContextBaseline.RightEditor ? rightEditor.TextArea : leftEditor.TextArea));
+            CheckWorkspaceInput(baseline == ContextBaseline.RightEditor ? rightEditor.IsKeyboardFocusWithin : leftEditor.IsKeyboardFocusWithin,
+                "The intended source editor did not receive keyboard focus");
+            if (baseline == ContextBaseline.PdfBackdrop) await input.LeftClickAsync(input.Center(preview));
+        }
+        CheckWorkspaceInput(tabs.Active(TabSide.Left) == leftActive && tabs.Tabs(TabSide.Right).SequenceEqual([chapter, paper])
+            && tabs.Active(TabSide.Right) == paper && rightEditor.CurrentFilePath == paper
             && tabs.Active(dock) == paperKey && preview.IsVisible, "Right-click fixture did not start with two visible source grids and an independent PDF");
 
         var target = WorkspaceTab(window, tabs, chapter);
         var point = Title(chapter);
-        void RecordContext(string stage) => Console.WriteLine($"Workspace tab context {stage}: focused={tabs.FocusedSide}/{Path.GetFileName(tabs.FocusedTab)}, leftActive={Path.GetFileName(tabs.Active(TabSide.Left))}, rightActive={Path.GetFileName(tabs.Active(TabSide.Right))}, menu={target.ContextMenu?.IsOpen == true}, keyboard={Keyboard.FocusedElement?.GetType().Name ?? "<none>"}");
+        var keyboardBefore = Keyboard.FocusedElement;
+        void RecordContext(string stage) => Console.WriteLine($"Workspace tab context {baseline} {stage}: focused={tabs.FocusedSide}/{Path.GetFileName(tabs.FocusedTab)}, leftActive={Path.GetFileName(tabs.Active(TabSide.Left))}, rightActive={Path.GetFileName(tabs.Active(TabSide.Right))}, dockActive={tabs.Active(dock) == paperKey}, menu={target.ContextMenu?.IsOpen == true}, keyboard={KeyboardTarget()}, sameKeyboardElement={ReferenceEquals(keyboardBefore, Keyboard.FocusedElement)}");
+        RecordContext("before right-button down");
         await input.RightClickAsync(point, () =>
         {
             RecordContext($"down at {point}");
@@ -196,24 +232,29 @@ internal static partial class Program
             Console.WriteLine($"Workspace tab context items: [{string.Join(", ", items.Select(item => $"{item.Header}/{item.IsEnabled}"))}]");
             CheckWorkspaceInput(items.Select(item => item.Header as string).SequenceEqual(["全部关闭", "关闭其他标签", "关闭左侧标签", "关闭右侧标签"])
                 && items.Select(item => item.IsEnabled).SequenceEqual([true, true, false, true]), "The context menu did not reflect the background tab's index");
-            CheckWorkspaceInput(tabs.Active(TabSide.Right) == paper && tabs.Active(TabSide.Left) == main && tabs.Active(dock) == paperKey,
+            CheckWorkspaceInput(tabs.Active(TabSide.Right) == paper && tabs.Active(TabSide.Left) == leftActive && tabs.Active(dock) == paperKey,
                 "Showing the menu changed a grid's active document");
-            await input.DismissContextMenuAsync(menu);
+            var outside = input.Center((FrameworkElement)window.FindName("RightCursorStatus"));
+            await input.DismissContextMenuAsync(menu, outside, tryEscape: baseline == ContextBaseline.LeftEditor);
         }
         finally { menu!.IsOpen = false; }
         await input.SettleAsync();
         RecordContext("after dismissal");
         var shortcutTarget = tabs.FocusedTab;
-        CheckWorkspaceInput(shortcutTarget == main || shortcutTarget == paper, "Popup dismissal left neither original source focused");
-        try { await input.CloseShortcutAsync("right tab context menu"); }
-        finally { Console.WriteLine($"Workspace tab context Ctrl+F4 result: beforeTarget={Path.GetFileName(shortcutTarget)}, mainOwner={tabs.Owner(main)}, paperOwner={tabs.Owner(paper)}, backgroundOwner={tabs.Owner(chapter)}"); }
+        CheckWorkspaceInput(shortcutTarget == leftActive || shortcutTarget == paper || shortcutTarget == paperKey, "Popup dismissal left no original active tab focused");
+        try
+        {
+            await input.CloseShortcutAsync("right tab context menu");
+            await WaitUntilAsync(() => tabs.Owner(shortcutTarget!) is null, "Ctrl+F4 did not finish closing its focused tab");
+        }
+        finally { Console.WriteLine($"Workspace tab context {baseline} Ctrl+F4 result: beforeTarget={Path.GetFileName(shortcutTarget)}, leftTargetOwner={tabs.Owner(leftActive)}, paperOwner={tabs.Owner(paper)}, backgroundOwner={tabs.Owner(chapter)}, independentPdfOwner={tabs.Owner(paperKey)}"); }
         RecordContext("after Ctrl+F4");
-        var retained = shortcutTarget == main ? paper : main;
-        var retainedSide = shortcutTarget == main ? TabSide.Right : TabSide.Left;
-        CheckWorkspaceInput(tabs.Owner(shortcutTarget!) is null && tabs.Owner(retained) == retainedSide && tabs.Owner(chapter) == TabSide.Right,
-            "Ctrl+F4 after context dismissal did not close only the source that held logical focus");
-        CheckWorkspaceInput(tabs.Active(dock) == paperKey && preview.IsVisible, "Ctrl+F4 after the tab menu disturbed the independent PDF");
-        Console.WriteLine("PASS: native workspace tab context observations recorded; the background menu preserved both active sources until Ctrl+F4");
+        CheckWorkspaceInput(tabs.Owner(shortcutTarget!) is null && tabs.Owner(chapter) == TabSide.Right,
+            "Ctrl+F4 after context dismissal did not close the tab that held logical focus");
+        if (shortcutTarget != leftActive) CheckWorkspaceInput(tabs.Owner(leftActive) == TabSide.Left, "Ctrl+F4 disturbed the left workspace");
+        if (shortcutTarget != paper) CheckWorkspaceInput(tabs.Owner(paper) == TabSide.Right, "Ctrl+F4 disturbed the right workspace");
+        if (shortcutTarget != paperKey) CheckWorkspaceInput(tabs.Active(dock) == paperKey && preview.IsVisible, "Ctrl+F4 disturbed the independent PDF");
+        Console.WriteLine($"PASS: workspace tab context observations from {baseline}; active tabs preserved until Ctrl+F4");
     }
 
     private static async Task CheckSettingsTabInputAsync(WorkspaceTabFixture fixture)
@@ -469,19 +510,69 @@ internal static partial class Program
 
         internal Task PressUnmodifiedSpaceAsync() => PressUnmodifiedKeyAsync(_handle, window, Key.Space, 0x20, 0x39, "AI wizard Space");
 
-        internal async Task DismissContextMenuAsync(ContextMenu menu)
+        internal async Task DismissContextMenuAsync(ContextMenu menu, Point outside, bool tryEscape)
         {
-            var focused = GetFocus();
-            var popup = (PresentationSource.FromVisual(menu) as HwndSource)?.Handle ?? 0;
-            var target = focused == 0 ? popup : focused;
-            if (target != 0)
+            var popup = PresentationSource.FromVisual(menu) as HwndSource;
+            if (tryEscape && popup is { Handle: not 0 })
             {
-                Console.WriteLine($"Workspace tab context Escape: popup has native focus={focused != 0 && focused == popup}");
-                await PressUnmodifiedKeyAsync(target, menu, Key.Escape, 0x1b, 0x01, "Workspace tab context Escape");
+                Console.WriteLine($"Workspace tab context Escape targets the popup HWND; native keyboard is in popup={GetFocus() == popup.Handle}");
+                await PressUnmodifiedKeyAsync(popup.Handle, menu, Key.Escape, 0x1b, 0x01, "Workspace tab context popup Escape");
+                if (!menu.IsOpen)
+                {
+                    Console.WriteLine("Workspace tab context dismissal: posted Escape to popup HWND");
+                    return;
+                }
             }
-            var dismissed = !menu.IsOpen;
-            if (!dismissed) menu.IsOpen = false;
-            Console.WriteLine($"Workspace tab context dismissal: { (dismissed ? "native Escape" : "WPF popup close fallback") }");
+
+            var capture = GetCapture();
+            var popupHasCapture = popup is { Handle: not 0 } && capture == popup.Handle;
+            if (capture == 0 || capture == _handle || popupHasCapture)
+            {
+                var clickTarget = popupHasCapture ? popup!.Handle : _handle;
+                var host = (HwndSource)PresentationSource.FromVisual(window)!;
+                var hostPoint = host.CompositionTarget.TransformToDevice.Transform(outside);
+                var clickPoint = hostPoint;
+                if (popup is { RootVisual: UIElement root, CompositionTarget: not null })
+                {
+                    var popupPoint = root.PointFromScreen(window.PointToScreen(outside));
+                    CheckWorkspaceInput(!new Rect(new Point(), root.RenderSize).Contains(popupPoint), "The dismissal point overlaps the actual context popup");
+                    if (popupHasCapture) clickPoint = popup.CompositionTarget.TransformToDevice.Transform(popupPoint);
+                }
+                Console.WriteLine($"Workspace tab context outside click: mainClient={hostPoint}, recipient={(popupHasCapture ? "popup capture HWND" : "main HWND")}, recipientClient={clickPoint}, WpfCapture={Mouse.Captured?.GetType().Name ?? "<none>"}");
+                int mainPresses = 0;
+                MouseButtonEventHandler observe = (_, _) => mainPresses++;
+                window.AddHandler(UIElement.PreviewMouseLeftButtonDownEvent, observe, handledEventsToo: true);
+                var keys = new byte[256];
+                CheckWorkspaceInput(GetKeyboardState(keys), "Could not read native mouse button state for context dismissal");
+                var pressed = (byte[])keys.Clone();
+                pressed[1] = 0x80;
+                try
+                {
+                    CheckWorkspaceInput(PostMessage(clickTarget, 0x0200, 0, CaptionPoint(clickPoint)), "Could not queue the outside pointer move");
+                    await SettleAsync();
+                    CheckWorkspaceInput(SetKeyboardState(pressed) && PostMessage(clickTarget, 0x0201, 1, CaptionPoint(clickPoint)), "Could not queue the outside left-button down");
+                    await SettleAsync();
+                    Console.WriteLine($"Workspace tab context outside down: open={menu.IsOpen}, downReachedMain={mainPresses > 0}");
+                    SetKeyboardState(keys);
+                    var releaseInPopup = menu.IsOpen && popupHasCapture && GetCapture() == clickTarget;
+                    CheckWorkspaceInput(PostMessage(releaseInPopup ? clickTarget : _handle, 0x0202, 0, CaptionPoint(releaseInPopup ? clickPoint : hostPoint)), "Could not queue the outside left-button up");
+                    await SettleAsync();
+                }
+                finally
+                {
+                    SetKeyboardState(keys);
+                    window.RemoveHandler(UIElement.PreviewMouseLeftButtonDownEvent, observe);
+                }
+                if (!menu.IsOpen)
+                {
+                    Console.WriteLine("Workspace tab context dismissal: posted native outside click");
+                    return;
+                }
+            }
+            else Console.WriteLine("Workspace tab context outside click withheld: neither the workspace nor this popup owns capture");
+
+            menu.IsOpen = false;
+            Console.WriteLine("Workspace tab context dismissal: WPF popup close fallback");
         }
 
         private async Task PressUnmodifiedKeyAsync(nint target, UIElement observer, Key key, int virtualKey, int scanCode, string stage)
