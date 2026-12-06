@@ -6,7 +6,11 @@ import ObjectiveC
 }
 
 private final class UnorderedEditorWindow: TeXeedWindow {
+    var keepOffscreenFrame = false
     override var isKeyWindow: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        keepOffscreenFrame ? frameRect : super.constrainFrameRect(frameRect, to: screen)
+    }
 }
 
 @main @MainActor
@@ -17,6 +21,8 @@ private enum Probe {
     }
     private static let marker = NSPasteboard.PasteboardType("org.texeed.source-line")
     private static let original = "甲😀一\r\n乙\t二\r\n\r\n丙三"
+    private static let gutterDocument = ["\\documentclass{article}", "\\begin{document}",
+                                         "First source line.", "Second source line.", "\\end{document}"].joined(separator: "\n")
 
     static func main() {
         let app = NSApplication.shared
@@ -28,8 +34,10 @@ private enum Probe {
             do {
                 try await run(app, hidden: hidden)
                 if hidden {
-                    try check(!app.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground,
-                              "The unordered AppKit probe observed a foreground change")
+                    let after = NSWorkspace.shared.frontmostApplication?.processIdentifier
+                    let gutter = CommandLine.arguments.contains { $0.hasPrefix("--gutter-context") }
+                    try check(!app.isActive && after != ProcessInfo.processInfo.processIdentifier && (gutter || after == foreground),
+                              "The AppKit probe observed unexpected activation")
                 }
                 exit(0)
             }
@@ -56,7 +64,10 @@ private enum Probe {
         func decoded(_ bytes: Data) throws -> String {
             try require(String(data: bytes, encoding: .utf16), "Could not read the Windows UTF-16 fixture")
         }
-        try check(try decoded(saved) == original, "Windows no-terminal-newline fixture differs")
+        let gutterBefore = CommandLine.arguments.contains("--gutter-context-before")
+        let gutterContext = gutterBefore || CommandLine.arguments.contains("--gutter-context")
+        let openingText = try gutterContext ? require(String(data: saved, encoding: .utf8), "Missing UTF-8 TeX fixture") : decoded(saved)
+        try check(openingText == (gutterContext ? gutterDocument : original), "Windows source fixture differs")
         let contextBefore = CommandLine.arguments.contains("--context-caret-before")
         let measureContextMouse = CommandLine.arguments.contains("--measure-context-caret-mouse")
         let measureContext = measureContextMouse || CommandLine.arguments.contains("--measure-context-caret")
@@ -67,9 +78,15 @@ private enum Probe {
             : TeXeedWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         let editor = SourceEditor(frame: .zero)
         host.contentView = editor
-        editor.openDocument(path: file.path, text: try decoded(saved))
+        editor.openDocument(path: file.path, text: openingText)
         editor.focus()
-        if !hidden { host.orderBack(nil) }
+        if gutterContext, let offscreen = host as? UnorderedEditorWindow {
+            offscreen.alphaValue = 0
+            offscreen.keepOffscreenFrame = true
+            offscreen.setFrameOrigin(NSPoint(x: -4000, y: 50))
+            offscreen.orderBack(nil)
+            try check(NSScreen.screens.allSatisfy { !$0.frame.intersects(offscreen.frame) }, "The gutter window intersects a display")
+        } else if !hidden { host.orderBack(nil) }
         func nativeSource() throws -> NSTextView {
             try require(views(editor).compactMap { $0 as? NSTextView }.first, "Missing document text view")
         }
@@ -86,11 +103,19 @@ private enum Probe {
         var enabled: [String: Bool] = [:]
         var requestedAction: String?
         var openedAt: UInt64?
+        var buttons: [String] = []
+        var currentPhase = ""
+        var openingPhase = ""
+        var selectionAtOpening: [Int]?
         let watch = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { note in
             MainActor.assumeIsolated {
                 guard let menu = note.object as? NSMenu else { return }
                 enabled = Dictionary(uniqueKeysWithValues: menu.items.filter { !$0.isSeparatorItem }.map { ($0.title, $0.isEnabled) })
                 openedAt = DispatchTime.now().uptimeNanoseconds
+                buttons = menu.items.map { $0.isSeparatorItem ? "—" : $0.title }
+                openingPhase = currentPhase
+                let selection = source.selectedRange()
+                selectionAtOpening = [selection.location, selection.length]
                 let request = requestedAction
                 let dismiss = Timer(timeInterval: 0.022, repeats: false) { _ in
                     MainActor.assumeIsolated {
@@ -156,6 +181,137 @@ private enum Probe {
             if let selection {
                 try check(source.selectedRange() == selection, "Undo returned caret/selection \(source.selectedRange()) instead of \(selection)")
             }
+        }
+
+        if gutterContext {
+            let first = (gutterDocument as NSString).range(of: "First source line.").location
+            let second = (gutterDocument as NSString).range(of: "Second source line.").location
+            let anchor = second + 8
+            let active = first + 4
+            let reversed = NSRange(location: active, length: anchor - active)
+            let expectedLabels = ["批注到当前会话", "—", "撤销", "重做", "—", "剪切", "复制", "粘贴", "全选", "—",
+                                  "切换注释", "增加缩进", "减少缩进", "查找", "替换", "格式化文档"]
+            editor.onAnnotateSelection = { _ in }
+            host.contentView?.layoutSubtreeIfNeeded()
+            let ruler = try require(source.enclosingScrollView?.verticalRulerView, "No real source line-number ruler")
+            let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
+            let positive = try linePoint(second + 13)
+            var observations: [String: Any] = [:]
+
+            func rulerPoint(at offset: Int) throws -> NSPoint {
+                let line = try linePoint(offset)
+                let row = ruler.convert(line, from: nil).y
+                return ruler.convert(CGPoint(x: ruler.bounds.maxX - 10, y: row), to: nil)
+            }
+
+            func click(_ down: CGPoint, _ up: CGPoint, control: Bool) async throws -> [String: Any] {
+                let initialControls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                let before = heap()
+                buttons.removeAll(keepingCapacity: true)
+                enabled.removeAll(keepingCapacity: true)
+                openedAt = nil
+                openingPhase = ""
+                selectionAtOpening = nil
+                requestedAction = "复制"
+                let start = DispatchTime.now().uptimeNanoseconds
+                let flags: NSEvent.ModifierFlags = control ? .control : []
+                currentPhase = "press"
+                app.sendEvent(try pointer(control ? .leftMouseDown : .rightMouseDown, down, in: host, modifiers: flags))
+                let pressed = DispatchTime.now().uptimeNanoseconds
+                let afterPress = source.selectedRange()
+                currentPhase = "release"
+                app.sendEvent(try pointer(control ? .leftMouseUp : .rightMouseUp, up, in: host, modifiers: flags))
+                let released = DispatchTime.now().uptimeNanoseconds
+                try await Task.sleep(for: .milliseconds(45))
+                host.contentView?.layoutSubtreeIfNeeded()
+                return ["items": buttons, "enabled": enabled, "menuPhase": openingPhase,
+                        "menuStartMs": openedAt.map { Double($0 - start) / 1e6 } as Any? ?? NSNull(),
+                        "pressReturnedMs": Double(pressed - start) / 1e6, "inputReturnedMs": Double(released - start) / 1e6,
+                        "settledMs": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6,
+                        "netLiveMallocBytes": heap() - before, "controlsBefore": initialControls,
+                        "visibleControls": views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
+                        "visibleEditorViews": views(editor).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
+                        "selectionAfterPress": [afterPress.location, afterPress.length],
+                        "selectionAtMenuOpening": selectionAtOpening as Any? ?? NSNull(), "selection": [source.selectedRange().location, source.selectedRange().length],
+                        "copied": board.string(forType: .string) ?? ""]
+            }
+
+            func verifyMenu(_ result: [String: Any]) throws {
+                try check((result["items"] as? [String]) == expectedLabels && enabled["批注到当前会话"] == true &&
+                          enabled["复制"] == true && enabled["剪切"] == true && enabled["粘贴"] == true && enabled["全选"] == true &&
+                          enabled["撤销"] == false && enabled["重做"] == false, "Unexpected source menu commands or enablement: \(result)")
+            }
+
+            func selectBackward() throws {
+                source.setSelectedRange(NSRange(location: anchor, length: 0))
+                for _ in active..<anchor { try key("\u{F702}", code: 123, modifiers: .shift) }
+                try check(source.selectedRange() == reversed, "Shift+Left did not select backward from line 4 to line 3")
+            }
+
+            reset(gutterDocument, at: anchor)
+            try selectBackward()
+            let body = try await click(positive, positive, control: false)
+            try verifyMenu(body)
+            try verifyClipboard("First source line.\r\n")
+            try check((body["selectionAtMenuOpening"] as? [Int]) == [active, 0] &&
+                      (body["selectionAfterPress"] as? [Int]) == [active, 0] &&
+                      (body["menuPhase"] as? String) == (gutterBefore ? "press" : "release"),
+                      "Body selection did not resolve on press or the menu opened on the wrong phase")
+            observations["bodyRight"] = body
+            if !gutterBefore {
+                reset(gutterDocument, at: anchor)
+                try selectBackward()
+                let controlBody = try await click(positive, positive, control: true)
+                try verifyMenu(controlBody)
+                try verifyClipboard("First source line.\r\n")
+                try check((controlBody["selectionAfterPress"] as? [Int]) == [active, 0] &&
+                          (controlBody["menuPhase"] as? String) == "release", "Control press in source had different phases")
+                observations["bodyControl"] = controlBody
+            }
+            for control in [false, true] {
+                for reverse in [true, false] {
+                    reset(gutterDocument, at: reverse ? anchor : second + 5)
+                    if reverse { try selectBackward() }
+                    let start = try rulerPoint(at: reverse ? second : first)
+                    let hit = host.contentView?.hitTest(host.contentView?.superview?.convert(start, from: nil) ?? start)
+                    try check(hit === ruler || hit?.isDescendant(of: ruler) == true, "The secondary gesture missed the actual ruler")
+                    let result = try await click(start, start, control: control)
+                    if gutterBefore {
+                        try check((result["items"] as? [String]) != expectedLabels && board.string(forType: .string) == "上一次" &&
+                                  source.selectedRange() == (reverse ? reversed : NSRange(location: second + 5, length: 0)),
+                                  "The historical gutter unexpectedly used the source menu")
+                    } else {
+                        try verifyMenu(result)
+                        let expectedCaret = reverse ? active : second + 5
+                        try check((result["selectionAfterPress"] as? [Int]) == [expectedCaret, 0] &&
+                                  (result["menuPhase"] as? String) == "release", "The ruler did not resolve selection on press and open on release")
+                        try verifyClipboard(reverse ? "First source line.\r\n" : "Second source line.\r\n")
+                        try check(source.selectedRange() == NSRange(location: reverse ? active : second + 5, length: 0),
+                                  "The gutter menu did not keep the active line of the selection or caret")
+                    }
+                    try check(editor.text == gutterDocument && Data(contentsOf: file) == saved, "The gutter operation edited the document or disk")
+                    observations[(control ? "control" : "right") + (reverse ? "Reverse" : "Caret")] = result
+                }
+            }
+            reset(gutterDocument, at: anchor)
+            let extra = "\n% unsaved footer"
+            source.insertText(extra, replacementRange: NSRange(location: gutterDocument.utf16.count, length: 0))
+            source.undoManager?.removeAllActions()
+            try selectBackward()
+            let releaseInSource = try linePoint(first + 7)
+            let crossing = try await click(rulerPoint(at: second), releaseInSource, control: true)
+            if !gutterBefore {
+                try verifyMenu(crossing)
+                try check((crossing["selectionAfterPress"] as? [Int]) == [active, 0] &&
+                          (crossing["menuPhase"] as? String) == "release", "The crossing gesture did not retain the secondary press phase")
+                try verifyClipboard("First source line.\r\n")
+                try check(source.selectedRange() == NSRange(location: active, length: 0), "Crossing into the selected text changed the press semantics")
+            }
+            try check(editor.text == gutterDocument + extra && Data(contentsOf: file) == saved, "A right click saved or changed the source draft")
+            observations["crossingDraft"] = crossing
+            observations["foregroundChanged"] = foreground != NSWorkspace.shared.frontmostApplication?.processIdentifier
+            try log(observations)
+            return
         }
 
         let contextDocument = "甲一文本\n乙二文本\n丙三文本"

@@ -1,0 +1,223 @@
+{
+  "baseline": "103 a6620d6541cfb79795ac2c6047603a7d0e3af140",
+  "environment": "Apple M6 arm64, macOS 27.2.1 (26B7131), Apple Swift 6.4.2 -O, hidden 1450 x 780 point AppKit window",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Actual hit-tested clicks in a background label's leading padding, one warm-up then seven alternating pairs, fresh process and copy each time",
+  "heap": "malloc_zone_statistics size_in_use delta through next main queue turn and layout",
+  "functional": {
+    "base": {
+      "padding": {
+        "dialogControls": 0,
+        "netHeapBytes": -80832,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.242333,
+        "settledMilliseconds": 1.164167,
+        "workspaceControls": 86
+      },
+      "title": {
+        "dialogControls": 0,
+        "netHeapBytes": 121360,
+        "openedSheet": false,
+        "returnedMilliseconds": 2.522125,
+        "settledMilliseconds": 7.981625,
+        "workspaceControls": 86
+      }
+    },
+    "candidate": {
+      "padding": {
+        "dialogControls": 3,
+        "netHeapBytes": 1169008,
+        "openedSheet": true,
+        "returnedMilliseconds": 278.465916,
+        "settledMilliseconds": 301.837,
+        "workspaceControls": 86
+      },
+      "title": {
+        "dialogControls": 3,
+        "netHeapBytes": 371760,
+        "openedSheet": true,
+        "returnedMilliseconds": 275.381625,
+        "settledMilliseconds": 299.613375,
+        "workspaceControls": 86
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    }
+  },
+  "warmup": {
+    "base": {
+      "dialogControls": 0,
+      "netHeapBytes": -81664,
+      "openedSheet": false,
+      "returnedMilliseconds": 0.186292,
+      "settledMilliseconds": 1.011542,
+      "workspaceControls": 86
+    },
+    "candidate": {
+      "dialogControls": 3,
+      "netHeapBytes": 1276368,
+      "openedSheet": true,
+      "returnedMilliseconds": 286.899541,
+      "settledMilliseconds": 318.47925,
+      "workspaceControls": 86
+    }
+  },
+  "samples": [
+    {
+      "candidate": {
+        "dialogControls": 3,
+        "netHeapBytes": 1226176,
+        "openedSheet": true,
+        "returnedMilliseconds": 278.590792,
+        "settledMilliseconds": 309.113625,
+        "workspaceControls": 86
+      },
+      "base": {
+        "dialogControls": 0,
+        "netHeapBytes": -80960,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.157917,
+        "settledMilliseconds": 0.909375,
+        "workspaceControls": 86
+      }
+    },
+    {
+      "base": {
+        "dialogControls": 0,
+        "netHeapBytes": -82464,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.168875,
+        "settledMilliseconds": 0.8205,
+        "workspaceControls": 86
+      },
+      "candidate": {
+        "dialogControls": 3,
+        "netHeapBytes": 1284560,
+        "openedSheet": true,
+        "returnedMilliseconds": 284.984833,
+        "settledMilliseconds": 320.392333,
+        "workspaceControls": 86
+      }
+    },
+    {
+      "candidate": {
+        "dialogControls": 3,
+        "netHeapBytes": 1165648,
+        "openedSheet": true,
+        "returnedMilliseconds": 283.341666,
+        "settledMilliseconds": 309.408416,
+        "workspaceControls": 86
+      },
+      "base": {
+        "dialogControls": 0,
+        "netHeapBytes": -82256,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.164334,
+        "settledMilliseconds": 0.797209,
+        "workspaceControls": 86
+      }
+    },
+    {
+      "base": {
+        "dialogControls": 0,
+        "netHeapBytes": -87056,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.234,
+        "settledMilliseconds": 1.147334,
+        "workspaceControls": 86
+      },
+      "candidate": {
+        "dialogControls": 3,
+        "netHeapBytes": 1258432,
+        "openedSheet": true,
+        "returnedMilliseconds": 284.922208,
+        "settledMilliseconds": 311.664125,
+        "workspaceControls": 86
+      }
+    },
+    {
+      "candidate": {
+        "dialogControls": 3,
+        "netHeapBytes": 1151888,
+        "openedSheet": true,
+        "returnedMilliseconds": 286.464416,
+        "settledMilliseconds": 315.633458,
+        "workspaceControls": 86
+      },
+      "base": {
+        "dialogControls": 0,
+        "netHeapBytes": -79280,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.181875,
+        "settledMilliseconds": 1.0735,
+        "workspaceControls": 86
+      }
+    },
+    {
+      "base": {
+        "dialogControls": 0,
+        "netHeapBytes": -50480,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.149916,
+        "settledMilliseconds": 0.766666,
+        "workspaceControls": 86
+      },
+      "candidate": {
+        "dialogControls": 3,
+        "netHeapBytes": 1166480,
+        "openedSheet": true,
+        "returnedMilliseconds": 280.901666,
+        "settledMilliseconds": 314.816708,
+        "workspaceControls": 86
+      }
+    },
+    {
+      "candidate": {
+        "dialogControls": 3,
+        "netHeapBytes": 1202624,
+        "openedSheet": true,
+        "returnedMilliseconds": 284.762042,
+        "settledMilliseconds": 307.387292,
+        "workspaceControls": 86
+      },
+      "base": {
+        "dialogControls": 0,
+        "netHeapBytes": -79040,
+        "openedSheet": false,
+        "returnedMilliseconds": 0.159917,
+        "settledMilliseconds": 1.106833,
+        "workspaceControls": 86
+      }
+    }
+  ],
+  "medians": {
+    "returnedMilliseconds": {
+      "base": 0.164334,
+      "candidate": 284.762042,
+      "pairedDifference": 284.602125
+    },
+    "settledMilliseconds": {
+      "base": 0.909375,
+      "candidate": 311.664125,
+      "pairedDifference": 310.516791
+    },
+    "netHeapBytes": {
+      "base": -80960,
+      "candidate": 1202624,
+      "pairedDifference": 1281664
+    },
+    "workspaceControls": {
+      "base": 86,
+      "candidate": 86,
+      "pairedDifference": 0
+    },
+    "dialogControls": {
+      "base": 0,
+      "candidate": 3,
+      "pairedDifference": 3
+    }
+  }
+}

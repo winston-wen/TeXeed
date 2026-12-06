@@ -319,6 +319,13 @@ import UniformTypeIdentifiers
             } else { return }
             queueViewPersistence()
         }
+        window.onTabMenuOpening = { [weak self] in
+            guard let self, let source = WorkspaceTabGroup.allCases.lazy.map(workspace.sourceEditor(in:))
+                .first(where: \.hasDocumentKeyboardFocus), let path = source.documentPath else { return }
+            guard focusedWorkspaceTab != WorkspaceView.sourceTabKey(path) else { return }
+            selectSourceFromEditor(path)
+            queueViewPersistence()
+        }
         window.onPrimaryPointer = { [weak self] point in
             guard let self else { return }
             cancelPendingPreviewActivation()
@@ -354,8 +361,7 @@ import UniformTypeIdentifiers
         aiHistoryPane.onOpenConversation = { [weak self] id in self?.openAIConversation(id) }
         aiHistoryPane.beforeMutation = { [weak self] in
             guard let self, let root = state.entry?.project.root else { return }
-            await conversationFocusWrites[root]?.task.value
-            for controller in aiControllers { try await controller.flushForHistory() }
+            try await flushAIHistoryWrites(root: root)
         }
         aiHistoryPane.onMutation = { [weak self] mutation in self?.applyHistoryMutation(mutation) }
         state.onState = { [weak self] in
@@ -388,6 +394,7 @@ import UniformTypeIdentifiers
         state.onAICompilePreview = { [weak self] path, pdf in self?.publishAICompilePreview(path, pdf: pdf) == true }
         for group in WorkspaceTabGroup.allCases { connectSourceEditor(workspace.sourceEditor(in: group)) }
         workspace.onCloseWorkspaceTabs = { [weak self] keys in self?.closeWorkspaceTabs(keys) }
+        workspace.onRenameConversationTab = { [weak self] key in self?.renameAIConversationTab(key) }
         workspace.onMarkdownTableError = { [weak self] message in self?.state.updateStatus(message) }
         wirePDFAnnotations(workspace.preview, for: nil)
         for group in WorkspaceTabGroup.allCases {
@@ -793,7 +800,7 @@ import UniformTypeIdentifiers
             guard let tab = conversationTabs[id] else { return nil }
             let key = Self.conversationKey(id)
             let title = tab.title.count > 15 ? String(tab.title.prefix(15)) + "…" : tab.title
-            return .init(path: key, title: title, selected: key == focusedBaseTab, tooltip: tab.title)
+            return .init(path: key, title: title, selected: key == focusedBaseTab, tooltip: tab.title, isConversation: true)
         }
         if aiSettingsTabOpen {
             previews.append(.init(path: Self.aiSettingsTab, title: "AI 设置", selected: showingAISettings))
@@ -2336,6 +2343,39 @@ import UniformTypeIdentifiers
             catch { present(error) }
         }
         return true
+    }
+
+    private func flushAIHistoryWrites(root: String) async throws {
+        await conversationFocusWrites[root]?.task.value
+        for controller in aiControllers { try await controller.flushForHistory() }
+    }
+
+    private func renameAIConversationTab(_ key: String) {
+        guard window.attachedSheet == nil, !state.opening,
+              let id = Self.conversationID(for: key), let tab = conversationTabs[id],
+              let root = state.entry?.project.root else { return }
+        let session = state.projectSession
+        let controller = tab.controller
+        let sheet = AIConversationRenameSheet(title: tab.title) { [weak self, weak controller] title in
+            guard let self, let controller else { return }
+            @MainActor func isCurrent() -> Bool {
+                self.state.projectSession == session && !self.state.opening && self.state.entry?.project.root == root &&
+                    self.conversationTabs[id]?.controller === controller
+            }
+            do {
+                guard isCurrent() else { return }
+                try await flushAIHistoryWrites(root: root)
+                guard isCurrent() else { return }
+                let mutation = try await AIHistoryService.rename(root: root, id: id, title: title)
+                guard isCurrent() else { return }
+                applyHistoryMutation(mutation)
+                if aiHistoryOpen { aiHistoryPane.refresh() }
+            } catch {
+                if isCurrent() { state.updateStatusMessage("重命名失败：" + error.localizedDescription) }
+                throw error
+            }
+        }
+        sheet.show(in: window)
     }
 
     private func applyHistoryMutation(_ mutation: AIHistoryMutation) {

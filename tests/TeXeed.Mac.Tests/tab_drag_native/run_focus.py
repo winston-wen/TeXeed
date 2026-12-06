@@ -167,9 +167,12 @@ def middle_close(out, previous, candidate, bridge, rounds):
 
 
 
-def tab_pointer(out, previous, candidate, bridge, rounds, case):
+def tab_pointer(out, previous, candidate, bridge, rounds, case, previous_context_keeps_grid):
+    previous_flags = ["--previous"]
+    if previous_context_keeps_grid:
+        previous_flags.append("--context-keeps-grid")
     variants = [(name, binary, flags) for name, binary, flags in
-                (("before", previous, ["--previous"]), ("candidate", candidate, [])) if binary]
+                (("before", previous, previous_flags), ("candidate", candidate, [])) if binary]
     pairs = []
     for index in range(rounds + 1):
         pair = {}
@@ -190,6 +193,7 @@ def main():
     parser.add_argument("--rounds", type=int, default=0)
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--previous-probe", type=Path)
+    parser.add_argument("--compile-only", action="store_true", help="Build probes without running them")
     parser.add_argument("--basic", action="store_true")
     parser.add_argument("--dock-layout", action="store_true", help="Check workspace geometry with only extra PDF panes")
     parser.add_argument("--layout-quick", action="store_true")
@@ -199,6 +203,7 @@ def main():
     parser.add_argument("--single-tab", action="store_true", help="Check edge drop with a single base or docked PDF tab")
     parser.add_argument("--tab-grip", action="store_true", help="Check tab drag initiation from title and padding")
     parser.add_argument("--tab-context-focus", action="store_true", help="Check the grid focused by a native tab context menu")
+    parser.add_argument("--previous-context-keeps-grid", action="store_true", help="The previous tab context retains the clicked grid after opening the menu")
     parser.add_argument("--only-baseline", action="store_true")
     parser.add_argument("--previous-closes-pdf", action="store_true",
                         help="Use PDF as the expected close target in both versions of an ordinary dock creation run")
@@ -217,9 +222,11 @@ def main():
     print(out, flush=True)
     candidate = None if args.only_baseline else (args.candidate_probe or build(out / "new-binary", None, args.tab_grip))
     previous = args.previous_probe or (build(out / "old-binary", args.previous, args.tab_grip) if args.previous else None)
+    if args.compile_only:
+        return
     if args.tab_grip or args.tab_context_focus:
         case = "tab-context-focus" if args.tab_context_focus else "tab-grip"
-        tab_pointer(out, previous, candidate, bridge, args.rounds, case)
+        tab_pointer(out, previous, candidate, bridge, args.rounds, case, args.previous_context_keeps_grid)
         return
     if args.dock_layout:
         dock_layout(out, previous, candidate, bridge, args.rounds, args.layout_quick, args.layout_case)

@@ -1,6 +1,6 @@
 # AI 设置向导的键盘焦点
 
-Windows 原版 `2235abb` 的 `AiSettingsPanel.Connections.cs` 在打开新建向导或回上一步时调用「ChatGPT OAuth」的 `Focus()`，返回连接列表后调用新建按钮的 `Focus()`，选择类型后调用名称框的 `Focus()`。独立 WPF 测试窗口进入向导后未观察到 OAuth 按钮获得焦点。项目内设置标签另通过实际鼠标事件和空格键核查。 [独立窗口复测](https://github.com/winston-wen/TeXeed/actions/runs/47609820009/job/145956687143)
+Windows 原版的 `AiSettingsPanel.Connections.cs` 在切换向导页面时调用相应控件的 `Focus()`。项目内的实际窗口收到「新建连接」鼠标事件时，OAuth 按钮还未接入视图。页面就绪后键盘焦点落在 `PageScroll`，按下和松开空格都送到窗口，仍停在类型选择。用鼠标打开 OAuth 后名称框可见，焦点落在主窗口。上一步保留名称草稿，返回列表时焦点回到「新建连接」。 [Windows 原生实测](https://github.com/winston-wen/TeXeed/actions/runs/47610593854/job/145959125679)
 
 Mac 从欢迎页或项目的「AI → AI 设置」打开新建连接向导，焦点落在「ChatGPT OAuth」。按空格进入连接名称，填写后点「上一步」，同一类型恢复焦点，再按空格继续编辑未保存的名称。从类型页返回连接列表时，焦点交还新建按钮，配置后台刷新仍保留这次焦点。原型使用同样的向导动作。实测前后连接配置字节一致，未发起登录。
 

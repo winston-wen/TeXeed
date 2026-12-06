@@ -695,6 +695,7 @@ enum SidebarMode: Int, CaseIterable {
     var onMode: ((SidebarMode) -> Void)?
     var onRow: ((SidebarRow) -> Void)?
     var onCloseWorkspaceTabs: (([String]) -> Void)?
+    var onRenameConversationTab: ((String) -> Void)?
     var onOpenAsEntry: ((String) -> Void)?
     var onRenameFile: ((String) -> Void)?
     var canRenameFile: (() -> Bool)?
@@ -720,6 +721,7 @@ enum SidebarMode: Int, CaseIterable {
         var tooltip: String? = nil
         var showsPreview: Bool? = nil
         var isSource = false
+        var isConversation = false
 
         var key: String { isSource ? "texeed://source:" + path : path }
     }
@@ -1754,6 +1756,9 @@ enum SidebarMode: Int, CaseIterable {
             let tab = PDFDockTab(path: item.key, title: item.changed ? "●  " + item.title : item.title)
             tab.setTitleColor(item.selected ? palette.accent : palette.muted)
             tab.activate = { selection(item.key) }
+            if item.isConversation {
+                tab.onDoubleClick = { [weak self] in self?.onRenameConversationTab?(item.key) }
+            }
             tab.toolTip = item.tooltip ?? item.path
             tab.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
             chip.addArrangedSubview(tab)

@@ -61,7 +61,8 @@ import PDFKit
             try await checkPDFOnlyLayout(mode, previous: arguments.contains("--previous"), document: document,
                                          workspace: workspace, window: window, app: app, delegate: delegate)
         } else if arguments.contains("--tab-context-focus") {
-            try await checkTabContextFocus(previous: arguments.contains("--previous"), document: document,
+            try await checkTabContextFocus(previous: arguments.contains("--previous"),
+                                           keepsClickedGrid: arguments.contains("--context-keeps-grid"), document: document,
                                             workspace: workspace, window: window, app: app, delegate: delegate)
         } else if arguments.contains("--tab-grip") {
             try await checkTabGrip(previous: arguments.contains("--previous"), document: document,

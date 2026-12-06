@@ -79,6 +79,9 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     private let emptyDocument = EditorDocument(path: "")
     private var activePath: String?
     var documentPath: String? { activePath }
+    var hasDocumentKeyboardFocus: Bool {
+        window?.firstResponder === activeDocument.textView && !isHiddenOrHasHiddenAncestor
+    }
     private var activeDocument: EditorDocument { activePath.flatMap { documents[$0] } ?? emptyDocument }
     private var viewportNotificationPending = false
     private var reportedViewport: (line: Int, column: Int)?
@@ -1531,7 +1534,7 @@ private final class EditorScrollView: NSScrollView {
 }
 
 @MainActor
-private final class EditorTextView: NSTextView {
+private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     private static let sourceLineType = NSPasteboard.PasteboardType("org.texeed.source-line")
     private static let sourceClipboardNewline = "\r\n"
     var hasSourceDocument = false
@@ -1729,8 +1732,20 @@ private final class EditorTextView: NSTextView {
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
+        sourceContextMenu(selection: prepareSourceContextMenu(for: event))
+    }
+
+    func prepareWindowContextMenu(for event: NSEvent) {
+        _ = prepareSourceContextMenu(for: event)
+    }
+
+    func windowContextMenu(at point: NSPoint) -> NSMenu? {
+        sourceContextMenu(selection: annotationRanges)
+    }
+
+    private func prepareSourceContextMenu(for event: NSEvent) -> [NSRange] {
         userInteraction?(event)
-        return sourceContextMenu(selection: contextSelection(at: convert(event.locationInWindow, from: nil)))
+        return contextSelection(at: convert(event.locationInWindow, from: nil))
     }
 
     func markdownTableContextMenu(at point: NSPoint) -> NSMenu {
@@ -2681,12 +2696,22 @@ private struct TeXCompletion {
 }
 
 @MainActor
-private final class SourceLineRuler: NSRulerView {
+private final class SourceLineRuler: NSRulerView, TeXeedWindowContextMenu {
     private static let separatorWidth: CGFloat = 5
     weak var document: EditorDocument?
     var palette = EditorPalette(dark: false)
     private var measuredFont: NSFont?
     private var measuredDigits = 0
+
+    func prepareWindowContextMenu(for event: NSEvent) {
+        guard let editor = document?.textView, editor.hasSourceDocument else { return }
+        editor.prepareWindowContextMenu(for: event)
+    }
+
+    func windowContextMenu(at point: NSPoint) -> NSMenu? {
+        guard let editor = document?.textView, editor.hasSourceDocument else { return nil }
+        return editor.windowContextMenu(at: point)
+    }
 
     func updateWidth() {
         guard let document, !document.isPresentingMarkdown else { return }

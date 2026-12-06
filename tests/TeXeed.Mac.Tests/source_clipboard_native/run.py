@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SWIFT = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 FIXTURE = b"\xff\xfe" + "甲😀一\r\n乙\t二\r\n\r\n丙三".encode("utf-16-le")
+GUTTER_FIXTURE = b"\\documentclass{article}\n\\begin{document}\nFirst source line.\nSecond source line.\n\\end{document}"
 FIXTURES = {
     f"{stem}.{extension}": content
     for stem, content in (("without-final-newline", FIXTURE), ("with-final-crlf", FIXTURE + "\r\n".encode("utf-16-le")))
@@ -50,6 +51,8 @@ def main():
     parser.add_argument("--context-caret", action="store_true")
     parser.add_argument("--context-caret-before", action="store_true")
     parser.add_argument("--hidden-menu", action="store_true")
+    parser.add_argument("--gutter-context", action="store_true")
+    parser.add_argument("--gutter-context-before", action="store_true")
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--baseline-probe", type=Path)
     parser.add_argument("--build-only", action="store_true")
@@ -57,19 +60,21 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
-    candidate = args.candidate_probe or build(ROOT / SWIFT, run / "candidate-input", run / "candidate", optimized=args.context_caret)
+    candidate = args.candidate_probe or build(ROOT / SWIFT, run / "candidate-input", run / "candidate", optimized=args.context_caret or args.gutter_context or args.gutter_context_before)
     if args.build_only:
         print("Candidate probe:", candidate)
         if not args.measure:
             return
 
-    hidden = args.context_caret or args.context_caret_before or args.hidden_menu
+    gutter = args.gutter_context or args.gutter_context_before
+    hidden = args.context_caret or args.context_caret_before or args.hidden_menu or gutter
+    fixtures = {"main.tex": GUTTER_FIXTURE} if gutter else FIXTURES
 
     def probe(binary, sample, flags=()):
         sample.mkdir()
-        for name, contents in FIXTURES.items():
+        for name, contents in fixtures.items():
             (sample / name).write_bytes(contents)
-        file = sample / "without-final-newline.tex"
+        file = sample / ("main.tex" if gutter else "without-final-newline.tex")
         home = sample / "home"
         home.mkdir()
         env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(sample / "core"),
@@ -78,11 +83,14 @@ def main():
         result = subprocess.run([binary.resolve(), file, *flags, *hidden_flag], env=env, text=True, stdout=subprocess.PIPE, timeout=35)
         print(result.stdout, end="", flush=True)
         result.check_returncode()
-        assert all((sample / name).read_bytes() == contents for name, contents in FIXTURES.items())
+        assert all((sample / name).read_bytes() == contents for name, contents in fixtures.items())
         return result.stdout
 
     if not args.build_only:
-        scenario = ("--context-caret",) if args.context_caret else ("--context-caret-before",) if args.context_caret_before else ()
+        if gutter:
+            scenario = ("--gutter-context-before",) if args.gutter_context_before else ("--gutter-context",)
+        else:
+            scenario = ("--context-caret",) if args.context_caret else ("--context-caret-before",) if args.context_caret_before else ()
         (run / "functional.log").write_text(probe(candidate, run / "functional", scenario), encoding="utf-8")
     if args.measure:
         baseline = args.baseline_probe
@@ -91,7 +99,7 @@ def main():
             previous.mkdir()
             archive = subprocess.check_output(["git", "archive", args.baseline, str(SWIFT)], cwd=ROOT)
             subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
-            baseline = build(previous / SWIFT, run / "baseline-input", run / "baseline", optimized=args.context_caret)
+            baseline = build(previous / SWIFT, run / "baseline-input", run / "baseline", optimized=args.context_caret or args.gutter_context or args.gutter_context_before)
         if args.build_only:
             print("Baseline probe:", baseline)
             return
@@ -102,13 +110,16 @@ def main():
             for index in range(args.measure + 1):
                 pair = {}
                 for name, binary in variants[::(-1 if index % 2 else 1)]:
-                    raw = probe(binary, run / f"{mode[2:]}-{index:02}-{name}", (mode,))
+                    flags = ("--gutter-context-before",) if gutter and name == "baseline" else (mode,)
+                    raw = probe(binary, run / f"{mode[2:]}-{index:02}-{name}", flags)
                     pair[name] = json.loads(raw)
                 if index:
                     samples.append(pair)
             return samples
 
-        if args.context_caret:
+        if gutter:
+            report = {"baselineCommit": args.baseline, "warmupPairs": 1, "pairs": pairs("--gutter-context")}
+        elif args.context_caret:
             report = {
                 "baselineCommit": args.baseline,
                 "macOS": subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip(),

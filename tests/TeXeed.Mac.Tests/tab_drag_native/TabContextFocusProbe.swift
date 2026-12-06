@@ -51,8 +51,10 @@ import AppKit
 }
 
 extension DockFocusProbe {
-    static func checkTabContextFocus(previous: Bool, document: URL, workspace: WorkspaceView, window: NSWindow,
-                                     app: NSApplication, delegate: AppDelegate) async throws {
+    static func checkTabContextFocus(previous: Bool, keepsClickedGrid: Bool, document: URL, workspace: WorkspaceView,
+                                     window: NSWindow, app: NSApplication, delegate: AppDelegate) async throws {
+        let opensOnPress = previous && !keepsClickedGrid
+        let closesSource = !keepsClickedGrid
         let alpha = document.path
         let beta = document.deletingLastPathComponent().appendingPathComponent("article-beta.tex").path
         let source = WorkspaceView.sourceTabKey(alpha)
@@ -72,6 +74,12 @@ extension DockFocusProbe {
             NotificationCenter.default.removeObserver(tracking)
         }
 
+        let live = try need(app.mainMenu?.item(withTitle: "排版")?.submenu?.item(withTitle: "实时预览"),
+                            "The fixture has no live preview command")
+        _ = delegate.validateMenuItem(live)
+        if live.state == .on { try trigger("排版", "实时预览", app: app) }
+        _ = delegate.validateMenuItem(live)
+        try check(live.state == .off, "The fixture should keep its draft unsaved when tab focus changes")
         try await compile(alpha, pages: 1, workspace: workspace, app: app, delegate: delegate)
         workspace.onOpenAsEntry?(beta)
         try await compile(beta, pages: 2, workspace: workspace, app: app, delegate: delegate)
@@ -143,30 +151,51 @@ extension DockFocusProbe {
                 "pressReturnedMs": Double(down.duration(to: afterDown).components.attoseconds) / 1e15,
                 "menuOnsetMs": openMilliseconds, "finishedMs": milliseconds(since: down),
                 "netLiveMallocBytes": heapInUse() - before]
-            if !previous { try check(phase == "release", "A tab menu began before secondary release") }
+            try check(phase == (opensOnPress ? "press" : "release"), "The tab menu opened on the wrong pointer phase")
             print("MENU control=\(control) phase=\(phase) fallback=\(usedFallback) focus=\(focusAtDown)")
             return (menu,row)
         }
 
         for control in variants {
             try tab(source, in: workspace).performClick(nil)
+            try check(window.makeFirstResponder(input), "The original document did not acquire keyboard focus")
             let (_, row) = try await secondary(beta, control: control)
             try check(workspace.activeBaseTab(in: .right) == settings && workspace.activeBaseTab(in: .left) == source &&
-                      workspace.baseTabLayout.focused == (previous ? .left : .right),
+                      workspace.baseTabLayout.focused == (keepsClickedGrid ? .right : .left) && window.firstResponder === input,
                       "Secondary press changed the background tab or retained the wrong grid")
+            if !opensOnPress {
+                try check(row["baseGroupAfterPress"] as? String == "right" &&
+                    row["baseGroupAtMenu"] as? String == (keepsClickedGrid ? "right" : "left"),
+                    "The clicked grid should receive focus on press before the actual menu opens")
+            }
             metrics[control ? "baseControl" : "baseRight"] = row
         }
         try commandW(app)
-        try check((workspace.baseTabLayout.group(owning: source) == nil) == previous &&
-                  (workspace.baseTabLayout.group(owning: settings) == nil) != previous,
+        try check((workspace.baseTabLayout.group(owning: source) == nil) == closesSource &&
+                  (workspace.baseTabLayout.group(owning: settings) == nil) != closesSource,
                   "The real close shortcut chose the unexpected group after context dismissal")
-        if previous {
+        if closesSource {
             workspace.onRow?(SidebarRow(title: document.lastPathComponent, path: alpha))
             try await until("source reopened after baseline close") { workspace.baseTabLayout.group(owning: source) != nil }
         } else {
             try await openSettings(workspace, app: app)
         }
         try tab(source, in: workspace).performClick(nil)
+        if !opensOnPress {
+            let button = try need(walk(workspace).compactMap { $0 as? NSButton }
+                .first { $0.title == "新建连接向导" && !$0.isHiddenOrHasHiddenAncestor }, "No visible AI settings button")
+            try check(window.makeFirstResponder(button), "The non-editor settings control did not acquire keyboard focus")
+            let (_, observation) = try await secondary(beta, control: false)
+            var row = observation
+            row["sameSettingsResponder"] = window.firstResponder === button
+            row["baseGroupAfterMenu"] = workspace.baseTabLayout.focused.rawValue
+            if !keepsClickedGrid {
+                try check(workspace.baseTabLayout.focused == .right && window.firstResponder === button,
+                          "The menu did not preserve non-document keyboard focus and the clicked grid")
+            }
+            metrics["settingsResponder"] = row
+            try tab(source, in: workspace).performClick(nil)
+        }
         let (range, _) = try await secondary(beta, control: true)
         let oldRight = workspace.baseTabLayout.right.tabs
         let betaIndex = try need(oldRight.firstIndex(of: beta), "Missing PDF in close-range test")
@@ -188,16 +217,18 @@ extension DockFocusProbe {
         try tab(alpha, in: workspace).performClick(nil)
         for control in variants {
             try tab(source, in: workspace).performClick(nil)
+            try check(window.makeFirstResponder(input), "The original document did not reacquire keyboard focus")
             let (_, row) = try await secondary(beta, control: control)
-            try check(docks.layoutState?.group(id: group.id)?.active == alpha && workspace.activeBaseTab(in: .left) == source,
+            try check(docks.layoutState?.group(id: group.id)?.active == alpha && workspace.activeBaseTab(in: .left) == source &&
+                      window.firstResponder === input,
                       "Secondary press changed the independent grid's active tab")
             metrics[control ? "dockControl" : "dockRight"] = row
         }
         try commandW(app)
-        try check(docks.paths.contains(alpha) == previous && docks.paths.contains(beta) &&
-                  (workspace.baseTabLayout.group(owning: source) == nil) == previous,
+        try check(docks.paths.contains(alpha) == closesSource && docks.paths.contains(beta) &&
+                  (workspace.baseTabLayout.group(owning: source) == nil) == closesSource,
                   "The real close shortcut chose the wrong active tab after independent-grid dismissal")
-        if previous {
+        if closesSource {
             workspace.onRow?(SidebarRow(title: document.lastPathComponent, path: alpha))
             try await until("reopen the original left draft") { workspace.baseTabLayout.group(owning: source) != nil }
         }
@@ -206,6 +237,6 @@ extension DockFocusProbe {
         metrics["draftPreserved"] = true
         let data = try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys])
         try data.write(to: document.deletingLastPathComponent().appendingPathComponent("tab-context-focus.json"))
-        print("PASS secondary tab menu, focus, dismissal, close shortcut, bulk scope and draft (previous=\(previous))")
+        print("PASS secondary tab menu, focus, dismissal, close shortcut, bulk scope and draft (previous=\(previous), retainsGrid=\(keepsClickedGrid))")
     }
 }

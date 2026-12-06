@@ -862,6 +862,7 @@ private final class AdditionalPDFPane: NSView {
 @MainActor
 final class PDFDockTab: NSButton, NSDraggingSource {
     var activate: (() -> Void)?
+    var onDoubleClick: (() -> Void)?
     let tabKey: String
 
     init(path: String, title: String? = nil) {
@@ -897,6 +898,10 @@ final class PDFDockTab: NSButton, NSDraggingSource {
     }
 
     func trackPress(_ event: NSEvent, in window: NSWindow, selectOnClick: Bool) {
+        if event.clickCount == 2, !event.modifierFlags.contains(.control), let onDoubleClick {
+            onDoubleClick()
+            return
+        }
         let start = event.locationInWindow
         window.trackEvents(matching: [.leftMouseUp, .leftMouseDragged], timeout: .greatestFiniteMagnitude,
                            mode: .eventTracking) { next, stop in

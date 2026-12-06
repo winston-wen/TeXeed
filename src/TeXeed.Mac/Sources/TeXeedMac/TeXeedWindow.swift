@@ -5,7 +5,12 @@ protocol TeXeedContextMenuProvider: AnyObject {}
 
 /// The window dispatches the gesture for a feature that owns more than one kind of hit target.
 @MainActor protocol TeXeedWindowContextMenu: TeXeedContextMenuProvider {
+    func prepareWindowContextMenu(for event: NSEvent)
     func windowContextMenu(at point: NSPoint) -> NSMenu?
+}
+
+extension TeXeedWindowContextMenu {
+    func prepareWindowContextMenu(for event: NSEvent) {}
 }
 
 /// A workspace tab whose menu uses the grid and the tab under the pointer.
@@ -67,6 +72,7 @@ class TeXeedWindow: NSWindow {
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onSecondaryPointer: (() -> Void)?
     var onTabGridPress: ((String) -> Void)?
+    var onTabMenuOpening: (() -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
     var onKeyDown: ((NSEvent) -> Bool)?
 
@@ -263,8 +269,13 @@ private final class TeXeedTextContextRouter {
             textContextPress = nil
             guard event.type == .rightMouseDown || event.modifierFlags.contains(.control),
                   let target = textContext(at: event.locationInWindow, in: window) else { return false }
-            if case let .workspaceTab(tab) = target, let key = tab.workspaceTabKey {
-                (window as? TeXeedWindow)?.onTabGridPress?(key)
+            switch target {
+            case let .feature(view):
+                view.prepareWindowContextMenu(for: event)
+            case let .workspaceTab(tab):
+                if let key = tab.workspaceTabKey { (window as? TeXeedWindow)?.onTabGridPress?(key) }
+            default:
+                break
             }
             textContextPress = (event.type, event.locationInWindow, target)
             return true
@@ -280,6 +291,7 @@ private final class TeXeedTextContextRouter {
                 guard let view = hitView(at: point, in: window), view === tab || view.isDescendant(of: tab) else { return true }
             }
             if let contentView = window.contentView, let menu = press.target.menu(at: point, in: window) {
+                if case .workspaceTab = press.target { (window as? TeXeedWindow)?.onTabMenuOpening?() }
                 menu.popUp(positioning: nil, at: contentView.convert(point, from: nil), in: contentView)
             }
             return true
