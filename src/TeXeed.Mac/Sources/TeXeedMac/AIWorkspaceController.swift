@@ -49,6 +49,7 @@ enum ProjectFileRenameConflict: Error {
     private let entriesController = AIEntriesController()
     private var entriesKind: String?
     private let annotationPopover = NSPopover()
+    private let answerAnnotationPopup = AIAnswerAnnotationPopup()
     private weak var annotationAnchorView: NSView?
     private var annotationEditor: AIAnnotationEditor?
     private var annotationTask: Task<Void, Never>?
@@ -98,7 +99,7 @@ enum ProjectFileRenameConflict: Error {
 
     func closeSourceAnnotation(in editor: SourceEditor) {
         guard let anchor = annotationAnchorView, anchor === editor || anchor.isDescendant(of: editor) else { return }
-        annotationPopover.close()
+        closeAnnotationPresentation()
         annotationAnchorView = nil
     }
 
@@ -237,6 +238,15 @@ enum ProjectFileRenameConflict: Error {
             guard let self, let reference = conversation?.references.first(where: { $0.id == id && !$0.protected }) else { return }
             editAnnotation(reference, anchor: pin, position: pin.bounds, preferredEdge: .minX)
         }
+        view.onReadingViewportMovement = { [weak self] in
+            guard let self, answerAnnotationPopup.isOpen else { return }
+            closeAnnotationPresentation()
+        }
+        answerAnnotationPopup.onOutsidePress = { [weak view] event in
+            guard let view, let owner = view.window,
+                  event.window !== owner || !view.containsReadingPoint(event.locationInWindow) else { return }
+            view.cancelAnnotation()
+        }
         view.onFollowUp = { [weak self] in self?.branch($0) }
         view.onAddBookmark = { [weak self] selection, label in self?.nameBookmark(selection, label: label) }
         view.onBookmarkAction = { [weak self] action in self?.updateBookmark(action) }
@@ -248,8 +258,9 @@ enum ProjectFileRenameConflict: Error {
         view.onAIRevise = { [weak self] in self?.askRevisionInstruction($0) }
         view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
         view.onItemsThemeChanged = { [weak self] in
-            guard let self, entriesKind != nil else { return }
-            itemsPopover.scheduleLayout()
+            guard let self else { return }
+            answerAnnotationPopup.applyTheme(Palette(dark: view.darkReadingTheme))
+            if entriesKind != nil { itemsPopover.scheduleLayout() }
         }
         view.onDismissItems = { [weak self] in self?.dismissItems() }
         annotationPopover.behavior = .applicationDefined
@@ -344,7 +355,7 @@ enum ProjectFileRenameConflict: Error {
         }
         revisionPanel = nil
         view.setRevisionPanel(nil)
-        annotationPopover.close()
+        closeAnnotationPresentation()
         inlineDelay?.cancel()
         if let scope = inlineReferenceScope, inlineDrafts[scope]?.isEmpty == false || inlineSaves[scope] != nil {
             cleanupTasks.append(Task { [self] in
@@ -880,7 +891,7 @@ enum ProjectFileRenameConflict: Error {
                 try await flushDraft()
                 try await flushAnnotation()
                 try await closeRevisionPanel()
-                annotationPopover.close()
+                closeAnnotationPresentation()
                 guard let root else { return }
                 var request = BridgeRequest("aiNotebook")
                 request.root = root
@@ -1021,7 +1032,7 @@ enum ProjectFileRenameConflict: Error {
                 request.preserveActiveConversation = onOpenConversation != nil
                 let result: AINotebook = try await Bridge.required(request)
                 guard self.root == root, selectedID == id else { return }
-                annotationPopover.close()
+                closeAnnotationPresentation()
                 if let onOpenConversation {
                     guard let child = result.branchConversationId else { throw BridgeError(message: "找不到新开的追问会话。") }
                     apply(result, selection: id, replaceDraft: false)
@@ -1445,7 +1456,9 @@ enum ProjectFileRenameConflict: Error {
                 let detail: AIAnnotationDetail = try await Bridge.required(request)
                 guard self.root == root, selectedID == id, anchor.window != nil, !anchor.isHiddenOrHasHiddenAncestor,
                       isCurrentSource?() != false else { return }
-                let editor = AIAnnotationEditor(detail: detail)
+                let answer = detail.reference.answerAnchor != nil
+                let editor = AIAnnotationEditor(detail: detail, answerTheme: answer ? Palette(dark: view.darkReadingTheme) : nil,
+                                                answerNumber: reference.readingNumber)
                 let preserveActive = onOpenConversation != nil
                 editor.onDraft = { [weak self] text, images in
                     self?.stageAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images, preserveActive: preserveActive))
@@ -1456,22 +1469,33 @@ enum ProjectFileRenameConflict: Error {
                 editor.onRemove = { [weak self] in
                     self?.annotationTask?.cancel()
                     self?.pendingAnnotation = nil
-                    self?.annotationPopover.close()
+                    self?.closeAnnotationPresentation()
                     self?.removeAnnotation(reference.id)
                 }
-                annotationPopover.close()
+                closeAnnotationPresentation()
                 annotationEditor = editor
                 annotationAnchorView = anchor
-                annotationPopover.contentViewController = editor
-                annotationPopover.contentSize = editor.view.frame.size
-                annotationPopover.show(relativeTo: position, of: anchor, preferredEdge: preferredEdge)
-                if let source = detail.reference.answerAnchor, source.previewKind == "formula" {
-                    view.previewFormula(source) { [weak editor] image in
-                        if let image { editor?.displayFormula(image) }
+                if answer, let owner = anchor.window {
+                    let fallback = view.convert(anchor.convert(position, to: nil), from: nil)
+                    answerAnnotationPopup.show(editor, in: owner) { [weak self, weak owner] in
+                        guard let self, let owner else { return nil }
+                        return owner.convertToScreen(view.answerAnnotationBounds(id: reference.id, fallback: fallback))
                     }
+                } else {
+                    annotationPopover.contentViewController = editor
+                    annotationPopover.contentSize = editor.view.frame.size
+                    annotationPopover.show(relativeTo: position, of: anchor, preferredEdge: preferredEdge)
                 }
             } catch { alert(error) }
         }
+    }
+
+    private func closeAnnotationPresentation() {
+        annotationPopover.close()
+        annotationPopover.contentViewController = nil
+        answerAnnotationPopup.close()
+        annotationAnchorView = nil
+        annotationEditor = nil
     }
 
     private func stageAnnotation(_ draft: AnnotationDraft) {
@@ -1500,7 +1524,7 @@ enum ProjectFileRenameConflict: Error {
                 guard pendingAnnotation == draft, root == draft.root, selectedID == draft.conversation else { return }
                 pendingAnnotation = nil
                 apply(value, selection: draft.conversation, replaceDraft: false)
-                annotationPopover.close()
+                closeAnnotationPresentation()
                 annotationEditor = nil
             } catch { alert(error) }
         }

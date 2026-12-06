@@ -1,0 +1,223 @@
+import AppKit
+
+@MainActor final class AIAnswerAnnotationLayout: NSView {
+    static let padding: CGFloat = 13
+    static let normalWidth: CGFloat = 340
+    static let minimumTextHeight: CGFloat = 72
+    static let maximumTextHeight: CGFloat = 200
+    static let border: CGFloat = 1.5
+
+    private let container = NSScrollView()
+    private let content = Flipped()
+    private let header = Header()
+    private let field = Flipped()
+    private let scroll = NSScrollView()
+    private let gutter: AIComposerLineNumbers
+    private let editor: AICommentTextView
+    private let title: NSTextField
+    private let remove: NSButton
+    private let done: NSButton
+    private let status: NSTextField
+    private let pictures: NSStackView
+    private var pictureHeight: CGFloat = 0
+    private var textHeight = minimumTextHeight
+    private var palette: Palette
+    private var tracking: NSTrackingArea?
+    var onPreferredSize: (() -> Void)?
+    var onMove: ((NSPoint) -> Void)? { didSet { header.onMove = onMove } }
+    var onPointerExit: (() -> Void)?
+
+    var preferredSize: NSSize {
+        NSSize(width: Self.normalWidth, height: 2 * Self.padding + 28 + 8 + editorHeight + 4 + 17.29 + pictureHeight)
+    }
+    private var editorHeight: CGFloat { textHeight + 2 * Self.border }
+    override var isFlipped: Bool { true }
+
+    init(editor: AICommentTextView, title: NSTextField, remove: NSButton, done: NSButton,
+         status: NSTextField, pictures: NSStackView, theme: Palette) {
+        self.editor = editor
+        self.title = title
+        self.remove = remove
+        self.done = done
+        self.status = status
+        self.pictures = pictures
+        palette = theme
+        gutter = AIComposerLineNumbers(scrollView: scroll, orientation: .verticalRuler)
+        super.init(frame: NSRect(x: 0, y: 0, width: Self.normalWidth, height: 158.29))
+        wantsLayer = true
+        layer?.cornerRadius = 10
+        layer?.borderWidth = 1
+        layer?.masksToBounds = true
+        setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationSurface")
+        container.drawsBackground = false
+        container.scrollerStyle = .legacy
+        container.hasVerticalScroller = true
+        container.autohidesScrollers = true
+        container.verticalScrollElasticity = .none
+        container.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationOuterScroll")
+        container.documentView = content
+        addSubview(container)
+
+        header.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationHeader")
+        for view in [title, remove, done] {
+            view.translatesAutoresizingMaskIntoConstraints = true
+            header.addSubview(view)
+        }
+        content.addSubview(header)
+        title.font = .systemFont(ofSize: 13)
+        title.lineBreakMode = .byTruncatingTail
+        title.maximumNumberOfLines = 1
+        remove.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationDelete")
+        done.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationDone")
+        remove.isBordered = false
+        done.isBordered = false
+        done.font = .systemFont(ofSize: 12, weight: .medium)
+
+        field.wantsLayer = true
+        field.layer?.borderWidth = Self.border
+        field.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationField")
+        scroll.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationTextScroll")
+        scroll.scrollerStyle = .legacy
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.verticalScrollElasticity = .none
+        scroll.drawsBackground = false
+        editor.drawsBackground = false
+        editor.textContainer?.lineFragmentPadding = 0
+        editor.textContainer?.widthTracksTextView = true
+        editor.textContainerInset = NSSize(width: 8, height: 8)
+        scroll.documentView = editor
+        gutter.minimumLineNumbers = 1
+        gutter.attach(to: editor, in: scroll)
+        gutter.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationLineNumbers")
+        field.addSubview(scroll)
+        content.addSubview(field)
+        content.addSubview(status)
+        content.addSubview(pictures)
+        status.font = .systemFont(ofSize: 13)
+        status.setAccessibilityIdentifier("TeXeed.AI.AnswerAnnotationImageStatus")
+        editor.didChangeFocus = { [weak self] focused in self?.paintFocus(focused) }
+        applyTheme(theme)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applyTheme(_ theme: Palette) {
+        palette = theme
+        appearance = NSAppearance(named: theme.dark ? .darkAqua : .aqua)
+        layer?.backgroundColor = theme.panel.cgColor
+        layer?.borderColor = (theme.dark ? Palette(dark: true).accent : Palette(dark: false).accent).cgColor
+        let paper = theme.dark ? NSColor(srgbRed: 51 / 255, green: 44 / 255, blue: 44 / 255, alpha: 1)
+            : NSColor(srgbRed: 240 / 255, green: 242 / 255, blue: 245 / 255, alpha: 1)
+        field.layer?.backgroundColor = paper.cgColor
+        editor.font = AIComposerTypography.font(dark: theme.dark)
+        editor.textColor = theme.practiceInk
+        editor.insertionPointColor = theme.practiceInk
+        editor.layoutManager?.usesFontLeading = false
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = 20
+        paragraph.maximumLineHeight = 20
+        editor.defaultParagraphStyle = paragraph
+        var attributes: [NSAttributedString.Key: Any] = [.paragraphStyle: paragraph, .foregroundColor: theme.practiceInk]
+        if let font = editor.font { attributes[.font] = font }
+        if let storage = editor.textStorage, storage.length > 0 {
+            storage.addAttributes(attributes, range: NSRange(location: 0, length: storage.length))
+        }
+        editor.typingAttributes = attributes
+        gutter.labelFont = editor.font
+        gutter.paper = paper
+        gutter.ink = theme.practiceMuted
+        title.textColor = theme.practiceInk
+        remove.contentTintColor = theme.practiceInk
+        done.contentTintColor = theme.practiceInk
+        status.textColor = theme.practiceMuted
+        paintFocus(editor.window?.firstResponder === editor)
+        updateEditorSize()
+    }
+
+    private func paintFocus(_ focused: Bool) {
+        let focus = palette.dark ? NSColor(srgbRed: 201 / 255, green: 121 / 255, blue: 140 / 255, alpha: 1)
+            : Palette(dark: false).accent
+        field.layer?.borderColor = (focused ? focus : palette.practiceGuide).cgColor
+    }
+
+    func updateEditorSize() {
+        let lines = EditorLineIndex.starts(in: editor.string as NSString).count
+        gutter.ruleThickness = CGFloat(8 * (String(lines).count + 1))
+        gutter.textChanged()
+        needsLayout = true
+        if bounds.width > 13 { layoutSubtreeIfNeeded() }
+        guard let layout = editor.layoutManager, let text = editor.textContainer else { return }
+        layout.ensureLayout(for: text)
+        let used = max(layout.usedRect(for: text).maxY, layout.extraLineFragmentRect.maxY)
+        let height = min(Self.maximumTextHeight, max(Self.minimumTextHeight, ceil(used) + 16))
+        if height != textHeight {
+            textHeight = height
+            needsLayout = true
+            onPreferredSize?()
+        }
+    }
+
+    func setPictureRows(_ count: Int) {
+        let height: CGFloat = count == 0 ? 0 : CGFloat(count * 34 + (count - 1) * 5 + 4)
+        if pictureHeight != height {
+            pictureHeight = height
+            needsLayout = true
+            onPreferredSize?()
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        container.frame = bounds.insetBy(dx: Self.padding, dy: Self.padding)
+        let width = container.contentSize.width
+        content.frame = NSRect(x: 0, y: 0, width: width, height: preferredSize.height - 2 * Self.padding)
+        header.frame = NSRect(x: 0, y: 0, width: width, height: 28)
+        title.frame = NSRect(x: 0, y: 5.355, width: max(0, width - 94), height: 17.29)
+        remove.frame = NSRect(x: max(0, width - 84), y: 0, width: 28, height: 28)
+        done.frame = NSRect(x: max(0, width - 54), y: 0, width: 54, height: 28)
+        field.frame = NSRect(x: 0, y: 36, width: width, height: editorHeight)
+        scroll.frame = field.bounds.insetBy(dx: Self.border, dy: Self.border)
+        status.frame = NSRect(x: 0, y: field.frame.maxY + 4, width: width, height: 17.29)
+        pictures.frame = NSRect(x: 0, y: status.frame.maxY, width: width, height: pictureHeight)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard tracking == nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .inVisibleRect, .activeInKeyWindow],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        tracking = area
+    }
+    override func mouseExited(with event: NSEvent) { onPointerExit?() }
+
+    @MainActor private class Flipped: NSView {
+        override var isFlipped: Bool { true }
+    }
+
+    @MainActor private final class Header: Flipped {
+        var onMove: ((NSPoint) -> Void)?
+        private var prior: NSPoint?
+        override func resetCursorRects() {
+            addCursorRect(NSRect(x: 0, y: 0, width: max(0, bounds.width - 84), height: bounds.height),
+                          cursor: AIReadingPointer.move.cursor)
+        }
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            if let hit = super.hitTest(point) { return hit is NSTextField ? self : hit }
+            return nil
+        }
+        override func mouseDown(with event: NSEvent) { prior = screenPoint(event) }
+        override func mouseDragged(with event: NSEvent) {
+            guard let prior else { return }
+            let point = screenPoint(event)
+            self.prior = point
+            onMove?(NSPoint(x: point.x - prior.x, y: point.y - prior.y))
+        }
+        override func mouseUp(with event: NSEvent) { prior = nil }
+
+        private func screenPoint(_ event: NSEvent) -> NSPoint {
+            window?.convertPoint(toScreen: event.locationInWindow) ?? NSEvent.mouseLocation
+        }
+    }
+}

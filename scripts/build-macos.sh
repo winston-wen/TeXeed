@@ -48,7 +48,7 @@ cp prototypes/ai-chat-v02/fonts/{Noto-COLRv1.ttf,TeXeedEmojiPreview.ttf,TeXeedTw
 mkdir -p "$bundle/Contents/Resources/Assets/Emoji"
 cp src/TeXeed.App/Assets/Emoji/{index.json,LICENSE-EMOJI-DATASOURCE.txt} "$bundle/Contents/Resources/Assets/Emoji/"
 mkdir -p "$bundle/Contents/Resources/Assets/Cursors"
-cp prototypes/ai-chat-v02/assets/ui-cursors/{pen,grab,grabbing}.svg "$bundle/Contents/Resources/Assets/Cursors/"
+cp prototypes/ai-chat-v02/assets/ui-cursors/{pen,grab,grabbing,move}.svg "$bundle/Contents/Resources/Assets/Cursors/"
 cp -R examples/ResearchNote prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
 find "$bundle/Contents/Resources/ResearchNote" -name .texeed -type d -prune -exec rm -rf {} +
 

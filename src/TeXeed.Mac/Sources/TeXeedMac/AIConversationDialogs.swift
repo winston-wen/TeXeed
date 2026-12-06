@@ -440,15 +440,23 @@ import AppKit
     private let formulaPreview = NSImageView()
     private var formulaSummary: NSTextField?
     private let canDelete: Bool
+    private let answerTheme: Palette?
+    private let answerNumber: Int?
+    private var answerLayout: AIAnswerAnnotationLayout?
     var onDone: ((String, [AIPastedQuoteImage]) -> Void)?
     var onDraft: ((String, [AIPastedQuoteImage]) -> Void)?
     var onRemove: (() -> Void)?
+    var onAnswerSize: (() -> Void)?
+    var onAnswerDrag: ((NSPoint) -> Void)?
+    var onAnswerDeleteHint: ((String?, NSView) -> Void)?
 
-    init(detail: AIAnnotationDetail) {
+    init(detail: AIAnnotationDetail, answerTheme: Palette? = nil, answerNumber: Int? = nil) {
         reference = detail.reference
         images = detail.images
         quoteImage = detail.pdfPreviewImage.flatMap { Data(base64Encoded: $0) }.flatMap(NSImage.init(data:))
         canDelete = !detail.reference.protected
+        self.answerTheme = answerTheme
+        self.answerNumber = answerNumber
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -459,16 +467,18 @@ import AppKit
         let isAnswer = reference.answerAnchor != nil
         let height = (reference.summary.isEmpty ? 245.0 : 295.0) + (quoteImage == nil ? 0 : 82) + (hasFormula ? 55 : 0)
         let base = AIAnnotationSurface(frame: NSRect(x: 0, y: 0, width: 420, height: height))
-        let title = NSTextField(labelWithString: reference.title)
+        let number = answerNumber ?? reference.readingNumber
+        let title = NSTextField(labelWithString: (answerTheme != nil ? number.map { "#\($0) · " } ?? "" : "") + reference.title)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
         let done = ActionButton("✓ 完成") { [weak self] in self?.finish() }
         done.toolTip = "保存并关闭浮窗\nCtrl+Enter"
         let remove = AIAnnotationDeleteButton("删除批注", symbol: "trash", fire: {})
         remove.configure(answer: isAnswer)
         remove.onDelete = { [weak self] in self?.onRemove?() }
-        remove.onHint = { [weak self] message in
+        remove.onHint = { [weak self, weak remove] message in
             guard let self else { return }
-            if let message { deletionStatus.stringValue = message }
+            if let remove, let onAnswerDeleteHint { onAnswerDeleteHint(message, remove) }
+            else if let message { deletionStatus.stringValue = message }
             else if deletionStatus.stringValue == AIAnnotationDeleteButton.hint { deletionStatus.stringValue = "" }
         }
         deleteButton = remove
@@ -478,10 +488,6 @@ import AppKit
             remove.toolTip = "追问出处暂不可删除"
             remove.setAccessibilityLabel("追问出处暂不可删除")
         }
-        let header = NSStackView(views: [title, NSView(), remove, done])
-        header.orientation = .horizontal
-        header.alignment = .centerY
-        header.spacing = 8
         let summary = NSTextField(wrappingLabelWithString: reference.summary)
         summary.maximumNumberOfLines = 3
         summary.textColor = .secondaryLabelColor
@@ -500,6 +506,25 @@ import AppKit
         editor.pasteImage = { [weak self] data in self?.addImage(data) }
         editor.delegate = self
         editor.setAccessibilityLabel("批注文本")
+        if isAnswer, let answerTheme {
+            editor.keepsOpenOnEscape = true
+            pictures.orientation = .vertical
+            pictures.alignment = .leading
+            pictures.spacing = 5
+            let owned = AIAnswerAnnotationLayout(editor: editor, title: title, remove: remove, done: done,
+                                                  status: deletionStatus, pictures: pictures, theme: answerTheme)
+            answerLayout = owned
+            owned.onPreferredSize = { [weak self] in self?.onAnswerSize?() }
+            owned.onMove = { [weak self] delta in self?.onAnswerDrag?(delta) }
+            owned.onPointerExit = { [weak remove] in remove?.resetConfirmation() }
+            view = owned
+            updatePictures()
+            return
+        }
+        let header = NSStackView(views: [title, NSView(), remove, done])
+        header.orientation = .horizontal
+        header.alignment = .centerY
+        header.spacing = 8
         scroll.documentView = editor
         scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
         let layout = NSStackView()
@@ -545,6 +570,15 @@ import AppKit
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        focusAnnotationText()
+    }
+
+    var answerPreferredSize: NSSize { answerLayout?.preferredSize ?? view.frame.size }
+    func measureAnswerHeight() { answerLayout?.updateEditorSize() }
+    func applyAnswerTheme(_ theme: Palette) { answerLayout?.applyTheme(theme) }
+    func resetAnswerDeletion() { deleteButton?.resetConfirmation() }
+
+    func focusAnnotationText() {
         let length = (editor.string as NSString).length
         editor.setSelectedRange(NSRange(location: length, length: 0))
         view.window?.makeFirstResponder(editor)
@@ -552,6 +586,7 @@ import AppKit
 
     func textDidChange(_ notification: Notification) {
         deleteButton?.resetConfirmation()
+        answerLayout?.updateEditorSize()
         onDraft?(editor.string, images)
     }
     var value: (String, [AIPastedQuoteImage]) { (editor.string, images) }
@@ -575,7 +610,11 @@ import AppKit
 
     private func updatePictures() {
         for child in pictures.arrangedSubviews { pictures.removeArrangedSubview(child); child.removeFromSuperview() }
-        guard !images.isEmpty else { pictures.isHidden = true; return }
+        guard !images.isEmpty else {
+            pictures.isHidden = true
+            answerLayout?.setPictureRows(0)
+            return
+        }
         pictures.isHidden = false
         var row: NSStackView?
         for (index, image) in images.enumerated() {
@@ -602,6 +641,7 @@ import AppKit
                 row?.addArrangedSubview(button)
             }
         }
+        answerLayout?.setPictureRows(pictures.arrangedSubviews.count)
     }
 }
 
@@ -700,6 +740,25 @@ import AppKit
     override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
     var done: (() -> Void)?
     var pasteImage: ((Data) -> Void)?
+    var didChangeFocus: ((Bool) -> Void)?
+    var keepsOpenOnEscape = false
+
+    override func becomeFirstResponder() -> Bool {
+        let result = super.becomeFirstResponder()
+        if result { didChangeFocus?(true) }
+        return result
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let result = super.resignFirstResponder()
+        if result { didChangeFocus?(false) }
+        return result
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if keepsOpenOnEscape && event.keyCode == 53 && !hasMarkedText() { return }
+        super.keyDown(with: event)
+    }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         if item.action == #selector(paste(_:)), isEditable,

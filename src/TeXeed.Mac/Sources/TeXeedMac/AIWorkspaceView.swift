@@ -114,6 +114,7 @@ enum AIKeychain {
     var onAnswerAnnotation: ((AIAnswerSelection, NSRect) -> Void)?
     var onEditAnswerAnnotation: ((String, NSView) -> Void)?
     var onAnnotationModeChanged: (() -> Void)?
+    var onReadingViewportMovement: (() -> Void)?
     var onFollowUp: ((AIAnswerSelection) -> Void)?
     var onAddBookmark: ((AIAnswerSelection, String?) -> Void)?
     var onBookmarkAction: ((AIBookmarkAction) -> Void)?
@@ -127,6 +128,7 @@ enum AIKeychain {
     var onRevisionHistory: ((String) -> Void)?
     private let transcript = AIReadingTextView()
     private let reading = NSScrollView()
+    private var navigationStartOffset: CGFloat?
     private var autoScrollMonitor: Any?
     private let readerSurface = NSView()
     private weak var readingStack: NSStackView?
@@ -1221,6 +1223,11 @@ enum AIKeychain {
         if !finished {
             practiceWidthAnchor = nil
             formulaWidthAnchor = nil
+            navigationStartOffset = reading.contentView.bounds.minY
+        } else {
+            let y = reading.contentView.bounds.minY
+            if let before = navigationStartOffset, abs(y - before) > 0.01 { onReadingViewportMovement?() }
+            navigationStartOffset = y
         }
         if isSending {
             followsLiveReply = finished && readingTailDistance <= 2 &&
@@ -2063,6 +2070,19 @@ enum AIKeychain {
         answerAnnotationButtons[id] = button
         foldOverlay.addSubview(button)
         return button
+    }
+
+    func answerAnnotationBounds(id: String, fallback: NSRect) -> NSRect {
+        if let pin = answerAnnotationButtons[id], pin.window != nil, !pin.visibleRect.isEmpty {
+            return pin.convert(pin.bounds, to: nil)
+        }
+        let visible = reading.convert(reading.bounds, to: self)
+        let placement = NSRect(x: max(visible.minX, visible.maxX - 30), y: fallback.minY, width: 28, height: 24)
+        return convert(placement, to: nil)
+    }
+
+    func containsReadingPoint(_ point: NSPoint) -> Bool {
+        reading.visibleRect.contains(reading.convert(point, from: nil))
     }
 
     private func clickTurnFold(_ event: NSEvent) -> Bool {

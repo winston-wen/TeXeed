@@ -1,7 +1,7 @@
 import AppKit
 
 enum AIReadingPointer: Equatable {
-    case arrow, text, link, pen, grab, grabbing
+    case arrow, text, link, pen, grab, grabbing, move
 
     @MainActor var cursor: NSCursor {
         switch self {
@@ -11,6 +11,7 @@ enum AIReadingPointer: Equatable {
         case .pen: AIReadingCursorArt.pen
         case .grab: AIReadingCursorArt.grab
         case .grabbing: AIReadingCursorArt.grabbing
+        case .move: AIReadingCursorArt.move
         }
     }
 }
@@ -19,6 +20,7 @@ enum AIReadingPointer: Equatable {
     static let pen = make("pen", hotSpot: .zero, stroke: 1.2, fallback: .crosshair)
     static let grab = make("grab", hotSpot: NSPoint(x: 16, y: 18), stroke: 1.4, fallback: .openHand)
     static let grabbing = make("grabbing", hotSpot: NSPoint(x: 16, y: 18), stroke: 1.4, fallback: .closedHand)
+    static let move = make("move", hotSpot: NSPoint(x: 16, y: 16), stroke: 1.4, fallback: .openHand)
 
     /// The same paths are browser cursor assets. AppKit resolves the drawing
     /// representation at the active screen scale rather than loading a bitmap.

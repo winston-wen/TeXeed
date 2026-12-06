@@ -49,8 +49,17 @@ async function checkOpeningFocus(page) {
   await page.mouse.click((points.left+points.right)/2,points.y,{button:'right'});
   await page.locator('#annotate').click();
   const field=page.locator('#annotation-input');
+  const surface=page.locator('#annotation-editor');
   const caret=()=>field.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]);
   assert.deepEqual(await caret(),[true,0,0]);
+  const base=await surface.boundingBox();
+  const header=await surface.locator('.annotation-header').boundingBox();
+  const inputFrame=await surface.locator('.code-editor').boundingBox();
+  assert.ok(Math.abs(base.width-340)<1&&Math.abs(base.height-158.29)<1,JSON.stringify(base));
+  assert.ok(Math.abs(header.x-base.x-13)<.5&&Math.abs(header.y-base.y-13)<.5&&header.height===28);
+  assert.ok(Math.abs(inputFrame.y-base.y-49)<.5&&Math.abs(inputFrame.height-75)<.5);
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await caret(),[true,0,0],'Escape inside the popup must leave it open and focused');
   await page.keyboard.insertText('第一条批注');
   assert.equal(await field.inputValue(),'第一条批注');
   assert.equal(await page.locator('#composer').inputValue(),'继续写主草稿');
@@ -60,7 +69,7 @@ async function checkOpeningFocus(page) {
   assert(await page.locator('#annotation-editor').isHidden());
   assert.deepEqual(await quote(),['focus-check-p26','选择这几个字','第一条批注']);
   const bubble=paragraph.locator('xpath=ancestor::section[1]').locator('[data-bubble]');
-  assert(await bubble.evaluate(el=>document.activeElement===el));
+  assert(await bubble.evaluate(el=>document.activeElement===document.body),'finishing an answer note must not activate the pin or composer');
   await clickVisible(bubble);
   assert.equal(await page.locator('#annotation-editor').evaluate(el=>el.getAnimations().length),0);
   assert.deepEqual(await caret(),[true,'第一条批注'.length,'第一条批注'.length]);
@@ -70,7 +79,7 @@ async function checkOpeningFocus(page) {
   const beforeCompleting=await anchorY();
   await clickVisible(page.locator('#send-annotation'));
   assert.deepEqual(await quote(),['focus-check-p26','选择这几个字','第一条批注，补充说明']);
-  assert(await bubble.evaluate(el=>document.activeElement===el));
+  assert(await bubble.evaluate(el=>document.activeElement===document.body));
   assert.equal(await page.locator('#composer').inputValue(),'继续写主草稿');
   const afterCompleting=await anchorY();
   assert(Math.abs(afterCompleting-top)<1,
@@ -131,6 +140,9 @@ async function checkOpeningFocus(page) {
     const moved=await popup.boundingBox();assert.ok(Math.abs(moved.x-original.x)>30,'拖动标题栏应移动浮窗');
     if(process.env.TEXEED_DRAG_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_DRAG_SCREENSHOT});
     await page.locator('#annotation-input').fill('拖动后保留的评论');assert.equal(await page.locator('#composer').inputValue(),'保留主草稿');
+    await page.locator('#annotation-input').fill(Array.from({length:12},(_,i)=>'批注第 '+(i+1)+' 行').join('\n'));
+    assert.ok(Math.abs((await popup.boundingBox()).height-286.29)<1,'长稿应延伸到 200 像素的内部输入视口');
+    await page.locator('#annotation-input').fill('拖动后保留的评论');
     await page.setViewportSize({width:420,height:620});await page.waitForTimeout(100);assert.equal(await popup.isVisible(),true,'窗口缩放不应关闭拖动中的浮窗');
     const bounded=await popup.boundingBox();assert.ok(bounded.x>=0&&bounded.y>=0&&bounded.x+bounded.width<=421&&bounded.y+bounded.height<=621,'缩放后浮窗应夹紧到窗口内');
     await page.setViewportSize({width:1000,height:820});await page.waitForTimeout(100);await page.locator('#send-annotation').click();
@@ -140,6 +152,8 @@ async function checkOpeningFocus(page) {
     await create('blank');await page.locator('#annotation-input').fill('  ');
     assert.equal(await page.locator('#delete-annotation').getAttribute('title'),'删除批注');await page.locator('#delete-annotation').click();
     assert.equal(await page.locator('#annotation-delete-hint').innerText(),'再点一下删除');assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='blank')),true);
+    const trash=await page.locator('#delete-annotation').boundingBox(),hint=await page.locator('#annotation-delete-hint').boundingBox();
+    assert.ok(Math.abs(hint.x-trash.x)<1&&Math.abs(hint.y+hint.height-trash.y)<1&&hint.width===86&&hint.height===25);
     await page.waitForTimeout(900);await page.locator('#delete-annotation').click();assert.equal(await page.locator('#annotation-editor').isHidden(),true);assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='blank')),false);assert.equal(await page.locator('#composer').inputValue(),'保留主草稿');
     await create('reopened-blank');await page.locator('#annotation-input').fill('');await page.locator('#send-annotation').click();await page.evaluate(()=>openEditor('reopened-blank'));await page.locator('#delete-annotation').click();
     await page.mouse.move(2,2);assert.equal(await page.locator('#annotation-delete-hint').isHidden(),true,'离开浮窗取消待确认');await page.locator('#delete-annotation').click();assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='reopened-blank')),true);assert.equal(await page.locator('#annotation-delete-hint').isVisible(),true);await page.locator('#delete-annotation').click();assert.equal(await page.evaluate(()=>current().entries.some(e=>e.id==='reopened-blank')),false);

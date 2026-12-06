@@ -83,19 +83,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--compare", metavar="REVISION")
+    parser.add_argument("--same-pins", action="store_true", help="Compare the same reading pins against the previous popup presenter")
+    parser.add_argument("--baseline-binary", type=Path, help="Reuse a probe built for --compare")
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/annotation-pins")
     args = parser.parse_args()
+    if args.baseline_binary and not args.compare:
+        parser.error("--baseline-binary requires --compare")
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="pins-"))
     print(f"Evidence: {run}", flush=True)
     binaries = []
     if args.compare:
-        checkout = run / "baseline"
-        checkout.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.compare, str(SOURCES)], cwd=REPO)
-        subprocess.run(["tar", "-x", "-C", checkout], input=archive, check=True)
-        binaries.append(("before", build(checkout, run / "before")))
+        if args.baseline_binary:
+            before = args.baseline_binary
+        else:
+            checkout = run / "baseline"
+            checkout.mkdir()
+            archive = subprocess.check_output(["git", "archive", args.compare, str(SOURCES)], cwd=REPO)
+            subprocess.run(["tar", "-x", "-C", checkout], input=archive, check=True)
+            before = build(checkout, run / "before")
+        binaries.append(("before", before))
     binaries.append(("candidate", build(REPO, run / "candidate")))
     samples = {"beforeRevision": args.compare, "warmupPairs": int(bool(args.compare)),
                "before": [], "candidate": []}
@@ -104,7 +112,7 @@ def main():
         for label, probe in binaries if index % 2 == 0 else reversed(binaries):
             folder = run / f"{label}-warmup" if index < warmup else run / f"{label}-{index + 1 - warmup}"
             project, env = seed(folder, args.bridge.resolve())
-            flags = ["--before"] if label == "before" else []
+            flags = ["--presentation-before" if args.same_pins else "--before"] if label == "before" else []
             result = subprocess.run([probe, project, *flags], env=env, capture_output=True, text=True, timeout=30)
             (folder / "run.log").write_text(result.stdout + result.stderr)
             if result.returncode:

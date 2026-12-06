@@ -2502,3 +2502,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### macOS AI 阅读区指针与滚动块
 
 普通阅读区按文字、标题或链接、公式或公式号分别选择 I 形、手形或箭头；批注模式只覆盖回答区域和它的内层滚动条。普通滚动块静止和刚按下时为箭头，按住 400 ms 后变为张开的手，移动到两点后为握持手，松开恢复。握持图形从 Windows 应用的矢量轮廓绘制；笔形由 TeXeed 自绘，不嵌入 Windows 的系统位图资源。 [KUMA 指针和批注浮窗实测](../tests/performance-baselines/windows-ai-composer-2235abb6/reading-pointer-annotations.md) · [Mac 读区指针复测](../tests/performance-baselines/macos-ai-reading-pointer-20261207/)
+
+### macOS AI 回答批注浮窗
+
+回答批注使用受项目窗口约束的自有浮窗。从实际编号标记下方打开，标题可拖动，输入行数增长只扩展本浮窗。Esc 保持输入焦点，确认只保存本条；删除确认是局部提示，不改变输入框高度。 [尺寸、原生焦点、保存及相同编号入口的前后测量](../tests/performance-baselines/macos-ai-answer-annotation-20261207/)

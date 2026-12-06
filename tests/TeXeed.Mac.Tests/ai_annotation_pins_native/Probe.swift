@@ -31,6 +31,7 @@ import Darwin
     static func run() async throws -> [String: Any] {
         let root = CommandLine.arguments[1]
         let baseline = CommandLine.arguments.contains("--before")
+        let existingPresenter = CommandLine.arguments.contains("--presentation-before")
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let draft = "主输入框未提交的内容"
         let window = ProbeWindow(contentRect: NSRect(x: -4100, y: 35, width: 970, height: 870),
@@ -84,7 +85,8 @@ import Darwin
             let beforeY = clipView.bounds.minY
             let beforeBytes = mallocBytes()
             let start = DispatchTime.now().uptimeNanoseconds
-            window.makeFirstResponder(composer)
+            _ = window.makeFirstResponder(composer)
+            var screenPin: NSRect?
             if baseline {
                 let open = try require(views(pane).compactMap { $0 as? NSButton }.first { $0.title == "引用 · 2" }, "Missing references list")
                 open.performClick(nil)
@@ -99,6 +101,7 @@ import Darwin
                 let point = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
                 try check(host.hitTest(host.convert(point, from: nil)) === target, "The annotation frame does not hit its own button")
                 let box = window.convertToScreen(target.convert(target.bounds, to: nil))
+                screenPin = box
                 let glyph = reader.firstRect(forCharacterRange: NSRange(location: item.2.location, length: 1), actualRange: nil)
                 let viewport = window.convertToScreen(clipView.convert(clipView.bounds, to: nil))
                 try check(target.title == String(index + 1) && target.accessibilityLabel() == "编辑批注 \(index + 1)",
@@ -118,6 +121,82 @@ import Darwin
             let caret = field.selectedRange()
             try check(field.string == item.0 && caret.location == (item.0 as NSString).length && caret.length == 0,
                       "The original annotation did not focus at the end of its own text")
+            let popup = try require(field.window, "Missing annotation window")
+            let popupViews = views(try require(popup.contentView, "Missing popup hierarchy"))
+            var geometry: [String: Any] = ["width": popup.frame.width, "height": popup.frame.height,
+                "visibleControls": popupViews.filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+            if !baseline && !existingPresenter {
+                try check(popup.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationPopup" && popup.parent === window,
+                          "Annotation is not owned by the project window")
+                let root = window.convertToScreen(host.convert(host.bounds, to: nil)).insetBy(dx: 8, dy: 8)
+                let pin = try require(screenPin, "Missing annotation anchor frame")
+                let wanted = NSPoint(x: max(root.minX, min(pin.minX, root.maxX - popup.frame.width)),
+                                     y: max(root.minY, min(pin.minY - 4 - popup.frame.height, root.maxY - popup.frame.height)))
+                try check(abs(wanted.x - popup.frame.minX) < 1.1 && abs(wanted.y - popup.frame.minY) < 1.1 &&
+                          abs(popup.frame.width - 340) < 1 && abs(popup.frame.height - 158.29) < 1,
+                          "Wrong window clamp, pin offset, or short popup size: \(popup.frame)")
+                func local(_ view: NSView) -> NSRect {
+                    let frame = popup.convertToScreen(view.convert(view.bounds, to: nil))
+                    return NSRect(x: frame.minX - popup.frame.minX, y: popup.frame.maxY - frame.maxY,
+                                  width: frame.width, height: frame.height)
+                }
+                var frames: [String: [CGFloat]] = [:]
+                for (name, x, y, width, height) in [
+                    ("Header", 13.0, 13.0, 314.0, 28.0), ("Delete", 243, 13, 28, 28),
+                    ("Done", 273, 13, 54, 28), ("Field", 13, 49, 314, 75),
+                    ("LineNumbers", 14.5, 50.5, 16, 72), ("ImageStatus", 13, 128, 314, 17.29)
+                ] {
+                    let control = try require(popupViews.first { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotation" + name },
+                                              "Missing annotation \(name)")
+                    let frame = local(control)
+                    frames[name] = rect(frame)
+                    try check(abs(frame.minX - x) < 1.1 && abs(frame.minY - y) < 1.1 &&
+                              abs(frame.width - width) < 1.1 && abs(frame.height - height) < 1.1,
+                              "Annotation \(name) geometry: \(frame)")
+                }
+                geometry["frames"] = frames
+                let escape = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                    windowNumber: popup.windowNumber, context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+                    isARepeat: false, keyCode: 53), "Missing annotation Escape")
+                popup.sendEvent(escape)
+                try check(popup.isVisible && popup.firstResponder === field && field.selectedRange() == caret,
+                          "Escape from within the annotation changed the popup focus or selection")
+                if index == 0 {
+                    let trash = try require(popupViews.compactMap { $0 as? NSButton }.first {
+                        $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationDelete"
+                    }, "Missing trash control")
+                    trash.performClick(nil)
+                    let hint = try require(popup.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationDeleteHint" },
+                                           "First deletion did not open a separate hint")
+                    let button = popup.convertToScreen(trash.convert(trash.bounds, to: nil))
+                    try check(abs(hint.frame.minX - button.minX) <= 1 && abs(hint.frame.minY - button.maxY) <= 1 &&
+                              abs(hint.frame.width - 86) <= 1 && abs(hint.frame.height - 25) <= 1,
+                              "Delete hint does not sit above the button: \(hint.frame) vs \(button)")
+                    _ = popup.makeFirstResponder(field)
+                    field.insertText(Array(1...12).map { "\n批注第 \($0) 行" }.joined(), replacementRange: caret)
+                    _ = try await wait("long annotation height and cleared deletion hint") {
+                        abs(popup.frame.height - 286.29) < 1 && !hint.isVisible ? true : nil
+                    }
+                    try check(abs(clipView.bounds.minY - beforeY) < 0.6, "Growing the annotation moved the reading position")
+                    window.setContentSize(NSSize(width: 520, height: 395))
+                    _ = try await wait("keep the source draft within a narrower window") {
+                        let available = window.convertToScreen(host.convert(host.bounds, to: nil)).insetBy(dx: 7, dy: 7)
+                        return available.contains(popup.frame) && field.string.contains("批注第 12 行") &&
+                            popup.firstResponder === field ? true : nil
+                    }
+                    field.insertText(item.0, replacementRange: NSRange(location: 0, length: (field.string as NSString).length))
+                    field.setSelectedRange(caret)
+                    window.setContentSize(NSSize(width: 970, height: 870))
+                    _ = try await wait("restore short annotation") { abs(popup.frame.height - 158.29) < 1 ? true : nil }
+                    // The window resize is a separate operation. Restore the
+                    // measured viewport for the paired confirm-without-scroll check.
+                    geometry["resizeOffsetDelta"] = clipView.bounds.minY - beforeY
+                    var target = clipView.bounds
+                    target.origin.y = beforeY
+                    clipView.scroll(to: clipView.constrainBoundsRect(target).origin)
+                    reader.enclosingScrollView?.reflectScrolledClipView(clipView)
+                }
+            }
             (field.window?.firstResponder as? NSTextView)?.insertText(item.1, replacementRange: caret)
             try check(field.string == item.0 + item.1 && composer.string == draft, "Input reached another annotation or the composer")
             let modifiers: NSEvent.ModifierFlags = !baseline && index == 0 ? .control : .command
@@ -130,10 +209,33 @@ import Darwin
                 return current?.references.first { $0.id == ids[index] }?.text == item.0 + item.1 &&
                     field.window?.isVisible != true ? true : nil
             }
-            try check(abs(clipView.bounds.minY - beforeY) < 0.6, "Editing the pin moved the reading position")
-            observations["edit\(index + 1)"] = ["milliseconds": elapsed, "netLiveMallocBytes": bytes, "caret": caret.location]
+            try check(abs(clipView.bounds.minY - beforeY) < 0.6,
+                      "Editing the pin moved the reading position: \(beforeY) → \(clipView.bounds.minY)")
+            observations["edit\(index + 1)"] = ["milliseconds": elapsed, "netLiveMallocBytes": bytes, "caret": caret.location, "geometry": geometry]
         }
         if !baseline {
+            if !existingPresenter {
+                let again = try require(pin(ids[0]), "Missing pin for live scroll")
+                try click(at: again.convert(NSPoint(x: again.bounds.midX, y: again.bounds.midY), to: nil), in: window)
+                let panel: NSWindow = try await wait("reopen before real rail drag") {
+                    window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationPopup" }
+                }
+                let rail = try require(reader.enclosingScrollView?.verticalScroller, "Missing reading rail")
+                let knob = rail.rect(for: .knob)
+                let p = rail.convert(NSPoint(x: knob.midX, y: knob.midY), to: nil)
+                let q = NSPoint(x: p.x, y: p.y - 20)
+                func event(_ type: NSEvent.EventType, at point: NSPoint) throws -> NSEvent {
+                    try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                        eventNumber: 0, clickCount: 1, pressure: 1), "Missing rail drag event")
+                }
+                let before = clipView.bounds.minY
+                NSApp.postEvent(try event(.leftMouseDragged, at: q), atStart: false)
+                NSApp.postEvent(try event(.leftMouseUp, at: q), atStart: false)
+                rail.mouseDown(with: try event(.leftMouseDown, at: p))
+                try check(!panel.isVisible && abs(clipView.bounds.minY - before) > 1, "Real reading scroll did not close the answer popup")
+                observations["closedOnLiveScroll"] = true
+            }
             reader.scrollRangeToVisible(NSRange(location: source.length - 1, length: 1))
             _ = try await wait("offscreen pins removed") { ids.allSatisfy { pin($0) == nil } ? true : nil }
             window.setContentSize(NSSize(width: 480, height: 870))

@@ -21,10 +21,14 @@
     const track=node.clientWidth,size=node.scrollWidth,limit=size-track;
     let rail=inner.get(node);
     if(limit<1||!track){
-      if(rail){rail.remove();inner.delete(node);node.classList.remove('has-reading-horizontal-rail');}
+      if(rail){
+        window.dispatchEvent(new Event('texeed-reading-layout'));
+        rail.remove();inner.delete(node);node.classList.remove('has-reading-horizontal-rail');
+      }
       return;
     }
     if(!rail){
+      window.dispatchEvent(new Event('texeed-reading-layout'));
       rail=document.createElement('span');
       rail.className='reading-horizontal-rail';
       rail.setAttribute('role','scrollbar');rail.setAttribute('aria-orientation','horizontal');
@@ -113,6 +117,7 @@
       if(active===gesture&&!gesture.moved)root.dataset.readingThumb='grab';
     },400);
     window.cancelReadingRestore?.();
+    if(hit.outer)window.dispatchEvent(new Event('texeed-reading-thumb-press'));
     event.preventDefault();
     event.stopImmediatePropagation();
   },true);
