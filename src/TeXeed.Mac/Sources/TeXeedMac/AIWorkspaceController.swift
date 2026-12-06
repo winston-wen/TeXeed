@@ -54,6 +54,9 @@ enum ProjectFileRenameConflict: Error {
     private var annotationTask: Task<Void, Never>?
     private var annotationWrite: Task<AINotebook, Error>?
     private var pendingAnnotation: AnnotationDraft?
+    private var inlineDrafts: [InlineReferenceScope: [String: InlineReferenceEdit]] = [:]
+    private var inlineSaves: [InlineReferenceScope: Task<Void, Error>] = [:]
+    private var inlineDelay: Task<Void, Never>?
     private var revisionTask: Task<Void, Never>?
     private var revisionPanel: AIRevisionPanel?
     private var revisionHistories: [UUID: AIRevisionHistoryDialog] = [:]
@@ -123,7 +126,8 @@ enum ProjectFileRenameConflict: Error {
             editPDFAnnotation(id, at: pin)
         }
     }
-    var preventsBlankReuse: Bool { sendTask != nil || draftEdit?.text.isEmpty == false || pendingAnnotation != nil }
+    var preventsBlankReuse: Bool { sendTask != nil || draftEdit?.text.isEmpty == false || pendingAnnotation != nil
+        || inlineReferenceScope.map { inlineDrafts[$0]?.isEmpty == false } == true }
     private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?)?
 
     private struct AnnotationDraft: Equatable {
@@ -133,6 +137,24 @@ enum ProjectFileRenameConflict: Error {
         let text: String
         let images: [AIPastedQuoteImage]
         let preserveActive: Bool
+    }
+
+    private struct InlineReferenceScope: Hashable {
+        let root: String
+        let conversation: String
+        let preserveActive: Bool
+    }
+
+    private struct InlineReferenceEdit {
+        var text: String
+        var images: [AIPastedQuoteImage] = []
+        var selected: Bool?
+        var revision = UUID()
+    }
+
+    private var inlineReferenceScope: InlineReferenceScope? {
+        guard let root, let selectedID else { return nil }
+        return .init(root: root, conversation: selectedID, preserveActive: onOpenConversation != nil)
     }
 
     var hasCleanup: Bool { !cleanupTasks.isEmpty }
@@ -321,6 +343,13 @@ enum ProjectFileRenameConflict: Error {
         revisionPanel = nil
         view.setRevisionPanel(nil)
         annotationPopover.close()
+        inlineDelay?.cancel()
+        if let scope = inlineReferenceScope, inlineDrafts[scope]?.isEmpty == false || inlineSaves[scope] != nil {
+            cleanupTasks.append(Task { [self] in
+                do { try await flushInlineReferences(scope) }
+                catch { view.showNotice(error.localizedDescription) }
+            })
+        }
         dismissItems()
         if let draft = pendingAnnotation {
             let earlier = annotationWrite
@@ -1128,12 +1157,12 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func refreshEntries(opening: Bool = false) {
-        guard let entriesKind, let conversation, opening || itemsPopover.isShown else { return }
+        guard let entriesKind, let conversation, let scope = inlineReferenceScope, opening || itemsPopover.isShown else { return }
+        let listScope = AIAttachmentThumbnailScope(root: scope.root, conversationId: scope.conversation)
         if entriesKind == "attachment" {
-            guard let root else { return }
-            entriesController.display(entries: conversation.attachments.map { item in
+            entriesController.display(scope: listScope, attachments: conversation.attachments.map { item in
                 let rows = (item.rows ?? []).map { row in
-                    AIEntriesController.AttachmentRow(id: row.id, path: row.displayPath(in: root), isFolder: row.isFolder, canPreview: row.canPreview) { [weak self] in
+                    AIEntriesController.AttachmentRow(id: row.id, path: row.displayPath(in: scope.root), isFolder: row.isFolder, canPreview: row.canPreview) { [weak self] in
                         self?.changeEntries("aiAttachmentRemove") { request in
                             request.attachmentId = item.id
                             request.attachmentItemId = row.id
@@ -1143,29 +1172,103 @@ enum ProjectFileRenameConflict: Error {
                 let fallback = AIEntriesController.AttachmentRow(id: item.id, path: item.name, isFolder: item.isFolder, canPreview: false) { [weak self] in
                     self?.changeEntries("aiAttachmentRemove") { $0.attachmentId = item.id }
                 }
-                return .init(name: item.name, detail: item.formOrigin ?? "", selected: item.selected, toggle: { [weak self] checked in
+                return .init(id: item.id, name: item.name, detail: item.formOrigin ?? "", selected: item.selected, toggle: { [weak self] checked in
                     self?.changeEntries("aiAttachmentSelect") { $0.attachmentId = item.id; $0.attachmentSelected = checked }
                 }, attachmentRows: rows.isEmpty ? [fallback] : rows)
-            }, thumbnailScope: .init(root: root, conversationId: conversation.id))
+            })
         } else {
-            entriesController.display(entries: conversation.references.map { reference in
+            entriesController.display(scope: listScope, references: conversation.references.enumerated().map { index, reference in
                 let toggle: ((Bool) -> Void)? = reference.selectionLocked ? nil : { [weak self] checked in
                     self?.changeEntries("aiAnnotationUpdate") { $0.referenceId = reference.id; $0.referenceSelected = checked }
                 }
-                var actions: [AIEntriesController.Action] = [.init(name: "回到出处") { [weak self] in
-                    self?.itemsPopover.close()
-                    self?.openReference(reference)
-                }]
-                if !reference.protected {
-                    actions.append(.init(name: "编辑批注") { [weak self] in
+                let remove: (() -> Void)? = reference.protected ? nil : { [weak self] in
+                    Task { [weak self] in
                         guard let self else { return }
-                        itemsPopover.close()
-                        editAnnotation(reference, anchor: view, position: NSRect(x: 16, y: 80, width: 180, height: 32))
-                    })
+                        do {
+                            try await flushInlineReferences(scope)
+                            if inlineReferenceScope == scope { removeAnnotation(reference.id) }
+                        } catch { view.showNotice(error.localizedDescription) }
+                    }
                 }
-                let details = [reference.summary, reference.text].filter { !$0.isEmpty }.joined(separator: "\n")
-                return .init(name: reference.title, detail: details, selected: reference.selected, toggle: toggle, actions: actions)
+                let formula: ((@escaping (NSImage) -> Void) -> Void)?
+                if let anchor = reference.answerAnchor, anchor.previewKind == "formula" {
+                    formula = { [weak self] display in
+                        self?.view.previewFormula(anchor) { image in if let image { display(image) } }
+                    }
+                } else { formula = nil }
+                return .init(reference: reference, number: index + 1,
+                    text: inlineDrafts[scope]?[reference.id]?.text ?? reference.text, toggle: toggle, remove: remove,
+                    change: { [weak self] text, image, confirm in
+                        self?.stageInlineReference(scope, id: reference.id, text: text, image: image, confirm: confirm)
+                    }, openSource: { [weak self] in
+                        self?.itemsPopover.close()
+                        self?.openReference(reference)
+                    }, loadDetail: {
+                        var request = BridgeRequest("aiAnnotationDetail")
+                        request.root = scope.root
+                        request.conversationId = scope.conversation
+                        request.referenceId = reference.id
+                        return try await Bridge.required(request)
+                    }, formula: formula)
             })
+        }
+    }
+
+    private func stageInlineReference(_ scope: InlineReferenceScope, id: String, text: String,
+                                      image: AIPastedQuoteImage?, confirm: Bool) {
+        guard inlineReferenceScope == scope else { return }
+        var draft = inlineDrafts[scope]?[id] ?? InlineReferenceEdit(text: text)
+        draft.text = text
+        if let image { draft.images.append(image) }
+        if confirm { draft.selected = true }
+        draft.revision = UUID()
+        inlineDrafts[scope, default: [:]][id] = draft
+        inlineDelay?.cancel()
+        inlineDelay = Task { [weak self] in
+            guard let self else { return }
+            do {
+                if !confirm { try await Task.sleep(for: .milliseconds(330)) }
+                try await flushInlineReferences(scope)
+                if confirm, inlineReferenceScope == scope, entriesKind == "reference" { itemsPopover.close(clearFocus: true) }
+            } catch is CancellationError { return }
+            catch { view.showNotice(error.localizedDescription) }
+        }
+    }
+
+    private func flushInlineReferences(_ scope: InlineReferenceScope) async throws {
+        // Multiple editors can add text or images while a previous batch is saving.
+        while true {
+            if let saving = inlineSaves[scope] {
+                try await saving.value
+                continue
+            }
+            guard let drafts = inlineDrafts[scope], !drafts.isEmpty else { return }
+            var request = BridgeRequest("aiAnnotationUpdate")
+            request.root = scope.root
+            request.conversationId = scope.conversation
+            request.preserveActiveConversation = scope.preserveActive
+            request.referenceDrafts = drafts.sorted { $0.key < $1.key }.map {
+                .init(id: $0.key, text: $0.value.text, addedImages: $0.value.images, selected: $0.value.selected)
+            }
+            let write = writeComposer(request)
+            let saving = Task<Void, Error> { [self] in
+                defer { inlineSaves[scope] = nil }
+                let saved = try await write.value
+                for (id, justSaved) in drafts {
+                    guard var current = inlineDrafts[scope]?[id] else { continue }
+                    if current.revision == justSaved.revision { inlineDrafts[scope]?[id] = nil }
+                    else {
+                        // The later edit keeps its text and only the images not acknowledged by this batch.
+                        current.images.removeFirst(justSaved.images.count)
+                        if current.selected == justSaved.selected { current.selected = nil }
+                        inlineDrafts[scope]?[id] = current
+                    }
+                }
+                if inlineDrafts[scope]?.isEmpty == true { inlineDrafts[scope] = nil }
+                if inlineReferenceScope == scope { apply(saved, selection: scope.conversation, replaceDraft: false) }
+            }
+            inlineSaves[scope] = saving
+            try await saving.value
         }
     }
 
@@ -1178,7 +1281,8 @@ enum ProjectFileRenameConflict: Error {
         request.conversationId = id
         request.preserveActiveConversation = onOpenConversation != nil
         configure(&request)
-        let writing = command.hasPrefix("aiAttachment") ? writeComposer(request) { [weak self] result in
+        let serialized = command.hasPrefix("aiAttachment") || command == "aiAnnotationUpdate" || command == "aiAnnotationRemove"
+        let writing = serialized ? writeComposer(request) { [weak self] result in
             guard let self, self.root == root, selectedID == id else { return }
             apply(result, selection: id, replaceDraft: false)
             if let notice = result.attachmentNotice { view.showNotice(notice) }
@@ -1357,6 +1461,7 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func flushAnnotation() async throws {
+        if let scope = inlineReferenceScope { try await flushInlineReferences(scope) }
         annotationTask?.cancel()
         guard let draft = pendingAnnotation else { return }
         let result = try await writeAnnotation(draft, selected: nil)

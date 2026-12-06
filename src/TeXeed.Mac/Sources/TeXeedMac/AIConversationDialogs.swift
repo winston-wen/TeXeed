@@ -7,12 +7,17 @@ import AppKit
     private let list = NSStackView()
     private let scroll = NSScrollView()
     private let attachmentTitle = NSTextField(labelWithString: "附件")
-    private let referenceHeading = ActionButton("引用与批注", fire: {})
+    private let referenceHeading = AIItemsDisclosure("引用与批注", inset: 22.06)
     private let done = ActionButton("完成", fire: {})
     private var scrollHeight: NSLayoutConstraint!
+    private var scrollInset: NSLayoutConstraint!
+    private var scrollTrailingInset: NSLayoutConstraint!
     private var attachmentList = false
     private var referenceList = false
     private var referencesExpanded = true
+    private var referenceRows: [String: AIInlineReferenceRow] = [:]
+    private var attachmentGroups: [String: AttachmentGroup] = [:]
+    private var listScope: AIAttachmentThumbnailScope?
     private var thumbnails: [String: NSImageView] = [:]
     private var thumbnailOrder: [String] = []
     private var thumbnailScope: AIAttachmentThumbnailScope?
@@ -21,6 +26,7 @@ import AppKit
     private var currentTheme: Bool?
     var onDone: (() -> Void)?
     var onLayoutChange: (() -> Void)?
+    func isCompletionButton(_ button: NSButton) -> Bool { button === done }
 
     override func loadView() {
         let base = NSView(frame: NSRect(x: 0, y: 0, width: 430, height: 286))
@@ -46,16 +52,24 @@ import AppKit
             done.bottomAnchor.constraint(equalTo: doneRow.bottomAnchor),
             done.widthAnchor.constraint(equalToConstant: 54)
         ])
-        referenceHeading.font = .systemFont(ofSize: 13)
-        referenceHeading.alignment = .left
+        referenceHeading.expanded = true
+        let scrollerRow = NSView()
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scrollerRow.addSubview(scroll)
+        scrollInset = scroll.leadingAnchor.constraint(equalTo: scrollerRow.leadingAnchor)
+        scrollTrailingInset = scroll.trailingAnchor.constraint(equalTo: scrollerRow.trailingAnchor)
+        NSLayoutConstraint.activate([
+            scrollInset, scrollTrailingInset, scroll.topAnchor.constraint(equalTo: scrollerRow.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: scrollerRow.bottomAnchor)
+        ])
         referenceHeading.fire = { [weak self] in
             guard let self else { return }
             referencesExpanded.toggle()
-            scroll.isHidden = !referencesExpanded
-            updateReferenceIndicator()
+            scrollerRow.isHidden = !referencesExpanded
+            referenceHeading.expanded = referencesExpanded
             onLayoutChange?()
         }
-        let shell = NSStackView(views: [doneRow, attachmentTitle, referenceHeading, scroll])
+        let shell = NSStackView(views: [doneRow, attachmentTitle, referenceHeading, scrollerRow])
         shell.orientation = .vertical
         shell.alignment = .leading
         shell.spacing = 0
@@ -67,8 +81,8 @@ import AppKit
             shell.trailingAnchor.constraint(equalTo: base.trailingAnchor, constant: -Self.inset),
             shell.topAnchor.constraint(equalTo: base.topAnchor, constant: Self.inset),
             attachmentTitle.heightAnchor.constraint(equalToConstant: Self.titleHeight),
-            referenceHeading.heightAnchor.constraint(equalToConstant: Self.titleHeight)
-        ] + [doneRow, attachmentTitle, referenceHeading, scroll].map { $0.widthAnchor.constraint(equalTo: shell.widthAnchor) })
+            referenceHeading.heightAnchor.constraint(equalToConstant: Self.titleHeight + 9)
+        ] + [doneRow, attachmentTitle, referenceHeading, scrollerRow].map { $0.widthAnchor.constraint(equalTo: shell.widthAnchor) })
         scrollHeight = scroll.heightAnchor.constraint(equalToConstant: 0)
         scrollHeight.isActive = true
         let document = NSView()
@@ -78,6 +92,7 @@ import AppKit
         list.orientation = .vertical
         list.alignment = .leading
         list.spacing = 4
+        list.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 4, right: 0)
         addPinned(list, to: document)
         view = base
     }
@@ -90,8 +105,10 @@ import AppKit
         view.layer?.backgroundColor = palette.panel.cgColor
         view.layer?.borderColor = palette.practiceGuide.cgColor
         attachmentTitle.textColor = palette.ink
-        referenceHeading.contentTintColor = palette.ink
+        referenceHeading.applyTheme(palette)
         done.contentTintColor = palette.ink
+        for row in referenceRows.values { row.applyTheme(dark: dark) }
+        for group in attachmentGroups.values { group.rule.layer?.backgroundColor = palette.line.cgColor }
     }
 
     func fit(to workspace: NSSize) -> NSSize {
@@ -99,112 +116,136 @@ import AppKit
         if view.frame.width != width { view.setFrameSize(NSSize(width: width, height: view.frame.height)) }
         let limit = min(260, max(40, workspace.height * 0.35))
         view.layoutSubtreeIfNeeded()
-        let rows = scroll.isHidden ? 0 : min(limit, list.fittingSize.height)
+        let rows = scroll.superview?.isHidden == true ? 0 : min(limit, list.fittingSize.height)
         if scrollHeight.constant != rows { scrollHeight.constant = rows }
-        let heading = attachmentList ? Self.titleHeight + 6 : referenceList ? Self.titleHeight : 0
+        let heading = attachmentList ? Self.titleHeight + 6 : referenceList ? Self.titleHeight + 9 : 0
         return NSSize(width: width, height: Self.inset * 2 + Self.doneHeight + heading + rows)
     }
 
-    private func updateReferenceIndicator() {
-        referenceHeading.image = NSImage(systemSymbolName: referencesExpanded ? "chevron.down" : "chevron.right",
-                                        accessibilityDescription: nil)
-        referenceHeading.imagePosition = .imageLeading
-    }
-
-    func display(entries: [Entry], thumbnailScope: AIAttachmentThumbnailScope? = nil) {
+    func display(scope: AIAttachmentThumbnailScope, references: [AIInlineReferenceRow.Model]? = nil, attachments: [Entry] = []) {
         _ = self.view
+        if listScope != scope {
+            referencesExpanded = true
+            referenceHeading.expanded = true
+            referenceRows.removeAll()
+            attachmentGroups.removeAll()
+            listScope = scope
+        }
+        let loadingScope = references == nil ? scope : nil
         let previousScope = self.thumbnailScope
         let previousOrigin = scroll.contentView.bounds.origin
         let previousOrder = thumbnailOrder
         let oldThumbnails = thumbnails
-        let previous = thumbnailScope == previousScope ? oldThumbnails : [:]
-        self.thumbnailScope = thumbnailScope
+        let previous = loadingScope == previousScope ? oldThumbnails : [:]
+        self.thumbnailScope = loadingScope
         thumbnails.removeAll(keepingCapacity: true)
         thumbnailOrder.removeAll(keepingCapacity: true)
-        attachmentList = thumbnailScope != nil
-        referenceList = !attachmentList && !entries.isEmpty
+        attachmentList = references == nil
+        referenceList = references?.isEmpty == false
         attachmentTitle.isHidden = !attachmentList
         referenceHeading.isHidden = !referenceList
-        referenceHeading.title = "引用与批注 · \(entries.count)"
-        updateReferenceIndicator()
-        scroll.isHidden = entries.isEmpty || (referenceList && !referencesExpanded)
+        referenceHeading.setLabel("引用与批注 · \(references?.count ?? 0)")
+        scrollInset.constant = attachmentList ? 0 : 1
+        scrollTrailingInset.constant = attachmentList ? 0 : -1
+        scroll.superview?.isHidden = attachmentList ? attachments.isEmpty : !referenceList || !referencesExpanded
         defer {
             for (id, thumbnail) in oldThumbnails where thumbnails[id] !== thumbnail {
                 thumbnail.image = nil
                 thumbnail.isHidden = true
             }
-            if isOpen, let thumbnailScope, thumbnailScope == previousScope, previousOrigin.y != 0 {
+            thumbnailLayouts = thumbnailLayouts.filter { thumbnails[$0.key] != nil }
+            if isOpen, loadingScope == previousScope, previousOrigin.y != 0 {
                 view.layoutSubtreeIfNeeded()
                 let clip = scroll.contentView
                 let bounds = NSRect(origin: previousOrigin, size: clip.bounds.size)
                 clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
                 scroll.reflectScrolledClipView(clip)
             }
-            if thumbnailOrder != previousOrder || thumbnailScope != previousScope { loadThumbnails() }
+            if thumbnailOrder != previousOrder || loadingScope != previousScope { loadThumbnails() }
             onLayoutChange?()
         }
-        for child in list.arrangedSubviews {
+        let next: [NSView]
+        if let references {
+            attachmentGroups.removeAll()
+            let retained = Set(references.map(\.reference.id))
+            referenceRows = referenceRows.filter { retained.contains($0.key) }
+            next = references.map { model in
+                let row = referenceRows[model.reference.id] ?? AIInlineReferenceRow()
+                referenceRows[model.reference.id] = row
+                row.onGeometryChange = { [weak self] in self?.onLayoutChange?() }
+                row.display(model, dark: currentTheme ?? true)
+                if isOpen { row.startPresenting() }
+                return row
+            }
+        } else {
+            referenceRows.removeAll()
+            let retained = Set(attachments.map(\.id))
+            attachmentGroups = attachmentGroups.filter { retained.contains($0.key) }
+            next = attachments.map { entry in
+                let structure = [entry.detail] + entry.attachmentRows.map { "\($0.id):\($0.path):\($0.canPreview):\($0.isFolder)" }
+                if let existing = attachmentGroups[entry.id], existing.structure == structure {
+                    for (id, image) in existing.previews {
+                        thumbnails[id] = image
+                        thumbnailOrder.append(id)
+                    }
+                    existing.check.state = entry.selected ? .on : .off
+                    existing.check.changed = entry.toggle
+                    return existing.view
+                }
+                let group = attachmentGroup(entry, structure: structure, previous: previous)
+                attachmentGroups[entry.id] = group
+                return group.view
+            }
+        }
+        let rowIDs = Set(next.map(ObjectIdentifier.init))
+        for child in list.arrangedSubviews where !rowIDs.contains(ObjectIdentifier(child)) {
             list.removeArrangedSubview(child)
             child.removeFromSuperview()
         }
-        for entry in entries {
-            if !entry.attachmentRows.isEmpty {
-                addAttachmentGroup(entry, previous: previous)
+        for (index, child) in next.enumerated() {
+            let current = list.arrangedSubviews
+            if index < current.count && current[index] === child { continue }
+            if child.superview === list { list.removeArrangedSubview(child) }
+            else {
+                // Drop the width constraint automatically when the row is removed.
+                list.insertArrangedSubview(child, at: index)
+                child.widthAnchor.constraint(equalTo: list.widthAnchor).isActive = true
                 continue
             }
-            let check = AICheckBox(label: entry.name, selected: entry.selected, changed: entry.toggle)
-            check.isEnabled = entry.toggle != nil
-            check.lineBreakMode = .byTruncatingMiddle
-            check.toolTip = entry.name
-            let text = NSTextField(wrappingLabelWithString: entry.detail)
-            text.textColor = .secondaryLabelColor
-            text.maximumNumberOfLines = 2
-            text.lineBreakMode = .byTruncatingMiddle
-            text.toolTip = entry.detail
-            let buttons = NSStackView()
-            buttons.orientation = .horizontal
-            buttons.alignment = .centerY
-            buttons.spacing = 12
-            for action in entry.actions {
-                buttons.addArrangedSubview(ActionButton(action.name, fire: action.run))
-            }
-            let row = NSStackView()
-            row.orientation = .vertical
-            row.alignment = .leading
-            row.spacing = 3
-            row.addArrangedSubview(check)
-            check.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
-            if !entry.detail.isEmpty {
-                row.addArrangedSubview(text)
-                text.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor).isActive = true
-            }
-            if !entry.actions.isEmpty { row.addArrangedSubview(buttons) }
-            list.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: list.widthAnchor).isActive = true
+            list.insertArrangedSubview(child, at: index)
         }
     }
 
     func open() {
         isOpen = true
+        for row in referenceRows.values { row.startPresenting() }
         loadThumbnails()
     }
 
     func close() {
         isOpen = false
+        for row in referenceRows.values { row.stopPresenting() }
         thumbnailLoading?.cancel()
         thumbnailLoading = nil
-        for thumbnail in thumbnails.values {
+        for (id, thumbnail) in thumbnails {
             thumbnail.image = nil
             thumbnail.isHidden = true
+            if let layout = thumbnailLayouts[id] {
+                layout.withImage.isActive = false
+                layout.withoutImage.isActive = true
+                layout.rowHeight.constant = 19.29
+            }
         }
     }
 
-    private func addAttachmentGroup(_ entry: Entry, previous: [String: NSImageView]) {
+    private func attachmentGroup(_ entry: Entry, structure: [String], previous: [String: NSImageView]) -> AttachmentGroup {
         let check = AICheckBox(label: "", selected: entry.selected, changed: entry.toggle)
+        check.controlSize = .small
+        check.setAccessibilityIdentifier("TeXeed.AI.AttachmentCheck." + entry.id)
         check.setAccessibilityLabel(entry.name)
         check.isEnabled = entry.toggle != nil
-        check.setContentHuggingPriority(.required, for: .horizontal)
-        check.setContentCompressionResistancePriority(.required, for: .horizontal)
+        check.widthAnchor.constraint(equalToConstant: 20).isActive = true
+        check.heightAnchor.constraint(equalToConstant: 14).isActive = true
         let files = NSStackView()
         files.orientation = .vertical
         files.alignment = .leading
@@ -215,47 +256,92 @@ import AppKit
             files.addArrangedSubview(origin)
             origin.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
         }
+        var previews: [(String, NSImageView)] = []
         for file in entry.attachmentRows {
             let label = AIAttachmentPathLabel(file.path, isDirectory: file.isFolder)
             let remove = ActionButton("×", fire: file.remove)
+            remove.font = .systemFont(ofSize: 13)
             remove.toolTip = "移除此附件"
             remove.setAccessibilityLabel("移除附件 " + file.path)
-            remove.setContentHuggingPriority(.required, for: .horizontal)
-            remove.setContentCompressionResistancePriority(.required, for: .horizontal)
-            let row = NSStackView(views: [label, remove])
-            row.orientation = .horizontal
-            row.alignment = .centerY
-            row.spacing = 8
+            let row = NSView()
+            label.translatesAutoresizingMaskIntoConstraints = false
+            remove.translatesAutoresizingMaskIntoConstraints = false
+            row.addSubview(label)
+            row.addSubview(remove)
+            let rowHeight = row.heightAnchor.constraint(equalToConstant: 19.29)
+            NSLayoutConstraint.activate([
+                rowHeight,
+                label.trailingAnchor.constraint(lessThanOrEqualTo: remove.leadingAnchor, constant: -6),
+                label.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+                remove.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -3),
+                remove.topAnchor.constraint(equalTo: row.topAnchor), remove.bottomAnchor.constraint(equalTo: row.bottomAnchor),
+                remove.widthAnchor.constraint(equalToConstant: 20.89)
+            ])
             if file.canPreview {
-                row.insertArrangedSubview(thumbnail(for: file, reusing: previous[file.id]), at: 0)
+                let (image, imageHeight) = thumbnail(for: file, reusing: previous[file.id])
+                image.translatesAutoresizingMaskIntoConstraints = false
+                row.addSubview(image)
+                let withImage = label.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 8)
+                let without = label.leadingAnchor.constraint(equalTo: row.leadingAnchor)
+                withImage.isActive = !image.isHidden
+                without.isActive = image.isHidden
+                if !image.isHidden { rowHeight.constant = 36 }
+                NSLayoutConstraint.activate([
+                    image.leadingAnchor.constraint(equalTo: row.leadingAnchor),
+                    image.centerYAnchor.constraint(equalTo: row.centerYAnchor)
+                ])
+                thumbnailLayouts[file.id] = ThumbnailLayout(rowHeight: rowHeight, imageHeight: imageHeight,
+                                                             withImage: withImage, withoutImage: without)
+                previews.append((file.id, image))
+            } else {
+                label.leadingAnchor.constraint(equalTo: row.leadingAnchor).isActive = true
             }
             files.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: files.widthAnchor).isActive = true
         }
-        let group = NSStackView(views: [check, files])
-        group.orientation = .horizontal
-        group.alignment = .top
-        group.spacing = 8
-        list.addArrangedSubview(group)
-        group.widthAnchor.constraint(equalTo: list.widthAnchor).isActive = true
+        let group = NSView()
+        for child in [check, files] {
+            child.translatesAutoresizingMaskIntoConstraints = false
+            group.addSubview(child)
+        }
+        group.setAccessibilityIdentifier("TeXeed.AI.AttachmentRow." + entry.id)
+        let rule = NSView()
+        rule.wantsLayer = true
+        rule.layer?.backgroundColor = Palette(dark: currentTheme ?? true).line.cgColor
+        rule.translatesAutoresizingMaskIntoConstraints = false
+        group.addSubview(rule)
+        NSLayoutConstraint.activate([
+            check.leadingAnchor.constraint(equalTo: group.leadingAnchor, constant: 2),
+            check.topAnchor.constraint(equalTo: group.topAnchor, constant: 4),
+            files.leadingAnchor.constraint(equalTo: check.trailingAnchor),
+            files.trailingAnchor.constraint(equalTo: group.trailingAnchor, constant: -2),
+            files.topAnchor.constraint(equalTo: check.topAnchor),
+            files.bottomAnchor.constraint(equalTo: group.bottomAnchor, constant: -5),
+            rule.leadingAnchor.constraint(equalTo: group.leadingAnchor), rule.trailingAnchor.constraint(equalTo: group.trailingAnchor),
+            rule.bottomAnchor.constraint(equalTo: group.bottomAnchor), rule.heightAnchor.constraint(equalToConstant: 1)
+        ])
+        return AttachmentGroup(view: group, check: check, structure: structure, previews: previews, rule: rule)
     }
 
-    private func thumbnail(for file: AttachmentRow, reusing existing: NSImageView?) -> NSImageView {
+    private func thumbnail(for file: AttachmentRow, reusing existing: NSImageView?) -> (NSImageView, NSLayoutConstraint) {
         let thumbnail: NSImageView
-        if let existing {
+        let height: NSLayoutConstraint
+        if let existing, let previousHeight = thumbnailLayouts[file.id]?.imageHeight {
             existing.removeFromSuperview()
             thumbnail = existing
+            height = previousHeight
         } else {
             thumbnail = NSImageView()
             thumbnail.imageScaling = .scaleProportionallyUpOrDown
             thumbnail.setAccessibilityLabel("图片附件：" + file.path)
             thumbnail.isHidden = true
             thumbnail.widthAnchor.constraint(equalToConstant: 36).isActive = true
-            thumbnail.heightAnchor.constraint(equalToConstant: 36).isActive = true
+            height = thumbnail.heightAnchor.constraint(equalToConstant: 36)
+            height.isActive = true
         }
         thumbnails[file.id] = thumbnail
         thumbnailOrder.append(file.id)
-        return thumbnail
+        return (thumbnail, height)
     }
 
     private func loadThumbnails() {
@@ -278,6 +364,12 @@ import AppKit
                     for (id, image) in images where thumbnails[id] != nil {
                         thumbnails[id]?.image = NSImage(cgImage: image, size: .zero)
                         thumbnails[id]?.isHidden = false
+                        if let layout = thumbnailLayouts[id] {
+                            layout.withoutImage.isActive = false
+                            layout.withImage.isActive = true
+                            layout.rowHeight.constant = 36
+                            layout.imageHeight.constant = min(36, max(1, 36 * CGFloat(image.height) / CGFloat(image.width)))
+                        }
                     }
                     onLayoutChange?()
                 } catch { return }
@@ -286,11 +378,11 @@ import AppKit
     }
 
     struct Entry {
+        let id: String
         let name: String
         let detail: String
         let selected: Bool
         let toggle: ((Bool) -> Void)?
-        var actions: [Action] = []
         var attachmentRows: [AttachmentRow] = []
     }
 
@@ -302,14 +394,25 @@ import AppKit
         let remove: () -> Void
     }
 
-    struct Action {
-        let name: String
-        let run: () -> Void
+    private struct AttachmentGroup {
+        let view: NSView
+        let check: AICheckBox
+        let structure: [String]
+        let previews: [(String, NSImageView)]
+        let rule: NSView
     }
+
+    private struct ThumbnailLayout {
+        let rowHeight: NSLayoutConstraint
+        let imageHeight: NSLayoutConstraint
+        let withImage: NSLayoutConstraint
+        let withoutImage: NSLayoutConstraint
+    }
+    private var thumbnailLayouts: [String: ThumbnailLayout] = [:]
 }
 
-@MainActor private final class AICheckBox: NSButton {
-    private let changed: ((Bool) -> Void)?
+@MainActor final class AICheckBox: NSButton {
+    var changed: ((Bool) -> Void)?
 
     init(label: String, selected: Bool, changed: ((Bool) -> Void)?) {
         self.changed = changed
@@ -322,6 +425,7 @@ import AppKit
     }
 
     required init?(coder: NSCoder) { nil }
+    override var acceptsFirstResponder: Bool { isEnabled }
     @objc private func update() { changed?(state == .on) }
 }
 
@@ -592,7 +696,7 @@ import AppKit
     }
 }
 
-@MainActor private final class AICommentTextView: NSTextView {
+@MainActor final class AICommentTextView: NSTextView {
     override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.atPointer(event.locationInWindow, in: self) }
     var done: (() -> Void)?
     var pasteImage: ((Data) -> Void)?

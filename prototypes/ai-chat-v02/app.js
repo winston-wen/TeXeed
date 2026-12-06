@@ -533,7 +533,13 @@ function renderEntries(){
  $('entries-disclosure').hidden=!current().entries.length;
  $('entries-heading').textContent='引用与批注 · '+current().entries.length;
  renderAttachments();
- $('entries').innerHTML=current().entries.map(e=>'<section class="entry" data-entry="'+e.id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+e.id+'" '+(e.selected?'checked':'')+(running||e.sourceLocked?' disabled':'')+'><span class="entry-title">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+e.id+'" aria-label="移除圈点 '+e.number+'" '+(running||e.sourceLocked?'disabled':'')+'>×</button></div><button class="entry-context-preview '+(e.contextExpanded?'expanded':'')+'" data-preview="'+e.id+'" aria-expanded="'+!!e.contextExpanded+'" aria-label="圈点 '+e.number+' 原文；双击展开或收起">'+esc(contextText(e))+'</button>'+(e.pdf?.length?'<div class="context-body">'+e.pdf.map(p=>'<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" alt="PDF 圈选快照" src="data:image/png;base64,'+p.image+'">').join('')+'</div>':'')+'<textarea class="entry-question" rows="2" data-question="'+e.id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea></section>').join('')||'<p class="muted">本次尚未添加圈点。右键选择回答内容可添加。</p>';
+ $('entries').innerHTML=current().entries.map(e=>{
+  const id=esc(e.id),protect=running||protectedAnnotation(e);
+  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running||e.sourceLocked?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+id+'" aria-label="移除此引用" '+(protect?'disabled':'')+'>×</button></div>'+
+   '<button class="entry-context-preview" data-preview="'+id+'" aria-expanded="'+!!e.contextExpanded+'">查看上下文</button><div class="entry-context-body" '+(e.contextExpanded?'data-rendered="true">'+snapshotHtml(e):'hidden>')+'</div>'+
+   '<textarea class="entry-question" rows="1" data-inline-reference data-question="'+id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea>'+
+   '<div class="entry-images">'+inlineCommentImages(e)+'</div></section>';
+ }).join('');
  mountEditors($('entries'));$('entries').scrollTop=scroll;renderBubbles();
  positionComposerItems();
 }
@@ -895,7 +901,7 @@ function send(retryTurn=null,queued=null){
  if (!prototypeComposerModels.effortOptions(model).some(([value])=>value===effort)) {status('当前会话的推理强度暂不可用，请重新选择。');return;}
  const prompt=retryTurn?(retryTurn.prompt??retryTurn.question):queued?.prompt??$('composer').value.trim();
  const selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):queued?[]:c.entries.filter(e=>e.selected);
- const attachments=retryTurn?clone(retryTurn.request?.prototypeAttachments||[]):queued?[]:clone(c.prototypeAttachments||[]);
+ const attachments=retryTurn?clone(retryTurn.request?.prototypeAttachments||[]):queued?[]:clone((c.prototypeAttachments||[]).filter(file=>file.selected!==false));
  if(editing)commitAnnotation();
  if(!selected.length&&!prompt){status('请输入问题，或填写并勾选条目。');return;}
  if(!prompt&&!selected.some(e=>e.question.trim())){status('请在编辑栏描述要问的问题。');$('composer').focus();return;}
@@ -920,7 +926,7 @@ function send(retryTurn=null,queued=null){
  const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),...(attachments.length?{prototypeAttachments:attachments}:{}),connectionProfileId:profile.id,model,effort,displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
  if(revision){
   Object.assign(t,{id:crypto.randomUUID(),incomplete:false,answeredAt:t.sentAt});
-  c.turns.push(t);if(!queued){c.draft='';c.entries=c.entries.filter(e=>!selected.includes(e));c.prototypeAttachments=[];}
+  c.turns.push(t);if(!queued){c.draft='';c.entries=c.entries.filter(e=>!selected.includes(e));c.prototypeAttachments=(c.prototypeAttachments||[]).filter(file=>file.selected===false);}
   else c.prototypeFollowUps=c.prototypeFollowUps.filter(item=>item.id!==queued.id);
   c.lastSentAt=t.sentAt;
   if(!persist()){c.turns.pop();Object.assign(c,beforeSend);return;}
@@ -929,7 +935,7 @@ function send(retryTurn=null,queued=null){
  }
  c.lastSentAt=t.sentAt;c.turns.push(t);
  if(queued)c.prototypeFollowUps=c.prototypeFollowUps.filter(item=>item.id!==queued.id);
- else if(!retryTurn){c.entries=c.entries.filter(e=>!selected.includes(e));c.draft='';c.prototypeAttachments=[];}
+ else if(!retryTurn){c.entries=c.entries.filter(e=>!selected.includes(e));c.draft='';c.prototypeAttachments=(c.prototypeAttachments||[]).filter(file=>file.selected===false);}
  if(c.title==='新对话')c.title=shortTitle(question);
  if(!persist()){c.turns.pop();Object.assign(c,beforeSend);return;}
  if(!retryTurn&&!queued){loadComposerDraft($('composer'),'');refreshEditors();}selected.forEach(e=>e.state='提交中');const job={turn:t,selected,timers:[]};requests.set(c.id,job);running=job;renderTabs();status('');setBusy(true);renderTurns();scrollEnd();record('send',{question,entries:selected.map(e=>e.number)});
@@ -1250,7 +1256,7 @@ $('close-lab').onclick=()=>$('lab').close();$('close-copy').onclick=()=>$('copy-
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({basis:DATA.basis,provenance:DATA.provenance,scripted:DATA.playback,...state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='texeed-baseline-transcript.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 
 // Text inputs share the source editor font, wrapping, logical line numbers and shortcuts.
-function mountEditors(root){for(const field of root.querySelectorAll('textarea')){if(field.closest('.code-editor'))continue;const box=document.createElement('div');box.className='code-editor';field.before(box);const gutter=document.createElement('div');gutter.className='line-numbers';gutter.setAttribute('aria-hidden','true');gutter.innerHTML='<div></div>';box.append(gutter,field);if(field.id==='composer')box.append($('composer-actions'));field.wrap='soft';field.spellcheck=false;
+function mountEditors(root){for(const field of root.querySelectorAll('textarea')){if(field.closest('.code-editor')||field.hasAttribute?.('data-inline-reference'))continue;const box=document.createElement('div');box.className='code-editor';field.before(box);const gutter=document.createElement('div');gutter.className='line-numbers';gutter.setAttribute('aria-hidden','true');gutter.innerHTML='<div></div>';box.append(gutter,field);if(field.id==='composer')box.append($('composer-actions'));field.wrap='soft';field.spellcheck=false;
  if(field.dataset.question){const b=document.createElement('button');b.type='button';b.className='editor-action';b.title='保存并关闭浮窗\nCtrl+Enter';b.setAttribute('aria-label','确认圈点 '+current().entries.find(e=>e.id===field.dataset.question)?.number);b.innerHTML=ICON_SEND;b.onclick=()=>confirmAnnotation(field.dataset.question);box.append(b);}
  field.addEventListener('input',()=>updateEditor(field));field.addEventListener('scroll',()=>{gutter.firstElementChild.style.transform='translateY(-'+field.scrollTop+'px)';});
  field.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||(composerOnMac&&event.metaKey))&&!event.shiftKey&&!event.altKey&&(field.dataset.question||field.id==='annotation-input')){event.preventDefault();event.stopPropagation();const id=field.dataset.question||editing;if(!event.repeat&&!event.isComposing&&id)confirmAnnotation(id);}else if(event.key==='Tab'){event.preventDefault();field.setRangeText('    ',field.selectionStart,field.selectionEnd,'end');field.dispatchEvent(new Event('input',{bubbles:true}));}});updateEditor(field);
@@ -1285,7 +1291,7 @@ function migrateSnapshots(){
  }
  state.snapshotVersion=1;
 }
-function reconcileSentEntries(){for(const c of state.conversations){const sent=new Map(c.turns.flatMap(t=>t.annotations||[]).map(e=>[e.id,e]));c.entries=c.entries.filter(e=>{const old=sent.get(e.id);return !old||['question','title','sources','pdf','quote'].some(k=>JSON.stringify(e[k])!==JSON.stringify(old[k]));});}}
+function reconcileSentEntries(){for(const c of state.conversations){const sent=new Map(c.turns.flatMap(t=>t.annotations||[]).map(e=>[e.id,e]));c.entries=c.entries.filter(e=>{const old=sent.get(e.id);return !old||['question','title','sources','pdf','quote','commentImages'].some(k=>JSON.stringify(e[k])!==JSON.stringify(old[k]));});}}
 function positionComposerItems(){
  if(!composerItems)return;
  const {popup,anchor}=composerItems,r=anchor.getBoundingClientRect(),area=$('chat').getBoundingClientRect();
@@ -1306,9 +1312,6 @@ function closeComposerItems(id,clearFocus=false){
  anchor.setAttribute('aria-expanded','false');
  popup.hidePopover();
  if(clearFocus)document.activeElement?.blur();
- if(popup.id==='entries-dialog'){
-  clearTimeout(tooltipTimer);$('context-tooltip').hidden=true;document.body.append($('context-tooltip'));
- }
 }
 function openComposerItems(id,anchorId){
  const wasOpen=composerItems?.popup.id===id;
@@ -1354,15 +1357,41 @@ $('close-source').onclick=()=>$('source-dialog').close();
 function renderAttachments(){
  const files=current().prototypeAttachments||[];
  $('attachments-button').textContent='附件 · '+files.length;
- $('attachments-list').innerHTML=files.map((file,index)=>'<li>'+esc(file.name)+' <button type="button" data-remove-attachment="'+index+'" aria-label="移除 '+esc(file.name)+'">×</button></li>').join('');
+ $('attachments-list').innerHTML=files.map((file,index)=>'<li><input type="checkbox" data-attachment-selection="'+index+'" aria-label="选择 '+esc(file.name)+'" '+(file.selected!==false?'checked':'')+'>'+
+  (/^data:image\/png;base64,/i.test(file.thumbnail||'')?'<img alt="图片附件：'+esc(file.name)+'" src="'+esc(file.thumbnail)+'">':'')+
+  '<span title="'+esc(file.name)+'">'+esc(file.name)+'</span><button type="button" data-remove-attachment="'+index+'" aria-label="移除 '+esc(file.name)+'">×</button></li>').join('');
 }
 $('attachments-button').onclick=()=>{renderAttachments();openComposerItems('attachments-dialog','attachments-button');};
 $('close-attachments').onclick=()=>closeComposerItems('attachments-dialog',true);
 $('prototype-attachments').onchange=({target})=>{
  const c=current(), previous=c.prototypeAttachments;
- c.prototypeAttachments=[...(previous||[]),...Array.from(target.files,file=>({name:file.name,size:file.size}))];
+ const uploads=Array.from(target.files,file=>({file,item:{name:file.name,size:file.size}}));
+ c.prototypeAttachments=[...(previous||[]),...uploads.map(upload=>upload.item)];
  if(!persist())c.prototypeAttachments=previous;
  target.value='';renderAttachments();
+ for(const {file,item} of uploads)if(/^image\/(?:png|jpeg|webp|gif)$/i.test(file.type)&&file.size<=8_000_000){
+  createImageBitmap(file).then(image=>{
+   if(!c.prototypeAttachments?.includes(item)){image.close();return;}
+   const canvas=document.createElement('canvas'),ratio=Math.min(36/image.width,36/image.height,1);
+   canvas.width=Math.max(1,Math.round(image.width*ratio));canvas.height=Math.max(1,Math.round(image.height*ratio));
+   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+   image.close();item.thumbnail=canvas.toDataURL('image/png');persist();
+   if(current()===c){
+    const index=c.prototypeAttachments.indexOf(item),row=$('attachments-list').children[index];
+    if(row&&!row.querySelector('img')){
+     const preview=new Image();preview.src=item.thumbnail;preview.alt='图片附件：'+item.name;
+     row.querySelector('span').before(preview);
+    }
+   }
+  }).catch(()=>{});
+ }
+};
+$('attachments-list').onchange=event=>{
+ const index=event.target.dataset.attachmentSelection,file=current().prototypeAttachments?.[Number(index)];
+ if(!file)return;
+ const previous=file.selected;
+ file.selected=event.target.checked;
+ if(!persist()){file.selected=previous;event.target.checked=previous!==false;}
 };
 $('attachments-list').onclick=event=>{
  const index=event.target.dataset.removeAttachment;if(index===undefined)return;
@@ -1371,12 +1400,45 @@ $('attachments-list').onclick=event=>{
  if(!persist())c.prototypeAttachments=previous;
  renderAttachments();$('close-attachments').focus();
 };
-$('entries').addEventListener('dblclick',event=>{const b=event.target.closest('[data-preview]');if(!b)return;const e=current().entries.find(e=>e.id===b.dataset.preview);e.contextExpanded=!e.contextExpanded;b.classList.toggle('expanded',e.contextExpanded);b.setAttribute('aria-expanded',String(e.contextExpanded));persist();});
-$('entries').addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.dataset.preview){event.preventDefault();event.target.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));}});
-let tooltipTimer;
-$('entries').addEventListener('pointerover',event=>{const b=event.target.closest('[data-preview]');if(!b)return;clearTimeout(tooltipTimer);tooltipTimer=setTimeout(()=>{const tooltip=$('context-tooltip'),r=b.getBoundingClientRect();tooltip.textContent=b.textContent;tooltip.hidden=false;tooltip.style.left=Math.max(10,Math.min(r.left,innerWidth-tooltip.offsetWidth-10))+'px';tooltip.style.top=Math.max(10,Math.min(r.bottom+5,innerHeight-tooltip.offsetHeight-10))+'px';// Keep the tooltip in the modal top layer.
- if(composerItems?.popup.id==='entries-dialog')composerItems.popup.append(tooltip);},350);});
-$('entries').addEventListener('pointerout',()=>{clearTimeout(tooltipTimer);$('context-tooltip').hidden=true;});
+$('entries').addEventListener('click',event=>{
+ const button=event.target.closest('[data-preview]');
+ if(!button)return;
+ const entry=current().entries.find(e=>e.id===button.dataset.preview),body=button.nextElementSibling;
+ if(!entry)return;
+ entry.contextExpanded=!entry.contextExpanded;
+ button.setAttribute('aria-expanded',String(entry.contextExpanded));
+ body.hidden=!entry.contextExpanded;
+ if(entry.contextExpanded&&!body.dataset.rendered){body.innerHTML=snapshotHtml(entry);body.dataset.rendered='true';}
+ persist();
+});
+$('entries').addEventListener('keydown',event=>{
+ const field=event.target,id=field.dataset.question;
+ if(!id)return;
+ if(event.key==='Enter'&&(event.ctrlKey||composerOnMac&&event.metaKey)&&!event.shiftKey&&!event.altKey){
+  event.preventDefault();event.stopPropagation();
+  if(!event.repeat&&!event.isComposing)confirmAnnotation(id);
+ }else if(event.key==='Tab'){
+  event.preventDefault();field.setRangeText('	',field.selectionStart,field.selectionEnd,'end');
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+});
+function inlineCommentImages(entry){
+ return (entry.commentImages||[]).filter(url=>/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url))
+  .map((url,index)=>'<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" alt="批注图片 '+(index+1)+'" src="'+esc(url)+'">').join('');
+}
+$('entries').addEventListener('paste',event=>{
+ const id=event.target.dataset.question,entry=current().entries.find(item=>item.id===id);
+ const blob=[...event.clipboardData.items].find(item=>/^image\/(?:png|jpeg|webp|gif)$/i.test(item.type))?.getAsFile();
+ if(!entry||!blob||blob.size>8_000_000||(entry.commentImages?.length||0)>=12)return;
+ event.preventDefault();
+ const reader=new FileReader();
+ reader.onload=()=>{
+  (entry.commentImages||=[]).push(reader.result);persist();
+  const images=$('entries').querySelector('[data-entry="'+CSS.escape(id)+'"] .entry-images');
+  if(images)images.innerHTML=inlineCommentImages(entry);
+ };
+ reader.readAsDataURL(blob);
+});
 $('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){openConversation(b.dataset.openChild);return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const t=current().turns.at(-1);if(!running&&t?.id===b.dataset.retryTurn&&turnEnd(t).incomplete)send(t);return;}if(b.dataset.file){openSource(b.dataset.file);return;}if(b.dataset.section){const answer=b.closest('.answer'),turn=current().turns.find(t=>t.id===answer.dataset.turn),p=$(b.dataset.section),offset=p.getBoundingClientRect().top;turn.sections||={};turn.sections[p.id]=!turn.sections[p.id];renderTurns();$('reader').scrollTop+=$(p.id).getBoundingClientRect().top-offset;saveReading();}});
 // Persist answer and heading folds independently of activity disclosures.
 $('thread').addEventListener('dblclick',event=>{

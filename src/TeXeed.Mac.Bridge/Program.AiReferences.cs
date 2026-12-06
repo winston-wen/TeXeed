@@ -14,6 +14,7 @@ internal static partial class Program
     private sealed record MacBookmarkPosition(double X, double Y);
     private sealed record MacAnnotation(string Kind, MacAnswerSelection? Answer, MacSourceQuote[]? Sources, AiPdfBlock[]? PdfBlocks,
         string? PdfRevision, AiPastedImage[]? Images, string? PdfPath);
+    private sealed record MacInlineReferenceDraft(string Id, string Text, AiPastedImage[]? AddedImages, bool? Selected);
     private sealed record MacAnswerSegment(string Id, string Text, string Revision, Dictionary<string, int>? LinkOffsets = null,
         MacAnswerPresentation? Presentation = null, MacHiddenRange[]? Hidden = null,
         [property: System.Text.Json.Serialization.JsonIgnore] bool IsRevision = false, string Kind = "final");
@@ -84,6 +85,32 @@ internal static partial class Program
             }
             case BridgeCommand.AiAnnotationUpdate:
             {
+                if (request.ReferenceDrafts is { Length: > 0 } drafts)
+                {
+                    if (drafts.Length > 100 || drafts.Select(draft => draft.Id).Distinct().Count() != drafts.Length)
+                        throw new ArgumentException("批注写入包含重复或过多的条目。");
+                    // Validate the whole batch before changing the persisted notebook.
+                    var edits = drafts.Select(draft =>
+                    {
+                        var target = FindReferenceEntry(conversation, draft.Id);
+                        if (draft.Selected == false && AiSessionExcerptReferences.IsBranchOrigin(conversation, target) && conversation.Turns.Count == 0)
+                            throw new InvalidOperationException("来源随追问首轮保留。");
+                        AiPastedImage[]? images = null;
+                        if (draft.AddedImages is { Length: > 0 } added)
+                        {
+                            if (target.HasAttachmentImages) throw new ArgumentException("请在附件列表中管理独立图片。");
+                            images = ValidateReferenceImages([.. target.Images, .. added]);
+                        }
+                        return (Target: target, Text: ValidateDraft(draft.Text), Images: images, draft.Selected);
+                    }).ToArray();
+                    foreach (var edit in edits)
+                    {
+                        edit.Target.Question = edit.Text;
+                        if (edit.Images is not null) edit.Target.Images = new(edit.Images);
+                        if (edit.Selected is { } selection) edit.Target.ReferenceSelected = selection;
+                    }
+                    break;
+                }
                 var entry = FindReferenceEntry(conversation, request.ReferenceId);
                 if (AiSessionExcerptReferences.IsBranchOrigin(conversation, entry) &&
                     conversation.Turns.Count == 0 && request.ReferenceSelected == false)

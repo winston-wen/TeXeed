@@ -5,6 +5,10 @@ import AppKit
     override var acceptsFirstResponder: Bool { isEnabled }
 }
 
+@MainActor final class AIComposerKeyboardButton: ActionButton {
+    override var acceptsFirstResponder: Bool { isEnabled }
+}
+
 /// The item list is an owned, nonactivating window, not a modal dialog.
 @MainActor final class AIComposerItemsPopup {
     let content: AIEntriesController
@@ -13,6 +17,7 @@ import AppKit
     private weak var workspace: AIWorkspaceView?
     private var monitors: [NSObjectProtocol] = []
     private var mouseMonitor: Any?
+    private var showingGeneration = UUID()
     private weak var pressedButton: NSButton?
     private var holdsOpeningCapture = false
     private var suppressFocusOnlyRelease = false
@@ -39,6 +44,7 @@ import AppKit
         close()
         self.anchor = anchor
         self.workspace = workspace
+        showingGeneration = UUID()
         let panel = panel ?? ItemPanel()
         self.panel = panel
         panel.alphaValue = owner.alphaValue
@@ -48,6 +54,8 @@ import AppKit
         owner.makeFirstResponder(anchor)
         owner.addChildWindow(panel, ordered: .above)
         panel.orderFront(nil)
+        panel.makeFirstResponder(nil)
+        owner.makeFirstResponder(anchor)
         holdsOpeningCapture = true
         content.open()
         monitor(owner: owner, anchor: anchor, workspace: workspace)
@@ -55,6 +63,7 @@ import AppKit
 
     func close(clearFocus: Bool = false) {
         guard let panel, let owner = panel.parent else { return }
+        let returnKey = panel.isKeyWindow && NSApp.isActive
         if let mouseMonitor { NSEvent.removeMonitor(mouseMonitor) }
         mouseMonitor = nil
         for monitor in monitors { NotificationCenter.default.removeObserver(monitor) }
@@ -66,6 +75,8 @@ import AppKit
         content.close()
         owner.removeChildWindow(panel)
         panel.orderOut(nil)
+        panel.makeFirstResponder(nil)
+        if returnKey { owner.makeKey() }
         anchor = nil
         workspace = nil
         if clearFocus { owner.makeFirstResponder(nil) }
@@ -73,9 +84,15 @@ import AppKit
 
     private func monitor(owner: NSWindow, anchor: NSView, workspace: AIWorkspaceView) {
         let center = NotificationCenter.default
-        for name in [NSWindow.didResignKeyNotification, NSWindow.willCloseNotification] {
-            monitors.append(center.addObserver(forName: name, object: owner, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.close() }
+        monitors.append(center.addObserver(forName: NSWindow.willCloseNotification, object: owner, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.close() }
+        })
+        monitors.append(center.addObserver(forName: NSApplication.didResignActiveNotification, object: NSApp, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.close() }
+        })
+        for observed in [owner, panel].compactMap({ $0 }) {
+            monitors.append(center.addObserver(forName: NSWindow.didResignKeyNotification, object: observed, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.checkKeyTransfer() }
             })
         }
         for name in [NSWindow.didResizeNotification, NSWindow.didMoveNotification, NSWindow.didChangeScreenNotification] {
@@ -94,11 +111,44 @@ import AppKit
             view = current.superview
         }
         mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [
-            .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .otherMouseDown
+            .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .otherMouseDown, .keyDown
         ]) { [weak self] event in
             guard let self else { return event }
-            return routePointer(event) ? nil : event
+            let consumed = event.type == .keyDown ? routeKey(event) : routePointer(event)
+            return consumed ? nil : event
         }
+    }
+
+    private func checkKeyTransfer() {
+        let generation = showingGeneration
+        Task { @MainActor [weak self] in
+            guard let self, generation == showingGeneration, let panel, let owner = panel.parent else { return }
+            // Key may be moving from the owning window into a clicked item, or back.
+            guard NSApp.keyWindow !== owner, NSApp.keyWindow !== panel else { return }
+            close()
+        }
+    }
+
+    private func routeKey(_ event: NSEvent) -> Bool {
+        guard let panel, let owner = panel.parent else { return false }
+        if event.keyCode == 53, event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
+            if event.window === panel { return true }
+            if event.window === owner, let responder = owner.firstResponder as? NSView,
+               responder is AIComposerItemButton || responder is AIComposerKeyboardButton { return true }
+        }
+        if event.keyCode == 48, event.window === owner, let workspace,
+           event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
+           let target = workspace.itemsTabTarget(from: owner.firstResponder, reverse: event.modifierFlags.contains(.shift)) {
+            return owner.makeFirstResponder(target)
+        }
+        return false
+    }
+
+    private func focusInPanel(_ target: NSView, panel: NSPanel) {
+        guard target.acceptsFirstResponder else { return }
+        // Only a click in a row gives the child key focus. It is never the main window.
+        if NSApp.isActive && !panel.isKeyWindow { panel.makeKey() }
+        panel.makeFirstResponder(target)
     }
 
     private func routePointer(_ event: NSEvent) -> Bool {
@@ -126,11 +176,16 @@ import AppKit
             var hit = view.hitTest(view.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow)
             while let target = hit {
                 if let button = target as? NSButton, button.isEnabled {
-                    // A click inside this non-key window still raises a native button action on release.
                     holdsOpeningCapture = false
+                    if !content.isCompletionButton(button) { focusInPanel(button, panel: panel) }
                     pressedButton = button
                     button.highlight(true)
                     return true
+                }
+                if let editor = target as? NSTextView, editor.isEditable {
+                    holdsOpeningCapture = false
+                    focusInPanel(editor, panel: panel)
+                    return false
                 }
                 if target === view { break }
                 hit = target.superview
@@ -208,11 +263,12 @@ import AppKit
             hasShadow = false
             isReleasedWhenClosed = false
             isMovable = false
+            becomesKeyOnlyIfNeeded = true
             animationBehavior = .none
             setAccessibilityIdentifier("TeXeed.AI.ItemsPopup")
         }
 
-        override var canBecomeKey: Bool { false }
+        override var canBecomeKey: Bool { true }
         override var canBecomeMain: Bool { false }
 
     }

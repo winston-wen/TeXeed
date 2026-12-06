@@ -1,0 +1,226 @@
+import AppKit
+
+@MainActor private final class FixtureWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor private enum InlineReferenceProbe {
+    struct Failure: LocalizedError { let errorDescription: String? }
+
+    static func main() {
+        NSApplication.shared.setActivationPolicy(.prohibited)
+        Task {
+            do { try await run(); exit(0) }
+            catch { fputs(error.localizedDescription + "\n", stderr); exit(1) }
+        }
+        NSApp.run()
+    }
+
+    static func run() async throws {
+        let root = CommandLine.arguments[1]
+        let window = FixtureWindow(contentRect: NSRect(x: 20, y: 100, width: 700, height: 575),
+            styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = pane
+        window.alphaValue = 0
+        window.orderBack(nil)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        defer { controller.close(); window.close() }
+        controller.show(root: root)
+        try await until("Notebook visible") { pane.draft == "主草稿不动" }
+        pane.layoutSubtreeIfNeeded()
+        let refs: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == "引用 · 2" }, "Reference anchor")
+        let attachments: NSButton = try need(all(pane).compactMap { $0 as? NSButton }.first { $0.title == "附件 · 3" }, "Attachment anchor")
+        func panel() -> NSWindow? { window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ItemsPopup" } }
+        func node<T>(_ child: NSWindow, _ suffix: String) throws -> T {
+            try need(child.contentView.map(all)?.first { $0.accessibilityIdentifier().hasSuffix(suffix) } as? T,
+                "Missing \(suffix)")
+        }
+        func box(_ view: NSView, in child: NSWindow) -> [CGFloat] {
+            let content = child.contentView!
+            let converted = content.convert(view.bounds, from: view)
+            return [converted.minX, content.isFlipped ? converted.minY : content.bounds.height - converted.maxY,
+                converted.width, converted.height]
+        }
+        if CommandLine.arguments.contains("--measure-only") {
+            var values: [String:[String:Double]] = [:]
+            for (name, button) in [("references",refs),("attachments",attachments)] {
+                let bytes = heap()
+                let start = ProcessInfo.processInfo.systemUptime
+                button.performClick(nil)
+                let synchronous = (ProcessInfo.processInfo.systemUptime-start)*1000
+                try await Task.sleep(for:.milliseconds(130))
+                pane.layoutSubtreeIfNeeded()
+                let floating = try need(panel(), "Missing measured popup")
+                floating.contentView?.layoutSubtreeIfNeeded()
+                let views = floating.contentView.map(all) ?? []
+                let controls = views.filter { node in
+                    guard node is NSControl, !node.isHiddenOrHasHiddenAncestor, !node.visibleRect.isEmpty else { return false }
+                    var parent = node.superview
+                    while let view = parent { if view is NSControl { return false }; parent = view.superview }
+                    return true
+                }
+                values[name] = ["syncMs":synchronous,"settledMs":(ProcessInfo.processInfo.systemUptime-start)*1000,
+                    "liveBytes":Double(heap()-bytes),"controls":Double(controls.count)]
+                try need(views.compactMap { $0 as? NSButton }.first { $0.title == "完成" }, "Completion").performClick(nil)
+            }
+            let data = try JSONSerialization.data(withJSONObject: values, options: [.sortedKeys])
+            FileHandle.standardOutput.write(data + Data([10]))
+            return
+        }
+        var geometry: [String:Any] = [:]
+        refs.performClick(nil)
+        let referencePanel = try need(panel(), "Reference popup window")
+        try check(window.firstResponder === refs && !referencePanel.isKeyWindow,
+                  "Opening moved key target: owner \(String(describing:window.firstResponder)), panel \(referencePanel.isKeyWindow)")
+        try key(48, characters: "\t", in: window)
+        try check(window.firstResponder === attachments && panel() === referencePanel, "Tab out of References did not reach Attachments")
+        try key(48, characters: "\t", modifiers: .shift, in: window)
+        try check(window.firstResponder === refs, "Shift+Tab back did not reach References")
+        try key(48, characters: "\t", modifiers: .shift, in: window)
+        try check((window.firstResponder as? NSButton)?.accessibilityLabel() == "会话权限" && panel() === referencePanel, "Shift+Tab did not reach permission")
+        try key(48, characters: "\t", in: window)
+        try check(window.firstResponder === refs, "Tab did not return to reference anchor")
+
+        let first: NSTextView = try node(referencePanel, "ReferenceComment.ref-source")
+        let second: NSTextView = try node(referencePanel, "ReferenceComment.ref-pdf")
+        let checkBox: NSButton = try node(referencePanel, "ReferenceCheck.ref-source")
+        let firstRow: NSView = try node(referencePanel, "ReferenceRow.ref-source")
+        let secondRow: NSView = try node(referencePanel, "ReferenceRow.ref-pdf")
+        let scroll: NSScrollView = try node(referencePanel, "ItemsScroll")
+        let comment1 = try need(first.enclosingScrollView, "First comment clip")
+        let comment2 = try need(second.enclosingScrollView, "Second comment clip")
+        referencePanel.contentView?.layoutSubtreeIfNeeded()
+        geometry["references"] = ["window":[referencePanel.frame.width, referencePanel.frame.height],
+            "scroll":box(scroll,in:referencePanel),"row1":box(firstRow,in:referencePanel),"row2":box(secondRow,in:referencePanel),
+            "check":box(checkBox,in:referencePanel),"comment1":box(comment1,in:referencePanel),"comment2":box(comment2,in:referencePanel)]
+        try matches(box(checkBox,in:referencePanel), [16,79.23,20,14])
+        try matches(box(comment1,in:referencePanel), [16,123.16,448,30.25])
+        try matches(box(comment2,in:referencePanel), [16,212.99,448,30.25])
+        try matches([referencePanel.frame.height], [266.24], tolerance: 1.1)
+        try click(checkBox)
+        try check(referencePanel.firstResponder === checkBox && checkBox.state == .off, "Click did not focus and change reference checkbox")
+        try key(53, characters: "\u{1b}", in: referencePanel)
+        try check(panel() === referencePanel && referencePanel.firstResponder === checkBox, "Escape disrupted reference checkbox")
+        try focusEditor(first, in: referencePanel)
+        first.insertText("甲", replacementRange: NSRange(location: (first.string as NSString).length, length: 0))
+        try focusEditor(second, in: referencePanel)
+        second.insertText("乙", replacementRange: NSRange(location: (second.string as NSString).length, length: 0))
+        try key(53, characters: "\u{1b}", in: referencePanel)
+        try check(panel() === referencePanel && referencePanel.firstResponder === second, "Escape disrupted inline editor")
+        let markers = ["源码批注甲", "PDF 批注乙"]
+        try await controller.flushForHistory()
+        var snapshot = try await stored(root)
+        try check(snapshot.references.map(\.text) == markers && snapshot.references[0].selected == false,
+                  "Batch did not preserve both notes and selection")
+        try check(first.string == markers[0] && second.string == markers[1] && referencePanel.firstResponder === second &&
+                  (try? node(referencePanel,"ReferenceComment.ref-pdf") as NSTextView) === second, "Saving replaced the focused editor")
+        let paneSnap = pane.draft
+
+        // Close by Confirm using the inline editor; no model is called.
+        try key(36, characters: "\r", modifiers: .command, in: referencePanel)
+        try await until("Ctrl+Enter closed only the item popup") { panel() == nil && window.firstResponder === window }
+        try check(pane.draft == paneSnap, "Inline confirmation changed main draft")
+        attachments.performClick(nil)
+        let attachmentPanel = try need(panel(),"Attachment popup window")
+        try check(window.firstResponder === attachments, "Opening attachments did not focus anchor")
+        try key(48, characters: "\t", in: window)
+        try check((window.firstResponder as? NSButton)?.accessibilityLabel() == "AI 对话模型" && panel() === attachmentPanel, "Tab did not reach Model")
+        try key(48, characters: "\t", modifiers: .shift, in: window)
+        try check(window.firstResponder === attachments, "Model back-tab did not return to attachments")
+        let fileCheck: NSButton = try node(attachmentPanel,"AttachmentCheck.att-file")
+        let folderCheck: NSButton = try node(attachmentPanel,"AttachmentCheck.att-folder")
+        let pictureCheck: NSButton = try node(attachmentPanel,"AttachmentCheck.att-image")
+        func attachmentThumbnail() -> NSImageView? {
+            attachmentPanel.contentView.map(all)?.compactMap { $0 as? NSImageView }.first {
+                $0.image != nil && !$0.isHidden && $0.accessibilityLabel()?.hasPrefix("图片附件：") == true
+            }
+        }
+        try await until("Attachment preview decoded") {
+            attachmentThumbnail() != nil
+        }
+        try await until("Attachment popup fitting includes the thumbnail row") {
+            abs(attachmentPanel.frame.height - 196.16) <= 1.1
+        }
+        attachmentPanel.contentView?.layoutSubtreeIfNeeded()
+        let image = try need(attachmentThumbnail(), "Visible attachment image")
+        geometry["attachments"] = ["window":[attachmentPanel.frame.width,attachmentPanel.frame.height],
+            "file":box(fileCheck,in:attachmentPanel),"folder":box(folderCheck,in:attachmentPanel),
+            "image":box(pictureCheck,in:attachmentPanel),"thumbnail":box(image,in:attachmentPanel)]
+        try matches(box(fileCheck,in:attachmentPanel),[15,73.58,20,14])
+        try matches(box(folderCheck,in:attachmentPanel),[15,105.87,20,14])
+        try matches(box(pictureCheck,in:attachmentPanel),[15,138.16,20,14])
+        try matches(box(image,in:attachmentPanel),[35,148.16,36,16])
+        try click(fileCheck)
+        try key(53, characters: "\u{1b}", in: attachmentPanel)
+        try await until("Attachment selection saved") { try await stored(root).attachments.first?.selected == false }
+        try check(panel() === attachmentPanel && attachmentPanel.firstResponder === fileCheck &&
+                  (try? node(attachmentPanel,"AttachmentCheck.att-file") as NSButton) === fileCheck, "Escape or save moved attachment focus")
+        try click(try need(all(attachmentPanel.contentView!).compactMap { $0 as? NSButton }.first{ $0.title == "完成" }, "Done"))
+        try check(panel() == nil && window.firstResponder === window, "Done did not return focus to the main window")
+        controller.close()
+        await controller.finishCleanup()
+        snapshot = try await stored(root)
+        try check(snapshot.draft == paneSnap && snapshot.references.map(\.text) == markers &&
+                  snapshot.attachments.map(\.selected) == [false,true,true], "Saved notebook lost text, selection or draft")
+        let json = try JSONSerialization.data(withJSONObject: geometry, options: [.sortedKeys])
+        FileHandle.standardOutput.write(json + Data([10]))
+    }
+
+    static func stored(_ root: String) async throws -> AIConversation {
+        var request = BridgeRequest("aiNotebook")
+        request.root = root
+        request.conversationId = "scenario"
+        let result: AINotebook = try await Bridge.required(request)
+        return try need(result.conversations.first { $0.id == "scenario" }, "Persisted conversation")
+    }
+
+    static func focusEditor(_ editor: NSTextView, in panel: NSWindow) throws {
+        // The mouse monitor selects the actual child editor before the text system handles the caret.
+        let point = editor.convert(NSPoint(x: 7, y: editor.visibleRect.midY), to: nil)
+        let down = try event(.leftMouseDown, in: panel, point: point)
+        let up = try event(.leftMouseUp, in: panel, point: point)
+        NSApp.postEvent(up, atStart: true)
+        NSApp.sendEvent(down)
+        try check(panel.firstResponder === editor, "Pointer did not move focus into the inline text view")
+    }
+    static func click(_ view: NSView) throws {
+        let window = try need(view.window,"Clicked item is detached")
+        let point = view.convert(NSPoint(x:view.bounds.midX,y:view.bounds.midY),to:nil)
+        NSApp.sendEvent(try event(.leftMouseDown,in:window,point:point))
+        NSApp.sendEvent(try event(.leftMouseUp,in:window,point:point))
+    }
+    static func event(_ type: NSEvent.EventType, in window:NSWindow, point:NSPoint) throws -> NSEvent {
+        try need(NSEvent.mouseEvent(with:type, location:point, modifierFlags:[], timestamp:ProcessInfo.processInfo.systemUptime,
+            windowNumber:window.windowNumber, context:nil, eventNumber:3, clickCount:1,
+            pressure:type == .leftMouseUp ? 0 : 1), "Create mouse event")
+    }
+    static func key(_ code: UInt16, characters: String, modifiers: NSEvent.ModifierFlags = [], in window:NSWindow) throws {
+        NSApp.sendEvent(try need(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:modifiers,
+            timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,characters:characters,
+            charactersIgnoringModifiers:characters,isARepeat:false,keyCode:code),"Create key event"))
+    }
+    static func all(_ root:NSView) -> [NSView] { [root]+root.subviews.flatMap(all) }
+    static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil, &stats)
+        return Int(stats.size_in_use)
+    }
+    static func check(_ value: Bool,_ message:String) throws { if !value { throw Failure(errorDescription:message) } }
+    static func need<T>(_ value:T?,_ message:String) throws -> T {
+        guard let value else { throw Failure(errorDescription:message) }
+        return value
+    }
+    static func matches(_ actual:[CGFloat],_ wanted:[CGFloat],tolerance:CGFloat = 0.78) throws {
+        try check(actual.count == wanted.count && zip(actual,wanted).allSatisfy { abs($0-$1)<=tolerance },
+                  "Geometry \(actual) did not match \(wanted)")
+    }
+    static func until(_ caption:String,_ predicate:() async throws -> Bool) async throws {
+        for _ in 0..<150 {
+            if try await predicate() { return }
+            try await Task.sleep(for:.milliseconds(30))
+        }
+        throw Failure(errorDescription: caption)
+    }
+}

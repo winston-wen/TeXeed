@@ -169,6 +169,7 @@ struct BridgeRequest: Encodable {
     var permission: AIConversationPermission?
     var answerSelection: AIAnswerSelection?
     var annotation: AIAnnotationInput?
+    var referenceDrafts: [AIInlineReferenceDraftInput]?
     var referenceId: String?
     var bookmarkId: String?
     var bookmarkSort: String?

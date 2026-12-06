@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
-const [reference, output = 'artifacts/composer-items-paired.json'] = process.argv.slice(2);
+const [reference, output = 'artifacts/composer-items-paired.json', fixture = 'empty'] = process.argv.slice(2);
 const before = path.resolve(reference), after = path.join(__dirname,'index.html');
 
 (async()=>{
@@ -16,6 +16,22 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
     const page=await browser.newPage({viewport:{width:900,height:700},deviceScaleFactor:2});
     try {
       await page.goto(pathToFileURL(file).href+'?preview=visual&test=1');
+      if(fixture==='populated'){
+        await page.addInitScript(()=>{
+          const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
+          const c=state.conversations.find(value=>value.id===state.active);
+          c.draft='主草稿不动';
+          c.entries=[
+            {id:'source',number:1,title:'main.tex · 源码批注',question:'源码批注',sources:[{file:'main.tex',text:'合成源文'}],selected:true},
+            {id:'pdf',number:2,title:'PDF 第 1 页',question:'PDF 批注',selected:true}
+          ];
+          const canvas=document.createElement('canvas');canvas.width=36;canvas.height=16;
+          canvas.getContext('2d').fillRect(0,0,36,16);
+          c.prototypeAttachments=[{name:'sample.txt',size:6},{name:'参考资料/',size:0},{name:'thumb.png',size:18,thumbnail:canvas.toDataURL()}];
+          localStorage.setItem(key,JSON.stringify(state));
+        });
+        await page.reload();
+      }
       await page.evaluate(()=>document.fonts.ready);
       return await page.evaluate(async phases=>{
         const by = id=>document.getElementById(id);
@@ -46,7 +62,7 @@ const before = path.resolve(reference), after = path.join(__dirname,'index.html'
       for (const label of (n%2===0?['before','after']:['after','before']))pair[label]=await sample(label==='before'?before:after);
       if(n)pairs.push(pair);
     }
-    fs.writeFileSync(output,JSON.stringify({browser:browser.version(),viewport:[900,700],warmupPairs:1,settleFrames:2,pairs},null,2)+'\n');
+    fs.writeFileSync(output,JSON.stringify({browser:browser.version(),viewport:[900,700],fixture,warmupPairs:1,settleFrames:2,pairs},null,2)+'\n');
     console.log('PASS two popup opening pairs');
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

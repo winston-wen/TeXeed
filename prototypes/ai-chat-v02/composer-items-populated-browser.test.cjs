@@ -1,0 +1,108 @@
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
+
+(async () => {
+  const browser = await chromium.launch({headless:true,
+    ...(process.env.TEXEED_BROWSER_PATH ? {executablePath:process.env.TEXEED_BROWSER_PATH} : {})});
+  try {
+    const page = await browser.newPage({viewport:{width:900,height:700},deviceScaleFactor:2});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?preview=visual&test=1');
+    await page.addInitScript(()=>{
+      if(sessionStorage.getItem('seeded-populated-items'))return;
+      sessionStorage.setItem('seeded-populated-items','true');
+      const key='texeed-ai-baseline-v02-visual-test',state=JSON.parse(localStorage.getItem(key));
+      const c=state.conversations.find(value=>value.id===state.active);
+      c.draft='主草稿不动';
+      c.entries=[
+        {id:'source',number:1,title:'main.tex · 源码批注',question:'源码批注',sources:[{file:'main.tex',text:'合成源文'}],selected:true},
+        {id:'pdf',number:2,title:'PDF 第 1 页',question:'PDF 批注',selected:true}
+      ];
+      const canvas=document.createElement('canvas');canvas.width=36;canvas.height=16;
+      canvas.getContext('2d').fillRect(0,0,36,16);
+      c.prototypeAttachments=[{name:'sample.txt',size:6},{name:'参考资料/',size:0},{name:'thumb.png',size:18,thumbnail:canvas.toDataURL()}];
+      localStorage.setItem(key,JSON.stringify(state));
+    });
+    await page.reload();
+    const focus=()=>page.evaluate(()=>document.activeElement.id||document.activeElement.dataset.question||document.activeElement.dataset.select||document.activeElement.tagName);
+    const open=id=>page.locator('#'+id).evaluate(n=>n.matches(':popover-open'));
+    await page.locator('#entries-button').click();
+    assert.equal(await focus(),'entries-button');
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(),'attachments-button');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(),'permission');
+    assert.equal(await open('entries-dialog'),true);
+    const r=await page.evaluate(()=>{
+      const popup=document.querySelector('#entries-dialog').getBoundingClientRect();
+      const rect=s=>{const t=document.querySelector(s).getBoundingClientRect();return [t.x-popup.x,t.y-popup.y,t.width,t.height];};
+      return {height:popup.height, checkbox:rect('[data-select=source]'), first:rect('[data-question=source]'),second:rect('[data-question=pdf]')};
+    });
+    const equalPosition=(got,expected)=>assert(got.every((v,i)=>Math.abs(v-expected[i])<0.2),JSON.stringify({got,expected}));
+    assert(Math.abs(r.height-266.24)<1.15,JSON.stringify(r));
+    equalPosition(r.checkbox,[16,79.23,14,14]); // check glyph; the 20 px cell includes right spacing
+    equalPosition(r.first,[16,123.16,448,30.25]);
+    equalPosition(r.second,[16,212.99,448,30.25]);
+    await page.locator('[data-select=source]').click();
+    assert.equal(await focus(),'source');
+    await page.keyboard.press('Escape');
+    assert.equal(await open('entries-dialog'),true);
+    assert.equal(await focus(),'source');
+    await page.locator('[data-preview=source]').click();
+    assert.match(await page.locator('[data-entry=source] .entry-context-body').innerText(), /合成源文/);
+    await page.locator('[data-preview=source]').click();
+    await page.locator('[data-question=source]').fill('源码批注甲');
+    await page.locator('[data-question=pdf]').fill('PDF 批注乙');
+    await page.keyboard.press('Escape');
+    assert.equal(await open('entries-dialog'),true);
+    assert.equal(await focus(),'pdf');
+    // An inside click has released the initial capture, so this pointer click switches immediately.
+    await page.locator('#attachments-button').click();
+    assert.equal(await open('entries-dialog'),false);
+    assert.equal(await open('attachments-dialog'),true);
+    const files=await page.evaluate(()=>{
+      const root=document.getElementById('attachments-dialog').getBoundingClientRect();
+      const relative=s=>{const rect=document.querySelector(s).getBoundingClientRect();return [rect.x-root.x,rect.y-root.y,rect.width,rect.height];};
+      return {height:root.height,file:relative('[data-attachment-selection="0"]'),folder:relative('[data-attachment-selection="1"]'),image:relative('#attachments-list img')};
+    });
+    equalPosition([files.height],[196.16]);
+    equalPosition(files.file,[15,73.58,14,14]);
+    equalPosition(files.folder,[15,105.87,14,14]);
+    equalPosition(files.image,[35,148.16,36,16]);
+    await page.keyboard.press('Tab');
+    assert.equal(await focus(),'model');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await focus(),'attachments-button');
+    const file=page.locator('[data-attachment-selection="0"]');
+    await file.click();
+    assert.equal(await file.isChecked(),false);
+    await page.keyboard.press('Escape');
+    assert.equal(await file.evaluate(n=>document.activeElement===n),true);
+    assert.equal(await open('attachments-dialog'),true);
+    await page.locator('#close-attachments').click();
+    assert.equal(await focus(),'BODY');
+    await page.reload();
+    assert.equal(await page.locator('#composer').inputValue(),'主草稿不动');
+    await page.locator('#entries-button').click();
+    assert.equal(await page.locator('[data-question=source]').inputValue(),'源码批注甲');
+    assert.equal(await page.locator('[data-question=pdf]').inputValue(),'PDF 批注乙');
+    assert.equal(await page.locator('[data-select=source]').isChecked(),false);
+    const confirm=page.locator('[data-question=pdf]');
+    await confirm.press('Control+Enter');
+    assert.equal(await open('entries-dialog'),false);
+    await page.locator('#send').click();
+    const request=await page.evaluate(()=>{
+      const s=JSON.parse(localStorage.getItem('texeed-ai-baseline-v02-visual-test'));
+      const c=s.conversations.find(x=>x.id===s.active);
+      return {files:c.turns.at(-1).request.prototypeAttachments?.map(x=>x.name),remaining:c.prototypeAttachments?.map(x=>x.name)};
+    });
+    assert.deepEqual(request,{files:['参考资料/','thumb.png'],remaining:['sample.txt']});
+    assert.deepEqual(errors,[]);
+    console.log('PASS populated item geometry, built-in focus, direct switch, durable inline notes and selected attachments');
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

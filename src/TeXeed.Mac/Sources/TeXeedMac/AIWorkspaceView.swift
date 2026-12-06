@@ -159,7 +159,7 @@ enum AIKeychain {
     private let connectionName = NSTextField(labelWithString: "未激活连接")
     private var liveContextUsage: AIContextUsage?
     private var composerFooter: AIComposerFooter?
-    private let modelButton = ActionButton("默认模型", fire: {})
+    private let modelButton = AIComposerKeyboardButton("默认模型", fire: {})
     private let effortButton = ActionButton("服务端默认", fire: {})
     private var composerCatalog: AIComposerCatalog?
     private var preferencesBusy = false
@@ -175,8 +175,16 @@ enum AIKeychain {
     private let sourceButton = ActionButton("↑ 上游会话", fire: {})
     private let downstreamButton = ActionButton("↓ 下游会话", fire: {})
     private var downstream: [AIConversationRelation] = []
-    private let permissionButton = ActionButton("只读", fire: {})
+    private let permissionButton = AIComposerKeyboardButton("只读", fire: {})
     private var visibleReferences: [String: AIReference] = [:]
+
+    func itemsTabTarget(from responder: NSResponder?, reverse: Bool) -> NSButton? {
+        if responder === referencesButton { return reverse ? permissionButton : attachmentsButton }
+        if responder === attachmentsButton { return reverse ? referencesButton : modelButton }
+        if responder === permissionButton, !reverse { return referencesButton }
+        if responder === modelButton, reverse { return attachmentsButton }
+        return nil
+    }
     private var bodySpans: [BodySpan] = []
     private var answerAnnotationTargets: [AnswerAnnotationTarget] = []
     private var answerAnnotationLocations: [AnswerAnnotationLocation] = []

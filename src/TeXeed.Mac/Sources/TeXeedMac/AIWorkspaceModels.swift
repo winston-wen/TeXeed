@@ -79,6 +79,13 @@ struct AIPastedQuoteImage: Codable, Equatable {
     let imageBase64: String
 }
 
+struct AIInlineReferenceDraftInput: Encodable {
+    let id: String
+    let text: String
+    let addedImages: [AIPastedQuoteImage]
+    let selected: Bool?
+}
+
 struct AIAnnotationInput: Codable {
     var kind: String
     var answer: AIAnswerSelection?

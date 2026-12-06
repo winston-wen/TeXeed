@@ -277,6 +277,7 @@ internal static partial class Program
         public TeXeed.App.AI.AiPermission? Permission { get; init; }
         public MacAnswerSelection? AnswerSelection { get; init; }
         public MacAnnotation? Annotation { get; init; }
+        public MacInlineReferenceDraft[]? ReferenceDrafts { get; init; }
         public string? ReferenceId { get; init; }
         public string? BookmarkId { get; init; }
         public string? BookmarkSort { get; init; }

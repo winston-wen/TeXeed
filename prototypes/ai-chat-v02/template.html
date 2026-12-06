@@ -321,10 +321,19 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-items .items-done { display:flex; justify-content:flex-end; padding-right:3px }
 .composer-items .items-done button { width:54px; height:33.29px; padding:7px 13px }
 .composer-items .items-title { margin:0 0 6px; font:inherit }
-.composer-items .entries-scroll { max-height:var(--items-scroll-limit,260px); overflow:auto; margin:0; padding:0 }
+.composer-items .entries-scroll { max-height:var(--items-scroll-limit,260px); overflow:auto; margin:0; padding:0; display:flow-root }
 .composer-items ol { list-style:none }
-.composer-items li { border-bottom:1px solid var(--line); margin-bottom:4px; padding:4px 2px }
-.composer-items summary { cursor:pointer; min-height:17.29px }
+.composer-items li { display:flex; min-height:28.29px; align-items:flex-start; border-bottom:1px solid var(--line); margin-bottom:4px; padding:4px 2px }
+.composer-items li:has(img) { min-height:45px }
+.composer-items li button { margin-left:auto; width:20.89px; height:19.29px; padding:0; margin-right:3px }
+.composer-items li input,.entry-head input { margin:0 6px 0 0 }
+.composer-items li span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; align-self:center }
+.composer-items li:has(img) button { align-self:stretch; height:auto }
+.composer-items li img { width:36px; max-height:36px; align-self:center; object-fit:contain; margin-right:8px }
+#entries-disclosure > summary { cursor:pointer; display:flex; align-items:center; height:26.29px; padding:1px 9px 0 22.06px; position:relative }
+#entries-disclosure > summary::before { content:""; position:absolute; left:7px; width:5px; height:5px; border-right:1px solid; border-bottom:1px solid; transform:rotate(-45deg) }
+#entries-disclosure[open] > summary::before { transform:rotate(45deg) }
+#entries-disclosure .entries-scroll { margin-inline:1px }
 
 /* Annotation and snapshot surfaces. */
 .popup { position:fixed; z-index:25; background:var(--question); border:1px solid var(--guide); padding:14px; border-radius:8px; width:360px; max-width:calc(100vw - 24px); box-shadow:0 8px 24px #0004 }
@@ -347,18 +356,21 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #annotation-editor .line-numbers>div { top:8px; right:4px }
 #annotation-editor .line-numbers span { min-height:20px }
 .entries-scroll { max-height:170px; overflow:auto }
-.entry { border-bottom:1px solid var(--line); padding:10px 0 14px; margin-bottom:10px; font-size:13px }
-.entry-head { display:flex; align-items:center; gap:0; min-height:20px; margin-bottom:8px }
+.entry { border-bottom:1px solid var(--line); padding:4px 2px; margin-bottom:4px; font-size:13px }
+.entry-head { display:flex; align-items:center; gap:0; height:19.29px }
 .entry-title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.entry-remove { width:30px; height:30px; padding:0 6px; margin-left:6px; color:var(--muted) }
-.entry-context-preview { display:block; width:100%; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted); background:var(--sidebar); padding:8px 10px; margin:5px 0 8px; font:13px/1.65 var(--editor-font) }
-.entry-context-preview.expanded { white-space:pre-wrap; max-height:180px; overflow:auto }
-.entry-context-preview:empty:before { content:'无原文快照' }
-.entry-question { width:100%; min-height:31px; max-height:80px; padding:6px 8px; display:block; font-size:13px }
+.entry-remove { width:22.89px; height:19.29px; padding:0; margin:0 3px; color:var(--muted) }
+.entry-context-preview { display:block; position:relative; width:100%; text-align:left; height:27.29px; padding:0 8px 0 22.06px; font:inherit }
+.entry-context-preview::before { content:""; position:absolute; left:7px; top:10px; width:5px; height:5px; border-right:1px solid; border-bottom:1px solid; transform:rotate(-45deg) }
+.entry-context-preview[aria-expanded=true]::before { transform:rotate(45deg) }
+.entry-context-body { padding:0 3px 4px; white-space:pre-wrap; overflow:auto; max-height:180px }
+.entry-context-body img { max-width:100%; max-height:140px; object-fit:contain }
+.entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:5px 5px; display:block; font:13px/18px var(--sans) }
+.entry-images { display:flex; flex-wrap:wrap; gap:4px }
+.entry-images img { width:36px; height:36px; object-fit:contain }
 .context-body { font-size:12px; line-height:1.6; padding:6px 0; margin-bottom:8px }
 .context-body pre { max-height:140px; overflow:auto; white-space:pre-wrap; background:var(--sidebar); padding:8px; margin:4px 0 }
 .context-body img { max-width:100%; max-height:220px; display:block; margin:4px 0; object-fit:contain }
-#context-tooltip { position:fixed; z-index:100; background:#f3e8c8; color:#352b21; border:1px solid #c5b389; border-radius:4px; padding:8px 11px; max-width:min(480px,90vw); max-height:210px; overflow:hidden; white-space:pre-wrap; font:13px/1.5 var(--editor-font); pointer-events:none; box-shadow:0 3px 12px #0004 }
 .snapshot-preview { border-left:2px solid var(--guide); padding:8px 14px 12px; margin:12px 0 4px; background:var(--question) }
 .preview-heading { display:flex; align-items:center; justify-content:space-between; font:12px/1.6 var(--sans); color:var(--muted); margin-bottom:8px }
 .preview-heading button { width:26px; height:26px; padding:3px; display:grid; place-items:center }
@@ -552,7 +564,6 @@ dialog textarea { width:100%; height:220px }
 <section id="entries-dialog" class="composer-items" popover="manual" role="dialog" aria-label="本次圈点编辑"><div class="items-done"><button id="close-entries">完成</button></div><details id="entries-disclosure" open hidden><summary id="entries-heading">引用与批注</summary><div class="entries-scroll" id="entries"></div></details></section>
 <dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p class="muted">收集的只读源码快照 · 文件内容不会随项目改动而更新</p><div id="source-lines" tabindex="0"></div></dialog>
 <dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2><button id="image-close" class="icon-button" aria-label="关闭图片预览"><svg class="icon" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg></button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit">适应窗口</button><button id="image-actual">原尺寸</button></div></dialog>
-<div id="context-tooltip" role="tooltip" hidden></div>
 <dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">等待方向选择</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
 <section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list"></ol></section>
 <input id="prototype-attachments" type="file" multiple hidden>

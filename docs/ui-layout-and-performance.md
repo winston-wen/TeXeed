@@ -1715,7 +1715,9 @@ KUMA 原版中，输入滚动轨道铺满 81 DIP 区段，而文字与行号在 
 
 两种列表在按钮上方显示不抢主窗激活的子窗口。宽为分栏宽减 24，限制在 230–480；列表区域最大高度为分栏高的 35%，限制在 40–260。内容从 1 点边线和 12 点内边距开始，「完成」在首行右侧，空引用不显示标题，附件标题在按钮行之后。打开保留入口焦点，Esc 不关闭；外点输入框仍将焦点交给输入框；「完成」关闭后焦点落到所属窗口。新开浮窗持有初始鼠标捕获，从一个入口点另一入口时第一下仅转移焦点；点击列表内按钮后不再实行这一步。
 
-AppKit 的精确布局尺寸与 2 倍屏幕取整后的窗口外框分别核对。空附件在 KUMA 为 480 × 82.58 DIP，Mac 同样宽、原生外框取整到 83 点；「完成」外框和附件标题实际对齐区的差不超过一个物理像素。修改分栏时验证浮窗继续锚在入口，下方正文草稿保持。KUMA 同时有完整的非空条目尺寸和键盘焦点记录；Mac 的条目内联批注控件、行结构及进入条目后的键盘焦点仍需分别核对，不作同等验收结论。 [KUMA 原版实测](../tests/performance-baselines/windows-ai-composer-2235abb6/items-popup-rows.md) · [AppKit 复测](../tests/TeXeed.Mac.Tests/ai_composer_items_native/run.py) · [浏览器复测](../prototypes/ai-chat-v02/composer-items-browser.test.cjs)
+AppKit 的精确布局尺寸与 2 倍屏幕取整后的窗口外框分别核对。空附件在 KUMA 为 480 × 82.58 DIP，Mac 同样宽、原生外框取整到 83 点；「完成」外框和附件标题实际对齐区的差不超过一个物理像素。修改分栏时验证浮窗继续锚在入口，下方正文草稿保持。 [空表 AppKit 复测](../tests/TeXeed.Mac.Tests/ai_composer_items_native/run.py) · [空表浏览器复测](../prototypes/ai-chat-v02/composer-items-browser.test.cjs)
+
+非空引用从复选框、标题和移除入口一行开始，下一行是「查看上下文」展开器，下面是就地批注。附件条目中复选框、路径、移除入口同行；图片保留 36 点见方的行盒，36 × 16 的等比例缩略图在行内垂直居中。仍在底栏焦点时，Tab 与 Shift+Tab 按原版在相邻的权限、引用、附件和模型控件间移动，浮窗不关闭。点击批注框或条目复选框后，浮窗取得该项的键盘焦点；Esc 不关闭、不撤销这次输入或选择。批注按引用身份批量落盘；已有图片不会被纯文字更新替换。Ctrl+Enter 或 macOS 的 ⌘Enter 确认本条并关闭，不提交主草稿。回归覆盖同一浮窗先后编辑两条、保存时保留被编辑控件的身份和焦点、批次校验失败不部分写入、附件选择和已有图片的持久化。 [KUMA 原版及逐条矩形](../tests/performance-baselines/windows-ai-composer-2235abb6/items-popup-rows.md) · [AppKit 与浏览器原始配对](../tests/performance-baselines/macos-ai-inline-reference-20261207/)
 
 ### macOS AI 会话默认模型（2026-12-05）
 
