@@ -37,11 +37,14 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
         const formula = element.querySelector('.math').getBoundingClientRect();
         const label = element.querySelector('.equation-number');
         const number = label.getBoundingClientRect();
+        const pane = element.closest('.chat').getBoundingClientRect();
         return { label: label.textContent, rightGap: element.getBoundingClientRect().right - number.right,
+          formulaLeft: formula.left - pane.left, labelRight: number.right - pane.left,
           midline: (formula.top + formula.bottom - number.top - number.bottom) / 2 };
       });
       assert.equal(metrics.label, '(6)');
-      assert.ok(Math.abs(metrics.rightGap) < 1 && Math.abs(metrics.midline) < 1);
+      assert.ok(Math.abs(metrics.rightGap - 22) < 1 && Math.abs(metrics.midline) < 1);
+      assert.ok(Math.abs(metrics.formulaLeft - 128) < 1 && Math.abs(metrics.labelRight - width + 101) < 1);
       assert.equal(await reference.getAttribute('data-equation-ref'), target);
       assert.equal(await page.locator('#composer').inputValue(), fixture.draft);
       assert.equal(await row.locator('.math').evaluate(el => el.scrollWidth - el.clientWidth), 0);

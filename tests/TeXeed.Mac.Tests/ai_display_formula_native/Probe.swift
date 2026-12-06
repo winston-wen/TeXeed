@@ -166,8 +166,8 @@ import Darwin
                 let tag = try number(formula.group)
                 if !before {
                     try await until("fitted formula viewport", interval: .milliseconds(4)) {
-                        reader.visibleRect.width == CGFloat(width) && scrollers().count == 1 &&
-                        abs(reader.visibleRect.maxX - bounds(tag).maxX - 24) < 1
+                        reader.visibleRect.width == CGFloat(width) - 44 && scrollers().count == 1 &&
+                        abs(reader.visibleRect.maxX - bounds(tag).maxX - 65) < 1
                     }
                 }
                 let inner = scrollers().first
@@ -178,6 +178,8 @@ import Darwin
                 let y = bounds(proseRange).minY - reader.visibleRect.minY
                 let origin = scroll.contentView.bounds.origin
                 let labelBox = bounds(tag)
+                let paneLabelRight = reader.convert(NSPoint(x: labelBox.maxX, y: 0), to: pane).x
+                let paneFormulaLeft = reader.convert(NSPoint(x: bounds(formula.range).minX, y: 0), to: pane).x
                 let initialX = inner?.contentView.bounds.minX ?? 0
                 let pointer = center(bounds(formula.range))
                 let event = try scrollEvent(pointer, horizontal: -150, vertical: 0)
@@ -198,7 +200,9 @@ import Darwin
                     ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
                 }.count
                 if !before {
-                    try check(sameLine && abs(rightGap - 24) < 1 && x > initialX, "Wide formula lost its independent viewport or right tag")
+                    try check(sameLine && abs(rightGap - 65) < 1 && x > initialX, "Wide formula lost its independent viewport or right tag")
+                    try check(abs(paneLabelRight - (CGFloat(width) - 101)) < 1 && abs(paneFormulaLeft - 128) < 1,
+                              "Formula or number missed its pane guide: \(paneFormulaLeft), \(paneLabelRight)")
                     try check(scroll.contentView.bounds.origin == origin && bounds(tag) == labelBox &&
                               abs(bounds(proseRange).minY - reader.visibleRect.minY - y) < 0.25,
                               "Horizontal formula movement moved the reader, label or nearby prose")
@@ -213,7 +217,8 @@ import Darwin
                 wide.append(["width": width, "sameLine": sameLine, "rightGap": rightGap,
                              "artworkWidth": artwork.width, "artworkHeight": artwork.height,
                              "viewportWidth": inner?.contentSize.width ?? 0, "beforeX": initialX, "afterX": x,
-                             "labelX": labelBox.minX, "outerY": origin.y,
+                             "labelX": labelBox.minX, "paneFormulaLeft": paneFormulaLeft, "paneLabelRight": paneLabelRight,
+                             "outerY": origin.y,
                              "dispatchMs": Double(dispatch - start) / 1e6, "withWaitMs": elapsed,
                              "netLiveBytes": heapChange, "visibleControls": controls])
             }
@@ -388,8 +393,8 @@ import Darwin
                         let label = bounds(shortNumber)
                         let state = [reader.visibleRect.width, reader.visibleRect.minY, label.minY, label.maxX]
                         defer { previous = state }
-                        return previous == state && state[0] == CGFloat(width) &&
-                            (before || abs(state[0] - state[3] - 24) < 1)
+                        return previous == state && state[0] == CGFloat(width) - (before ? 0 : 44) &&
+                            (before || abs(state[0] - state[3] - 65) < 1)
                     }
                 } else {
                     try await Task.sleep(for: .milliseconds(130))
@@ -425,7 +430,7 @@ import Darwin
             if !before {
                 try check(rendered.attachment === original.attachment && rendered.group === original.group,
                           "Resizing rebuilt the reader's formula")
-                try check(sameLine && (18..<32).contains(rightGap), "Visible number did not stay on the right of its original formula")
+                try check(sameLine && abs(rightGap - 65) < 1, "Visible number did not stay on the right of its original formula")
             }
             let row: [String: Any] = ["width": width, "readerWidth": reader.visibleRect.width,
                                      "formulaX": rendered.glyph.minX, "formulaLineY": rendered.line.minY,
@@ -449,8 +454,13 @@ import Darwin
         let previewStart = DispatchTime.now().uptimeNanoseconds
         let previewHeap = heap()
         try check(pane.textView(reader, clickedOnLink: link.0, at: link.1), "Formula reference did not dispatch")
-        let popup = try require(Mirror(reflecting: pane).descendant("equationPopover") as? NSPopover, "Missing formula preview")
-        let surface = try require(popup.contentViewController?.view, "Missing live preview content")
+        #if AI_DISPLAY_FORMULA_BASELINE
+        let popup = try require(Mirror(reflecting: pane).descendant("equationPopover") as? NSPopover, "Missing historical formula preview")
+        let surface = try require(popup.contentViewController?.view, "Missing historical preview content")
+        #else
+        let popup = try require(Mirror(reflecting: pane).descendant("equationPreview") as? AIEquationPreview, "Missing formula preview")
+        let surface = try require(popup.contentView, "Missing live preview content")
+        #endif
         let caption = try require(views(surface).compactMap { $0 as? NSTextField }.first { $0.stringValue == "(6)" },
                                   "Reference preview lacked the original formula caption")
         let previewFont = try require(caption.font, "Missing preview font")

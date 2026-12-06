@@ -44,7 +44,8 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
           ?.closest('.fold-line') === folded;
         const ordinal = box('#context-origin .turn-number');
         const citationOrdinal = box('#citation-only .turn-number');
-        return { body: box('.answer'), table: box('.answer .table-wrap'),
+        return { region: box('#reading-shell'), scroll: box('#reader'),
+          body: box('.answer'), table: box('.answer .table-wrap'),
           question: box('#context-origin .question-text'), citation: box('.sent-summaries'),
           citationOnly: box('#citation-only .sent-summaries'), footer: box('.turn-footer'),
           startDivider: box('.answer-start-divider'), ordinalRight: ordinal.left + ordinal.width,
@@ -55,6 +56,11 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
         assert.equal(actual[section].left, 56, JSON.stringify(actual));
       }
       assert.equal(actual.body.width, width - 135);
+      assert.equal(actual.region.left, 8);
+      assert.equal(actual.region.width, width - 22);
+      assert.equal(actual.scroll.left, 8);
+      assert.equal(actual.scroll.width, width - 30);
+      assert.equal(actual.scroll.client, width - 44);
       assert.equal(actual.table.width, width - 135);
       assert.equal(actual.question.width, width - 109);
       assert.equal(actual.citation.width, width - 109);

@@ -131,6 +131,12 @@ enum AIKeychain {
     private var navigationStartOffset: CGFloat?
     private var autoScrollMonitor: Any?
     private let readerSurface = NSView()
+    private enum ReadingRegion {
+        static let left: CGFloat = 8
+        static let right: CGFloat = 14
+        static let historyRight: CGFloat = 8
+        static let rail: CGFloat = 14
+    }
     private weak var readingStack: NSStackView?
     private var searchBar: AIMessageSearchBar?
     private var searchQuery: WindowsOrdinalQuery?
@@ -891,7 +897,7 @@ enum AIKeychain {
             self?.restoreWidthReadingOrigin()
         }
         transcript.setAccessibilityLabel("AI 回答阅读区")
-        transcript.textContainerInset = NSSize(width: 14, height: 14)
+        transcript.textContainerInset = NSSize(width: historyOnly ? 14 : 4, height: 14)
         transcript.textContainer?.lineFragmentPadding = 0
         transcript.textContainer?.widthTracksTextView = true
         transcript.layoutManager?.usesFontLeading = false
@@ -923,7 +929,29 @@ enum AIKeychain {
         reading.setContentHuggingPriority(.defaultLow, for: .vertical)
         readerSurface.setContentHuggingPriority(.defaultLow, for: .vertical)
         attach(readerSurface, to: root)
-        addPinned(reading, to: readerSurface)
+        if historyOnly {
+            addPinned(reading, to: readerSurface)
+        } else {
+            let region = NSView()
+            region.setAccessibilityIdentifier("TeXeed.AI.ReadingRegion")
+            reading.setAccessibilityIdentifier("TeXeed.AI.ReadingHistoryScroll")
+            reading.scrollerStyle = .legacy
+            reading.fixedVerticalRailWidth = ReadingRegion.rail
+            reading.reservesVerticalRail = true
+            for (child, parent, insets) in [
+                (region, readerSurface, (ReadingRegion.left, ReadingRegion.right)),
+                (reading as NSView, region, (0, ReadingRegion.historyRight))
+            ] {
+                child.translatesAutoresizingMaskIntoConstraints = false
+                parent.addSubview(child)
+                NSLayoutConstraint.activate([
+                    child.topAnchor.constraint(equalTo: parent.topAnchor),
+                    child.bottomAnchor.constraint(equalTo: parent.bottomAnchor),
+                    child.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: insets.0),
+                    child.trailingAnchor.constraint(equalTo: parent.trailingAnchor, constant: -insets.1)
+                ])
+            }
+        }
         foldOverlay.isHidden = true
         foldOverlay.drawRules = { [weak self] rect in self?.drawTurnFoldLines(in: rect) }
         readerSurface.addSubview(foldOverlay)
@@ -1253,7 +1281,10 @@ enum AIKeychain {
         }
     }
 
-    private var formulaNumberTabStop: CGFloat { max(130, reading.contentSize.width - 38) }
+    private var formulaNumberTabStop: CGFloat {
+        // The live WPF formula row ends 65 points before the reading clip's right edge.
+        max(130, reading.contentSize.width - (historyOnly ? 38 : 65 + readingTextInset))
+    }
 
     private var readingLayoutNeedsRefresh: Bool {
         renderedReadingInsets.map { $0 != readingLanes.insets } == true ||
@@ -1348,7 +1379,7 @@ enum AIKeychain {
     func configureRevisionHistoryLayout() {
         preciseHistoryLayout = true
         transcript.textContainerInset = NSSize(width: 5, height: 0)
-        reading.historyRail = true
+        reading.fixedVerticalRailWidth = ReadingRegion.rail
         reading.autohidesScrollers = true
     }
 
@@ -2329,6 +2360,7 @@ enum AIKeychain {
         let turns = current?.turns ?? []
         let hasUncommittedTurn = pendingQuestion != nil && !turns.contains { $0.id == acceptedTurnID }
         return AIReadingLanes(panelWidth: readerSurface.bounds.width, viewportWidth: reading.contentSize.width,
+                              viewportLeft: historyOnly ? 0 : ReadingRegion.left,
                               textInset: readingTextInset, turnCount: turns.count + (hasUncommittedTurn ? 1 : 0))
     }
 
@@ -4644,7 +4676,8 @@ private extension NSAttributedString.Key {
 }
 
 @MainActor private final class AIWorkspaceReadingScrollView: NSScrollView {
-    var historyRail = false
+    var fixedVerticalRailWidth: CGFloat?
+    var reservesVerticalRail = false
     private var lastWheelOrigin: CGFloat?
     private var wheelRemainder: CGFloat = 0
 
@@ -4684,11 +4717,25 @@ private extension NSAttributedString.Key {
     }
 
     override func tile() {
+        if reservesVerticalRail, let width = fixedVerticalRailWidth, let rail = verticalScroller,
+           hasVerticalScroller, !hasHorizontalScroller {
+            // Keep the clip at a single width even during a height-only change.
+            // A pass through AppKit's standard 17-point slot would reflow TextKit.
+            tileVerticalRail(rail, width: width)
+            return
+        }
         super.tile()
-        guard historyRail, let rail = verticalScroller, hasVerticalScroller, !rail.isHidden else { return }
-        let width = max(0, bounds.width - 14)
-        contentView.frame = NSRect(x: 0, y: 0, width: width, height: bounds.height)
-        rail.frame = NSRect(x: width, y: 0, width: 14, height: bounds.height)
+        guard let width = fixedVerticalRailWidth, let rail = verticalScroller,
+              hasVerticalScroller, !rail.isHidden else { return }
+        tileVerticalRail(rail, width: width)
+    }
+
+    private func tileVerticalRail(_ rail: NSScroller, width railWidth: CGFloat) {
+        let width = max(0, bounds.width - railWidth)
+        let clipFrame = NSRect(x: 0, y: 0, width: width, height: bounds.height)
+        if contentView.frame != clipFrame { contentView.frame = clipFrame }
+        let railFrame = NSRect(x: width, y: 0, width: min(railWidth, bounds.width), height: bounds.height)
+        if rail.frame != railFrame { rail.frame = railFrame }
     }
 }
 

@@ -154,7 +154,8 @@ import Darwin
         pane.show(notebook)
         var samples: [[String: Any]] = []
         for width: CGFloat in [620, 430, 620] {
-            window.setContentSize(NSSize(width: width, height: 920))
+            // A grid can be narrower than an entire AppKit window with the same controls.
+            pane.setFrameSize(NSSize(width: width, height: pane.bounds.height))
             try await settle(pane, reader: reader)
             let layout = try require(reader.layoutManager, "Missing layout manager")
             let container = try require(reader.textContainer, "Missing text container")
@@ -191,6 +192,19 @@ import Darwin
             let footer = text.range(of: "01:01 答复")
             let positions = [firstCharacterX(source), firstCharacterX(first), firstCharacterX(second), tableRect.minX,
                              firstCharacterX(question), firstCharacterX(footer)]
+            let scrolling = try require(reader.enclosingScrollView, "Missing reading scroll")
+            let clip = scrolling.contentView
+            let outer = try require(scrolling.superview, "Missing reading region")
+            let rail = try require(scrolling.verticalScroller, "Missing reading rail")
+            let outerBox = outer.convert(outer.bounds, to: pane)
+            let historyBox = scrolling.convert(scrolling.bounds, to: pane)
+            let clipBox = clip.convert(clip.bounds, to: pane)
+            let railBox = rail.convert(rail.bounds, to: pane)
+            try check(abs(outerBox.minX - 8) < 0.5 && abs(outerBox.maxX - (width - 14)) < 0.5 &&
+                      abs(historyBox.minX - 8) < 0.5 && abs(historyBox.maxX - (width - 22)) < 0.5 &&
+                      abs(clipBox.minX - 8) < 0.5 && abs(clipBox.maxX - (width - 36)) < 0.5 &&
+                      abs(railBox.minX - clipBox.maxX) < 0.5 && abs(railBox.width - 14) < 0.5,
+                      "Reading guides at \(width), pane \(pane.bounds): region \(outerBox), history \(historyBox), clip \(clipBox), rail \(railBox)")
             try check(positions.allSatisfy { abs($0 - 56) < 0.5 }, "Wrong left edges at \(width): \(positions)")
             try check(abs(answerLaneWidth - (width - 135)) < 0.5 && abs(tableRect.width - answerLaneWidth) < 0.5,
                       "Wrong shared answer and table widths at \(width): \(answerLaneWidth), \(tableRect.width)")
@@ -240,6 +254,7 @@ import Darwin
                     ink.midY
             }
             let (overlay, bitmap) = try paintReadingOverlay(pane)
+            let overlayLeft = overlay.convert(.zero, to: pane).x
             func ordinalInk(for range: NSRange) throws -> NSRect {
                 let point = overlay.convert(NSPoint(x: 0, y: try inkAxis(range)), from: reader)
                 let expected = Int(point.y.rounded())
@@ -257,9 +272,9 @@ import Darwin
                 let top = rows.min() ?? 0
                 let bottom = rows.max() ?? top
                 let box = NSRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
-                try check(abs(box.midY - point.y) <= 1.25 && abs(box.maxX - 46) <= 2,
+                try check(abs(box.midY - point.y) <= 1.25 && abs(box.maxX + overlayLeft - 46) <= 2,
                           "Ordinal ink placement differs from the question at \(width): \(box) / \(point)")
-                return box
+                return box.offsetBy(dx: overlayLeft, dy: 0)
             }
             let firstOrdinal = try ordinalInk(for: question)
             let citationOrdinal = try ordinalInk(for: NSRange(location: second.location, length: 30))
@@ -275,26 +290,27 @@ import Darwin
             let divider = (0..<bitmap.pixelsWide).filter {
                 (bitmap.colorAt(x: $0, y: dividerY)?.alphaComponent ?? 0) > 0.2
             }
-            try check(abs(footerRow.height - 26.5) < 0.5 && divider.first == 56 && divider.last == Int(width) - 41,
+            try check(abs(footerRow.height - 26.5) < 0.5 &&
+                      divider.first.map { CGFloat($0) + overlayLeft } == 56 &&
+                      divider.last.map { CGFloat($0) + overlayLeft } == width - 41,
                       "Footer stamp or divider differs: \(footerRow), y=\(dividerY), x=\(String(describing: divider.first))…\(String(describing: divider.last))")
-            let footerPoint = NSPoint(x: width - 41, y: footerRow.midY)
+            func paneX(_ x: CGFloat) -> CGFloat { reader.convert(NSPoint(x: x, y: 0), from: pane).x }
+            let footerPoint = NSPoint(x: paneX(width - 41), y: footerRow.midY)
             let footerMenu = try require(reader.menu(for: pointer(footerPoint, in: reader, window: window)),
                                          "Missing footer menu at right edge")
             try check(footerMenu.items.map(\.title) == ["整理这一轮", "请 AI 改这一轮", "编辑历史"],
                       "Footer opened the wrong menu")
-            let outside = try pointer(NSPoint(x: 45, y: footerPoint.y), in: reader, window: window)
+            let outside = try pointer(NSPoint(x: paneX(45), y: footerPoint.y), in: reader, window: window)
             try check(reader.menu(for: outside) == nil, "Left gutter leaked a footer menu")
             let folded = text.range(of: "[4]")
             let foldRow = lineRect(folded)
-            let scrolling = try require(reader.enclosingScrollView, "Missing reading clip")
-            let clip = scrolling.contentView
             let previous = clip.bounds.origin
-            if !clip.documentVisibleRect.contains(NSPoint(x: 9, y: foldRow.midY)) {
+            if !clip.documentVisibleRect.contains(NSPoint(x: paneX(9), y: foldRow.midY)) {
                 clip.scroll(to: NSPoint(x: previous.x, y: max(0, foldRow.maxY - clip.bounds.height + 4)))
                 scrolling.reflectScrolledClipView(clip)
             }
-            let outsideFold = try pointer(NSPoint(x: 7, y: foldRow.midY), in: reader, window: window, button: .leftMouseDown)
-            let insideFold = try pointer(NSPoint(x: 9, y: foldRow.midY), in: reader, window: window, button: .leftMouseDown)
+            let outsideFold = try pointer(NSPoint(x: paneX(7), y: foldRow.midY), in: reader, window: window, button: .leftMouseDown)
+            let insideFold = try pointer(NSPoint(x: paneX(9), y: foldRow.midY), in: reader, window: window, button: .leftMouseDown)
             let foldHit = [reader.foldClick?(outsideFold), reader.foldClick?(insideFold)]
             try check(foldHit == [false, true],
                       "Folded row did not follow the left edge at \(width): \(foldHit), row=\(foldRow), viewport=\(clip.documentVisibleRect)")
@@ -306,6 +322,7 @@ import Darwin
                             "tableDocumentWidth": documentWidth, "citationMenus": citationMenus,
                             "footerWidth": footerWidth, "footerRowHeight": footerRow.height,
                             "footerDividerOffset": CGFloat(dividerY) - footerOrigin.y, "headingInkDelta": headingDelta,
+                            "readerRegions": [outerBox, historyBox, clipBox, railBox].map { [$0.minX, $0.width] },
                             "questionOrdinalInk": [firstOrdinal.minX, firstOrdinal.minY, firstOrdinal.width, firstOrdinal.height],
                             "citationOrdinalInk": [citationOrdinal.minX, citationOrdinal.minY, citationOrdinal.width, citationOrdinal.height],
                             "footerMenu": footerMenu.items.map(\.title), "foldedLeftHit": 9])

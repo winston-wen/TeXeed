@@ -18,7 +18,7 @@ PARAGRAPH = "先读取本组样本中的数据，分别比较测量前后的数�
 FORMULA = r"z^x=\operatorname{Rec}(w',c_x)"
 
 
-def seed(project, core, with_practice):
+def seed(project, core, with_practice, ordinary=False):
     first_blocks = []
     for section in range(1, 16):
         first_blocks.extend((f"## 测量 {section}", PARAGRAPH * 2, f"$$\n{FORMULA}\n$$",
@@ -41,8 +41,9 @@ def seed(project, core, with_practice):
                 "Segments": steps + [{"Id": "answer", "Kind": "final", "Text": body, "CreatedAt": STAMP}]}
 
     first_turn = turn(1, "读一遍实验记录。", first)
-    first_turn["RevisionHistory"] = [{"Id": "revised", "Author": "user", "At": STAMP,
-                                      "Rows": rows, "Sources": {"answer": first}}]
+    if not ordinary:
+        first_turn["RevisionHistory"] = [{"Id": "revised", "Author": "user", "At": STAMP,
+                                          "Rows": rows, "Sources": {"answer": first}}]
     short = f"{PARAGRAPH}\n\n{TABLE}\n\n{PARAGRAPH}\n\n{{{{radio:method:distance:记录距离}}}}\n\n{{{{radio:method:time:记录时间}}}}"
     turns = [first_turn] + [turn(n, f"第 {n} 组怎样读取？", short, n % 4 + 3) for n in range(2, 12)]
     if with_practice:
@@ -90,7 +91,8 @@ def main():
     baseline.add_argument("--baseline-sources", type=Path)
     baseline.add_argument("--baseline-executable", type=Path)
     parser.add_argument("--with-practice", action="store_true")
-    parser.add_argument("--mode", default="all", choices=("all", "motion", "live"))
+    parser.add_argument("--ordinary-first-turn", action="store_true")
+    parser.add_argument("--mode", default="all", choices=("all", "motion", "live", "geometry"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
@@ -98,7 +100,7 @@ def main():
     project, core, home = (run / folder for folder in ("ColdProject", "core", "home"))
     project.mkdir()
     home.mkdir()
-    store = seed(project, core, args.with_practice)
+    store = seed(project, core, args.with_practice, args.ordinary_first_turn)
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
     if args.with_practice:
@@ -119,6 +121,8 @@ def main():
                                     timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
+            if not args.measure and args.mode == "geometry":
+                (run / "geometry.json").write_text(json.dumps(json.loads(result.stdout), indent=2, ensure_ascii=False) + "\n")
             if args.measure:
                 pair[name] = json.loads(result.stdout.splitlines()[0])
         if args.measure and sample:

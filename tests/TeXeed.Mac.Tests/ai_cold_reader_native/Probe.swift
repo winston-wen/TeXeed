@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 @main @MainActor
 private struct ColdReaderProbe {
@@ -39,7 +40,7 @@ private struct ColdReaderProbe {
             ProcessInfo.processInfo.environment["TEXEED_RECORD_COLD_BASELINE"] == "1"
         // The original 1060-point request was capped by the test display; size the
         // fixture explicitly to KUMA's 566.87-DIP reader with current AppKit chrome.
-        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 860, height: 726),
+        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 876, height: 726),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
@@ -64,6 +65,58 @@ private struct ColdReaderProbe {
         reader.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let loadMs = milliseconds(since: start)
         try await Task.sleep(for: .milliseconds(220))
+        if mode == "geometry" {
+            var runs: [[String: Any]] = []
+            for width: CGFloat in [970, 876, 860, 520, 970] {
+                pane.setFrameSize(NSSize(width: width, height: pane.bounds.height))
+                pane.layoutSubtreeIfNeeded()
+                try await Task.sleep(for: .milliseconds(145))
+                let clip = scroll.contentView
+                clip.scroll(to: .zero)
+                scroll.reflectScrolledClipView(clip)
+                let source = storage.string as NSString
+                let target = source.range(of: "先读取本组样本中的数据")
+                try check(target.location != NSNotFound, "missing common WPF paragraph")
+                let paragraphRange = source.paragraphRange(for: target)
+                let glyphs = manager.glyphRange(forCharacterRange: paragraphRange, actualCharacterRange: nil)
+                let style = try require(storage.attribute(.paragraphStyle, at: target.location, effectiveRange: nil) as? NSParagraphStyle,
+                                        "missing paragraph style")
+                let origin = reader.textContainerOrigin
+                let font = try require(storage.attribute(.font, at: target.location, effectiveRange: nil) as? NSFont,
+                                       "missing actual paragraph font")
+                var lines: [[String: Any]] = []
+                manager.enumerateLineFragments(forGlyphRange: glyphs) { frame, _, _, glyphRange, _ in
+                    let chars = manager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+                    let raw = source.substring(with: chars)
+                    let value = raw.trimmingCharacters(in: .newlines)
+                    guard !value.isEmpty else { return }
+                    let length = (value as NSString).length
+                    func mark(at character: Int) -> [[CGFloat]] {
+                        let location = NSRange(location: character, length: 1)
+                        let target = manager.glyphRange(forCharacterRange: location, actualCharacterRange: nil)
+                        let cell = reader.convert(manager.boundingRect(forGlyphRange: target, in: container)
+                            .offsetBy(dx: origin.x, dy: origin.y), to: pane)
+                        let line = CTLineCreateWithAttributedString(storage.attributedSubstring(from: location))
+                        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+                        return [[cell.minX, cell.maxX], [cell.minX + ink.minX, cell.minX + ink.maxX]]
+                    }
+                    lines.append(["text": value, "count": length, "fragmentY": frame.minY + origin.y,
+                                  "first": mark(at: chars.location), "last": mark(at: chars.location + length - 1)])
+                }
+                let clipBox = clip.convert(clip.bounds, to: pane)
+                let lineWidth = container.containerSize.width - style.headIndent + style.tailIndent
+                let expectedFirstLine: [CGFloat: Int] = [520: 21, 860: 40, 876: 41, 970: 46]
+                try check(abs(pane.bounds.width - width) < 0.5 && abs(clipBox.minX - 8) < 0.5 &&
+                          abs(clipBox.width - (width - 44)) < 0.5 && abs(lineWidth - (width - 135)) < 0.5 &&
+                          lines.first?["count"] as? Int == expectedFirstLine[width],
+                          "common WPF paragraph or reading frame differs at \(width): \(clipBox), \(lineWidth), \(lines)")
+                runs.append(["paneWidth": pane.bounds.width, "clip": [clipBox.minX, clipBox.width],
+                             "lineWidth": lineWidth,
+                             "fontName": font.fontName, "pointSize": font.pointSize, "lines": lines])
+            }
+            print(String(decoding: try JSONSerialization.data(withJSONObject: runs, options: [.sortedKeys]), as: UTF8.self))
+            return
+        }
 
         let text = storage.string as NSString
         let regex = try NSRegularExpression(pattern: #"(?m)^\[(\d+)\]"#)
@@ -126,8 +179,8 @@ private struct ColdReaderProbe {
         }
         let initial = try sample("cold bottom")
         try check(initial.turn >= 8, "did not start among late turns: \(initial)")
-        try check(abs(container.containerSize.width - 832) <= 1 && abs(viewport().height - 566.87) <= 1,
-                  "Win/Mac reader geometry differs: lane \(container.containerSize.width), viewport \(viewport().height)")
+        try check((measuringOldBuild || abs(viewport().width - 832) <= 1) && abs(viewport().height - 566.71) <= 1,
+                  "Win/Mac reader viewport differs: \(viewport().size)")
         if mode != "live" {
             var previous = initial
             var visited = Set([initial.turn])

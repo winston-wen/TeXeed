@@ -2522,3 +2522,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### AI 阅读区反向滚动与停手
 
 构建 124 在竖向输入事件内应用位移，避免旧 AppKit 队列延迟合并最后几格。Windows 单格为 48 点；精确手势及系统送出的惯性事件按实量移动。横向滚动由原公式和表格控件处理。冷首轮复测检查实际文字与轮次边界、反向后 28 帧、显式跳转，另验生成时离开底部和落盘。历史材料中的 832 点分别是 AppKit 文本容器和 WPF 视口，不能当成两端正文实际行宽。 [KUMA 参考、AppKit 轨迹与交错性能结果](../tests/performance-baselines/macos-ai-cold-wheel-20261207/README.md)
+
+### AI 阅读区的横向容器与公式编号
+
+构建 125 在 AppKit 和原型分开布置阅读容器、历史滚动控件、内层视口与 14 点竖轨，保持原有正文首字与折行。在 KUMA 与 AppKit 共用的普通答复和整理稿中，四档宽度的首行末字相同，首字墨迹范围均为 x=56.864–73.010。独立公式视口从 x=128 开始，尾号右端距 AI 栏右侧 101 点。调整阅读区高度时不会临时套用另一种轨宽。 [KUMA 递归边界](../tests/performance-baselines/windows-ai-composer-2235abb6/reading-shell.md) · [Mac、原型与配对数据](../tests/performance-baselines/macos-ai-reading-shell-20261207/README.md)

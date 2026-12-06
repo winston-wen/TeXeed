@@ -474,10 +474,14 @@ private struct AIResizeProbe {
     private static func effectiveWidth(of reader: NSTextView) -> CGFloat {
         guard let container = reader.textContainer else { return reader.bounds.width }
         #if !TEXEED_RESIZE_BASELINE
-        if let scroll = reader.enclosingScrollView {
-            let inset = reader.textContainerInset.width + container.lineFragmentPadding
-            return AIReadingLanes(panelWidth: scroll.bounds.width, viewportWidth: scroll.contentSize.width,
-                                  textInset: inset, turnCount: 2).answerWidth
+        let source = (reader.string as NSString).range(of: prefix)
+        if source.location != NSNotFound,
+           let style = reader.textStorage?.attribute(.paragraphStyle, at: source.location, effectiveRange: nil) as? NSParagraphStyle {
+            return container.containerSize.width - style.headIndent + style.tailIndent - 2 * container.lineFragmentPadding
+        }
+        if let scroll = reader.enclosingScrollView, scroll.accessibilityIdentifier() == "TeXeed.AI.ReadingHistoryScroll" {
+            // Before the answer arrives the native scroll frame already has its 30-point outer inset.
+            return max(0, scroll.bounds.width - 105)
         }
         #endif
         return container.containerSize.width - container.lineFragmentPadding * 2

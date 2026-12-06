@@ -1,0 +1,488 @@
+{
+  "baseline": "84d0be9c",
+  "candidateBundleBuild": 125,
+  "pairs": {
+    "painted": [
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4540768,
+            "initialMilliseconds": 7.722542,
+            "paneWidth": 620,
+            "settledMilliseconds": 10.343124999999986,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1127296,
+            "initialMilliseconds": 2.463667,
+            "paneWidth": 430,
+            "settledMilliseconds": 10.800000000000011,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4534368,
+            "initialMilliseconds": 7.90275,
+            "paneWidth": 620,
+            "settledMilliseconds": 14.145542000000006,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1115616,
+            "initialMilliseconds": 2.194208,
+            "paneWidth": 430,
+            "settledMilliseconds": 5.218041999999997,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4533840,
+            "initialMilliseconds": 7.9025,
+            "paneWidth": 620,
+            "settledMilliseconds": 10.300792000000001,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1120992,
+            "initialMilliseconds": 2.236291,
+            "paneWidth": 430,
+            "settledMilliseconds": 4.6063330000000065,
+            "visibleControls": 25
+          }
+        },
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4539056,
+            "initialMilliseconds": 7.568292,
+            "paneWidth": 620,
+            "settledMilliseconds": 10.549749999999989,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1014208,
+            "initialMilliseconds": 2.308917,
+            "paneWidth": 430,
+            "settledMilliseconds": 10.318292000000014,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4532144,
+            "initialMilliseconds": 9.6575,
+            "paneWidth": 620,
+            "settledMilliseconds": 21.960667,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1123344,
+            "initialMilliseconds": 2.189417,
+            "paneWidth": 430,
+            "settledMilliseconds": 5.470583000000005,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4540912,
+            "initialMilliseconds": 7.772417,
+            "paneWidth": 620,
+            "settledMilliseconds": 11.978375,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -996608,
+            "initialMilliseconds": 2.383791,
+            "paneWidth": 430,
+            "settledMilliseconds": 8.291249999999991,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4531728,
+            "initialMilliseconds": 8.035959,
+            "paneWidth": 620,
+            "settledMilliseconds": 20.18783400000001,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1008144,
+            "initialMilliseconds": 2.452666,
+            "paneWidth": 430,
+            "settledMilliseconds": 13.140958000000012,
+            "visibleControls": 25
+          }
+        },
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4538128,
+            "initialMilliseconds": 10.299541,
+            "paneWidth": 620,
+            "settledMilliseconds": 14.362041000000005,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1011664,
+            "initialMilliseconds": 2.215625,
+            "paneWidth": 430,
+            "settledMilliseconds": 5.902917000000002,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4535856,
+            "initialMilliseconds": 7.59375,
+            "paneWidth": 620,
+            "settledMilliseconds": 12.678167000000002,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1124192,
+            "initialMilliseconds": 2.7655,
+            "paneWidth": 430,
+            "settledMilliseconds": 6.149292000000003,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4536272,
+            "initialMilliseconds": 8.376917,
+            "paneWidth": 620,
+            "settledMilliseconds": 11.708917000000014,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1131888,
+            "initialMilliseconds": 3.15525,
+            "paneWidth": 430,
+            "settledMilliseconds": 4.322708000000006,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4533872,
+            "initialMilliseconds": 8.316916,
+            "paneWidth": 620,
+            "settledMilliseconds": 10.913125000000008,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1000176,
+            "initialMilliseconds": 2.230458,
+            "paneWidth": 430,
+            "settledMilliseconds": 12.668167000000011,
+            "visibleControls": 25
+          }
+        },
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4543504,
+            "initialMilliseconds": 7.832792,
+            "paneWidth": 620,
+            "settledMilliseconds": 18.890417000000014,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1135152,
+            "initialMilliseconds": 2.152458,
+            "paneWidth": 430,
+            "settledMilliseconds": 12.609916999999996,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4534592,
+            "initialMilliseconds": 7.687292,
+            "paneWidth": 620,
+            "settledMilliseconds": 11.546208000000007,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1012384,
+            "initialMilliseconds": 2.262792,
+            "paneWidth": 430,
+            "settledMilliseconds": 3.341000000000008,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4538000,
+            "initialMilliseconds": 8.036166,
+            "paneWidth": 620,
+            "settledMilliseconds": 12.287624999999991,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1003200,
+            "initialMilliseconds": 2.162084,
+            "paneWidth": 430,
+            "settledMilliseconds": 4.936624999999992,
+            "visibleControls": 25
+          }
+        }
+      }
+    ],
+    "layout": [
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4327376,
+            "initialMilliseconds": 7.712167,
+            "paneWidth": 620,
+            "settledMilliseconds": 9.753250000000008,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1133104,
+            "initialMilliseconds": 2.1015,
+            "paneWidth": 430,
+            "settledMilliseconds": 8.65549999999999,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4316192,
+            "initialMilliseconds": 8.093,
+            "paneWidth": 620,
+            "settledMilliseconds": 16.799499999999995,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1006960,
+            "initialMilliseconds": 2.157125,
+            "paneWidth": 430,
+            "settledMilliseconds": 12.245417000000003,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4315456,
+            "initialMilliseconds": 8.297292,
+            "paneWidth": 620,
+            "settledMilliseconds": 8.733916999999991,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1002432,
+            "initialMilliseconds": 2.114083,
+            "paneWidth": 430,
+            "settledMilliseconds": 3.2576660000000004,
+            "visibleControls": 25
+          }
+        },
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4322192,
+            "initialMilliseconds": 7.726,
+            "paneWidth": 620,
+            "settledMilliseconds": 8.879500000000007,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1021344,
+            "initialMilliseconds": 2.267916,
+            "paneWidth": 430,
+            "settledMilliseconds": 12.342415999999986,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4308448,
+            "initialMilliseconds": 8.349958,
+            "paneWidth": 620,
+            "settledMilliseconds": 8.984125000000006,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1122752,
+            "initialMilliseconds": 2.537458,
+            "paneWidth": 430,
+            "settledMilliseconds": 9.035416999999995,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4319984,
+            "initialMilliseconds": 7.748541,
+            "paneWidth": 620,
+            "settledMilliseconds": 17.823499999999996,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1124992,
+            "initialMilliseconds": 2.1035,
+            "paneWidth": 430,
+            "settledMilliseconds": 4.991624999999999,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4317568,
+            "initialMilliseconds": 11.364875,
+            "paneWidth": 620,
+            "settledMilliseconds": 14.185207999999989,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -997600,
+            "initialMilliseconds": 2.119584,
+            "paneWidth": 430,
+            "settledMilliseconds": 9.940292,
+            "visibleControls": 25
+          }
+        },
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4320944,
+            "initialMilliseconds": 7.498167,
+            "paneWidth": 620,
+            "settledMilliseconds": 17.569084000000004,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1139888,
+            "initialMilliseconds": 2.102042,
+            "paneWidth": 430,
+            "settledMilliseconds": 9.833499999999987,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4340752,
+            "initialMilliseconds": 9.943583,
+            "paneWidth": 620,
+            "settledMilliseconds": 12.420166999999992,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1018640,
+            "initialMilliseconds": 2.112458,
+            "paneWidth": 430,
+            "settledMilliseconds": 9.071458000000007,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4308112,
+            "initialMilliseconds": 8.668667,
+            "paneWidth": 620,
+            "settledMilliseconds": 10.938958000000014,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1006048,
+            "initialMilliseconds": 2.118167,
+            "paneWidth": 430,
+            "settledMilliseconds": 5.868957999999992,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4316288,
+            "initialMilliseconds": 7.895541,
+            "paneWidth": 620,
+            "settledMilliseconds": 8.961999999999989,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1135264,
+            "initialMilliseconds": 2.24975,
+            "paneWidth": 430,
+            "settledMilliseconds": 12.181375000000003,
+            "visibleControls": 25
+          }
+        },
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4331920,
+            "initialMilliseconds": 8.676334,
+            "paneWidth": 620,
+            "settledMilliseconds": 11.075542000000013,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1020592,
+            "initialMilliseconds": 2.101417,
+            "paneWidth": 430,
+            "settledMilliseconds": 11.854417000000012,
+            "visibleControls": 25
+          }
+        }
+      },
+      {
+        "candidate": {
+          "620": {
+            "heapDeltaBytes": 4334928,
+            "initialMilliseconds": 9.2385,
+            "paneWidth": 620,
+            "settledMilliseconds": 10.329417000000007,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1011104,
+            "initialMilliseconds": 2.219916,
+            "paneWidth": 430,
+            "settledMilliseconds": 7.0277499999999975,
+            "visibleControls": 25
+          }
+        },
+        "baseline": {
+          "620": {
+            "heapDeltaBytes": 4322272,
+            "initialMilliseconds": 7.773166,
+            "paneWidth": 620,
+            "settledMilliseconds": 17.849500000000006,
+            "visibleControls": 25
+          },
+          "430": {
+            "heapDeltaBytes": -1009296,
+            "initialMilliseconds": 2.125708,
+            "paneWidth": 430,
+            "settledMilliseconds": 7.953583000000009,
+            "visibleControls": 25
+          }
+        }
+      }
+    ]
+  },
+  "macOS": "27.2.1 (26B7131)",
+  "warmupPairsEachMode": 1
+}

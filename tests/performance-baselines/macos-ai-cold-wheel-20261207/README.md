@@ -6,7 +6,7 @@
 
 ## KUMA 观察
 
-Windows 0.6.20 `2235abb6` 的原样 `--ai-cold-wheel-only` 和正式主窗的隔离 HWND 均成功。主窗 1220 × 809 DIP，AI 栏 876 × 727 DIP；正文框宽 785、实际排版布局宽 775 DIP。阅读区上方依次为 40 DIP 标题、42 DIP 标签、35.29 DIP 会话导航及 4 DIP 顶距；底部为 121 DIP 编辑分区（1 分界／81 编辑／39 操作）。第 58 格显示第 15 节公式，第 59 格视口中心进入首轮，第 64 格停手时「并」在视口 y=266.39，公式顶边在屏幕 y=527、904 像素，约 363／835 ms 后均不动。反向八格移动 384 DIP，无延迟补移；跳到第 10 轮时轮顶对齐视口顶。首轮 SVG 已缓存，首次滚近才完成视口外的正文布局；未测无缓存 TeX 制作。原始记录在 KUMA `artifacts/windows-mac-ai-cold-wheel-20261207/final/project-window-wm-capture/evidence.json`。
+Windows 0.6.20 `2235abb6` 的原样 `--ai-cold-wheel-only` 和正式主窗的隔离 HWND 均成功。主窗 1220 × 809 DIP，AI 栏 876 × 727 DIP；正文框宽 785、实际正文行盒宽 741 DIP（含右侧 34 DIP 内边距及左右各 5 DIP 文档留白的扣除）。阅读区上方依次为 40 DIP 标题、42 DIP 标签、35.29 DIP 会话导航及 4 DIP 顶距；底部为 121 DIP 编辑分区（1 分界／81 编辑／39 操作）。第 58 格显示第 15 节公式，第 59 格视口中心进入首轮，第 64 格停手时「并」在视口 y=266.39，公式顶边在屏幕 y=527、904 像素，约 363／835 ms 后均不动。反向八格移动 384 DIP，无延迟补移；跳到第 10 轮时轮顶对齐视口顶。首轮 SVG 已缓存，首次滚近才完成视口外的正文布局；未测无缓存 TeX 制作。原始记录在 KUMA `artifacts/windows-mac-ai-cold-wheel-20261207/final/project-window-wm-capture/evidence.json`。
 
 ## 阅读位置
 
