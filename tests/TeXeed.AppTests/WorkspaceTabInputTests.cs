@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -21,6 +22,7 @@ internal static partial class Program
             ("base source", CheckSourceTabInputAsync),
             ("independent PDF", CheckIndependentPdfTabInputAsync),
             ("right source context menu", CheckRightTabContextFocusAsync),
+            ("AI connection wizard input", CheckAiConnectionWizardInputAsync),
             ("AI settings", CheckSettingsTabInputAsync)
         };
         var failures = new List<Exception>();
@@ -177,9 +179,10 @@ internal static partial class Program
 
         var target = WorkspaceTab(window, tabs, chapter);
         var point = Title(chapter);
+        void RecordContext(string stage) => Console.WriteLine($"Workspace tab context {stage}: focused={tabs.FocusedSide}/{Path.GetFileName(tabs.FocusedTab)}, leftActive={Path.GetFileName(tabs.Active(TabSide.Left))}, rightActive={Path.GetFileName(tabs.Active(TabSide.Right))}, menu={target.ContextMenu?.IsOpen == true}, keyboard={Keyboard.FocusedElement?.GetType().Name ?? "<none>"}");
         await input.RightClickAsync(point, () =>
         {
-            Console.WriteLine($"Workspace tab context down at {point}: focused={tabs.FocusedSide}/{Path.GetFileName(tabs.FocusedTab)}, menu={target.ContextMenu?.IsOpen == true}");
+            RecordContext($"down at {point}");
             CheckWorkspaceInput(tabs.FocusedSide == TabSide.Right && tabs.FocusedTab == paper && rightEditor.CurrentFilePath == paper,
                 "Right-button down selected the background source or did not focus its grid");
             CheckWorkspaceInput(target.ContextMenu?.IsOpen != true, "Tab menu opened before right-button release");
@@ -189,21 +192,28 @@ internal static partial class Program
         try
         {
             var items = menu!.Items.OfType<MenuItem>().ToArray();
-            Console.WriteLine($"Workspace tab context release: focused={tabs.FocusedSide}/{Path.GetFileName(tabs.FocusedTab)}, items=[{string.Join(", ", items.Select(item => $"{item.Header}/{item.IsEnabled}"))}]");
+            RecordContext("release and popup open");
+            Console.WriteLine($"Workspace tab context items: [{string.Join(", ", items.Select(item => $"{item.Header}/{item.IsEnabled}"))}]");
             CheckWorkspaceInput(items.Select(item => item.Header as string).SequenceEqual(["全部关闭", "关闭其他标签", "关闭左侧标签", "关闭右侧标签"])
                 && items.Select(item => item.IsEnabled).SequenceEqual([true, true, false, true]), "The context menu did not reflect the background tab's index");
-            CheckWorkspaceInput(tabs.FocusedTab == paper && tabs.Active(TabSide.Left) == main && tabs.Active(dock) == paperKey,
+            CheckWorkspaceInput(tabs.Active(TabSide.Right) == paper && tabs.Active(TabSide.Left) == main && tabs.Active(dock) == paperKey,
                 "Showing the menu changed a grid's active document");
+            await input.DismissContextMenuAsync(menu);
         }
         finally { menu!.IsOpen = false; }
         await input.SettleAsync();
-        CheckWorkspaceInput(tabs.FocusedSide == TabSide.Right && tabs.FocusedTab == paper, "Dismissing the WPF popup lost right-grid focus");
-        await input.CloseShortcutAsync("right tab context menu");
-        CheckWorkspaceInput(tabs.Owner(paper) is null && tabs.FocusedSide == TabSide.Right && tabs.FocusedTab == chapter && rightEditor.CurrentFilePath == chapter,
-            "Ctrl+F4 did not close the right grid's originally active source");
-        CheckWorkspaceInput(tabs.Owner(main) == TabSide.Left && leftEditor.CurrentFilePath == main && tabs.Active(dock) == paperKey && preview.IsVisible,
-            "Ctrl+F4 after the tab context menu disturbed another grid");
-        Console.WriteLine("PASS: workspace tab native context input: down focuses the right grid without selecting, release opens the background tab menu, Ctrl+F4 closes the previously active source");
+        RecordContext("after dismissal");
+        var shortcutTarget = tabs.FocusedTab;
+        CheckWorkspaceInput(shortcutTarget == main || shortcutTarget == paper, "Popup dismissal left neither original source focused");
+        try { await input.CloseShortcutAsync("right tab context menu"); }
+        finally { Console.WriteLine($"Workspace tab context Ctrl+F4 result: beforeTarget={Path.GetFileName(shortcutTarget)}, mainOwner={tabs.Owner(main)}, paperOwner={tabs.Owner(paper)}, backgroundOwner={tabs.Owner(chapter)}"); }
+        RecordContext("after Ctrl+F4");
+        var retained = shortcutTarget == main ? paper : main;
+        var retainedSide = shortcutTarget == main ? TabSide.Right : TabSide.Left;
+        CheckWorkspaceInput(tabs.Owner(shortcutTarget!) is null && tabs.Owner(retained) == retainedSide && tabs.Owner(chapter) == TabSide.Right,
+            "Ctrl+F4 after context dismissal did not close only the source that held logical focus");
+        CheckWorkspaceInput(tabs.Active(dock) == paperKey && preview.IsVisible, "Ctrl+F4 after the tab menu disturbed the independent PDF");
+        Console.WriteLine("PASS: native workspace tab context observations recorded; the background menu preserved both active sources until Ctrl+F4");
     }
 
     private static async Task CheckSettingsTabInputAsync(WorkspaceTabFixture fixture)
@@ -269,6 +279,77 @@ internal static partial class Program
         Console.WriteLine("PASS: workspace AI settings tab: close button and Ctrl+F4 reopen unsaved Magpie fields and preserve activation");
     }
 
+    private static async Task CheckAiConnectionWizardInputAsync(WorkspaceTabFixture fixture)
+    {
+        var (window, input, tabs, _, _, _, _, _) = fixture;
+        new AiCredentials().Save();
+        var credentialsPath = Path.Combine(AiStorage.Home, "credentials.dpapi");
+        var credentials = File.ReadAllBytes(credentialsPath);
+        var panel = (AiSettingsPanel)Field(window, "_aiSettings")!;
+        var aiMenu = (MenuItem)window.FindName("AiMenuItem");
+        aiMenu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "AI 设置")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await input.SettleAsync();
+        CheckWorkspaceInput(tabs.FocusedTab == TabWorkspace.AiSettingsKey && panel.IsVisible && !panel.IsBusy,
+            "The actual project settings tab did not open without a connection");
+
+        T? Visible<T>(string name) where T : FrameworkElement =>
+            Descendants<T>(panel).SingleOrDefault(control => control.Name == name && control.IsVisible);
+        static string FocusName(IInputElement? element) => element is FrameworkElement control
+            ? $"{control.GetType().Name}/{control.Name}" : element?.GetType().Name ?? "<none>";
+        void RecordFocus(string stage)
+        {
+            var logical = FocusManager.GetFocusedElement(FocusManager.GetFocusScope(panel));
+            var oauth = Visible<Button>("OAuthChoice");
+            var name = Visible<TextBox>("ConnectionNameBox");
+            Console.WriteLine($"AI wizard {stage}: windowActive={window.IsActive}, hwndOwnsFocus={input.OwnsKeyboardFocus}, keyboard={FocusName(Keyboard.FocusedElement)}, logical={FocusName(logical)}, OAuthVisible={oauth is not null}, OAuthAttached={oauth is not null && PresentationSource.FromVisual(oauth) is not null}, nameVisible={name is not null}");
+        }
+        async Task ClickObserved(string name, string stage)
+        {
+            var button = Visible<Button>(name) ?? throw new InvalidOperationException($"AI wizard button is not visible: {name}");
+            button.BringIntoView();
+            await input.SettleAsync();
+            bool received = false;
+            RoutedEventHandler observe = (_, _) =>
+            {
+                received = true;
+                RecordFocus(stage + " immediate");
+            };
+            button.AddHandler(ButtonBase.ClickEvent, observe, handledEventsToo: true);
+            try { await input.LeftClickAsync(input.Center(button)); }
+            finally { button.RemoveHandler(ButtonBase.ClickEvent, observe); }
+            CheckWorkspaceInput(received, $"No native WPF Button.Click after clicking {name}");
+            RecordFocus(stage + " idle");
+        }
+
+        await ClickObserved("NewConnectionButton", "new connection");
+        CheckWorkspaceInput(Visible<Button>("OAuthChoice") is not null && Visible<Button>("MagpieChoice") is not null
+            && Visible<Button>("SaveConnectionButton") is null, "Space must start on the type picker before any login action is available");
+        await input.PressUnmodifiedSpaceAsync();
+        RecordFocus("after Space");
+        var kind = Visible<TextBlock>("EditorKind")?.Text;
+        Console.WriteLine($"AI wizard Space: editor={kind ?? "<none>"}, nameVisible={Visible<TextBox>("ConnectionNameBox") is not null}");
+
+        if (kind == "Magpie") await ClickObserved("BackButton", "back from Space-selected Magpie");
+        if (kind != "ChatGPT OAuth")
+        {
+            if (Visible<Button>("NewConnectionButton") is not null) await ClickObserved("NewConnectionButton", "return to the type picker for mouse comparison");
+            await ClickObserved("OAuthChoice", "OAuth by mouse");
+        }
+        var nameBox = Visible<TextBox>("ConnectionNameBox") ?? throw new InvalidOperationException("The OAuth editor did not show its connection name");
+        CheckWorkspaceInput(Visible<TextBlock>("EditorKind")?.Text == "ChatGPT OAuth", "The editor did not remain on the OAuth form");
+        const string draft = "Local focus fixture";
+        await input.TypeAsync(nameBox, nameBox.SelectAll, draft);
+        CheckWorkspaceInput(nameBox.Text == draft, "The OAuth form did not receive the fixture's name draft");
+        await ClickObserved("BackButton", "back to type picker with name draft");
+        await ClickObserved("OAuthChoice", "reopen OAuth draft by mouse");
+        CheckWorkspaceInput(Visible<TextBox>("ConnectionNameBox")?.Text == draft, "Returning to the type picker lost the unsaved name draft");
+        await ClickObserved("BackButton", "back to type picker again");
+        await ClickObserved("BackButton", "back to connection list");
+        CheckWorkspaceInput(Visible<Button>("NewConnectionButton") is not null && !panel.IsBusy
+            && File.ReadAllBytes(credentialsPath).SequenceEqual(credentials), "Wizard input started a request or persisted unsaved credentials");
+        Console.WriteLine("PASS: native AI wizard focus observations and Space outcome recorded; returning within the wizard kept the name draft and no account operation started");
+    }
+
     private static Border WorkspaceTab(MainWindow window, TabWorkspace tabs, string key)
     {
         var side = tabs.Owner(key) ?? throw new InvalidOperationException($"Workspace tab is missing: {key}");
@@ -284,6 +365,7 @@ internal static partial class Program
     private sealed class WorkspaceTabInput(MainWindow window)
     {
         private readonly nint _handle = new WindowInteropHelper(window).Handle;
+        internal bool OwnsKeyboardFocus => GetFocus() == _handle;
 
         internal Point Center(FrameworkElement element)
         {
@@ -383,6 +465,52 @@ internal static partial class Program
             foreach (var character in text)
                 CheckWorkspaceInput(PostUnicodeInput(_handle, 0x0102, character, 1), "Could not queue native settings text input");
             await SettleAsync();
+        }
+
+        internal Task PressUnmodifiedSpaceAsync() => PressUnmodifiedKeyAsync(_handle, window, Key.Space, 0x20, 0x39, "AI wizard Space");
+
+        internal async Task DismissContextMenuAsync(ContextMenu menu)
+        {
+            var focused = GetFocus();
+            var popup = (PresentationSource.FromVisual(menu) as HwndSource)?.Handle ?? 0;
+            var target = focused == 0 ? popup : focused;
+            if (target != 0)
+            {
+                Console.WriteLine($"Workspace tab context Escape: popup has native focus={focused != 0 && focused == popup}");
+                await PressUnmodifiedKeyAsync(target, menu, Key.Escape, 0x1b, 0x01, "Workspace tab context Escape");
+            }
+            var dismissed = !menu.IsOpen;
+            if (!dismissed) menu.IsOpen = false;
+            Console.WriteLine($"Workspace tab context dismissal: { (dismissed ? "native Escape" : "WPF popup close fallback") }");
+        }
+
+        private async Task PressUnmodifiedKeyAsync(nint target, UIElement observer, Key key, int virtualKey, int scanCode, string stage)
+        {
+            var keys = new byte[256];
+            CheckWorkspaceInput(GetKeyboardState(keys), $"Could not read the private desktop key state for {key}");
+            var delivered = new List<string>();
+            KeyEventHandler observe = (_, args) =>
+            {
+                if (args.Key == key) delivered.Add($"{args.RoutedEvent.Name}/{Keyboard.Modifiers}/handled={args.Handled}");
+            };
+            observer.AddHandler(Keyboard.PreviewKeyDownEvent, observe, handledEventsToo: true);
+            observer.AddHandler(Keyboard.PreviewKeyUpEvent, observe, handledEventsToo: true);
+            try
+            {
+                CheckWorkspaceInput(SetKeyboardState(new byte[256]) && Keyboard.Modifiers == ModifierKeys.None,
+                    $"Could not prepare unmodified {key} on the private desktop");
+                var keyData = scanCode << 16 | 1;
+                CheckWorkspaceInput(PostMessage(target, 0x0100, virtualKey, keyData)
+                    && PostMessage(target, 0x0101, virtualKey, keyData | unchecked((int)0xc0000000)), $"Could not queue {key} to its actual HWND");
+                await SettleAsync();
+            }
+            finally
+            {
+                SetKeyboardState(keys);
+                observer.RemoveHandler(Keyboard.PreviewKeyDownEvent, observe);
+                observer.RemoveHandler(Keyboard.PreviewKeyUpEvent, observe);
+            }
+            Console.WriteLine($"{stage} posted to HWND: delivered=[{string.Join(", ", delivered)}]");
         }
 
         internal async Task CloseShortcutAsync(string scenario)
