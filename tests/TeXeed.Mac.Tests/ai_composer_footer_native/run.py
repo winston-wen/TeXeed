@@ -79,6 +79,7 @@ def main():
         if index:
             pairs.append(pair)
     output = {"baseline": args.baseline, "widths": [850, 540, 380, 260], "pixelScale": 4,
+              "captionWidths": [572, 490, 380, 520, 260],
               "warmupPairs": 1, "settleMs": 36, "pairs": pairs}
     (run / "paired.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n")
     for phase in (("open", "widen", "narrow") if pairs else ()):

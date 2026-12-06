@@ -552,6 +552,11 @@ enum AIKeychain {
             liveContextUsage = nil
         }
         showFollowUps(next?.followUps, reset: replacingConversation)
+        referencesButton.title = "引用 · \(next?.references.count ?? 0)"
+        let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
+        attachmentsButton.title = "附件 · \(attachmentCount)"
+        permissionButton.title = next?.permission.label ?? "只读"
+        permissionButton.toolTip = next?.permission.description
         updateComposerPreferences()
         if replaceDraft || replacingConversation {
             loadingDraft = true
@@ -561,12 +566,7 @@ enum AIKeychain {
         }
         if replacingConversation { composer.resetDraftUndo() }
         composer.isEditable = next != nil && !savingFollowUps
-        referencesButton.title = "引用 · \(next?.references.count ?? 0)"
-        let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
-        attachmentsButton.title = "附件 · \(attachmentCount)"
         bookmarkShelf?.update(next, liveTurn: bookmarkableLiveTurn)
-        permissionButton.title = next?.permission.label ?? "只读"
-        permissionButton.toolTip = next?.permission.description
         updateBranchNavigation(conversations.map(AIConversationRelation.init))
         for control in [referencesButton, attachmentsButton, addAttachment] { control.isEnabled = next != nil && !savingFollowUps }
         relationButton.isEnabled = next != nil
@@ -938,6 +938,7 @@ enum AIKeychain {
             input.leadingAnchor.constraint(equalTo: editorArea.leadingAnchor),
             input.trailingAnchor.constraint(equalTo: editorArea.trailingAnchor)
         ])
+        input.attachRail(to: editorArea)
         composer.isRichText = false
         composer.registerForDraggedTypes(composer.registeredDraggedTypes + AIComposer.attachmentDropTypes)
         composer.allowsUndo = true
@@ -1014,15 +1015,18 @@ enum AIKeychain {
         AIComposerFooterIcon.install(AIComposerFooterIcon.add, on: addAttachment)
         AIComposerFooterIcon.install(AIComposerFooterIcon.send, on: sendButton)
         AIComposerFooterIcon.install(AIComposerFooterIcon.stop, on: stopButton)
-        for button in [referencesButton, attachmentsButton] {
+        for button in [referencesButton, attachmentsButton, modelButton, effortButton, permissionButton] {
             button.font = .systemFont(ofSize: 13)
             button.heightAnchor.constraint(equalToConstant: 24).isActive = true
         }
+        for button in [modelButton, effortButton, permissionButton] {
+            button.cell?.lineBreakMode = .byTruncatingTail
+        }
         referencesButton.setAccessibilityIdentifier("TeXeed.AI.References")
         attachmentsButton.setAccessibilityIdentifier("TeXeed.AI.Attachments")
-        let footer = AIComposerFooter(left: [addAttachment, permissionButton, referencesButton, attachmentsButton],
-                                      right: [contextUsage, connectionName, modelButton, effortButton, stopButton, sendButton],
-                                      connection: connectionName, permission: permissionButton, model: modelButton, effort: effortButton)
+        let footer = AIComposerFooter(add: addAttachment, permission: permissionButton, references: referencesButton,
+                                      attachments: attachmentsButton, usage: contextUsage, connection: connectionName,
+                                      model: modelButton, effort: effortButton, send: sendButton, stop: stopButton)
         composerFooter = footer
         attach(footer, to: composerContent)
         footer.refreshSize(panelWidth: bounds.width)
@@ -1031,11 +1035,6 @@ enum AIKeychain {
         modelButton.setAccessibilityLabel("AI 对话模型")
         effortButton.setAccessibilityLabel("AI 推理强度")
         permissionButton.setAccessibilityLabel("会话权限")
-        for button in [modelButton, effortButton, permissionButton] {
-            button.font = .systemFont(ofSize: 13)
-            button.cell?.lineBreakMode = .byTruncatingTail
-            button.heightAnchor.constraint(equalToConstant: 24).isActive = true
-        }
         modelButton.fire = { [weak self] in if let self { onModel?(.model, modelButton) } }
         effortButton.fire = { [weak self] in if let self { onModel?(.effort, effortButton) } }
         stopButton.fire = { [weak self] in self?.onStop?() }

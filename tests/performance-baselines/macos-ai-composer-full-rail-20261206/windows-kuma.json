@@ -1,0 +1,605 @@
+{
+  "machine": "KUMA",
+  "platform": "Windows 11 Pro 26H2 build 26300.9974",
+  "product": "TeXeed 0.6.20",
+  "commit": "2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "referenceDllSHA256": "0e69eceacaa4bfa3e95c4546a4ebfe92ba34f3c5e77a18e04569b02cd13c63b1",
+  "dpi": 192,
+  "transport": "一次性 Tailscale 地址接收端",
+  "archiveSHA256": "62207640d35e45f2d8d52cd477aa077b96a581b1bbf20220154a01082d6f5659",
+  "handoffAssetSHA256": {
+    "fonts/CascadiaMono.ttf": "08026f617eea315caca59898784e999f6cdb2d0c34d2040deeb042bcdc359fa2",
+    "fonts/CascadiaMonoItalic.ttf": "d9d23dfb03c6844448a24cf0337a657ac99965262874d2e6fb5b82ac0ac08c4d",
+    "fonts/LICENSE": "51882cd3cdba4e16f220f44ddb08a635c38c44ea6e0975db2574f4be6f958238"
+  },
+  "states": {
+    "01-empty-dark": {
+      "editor": {
+        "VerticalOffset": 0,
+        "ScrollableHeight": 0,
+        "ExtentHeight": 20,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {},
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "02-three-lines-dark": {
+      "editor": {
+        "VerticalOffset": 0,
+        "ScrollableHeight": 0,
+        "ExtentHeight": 60,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {},
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "03-overflow-top-dark": {
+      "editor": {
+        "VerticalOffset": 0,
+        "ScrollableHeight": 180,
+        "ExtentHeight": 240,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {
+        "layout": [
+          783,
+          664.5,
+          14,
+          81
+        ],
+        "track": [
+          783,
+          664.5,
+          14,
+          81
+        ],
+        "thumb": [
+          783,
+          664.5,
+          14,
+          24
+        ]
+      },
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "04-overflow-bottom-dark": {
+      "editor": {
+        "VerticalOffset": 180,
+        "ScrollableHeight": 180,
+        "ExtentHeight": 240,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {
+        "layout": [
+          783,
+          664.5,
+          14,
+          81
+        ],
+        "track": [
+          783,
+          664.5,
+          14,
+          81
+        ],
+        "thumb": [
+          783,
+          721.5,
+          14,
+          24
+        ]
+      },
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "05-reading-offset": {
+      "editor": {
+        "VerticalOffset": 180,
+        "ScrollableHeight": 180,
+        "ExtentHeight": 240,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {
+        "layout": [
+          783,
+          664.5,
+          14,
+          81
+        ],
+        "track": [
+          783,
+          664.5,
+          14,
+          81
+        ],
+        "thumb": [
+          783,
+          721.5,
+          14,
+          24
+        ]
+      },
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "06-three-lines-light": {
+      "editor": {
+        "VerticalOffset": 0,
+        "ScrollableHeight": 0,
+        "ExtentHeight": 60,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {},
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "07-processing-empty": {
+      "editor": {
+        "VerticalOffset": 0,
+        "ScrollableHeight": 0,
+        "ExtentHeight": 20,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {},
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "08-processing-draft": {
+      "editor": {
+        "VerticalOffset": 0,
+        "ScrollableHeight": 0,
+        "ExtentHeight": 20,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {},
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    },
+    "09-ready-for-popups": {
+      "editor": {
+        "VerticalOffset": 0,
+        "ScrollableHeight": 0,
+        "ExtentHeight": 20,
+        "ViewportHeight": 60
+      },
+      "verticalBar": {},
+      "controlsRelativeToPanel": {
+        "ChatRoot": [
+          0,
+          0,
+          847,
+          784.5
+        ],
+        "ReadingArea": [
+          8,
+          0,
+          825,
+          663.5
+        ],
+        "MessagesScroll": [
+          8,
+          8,
+          817,
+          655.5
+        ],
+        "ComposerBorder": [
+          0,
+          663.5,
+          847,
+          121
+        ],
+        "ComposerEditor": [
+          21,
+          664.5,
+          811,
+          81
+        ],
+        "ComposerLines": [
+          21,
+          664.5,
+          33,
+          81
+        ],
+        "Composer": [
+          54,
+          664.5,
+          743,
+          81
+        ],
+        "ComposerToolbar": [
+          21,
+          745.5,
+          811,
+          39
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms><ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>TeXeed.AppTests</AssemblyName><Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget><ApplicationManifest>Fixture.manifest</ApplicationManifest>
+    <ReleasedDir>$(MSBuildThisFileDirectory)../TeXeed-0.6.20</ReleasedDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(ReleasedDir)/TeXeed.dll;$(ReleasedDir)/TeXeed.Core.dll;$(ReleasedDir)/Markdig.dll;$(ReleasedDir)/ICSharpCode.AvalonEdit.dll;$(ReleasedDir)/PDFiumCore.dll;$(ReleasedDir)/WpfMath.dll;$(ReleasedDir)/XamlMath.Shared.dll"/>
+    <None Include="$(ReleasedDir)/Assets/**/*" Link="Assets/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="$(ReleasedDir)/Themes/**/*" Link="Themes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

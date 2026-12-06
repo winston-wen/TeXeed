@@ -258,13 +258,14 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .activity-numbers pre { text-align:right; padding-right:8px }
 
 /* The editor, pending items and two footer groups share the panel guides. */
-.composer-shell { --control-size:24px; --composer-focus:#c9798c; grid-row:4; position:relative; border-top:1px solid var(--guide); background:#332c2c; padding:0 15px 0 21px; margin:0; min-width:0; overflow:hidden }
+.composer-shell { --control-size:24px; --composer-focus:#c9798c; --composer-paper:#332c2c; grid-row:4; position:relative; border-top:1px solid var(--guide); background:var(--composer-paper); padding:0 15px 0 21px; margin:0; min-width:0; overflow:hidden }
 .composer-shell:focus-within { border-top-color:var(--composer-focus) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
 .composer-shell > .review-pinned-summary { width:100% }
 .composer-toolbar { padding:4px 11px 11px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:2px 8px }
 .composer-primary,.composer-secondary,.models { display:flex; align-items:center; min-width:0 }
-.composer-primary { gap:6px }
+.composer-primary { gap:2px 6px; flex-wrap:wrap; width:max-content; max-width:100% }
+.composer-badges { display:flex; gap:6px; flex:none }
 .composer-primary #options-button { margin-right:2px }
 .composer-secondary { gap:8px; margin-left:auto; max-width:100% }
 .models { gap:7px }
@@ -275,7 +276,7 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-toolbar .permission { min-width:65px; max-width:122px }
 .composer-toolbar #model { min-width:94px; max-width:190px }
 .composer-toolbar .effort { min-width:48px; max-width:112px; margin-left:-2px }
-#entries-button,#attachments-button { color:var(--muted); border:0; white-space:nowrap; padding-inline:5px }
+#entries-button,#attachments-button { flex:none; color:var(--muted); border:0; white-space:nowrap; padding-inline:5px }
 .composer-shell .icon-button { display:inline-grid; place-items:center; width:var(--control-size); min-width:var(--control-size); height:var(--control-size); padding:0; border:0 }
 .composer-shell .icon-button svg { width:16px; height:16px; stroke-width:1.6 }
 .composer-output { width:var(--control-size); display:grid; place-items:center; flex:none }
@@ -302,10 +303,14 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .editor-action svg { width:18px; height:18px }
 .editor-measure { position:absolute; visibility:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:break-word; top:0; left:0 }
 .composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0; width:100%; height:81px; padding-block:12px 9px; grid-template-columns:33px minmax(0,1fr) 35px; grid-template-rows:minmax(0,1fr) }
-.composer-shell>.code-editor textarea { height:100%; min-height:0; max-height:none; padding:0 12px 0 2px; font:15px/20px var(--composer-face) }
+.composer-shell>.code-editor textarea { height:auto; align-self:stretch; min-height:0; max-height:none; margin-block:-12px -9px; padding:12px 12px 9px 2px; font:15px/20px var(--composer-face) }
+/* Keep the text inset fixed while the scrollbar spans the textarea's border box. */
+.composer-shell>.code-editor::before,.composer-shell>.code-editor::after { content:""; position:absolute; left:33px; right:49px; pointer-events:none; z-index:1; background:var(--composer-paper) }
+.composer-shell>.code-editor::before { top:0; height:12px }
+.composer-shell>.code-editor::after { bottom:0; height:9px }
 .composer-shell>.code-editor textarea::-webkit-scrollbar { width:14px }
 .composer-shell>.code-editor textarea::-webkit-scrollbar-track { background:#40383840 }
-.composer-shell>.code-editor textarea::-webkit-scrollbar-thumb { background:#f9cc6c59; border:0; border-radius:2px }
+.composer-shell>.code-editor textarea::-webkit-scrollbar-thumb { min-height:24px; background:#f9cc6c59; border:0; border-radius:2px }
 .composer-shell>.code-editor textarea::-webkit-scrollbar-thumb:hover { background:#fcdea08c }
 .composer-shell>.code-editor textarea.scroll-active::-webkit-scrollbar-thumb { background:#f9cc6cbf }
 .composer-shell .line-numbers { width:33px; font:15px/20px var(--composer-face); padding:0 6px 0 0; background:transparent; border:0 }
@@ -466,7 +471,7 @@ dialog textarea { width:100%; height:220px }
     <div class="composer-primary">
      <button class="icon-button" id="options-button" aria-label="添加圈点与对话操作" title="添加圈点与对话操作"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
      <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select>
-     <button id="entries-button" aria-label="编辑本次圈点">引用 · 0</button><button id="attachments-button" aria-label="附件">附件 · 0</button>
+     <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点">引用 · 0</button><button id="attachments-button" aria-label="附件">附件 · 0</button></div>
     </div>
     <div class="composer-secondary">
      <div class="models" id="models"><span class="usage" id="context-usage" aria-label="上下文使用百分比">—</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>

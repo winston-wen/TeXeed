@@ -299,11 +299,108 @@ import Darwin
                       editor.selectedRange() == selected, "Queued message panel lost the pending draft or selection")
             if !baseline { try checkFocusBoundary(notebook) }
         }
+        let titleWidths = timing ? [] : try checkColdTitles(directory, baseline: baseline, capture: capture)
         try check(!NSApp.isActive, "The native probe activated itself")
         let output = try JSONSerialization.data(withJSONObject: ["samples": samples, "measurements": measurements, "geometry": geometry,
+            "titleWidths": titleWidths,
             "foregroundUnchanged": NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground], options: [.sortedKeys])
         FileHandle.standardOutput.write(output + Data([10]))
         window.close()
+    }
+
+    private static func checkColdTitles(_ directory: URL, baseline: Bool, capture: Bool) throws -> [[String: Any]] {
+        let window = FooterTestWindow(contentRect: NSRect(x: -2800, y: 40, width: 850, height: 510),
+                                      styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        defer { window.close() }
+        let host = window.contentView!
+        let view = AIWorkspaceView(frame: .zero)
+        host.addSubview(view)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        let paneWidth = view.widthAnchor.constraint(equalToConstant: 572)
+        NSLayoutConstraint.activate([paneWidth, view.heightAnchor.constraint(equalToConstant: 510),
+            view.topAnchor.constraint(equalTo: host.topAnchor), view.leadingAnchor.constraint(equalTo: host.leadingAnchor)])
+        window.alphaValue = 0
+        window.orderBack(nil)
+        view.applyTheme(dark: true)
+        host.layoutSubtreeIfNeeded()
+        let fixture = Data("""
+          {"activeConversationId":"cold","conversations":[{"id":"cold","title":"空会话","draft":"","turns":[],"selectedModelId":"gpt","selectedReasoningEffort":"high","contextUsage":{"model":"gpt","display":"21.1%","description":"fixture"},"permission":"fullAccess","references":[],"attachments":[],"children":[]}]}
+          """.utf8)
+        let models = try JSONDecoder().decode([AIModelChoice].self, from: Data("""
+          [{"id":"gpt","name":"GPT-6.2-Astra","reasoningEfforts":["high"],"effortChoices":[{"value":"high","name":"高"}],"contextWindow":1000}]
+          """.utf8))
+        view.showComposerConnection("GPT")
+        view.showComposerCatalog(.init(profile: AIProfile(id: "gpt", name: "GPT", baseUrl: "", model: "gpt",
+            reasoningEffort: "high", kind: "responses"), models: models))
+        view.show(try JSONDecoder().decode(AINotebook.self, from: fixture))
+        let footer = try require(descendants(view).compactMap { $0 as? AIComposerFooter }.first, "Missing cold footer")
+        var samples: [[String: Any]] = []
+        func inspect(_ stage: String, count: Int, compact: Bool) throws {
+            host.layoutSubtreeIfNeeded()
+            let image = try snapshot(footer)
+            let scale = CGFloat(image.pixelsWide) / footer.bounds.width
+            let expected = ["完全访问", "引用 · \(count)", "附件 · \(count)", "GPT-6.2-Astra", "高"]
+            let controls = try expected.map { title in
+                try require(descendants(footer).compactMap { $0 as? NSButton }.first {
+                    $0.title == title && !$0.isHiddenOrHasHiddenAncestor
+                }, "Missing \(title) at \(stage)")
+            }
+            var info: [[String: Any]] = []
+            for control in controls {
+                let frame = rasterFrame(control, in: footer)
+                let textWidth = (control.title as NSString).size(withAttributes: [.font: control.font!]).width
+                let painted = ink(in: frame, image: image, scale: scale)
+                // Render the same cell with ample room to compare the actual label ink, not just the AX value.
+                let reference = NSButton(frame: NSRect(x: 0, y: 0, width: 220, height: control.bounds.height))
+                reference.cell = control.cell?.copy() as? NSCell
+                let referenceImage = try snapshot(reference)
+                let full = ink(in: reference.bounds, image: referenceImage, scale: 4)
+                if !baseline && (stage != "minimum-grid-260" || control === controls[0] || control === controls[1] || control === controls[2]) {
+                    try check(frame.minX >= 0 && frame.maxX <= footer.bounds.width + 0.25 &&
+                              frame.width >= textWidth && control.visibleRect.width >= frame.width - 0.25 &&
+                              painted != nil && full != nil && abs(painted!.width - full!.width) <= 0.5,
+                              "\(stage) clipped \(control.title): frame \(frame), text \(textWidth), ink \(String(describing: painted)), full \(String(describing: full))")
+                }
+                info.append(["title": control.title, "width": frame.width, "textWidth": textWidth,
+                             "inkWidth": painted?.width ?? 0, "fullInkWidth": full?.width ?? 0])
+            }
+            let offset = rasterFrame(controls[3], in: footer).midY - rasterFrame(controls[2], in: footer).midY
+            if !baseline { try check(offset == (compact ? 26 : 0), "Wrong row at \(stage): \(offset)") }
+            if !baseline && stage == "minimum-grid-260" {
+                try check(rasterFrame(controls[1], in: footer).midY - rasterFrame(controls[0], in: footer).midY == 26,
+                          "Badges did not stay together on their overflow row")
+            }
+            samples.append(["stage": stage, "width": view.bounds.width, "rowOffset": offset, "controls": info])
+            if capture && (stage == "cold-572" || stage == "same-width-128" || stage == "minimum-grid-260") {
+                try image.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent(stage + ".png"))
+            }
+        }
+        try inspect("cold-572", count: 0, compact: false)
+        paneWidth.constant = 490
+        try inspect("one-row-pressure-490", count: 0, compact: true)
+        paneWidth.constant = 380
+        try inspect("shrink-380", count: 0, compact: true)
+        paneWidth.constant = 572
+        try inspect("grow-572", count: 0, compact: false)
+        var record = try require(JSONSerialization.jsonObject(with: fixture) as? [String: Any], "Missing cold fixture")
+        var conversations = try require(record["conversations"] as? [[String: Any]], "Missing cold conversation")
+        conversations[0]["references"] = (0..<128).map {
+            ["id": "ref-\($0)", "title": "引文", "text": "", "selected": true, "protected": false,
+             "selectionLocked": false, "sources": [], "pdfBlocks": [], "imageCount": 0] as [String: Any]
+        }
+        conversations[0]["attachments"] = (0..<128).map {
+            ["id": "att-\($0)", "name": "记录.txt", "kind": "reference", "selected": true, "fileCount": 1, "isFolder": false] as [String: Any]
+        }
+        record["conversations"] = conversations
+        view.show(try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(withJSONObject: record)), replaceDraft: false)
+        try inspect("same-width-128", count: 128, compact: false)
+        paneWidth.constant = 520
+        try inspect("one-row-pressure-520", count: 128, compact: true)
+        paneWidth.constant = 380
+        try inspect("shrink-128", count: 128, compact: true)
+        paneWidth.constant = 260
+        try inspect("minimum-grid-260", count: 128, compact: true)
+        return samples
     }
 
     private static func checkFocusBoundary(_ notebook: AINotebook) throws {

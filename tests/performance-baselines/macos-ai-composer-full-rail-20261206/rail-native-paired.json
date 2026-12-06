@@ -1,0 +1,785 @@
+{
+  "baseline": "5cff7491",
+  "warmupPairs": 1,
+  "idleScrollWaitMs": 520,
+  "stats": {
+    "insert": {
+      "synchronousMs": [
+        82.2525,
+        81.717042,
+        -0.05262499999999193
+      ],
+      "settledMs": [
+        121.606542,
+        121.876667,
+        0.3129999999999882
+      ],
+      "netHeapBytes": [
+        2034480,
+        2035440,
+        3024
+      ],
+      "controls": [
+        28,
+        28,
+        0
+      ]
+    },
+    "edit": {
+      "synchronousMs": [
+        1.534542,
+        1.571375,
+        -0.024792000000000147
+      ],
+      "settledMs": [
+        41.544292,
+        41.234792,
+        0.11650000000000205
+      ],
+      "netHeapBytes": [
+        23984,
+        24000,
+        112
+      ],
+      "controls": [
+        28,
+        28,
+        0
+      ]
+    },
+    "expand": {
+      "synchronousMs": [
+        63.058042,
+        61.932375,
+        -0.5088749999999962
+      ],
+      "settledMs": [
+        102.622875,
+        101.635625,
+        -0.7695419999999871
+      ],
+      "netHeapBytes": [
+        -62176,
+        -62080,
+        160
+      ],
+      "controls": [
+        28,
+        28,
+        0
+      ]
+    },
+    "collapse": {
+      "synchronousMs": [
+        115.774417,
+        115.901667,
+        -0.020375000000001364
+      ],
+      "settledMs": [
+        155.288375,
+        155.871667,
+        0.039208999999999605
+      ],
+      "netHeapBytes": [
+        60576,
+        60480,
+        192
+      ],
+      "controls": [
+        28,
+        28,
+        0
+      ]
+    },
+    "scroll": {
+      "synchronousMs": [
+        0.079917,
+        0.113167,
+        0.033166
+      ],
+      "settledMs": [
+        586.834291,
+        570.418917,
+        -6.044292000000041
+      ],
+      "netHeapBytes": [
+        320320,
+        323664,
+        3344
+      ],
+      "controls": [
+        28,
+        28,
+        0
+      ]
+    },
+    "clear": {
+      "synchronousMs": [
+        2.572458,
+        2.531209,
+        -0.0975410000000001
+      ],
+      "settledMs": [
+        42.049,
+        40.983416,
+        -0.8783760000000029
+      ],
+      "netHeapBytes": [
+        -770448,
+        -772128,
+        -1680
+      ],
+      "controls": [
+        27,
+        27,
+        0
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "final": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -772128,
+          "settledMs": 41.34375,
+          "synchronousMs": 2.321875,
+          "views": 75
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60432,
+          "settledMs": 156.050625,
+          "synchronousMs": 115.906541,
+          "views": 76
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 23952,
+          "settledMs": 41.234792,
+          "synchronousMs": 1.497209,
+          "views": 76
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62192,
+          "settledMs": 101.342417,
+          "synchronousMs": 61.932375,
+          "views": 76
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2034224,
+          "settledMs": 109.1745,
+          "synchronousMs": 69.897083,
+          "views": 76
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 318640,
+          "settledMs": 560.803625,
+          "synchronousMs": 0.107208,
+          "views": 76
+        }
+      },
+      "before": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -770448,
+          "settledMs": 40.048542,
+          "synchronousMs": 2.214125,
+          "views": 74
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 61856,
+          "settledMs": 155.117708,
+          "synchronousMs": 115.752583,
+          "views": 75
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 27344,
+          "settledMs": 39.732291,
+          "synchronousMs": 1.528666,
+          "views": 75
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -57792,
+          "settledMs": 100.9515,
+          "synchronousMs": 62.44125,
+          "views": 75
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2030480,
+          "settledMs": 120.364875,
+          "synchronousMs": 82.002334,
+          "views": 75
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 324976,
+          "settledMs": 593.091667,
+          "synchronousMs": 0.079917,
+          "views": 75
+        }
+      }
+    },
+    {
+      "before": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -770448,
+          "settledMs": 42.049,
+          "synchronousMs": 2.911041,
+          "views": 74
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60528,
+          "settledMs": 155.288375,
+          "synchronousMs": 116.834125,
+          "views": 75
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 23248,
+          "settledMs": 41.672666,
+          "synchronousMs": 1.517166,
+          "views": 75
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -61840,
+          "settledMs": 103.303166,
+          "synchronousMs": 63.158666,
+          "views": 75
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2031760,
+          "settledMs": 121.606542,
+          "synchronousMs": 83.383042,
+          "views": 75
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 319584,
+          "settledMs": 565.291875,
+          "synchronousMs": 0.074666,
+          "views": 75
+        }
+      },
+      "final": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -772128,
+          "settledMs": 43.088333,
+          "synchronousMs": 2.709333,
+          "views": 75
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 62096,
+          "settledMs": 156.067542,
+          "synchronousMs": 115.901667,
+          "views": 76
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 28016,
+          "settledMs": 40.071667,
+          "synchronousMs": 1.571375,
+          "views": 76
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62176,
+          "settledMs": 101.338792,
+          "synchronousMs": 62.670917,
+          "views": 76
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2038688,
+          "settledMs": 114.295417,
+          "synchronousMs": 74.649125,
+          "views": 76
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 319616,
+          "settledMs": 559.247583,
+          "synchronousMs": 0.115083,
+          "views": 76
+        }
+      }
+    },
+    {
+      "final": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -772128,
+          "settledMs": 42.293666,
+          "synchronousMs": 2.786375,
+          "views": 75
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 64592,
+          "settledMs": 154.475125,
+          "synchronousMs": 116.137417,
+          "views": 76
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 23888,
+          "settledMs": 41.744708,
+          "synchronousMs": 1.576375,
+          "views": 76
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62080,
+          "settledMs": 102.559375,
+          "synchronousMs": 62.496167,
+          "views": 76
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2038336,
+          "settledMs": 121.876667,
+          "synchronousMs": 81.717042,
+          "views": 76
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 326224,
+          "settledMs": 583.474375,
+          "synchronousMs": 0.112,
+          "views": 76
+        }
+      },
+      "before": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -770448,
+          "settledMs": 40.350833,
+          "synchronousMs": 2.553875,
+          "views": 74
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60816,
+          "settledMs": 154.803291,
+          "synchronousMs": 116.36325,
+          "views": 75
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 23872,
+          "settledMs": 41.628208,
+          "synchronousMs": 1.488375,
+          "views": 75
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62176,
+          "settledMs": 100.473125,
+          "synchronousMs": 61.774875,
+          "views": 75
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2034480,
+          "settledMs": 114.249167,
+          "synchronousMs": 74.383625,
+          "views": 75
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 319696,
+          "settledMs": 571.712666,
+          "synchronousMs": 0.084833,
+          "views": 75
+        }
+      }
+    },
+    {
+      "before": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -770448,
+          "settledMs": 42.433708,
+          "synchronousMs": 2.62875,
+          "views": 74
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 59792,
+          "settledMs": 156.856875,
+          "synchronousMs": 116.673375,
+          "views": 75
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 23984,
+          "settledMs": 41.533166,
+          "synchronousMs": 1.586291,
+          "views": 75
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62288,
+          "settledMs": 102.622875,
+          "synchronousMs": 63.678666,
+          "views": 75
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2035568,
+          "settledMs": 117.682583,
+          "synchronousMs": 78.513,
+          "views": 75
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 320320,
+          "settledMs": 587.905041,
+          "synchronousMs": 0.077625,
+          "views": 75
+        }
+      },
+      "final": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -772128,
+          "settledMs": 40.494417,
+          "synchronousMs": 2.531209,
+          "views": 75
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60480,
+          "settledMs": 156.028875,
+          "synchronousMs": 115.850333,
+          "views": 76
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 23872,
+          "settledMs": 41.848208,
+          "synchronousMs": 1.662125,
+          "views": 76
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62128,
+          "settledMs": 101.853333,
+          "synchronousMs": 61.873167,
+          "views": 76
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2035440,
+          "settledMs": 123.408875,
+          "synchronousMs": 83.164166,
+          "views": 76
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 323664,
+          "settledMs": 591.922542,
+          "synchronousMs": 0.112042,
+          "views": 76
+        }
+      }
+    },
+    {
+      "final": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -772128,
+          "settledMs": 40.605375,
+          "synchronousMs": 1.328208,
+          "views": 75
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60432,
+          "settledMs": 155.384042,
+          "synchronousMs": 115.839542,
+          "views": 76
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 32032,
+          "settledMs": 39.921458,
+          "synchronousMs": 1.50975,
+          "views": 76
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -60464,
+          "settledMs": 100.18825,
+          "synchronousMs": 60.026,
+          "views": 76
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2033424,
+          "settledMs": 122.633542,
+          "synchronousMs": 82.656958,
+          "views": 76
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 327760,
+          "settledMs": 563.410625,
+          "synchronousMs": 0.119208,
+          "views": 76
+        }
+      },
+      "before": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -770448,
+          "settledMs": 42.607666,
+          "synchronousMs": 2.572458,
+          "views": 74
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60576,
+          "settledMs": 155.344833,
+          "synchronousMs": 115.147083,
+          "views": 75
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 24000,
+          "settledMs": 41.682875,
+          "synchronousMs": 1.534542,
+          "views": 75
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62336,
+          "settledMs": 101.585875,
+          "synchronousMs": 63.058042,
+          "views": 75
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2039360,
+          "settledMs": 121.920625,
+          "synchronousMs": 82.709583,
+          "views": 75
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 318672,
+          "settledMs": 590.0625,
+          "synchronousMs": 0.086042,
+          "views": 75
+        }
+      }
+    },
+    {
+      "before": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -770448,
+          "settledMs": 41.861792,
+          "synchronousMs": 2.328625,
+          "views": 74
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60528,
+          "settledMs": 155.952042,
+          "synchronousMs": 115.774417,
+          "views": 75
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 23888,
+          "settledMs": 41.544292,
+          "synchronousMs": 1.614084,
+          "views": 75
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62176,
+          "settledMs": 103.872708,
+          "synchronousMs": 63.697292,
+          "views": 75
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2029808,
+          "settledMs": 123.742084,
+          "synchronousMs": 83.596292,
+          "views": 75
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 323696,
+          "settledMs": 583.135667,
+          "synchronousMs": 0.076167,
+          "views": 75
+        }
+      },
+      "final": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -772128,
+          "settledMs": 40.983416,
+          "synchronousMs": 2.75525,
+          "views": 75
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 59744,
+          "settledMs": 155.871667,
+          "synchronousMs": 115.754042,
+          "views": 76
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 24000,
+          "settledMs": 41.683625,
+          "synchronousMs": 1.587459,
+          "views": 76
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -61856,
+          "settledMs": 103.864292,
+          "synchronousMs": 64.22575,
+          "views": 76
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2032832,
+          "settledMs": 124.055084,
+          "synchronousMs": 83.881209,
+          "views": 76
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 320240,
+          "settledMs": 592.601917,
+          "synchronousMs": 0.113167,
+          "views": 76
+        }
+      }
+    },
+    {
+      "final": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -772128,
+          "settledMs": 40.67225,
+          "synchronousMs": 2.278875,
+          "views": 75
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60768,
+          "settledMs": 155.717083,
+          "synchronousMs": 116.149208,
+          "views": 76
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 28048,
+          "settledMs": 38.449875,
+          "synchronousMs": 1.510084,
+          "views": 76
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -60464,
+          "settledMs": 101.635625,
+          "synchronousMs": 61.494625,
+          "views": 76
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2036928,
+          "settledMs": 104.869167,
+          "synchronousMs": 64.703375,
+          "views": 76
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 327760,
+          "settledMs": 570.418917,
+          "synchronousMs": 0.114875,
+          "views": 76
+        }
+      },
+      "before": {
+        "characters": 41600,
+        "clear": {
+          "controls": 27,
+          "netHeapBytes": -770448,
+          "settledMs": 42.771083,
+          "synchronousMs": 3.106625,
+          "views": 74
+        },
+        "collapse": {
+          "controls": 28,
+          "netHeapBytes": 60576,
+          "settledMs": 154.316666,
+          "synchronousMs": 115.298125,
+          "views": 75
+        },
+        "edit": {
+          "controls": 28,
+          "netHeapBytes": 24032,
+          "settledMs": 40.816125,
+          "synchronousMs": 1.558584,
+          "views": 75
+        },
+        "expand": {
+          "controls": 28,
+          "netHeapBytes": -62336,
+          "settledMs": 103.069583,
+          "synchronousMs": 62.912416,
+          "views": 75
+        },
+        "insert": {
+          "controls": 28,
+          "netHeapBytes": 2035584,
+          "settledMs": 122.430542,
+          "synchronousMs": 82.2525,
+          "views": 75
+        },
+        "scroll": {
+          "controls": 28,
+          "netHeapBytes": 323696,
+          "settledMs": 586.834291,
+          "synchronousMs": 0.104,
+          "views": 75
+        }
+      }
+    }
+  ]
+}

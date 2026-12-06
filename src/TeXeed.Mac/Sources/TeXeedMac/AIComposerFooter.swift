@@ -2,58 +2,80 @@ import AppKit
 
 @MainActor final class AIComposerFooter: NSView {
     private let left: NSStackView
+    private let badges: NSStackView
     private let right: NSStackView
     private let connection: NSTextField
-    private let choices: [NSButton]
+    private let usage: NSTextField
+    private let titleButtons: [NSButton]
     private var choiceWidths: [NSLayoutConstraint] = []
+    private var countWidths: [NSLayoutConstraint] = []
     private var connectionLimit: NSLayoutConstraint!
     private var preferredConnection: NSLayoutConstraint!
     private var footerHeight: NSLayoutConstraint!
     private var rightTop: NSLayoutConstraint!
+    private var badgesTop: NSLayoutConstraint!
+    private var badgesInline: NSLayoutConstraint!
+    private var badgesBelow: NSLayoutConstraint!
     private var wideGap: NSLayoutConstraint!
     private var compact = false
+    private var wrapsBadges = false
     private var measuredText: [String] = []
     private var measuredWidths: [CGFloat] = []
     private var panelWidth: CGFloat?
 
-    init(left actions: [NSView], right preferences: [NSView], connection: NSTextField,
-         permission: NSButton, model: NSButton, effort: NSButton) {
-        left = NSStackView(views: actions)
-        right = NSStackView(views: preferences)
-        choices = [permission, model, effort]
+    init(add: NSButton, permission: NSButton, references: NSButton, attachments: NSButton,
+         usage: NSTextField, connection: NSTextField, model: NSButton, effort: NSButton,
+         send: NSButton, stop: NSButton) {
+        left = NSStackView(views: [add, permission])
+        badges = NSStackView(views: [references, attachments])
+        right = NSStackView(views: [usage, connection, model, effort, stop, send])
+        titleButtons = [permission, model, effort, references, attachments]
         self.connection = connection
+        self.usage = usage
         super.init(frame: .zero)
         setAccessibilityIdentifier("TeXeed.AI.ComposerFooter")
-        for row in [left, right] {
+        for row in [left, badges, right] {
             row.orientation = .horizontal
             row.alignment = .centerY
             row.spacing = 7
             row.translatesAutoresizingMaskIntoConstraints = false
             addSubview(row)
         }
-        left.setCustomSpacing(8, after: actions[0])
-        left.setCustomSpacing(6, after: permission)
-        left.setCustomSpacing(6, after: actions[2])
+        left.setCustomSpacing(8, after: add)
+        badges.spacing = 6
         right.setCustomSpacing(5, after: model)
         right.setCustomSpacing(8, after: effort)
-        choiceWidths = zip(choices, [65.0, 94.0, 48.0]).map { button, size in
+        choiceWidths = zip([permission, model, effort], [65.0, 94.0, 48.0]).map { button, size in
             let width = button.widthAnchor.constraint(equalToConstant: size)
             width.priority = .init(760)
             return width
         }
+        // These captions change after the pane has already been laid out. Reserve
+        // their measured width rather than relying on AppKit's cached cell size.
+        countWidths = [references, attachments].map { button in
+            let width = button.widthAnchor.constraint(equalToConstant: 0)
+            width.priority = .init(780)
+            return width
+        }
+        usage.setContentCompressionResistancePriority(.init(755), for: .horizontal)
         connectionLimit = connection.widthAnchor.constraint(lessThanOrEqualToConstant: 118)
         preferredConnection = connection.widthAnchor.constraint(equalToConstant: 118)
         preferredConnection.priority = .init(745)
         footerHeight = heightAnchor.constraint(equalToConstant: 39)
         rightTop = right.topAnchor.constraint(equalTo: topAnchor, constant: 4)
-        wideGap = right.leadingAnchor.constraint(greaterThanOrEqualTo: left.trailingAnchor, constant: 8)
+        badgesTop = badges.topAnchor.constraint(equalTo: topAnchor, constant: 4)
+        badgesInline = badges.leadingAnchor.constraint(equalTo: left.trailingAnchor, constant: 6)
+        badgesBelow = badges.leadingAnchor.constraint(equalTo: left.leadingAnchor)
+        wideGap = right.leadingAnchor.constraint(greaterThanOrEqualTo: badges.trailingAnchor, constant: 8)
         wideGap.priority = .init(770)
-        NSLayoutConstraint.activate(choiceWidths + [
-            footerHeight, rightTop, wideGap, connectionLimit, preferredConnection,
+        NSLayoutConstraint.activate(choiceWidths + countWidths + [
+            footerHeight, rightTop, badgesTop, badgesInline, wideGap, connectionLimit, preferredConnection,
             left.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 11),
             left.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -11),
             left.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             left.heightAnchor.constraint(equalToConstant: 24),
+            badges.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -11),
+            badges.heightAnchor.constraint(equalToConstant: 24),
             right.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -11),
             right.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 11),
             right.heightAnchor.constraint(equalToConstant: 24)
@@ -62,40 +84,59 @@ import AppKit
 
     required init?(coder: NSCoder) { nil }
 
-    override func layout() {
-        super.layout()
-        refreshSize()
-    }
-
     func refreshSize(panelWidth: CGFloat? = nil) {
         if let panelWidth, panelWidth > 0 { self.panelWidth = panelWidth }
-        let bodyWidth = self.panelWidth ?? bounds.width + 36
-        guard bodyWidth > 36 else { return }
-        let titles = choices.map(\.title)
+        let titles = titleButtons.map(\.title)
         if titles != measuredText {
             measuredText = titles
-            measuredWidths = choices.map { button in
+            measuredWidths = titleButtons.map { button in
                 ceil((button.title as NSString).size(withAttributes: [
                     .font: button.font ?? NSFont.systemFont(ofSize: 13)
-                ]).width) + 16
+                ]).width)
+            }
+            for (offset, width) in countWidths.enumerated() {
+                width.constant = measuredWidths[3 + offset] + 10
             }
         }
-        let permissionWidth = min(122, max(65, measuredWidths[0]))
-        let modelWidth = min(bodyWidth < 420 ? 134 : 190, max(94, measuredWidths[1]))
-        let effortWidth = min(112, max(48, measuredWidths[2]))
+        let bodyWidth = self.panelWidth ?? bounds.width + 36
+        guard bodyWidth > 36 else { return }
+        let permissionWidth = min(122, max(65, measuredWidths[0] + 16))
+        let modelWidth = min(bodyWidth < 420 ? 134 : 190, max(94, measuredWidths[1] + 16))
+        let effortWidth = min(112, max(48, measuredWidths[2] + 16))
         for (constraint, width) in zip(choiceWidths, [permissionWidth, modelWidth, effortWidth]) where constraint.constant != width {
             constraint.constant = width
         }
         let connectionMax = max(0, min(118, bodyWidth - modelWidth - effortWidth - 114))
         if connectionLimit.constant != connectionMax { connectionLimit.constant = connectionMax }
         let connectionWidth = max(0, min(connectionMax, connection.intrinsicContentSize.width))
-        if preferredConnection.constant != connectionWidth { preferredConnection.constant = connectionWidth }
-        let next = bodyWidth < permissionWidth + modelWidth + effortWidth + connectionWidth + 175
-        guard next != compact else { return }
+        // Keep the Windows compact breakpoint, but also account for the actual
+        // badges and usage caption so growing text cannot consume their space.
+        let leftWidth = 24 + 8 + permissionWidth + 6 + countWidths[0].constant + 6 + countWidths[1].constant
+        let rightWidth = usage.intrinsicContentSize.width + 7 + 7 + modelWidth + 5 + effortWidth + 8 + 24
+        let roomForConnection = bodyWidth - (leftWidth + rightWidth + 36 + 22 + 8)
+        // The connection name is already a truncating label. Spend its extra
+        // width before wrapping the right-hand group, not the button captions.
+        let nextWrapsBadges = bodyWidth < leftWidth + 36 + 22
+        let next = nextWrapsBadges || bodyWidth < permissionWidth + modelWidth + effortWidth + connectionWidth + 175 ||
+            roomForConnection < min(connectionWidth, 12)
+        let displayedConnection = next ? connectionWidth : min(connectionWidth, roomForConnection)
+        if preferredConnection.constant != displayedConnection { preferredConnection.constant = displayedConnection }
+        guard next != compact || nextWrapsBadges != wrapsBadges else { return }
+        if nextWrapsBadges != wrapsBadges {
+            if nextWrapsBadges {
+                badgesInline.isActive = false
+                badgesBelow.isActive = true
+            } else {
+                badgesBelow.isActive = false
+                badgesInline.isActive = true
+            }
+        }
         compact = next
+        wrapsBadges = nextWrapsBadges
         wideGap.isActive = !compact
-        rightTop.constant = compact ? 30 : 4
-        footerHeight.constant = compact ? 65 : 39
+        badgesTop.constant = wrapsBadges ? 30 : 4
+        rightTop.constant = wrapsBadges ? 56 : compact ? 30 : 4
+        footerHeight.constant = rightTop.constant + 24 + 11
     }
 }
 

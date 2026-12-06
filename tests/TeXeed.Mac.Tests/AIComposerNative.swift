@@ -106,8 +106,16 @@ private struct ComposerProbe {
         }
         func width() -> CGFloat { container.containerSize.width - container.lineFragmentPadding }
 
+        func findRail() throws -> NSScroller {
+            let children = scroll.superview.map { all($0) } ?? []
+            let rail = children.compactMap { $0 as? NSScroller }
+                .first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerScrollRail" }
+            guard let result = rail ?? scroll.verticalScroller else { throw Failure(errorDescription: "Missing vertical rail") }
+            return result
+        }
+
         func railState() throws -> [String: Any] {
-            guard let rail = scroll.verticalScroller else { throw Failure(errorDescription: "Missing vertical rail") }
+            let rail = try findRail()
             let knob = rail.rect(for: .knob)
             let slot = rail.rect(for: .knobSlot)
             let visible = !rail.isHiddenOrHasHiddenAncestor && rail.isEnabled
@@ -128,7 +136,7 @@ private struct ComposerProbe {
         }
 
         func dragRail() throws -> [CGFloat] {
-            guard let rail = scroll.verticalScroller else { throw Failure(errorDescription: "Missing vertical rail") }
+            let rail = try findRail()
             let thumb = rail.rect(for: .knob)
             let position = NSPoint(x: thumb.minX + 2, y: thumb.midY)
             let dragged = NSPoint(x: position.x, y: position.y + (rail.isFlipped ? 12 : -12))
@@ -149,7 +157,7 @@ private struct ComposerProbe {
         }
 
         func holdRailTrack() throws -> CGFloat {
-            guard let rail = scroll.verticalScroller else { throw Failure(errorDescription: "Missing vertical rail") }
+            let rail = try findRail()
             scrollTo(0)
             let page = rail.rect(for: .incrementPage)
             guard !page.isEmpty else { throw Failure(errorDescription: "Missing page-down target") }
@@ -212,8 +220,8 @@ private struct ComposerProbe {
                               moving["visible"] as? Bool == true && rested["visible"] as? Bool == true,
                               "A rail is visible only with content overflow and stays visible after rest")
                     let slot = (rested["slot"] as? [CGFloat]) ?? []
-                    try check(slot == [0,0,14,60] && (rested["part"] as? Int) == Int(NSScroller.Part.knob.rawValue),
-                              "The full 14 × 60 point rail is an actual mouse target")
+                    try check(slot == [0,0,14,81] && (rested["part"] as? Int) == Int(NSScroller.Part.knob.rawValue),
+                              "The full 14 × 81 point rail is an actual mouse target")
                     try check(drag[0] == 25 && drag[1] > drag[0], "Grabbing the thumb at its left edge did not scroll down: \(drag)")
                     guard let restingInk = idle["ink"] as? [CGFloat], let movingInk = moving["ink"] as? [CGFloat],
                           let settledInk = rested["ink"] as? [CGFloat], restingInk.count == 4, movingInk.count == 4,
@@ -235,9 +243,28 @@ private struct ComposerProbe {
             let wide = snapshot()
             if captureViewport, let area = scroll.superview { capture(area, "numeric-\(theme)-wide") }
             try check(editor.string == draft && editor.selectedRange() == selected,
-                      "Resizing or scrolling changed the numeric draft or its selection")
+                      "Resizing or scrolling changed the numeric draft or its selection: \(editor.string.utf16.count) UTF-16, \(editor.selectedRange())")
             replace("")
             let cleared = snapshot()
+            if railCheck {
+                resize(to: 320)
+                replace((1...12).map { String(format: "%02d", $0) + " Ag0 用来检查滚动" }.joined(separator: "\n"))
+                scrollTo(0)
+                let kumaTop = try railState()
+                scrollTo(999)
+                let kumaBottom = try railState()
+                let kumaOffset = scroll.contentView.documentVisibleRect.minY
+                railEvidence["kumaTop"] = kumaTop
+                railEvidence["kumaBottom"] = kumaBottom
+                railEvidence["kumaBottomOffset"] = kumaOffset
+                replace("")
+                if !recordOnly {
+                    let topThumb = (kumaTop["knob"] as? [CGFloat]) ?? []
+                    let bottomThumb = (kumaBottom["knob"] as? [CGFloat]) ?? []
+                    try check(topThumb == [0,0,14,24] && bottomThumb == [0,57,14,24] && kumaOffset == 180,
+                              "The 12-line KUMA reference did not have a 24-point thumb travelling 57 points: \(topThumb), \(bottomThumb), \(kumaOffset)")
+                }
+            }
             evidence[theme] = ["empty": empty, "filled": filled, "narrow": narrow, "wide": wide,
                                "font": editor.font?.fontName ?? "",
                                "cleared": cleared, "scroll": scrolled,

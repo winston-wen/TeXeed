@@ -2,6 +2,8 @@ import AppKit
 
 @MainActor final class AIStableScrollRail: NSScroller {
     static let width: CGFloat = 14
+    // The WPF theme's 48-DIP scrollbar button metric gives the track a 24-DIP minimum thumb.
+    private static let minimumThumbLength: CGFloat = 24
     private var dark = true
     private var tracking: NSScroller.Part = .noPart
     private var hovered = false
@@ -80,7 +82,7 @@ import AppKit
 
     override func rect(for part: NSScroller.Part) -> NSRect {
         let track = bounds
-        let length = min(track.height, max(9, track.height * knobProportion))
+        let length = min(track.height, max(Self.minimumThumbLength, track.height * knobProportion))
         let distance = (track.height - length) * max(0, min(1, doubleValue))
         let top = isFlipped ? track.minY + distance : track.maxY - distance - length
         let knob = NSRect(x: track.minX, y: top, width: track.width, height: length)

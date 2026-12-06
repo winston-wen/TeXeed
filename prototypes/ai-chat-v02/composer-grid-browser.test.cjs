@@ -90,9 +90,10 @@ async function checkNumericWrap(page) {
     const editor = node.closest('.code-editor');
     const outer = editor.getBoundingClientRect();
     const inner = node.getBoundingClientRect();
+    const top = parseFloat(style.paddingTop), bottom = parseFloat(style.paddingBottom);
     return [parseFloat(style.paddingLeft), node.clientWidth - parseFloat(style.paddingRight),
-      Math.max(0, node.scrollHeight - node.clientHeight), inner.top - outer.top, inner.height,
-      outer.bottom - inner.bottom, editor.querySelector('.line-numbers').clientHeight];
+      Math.max(0, node.scrollHeight - node.clientHeight), inner.top - outer.top + top, inner.height - top - bottom,
+      outer.bottom - inner.bottom + bottom, editor.querySelector('.line-numbers').clientHeight];
   });
   await field.fill('');
   await size(320);
@@ -106,9 +107,10 @@ async function checkNumericWrap(page) {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const moving = tint();
     await new Promise(resolve => setTimeout(resolve, 525));
-    return [node.scrollTop, getComputedStyle(node, '::-webkit-scrollbar').width, resting, moving, tint()];
+    return [node.scrollTop, node.clientHeight, getComputedStyle(node, '::-webkit-scrollbar').width,
+      getComputedStyle(node, '::-webkit-scrollbar-thumb').minHeight, resting, moving, tint()];
   });
-  assert.deepEqual(rail, [40, '14px', 'rgba(249, 204, 108, 0.35)', 'rgba(249, 204, 108, 0.75)', 'rgba(249, 204, 108, 0.35)']);
+  assert.deepEqual(rail, [40, 81, '14px', '24px', 'rgba(249, 204, 108, 0.35)', 'rgba(249, 204, 108, 0.75)', 'rgba(249, 204, 108, 0.35)']);
   await size(650);
   assert.deepEqual(await geometry(), [2, 638, 0, 12, 60, 9, 60]);
   assert.equal(await field.inputValue(), draft);
@@ -145,7 +147,7 @@ async function checkPanelGuides(page, width) {
       actions: [first.top - editor.top, second.top - first.bottom, first.right - send.right, second.right - send.right],
       footer: [footer.height, primary.top - footer.top, primary.left - editor.left, editor.right - send.right],
       rows: [primary.top, secondary.top],
-      controls: [...document.querySelectorAll('.composer-primary > *,.models > *,.composer-output > *')]
+      controls: [...document.querySelectorAll('.composer-primary > button,.composer-primary > select,.composer-badges > button,.models > *,.composer-output > *')]
         .filter(el => el.getClientRects().length).map(el => el.id)
     };
   });
@@ -164,6 +166,63 @@ async function checkPanelGuides(page, width) {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#attachments-dialog').evaluate(dialog => dialog.open), false);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'attachments-button');
+}
+
+async function checkTextButtons(browser) {
+  const page = await browser.newPage({ viewport: { width: 572, height: 850 }, deviceScaleFactor: 2 });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?preview=visual&test=1');
+    await page.evaluate(() => document.fonts.ready);
+    const check = async (minimumDigits, compact) => {
+      const controls = await page.evaluate(() => {
+        const footer = document.querySelector('.composer-toolbar').getBoundingClientRect();
+        const primary = document.querySelector('.composer-primary').getBoundingClientRect();
+        const secondary = document.querySelector('.composer-secondary').getBoundingClientRect();
+        return ['entries-button', 'attachments-button'].map(id => {
+          const button = document.getElementById(id), frame = button.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(button);
+          const ink = range.getBoundingClientRect();
+          return { title: button.textContent, offset: secondary.top - primary.top,
+            fits: ink.left >= frame.left + 4.75 && ink.right <= frame.right - 4.75 && frame.right <= footer.right };
+        });
+      });
+      for (const control of controls) {
+        assert.match(control.title, new RegExp(' · [0-9]{' + minimumDigits + ',}$'));
+        assert(control.fits, 'Full caption with horizontal padding: ' + control.title);
+        if (compact != null) assert.equal(control.offset, compact ? 26 : 0);
+      }
+    };
+    await check(1, null);
+    await page.locator('#composer').fill('保留未发送草稿');
+    await page.waitForFunction(() => {
+      const state = JSON.parse(localStorage.getItem('texeed-ai-baseline-v02-visual-test'));
+      return state.conversations.find(c => c.id === state.active)?.draft === '保留未发送草稿';
+    });
+    await page.addInitScript(() => {
+      const key = 'texeed-ai-baseline-v02-visual-test';
+      const state = JSON.parse(localStorage.getItem(key));
+      for (const conversation of state.conversations) {
+        conversation.entries = Array.from({ length: 128 }, (_, n) => ({ id: 'fixture-' + n, number: n + 1,
+          title: '引文', question: '', sources: [] }));
+        conversation.prototypeAttachments = Array.from({ length: 128 }, (_, n) => ({ name: '记录' + n + '.txt', size: 1 }));
+      }
+      localStorage.setItem(key, JSON.stringify(state));
+    });
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    assert.deepEqual(errors, []);
+    await check(3, null);
+    await page.setViewportSize({ width: 380, height: 850 });
+    await check(3, true);
+    await page.setViewportSize({ width: 260, height: 850 });
+    await check(3, null);
+    await page.setViewportSize({ width: 572, height: 850 });
+    await check(3, null);
+    assert.equal(await page.locator('#composer').inputValue(), '保留未发送草稿');
+  } finally { await page.close(); }
 }
 
 async function checkBusyControls(page) {
@@ -228,15 +287,16 @@ async function checkBusyControls(page) {
       await page.keyboard.press('ArrowUp');
       const resized = await page.locator('.composer-shell').boundingBox();
       assert(Math.abs(resized.y + resized.height - 850) < 1);
-      assert.equal(await page.locator('#composer').evaluate(field => field.clientHeight), 80);
+      assert.equal(await page.locator('#composer').evaluate(field => field.clientHeight), 101);
       await page.keyboard.press('Home');
-      assert.equal(await page.locator('#composer').evaluate(field => field.clientHeight), 60);
+      assert.equal(await page.locator('#composer').evaluate(field => field.clientHeight), 81);
       assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
       assert.deepEqual(errors, []);
       if (width === 1200) await checkBusyControls(page);
       await page.close();
     }
-    console.log('PASS composer grid, painted line numbers, resize and persistent drafts');
+    await checkTextButtons(browser);
+    console.log('PASS composer grid, painted line numbers, full text buttons, resize and persistent drafts');
   } finally {
     await browser.close();
   }

@@ -4,7 +4,7 @@ import AppKit
     private static let fragmentInset: CGFloat = 2
     private static let rightInset: CGFloat = 12
     private let rail = AIStableScrollRail()
-    private var lastScrollY: CGFloat = 0
+    private var lastScrollY: CGFloat?
     private static let contextualCharacters: CharacterSet = {
         var plain = CharacterSet(charactersIn: "\t\r\n")
         plain.insert(charactersIn: Unicode.Scalar(0x20)! ... Unicode.Scalar(0x7E)!)
@@ -23,15 +23,14 @@ import AppKit
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        scrollerStyle = .legacy
-        verticalScroller = rail
-        hasVerticalScroller = true
-        autohidesScrollers = true
+        contentView = AIComposerClipView()
+        rail.setAccessibilityIdentifier("TeXeed.AI.ComposerScrollRail")
+        rail.isHidden = true
+        rail.target = self
+        rail.action = #selector(moveRailFromAccessibility)
         rail.onDragTo = { [weak self] fraction in
             guard let self else { return }
-            let clip = contentView
-            let extent = max(0, clip.documentRect.height - clip.bounds.height)
-            moveRail(to: clip.documentRect.minY + extent * fraction)
+            moveRail(to: scrollMinimum + scrollExtent * fraction)
         }
         rail.onPage = { [weak self] direction in
             guard let self else { return }
@@ -46,6 +45,18 @@ import AppKit
     }
 
     required init?(coder: NSCoder) { nil }
+
+    /// The track belongs to the full editor area, not the clipped text and ruler.
+    func attachRail(to editorArea: NSView) {
+        rail.translatesAutoresizingMaskIntoConstraints = false
+        editorArea.addSubview(rail, positioned: .above, relativeTo: self)
+        NSLayoutConstraint.activate([
+            rail.topAnchor.constraint(equalTo: editorArea.topAnchor),
+            rail.bottomAnchor.constraint(equalTo: editorArea.bottomAnchor),
+            rail.trailingAnchor.constraint(equalTo: editorArea.trailingAnchor),
+            rail.widthAnchor.constraint(equalToConstant: AIStableScrollRail.width)
+        ])
+    }
 
     func attach(_ editor: NSTextView) {
         guard let container = editor.textContainer else { return }
@@ -69,19 +80,40 @@ import AppKit
 
     override func tile() {
         super.tile()
-        // The editor reserves an actual 14-point column, independent of the
-        // system overlay preference and the window's resize-indicator insets.
-        let frame = NSRect(x: bounds.maxX - AIStableScrollRail.width, y: bounds.minY,
-                           width: AIStableScrollRail.width, height: bounds.height)
-        if !rail.isHidden, rail.frame != frame { rail.frame = frame }
         updateTextWidth()
+        updateRail(in: contentView)
     }
 
     override func reflectScrolledClipView(_ clip: NSClipView) {
         super.reflectScrolledClipView(clip)
         guard clip === contentView else { return }
+        updateRail(in: clip)
+    }
+
+    private var scrollMinimum: CGFloat { contentView.documentRect.minY }
+    private var scrollExtent: CGFloat {
+        let height = (contentView as? AIComposerClipView)?.logicalDocumentHeight ?? contentView.documentRect.height
+        return max(0, height - contentView.bounds.height)
+    }
+
+    private func updateRail(in clip: NSClipView) {
+        let extent = scrollExtent
+        let visible = extent > 0.01 && clip.bounds.height > 0
+        if rail.isHidden == visible { rail.isHidden = !visible }
+        if rail.isEnabled != visible { rail.isEnabled = visible }
         let y = clip.bounds.minY
-        if lastScrollY != y { lastScrollY = y; rail.noteMovement() }
+        let previous = lastScrollY
+        lastScrollY = y
+        guard visible else { return }
+        let proportion = clip.bounds.height / (clip.bounds.height + extent)
+        let value = min(1, max(0, (y - scrollMinimum) / extent))
+        if rail.knobProportion != proportion { rail.knobProportion = proportion }
+        if rail.doubleValue != value { rail.doubleValue = value }
+        if let previous, previous != y { rail.noteMovement() }
+    }
+
+    @objc private func moveRailFromAccessibility(_ sender: NSScroller) {
+        moveRail(to: scrollMinimum + scrollExtent * sender.doubleValue)
     }
 
     private func moveRail(to y: CGFloat) {
@@ -159,6 +191,26 @@ import AppKit
     private func fittedEnd() -> Int {
         let glyphs = fitLayout.glyphRange(for: fitContainer)
         return NSMaxRange(fitLayout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil))
+    }
+}
+
+@MainActor private final class AIComposerClipView: NSClipView {
+    var logicalDocumentHeight: CGFloat {
+        let measured = documentRect.height
+        let rowHeight = AIComposerLineNumbers.lineHeight
+        let rowBoundary = floor(measured / rowHeight) * rowHeight
+        // TextKit can expose a fractional extra sliver after a complete fixed-height
+        // line. Do not extend the rail or the visible last line by that sliver.
+        return rowBoundary > 0 && measured - rowBoundary <= 0.5 ? rowBoundary : measured
+    }
+
+    override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
+        var result = super.constrainBoundsRect(proposedBounds)
+        let measured = documentRect
+        if logicalDocumentHeight < measured.height {
+            result.origin.y = min(result.minY, measured.minY + max(0, logicalDocumentHeight - result.height))
+        }
+        return result
     }
 }
 
