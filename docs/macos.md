@@ -379,7 +379,7 @@ AI 回答可以显示项目相对路径、本地文件地址和 HTTP 图片。�
 
 有效判题也会同时保存反馈和暂停状态。直接发送和排队发送的判题请求都按此顺序处理。队列已有的暂停原因照常保留，普通答复和无效判题沿用原有队列状态。此次判题暂停队列时，下方状态栏立即提示检查答案，重开会话后只恢复原题反馈和队列暂停状态。两端按相同步骤提交答案 9、暂停、重开并继续，点「继续排队」后只发出一条新增请求，原答案和主草稿保留。Mac 的状态提示复用原有控件，可见控件数保持 39，阅读区原点一致。七对排队判题回环中，释放反馈到桥接返回的用时中位数由 62.08 ms 降至 59.18 ms。桥接进程的峰值常驻内存中位数为 93.24 → 93.31 MB，暂停和恢复使用已有控件。 [判题与队列回环复测](../tests/TeXeed.Mac.Tests/ai_practice_grading_queue_bridge.py) · [样本和条件](../tests/performance-baselines/macos-practice-grading-queue-20261206/paired.json) · [两端原生验收](../tests/performance-baselines/macos-practice-grading-queue-20261206/native.json)
 
-独占一行的多行练习框使用 18 点等距更纱黑体和 25 点行高。文字与行号分栏排版，行号与首个视觉行同基线。输入框默认预留三行，计入自动折行后最多显示八行。溢出时滚动字段，达到边界后同方向的后续滚动继续移动阅读区。 [多行练习的原生复测](../tests/TeXeed.Mac.Tests/ai_practice_multiline_native/run.py)
+独占一行的多行练习框使用 18 点等距更纱黑体和 25 点行高。文字与行号分栏排版，行号与对应逻辑行首个视觉行同基线。输入框默认预留三行，计入自动折行后最多显示八行。仅溢出时出现靠文本框右边缘的 14 点纵轨，达到边界后同方向的后续滚动继续移动阅读区。 [KUMA 对照、AppKit 坐标与配对测量](../tests/performance-baselines/macos-ai-practice-multiline-20261207/)
 
 ### ChatGPT OAuth
 

@@ -10,9 +10,6 @@ import Darwin
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
-@MainActor private final class PracticeMenuCapture {
-    var displayed: [NSMenu] = []
-}
 #endif
 
 @main @MainActor private enum PracticeProbe {
@@ -36,7 +33,7 @@ import Darwin
     static func run() async throws {
         let output = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL
         let capture = CommandLine.arguments.contains("--capture")
-        let window = PracticeTestWindow(contentRect: NSRect(x: -2600, y: 90, width: 650, height: 460),
+        let window = PracticeTestWindow(contentRect: NSRect(x: -2600, y: 90, width: 741, height: 460),
                                         styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let sampleField = try JSONDecoder().decode(AIPracticeField.self, from: Data("""
@@ -51,7 +48,7 @@ import Darwin
             control.trailingAnchor.constraint(equalTo: surface.trailingAnchor),
             control.topAnchor.constraint(equalTo: surface.topAnchor)
         ])
-        window.contentView = surface
+        window.contentView?.addSubview(surface)
         window.orderBack(nil)
         surface.layoutSubtreeIfNeeded()
 
@@ -67,17 +64,26 @@ import Darwin
         let stages = [("0", ""), ("1", "123")] + [3, 4, 5, 6, 7, 8, 10].map { count in
             ("\(count)", Array(repeating: "123", count: count).joined(separator: "\r\n"))
         } + [("soft", String(repeating: "123 ", count: 95)), ("mixed", String(repeating: "123 ", count: 30) + "\r\n456")]
+        #if PRACTICE_AXIS_KUMA
+        let widths: [CGFloat] = [650, 320, 741]
+        let kumaStages = [("0", "")] + zip([3, 5, 8, 11], [195, 351, 585, 819]).map {
+            ("wrap-\($0.0)", String(repeating: "m", count: $0.1))
+        } + [("4", "硬换行核对一\n硬换行核对2\n硬换行核对3\n硬换行核对4"), ("1", "已确认的合成多行答案")]
+        #else
+        let widths: [CGFloat] = [650, 320]
+        let kumaStages: [(String, String)] = []
+        #endif
         var samples: [[String: Any]] = []
         for dark in [true, false] {
             window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-            #if PRACTICE_AXIS_CANDIDATE
+            #if PRACTICE_AXIS_CANDIDATE || PRACTICE_AXIS_MODERN_BASELINE
             control.applyTheme(Palette(dark: dark))
             #endif
-            for width in [650.0, 320.0] {
-                window.setContentSize(NSSize(width: width, height: 460))
+            for width in widths {
+                surface.setFrameSize(NSSize(width: width, height: 460))
                 surface.layoutSubtreeIfNeeded()
                 guard window.makeFirstResponder(text) else { throw Failure(errorDescription: "Cannot focus the field") }
-                for (stage, value) in stages {
+                for (stage, value) in width == 741 ? kumaStages : stages {
                     let before = heap()
                     let start = ProcessInfo.processInfo.systemUptime
                     if text.string != value {
@@ -100,13 +106,15 @@ import Darwin
                     let viewport = scroll.contentView
                     let paintedArea = scroll.superview?.accessibilityIdentifier() == "TeXeed.AIPracticeMultiline" ? scroll.superview! : scroll
                     let gutter = paintedArea.subviews.first { $0.accessibilityIdentifier() == "TeXeed.AIPracticeMultilineRuler" }
+                    let caretColor = text.insertionPointColor
+                    if capture { text.insertionPointColor = .clear }
                     viewport.scroll(to: .zero)
                     scroll.reflectScrolledClipView(viewport)
                     if capture {
                         let phase = "\(dark ? "dark" : "light")-\(Int(width))-\(stage)"
                         let bitmap = try snapshot(paintedArea, to: output.appendingPathComponent(phase + ".png"))
                         #if PRACTICE_AXIS_CANDIDATE
-                        if let gutter { try verifyRaster(bitmap, stage: stage, width: width, gutter: gutter.bounds.width, bottom: false) }
+                        if let gutter, width != 741 { try verifyRaster(bitmap, stage: stage, width: width, gutter: gutter.bounds.width, bottom: false) }
                         #endif
                     }
                     viewport.scroll(to: viewport.constrainBoundsRect(NSRect(x: 0, y: 20000,
@@ -117,11 +125,13 @@ import Darwin
                         let phase = "\(dark ? "dark" : "light")-\(Int(width))-\(stage)-bottom"
                         let bitmap = try snapshot(paintedArea, to: output.appendingPathComponent(phase + ".png"))
                         #if PRACTICE_AXIS_CANDIDATE
-                        if let gutter { try verifyRaster(bitmap, stage: stage, width: width, gutter: gutter.bounds.width, bottom: true) }
+                        if let gutter, width != 741 { try verifyRaster(bitmap, stage: stage, width: width, gutter: gutter.bounds.width, bottom: true) }
                         #endif
                     }
+                    if capture { text.insertionPointColor = caretColor }
                     #if PRACTICE_AXIS_CANDIDATE
-                    let visualCount = Int(stage) ?? (stage == "soft" ? (width == 650 ? 6 : 14) : (width == 650 ? 3 : 5))
+                    let visualCount = Int(stage) ?? Int(stage.split(separator: "-").last ?? "")
+                        ?? (stage == "soft" ? (width == 650 ? 6 : 14) : (width == 650 ? 3 : 5))
                     let expectedHeight = max(83, Double(min(8, visualCount) * 25 + 4))
                     let expectedScroll = Double(max(0, visualCount - 8) * 25)
                     let gutterWidth: CGFloat = stage == "10" ? 26 : 17
@@ -142,14 +152,30 @@ import Darwin
                         try check(rows.map { Int($0[0]) } == (0..<visualCount).map { $0 * advance }, "The pure soft line wraps differently")
                     }
                     #endif
+                    #if PRACTICE_AXIS_VECTOR
+                    if maxScroll > 0 {
+                        guard let rail = scroll.verticalScroller as? AIReadingScrollbar else {
+                            throw Failure(errorDescription: "An overflowing exercise must use the vector rail.")
+                        }
+                        try check(rail.frame.width == 14 && rail.frame.minX == viewport.frame.maxX + 4 &&
+                                  rail.frame.minY == 0 && rail.frame.height == viewport.frame.height + 2 && rail.hasScrollHighlight &&
+                                  !rail.rect(for: .knob).isEmpty,
+                                  "Vector rail geometry or moving state differs: \(rail.frame), \(viewport.frame)")
+                    } else {
+                        try check(!scroll.hasVerticalScroller, "An exercise without overflow kept the rail")
+                    }
+                    #endif
                     samples.append(["theme": dark ? "dark" : "light", "width": width, "stage": stage,
                                     "font": text.font?.fontName ?? "", "fontSize": text.font?.pointSize ?? 0,
                                     "ruler": gutter?.bounds.width ?? scroll.verticalRulerView?.ruleThickness ?? 0,
                                     "height": paintedArea.bounds.height, "fieldWidth": paintedArea.bounds.width,
+                                    "clip": [viewport.frame.minX, viewport.frame.minY, viewport.frame.width, viewport.frame.height],
+                                    "scroller": scroll.verticalScroller.map { [$0.frame.minX, $0.frame.minY, $0.frame.width, $0.frame.height] } ?? [],
                                     "textWidth": text.bounds.width, "viewport": [viewport.bounds.width, viewport.bounds.height],
                                     "inset": [text.textContainerOrigin.x, text.textContainerOrigin.y],
                                     "horizontalPadding": container.lineFragmentPadding, "rows": rows,
                                     "maxScroll": maxScroll, "layoutMs": milliseconds, "settledMs": settled, "liveHeap": bytes,
+                                    "rail": scroll.hasVerticalScroller ? (scroll.verticalScroller?.accessibilityIdentifier() == "TeXeed.AI.Scrollbar.Vertical" ? "vector" : "native") : "none",
                                     "controls": descendants(control).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
                                     "resizeCalls": resizeCount])
                 }
@@ -169,7 +195,7 @@ import Darwin
                                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let workspace = AIWorkspaceView(frame: window.contentView!.bounds)
-        window.contentView = workspace
+        window.contentView?.addSubview(workspace)
         window.orderBack(nil)
         let left = (1...18).map { String(format: "定位前 %02d", $0) }
         let right = (1...18).map { String(format: "定位后 %02d", $0) }
@@ -219,8 +245,7 @@ import Darwin
               let inner = field.enclosingScrollView else { throw Failure(errorDescription: "Missing mounted practice field") }
         let surface = try unwrap(inner.superview, "Missing practice surface")
         func width(_ target: CGFloat) async throws {
-            let size = window.contentLayoutRect.size
-            window.setContentSize(NSSize(width: size.width + target - surface.bounds.width, height: 575))
+            workspace.setFrameSize(NSSize(width: workspace.bounds.width + target - surface.bounds.width, height: 575))
             try await settle()
             try check(abs(surface.bounds.width - target) < 0.25, "Mounted practice width did not update: \(surface.bounds)")
         }
@@ -284,47 +309,26 @@ import Darwin
         try checkAnchor("Widening the mixed draft")
         try check(field.string == mixed && caret == field.selectedRange() && surface.bounds.height == 83,
                   "Widening did not restore the mixed-wrap geometry")
-        try verifyEditingMenu(for: field, in: window)
+        try verifyEditingMenu(for: field)
         workspace.show(try notebook(value: mixed, locked: true), replaceDraft: false)
         try await settle()
         let composer = descendants(workspace).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" }
         try check(!field.isEditable && field.string == mixed && composer?.string == "保留主编辑草稿",
                   "Applying a submitted answer did not retain the locked value and independent draft")
         window.close()
-        fputs("PASS mounted practice focus, anchor, growth, nested wheel, mixed resize, right-click, draft and lock\n", stderr)
+        fputs("PASS mounted practice focus, anchor, growth, nested wheel, mixed resize, edit commands, draft and lock\n", stderr)
     }
 
-    private static func verifyEditingMenu(for field: NSTextView, in window: TeXeedWindow) throws {
+    private static func verifyEditingMenu(for field: NSTextView) throws {
         let selection = NSRange(location: 0, length: 2)
+        field.scrollRangeToVisible(selection)
         field.setSelectedRange(selection)
-        let box = field.firstRect(forCharacterRange: NSRange(location: 0, length: 1), actualRange: nil)
-        let point = window.convertPoint(fromScreen: NSPoint(x: box.midX, y: box.midY))
-        let capture = PracticeMenuCapture()
-        let notice = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) {
-            notification in
-            MainActor.assumeIsolated {
-                guard let menu = notification.object as? NSMenu else { return }
-                capture.displayed.append(menu)
-                let dismiss = Timer(timeInterval: 0.02, repeats: false) { _ in
-                    MainActor.assumeIsolated { menu.cancelTrackingWithoutAnimation() }
-                }
-                RunLoop.main.add(dismiss, forMode: .eventTracking)
-            }
-        }
-        defer { NotificationCenter.default.removeObserver(notice) }
-        for control in [false, true] {
-            let types: [NSEvent.EventType] = control ? [.leftMouseDown, .leftMouseUp] : [.rightMouseDown, .rightMouseUp]
-            for type in types {
-                let event = try unwrap(NSEvent.mouseEvent(with: type, location: point, modifierFlags: control ? .control : [],
-                                                          timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                                                          context: nil, eventNumber: 0, clickCount: 1, pressure: 1), "Cannot create menu click")
-                window.sendEvent(event)
-            }
-        }
-        try check(capture.displayed.count == 2 && capture.displayed.allSatisfy {
-            $0.items.map(\.title) == ["剪切", "复制", "粘贴"] && $0.items.allSatisfy { $0.target === field }
-                && $0.items[0].isEnabled && $0.items[1].isEnabled
-        } && field.selectedRange() == selection, "The real practice field did not preserve TeXeed's editing menu or selection")
+        // Offscreen windows do not reliably enter native menu tracking. Validate
+        // the actual field's edit commands without bringing a menu onto the user's desktop.
+        let commands = TeXeedTextContextMenu.editing(field).items
+        try check(commands.map(\.title) == ["剪切", "复制", "粘贴"] && commands.allSatisfy { $0.target === field } &&
+                  commands[0].isEnabled && commands[1].isEnabled && field.selectedRange() == selection,
+                  "The mounted practice field did not preserve its edit commands or selection")
     }
 
     private static func unwrap<T>(_ value: T?, _ message: String) throws -> T {

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
 (async () => {
-  const browser = await chromium.launch({ headless: true, ...(process.env.TEXEED_BROWSER_PATH ? { executablePath: process.env.TEXEED_BROWSER_PATH } : {}) });
+  const browser = await chromium.launch({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'], ...(process.env.TEXEED_BROWSER_PATH ? { executablePath: process.env.TEXEED_BROWSER_PATH } : {}) });
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
     const errors = []; page.on('pageerror', error => errors.push(error.message));
@@ -36,7 +36,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await unlock.isVisible(), true, '多选控件也可呼出');
     assert.equal(await page.locator('.exercise input[type=checkbox]').first().isChecked(), false, '未解锁时不能改变多选');
     await page.keyboard.press('Escape');
-    await clickLocked(page.locator('.exercise').getByRole('button', { name: '添加附件', exact: true }));
+    const attachmentButton = page.locator('.exercise').getByRole('button', { name: '添加附件：核对题目的参考资料', exact: true });
+    await clickLocked(attachmentButton);
     assert.equal(await unlock.isVisible(), true, '附件控件也可呼出');
     await page.keyboard.press('Escape');
     await page.locator('#composer').fill('保留尚未发送的草稿');
@@ -70,9 +71,10 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(initialHeight, 81, '三行空白区域保持实际输入框高度');
     const initialGutter = await page.locator('.exercise-line-numbers').evaluate(el => el.getBoundingClientRect().width);
     await page.locator('.exercise textarea').fill(Array.from({ length: 12 }, (_, i) => '第 ' + (i + 1) + ' 行').join('\n'));
-    const tall = await page.locator('.exercise textarea').evaluate(el => ({ height: el.getBoundingClientRect().height, client: el.clientHeight, scroll: el.scrollHeight, line: parseFloat(getComputedStyle(el).lineHeight), overflow: getComputedStyle(el).overflowY }));
+    const tall = await page.locator('.exercise textarea').evaluate(el => ({ height: el.getBoundingClientRect().height, client: el.clientHeight, scroll: el.scrollHeight, line: parseFloat(getComputedStyle(el).lineHeight), overflow: getComputedStyle(el).overflowY, rail: el.offsetWidth - el.clientWidth }));
     assert.ok(tall.height === 202 && tall.line === 25 && tall.overflow === 'auto' && tall.scroll - tall.client === 100,
       '多行框最多显示八行，超出后可滚动：' + JSON.stringify(tall));
+    assert.equal(tall.rail, 14, '溢出时轨道只占多行框右侧 14 点');
     assert.equal(await page.locator('.exercise-line-numbers > span > span').count(), 12, '多行框保留全部逻辑行号');
     const tallGutter = await page.locator('.exercise-line-numbers').evaluate(el => el.getBoundingClientRect().width);
     assert.ok(tallGutter - initialGutter >= 8 && tallGutter - initialGutter <= 11, '行号栏按数字位数扩展');
@@ -88,12 +90,12 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('.exercise textarea').fill('相邻值跨越了取整边界');
     await page.getByText('进一格', { exact: true }).click();
     await page.getByText('先取模', { exact: true }).click();
-    await page.locator('.exercise').getByRole('button', { name: '添加附件', exact: true }).click();
+    await attachmentButton.click();
     const [fileChooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: '上传文件', exact: true }).click()]);
     await fileChooser.setFiles({ name: '资料.txt', mimeType: 'text/plain', buffer: Buffer.from('示例资料') });
     await page.waitForFunction(() => document.getElementById('attachments-toggle').textContent.includes('1'));
     const fixtureDir = path.join(__dirname, '../../artifacts/form-upload-folder'); fs.mkdirSync(fixtureDir, { recursive: true }); fs.writeFileSync(path.join(fixtureDir, '示例.txt'), '资料');
-    await page.locator('.exercise').getByRole('button', { name: '添加附件', exact: true }).click();
+    await attachmentButton.click();
     const [folderChooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: '引用文件夹', exact: true }).click()]);
     await folderChooser.setFiles(fixtureDir);
     await page.waitForFunction(() => document.getElementById('attachments-toggle').textContent.includes('2'));
@@ -110,7 +112,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('#send').click();
     assert.equal(await page.getByLabel('A 的 a').isDisabled(), true);
     assert.equal(await page.locator('.exercise textarea').isDisabled(), true);
-    assert.equal(await page.locator('.exercise').getByRole('button', { name: '添加附件', exact: true }).isDisabled(), true, '发送后文件控件冻结');
+    assert.equal(await attachmentButton.isDisabled(), true, '发送后文件控件冻结');
     const state = await page.evaluate(() => branchDemo.getState());
     const submitted = state.sessions.find(s => s.id === state.active).turns.at(-1).formResponses;
     assert.deepEqual(submitted[0].values, { Aa: '83', explain: '相邻值跨越了取整边界', choice: '进一格', check: ['先取模'] });

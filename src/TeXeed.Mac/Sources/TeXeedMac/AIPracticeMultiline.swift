@@ -21,7 +21,7 @@ import CoreText
     let editor = NSTextView(frame: .zero)
     var onResize: ((CGFloat) -> Void)?
 
-    private let scroll = AIPracticeFieldScrollView()
+    private let scroll = AIPracticeFieldScrollView(horizontalInset: horizontalInset, verticalInset: 1)
     private let ruler = AIPracticeMultilineRuler(frame: .zero)
     private var gutter: NSLayoutConstraint!
     private var font: NSFont?
@@ -40,8 +40,8 @@ import CoreText
         wantsLayer = true
         layer?.borderWidth = 1
         clipsToBounds = true
-        scroll.scrollerStyle = .overlay
-        scroll.autohidesScrollers = true
+        scroll.scrollerStyle = .legacy
+        scroll.autohidesScrollers = false
         scroll.verticalScrollElasticity = .none
         scroll.drawsBackground = false
         scroll.contentView.postsBoundsChangedNotifications = true
@@ -66,12 +66,12 @@ import CoreText
         NSLayoutConstraint.activate([
             gutter,
             ruler.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 1),
-            scroll.leadingAnchor.constraint(equalTo: ruler.trailingAnchor, constant: Self.horizontalInset),
-            scroll.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -1 - Self.horizontalInset),
+            scroll.leadingAnchor.constraint(equalTo: ruler.trailingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -1),
             ruler.topAnchor.constraint(equalTo: topAnchor, constant: 1),
             ruler.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
-            scroll.topAnchor.constraint(equalTo: ruler.topAnchor, constant: 1),
-            scroll.bottomAnchor.constraint(equalTo: ruler.bottomAnchor, constant: -1)
+            scroll.topAnchor.constraint(equalTo: ruler.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: ruler.bottomAnchor)
         ])
         NotificationCenter.default.addObserver(self, selector: #selector(viewportChanged),
                                                name: NSView.boundsDidChangeNotification, object: scroll.contentView)
@@ -89,9 +89,8 @@ import CoreText
         guard theme != palette.dark else { return }
         theme = palette.dark
         appearance = NSAppearance(named: palette.dark ? .darkAqua : .aqua)
-        let regular = NSFont(name: "Sarasa-Mono-SC-Regular", size: 18)
-        let selected = (palette.dark ? NSFont(name: "Sarasa-Mono-SC-Light", size: 18) : nil)
-            ?? regular ?? NSFont.monospacedSystemFont(ofSize: 18, weight: .regular)
+        let selected = AIComposerTypography.sarasaFont(dark: palette.dark, pointSize: 18)
+            ?? NSFont.monospacedSystemFont(ofSize: 18, weight: .regular)
         font = selected
         usesSarasa = selected.fontName.hasPrefix("Sarasa-Mono-SC-")
         baseline = usesSarasa ? Self.sarasaEmptyBaseline : Self.baseline(for: selected)
@@ -103,6 +102,7 @@ import CoreText
         ruler.font = selected
         ruler.ink = palette.practiceMuted
         ruler.guide = palette.practiceGuide
+        scroll.applyTheme(dark: palette.dark)
         layer?.backgroundColor = palette.panel.cgColor
         layer?.borderColor = ruler.guide.cgColor
         textChanged()
@@ -149,7 +149,7 @@ import CoreText
         measuredRows = overflow ? Self.maximumRows : max(1, rowCount)
         let wrapWidth = overflow ? max(Self.fragmentInset * 2 + 1, width - AIPracticeFieldScrollView.scrollerWidth) : width
         if container.containerSize.width != wrapWidth { container.containerSize.width = wrapWidth }
-        if scroll.hasVerticalScroller != overflow { scroll.hasVerticalScroller = overflow }
+        scroll.setOverflow(overflow)
         let height = max(Self.minimumHeight, CGFloat(measuredRows) * Self.lineHeight + 4)
         if areaHeight != height {
             areaHeight = height
@@ -221,14 +221,51 @@ import CoreText
 }
 
 @MainActor private final class AIPracticeFieldScrollView: NSScrollView {
-    static let scrollerWidth: CGFloat = 14
+    static let scrollerWidth = AIReadingScrollbar.verticalWidth
+    private let horizontalInset: CGFloat
+    private let verticalInset: CGFloat
+    private var rail: AIReadingScrollbar?
+    private var dark = true
+
+    init(horizontalInset: CGFloat, verticalInset: CGFloat) {
+        self.horizontalInset = horizontalInset
+        self.verticalInset = verticalInset
+        super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func applyTheme(dark: Bool) {
+        self.dark = dark
+        rail?.applyTheme(dark: dark)
+    }
+
+    func setOverflow(_ overflow: Bool) {
+        guard hasVerticalScroller != overflow else { return }
+        if overflow && rail == nil {
+            let track = AIReadingScrollbar(axis: .vertical, owner: self)
+            track.applyTheme(dark: dark)
+            verticalScroller = track
+            rail = track
+        }
+        hasVerticalScroller = overflow
+    }
 
     override func tile() {
-        super.tile()
-        guard hasVerticalScroller else { return }
-        var viewport = contentView.frame
-        viewport.size.width = max(0, bounds.width - Self.scrollerWidth)
+        let reserved = hasVerticalScroller ? Self.scrollerWidth : 0
+        let viewport = NSRect(x: horizontalInset, y: verticalInset,
+                              width: max(0, bounds.width - 2 * horizontalInset - reserved),
+                              height: max(0, bounds.height - 2 * verticalInset))
         if contentView.frame != viewport { contentView.frame = viewport }
+        if hasVerticalScroller, let rail {
+            let frame = NSRect(x: bounds.width - reserved, y: 0, width: reserved, height: bounds.height)
+            if rail.frame != frame { rail.frame = frame }
+        }
+    }
+
+    override func reflectScrolledClipView(_ clipView: NSClipView) {
+        super.reflectScrolledClipView(clipView)
+        if clipView === contentView && hasVerticalScroller { rail?.reflectOrigin(clipView.bounds.origin) }
     }
 
     override func scrollWheel(with event: NSEvent) {
@@ -256,7 +293,6 @@ import CoreText
         if view !== self { NotificationCenter.default.post(name: NSScrollView.willStartLiveScrollNotification, object: view) }
         clip.scroll(to: NSPoint(x: clip.bounds.minX, y: target.y))
         view.reflectScrolledClipView(clip)
-        view.flashScrollers()
         if view !== self { NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: view) }
         return true
     }

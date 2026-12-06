@@ -59,8 +59,11 @@
 .exercise-line-numbers>span{position:absolute;top:1px;right:4px;left:0}
 .exercise-line-numbers>span>span,.exercise-line-mirror>span{display:block}
 .exercise .exercise-multiline textarea{display:block;flex:1;min-width:0;margin:0;padding:1px 4px;border:0;border-radius:0;background:transparent;resize:none;field-sizing:content;min-height:calc(3lh + 6px);max-height:calc(8lh + 2px);overflow-x:hidden;overflow-y:auto}
-.exercise .exercise-multiline textarea{scrollbar-color:var(--quiet) transparent}
-.exercise .exercise-multiline textarea.scroll-active{scrollbar-color:#d4b6a5c9 transparent}
+.exercise .exercise-multiline textarea::-webkit-scrollbar{width:14px}
+.exercise .exercise-multiline textarea::-webkit-scrollbar-track{background:#40383840}
+.exercise .exercise-multiline textarea::-webkit-scrollbar-thumb{min-height:24px;border:0;border-radius:2px;background:#f9cc6c59}
+.exercise .exercise-multiline textarea::-webkit-scrollbar-thumb:hover{background:#fcdea08c}
+.exercise .exercise-multiline textarea.scroll-active::-webkit-scrollbar-thumb{background:#f9cc6cbf}
 .exercise-multiline:focus-within{outline:2px solid var(--focus);outline-offset:-1px}
 .exercise .exercise-multiline textarea:focus-visible{outline:none}
 .exercise .exercise-multiline textarea,.exercise-line-numbers,.exercise-line-mirror{font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--editor-font);font-size:18px;line-height:25px;tab-size:8}
