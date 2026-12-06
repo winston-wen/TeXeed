@@ -3,6 +3,8 @@ import AppKit
 final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     static let scrollBarHeight = NSScroller.scrollerWidth(for: .small, scrollerStyle: .legacy)
     let formulaImage: NSImage
+    var railHeight: CGFloat { row.horizontalRailHeight ?? Self.scrollBarHeight }
+    var fixedRailHeight: CGFloat? { row.horizontalRailHeight }
     var horizontalOffset: CGFloat = 0
     private let row: AIFormulaGroup.DisplayRow
     private static let blank = NSImage(size: NSSize(width: 1, height: 1))
@@ -31,8 +33,8 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
         let separator = row.numberWidth.map { $0 + 12 } ?? 0
         let width = max(1, floor(edge - inset - separator - row.linkWidth))
         guard overflows(width) else { return bounds }
-        return NSRect(x: bounds.minX, y: bounds.minY - Self.scrollBarHeight,
-                      width: width, height: bounds.height + Self.scrollBarHeight)
+        return NSRect(x: bounds.minX, y: bounds.minY - railHeight,
+                      width: width, height: bounds.height + railHeight)
     }
 
     override func image(forBounds imageBounds: NSRect, textContainer: NSTextContainer?, characterIndex: Int) -> NSImage? {
@@ -69,6 +71,14 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     }
 
     required init?(coder: NSCoder) { nil }
+
+    override func tile() {
+        super.tile()
+        guard let height = formula.fixedRailHeight, let rail = horizontalScroller else { return }
+        let visible = max(0, bounds.height - height)
+        contentView.frame = NSRect(x: 0, y: isFlipped ? 0 : height, width: bounds.width, height: visible)
+        rail.frame = NSRect(x: 0, y: isFlipped ? visible : 0, width: bounds.width, height: height)
+    }
 
     func refreshReadingPointer() { readingRail.refreshPointer() }
 

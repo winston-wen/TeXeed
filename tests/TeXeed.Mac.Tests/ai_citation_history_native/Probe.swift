@@ -93,7 +93,7 @@ private struct Probe {
         let formulaBox = try glyphBox(atom, in: past)
         let viewBox = historyScroll.documentVisibleRect
         try check(viewBox.contains(NSPoint(x: formulaBox.midX, y: formulaBox.midY)),
-                  "historical row was outside its viewport: \(formulaBox), visible: \(viewBox)")
+                  "historical row was outside its viewport: \(formulaBox), visible: \(viewBox), document: \(past.frame), clip: \(historyScroll.contentView.documentRect), container: \(String(describing: past.textContainer?.containerSize))")
         try log(["versionLabels": chooser.itemTitles, "initialIndex": chooser.indexOfSelectedItem,
                  "copy": copy, "historyOffset": viewBox.minY, "historyExtent": past.bounds.height,
                  "historyViewport": viewBox.height, "oldFormulaViewportY": formulaBox.minY - viewBox.minY,

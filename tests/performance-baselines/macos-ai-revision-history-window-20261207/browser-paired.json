@@ -1,0 +1,156 @@
+{
+  "chromium": "159.0.8154.6",
+  "viewport": [
+    1000,
+    800
+  ],
+  "pairs": [
+    {
+      "candidate": {
+        "openedAndSelected": 1.5,
+        "dispatch": 4.399999998509884,
+        "settled": 93.19999999925494,
+        "heapDelta": 453855,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      },
+      "before": {
+        "openedAndSelected": 1.8999999985098839,
+        "dispatch": 4.199999999254942,
+        "settled": 91.39999999850988,
+        "heapDelta": -952926,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      }
+    },
+    {
+      "before": {
+        "openedAndSelected": 1.699999999254942,
+        "dispatch": 3.900000002235174,
+        "settled": 92.5,
+        "heapDelta": -969862,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      },
+      "candidate": {
+        "openedAndSelected": 1.6000000014901161,
+        "dispatch": 4.399999998509884,
+        "settled": 99.60000000149012,
+        "heapDelta": -1174953,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      }
+    },
+    {
+      "candidate": {
+        "openedAndSelected": 1.199999999254942,
+        "dispatch": 4.100000001490116,
+        "settled": 92.59999999776483,
+        "heapDelta": -970833,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      },
+      "before": {
+        "openedAndSelected": 1.699999999254942,
+        "dispatch": 4.399999998509884,
+        "settled": 92.19999999925494,
+        "heapDelta": -978350,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      }
+    },
+    {
+      "before": {
+        "openedAndSelected": 1.7000000029802322,
+        "dispatch": 4.199999999254942,
+        "settled": 98.40000000223517,
+        "heapDelta": -973502,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      },
+      "candidate": {
+        "openedAndSelected": 1.300000000745058,
+        "dispatch": 4.199999999254942,
+        "settled": 95.30000000074506,
+        "heapDelta": 453779,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      }
+    },
+    {
+      "candidate": {
+        "openedAndSelected": 1.199999999254942,
+        "dispatch": 4.699999999254942,
+        "settled": 92.59999999776483,
+        "heapDelta": -984909,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      },
+      "before": {
+        "openedAndSelected": 1.6000000014901161,
+        "dispatch": 3.899999998509884,
+        "settled": 97.60000000149012,
+        "heapDelta": -990990,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      }
+    },
+    {
+      "before": {
+        "openedAndSelected": 1.699999999254942,
+        "dispatch": 4,
+        "settled": 92.09999999776483,
+        "heapDelta": 432166,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      },
+      "candidate": {
+        "openedAndSelected": 1.2999999970197678,
+        "dispatch": 4.200000002980232,
+        "settled": 96.19999999925494,
+        "heapDelta": -967397,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      }
+    },
+    {
+      "candidate": {
+        "openedAndSelected": 1.3999999985098839,
+        "dispatch": 4.300000000745058,
+        "settled": 88.10000000149012,
+        "heapDelta": 453727,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      },
+      "before": {
+        "openedAndSelected": 1.699999999254942,
+        "dispatch": 4.100000001490116,
+        "settled": 92.89999999850988,
+        "heapDelta": -966834,
+        "controls": 3,
+        "previewCaption": "(2:3)",
+        "previewTex": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}"
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "openedAndSelected": -0.4000000022351742,
+    "dispatch": 0.19999999925494194,
+    "settled": 0.3999999985098839,
+    "heapDelta": 7517,
+    "controls": 0
+  }
+}

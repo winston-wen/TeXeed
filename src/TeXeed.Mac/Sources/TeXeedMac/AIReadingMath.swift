@@ -9,6 +9,7 @@ extension NSAttributedString.Key {
     struct DisplayRow {
         let numberWidth: CGFloat?
         let linkWidth: CGFloat
+        var horizontalRailHeight: CGFloat? = nil
     }
 
     let specification: AIMathSpec

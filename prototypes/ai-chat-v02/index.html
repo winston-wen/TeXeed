@@ -2592,7 +2592,7 @@ function jumpToEquation(b,{center=false}={}){const id=b.dataset.equationRef,turn
   const reader=$('reader'),view=reader.getBoundingClientRect(),rect=target.getBoundingClientRect();
   lastReaderBounds=view;readerRounding=0;chromeScrollOffset=null;
   const start=rect.top-view.top,end=rect.bottom-view.top,height=reader.clientHeight;
-  const movement=b.dataset.qualified?start-24:start<=0&&end>=height?0:start<0?Math.max(start,end-height):end>height?Math.min(start,end-height):0;
+  const movement=b.dataset.qualified?start-30:start<=0&&end>=height?0:start<0?Math.max(start,end-height):end>height?Math.min(start,end-height):0;
   if(Math.abs(movement)>.5)reader.scrollTop+=movement;
   saveReading();
  });

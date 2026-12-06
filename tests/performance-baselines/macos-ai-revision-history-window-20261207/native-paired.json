@@ -1,0 +1,211 @@
+{
+  "before": "d446ca28",
+  "macOS": "27.2.1",
+  "machine": "arm64",
+  "pairs": [
+    {
+      "candidate": {
+        "centerDelta": [
+          0,
+          0
+        ],
+        "minimumWindowSize": [
+          131,
+          35.5
+        ],
+        "netHeapBytes": 5856928,
+        "openDispatchMs": 22.202542,
+        "opensAtTop": 0,
+        "openSettledMs": 106.798542,
+        "picker": [
+          22.5,
+          45,
+          675,
+          23.29000000000002
+        ],
+        "reader": [
+          22.5,
+          78.5,
+          675,
+          459
+        ],
+        "visibleControls": 2,
+        "windowFirstResponder": true,
+        "windowSize": [
+          720,
+          560
+        ]
+      },
+      "before": {
+        "centerDelta": [
+          0,
+          0
+        ],
+        "minimumWindowSize": [
+          360,
+          252
+        ],
+        "netHeapBytes": 6754432,
+        "openDispatchMs": 26.945125,
+        "opensAtTop": 0,
+        "openSettledMs": 109.635916,
+        "picker": [
+          16,
+          48,
+          688,
+          24
+        ],
+        "reader": [
+          16,
+          82,
+          688,
+          462
+        ],
+        "visibleControls": 2,
+        "windowFirstResponder": false,
+        "windowSize": [
+          720,
+          560
+        ]
+      }
+    },
+    {
+      "before": {
+        "centerDelta": [
+          0,
+          0
+        ],
+        "minimumWindowSize": [
+          360,
+          252
+        ],
+        "netHeapBytes": 4403392,
+        "openDispatchMs": 29.242875,
+        "opensAtTop": 0,
+        "openSettledMs": 110.424417,
+        "picker": [
+          16,
+          48,
+          688,
+          24
+        ],
+        "reader": [
+          16,
+          82,
+          688,
+          462
+        ],
+        "visibleControls": 2,
+        "windowFirstResponder": false,
+        "windowSize": [
+          720,
+          560
+        ]
+      },
+      "candidate": {
+        "centerDelta": [
+          0,
+          0
+        ],
+        "minimumWindowSize": [
+          131,
+          35.5
+        ],
+        "netHeapBytes": 5863776,
+        "openDispatchMs": 22.232959,
+        "opensAtTop": 0,
+        "openSettledMs": 106.591,
+        "picker": [
+          22.5,
+          45,
+          675,
+          23.29000000000002
+        ],
+        "reader": [
+          22.5,
+          78.5,
+          675,
+          459
+        ],
+        "visibleControls": 2,
+        "windowFirstResponder": true,
+        "windowSize": [
+          720,
+          560
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "centerDelta": [
+          0,
+          0
+        ],
+        "minimumWindowSize": [
+          131,
+          35.5
+        ],
+        "netHeapBytes": 3484080,
+        "openDispatchMs": 22.177209,
+        "opensAtTop": 0,
+        "openSettledMs": 107.617042,
+        "picker": [
+          22.5,
+          45,
+          675,
+          23.29000000000002
+        ],
+        "reader": [
+          22.5,
+          78.5,
+          675,
+          459
+        ],
+        "visibleControls": 2,
+        "windowFirstResponder": true,
+        "windowSize": [
+          720,
+          560
+        ]
+      },
+      "before": {
+        "centerDelta": [
+          0,
+          0
+        ],
+        "minimumWindowSize": [
+          360,
+          252
+        ],
+        "netHeapBytes": 6748688,
+        "openDispatchMs": 27.902,
+        "opensAtTop": 0,
+        "openSettledMs": 111.432875,
+        "picker": [
+          16,
+          48,
+          688,
+          24
+        ],
+        "reader": [
+          16,
+          82,
+          688,
+          462
+        ],
+        "visibleControls": 2,
+        "windowFirstResponder": false,
+        "windowSize": [
+          720,
+          560
+        ]
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "openDispatchMs": -5.724791,
+    "openSettledMs": -3.815832999999998,
+    "netHeapBytes": -897504,
+    "visibleControls": 0
+  }
+}

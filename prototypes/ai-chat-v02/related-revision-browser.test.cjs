@@ -1,4 +1,5 @@
 'use strict';
+const {chooseHistoryVersion}=require('./history-picker-test.cjs');
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -99,7 +100,7 @@ async function exercise(browser, permission, deny) {
       await click(page.locator('#related .turn-footer'), 'right');
       await click(page.getByRole('menuitem', { name: '编辑历史', exact: true }));
       const history = page.getByRole('dialog', { name: '本轮版本历史' });
-      await history.getByLabel('选择本轮版本').selectOption('0');
+      await chooseHistoryVersion(history,'0');
       await click(history.locator('.history-equation-ref'));
       assert.equal(await history.locator('#equation-preview .math').getAttribute('data-tex'), 'x=1\\label{a}\\tag{1}');
       await page.keyboard.press('Escape');

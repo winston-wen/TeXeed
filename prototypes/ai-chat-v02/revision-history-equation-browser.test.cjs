@@ -1,4 +1,5 @@
 'use strict';
+const {picker,chooseHistoryVersion}=require('./history-picker-test.cjs');
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -51,9 +52,9 @@ const fixture = require('../../tests/performance-fixtures/ai-history-equation/eq
     await footer.click({ button: 'right' });
     await page.getByRole('menuitem', { name: '编辑历史', exact: true }).click();
     const history = page.getByRole('dialog', { name: '本轮版本历史' });
-    const chooser = history.getByLabel('选择本轮版本');
-    assert.equal(await chooser.inputValue(), '1');
-    await chooser.selectOption('0');
+    const chooser = picker(history);
+    assert.equal(await chooser.getAttribute('data-version'), '1');
+    await chooseHistoryVersion(history,'0');
     const link = history.getByRole('button', { name: '(2:3)', exact: true });
     const anchor = await link.boundingBox();
     await link.click();
@@ -75,7 +76,7 @@ const fixture = require('../../tests/performance-fixtures/ai-history-equation/eq
     assert.ok(await history.isVisible());
     await history.getByRole('button', { name: '(66:1 ?)', exact: true }).click();
     assert.equal(await preview.textContent(), '未找到引用的公式');
-    await chooser.selectOption('1');
+    await chooseHistoryVersion(history,'1');
     assert.equal(await preview.count(), 0);
     await history.getByRole('button', { name: '关闭' }).click();
     assert.equal(await page.locator('#composer').inputValue(), '这个草稿不受历史窗口影响');

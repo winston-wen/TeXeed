@@ -1,4 +1,5 @@
 'use strict';
+const {picker,chooseHistoryVersion}=require('./history-picker-test.cjs');
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -33,11 +34,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await footer.click({ button: 'right' });
     await page.getByRole('menuitem', { name: '编辑历史', exact: true }).click();
     const history = page.getByRole('dialog', { name: '本轮版本历史' });
-    const select = history.getByLabel('选择本轮版本');
-    assert.equal(await select.inputValue(), '2');
+    const select = picker(history);
+    assert.equal(await select.getAttribute('data-version'), '2');
     const image = history.getByAltText('原图');
     for (const [index, marker] of [['2', 'AI稿。'], ['1', '用户稿。'], ['0', '原答。'], ['2', 'AI稿。']]) {
-      await select.selectOption(index);
+      await chooseHistoryVersion(history,index);
       await image.evaluate(img => img.decode());
       const imageBounds = await image.boundingBox();
       const before = await history.getByText(marker, { exact: true }).boundingBox();

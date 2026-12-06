@@ -58,3 +58,35 @@
 .decision-actions [data-decision-action=confirm]:enabled{border-color:var(--focus);color:var(--ink)}
 .decision-actions [data-decision-action=cancel]{background:transparent;color:var(--muted);border-color:transparent}
 .decision-record{border-left:2px solid var(--line);padding-left:.8em;color:var(--muted)}
+
+/* The history frame is modeless; its client has one selector above one scrolling document. */
+.revision-history-window { position:fixed; inset:0; margin:auto; width:min(720px,100vw); height:min(560px,100vh);
+  max-width:none; max-height:none; padding:29px 22.5px 22.5px; border:0; overflow:hidden; background:#2c2525; color:#fff1f3;
+  box-shadow:0 10px 36px #0008; outline:none; grid-template-rows:16px 23.29px minmax(0,1fr); }
+.revision-history-window[open] { display:grid }
+.revision-history-window header { position:absolute; inset:0 0 auto; padding:0 8px; margin:0; height:29px; background:#211c1c; }
+.revision-history-window header h2 { font-size:13px; }
+.revision-history-window header button { padding:1px 8px; border:0; }
+.revision-history-window .history-version-picker { grid-row:2; }
+.revision-history-window .history-version-picker { display:flex; align-items:center; position:relative; width:100%; height:23.29px;
+  background:#211c1c; border:1px solid #403838; border-radius:3px; padding:0 24px 0 5px; text-align:left;
+  font:13px/17.29px "Segoe UI","Microsoft YaHei UI",sans-serif; }
+.history-version-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.history-version-arrow { position:absolute; right:8px; top:50%; width:8px; height:5px; transform:translateY(-2.5px);
+  background:currentColor; color:#c3b7b8; clip-path:polygon(0 0,50% 70%,100% 0,100% 30%,50% 100%,0 30%) }
+.revision-history-window .revision-history-body { grid-row:3; margin:10px 0 0; min-height:0; max-height:none; overflow:auto;
+  padding:0 39px 0 5px; outline:none; }
+.revision-history-window .equation { padding-inline-start:72px }
+.revision-history-window .revision-history-body::-webkit-scrollbar { width:14px }
+.revision-history-window .equation > .math::-webkit-scrollbar { height:12px }
+.revision-history-window :is(.revision-history-body,.equation > .math)::-webkit-scrollbar-track { background:#40383840 }
+.revision-history-window :is(.revision-history-body,.equation > .math)::-webkit-scrollbar-thumb { background:#f9cc6c59; border-radius:2px }
+.revision-history-window :is(.revision-history-body,.equation > .math).scroll-active::-webkit-scrollbar-thumb { background:#f9cc6cbf }
+.revision-history-window .history-version-options { position:fixed; z-index:1; box-sizing:border-box; max-height:320px; overflow:auto;
+  padding:0; border:1px solid #403838; background:#2c2525; }
+.revision-history-window .history-version-options button { display:block; text-align:left; width:100%; height:27.29px;
+  border:0; border-radius:0; padding:5px 8px; outline:none; font:13px/17.29px "Segoe UI","Microsoft YaHei UI",sans-serif; white-space:nowrap; }
+.revision-history-window .history-version-options [aria-selected="true"] { color:#f9cc6c }
+.revision-history-window .history-version-options .highlighted { background:#4b4242 }
+
+.revision-history-window .history-version-options button:focus { outline:1px dotted currentColor; outline-offset:-1px }

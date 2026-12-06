@@ -295,7 +295,7 @@ enum ProjectFileRenameConflict: Error {
 
     func close() {
         guard root != nil else { return }
-        for history in Array(revisionHistories.values) { history.close() }
+        for history in Array(revisionHistories.values) { history.close(restoringFocus: false) }
         retireActiveWork()
         root = nil
         view.setProjectRoot(nil)

@@ -1,0 +1,56 @@
+{
+  "centerDelta": [
+    0,
+    0
+  ],
+  "citationOffset": 1295.5,
+  "citationViewportY": 229.37552893161774,
+  "closedEscapeRetainedWindow": true,
+  "keyRestorationObserved": true,
+  "menu": {
+    "labels": [
+      "2026-12-07 11:45:10　AI",
+      "2026-12-07 11:45:09　用户",
+      "2026-12-07 11:45:08　原答 · AI"
+    ],
+    "size": [
+      675,
+      84
+    ]
+  },
+  "minimumWindowSize": [
+    131,
+    35.5
+  ],
+  "modelessDistinctWindows": 3,
+  "netHeapBytes": 5863632,
+  "notch": 48,
+  "openDispatchMs": 23.440708,
+  "opensAtTop": 0,
+  "openSettledMs": 108.878125,
+  "picker": [
+    22.5,
+    45,
+    675,
+    23.29000000000002
+  ],
+  "reader": [
+    22.5,
+    78.5,
+    675,
+    459
+  ],
+  "selectorCancelAndCommit": true,
+  "visibleControls": 2,
+  "wideFormulaRail": [
+    0,
+    17.4697583731625,
+    523,
+    12
+  ],
+  "windowFirstResponder": true,
+  "windowSize": [
+    720,
+    560
+  ]
+}

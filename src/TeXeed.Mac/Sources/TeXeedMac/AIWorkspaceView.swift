@@ -127,7 +127,7 @@ enum AIKeychain {
     var onAIRevise: ((String) -> Void)?
     var onRevisionHistory: ((String) -> Void)?
     private let transcript = AIReadingTextView()
-    private let reading = NSScrollView()
+    private let reading: NSScrollView
     private var navigationStartOffset: CGFloat?
     private var autoScrollMonitor: Any?
     private let readerSurface = NSView()
@@ -368,6 +368,8 @@ enum AIKeychain {
     private let historyOnly: Bool
     private var historyPage: AIRevisionHistoryPage?
     private var historyRevealPending = false
+    private var historyRevealTask: Task<Void, Never>?
+    private var preciseHistoryLayout = false
 
     override convenience init(frame: NSRect) {
         self.init(frame: frame, historyOnly: false)
@@ -375,6 +377,7 @@ enum AIKeychain {
 
     init(frame: NSRect, historyOnly: Bool) {
         self.historyOnly = historyOnly
+        self.reading = historyOnly ? AIWorkspaceReadingScrollView() : NSScrollView()
         super.init(frame: frame)
         build()
         formulaAssets.onReady = { [weak self] specs in self?.refreshFormulaAttachments(specs) }
@@ -1220,6 +1223,7 @@ enum AIKeychain {
 
     private func trackReadingNavigation(finished: Bool) {
         if !finished {
+            historyRevealPending = false
             practiceWidthAnchor = nil
             formulaWidthAnchor = nil
             navigationStartOffset = reading.contentView.bounds.minY
@@ -1316,6 +1320,13 @@ enum AIKeychain {
         reading.reflectScrolledClipView(clip)
     }
 
+    func configureRevisionHistoryLayout() {
+        preciseHistoryLayout = true
+        transcript.textContainerInset = NSSize(width: 5, height: 0)
+        (reading as? AIWorkspaceReadingScrollView)?.historyRail = true
+        reading.autohidesScrollers = true
+    }
+
     func displayHistory(_ page: AIRevisionHistoryPage) {
         clearDisplayFormulaScrollers()
         formulaWidthAnchor = nil
@@ -1336,6 +1347,7 @@ enum AIKeychain {
         let content = NSMutableAttributedString()
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = AIReadingTypography.lineHeight
+        if preciseHistoryLayout { style.tailIndent = -34 }
         let attributes: [NSAttributedString.Key: Any] = [.font: AIReadingTypography.body,
             .foregroundColor: palette.ink, .paragraphStyle: style]
         var headings = [Int](repeating: 0, count: 6)
@@ -1346,8 +1358,19 @@ enum AIKeychain {
         transcript.setSelectedRange(NSRange(location: 0, length: 0))
         reading.contentView.scroll(to: .zero)
         reading.reflectScrolledClipView(reading.contentView)
+        historyRevealTask?.cancel()
+        historyRevealTask = nil
         historyRevealPending = page.row != nil
         revealHistoryRow()
+        if historyRevealPending {
+            historyRevealTask = Task { [weak self] in
+                do { try await Task.sleep(for: .milliseconds(90)) }
+                catch { return }
+                guard let self else { return }
+                historyRevealTask = nil
+                revealHistoryRow(finish: true)
+            }
+        }
         updateVisibleFormulas()
     }
 
@@ -1368,14 +1391,26 @@ enum AIKeychain {
         updateVisibleFormulas()
     }
 
-    private func revealHistoryRow() {
+    private func revealHistoryRow(finish: Bool = false) {
         guard historyRevealPending, let page = historyPage, let row = page.row,
               reading.contentSize.height > 0,
               let range = visibleAnswerRange(turn: page.turnId, segment: page.segment.id, source: row.range, in: transcript),
-              let at = placementRectangle(range.location, in: transcript) else { return }
-        historyRevealPending = false
+              placementRectangle(range.location, in: transcript) != nil else { return }
         let clip = reading.contentView
-        let target = NSRect(origin: NSPoint(x: 0, y: at.midY - clip.bounds.height / 2), size: clip.bounds.size)
+        // Calculate the extent of this single saved turn before clamping the
+        // explicit jump. A lazy extent can stop at the first line of the target.
+        if finish { historyRevealPending = false }
+        if let manager = transcript.layoutManager, let container = transcript.textContainer {
+            manager.ensureLayout(for: container)
+            let textBottom = transcript.textContainerOrigin.y + manager.usedRect(for: container).maxY
+            let documentHeight = max(clip.bounds.height, ceil(textBottom + transcript.textContainerInset.height))
+            if transcript.frame.height < documentHeight {
+                transcript.setFrameSize(NSSize(width: transcript.frame.width, height: documentHeight))
+            }
+        }
+        guard let at = placementRectangle(range.location, in: transcript) else { return }
+        let y = preciseHistoryLayout ? at.minY : at.midY
+        let target = NSRect(origin: NSPoint(x: 0, y: y - clip.bounds.height / 2), size: clip.bounds.size)
         clip.scroll(to: clip.constrainBoundsRect(target).origin)
         reading.reflectScrolledClipView(clip)
     }
@@ -2514,7 +2549,7 @@ enum AIKeychain {
                 scroller.isAnswerMarking = { [weak transcript] in transcript?.annotationMarking == true }
                 return scroller
             }()
-            let height = formula.bounds.height + AIReadingDisplayFormulaAttachment.scrollBarHeight
+            let height = formula.bounds.height + formula.railHeight
             let frame = NSRect(x: glyph.minX, y: glyph.midY - height / 2, width: glyph.width, height: height)
             if view.superview == nil { transcript.addSubview(view) }
             view.place(in: frame)
@@ -2819,7 +2854,7 @@ enum AIKeychain {
                             let numberWidth = formula.number.map { (("(" + $0 + ")") as NSString).size(withAttributes: [.font: numberFont]).width }
                             let linkWidth = links[marker...].prefix { $0.0 <= NSMaxRange(formula.range) }
                                 .reduce(CGFloat.zero) { $0 + branchText($1.1, renderedStyle).size().width }
-                            displayRow = .init(numberWidth: numberWidth, linkWidth: linkWidth)
+                            displayRow = .init(numberWidth: numberWidth, linkWidth: linkWidth, horizontalRailHeight: preciseHistoryLayout ? 12 : nil)
                             hasDisplayFormulaRows = true
                         } else { displayRow = nil }
                         formulaGroup = appendFormula(formula.specification, copy: source.substring(with: formula.range),
@@ -4162,7 +4197,7 @@ enum AIKeychain {
         let start = local.minY - bounds.minY, end = local.maxY - bounds.minY
         let height = bounds.height
         let delta: CGFloat
-        if qualified { delta = start - 24 }
+        if qualified { delta = start - 30 }
         else if start <= 0 && end >= height { delta = 0 }
         else if start < 0 { delta = max(start, end - height) }
         else if end > height { delta = min(start, end - height) }
@@ -4579,6 +4614,34 @@ private extension NSAttributedString.Key {
     }
 
     required init(coder: NSCoder) { fatalError("Reading menus are built from live selections") }
+}
+
+@MainActor private final class AIWorkspaceReadingScrollView: NSScrollView {
+    var historyRail = false
+
+    override func scrollWheel(with event: NSEvent) {
+        guard historyRail, !event.hasPreciseScrollingDeltas,
+              !event.modifierFlags.contains(.shift), event.scrollingDeltaY != 0,
+              abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) else {
+            super.scrollWheel(with: event)
+            return
+        }
+        let center = NotificationCenter.default
+        center.post(name: NSScrollView.willStartLiveScrollNotification, object: self)
+        let clip = contentView
+        clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: -48 * event.scrollingDeltaY)).origin)
+        reflectScrolledClipView(clip)
+        center.post(name: NSScrollView.didLiveScrollNotification, object: self)
+        center.post(name: NSScrollView.didEndLiveScrollNotification, object: self)
+    }
+
+    override func tile() {
+        super.tile()
+        guard historyRail, let rail = verticalScroller, hasVerticalScroller, !rail.isHidden else { return }
+        let width = max(0, bounds.width - 14)
+        contentView.frame = NSRect(x: 0, y: 0, width: width, height: bounds.height)
+        rail.frame = NSRect(x: width, y: 0, width: 14, height: bounds.height)
+    }
 }
 
 @MainActor final class AIReadingTextView: NSTextView, TeXeedPointerContextMenu {

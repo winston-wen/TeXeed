@@ -1,4 +1,5 @@
 'use strict';
+const {picker}=require('./history-picker-test.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 
@@ -75,7 +76,7 @@ module.exports=async function checkAnnotationRevision(page){
  assert.equal((await receipt.locator('.sent-summary .katex-mathml annotation').textContent()).trim(),old);
  await receipt.getByRole('button',{name:'原文已更新'}).click();
  const history=page.getByRole('dialog',{name:'本轮版本历史'});
- assert.equal(await history.locator('select').inputValue(),'0');
+ assert.equal(await picker(history).getAttribute('data-version'),'0');
  assert.equal(await history.locator('.citation-history-target .math').getAttribute('data-tex'),old+'\\label{'+label+'}');
  if(process.env.TEXEED_REVISION_ARTIFACTS){
    fs.mkdirSync(process.env.TEXEED_REVISION_ARTIFACTS,{recursive:true});

@@ -39,6 +39,7 @@ import AppKit
     private var lastScroll: CGFloat?
     private var openedFromMouse = false
     private var isCommandMenu = false
+    private var historyVersionPicker = false
     private var readingLayout: ReadingLayout?
     private var isReadingMenu: Bool { readingLayout != nil }
     private var isChildMenu: Bool { readingLayout?.childAnchor != nil }
@@ -101,7 +102,7 @@ import AppKit
 
     func show(_ choices: [AIComposerChoice], selectedID: String?, anchor: NSView,
               workspace: AIWorkspaceView, openedFromMouse: Bool, commandPoint: NSPoint? = nil,
-              readingLayout: ReadingLayout? = nil,
+              readingLayout: ReadingLayout? = nil, historyVersionPicker: Bool = false,
               select: @escaping (String) -> Void) {
         guard !choices.isEmpty, let owner = anchor.window, owner.isVisible, !anchor.isHiddenOrHasHiddenAncestor else { return }
         if readingLayout == nil && isOpen && self.anchor === anchor { close(); return }
@@ -115,9 +116,11 @@ import AppKit
         menuPoint = commandPoint
         isCommandMenu = commandPoint != nil
         self.readingLayout = readingLayout
+        self.historyVersionPicker = historyVersionPicker
+        panel.takesKeyboardFocus = !historyVersionPicker
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
         panel.setAccessibilityIdentifier(isChildMenu ? "TeXeed.AI.ReadingSubmenuPopup" : isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
-            isCommandMenu ? "TeXeed.AI.OptionsPopup" : "TeXeed.AI.ChoicesPopup")
+            isCommandMenu ? "TeXeed.AI.OptionsPopup" : historyVersionPicker ? "TeXeed.AI.HistoryVersions" : "TeXeed.AI.ChoicesPopup")
         list.setAccessibilityRole(isCommandMenu ? .menu : .list)
         var offset = margin
         rowOffsets = choices.enumerated().map { index, option in
@@ -147,7 +150,7 @@ import AppKit
         if !isReadingMenu { owner.makeFirstResponder(anchor) }
         owner.addChildWindow(panel, ordered: .above)
         panel.orderFront(nil)
-        if !isChildMenu && NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
+        if !isChildMenu && !historyVersionPicker && NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
         if let highlighted { focusRow(highlighted, scrollIntoView: true) }
         else { panel.makeFirstResponder(list) }
         if !isChildMenu { monitor(owner: owner, panel: panel) }
@@ -156,7 +159,7 @@ import AppKit
     func updateTheme(dark: Bool) {
         palette = Palette(dark: dark)
         surface.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        surface.layer?.cornerRadius = isLockedMenu ? 0 : 5
+        surface.layer?.cornerRadius = isLockedMenu || historyVersionPicker ? 0 : 5
         surface.layer?.backgroundColor = isLockedMenu ? NSColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1).cgColor : palette.editor.cgColor
         surface.layer?.borderColor = isLockedMenu ? NSColor(srgbRed: 0.584, green: 0.584, blue: 0.584, alpha: 1).cgColor
             : (isCommandMenu ? palette.practiceGuide : palette.line).cgColor
@@ -361,6 +364,10 @@ import AppKit
             let hitsAnchor = event.window === owner && anchor.map {
                 $0.bounds.contains($0.convert(event.locationInWindow, from: nil))
             } == true
+            if historyVersionPicker, !hitsAnchor, [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
+                close(restoreAnchor: false)
+                return false
+            }
             if !openedFromMouse, !hitsAnchor, event.window === owner,
                [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
                 close()
@@ -521,8 +528,13 @@ import AppKit
     private func focusRow(_ index: Int, scrollIntoView: Bool, updateHighlight: Bool = true) {
         guard !entries.isEmpty else { return }
         let row = min(entries.count - 1, max(0, index))
+        let oldFocus = focused
         focused = row
         if updateHighlight { highlight(row) }
+        if historyVersionPicker, oldFocus != row {
+            if let oldFocus { updateRow(oldFocus) }
+            updateRow(row)
+        }
         if scrollIntoView {
             let view = scroll.contentView.bounds
             let target = rowFrame(row)
@@ -633,7 +645,8 @@ import AppKit
     private func updateRow(_ row: Int) {
         guard entries.indices.contains(row), let view = rows[row] else { return }
         view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette,
-                   isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight, isLocked: isLockedMenu)
+                   isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight, isLocked: isLockedMenu,
+                   historyVersion: historyVersionPicker, historyFocus: historyVersionPicker && focused == row)
     }
 
     private final class ChoiceList: NSView {
@@ -663,7 +676,8 @@ import AppKit
             animationBehavior = .none
             setAccessibilityIdentifier("TeXeed.AI.ChoicesPopup")
         }
-        override var canBecomeKey: Bool { true }
+        var takesKeyboardFocus = true
+        override var canBecomeKey: Bool { takesKeyboardFocus }
         override var canBecomeMain: Bool { false }
     }
 
@@ -678,6 +692,7 @@ import AppKit
         private var gestureTrailing: NSLayoutConstraint?
         private var mark: MenuMark?
         private var command = false
+        private var historyFocusInk: NSColor? { didSet { needsDisplay = true } }
         var activate: (() -> Void)?
 
         init() {
@@ -705,15 +720,16 @@ import AppKit
         override var acceptsFirstResponder: Bool { true }
 
         func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
-                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool) {
+                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, historyVersion: Bool, historyFocus: Bool) {
             let label = item.label
             if caption.stringValue != label {
                 caption.stringValue = label
                 setAccessibilityLabel(label)
             }
-            if command != isCommand {
+            if command != isCommand || historyVersion {
                 command = isCommand
-                caption.font = .systemFont(ofSize: isCommand ? 12 : 13)
+                caption.font = historyVersion ? NSFont(name: "Segoe UI", size: 13) ?? .systemFont(ofSize: 13)
+                    : .systemFont(ofSize: isCommand ? 12 : 13)
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
             leading.constant = isLocked ? 35 : isCommand ? 28 : 8
@@ -756,9 +772,20 @@ import AppKit
             }
             setAccessibilitySelected(selected || item.checked)
             caption.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
-                : selected ? palette.accent : readingCaptionHeight == nil ? palette.ink : palette.practiceInk
+                : selected ? palette.accent : readingCaptionHeight == nil && !historyVersion ? palette.ink : palette.practiceInk
             let hover = isLocked ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
             layer?.backgroundColor = highlighted ? hover.cgColor : NSColor.clear.cgColor
+            let nextFocusInk = historyFocus ? palette.practiceInk : nil
+            if historyFocusInk != nextFocusInk { historyFocusInk = nextFocusInk }
+        }
+
+        override func draw(_ dirtyRect: NSRect) {
+            guard let ink = historyFocusInk, bounds.width > 2 else { return }
+            let stroke = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
+            stroke.lineWidth = 1
+            stroke.setLineDash([1, 1], count: 2, phase: 0)
+            ink.setStroke()
+            stroke.stroke()
         }
 
         private func lockedInk(_ enabled: Bool, palette: Palette) -> NSColor {

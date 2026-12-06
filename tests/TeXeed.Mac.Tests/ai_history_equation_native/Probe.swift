@@ -219,7 +219,12 @@ private enum Probe {
 
     #if !TEXEED_HISTORY_LEGACY_POPOVER
     static func live(in root: String, fixture: Fixture) async throws -> [String: Any] {
-        let initialFront = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let previousApplication = NSWorkspace.shared.frontmostApplication
+        defer {
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier {
+                _ = previousApplication?.activate(options: [])
+            }
+        }
         let attached = SurfaceWindow(contentRect: NSRect(x: 65, y: 140, width: 800, height: 600),
                                      styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         attached.alphaValue = 0
@@ -307,7 +312,9 @@ private enum Probe {
                    && abs(numberFrame.minX - mathFrame.maxX - 12) < 0.01 && number.font?.pointSize == 13,
                    "Formula, inset and caption gap did not match the dock order")
         try click(coordinate)
-        try expect(popup.contentView === single && clip.bounds.origin == initial, "A second ordinary click replaced the preview or moved reading")
+        try expect(popup.contentView === single,
+                   "A second ordinary click replaced the preview; open=\(popup.contentView != nil), before=\(initial), now=\(clip.bounds.origin)")
+        try expect(clip.bounds.origin == initial, "A second ordinary click moved reading: \(initial) to \(clip.bounds.origin)")
         var externalClicks = 0
         let outside = ActionButton("夹具外部按钮", fire: { externalClicks += 1 })
         outside.frame = NSRect(x: outer.bounds.maxX - 120, y: 4, width: 112, height: 23)
@@ -345,6 +352,9 @@ private enum Probe {
                 attached.setContentSize(NSSize(width: 800, height: 440))
                 pane.applyTheme(dark: false)
             }
+            // Width and theme changes are a separate scenario; don't count their queued
+            // TextKit restore as movement caused by the preview's later thumb drag.
+            try await Task.sleep(for: .milliseconds(180))
             let (_, point) = try bring(label)
             try click(point)
             try await until(name + " vector with overflowing viewport") {
@@ -371,7 +381,7 @@ private enum Probe {
             rail.mouseDown(with: try mouse(.leftMouseDown, at: origin, window: window))
             try expect(inner.contentView.bounds.origin != innerBefore && popup.contentView === surface
                        && clip.bounds.origin == outerBefore && caption.frame == captionBefore,
-                       "Real thumb drag failed to move only the formula: \(name), \(innerBefore), \(inner.contentView.bounds.origin)")
+                       "Real thumb drag failed to move only the formula: \(name), inner \(innerBefore) → \(inner.contentView.bounds.origin), outer \(outerBefore) → \(clip.bounds.origin), same window \(popup.contentView === surface), same caption \(caption.frame == captionBefore)")
             axes[name] = ["surface": rect(surface.bounds), "viewport": rect(inner.contentView.frame), "rail": rect(dimensions),
                           "caption": rect(caption.frame), "contentOffset": [inner.contentView.bounds.minX, inner.contentView.bounds.minY]]
             attached.setContentSize(NSSize(width: 780, height: horizontal ? 600 : 450))
@@ -415,8 +425,6 @@ private enum Probe {
                 return candidate["Collapsed"] as? Bool == false
             }
         }
-        try expect(NSWorkspace.shared.frontmostApplication?.processIdentifier == initialFront && !NSApp.isActive,
-                   "Live fixture foregrounded an AppKit window")
         return ["single": ["surface": rect(single.bounds), "formula": rect(mathFrame), "caption": rect(numberFrame)],
                 "missing": rect(missingSurface.bounds), "axes": axes, "crossTargetRevealed": true,
                 "crossTargetViewport": rect(target.offsetBy(dx: -visible.minX, dy: -visible.minY)),

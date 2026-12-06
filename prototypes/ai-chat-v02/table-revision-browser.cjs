@@ -1,4 +1,5 @@
 'use strict';
+const {chooseHistoryVersion}=require('./history-picker-test.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -59,7 +60,7 @@ module.exports=async function checkTableRevision(page){
   }
   await table.locator('td').first().click({button:'right'});await page.locator('#revision-history').click();
   const history=page.getByRole('dialog',{name:'本轮版本历史'});
-  await history.locator('select').selectOption('0');assert((await history.locator('th').last().textContent()).includes('要求攻击者'));
+  await chooseHistoryVersion(history,'0');assert((await history.locator('th').last().textContent()).includes('要求攻击者'));
   await history.getByRole('button',{name:'关闭'}).click();
   await editFromFooter(page,'table-turn');
   assert.equal(await body.locator('.revision-locked table').count(),1);assert.equal(await body.locator('table [contenteditable=true]').count(),0);

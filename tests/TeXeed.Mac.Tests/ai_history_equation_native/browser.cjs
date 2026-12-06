@@ -9,6 +9,7 @@ const fixture = require('../../performance-fixtures/ai-history-equation/equation
 const before = process.argv[2];
 const after = process.argv[3];
 const count = Number(process.argv[4] || 7);
+const beforeHasPreview = process.argv.includes("--before-has-preview");
 assert.ok(before && after && Number.isInteger(count) && count > 0);
 
 function median(values) {
@@ -39,8 +40,12 @@ async function sample(browser, folder) {
       const history = document.querySelector('dialog[aria-label="本轮版本历史"]');
       const chooser = history.querySelector('select');
       const preview = history.querySelector('article');
-      chooser.value = '0';
-      chooser.dispatchEvent(new Event('change'));
+      if (chooser) {
+        chooser.value = '0';
+        chooser.dispatchEvent(new Event('change'));
+      } else {
+        history.querySelector('[role=combobox]').dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowDown',bubbles:true}));
+      }
       preview.getBoundingClientRect();
       const openedAndSelected = performance.now() - start;
       const clicked = performance.now();
@@ -69,7 +74,7 @@ async function sample(browser, folder) {
       if (index % 2) versions.reverse();
       const row = {};
       for (const [name, folder] of versions) row[name] = await sample(browser, folder);
-      assert.equal(row.before.previewCaption, '');
+      assert.equal(row.before.previewCaption, beforeHasPreview ? '(' + fixture.historicalCaption + ')' : '');
       assert.equal(row.candidate.previewCaption, '(' + fixture.historicalCaption + ')');
       assert.equal(row.candidate.previewTex, fixture.multi);
       if (index) pairs.push(row);

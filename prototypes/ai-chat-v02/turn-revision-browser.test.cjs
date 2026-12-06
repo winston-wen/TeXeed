@@ -1,4 +1,5 @@
 'use strict';
+const {chooseHistoryVersion}=require('./history-picker-test.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'), path=require('node:path'), {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
@@ -399,9 +400,9 @@ async function checkCaretBlink(page,editor,dir){
   assert.deepEqual(await page.evaluate(()=>current().turns[0].readingRevisions.map(v=>v.author)),['用户','AI']);
   await readingAction('up','编辑历史');
   const versions=page.getByRole('dialog',{name:'本轮版本历史'});
-  await versions.locator('select').selectOption('0');assert.match(await versions.locator('article').innerText(),/先算接收值/);
-  await versions.locator('select').selectOption('1');assert.match(await versions.locator('article').innerText(),/按提示恢复/);
-  await versions.locator('select').selectOption('2');assert.match(await versions.locator('article').innerText(),/核对提示后恢复密钥/);
+  await chooseHistoryVersion(versions,'0');assert.match(await versions.locator('article').innerText(),/先算接收值/);
+  await chooseHistoryVersion(versions,'1');assert.match(await versions.locator('article').innerText(),/按提示恢复/);
+  await chooseHistoryVersion(versions,'2');assert.match(await versions.locator('article').innerText(),/核对提示后恢复密钥/);
   assert.equal(await page.evaluate(()=>current().turns[0].reviewDraft.oldComments.preserve),true);
   if(dir)await versions.screenshot({path:path.join(dir,'history.png')});
   await versions.getByRole('button',{name:'关闭'}).click();await versions.waitFor({state:'detached'});

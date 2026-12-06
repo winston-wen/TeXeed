@@ -1131,27 +1131,142 @@
    const box=make('dialog','revision-dialog');box.setAttribute('aria-label',name);const head=make('header');
    head.append(make('h2','',name),button('关闭',()=>box.close()));box.append(head);document.body.append(box);box.onclose=()=>box.remove();return box;
  }
+ const historyWindows=[];
+ let nextHistoryId=0;
+ function raiseHistory(dialog){
+   const index=historyWindows.indexOf(dialog);
+   if(index<0)return;
+   historyWindows.splice(index,1);historyWindows.push(dialog);
+   historyWindows.forEach((window,i)=>window.style.zIndex=80+i*2);
+ }
+ function historyTimestamp(value){
+   if(!value)return '';
+   const date=new Date(value);if(!Number.isFinite(date.getTime()))return '';
+   const pair=n=>String(n).padStart(2,'0');
+   return date.getFullYear()+'-'+pair(date.getMonth()+1)+'-'+pair(date.getDate())+' '+
+     pair(date.getHours())+':'+pair(date.getMinutes())+':'+pair(date.getSeconds());
+ }
  function showHistory(turn,version,anchor){
-   const dialog=modal('本轮版本历史'),select=make('select'),preview=make('article','revision-history-body');select.setAttribute('aria-label','选择本轮版本');
+   const opener=document.activeElement,dialog=modal('本轮版本历史'),preview=make('article','revision-history-body');
+   const heading=dialog.querySelector('h2'),close=dialog.querySelector('header button'),popup=make('div','history-version-options');
+   const picker=button('',()=>popup.hidden?openChoices():closeChoices(true));picker.className='history-version-picker';
+   const title=make('span','history-version-title'),arrow=make('span','history-version-arrow');
+   picker.append(title,arrow);arrow.setAttribute('aria-hidden','true');
+   picker.setAttribute('role','combobox');picker.setAttribute('aria-label','选择本轮版本');
+   picker.setAttribute('aria-expanded','false');picker.setAttribute('aria-haspopup','listbox');
+   dialog.tabIndex=-1;preview.tabIndex=0;close.tabIndex=-1;
+   dialog.classList.add('revision-history-window');popup.id='history-version-options-'+(++nextHistoryId);
+   popup.setAttribute('role','listbox');popup.hidden=true;picker.setAttribute('aria-controls',popup.id);
+   heading.textContent='第 '+(current().turns.indexOf(turn)+1)+' 轮 · 编辑历史';
    const revisions=turn.readingRevisions||[];
-   select.add(new Option('原答 · AI','0'));
-   revisions.forEach((v,i)=>select.add(new Option((i+1)+' · '+v.author+' · '+time(v.at),String(i+1))));
-   select.value=String(version??revisions.length);
-   function display(){closeEquationPreview();const i=Number(select.value);preview.innerHTML=i?html(turn,revisions[i-1].rows):svgHtml(turn);const nums=Array(6).fill(0);for(const h of preview.querySelectorAll('h1,h2,h3,h4,h5,h6')){const depth=Number(h.tagName[1]);nums[depth-1]++;nums.fill(0,depth);h.prepend(make('span','revision-number','['+(current().turns.indexOf(turn)+1)+':'+nums.slice(0,depth).join('.')+'] '));}
-   if(anchor&&i===version){
-     const passage=[...preview.querySelectorAll('.passage')].find(el=>el.id===anchor.rowId);
-     const formula=anchor.formula&&[...preview.querySelectorAll('.equation .math')].find(el=>el.dataset.tex===anchor.formula.tex&&(!passage||passage.contains(el)));
-     const target=formula?.closest('.equation')||passage;
-     if(target){target.classList.add('citation-history-target');requestAnimationFrame(()=>{if(dialog.open)target.scrollIntoView({block:'center'});});}
+   const list=[{author:'原答 · AI',at:turn.answeredAt??turn.at},...revisions].map((v,i)=>({
+     value:i,label:[historyTimestamp(v.at),v.author].filter(Boolean).join('　')
+   })).reverse();
+   let selected=version??revisions.length,highlighted=-1,restoreOnClose=false;
+   close.onclick=()=>{restoreOnClose=true;dialog.close();};
+   const setCurrent=()=>{
+     const selection=list.find(v=>v.value===selected);
+     title.textContent=selection?.label??'';picker.dataset.version=String(selected);
+   };
+   function display(){
+     closeEquationPreview();
+     preview.innerHTML=selected?html(turn,revisions[selected-1].rows):svgHtml(turn);
+     const nums=Array(6).fill(0);
+     for(const h of preview.querySelectorAll('h1,h2,h3,h4,h5,h6')){
+       const depth=Number(h.tagName[1]);nums[depth-1]++;nums.fill(0,depth);
+       h.prepend(make('span','revision-number','['+(current().turns.indexOf(turn)+1)+':'+nums.slice(0,depth).join('.')+'] '));
+     }
+     preview.scrollTop=preview.scrollLeft=0;
+     if(anchor&&selected===version){
+       const passage=[...preview.querySelectorAll('.passage')].find(el=>el.id===anchor.rowId);
+       const formula=anchor.formula&&[...preview.querySelectorAll('.equation .math')].find(el=>el.dataset.tex===anchor.formula.tex&&(!passage||passage.contains(el)));
+       const target=formula?.closest('.equation')||passage;
+       if(target){
+         target.classList.add('citation-history-target');
+         requestAnimationFrame(()=>{
+           if(dialog.open&&target.isConnected&&selected===version)
+             preview.scrollTop+=target.getBoundingClientRect().top-preview.getBoundingClientRect().top-preview.clientHeight/2;
+         });
+       }
+     }
+     preview.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+     preview.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);
+     linkHistoryEquations(preview,selected?revisions[selected-1].equationPreviews:turn.originalEquationPreviews);
+     prepareReadingMath(preview);
    }
-   preview.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));preview.querySelectorAll('button,input,textarea,select').forEach(el=>el.disabled=true);
-   linkHistoryEquations(preview,i?revisions[i-1].equationPreviews:turn.originalEquationPreviews);
-   prepareReadingMath(preview);}
-   dialog.addEventListener('close',closeEquationPreview);
+   function positionChoices(){
+     const rect=picker.getBoundingClientRect(),height=Math.min(320,2+27.29*list.length);
+     popup.style.width=rect.width+'px';popup.style.left=rect.left+'px';
+     popup.style.top=(rect.bottom+height<=innerHeight?rect.bottom:Math.max(0,rect.top-height))+'px';
+   }
+   function focusChoice(index){
+     highlighted=Math.max(0,Math.min(list.length-1,index));
+     for(const [i,row] of [...popup.children].entries())row.classList.toggle('highlighted',i===highlighted);
+     const row=popup.children[highlighted];
+     if(!row)return;
+     row.focus({preventScroll:true});
+     const y=row.offsetTop;
+     if(y<popup.scrollTop)popup.scrollTop=y;
+     else if(y+row.offsetHeight>popup.scrollTop+popup.clientHeight)popup.scrollTop=y+row.offsetHeight-popup.clientHeight;
+   }
+   function closeChoices(refocus){
+     if(popup.hidden)return;
+     popup.hidden=true;popup.replaceChildren();
+     picker.setAttribute('aria-expanded','false');highlighted=-1;
+     if(refocus)picker.focus({preventScroll:true});
+   }
+   function openChoices(){
+     closeEquationPreview();raiseHistory(dialog);popup.hidden=false;
+     picker.setAttribute('aria-expanded','true');
+     popup.replaceChildren(...list.map((record,index)=>{
+       const row=button(record.label,()=>choose(record.value));row.setAttribute('role','option');
+       row.dataset.version=String(record.value);
+       row.setAttribute('aria-selected',String(record.value===selected));
+       row.tabIndex=-1;row.addEventListener('mouseenter',()=>focusChoice(index));
+       return row;
+     }));
+     positionChoices();focusChoice(list.findIndex(record=>record.value===selected));
+   }
+   function choose(value){
+     closeChoices(true);
+     if(value===selected)return;
+     selected=value;setCurrent();display();
+   }
+   function outside(event){
+     if(!popup.hidden&&!popup.contains(event.target)&&!picker.contains(event.target))closeChoices(false);
+   }
+   document.addEventListener('mousedown',outside,true);
+   window.addEventListener('resize',positionChoices);
+   dialog.addEventListener('pointerdown',()=>raiseHistory(dialog),true);
+   dialog.addEventListener('focusin',()=>raiseHistory(dialog));
    dialog.addEventListener('keydown',event=>{
-     if(event.key==='Escape'&&dialog.querySelector('#equation-preview')){event.preventDefault();event.stopPropagation();closeEquationPreview();}
+     const key=event.key;
+     if(key==='Tab'&&event.target===dialog&&popup.hidden){event.preventDefault();picker.focus();return;}
+     if(popup.hidden&&event.target!==picker)return;
+     const prev=key==='ArrowUp',next=key==='ArrowDown';
+     if(!popup.hidden){
+       if(key==='Escape'){event.preventDefault();event.stopPropagation();closeChoices(true);}
+       else if(key==='Enter'||key==='F4'||event.altKey&&(next||prev)){
+         event.preventDefault();choose(list[highlighted].value);
+       }else if(next||prev){event.preventDefault();focusChoice(highlighted+(prev?-1:1));}
+     }else if(key==='Enter'){event.preventDefault();}
+     else if(key==='F4'||key===' '||event.altKey&&next){
+       event.preventDefault();openChoices();
+     }else if(prev||next){
+       event.preventDefault();
+       const index=list.findIndex(record=>record.value===selected)+(prev?-1:1);
+       if(list[index])choose(list[index].value);
+     }
    });
-   select.onchange=display;dialog.append(select,preview);dialog.showModal();display();
+   dialog.onclose=()=>{
+     const restore=restoreOnClose||dialog.contains(document.activeElement)||document.activeElement===document.body;
+     if(equationPreviewLink&&dialog.contains(equationPreviewLink))closeEquationPreview();
+     document.removeEventListener('mousedown',outside,true);window.removeEventListener('resize',positionChoices);
+     historyWindows.splice(historyWindows.indexOf(dialog),1);dialog.remove();
+     if(restore)(historyWindows.at(-1)??opener)?.focus({preventScroll:true});
+   };
+   dialog.append(picker,preview,popup);historyWindows.push(dialog);raiseHistory(dialog);
+   dialog.show();setCurrent();display();dialog.focus({preventScroll:true});
  }
  // The prototype models an exact replacement. Give this writer the same TeX
  // source as the native tool while leaving the human editor's atoms untouched.
