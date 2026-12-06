@@ -18,16 +18,23 @@ async function checkOpeningFocus(page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => !restoring);
   const paragraph=page.locator('#focus-check-p26 p');
-  await paragraph.evaluate(p=>p.scrollIntoView({block:'center'}));
+  await paragraph.evaluate(p=>{
+    const reader=document.getElementById('reader');
+    const offset=p.getBoundingClientRect().top-reader.getBoundingClientRect().top;
+    // Position the source above the floating bookmark button before measuring it.
+    reader.scrollTop+=offset-reader.clientHeight/3;
+  });
   const anchorY=()=>paragraph.evaluate(p=>p.getBoundingClientRect().top);
   async function clickVisible(locator){
-    const point=await locator.evaluate(element=>{
+    const result=await locator.evaluate(element=>{
       const {x,y,width,height}=element.getBoundingClientRect();
       const center={x:x+width/2,y:y+height/2};
-      return element.contains(document.elementFromPoint(center.x,center.y))?center:null;
+      const hit=document.elementFromPoint(center.x,center.y);
+      return {center,matched:element.contains(hit),target:element.id||element.dataset.bubble,
+        hit:hit?.closest('[id]')?.id||hit?.tagName,scrollTop:document.getElementById('reader').scrollTop};
     });
-    assert(point,'The annotation control must already be visible to click it without scrolling');
-    await page.mouse.click(point.x,point.y);
+    assert(result.matched,'Expected a visible annotation control without scrolling '+JSON.stringify(result));
+    await page.mouse.click(result.center.x,result.center.y);
   }
   const top=await anchorY();
   const points=await paragraph.evaluate(p=>{
