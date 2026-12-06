@@ -309,7 +309,7 @@ Mac 从仓库根目录运行 `python3 tests/TeXeed.Mac.Tests/ai_resize_native/ru
 
 触控板改变主要滚动方向后，表格只移动横向位置，纵向事件和随后停手、惯性阶段由阅读区接收。Shift 与滚轮可横滚表格，当前文字选区保留。 [AppKit 事件与对照](../tests/performance-baselines/macos-ai-table-wheel-20261206/)
 
-Mac 的对话气泡显示为 Apple Color Emoji 的 💬。行内追问链接、引用预览和编辑段落中的气泡使用同一系统字形，并保留原有链接和正文内容。
+Mac 阅读区的彩色 emoji 以 Noto Emoji 2.048 的矢量字体绘制，缺字改用矢量 Twemoji；两者都没有的字符保留 Unicode 并显示系统轮廓占位。正文气泡在行内偏下，追问前缀 `🗨️` 对齐相邻文字的可见中轴，跨会话链接显示完整标题。分支和发送引文、待发送引用预览走随前景着色的单色矢量字形；Mac 采用 Noto 的轮廓，不称其为 Windows 所用 Segoe UI Emoji 的同一轮廓。复制正文仍略去自动添加的追问链接。 [Windows 实际图块、字形及复制记录](../tests/performance-baselines/windows-ai-composer-2235abb6/reading-emoji.md) · [Mac 原生矢量验收](../tests/TeXeed.Mac.Tests/ai_reading_emoji_native/run.py)
 
 用原生阅读区和整理段落确认字形与原有引用操作。Mac Chromium 的两条追问链接夹具对照构建 18，七次配对测量中，连续十二次渲染及布局稳定的中位耗时由 20.3 ms 变为 20.1 ms，净保留的 JavaScript 堆用量由 135,096 字节变为 139,100 字节，可见控件均为 5 个。深色主题里正文与气泡的可见中线相差 0.5 CSS 像素。[样本和测量入口](../tests/performance-baselines/macos-ai-emoji-20261205/)
 

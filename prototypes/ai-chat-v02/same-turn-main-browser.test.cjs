@@ -25,15 +25,11 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  for(const link of await page.locator('#origin-main-p0 .same-turn-link').all())assert.equal(await link.textContent(),(await page.evaluate(()=>window.readingChatBubble||'🗨️'))+' [2]');
  const bubble=await page.locator('#origin-main-p0 .reading-bubble').first().evaluate(node=>{
    const style=getComputedStyle(node);
-   return {apple:/^mac/i.test(navigator.userAgentData?.platform||navigator.platform),emoji:node.textContent,
-     typeface:style.fontFamily,background:style.backgroundImage,axis:style.getPropertyValue('--reading-bubble-axis')};
+   return {emoji:node.textContent,background:style.backgroundImage,axis:style.getPropertyValue('--reading-ink-axis')};
  });
- if(bubble.apple){
-   assert.equal(bubble.emoji,'💬');
-   assert.match(bubble.typeface,/Apple Color Emoji/);
-   assert.equal(bubble.background,'none');
-   assert.ok(Number.isFinite(parseFloat(bubble.axis)));
- }else assert.match(bubble.background,/reading-speech-bubble/);
+ assert.equal(bubble.emoji,'🗨️');
+ assert.match(bubble.background,/reading-speech-bubble\.svg/);
+ assert.ok(Number.isFinite(parseFloat(bubble.axis)));
  assert.equal(await page.evaluate(()=>serialize(document.querySelector('#origin-main-p0 .passage-body')).trim()),'第一处与第二处需要解释。');
  assert.equal(await page.evaluate(()=>{const p=document.querySelector('#origin-main-p0 p'),r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);const data=new DataTransfer(),event=new ClipboardEvent('copy',{bubbles:true,cancelable:true,clipboardData:data});p.dispatchEvent(event);s.removeAllRanges();return data.getData('text/plain').trim();}),'第一处与第二处需要解释。');
  await page.evaluate(()=>{const p=document.querySelector('#origin-main-p0 p'),r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)});await page.waitForTimeout(50);await page.locator('#review-comment').click();await page.locator('dialog.review-dialog textarea').fill('新评论');await page.locator('dialog.review-dialog button[value="save"]').click();await page.waitForFunction(()=>current().turns[0].reviewDraft.comments.some(comment=>comment.text==='新评论'));

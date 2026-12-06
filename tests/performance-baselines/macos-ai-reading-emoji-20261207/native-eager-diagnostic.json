@@ -1,0 +1,265 @@
+{
+  "baseline": "6f465358",
+  "pairCount": 7,
+  "warmupPairs": 1,
+  "paragraphs": 160,
+  "width": 510,
+  "settleMs": 35,
+  "macOS": "27.2.1",
+  "pairedMedians": {
+    "mixed": {
+      "controls": 0,
+      "glyphs": 0,
+      "layoutMs": 6.682,
+      "liveBytes": 545632,
+      "settledMs": 6.484
+    },
+    "prose": {
+      "controls": 0,
+      "glyphs": 0,
+      "layoutMs": 1.153,
+      "liveBytes": 22560,
+      "settledMs": 1.14
+    }
+  },
+  "samples": [
+    {
+      "before": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 14.139374998194398,
+          "liveBytes": 530960,
+          "settledMs": 49.350708333804505
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 34.03112500018324,
+          "liveBytes": 1525472,
+          "settledMs": 70.56241666577989
+        }
+      },
+      "after": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 20.821583333599847,
+          "liveBytes": 1076592,
+          "settledMs": 57.64054166502319
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 35.21383333281847,
+          "liveBytes": 1548032,
+          "settledMs": 71.9198333354143
+        }
+      }
+    },
+    {
+      "after": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 20.76837500135298,
+          "liveBytes": 1079152,
+          "settledMs": 56.21133333625039
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 32.34133333535283,
+          "liveBytes": 1558496,
+          "settledMs": 69.42416666788631
+        }
+      },
+      "before": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 14.240000000427244,
+          "liveBytes": 533456,
+          "settledMs": 51.04370833578287
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 31.18870833350229,
+          "liveBytes": 1528256,
+          "settledMs": 68.2838749999064
+        }
+      }
+    },
+    {
+      "before": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 14.303416664915858,
+          "liveBytes": 530960,
+          "settledMs": 51.38345833256608
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 32.93320833108737,
+          "liveBytes": 1525312,
+          "settledMs": 69.24720833194442
+        }
+      },
+      "after": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 20.805583331821254,
+          "liveBytes": 1076592,
+          "settledMs": 57.867708332196344
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 32.348583332350245,
+          "liveBytes": 1548576,
+          "settledMs": 69.4003333337605
+        }
+      }
+    },
+    {
+      "after": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 21.2361666635843,
+          "liveBytes": 1076592,
+          "settledMs": 57.637374997284496
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 33.837958333606366,
+          "liveBytes": 1563712,
+          "settledMs": 69.77425000150106
+        }
+      },
+      "before": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 14.22587500201189,
+          "liveBytes": 530960,
+          "settledMs": 49.31237500204588
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 32.53437500097789,
+          "liveBytes": 1546976,
+          "settledMs": 68.43462500182795
+        }
+      }
+    },
+    {
+      "before": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 14.193833332683425,
+          "liveBytes": 530896,
+          "settledMs": 49.31083333212882
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 32.52191666615545,
+          "liveBytes": 1545744,
+          "settledMs": 69.56237499980489
+        }
+      },
+      "after": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 21.025041667598998,
+          "liveBytes": 1079152,
+          "settledMs": 57.60787499821163
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 31.884041665762197,
+          "liveBytes": 1554624,
+          "settledMs": 68.95862499732175
+        }
+      }
+    },
+    {
+      "after": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 20.584333331498783,
+          "liveBytes": 1076592,
+          "settledMs": 55.72533333179308
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 30.89574999830802,
+          "liveBytes": 1551904,
+          "settledMs": 65.97837499793968
+        }
+      },
+      "before": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 14.233000001695473,
+          "liveBytes": 530832,
+          "settledMs": 50.72341666527791
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 30.340458331920672,
+          "liveBytes": 1532928,
+          "settledMs": 66.43837500087102
+        }
+      }
+    },
+    {
+      "before": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 14.241208333260147,
+          "liveBytes": 533456,
+          "settledMs": 51.01587500030291
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 31.65949999674922,
+          "liveBytes": 1529952,
+          "settledMs": 68.07312499950058
+        }
+      },
+      "after": {
+        "mixed": {
+          "controls": 1,
+          "glyphs": 8212,
+          "layoutMs": 21.064958335045958,
+          "liveBytes": 1076592,
+          "settledMs": 56.788375000905944
+        },
+        "prose": {
+          "controls": 1,
+          "glyphs": 4052,
+          "layoutMs": 33.8398749991029,
+          "liveBytes": 1553216,
+          "settledMs": 70.93454166897573
+        }
+      }
+    }
+  ]
+}

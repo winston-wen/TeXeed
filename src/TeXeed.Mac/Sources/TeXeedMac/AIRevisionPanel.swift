@@ -229,7 +229,7 @@ import AppKit
                 held[.texeedRevisionPart] = RevisionPartBox(part)
                 held[.foregroundColor] = palette.muted
                 let token = part.source?.isEmpty == false ? part.source! : AIReadingTypography.chatBubble
-                storage.append(AIReadingTypography.chatText(token, attributes: held))
+                storage.append(AIReadingTypography.chatText(token, attributes: held, emojiRole: .link))
             } else {
                 storage.append(NSAttributedString(string: part.value, attributes: attributes))
             }

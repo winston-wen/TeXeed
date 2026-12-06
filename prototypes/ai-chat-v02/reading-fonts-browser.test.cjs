@@ -31,13 +31,17 @@ catch { console.log('SKIP reading fonts: Playwright unavailable'); process.exit(
       const result = await page.evaluate(async () => {
         const load = async (family, text) => { try { return await document.fonts.load(`16px "${family}"`, text); } catch { return []; } };
         const fonts = await Promise.all([
-          load('TeXeed Plex Sans', 'Il1O0'), load('TeXeed Hiragino W3', '中文排版')
+          load('TeXeed Plex Sans', 'Il1O0'), load('TeXeed Hiragino W3', '中文排版'),
+          load('TeXeed Noto Emoji', '🗨️💬👩🏽‍💻'), load('TeXeed Noto Emoji Mono', '🗨️')
         ]);
         const container = document.querySelector('.answer') || document.querySelector('.transcript');
         const probe = document.createElement('p');
         probe.id = 'font-probe';
         probe.className = 'passage';
-        probe.innerHTML = '<span id="probe-cn">中文阅读样本</span> <span id="probe-latin">Il1 O0</span> <span id="probe-math"></span>';
+        probe.innerHTML = '<span id="probe-cn">中文阅读样本</span> <span id="probe-latin">Il1 O0</span> <span id="probe-emoji">🗨️💬👩🏽‍💻</span> <span id="probe-math"></span>';
+        const quote = document.createElement('span');
+        quote.className = 'sent-summary'; quote.id = 'probe-preview-emoji'; quote.textContent = '🗨️';
+        probe.append(quote);
         container.prepend(probe);
         window.katex.render('x+1', document.getElementById('probe-math'));
         const latin = getComputedStyle(document.getElementById('probe-latin'));
@@ -52,6 +56,8 @@ catch { console.log('SKIP reading fonts: Playwright unavailable'); process.exit(
           mathSize: math.fontSize, mathFamily: mathGlyph.fontFamily, editor: getComputedStyle(document.querySelector('textarea')).fontFamily };
       });
       assert.equal(result.loaded[0], 1, pageName + ' IBM font could not be loaded');
+      assert.equal(result.loaded[2], 1, pageName + ' vector emoji font could not be loaded');
+      assert.equal(result.loaded[3], 1, pageName + ' monochrome emoji font could not be loaded');
       if (hasLocalHiragino) assert.equal(result.loaded[1], 1, pageName + ' local Hiragino font could not be loaded');
       if (result.loaded[1] === 1) {
         await page.waitForFunction(() => !!document.querySelector('.reading-font-notice'));
@@ -75,7 +81,8 @@ catch { console.log('SKIP reading fonts: Playwright unavailable'); process.exit(
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
       const doc = await cdp.send('DOM.getDocument');
-      for (const [selector, pattern] of [['#probe-cn', /Hiragino/i], ['#probe-latin', /IBM Plex Sans/i], ['.turn-number', /IBM Plex Sans/i]]) {
+      for (const [selector, pattern] of [['#probe-cn', /Hiragino/i], ['#probe-latin', /IBM Plex Sans/i],
+        ['#probe-emoji', /Noto Color Emoji/i], ['#probe-preview-emoji', /TeXeed Emoji Preview/i], ['.turn-number', /IBM Plex Sans/i]]) {
         if (selector === '#probe-cn' && !hasLocalHiragino) continue;
         const node = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector });
         const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: node.nodeId });

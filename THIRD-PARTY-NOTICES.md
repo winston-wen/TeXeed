@@ -17,6 +17,9 @@ TeXeed uses the following separately licensed components. TeX distributions are 
 | Unicode East Asian Width data | 17.0.0 | Unicode License V3 | https://www.unicode.org/Public/17.0.0/ucd/EastAsianWidth.txt |
 | vscode-icons (selected explorer icons) | 13.0.0 | MIT | https://github.com/vscode-icons/vscode-icons |
 | Noto Emoji artwork | 2.048 | Apache-2.0 | https://github.com/googlefonts/noto-emoji |
+| Noto Color Emoji (COLRv1, unmodified) | 2.048 | SIL Open Font License 1.1 | https://github.com/googlefonts/noto-emoji/releases/tag/v2.048 |
+| TeXeed Emoji Preview (Noto Emoji monochrome, with presentation mappings; unchanged outlines) | Google Fonts snapshot `8b0a1d0f` | SIL Open Font License 1.1 | https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notoemoji |
+| TeXeed Twemoji Vector (Mozilla Twemoji, converted to COLRv1 with unchanged artwork) | 0.7.0 base | Apache-2.0 (font build); CC BY 4.0 (Twemoji art) | https://github.com/mozilla/twemoji-colr/releases/tag/v0.7.0 |
 | Twemoji artwork | 16.0.1 | CC BY 4.0 | https://github.com/jdecked/twemoji |
 | emoji-datasource (sprite and sequence data) | 16.0.0 | MIT | https://github.com/iamcal/emoji-data |
 

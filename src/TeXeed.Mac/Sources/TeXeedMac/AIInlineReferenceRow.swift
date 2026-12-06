@@ -193,6 +193,7 @@ import AppKit
         editor.insertionPointColor = palette.ink
         textScroll.layer?.borderColor = palette.practiceGuide.cgColor
         rule.layer?.backgroundColor = palette.line.cgColor
+        for label in contextPreviews { formatContextText(label, color: palette.ink) }
     }
 
     override func layout() {
@@ -288,9 +289,15 @@ import AppKit
         label.font = .systemFont(ofSize: 13)
         label.isSelectable = true
         label.maximumNumberOfLines = 8
+        formatContextText(label, color: Palette(dark: appearanceDark ?? true).ink)
         contextPreviews.append(label)
         context.addArrangedSubview(label)
         label.widthAnchor.constraint(equalTo: context.widthAnchor).isActive = true
+    }
+
+    private func formatContextText(_ label: NSTextField, color: NSColor) {
+        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: color]
+        label.attributedStringValue = AIReadingTypography.chatText(label.stringValue, attributes: attributes, emojiRole: .preview)
     }
 
     private func addContextImage(_ image: NSImage, label: String) {

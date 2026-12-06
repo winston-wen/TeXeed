@@ -19,12 +19,35 @@
   font-weight: 200 700;
 }
 
+@font-face {
+  font-family: 'TeXeed Noto Emoji';
+  src: url('fonts/Noto-COLRv1.ttf') format('truetype');
+  size-adjust: 80.31372549%;
+  unicode-range: U+1F000-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
+}
+
+@font-face {
+  font-family: 'TeXeed Twemoji';
+  src: url('fonts/TeXeedTwemojiVector.ttf') format('truetype');
+  unicode-range: U+1F000-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
+}
+
+@font-face {
+  font-family: 'TeXeed Noto Emoji Mono';
+  src: url('fonts/TeXeedEmojiPreview.ttf') format('truetype');
+  font-weight: 300 700;
+  size-adjust: 105.5%;
+  unicode-range: U+1F000-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
+}
+
 :root {
-  --reading-face: 'TeXeed Plex Sans', 'TeXeed Hiragino W3', 'Microsoft YaHei', sans-serif;
+  --reading-face: 'TeXeed Plex Sans', 'TeXeed Hiragino W3', 'Microsoft YaHei', 'TeXeed Noto Emoji', 'TeXeed Twemoji', sans-serif;
   --reading-font: 18px;
   --reading-line: 28.125px;
   --reading-math-display: calc(1.15 * var(--reading-font));
   --reading-ink-axis: calc(.42 * var(--reading-font));
+  --reading-link-ink: #c9798c;
+  --reading-preview-face: 'TeXeed Plex Sans', 'TeXeed Hiragino W3', 'Microsoft YaHei', 'TeXeed Noto Emoji Mono', sans-serif;
 }
 
 .thread, .transcript { --ordinal-gutter: 36px; }
@@ -62,22 +85,24 @@
 :is(.answer, .question, .snapshot-scroll, .branch-origin-view, .streaming-answer, .transcript .passage, .initial-source)
   .katex-display > .katex { font-size: var(--reading-math-display); }
 
-/* The shared sprite's visible balloon is centered .545em above its bottom edge. */
+/* The Noto outline's stroked ink is centered .491em above its viewBox bottom. */
 .reading-bubble {
   display: inline-block;
   width: 1em;
   height: 1em;
   overflow: hidden;
-  vertical-align: calc(var(--reading-ink-axis) - .545em);
+  vertical-align: calc(var(--reading-ink-axis) - .491em);
   color: transparent;
-  background: url('assets/reading-speech-bubble.png') center / contain no-repeat;
+  background: url('assets/reading-speech-bubble.svg') center / contain no-repeat;
 }
-[data-reading-bubbles="apple"] .reading-bubble {
-  color: inherit;
-  background: none;
-  font-family: 'Apple Color Emoji';
-  line-height: 1;
-  vertical-align: calc(var(--reading-ink-axis) - var(--reading-bubble-axis, .5em));
+
+.branch-origin-view, .sent-summary, .entry-context-body, .reference-preview {
+  font-family: var(--reading-preview-face);
+}
+
+.reading-shell .same-turn-link, .transcript .associated {
+  color: var(--reading-link-ink);
+  margin-inline: 3px;
 }
 
 .katex, .katex * { font-feature-settings: normal; }

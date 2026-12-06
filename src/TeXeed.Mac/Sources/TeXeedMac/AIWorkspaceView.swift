@@ -2597,11 +2597,19 @@ enum AIKeychain {
         func branchText(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) -> NSAttributedString {
             var linked = style
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
-            linked[.foregroundColor] = palette.accent
+            linked[.foregroundColor] = composerFocus
             linked[.texeedBranchMarker] = true
-            let bubble = " " + AIReadingTypography.chatBubble
-            let title = branch.targetTurnId == nil ? bubble : bubble + " " + branch.title
-            return AIReadingTypography.chatText(title, attributes: linked)
+            if branch.targetTurnId == nil { linked[.toolTip] = branch.title }
+            var outside = style
+            outside[.texeedBranchMarker] = true
+            let space = "\u{2009}"
+            let advance = NSAttributedString(string: space, attributes: outside).size().width
+            outside[.kern] = 3 - advance
+            let result = NSMutableAttributedString(string: space, attributes: outside)
+            result.append(AIReadingTypography.chatText(AIReadingTypography.chatBubble + " " + branch.title,
+                                                       attributes: linked, emojiRole: .link))
+            result.append(NSAttributedString(string: space, attributes: outside))
+            return result
         }
 
         func appendBranch(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) {
@@ -2975,10 +2983,10 @@ enum AIKeychain {
                 if part.kind == "formula" {
                     appendFormula(.init(source: part.text, display: part.display == true), copy: part.copyTex ?? part.text,
                                   to: result, attributes: attributes)
-                } else { result.append(AIReadingTypography.chatText(part.text, attributes: attributes)) }
+                } else { result.append(AIReadingTypography.chatText(part.text, attributes: attributes, emojiRole: .preview)) }
             }
         } else {
-            result.append(AIReadingTypography.chatText(anchor.quote, attributes: attributes))
+            result.append(AIReadingTypography.chatText(anchor.quote, attributes: attributes, emojiRole: .preview))
         }
     }
 
@@ -3007,7 +3015,7 @@ enum AIKeychain {
                 guard !text.isEmpty else { return }
                 let begin = result.length
                 if let formula { appendFormula(formula, copy: text, to: result, attributes: style, wraps: false) }
-                else { result.append(AIReadingTypography.chatText(layoutText ?? text, attributes: style)) }
+                else { result.append(AIReadingTypography.chatText(layoutText ?? text, attributes: style, emojiRole: .preview)) }
                 let length = text.utf16.count
                 pieces.append(.init(visible: NSRange(location: offsetInTranscript + begin, length: result.length - begin),
                                     source: NSRange(location: offset, length: length), atomic: formula != nil || layoutText != nil))

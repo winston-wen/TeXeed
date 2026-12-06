@@ -23,6 +23,11 @@ def build(sources, output):
     fonts = contents / 'Resources/Assets/Fonts'
     fonts.mkdir(parents=True)
     shutil.copy2(ROOT / 'src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf', fonts)
+    for name in ('Noto-COLRv1.ttf', 'TeXeedEmojiPreview.ttf', 'TeXeedTwemojiVector.ttf'):
+        shutil.copy2(ROOT / 'prototypes/ai-chat-v02/fonts' / name, fonts)
+    emoji = contents / 'Resources/Assets/Emoji'
+    emoji.mkdir(parents=True)
+    shutil.copy2(ROOT / 'src/TeXeed.App/Assets/Emoji/index.json', emoji)
     (contents / 'Info.plist').write_bytes(plistlib.dumps(dict(
         CFBundleIdentifier='org.texeed.RevisionViewportProbe',
         CFBundleExecutable='RevisionViewportProbe', CFBundlePackageType='APPL')))

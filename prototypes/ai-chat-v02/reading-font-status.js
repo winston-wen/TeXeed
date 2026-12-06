@@ -1,11 +1,8 @@
 (function () {
   const skip = '.math, .katex, .katex-display, .heading-marker, .heading-number, .same-turn-link, .associated';
   const measurements = new Map();
-  const appleBubbles = /^mac/i.test(navigator.userAgentData?.platform || navigator.platform);
-  const bubbleAxes = new Map();
-  let context, bubbleContext;
-  window.readingChatBubble = appleBubbles ? '💬' : '🗨️';
-  if (appleBubbles) document.documentElement.dataset.readingBubbles = 'apple';
+  let context;
+  window.readingChatBubble = '🗨️';
 
   function textNear(element) {
     for (const direction of ['previousSibling', 'nextSibling']) {
@@ -19,22 +16,6 @@
     return '';
   }
 
-  function appleBubbleAxis(element) {
-    const style = getComputedStyle(element);
-    const glyph = element.textContent;
-    const key = style.fontSize + glyph;
-    if (!bubbleAxes.has(key)) {
-      bubbleContext ??= document.createElement('canvas').getContext('2d');
-      bubbleContext.font = `${style.fontSize} "Apple Color Emoji"`;
-      const ink = bubbleContext.measureText(glyph);
-      const lineHeight = Number.parseFloat(style.lineHeight);
-      const axis = (lineHeight - ink.fontBoundingBoxAscent + ink.fontBoundingBoxDescent +
-        ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2;
-      if (Number.isFinite(axis)) bubbleAxes.set(key, `${axis}px`);
-    }
-    return bubbleAxes.get(key);
-  }
-
   window.alignReadingMedia = function (root) {
     const nodes = root.querySelectorAll('.reading-bubble');
     if (!nodes.length) return;
@@ -43,8 +24,7 @@
       context = document.createElement('canvas').getContext('2d');
       context.font = `${style.getPropertyValue('--reading-font')} ${style.getPropertyValue('--reading-face')}`;
     }
-    const appleAxes = appleBubbles ? Array.from(nodes, appleBubbleAxis) : [];
-    for (const [index, element] of nodes.entries()) {
+    for (const element of nodes) {
       const text = textNear(element.parentElement) || '中文';
       let axis = measurements.get(text);
       if (axis === undefined) {
@@ -54,8 +34,6 @@
         measurements.set(text, axis);
       }
       element.style.setProperty('--reading-ink-axis', `${axis}px`);
-      const bubbleAxis = appleAxes[index];
-      if (bubbleAxis !== undefined) element.style.setProperty('--reading-bubble-axis', bubbleAxis);
     }
   };
 
