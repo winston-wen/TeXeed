@@ -236,7 +236,7 @@ function turnHtml(t,index=0,turns=[t]){
  const process=before.map(item=>item.s.kind==='text'?'<div class="streaming-answer">'+esc(item.s.text)+'</div>':
   item.s.kind==='activity'?'<div class="process-log" aria-label="过程记录">'+renderActivity(item)+'</div>':'').join('');
  const sent='<div class="turn-time sent-time"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" title="双击收起本轮"':'')+'>'+(t.sentAt?'<time datetime="'+esc(t.sentAt)+'">'+esc(time(t.sentAt))+'</time>':'未记录')+' 发送</div>';
- const answerTime=thinking?pendingStatusHtml(running):t.decision?'<span role="status">等待你确认答案</span>':(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' <span'+(end.incomplete?' class="incomplete-label"':'')+'>'+end.action+'</span>';
+ const answerTime=thinking?pendingStatusHtml(running):t.decision?'<span role="status">等待你确认答案</span>':'<span class="reply-stamp">'+(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' '+end.action+'</span>';
  const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
  const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
@@ -281,10 +281,12 @@ function transcriptHtml(turns){
 function renderTurns(){
  closeEquationPreview();
  const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
+ const stoppedFooter=document.activeElement?.matches('.turn-footer') ? document.activeElement.id : null;
  const turns=current().turns;
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
  $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2><span class="empty-title-latin">AI</span> <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
+ if(stoppedFooter)$(stoppedFooter)?.focus({preventScroll:true});
  if(searchQuery)refreshSearchMatches();
 }
 function sourceTextNodes(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.parentElement.closest('.same-turn-link,.heading-marker,.margin-notes,.math,svg'))nodes.push(node);}return nodes;}
@@ -1048,9 +1050,9 @@ function send(retryTurn=null,queued=null){
  if(!prompt&&(attachments.length||selected.some(e=>!e.question.trim()))){status('请在编辑栏描述要问的问题。');$('composer').focus();return;}
  const profile=profileForPlayback(retryTurn);
  if(!profile)return;
- const model=retryTurn?.request?.model||conversationModel(c);
+ const model=profile.type==='agy'&&retryTurn?.request?.model||conversationModel(c);
  if (!prototypeModels(profile.type).some(([id])=>id===model)) {status('当前会话选择的模型暂不可用，请刷新模型或选择其他模型。');return;}
- const effort=retryTurn?.request?.effort ?? conversationEffort(c);
+ const effort=(profile.type==='agy'?retryTurn?.request?.effort:null) ?? conversationEffort(c);
  if (!prototypeComposerModels.effortOptions(model).some(([value])=>value===effort)) {status('当前会话的推理强度暂不可用，请重新选择。');return;}
  if(selected.length>20){status('每批最多 20 个问题，请分批提交。');return;}
  const notes=retryTurn?[]:annotationRevisionRequests(prompt,selected,c.turns);
@@ -1070,7 +1072,7 @@ function send(retryTurn=null,queued=null){
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt,
   prototypeAttachments:c.prototypeAttachments,prototypeFollowUps:c.prototypeFollowUps};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+e.question)].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
- const t={id:'sim-'+Date.now(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),...(attachments.length?{prototypeAttachments:attachments}:{}),connectionProfileId:profile.id,model,effort,displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
+ const t={id:'sim-'+crypto.randomUUID(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),...(attachments.length?{prototypeAttachments:attachments}:{}),connectionProfileId:profile.id,model,effort,displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
  if(revision){
   Object.assign(t,{id:crypto.randomUUID(),incomplete:false,answeredAt:t.sentAt});
   c.turns.push(t);if(!queued){c.draft='';c.entries=c.entries.filter(e=>!selected.includes(e));c.prototypeAttachments=(c.prototypeAttachments||[]).filter(file=>file.selected===false);}
@@ -1763,7 +1765,7 @@ $('entries').addEventListener('paste',event=>{
  };
  reader.readAsDataURL(blob);
 });
-$('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){openConversation(b.dataset.openChild);return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const t=current().turns.at(-1);if(!running&&t?.id===b.dataset.retryTurn&&turnEnd(t).incomplete)send(t);return;}if(b.dataset.file){openSource(b.dataset.file);return;}if(b.dataset.section){const answer=b.closest('.answer'),turn=current().turns.find(t=>t.id===answer.dataset.turn),p=$(b.dataset.section),offset=p.getBoundingClientRect().top;turn.sections||={};turn.sections[p.id]=!turn.sections[p.id];renderTurns();$('reader').scrollTop+=$(p.id).getBoundingClientRect().top-offset;saveReading();}});
+$('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){openConversation(b.dataset.openChild);return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const t=current().turns.at(-1);if(!running&&t?.id===b.dataset.retryTurn&&turnEnd(t).incomplete){b.closest('.turn-footer')?.focus({preventScroll:true});send(t);}return;}if(b.dataset.file){openSource(b.dataset.file);return;}if(b.dataset.section){const answer=b.closest('.answer'),turn=current().turns.find(t=>t.id===answer.dataset.turn),p=$(b.dataset.section),offset=p.getBoundingClientRect().top;turn.sections||={};turn.sections[p.id]=!turn.sections[p.id];renderTurns();$('reader').scrollTop+=$(p.id).getBoundingClientRect().top-offset;saveReading();}});
 // Persist answer and heading folds independently of activity disclosures.
 $('thread').addEventListener('dblclick',event=>{
  const hint=event.target.closest('[data-fold-run]')||event.target.closest('[data-fold-run-line]')?.querySelector('[data-fold-run]');

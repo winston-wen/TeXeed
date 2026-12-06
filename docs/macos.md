@@ -260,6 +260,8 @@ F4、Option+↑ 或 Option+↓ 可从已聚焦的控件打开列表。列表独�
 
 双击已保存轮次的时间或分隔线可折叠或展开该轮。连续折叠的首尾显示「收纳」。双击后合为一行，双击「展开」恢复逐条折叠。重开保留两种状态，回源只打开目标轮次。Windows 和 Mac 均实测了折叠行距、组后间距和操作时的位置。 [原生轮次复测](../tests/TeXeed.Mac.Tests/ai_turn_fold_native/run.py)
 
+HTTP 会话最后一个中止轮在时间旁提供原位的「↻ 重试」。新轮定位到阅读区后，键盘焦点仍在旧轮的页脚；独立草稿和暂停队列不变。其发送和保存行为见[共同说明](ai-workspace.md)。[KUMA 页脚与落盘对照](../tests/performance-baselines/windows-ai-composer-2235abb6/manual-retry.md) · [原生回环复测](../tests/TeXeed.Mac.Tests/ai_manual_retry_native/run.py)
+
 展开的轮号悬挂在提问左侧，对齐提问或纯引文的首行字形。提问、回复时间和分隔线与回答正文共用左边缘。回复时间右侧的空白和页脚下沿可直接打开本轮的整理、AI 改稿和编辑历史菜单。 [原生布局、命中范围与 Windows 页脚读数](../tests/performance-baselines/macos-ai-turn-alignment-20261206/)
 
 回答进行中，可点「引导当前任务」，也可把已排队的下一条消息转为引导。引导在当前模型流或正在执行的项目工具结束后随原轮继续，保留已有正文、已完成工具、独立草稿以及发送时的引用和附件。进程中断且交接结果不明时，保留消息等待显式重试。两端以回环服务对照原轮继续、排队转换和窄窗操作。 [原生引导复测](../tests/TeXeed.Mac.Tests/ai_queue_native/run.py) [交接与中断复测](../tests/TeXeed.Mac.Tests/ai_steering_bridge.py)

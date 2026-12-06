@@ -203,6 +203,10 @@ enum ProjectFileRenameConflict: Error {
         view.onFollowUpAction = { [weak self] in self?.changeFollowUps($0) }
         view.onRetry = { [weak self] id in
             guard let self, let last = conversation?.turns.last, last.id == id, last.canRetry == true else { return }
+            if composerPreferenceWrite != nil || queueTask != nil {
+                view.showNotice("正在保存，请稍候。")
+                return
+            }
             send(last.prompt ?? last.question, retryID: id)
         }
         view.onTurnFold = { [weak self] edits in self?.saveTurnFolds(edits) }
@@ -946,9 +950,17 @@ enum ProjectFileRenameConflict: Error {
         }
         let generation = queueGeneration
         let wasPaused = self.conversation?.followUps?.paused == true
-        let pending = queued == nil ? text : nil
+        let activeProfile = composerModels.profile
+        let priorProfile = retryID == nil ? nil : self.conversation?.turns.last?.connectionProfileId
+        let showsRetryNow = retryID != nil && activeProfile.map { profile in
+            profile.kind != "agy" && (priorProfile == nil || priorProfile == profile.id) &&
+                composerModels.catalog?.problem(for: self.conversation) == nil
+        } == true
+        let initial = queued == nil && (retryID == nil || showsRetryNow) ? text : nil
+        let initialPhase = retryID == nil ? "正在连接…" : showsRetryNow ? "正在等待答复…" : ""
         mayContinueQueue = false
-        view.setActivity("正在连接…", sending: true, pending: pending, retrying: retryID)
+        view.setActivity(initialPhase, sending: true, pending: initial,
+                         retrying: activeProfile?.kind == "agy" ? retryID : nil)
         sendTask = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -994,7 +1006,20 @@ enum ProjectFileRenameConflict: Error {
                 let mailbox = try projectMailbox(for: root, connection: profile)
                 defer { mailbox?.finish() }
                 request.projectToolMailbox = mailbox?.directoryPath
-                view.setActivity("正在等待答复…", sending: true, pending: pending, retrying: retryID)
+                let retryInPlace = profile.kind == "agy" ? retryID : nil
+                let replaying = retryID != nil && retryInPlace == nil
+                if replaying, let original = self.conversation?.turns.last?.connectionProfileId, original != profile.id,
+                   profiles.profiles.first(where: { $0.id == original })?.kind != "agy" {
+                    throw BridgeError(message: "请在 AI 设置中重新激活本轮原先的连接后继续。")
+                }
+                if replaying, composerModels.catalog?.profile == profile,
+                   let problem = composerModels.catalog?.problem(for: self.conversation) {
+                    throw BridgeError(message: problem)
+                }
+                if replaying && !showsRetryNow { view.prepareToRevealNewReply() }
+                view.setActivity("正在等待答复…", sending: true,
+                                 pending: replaying || retryID == nil ? (queued == nil ? text : nil) : nil,
+                                 retrying: retryInPlace)
                 var accepted = false
                 let value: AINotebook = try await Bridge.streaming(request) { [weak self] event in
                     guard let self, self.root == root, queueGeneration == generation else { return }
@@ -1005,6 +1030,8 @@ enum ProjectFileRenameConflict: Error {
                         if let queued {
                             view.acceptQueuedMessage(queued.id)
                             view.setActivity("正在等待答复…", sending: true, pending: text.isEmpty ? "引用与附件" : text)
+                        } else if replaying, let question = event.question, question.text != text {
+                            view.setActivity("正在等待答复…", sending: true, pending: question.text)
                         } else if retryID == nil, view.clearDraft(ifMatching: text) {
                             draftTask?.cancel()
                             draftEdit = nil

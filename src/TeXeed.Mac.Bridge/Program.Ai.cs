@@ -255,7 +255,8 @@ internal static partial class Program
 
     private static async Task<object> AiSendAsync(string root, BridgeRequest request, BridgeOutput? output, CancellationToken ct)
     {
-        var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: true);
+        var profiles = MacAiProfiles.Load();
+        var profile = profiles.Get(request.ProfileId, onlyActive: true);
         var bearer = profile.Bearer(request.Bearer);
         var text = ValidateDraft(request.Text ?? "").Trim();
         var conversationId = Required(request.ConversationId, "conversationId");
@@ -268,6 +269,8 @@ internal static partial class Program
         List<AiEntry> batch;
         string? agyPrompt = null;
         var retrying = request.TurnId is not null;
+        var retryingInPlace = retrying && profile.IsAgy;
+        var replaying = retrying && !retryingInPlace;
         var dispatching = request.Command == BridgeCommand.AiDispatchQueued;
         BridgeOutput.QuestionCheckpoint? questionCheckpoint = null;
         if (dispatching && retrying) throw new ArgumentException("排队发送使用消息标识。");
@@ -294,10 +297,18 @@ internal static partial class Program
             var retry = retrying ? conversation.Turns.LastOrDefault() : null;
             if (retrying && (retry is null || retry.Id != request.TurnId || !retry.IsIncomplete || retry.IsWaitingForInput || retry.CanRetryInputReply))
                 throw new InvalidOperationException("只能重试会话最后一轮未完成的回答。");
+            if (replaying && retry?.ConnectionProfileId is { } original && original != profile.Id &&
+                profiles.Profiles.FirstOrDefault(candidate => candidate.Id == original)?.IsAgy != true)
+                throw new InvalidOperationException("请在 AI 设置中重新激活本轮原先的连接后继续。");
             var steeringHistory = SteeringHistory(conversation);
             history = conversation.InheritedTurns.Concat(conversation.Turns)
-                .Where(turn => turn.Id != retry?.Id && (!turn.IsIncomplete && !turn.IsWaitingForInput || turn.ContextEntries.Any(entry => entry.HasAttachments)))
-                .Select(turn => AiSteeringHistory.WithContext(turn with { Answer = turn.IsIncomplete || turn.IsWaitingForInput ? "" : CurrentAnswer(turn) }, steeringHistory)).ToArray();
+                .Where(turn => replaying || turn.Id != retry?.Id &&
+                    (!turn.IsIncomplete && !turn.IsWaitingForInput || turn.ContextEntries.Any(entry => entry.HasAttachments)))
+                .Select(turn => AiSteeringHistory.WithContext(turn with
+                {
+                    Answer = replaying && turn.IsIncomplete ? RetryHistoryAnswer(turn)
+                        : !replaying && (turn.IsIncomplete || turn.IsWaitingForInput) ? "" : CurrentAnswer(turn)
+                }, steeringHistory)).ToArray();
             var submitted = queued?.Entries ?? (retry is null ? SnapshotSelectedEntries(root, conversation, ct)
                 : retry.SentAnnotations.Select(item => item.Snapshot()).ToList());
             var forms = retry is null ? PendingPracticeSubmissions(conversation, submitted) : AiForms.AllFromTurn(retry);
@@ -311,7 +322,7 @@ internal static partial class Program
                 return snapshot;
             }).ToList();
             if (text.Length > 0) batch.Insert(0, new AiEntry { Title = "统一问题", Question = text });
-            if (retry is not null)
+            if (retryingInPlace && retry is not null)
                 foreach (var steer in AiSteeringHistory.ForTurn(retry, steeringHistory))
                 {
                     batch.Add(new AiEntry { Title = "先前引导", Question = steer.Prompt });
@@ -320,7 +331,7 @@ internal static partial class Program
             var question = text.Length > 0 ? text : string.Join("\n", submitted.Select(item => item.DisplayTitle + "：" + item.Question));
             if (question.Length == 0 && forms.Count > 0) question = "提交填写的答案";
             var sentAt = DateTimeOffset.UtcNow;
-            if (retry is not null)
+            if (retryingInPlace && retry is not null)
             {
                 pending = AiForms.WithSubmissions(retry with { Model = model, ReasoningEffort = effort, ConnectionProfileId = profile.Id, EndReason = null }, forms);
                 conversation.Turns[^1] = pending;
@@ -330,25 +341,25 @@ internal static partial class Program
             {
                 pending = AiForms.WithSubmissions(new AiTurn(question, "")
                 {
-                    Prompt = text, SentAt = sentAt, Incomplete = true, Model = model, SentAnnotations = submitted,
-                    ReasoningEffort = effort, ConnectionProfileId = profile.Id,
+                    Prompt = text, CreatedAt = sentAt, SentAt = sentAt, Incomplete = true, Model = model, SentAnnotations = submitted,
+                    ReasoningEffort = effort, ConnectionProfileId = profile.Id, RevisionRequest = retry?.RevisionRequest,
                     AdditionalData = queued is null ? null : new() { [QueueDispatchKey] = JsonSerializer.SerializeToElement(queued.Id) }
                 }, forms);
                 if (conversation.Turns.Count == 0 && conversation.Title == "新对话") conversation.Title = AiConversation.MakeTitle(question);
                 conversation.LastSentAt = conversation.UpdatedAt = sentAt;
                 conversation.Turns.Add(pending);
                 foreach (var form in forms) AiForms.Lock(conversation, form);
-                if (queued is null)
-                {
-                    ConsumeSubmission(conversation, pending.SentAnnotations);
-                    if (conversation.Draft.Trim() == text) ClearSubmittedDraft(conversation);
-                }
-                else
+                if (queued is not null)
                 {
                     // The durable turn replaces its queue row in one atomic notebook save before any network request.
                     if (!queue!.MarkDispatching([queued.Id], pending.Id) || !queue.Complete([queued.Id]))
                         throw new InvalidOperationException("排队消息状态已改变。");
                     queue.Store(conversation);
+                }
+                else if (!replaying)
+                {
+                    ConsumeSubmission(conversation, pending.SentAnnotations);
+                    if (conversation.Draft.Trim() == text) ClearSubmittedDraft(conversation);
                 }
             }
             foreach (var form in forms)
@@ -358,7 +369,7 @@ internal static partial class Program
             context = new(ModelContextWindow(request, pending.Model), conversation.ContextMemory, conversation.ParentConversationId is not null);
             ct.ThrowIfCancellationRequested();
             AiStorage.Save(root, book);
-            if (!retrying && output is not null)
+            if (!retryingInPlace && output is not null)
             {
                 var sentQuestion = SentQuestion(pending);
                 var references = sentQuestion is null ? null : pending.SentAnnotations
@@ -377,7 +388,7 @@ internal static partial class Program
         }
         var segments = result.Segments;
         var answer = FormAnswer(segments);
-        if (string.IsNullOrWhiteSpace(answer) && retrying && result.Reason is not null && !string.IsNullOrWhiteSpace(pending.Answer))
+        if (string.IsNullOrWhiteSpace(answer) && retryingInPlace && result.Reason is not null && !string.IsNullOrWhiteSpace(pending.Answer))
         {
             segments.InsertRange(0, pending.Segments.Where(segment => segment.Id != "failure" && !segment.IsTransientStatus));
             answer = pending.Answer;
@@ -402,6 +413,19 @@ internal static partial class Program
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();
         return NotebookSnapshot(saved, current.Id);
+    }
+
+    // Match the WPF retry context without rewriting the previously stopped turn or executing its tool calls.
+    private static string RetryHistoryAnswer(AiTurn turn)
+    {
+        const string incomplete = "[本轮未完成]";
+        if (turn.Answer.StartsWith(incomplete, StringComparison.Ordinal) ||
+            turn.Segments.Any(segment => segment.Kind == "final"))
+            return turn.Answer;
+        var content = string.Join("\n", turn.Segments.Where(segment => segment.Kind == "text" || segment.Id == "failure")
+            .Select(segment => segment.Text));
+        if (string.IsNullOrWhiteSpace(content)) content = turn.Answer;
+        return content.Length == 0 ? incomplete : incomplete + "\n" + content;
     }
 
     private static List<AiEntry> SnapshotSelectedEntries(string root, AiConversation conversation, CancellationToken ct)
@@ -480,6 +504,7 @@ internal static partial class Program
         {
             turn.Id, turn.Question, turn.Prompt, Answer = CurrentAnswer(turn), turn.CreatedAt, Incomplete = turn.IsIncomplete,
             turn.Collapsed, turn.FoldGroup, turn.CollapsedSections, turn.EndReason, turn.SentTime, turn.AnswerTime,
+            turn.ConnectionProfileId,
             CanRetry = turn.IsIncomplete && !turn.IsWaitingForInput && !turn.CanRetryInputReply,
             HasStoppedAnswer = HasStoppedAnswer(turn),
             Segments = segments,

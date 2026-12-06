@@ -154,11 +154,13 @@ def verify(directory, bridge):
         assert recovered['turns'][-1]['id'] == turn['id'] and recovered['turns'][-1]['canRetry']
         assert len(current(call('aiDispatchQueued', queueItemId=queue_a))['turns']) == 2 and len(seen) == 2
         retry = current(call('aiSend', turnId=turn['id']))
-        assert len(retry['turns']) == 2 and retry['turns'][-1]['id'] == turn['id'] and not retry['turns'][-1]['incomplete']
+        assert len(retry['turns']) == 3 and retry['turns'][-1]['id'] != turn['id'] and not retry['turns'][-1]['incomplete']
+        assert retry['turns'][-2]['id'] == turn['id'] and retry['turns'][-2]['incomplete']
+        assert retry['draft'] == 'new draft stays while queue sends' and retry['followUps']['paused']
         assert update('resume')['followUps']['canDispatch']
         finished = current(call('aiDispatchQueued', queueItemId=queue_a))
         assert ids(finished) == [] and finished['draft'] == 'new draft stays while queue sends'
-        assert [turn['prompt'] for turn in finished['turns']] == ['active first question', 'queued two edited', 'queued one']
+        assert [turn['prompt'] for turn in finished['turns']] == ['active first question', 'queued two edited', 'queued two edited', 'queued one']
         assert set(finished['turns'][-1]['attachmentNames']) == {'queue-upload.txt'}
         assert any(ref['text'] == 'frozen queue reference' and ref['sources'][0]['text'] == 'original source excerpt'
                    for ref in finished['turns'][-1]['references'])

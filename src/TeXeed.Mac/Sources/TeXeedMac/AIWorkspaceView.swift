@@ -351,6 +351,7 @@ enum AIKeychain {
     private var liveReplyText: String?
     private var liveReplyStatus: AILiveReplyStatus?
     private var liveSentStamp: AILiveSentStamp?
+    private var retryReplyFooter: AIRetryReplyFooter?
     private var continuingPractice = false
     private var isSending = false
     private var followsLiveReply = false
@@ -561,6 +562,7 @@ enum AIKeychain {
             cancelPracticeUnlock()
             acceptedTurnID = nil
             acceptedQuestion = nil
+            retryReplyFooter = nil
             followsLiveReply = false
             openActivities.removeAll()
             activityDetails.removeAll()
@@ -785,11 +787,15 @@ enum AIKeychain {
         followUps?.setSteering(available: canSteer, dispatching: steerDispatches, accepted: steerReceipts)
     }
 
-    func acceptQueuedMessage(_ id: String) {
+    func prepareToRevealNewReply() {
         historyRevealPending = false
         practiceWidthAnchor = nil
         cancelWidthReadingRestore()
         followsLiveReply = true
+    }
+
+    func acceptQueuedMessage(_ id: String) {
+        prepareToRevealNewReply()
         followUps?.accepted(id)
     }
     func finishEditingQueuedMessage(_ id: String) { followUps?.finishEdit(id) }
@@ -1794,6 +1800,7 @@ enum AIKeychain {
             }
             answerSpans.append((turn.id, NSRange(location: turnStart, length: result.length - turnStart)))
             let replyFooterStart = result.length
+            var footerOwnsRule = false
             if let practice, practice.needsFooter {
                 let size = NSSize(width: lanes.footerWidth, height: 34)
                 if practice.replacesAnswerTime {
@@ -1804,17 +1811,34 @@ enum AIKeychain {
             }
             if practice?.replacesAnswerTime != true {
                 let answerStamp = turn.answerTime
-                foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: answerStamp.utf16.count),
-                                          label: nil, hint: nil))
-                append(answerStamp + "\n", footerMetadata)
+                let offersRetry = !historyOnly && !isSending && turn.id == current?.turns.last?.id && turn.canRetry == true
+                let retained = retryReplyFooter.flatMap { $0.turn == turn.id ? $0 : nil }
+                let drawsFooter = offersRetry || (retained != nil && window?.firstResponder === retained)
+                foldControls.append(.init(id: turn.id, target: NSRange(location: result.length,
+                    length: drawsFooter ? 1 : answerStamp.utf16.count), label: nil, hint: nil))
+                if drawsFooter {
+                    footerOwnsRule = true
+                    let footer = retained ?? AIRetryReplyFooter(turn: turn.id) { [weak self] view in
+                        guard let self, !isSending, current?.turns.last?.id == view.turn else { return }
+                        window?.makeFirstResponder(view)
+                        onRetry?(view.turn)
+                    }
+                    footer.toggleFold = { [weak self, weak footer] in
+                        guard let self, let footer,
+                              let range = replyFooters.first(where: { $0.id == footer.turn })?.range,
+                              let control = foldControls.first(where: { $0.id == footer.turn && $0.target.location == range.location })
+                        else { return }
+                        changeTurnFold(.toggle, id: footer.turn, preserving: control, hintFocus: false)
+                    }
+                    retryReplyFooter = footer
+                    let height = footer.fit(stamp: answerStamp, showRetry: offersRetry, width: lanes.footerWidth, palette: palette)
+                    appendReadingSpacer(footer, size: NSSize(width: lanes.footerWidth, height: height), to: result, attributes: footerMetadata)
+                    append("\n", footerMetadata)
+                } else {
+                    append(answerStamp + "\n", footerMetadata)
+                }
             }
-            if !isSending, turn.id == current?.turns.last?.id, turn.canRetry == true {
-                var retry = footerMetadata
-                retry[.link] = "texeed-retry:" + turn.id
-                retry[.foregroundColor] = palette.accent
-                append("重试本轮\n", retry)
-            }
-            appendDivider(footer: true)
+            if !footerOwnsRule { appendDivider(footer: true) }
             if replyFooterStart < result.length {
                 replyFooters.append((turn.id, NSRange(location: replyFooterStart, length: result.length - replyFooterStart)))
             }
@@ -2620,6 +2644,13 @@ enum AIKeychain {
                     updateReadingPlacement(index, width: footerWidth, height: height, storage: storage)
                 }
             }
+            for index in practicePlacements.indices {
+                guard let footer = practicePlacements[index].view as? AIRetryReplyFooter else { continue }
+                let height = footer.refit(width: footerWidth, palette: palette)
+                if practicePlacements[index].size != NSSize(width: footerWidth, height: height) {
+                    updateReadingPlacement(index, width: footerWidth, height: height, storage: storage)
+                }
+            }
             if let stamp = liveSentStamp, let index = practicePlacements.firstIndex(where: { $0.view === stamp }),
                abs(practicePlacements[index].size.width - footerWidth) >= 0.5 {
                 updateReadingPlacement(index, width: footerWidth, height: AILiveReplyStatus.lineHeight, storage: storage)
@@ -2655,7 +2686,7 @@ enum AIKeychain {
             let key = ObjectIdentifier(parent)
             if visible[key] == nil, parent.window != nil { visible[key] = visibleCharacters(of: parent) }
             if visible[key].map({ NSLocationInRange(placement.offset, $0) }) != true,
-               responder?.isDescendant(of: placement.view) != true {
+               responder !== placement.view, responder?.isDescendant(of: placement.view) != true {
                 if placement.view.superview != nil { placement.view.removeFromSuperview() }
                 continue
             }
@@ -4252,7 +4283,6 @@ enum AIKeychain {
         if Self.isEquationPreviewLink(key) {
             return activateEquation(key, at: charIndex, in: reader, jump: false)
         }
-        if key.hasPrefix("texeed-retry:") { onRetry?(String(key.dropFirst("texeed-retry:".count))); return true }
         if key.hasPrefix("texeed-turn:") {
             followsLiveReply = false
             let id = String(key.dropFirst("texeed-turn:".count))

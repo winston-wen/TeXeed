@@ -220,7 +220,11 @@ details[open]>summary:before { transform:rotate(90deg) }
 .fold-run-hint { appearance:none; border:0; background:transparent; color:var(--muted); margin:0; padding:2px 8px; font:var(--meta-font)/1.3 var(--sans); cursor:pointer }
 .fold-run-hint:hover, .fold-run-hint:focus-visible { color:var(--ink) }
 .incomplete-label { color:#ccaa92 }
-.retry-turn { font:inherit; line-height:inherit; color:var(--accent); background:transparent; border:0; padding:0 4px; margin-left:12px; vertical-align:baseline }
+.turn-time:has(>.retry-turn) { display:flex; flex-wrap:wrap; align-items:center }
+.retry-turn { flex:none; font:var(--meta-font)/16.9px var(--reading-face,var(--sans)); min-height:0; color:#d8c09b; background:transparent; border:0; padding:0 4px; margin:0 0 0 12px; border-radius:4px; white-space:pre; cursor:pointer }
+:root[data-theme="light"] .retry-turn { color:#8b6428 }
+.retry-turn:hover { color:var(--ink); background:var(--hover) }
+.retry-turn:active { opacity:.7 }
 .answer>.passage:last-child { margin-bottom:0 }
 .answer-divider { height:0; border:0; border-top:1px solid var(--line); margin-top:16px; background:none }
 .answer-start-divider { height:0; border-top:1px solid var(--line); margin:8px 0 }

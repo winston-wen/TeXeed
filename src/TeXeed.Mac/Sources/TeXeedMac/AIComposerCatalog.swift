@@ -133,7 +133,7 @@ struct AIComposerCatalog {
     private let panes = NSHashTable<AIWorkspaceView>.weakObjects()
     private var pending: Task<AIComposerCatalog?, Error>?
     private(set) var catalog: AIComposerCatalog?
-    private var profile: AIProfile?
+    private(set) var profile: AIProfile?
     private(set) var revision = 0
 
     func attach(_ pane: AIWorkspaceView) {
