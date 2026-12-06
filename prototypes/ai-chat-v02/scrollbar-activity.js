@@ -6,17 +6,33 @@
     if (!(element instanceof Element)) return;
     element.classList.add('scroll-active');
     clearTimeout(timers.get(element));
-    timers.set(element, setTimeout(() => { element.classList.remove('scroll-active'); timers.delete(element); },
-      element.id === 'composer' ? 500 : 550));
+    timers.set(element, setTimeout(() => {
+      timers.delete(element);
+      if(!element.hasAttribute('data-scroll-captured'))element.classList.remove('scroll-active');
+    }, 500));
   }, { capture: true, passive: true });
+  document.addEventListener('texeed-scroll-capture-ended',event=>{
+    if(!timers.has(event.target))event.target.classList.remove('scroll-active');
+  },true);
 })();
 
 // Keep wheel/keyboard scrolling native. Own only pointer capture on a visible
 // reading thumb so its cursor and two-point motion threshold are deterministic.
 (() => {
-  const root=document.documentElement,horizontal='.table-wrap,.equation > .math',rails='#reader,#reader .table-wrap,#reader .equation > .math';
+  const root=document.documentElement,horizontal='.table-wrap,.equation > .math';
+  const rails='#reader,#reader .table-wrap,#reader .equation > .math,#equation-preview .equation-preview-body';
   let active=null;
   const inner=new WeakMap();
+  document.addEventListener('wheel',event=>{
+    const target=event.target;
+    if(target.closest?.('#equation-preview')) { event.preventDefault(); return; }
+    const node=target.closest?.(horizontal);
+    const dx=event.shiftKey&&!event.deltaX?event.deltaY:event.deltaX;
+    if(node&&inner.has(node)&&event.deltaMode===WheelEvent.DOM_DELTA_LINE&&dx&&Math.abs(dx)>=(event.shiftKey?0:Math.abs(event.deltaY))){
+      node.scrollLeft+=dx*48;
+      event.preventDefault();
+    }
+  },{capture:true,passive:false});
   function updateRail(node) {
     const track=node.clientWidth,size=node.scrollWidth,limit=size-track;
     let rail=inner.get(node);
@@ -66,54 +82,65 @@
   document.addEventListener('scroll',event=>{if(inner.has(event.target))updateRail(event.target);},true);
   function thumb(node,event) {
     const outer=node.id==='reader';
-    if(!outer){
+    if(node.matches(horizontal)){
       const rail=inner.get(node);
       if(!rail||!rail.contains(event.target))return null;
       const track=rail.clientWidth,size=node.scrollWidth,limit=size-track;
       if(limit<=0)return null;
       const length=Math.min(track,Math.max(24,track*track/size)),travel=track-length,value=node.scrollLeft;
       const along=event.clientX-rail.getBoundingClientRect().left,start=Math.max(0,value)*travel/limit;
-      return {outer,value,limit,travel,page:along<start?-1:along>=start+length?1:0};
+      return {outer,vertical:false,value,limit,travel,page:along<start?-1:along>=start+length?1:0};
     }
     const rect=node.getBoundingClientRect(),style=getComputedStyle(node);
     const left=node.clientLeft,top=node.clientTop;
-    const gutter=outer?node.offsetWidth-left-parseFloat(style.borderRightWidth)-node.clientWidth
-      :node.offsetHeight-top-parseFloat(style.borderBottomWidth)-node.clientHeight;
-    if(gutter<1)return null;
-    const track=outer?node.clientHeight:node.clientWidth;
-    const size=outer?node.scrollHeight:node.scrollWidth;
+    const x=event.clientX-rect.left-left,y=event.clientY-rect.top-top;
+    const vg=node.offsetWidth-left-parseFloat(style.borderRightWidth)-node.clientWidth;
+    const hg=node.offsetHeight-top-parseFloat(style.borderBottomWidth)-node.clientHeight;
+    const vertical=x>=node.clientWidth&&x<node.clientWidth+vg&&y>=0&&y<node.clientHeight;
+    const acrossX=!vertical&&!outer&&y>=node.clientHeight&&y<node.clientHeight+hg&&x>=0&&x<node.clientWidth;
+    if(!vertical&&!acrossX)return null;
+    const track=vertical?node.clientHeight:node.clientWidth;
+    const size=vertical?node.scrollHeight:node.scrollWidth;
     if(size<=track)return null;
-    const cross=outer?event.clientX-rect.left-left-node.clientWidth:event.clientY-rect.top-top-node.clientHeight;
-    const along=outer?event.clientY-rect.top-top:event.clientX-rect.left-left;
-    if(cross<0||cross>=gutter||along<0||along>=track)return null;
+    const along=vertical?y:x;
     const length=Math.min(track,Math.max(24,track*track/size)),limit=size-track,travel=track-length;
-    const value=outer?node.scrollTop:node.scrollLeft,start=Math.max(0,value)*travel/limit;
-    return along>=start&&along<start+length&&travel>0?{outer,value,limit,travel,page:0}:null;
+    if(travel<=0)return null;
+    const value=vertical?node.scrollTop:node.scrollLeft,start=Math.max(0,value)*travel/limit;
+    return {outer,vertical,value,limit,travel,page:along<start?-1:along>=start+length?1:0};
   }
   function reset() {
     if(!active)return;
     const old=active;active=null;
     clearTimeout(old.timer);
     delete root.dataset.readingThumb;
+    delete old.node.dataset.scrollCaptured;
+    old.node.dispatchEvent(new Event('texeed-scroll-capture-ended'));
     if(old.node.hasPointerCapture(old.id))old.node.releasePointerCapture(old.id);
   }
   document.addEventListener('pointerdown',event=>{
     if(event.button!==0||event.pointerType!=='mouse'||!(event.target instanceof Element))return;
     const node=event.target.closest(rails),hit=node&&thumb(node,event);
     if(!hit)return;
-    if(hit.page){
-      node.scrollLeft+=hit.page*node.clientWidth;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
     reset();
     const marking=!hit.outer&&!!node.closest('#thread.answer-marking .answer');
-    active={node,id:event.pointerId,x:event.clientX,y:event.clientY,marking,moved:false,...hit};
+    active={node,id:event.pointerId,x:event.clientX,y:event.clientY,marking,moved:false,...hit,target:event.target};
     node.setPointerCapture(event.pointerId);
+    node.dataset.scrollCaptured='';
     root.dataset.readingThumb=marking?'pen':'arrow';
     const gesture=active;
-    if(!marking)gesture.timer=setTimeout(()=>{
+    if(hit.page){
+      function movePage(){
+        if(gesture.vertical)node.scrollTop+=gesture.page*node.clientHeight;
+        else node.scrollLeft+=gesture.page*node.clientWidth;
+      }
+      function repeat(){
+        if(active!==gesture)return;
+        if(thumb(node,{clientX:gesture.x,clientY:gesture.y,target:gesture.target})?.page===gesture.page)movePage();
+        gesture.timer=setTimeout(repeat,46);
+      }
+      movePage();
+      gesture.timer=setTimeout(repeat,500);
+    }else if(!marking)gesture.timer=setTimeout(()=>{
       if(active===gesture&&!gesture.moved)root.dataset.readingThumb='grab';
     },400);
     window.cancelReadingRestore?.();
@@ -125,13 +152,17 @@
     const gesture=active;
     if(!gesture||gesture.id!==event.pointerId)return;
     if(!(event.buttons&1)){reset();return;}
+    if(gesture.page){
+      gesture.x=event.clientX;gesture.y=event.clientY;
+      event.preventDefault();event.stopImmediatePropagation();return;
+    }
     const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
     if(!gesture.moved&&Math.max(Math.abs(dx),Math.abs(dy))>=2){
       gesture.moved=true;clearTimeout(gesture.timer);
       if(!gesture.marking)root.dataset.readingThumb='grabbing';
     }
-    const delta=gesture.outer?dy:dx;
-    gesture.node[gesture.outer?'scrollTop':'scrollLeft']=Math.max(0,Math.min(gesture.limit,gesture.value+delta*gesture.limit/gesture.travel));
+    const delta=gesture.vertical?dy:dx;
+    gesture.node[gesture.vertical?'scrollTop':'scrollLeft']=Math.max(0,Math.min(gesture.limit,gesture.value+delta*gesture.limit/gesture.travel));
     event.preventDefault();
     event.stopImmediatePropagation();
   },true);

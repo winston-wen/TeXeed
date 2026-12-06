@@ -26,6 +26,7 @@ extension NSAttributedString.Key {
     private var reportedViewport: NSRect = .zero
     private lazy var readingRail: AIReadingScrollbar = {
         let scroll = AIReadingScrollbar(axis: .horizontal, owner: self)
+        scroll.applyTheme(dark: palette.dark)
         scroll.isAnswerMarking = { [weak self] in (self?.textView as? AIReadingTextView)?.annotationMarking == true }
         return scroll
     }()
@@ -68,6 +69,7 @@ extension NSAttributedString.Key {
         self.originalSource = originalSource
         self.viewportWidth = viewportWidth
         self.palette = palette
+        (horizontalScroller as? AIReadingScrollbar)?.applyTheme(dark: palette.dark)
         measureColumns(in: content)
         applyTable(to: NSMutableAttributedString(attributedString: content))
         if selection.location <= content.length, NSMaxRange(selection) <= content.length {
@@ -164,9 +166,17 @@ extension NSAttributedString.Key {
     private func updateScrollGeometry() {
         hasHorizontalScroller = documentWidth - viewportWidth >= 0.5
         if hasHorizontalScroller, horizontalScroller !== readingRail { horizontalScroller = readingRail }
-        preferredHeight = textView.frame.height + (hasHorizontalScroller ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: scrollerStyle) : 0)
+        preferredHeight = textView.frame.height + (hasHorizontalScroller ? AIReadingScrollbar.horizontalHeight : 0)
         tile()
         applyHorizontalOffset()
+    }
+
+    override func tile() {
+        super.tile()
+        guard hasHorizontalScroller, let rail = horizontalScroller else { return }
+        let height = max(0, bounds.height - AIReadingScrollbar.horizontalHeight)
+        contentView.frame = NSRect(x: 0, y: isFlipped ? 0 : AIReadingScrollbar.horizontalHeight, width: bounds.width, height: height)
+        rail.frame = NSRect(x: 0, y: isFlipped ? height : 0, width: bounds.width, height: AIReadingScrollbar.horizontalHeight)
     }
 
     func refreshReadingPointer() {
@@ -234,6 +244,7 @@ extension NSAttributedString.Key {
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
         if clipView === contentView, reportedViewport != clipView.bounds {
+            (horizontalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
             reportedViewport = clipView.bounds
             onVisibleColumnsChanged?()
         }

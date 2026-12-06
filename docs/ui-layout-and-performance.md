@@ -2528,3 +2528,5 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 构建 125 在 AppKit 和原型分开布置阅读容器、历史滚动控件、内层视口与 14 点竖轨，保持原有正文首字与折行。在 KUMA 与 AppKit 共用的普通答复和整理稿中，四档宽度的首行末字相同，首字墨迹范围均为 x=56.864–73.010。独立公式视口从 x=128 开始，尾号右端距 AI 栏右侧 101 点。调整阅读区高度时不会临时套用另一种轨宽。 [KUMA 递归边界](../tests/performance-baselines/windows-ai-composer-2235abb6/reading-shell.md) · [Mac、原型与配对数据](../tests/performance-baselines/macos-ai-reading-shell-20261207/README.md)
 
 构建 126 的 AI 会话导航按右停靠「会话关系」、左停靠「上游」「下游」的逻辑顺序布置。搜索开合不搬动导航；上游居中显示来源，下游用依附主窗口的弹层，关系图沿用工作区标签。 [KUMA 导航、焦点与弹层](../tests/performance-baselines/windows-ai-composer-2235abb6/branch-navigation.md) · [Mac、原型和配对样本](../tests/performance-baselines/macos-ai-branch-navigation-20261207/README.md)
+
+构建 127 的 AI 阅读滚动轨在保留外竖槽和内横槽的同时分别依据实际轴向位移高亮。采用全槽圆角滑块和可按住重复翻页的空轨，公式浮窗不接管正文滚轮。 [KUMA 原版与颜色](../tests/performance-baselines/windows-ai-composer-2235abb6/scroll-rails.md) · [Mac、原型和配对样本](../tests/performance-baselines/macos-ai-reading-rails-20261207/README.md)

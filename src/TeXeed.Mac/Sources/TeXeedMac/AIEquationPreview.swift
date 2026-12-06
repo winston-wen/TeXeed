@@ -149,6 +149,14 @@ import CoreText
     private final class FormulaScroll: NSScrollView {
         static let horizontalRail: CGFloat = 12
         static let verticalRail: CGFloat = 14
+        // The owned WPF preview takes track/thumb input, not the transcript wheel.
+        override func scrollWheel(with event: NSEvent) {}
+        override func reflectScrolledClipView(_ clipView: NSClipView) {
+            super.reflectScrolledClipView(clipView)
+            guard clipView === contentView else { return }
+            (horizontalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
+            (verticalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
+        }
         override func tile() {
             super.tile()
             let h = hasHorizontalScroller ? Self.horizontalRail : 0
@@ -184,6 +192,7 @@ import CoreText
     private final class Surface: NSView {
         private let outline: NSColor
         private let paper: NSColor
+        private let dark: Bool
         private let caption: NSTextField?
         private let missing: NSTextField?
         private let formula: NSImageView?
@@ -193,6 +202,7 @@ import CoreText
         init(palette: Palette, graphic: NSImage?, source: String?, caption number: String?) {
             outline = palette.practiceGuide
             paper = palette.editor
+            dark = palette.dark
             if source != nil {
                 let image = FormulaImage(frame: .zero)
                 image.imageScaling = .scaleNone
@@ -268,11 +278,15 @@ import CoreText
             let height = min(availableHeight, max(caption.intrinsicContentSize.height,
                                                  graphic.height + (horizontal ? FormulaScroll.horizontalRail : 0)))
             if horizontal, scroll.horizontalScroller == nil {
-                scroll.horizontalScroller = AIReadingScrollbar(axis: .horizontal, owner: scroll)
+                let rail = AIReadingScrollbar(axis: .horizontal, owner: scroll)
+                rail.applyTheme(dark: dark)
+                scroll.horizontalScroller = rail
                 scroll.horizontalScroller?.controlSize = .small
             }
             if vertical, scroll.verticalScroller == nil {
-                scroll.verticalScroller = AIReadingScrollbar(axis: .vertical, owner: scroll)
+                let rail = AIReadingScrollbar(axis: .vertical, owner: scroll)
+                rail.applyTheme(dark: dark)
+                scroll.verticalScroller = rail
                 scroll.verticalScroller?.controlSize = .small
             }
             scroll.hasHorizontalScroller = horizontal

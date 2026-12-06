@@ -501,6 +501,8 @@ enum AIKeychain {
         palette = Palette(dark: dark)
         paint(self, palette.editor)
         transcript.backgroundColor = palette.editor
+        (reading.verticalScroller as? AIReadingScrollbar)?.applyTheme(dark: dark)
+        for view in formulaScrollers.values { view.applyRailTheme(dark: dark) }
         if historyOnly {
             if let historyPage { displayHistory(historyPage) }
             return
@@ -2600,6 +2602,7 @@ enum AIKeychain {
             let key = ObjectIdentifier(formula)
             let view = formulaScrollers[key] ?? {
                 let scroller = AIReadingFormulaScrollView(formula)
+                scroller.applyRailTheme(dark: palette.dark)
                 scroller.isAnswerMarking = { [weak transcript] in transcript?.annotationMarking == true }
                 return scroller
             }()
@@ -4745,6 +4748,13 @@ private extension NSAttributedString.Key {
         guard let width = fixedVerticalRailWidth, let rail = verticalScroller,
               hasVerticalScroller, !rail.isHidden else { return }
         tileVerticalRail(rail, width: width)
+    }
+
+    override func reflectScrolledClipView(_ clipView: NSClipView) {
+        super.reflectScrolledClipView(clipView)
+        if clipView === contentView {
+            (verticalScroller as? AIReadingScrollbar)?.reflectOrigin(clipView.bounds.origin)
+        }
     }
 
     private func tileVerticalRail(_ rail: NSScroller, width railWidth: CGFloat) {

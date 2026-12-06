@@ -36,6 +36,7 @@ const branch = pathToFileURL(path.join(__dirname, 'branching.html')).href;
     await page.evaluate(quote => {
       branchDemo.reset(); const value = branchDemo.getState(), parent = value.sessions[0];
       parent.turns[0].answer.push({ id: 'quoted-block', kind: 'paragraph', text: '这是引用出处。' });
+      for(let n=0;n<50;n++) parent.turns[0].answer.push({id:'scroll-'+n,kind:'paragraph',text:'这是用于实际滚动的正文。'});
       value.sessions.push({ id: 'child', title: '追问', parent: parent.id, source: { blockId: 'quoted-block', quote: '这是引用出处。' }, draft: '保留分支草稿', references: [], attachments: [], turns: [{ id: 'child-turn', question: '请解释', references: [{ id:'sent', sessionId:parent.id, blockId:'quoted-block', kind:'text', quote }], answer: [] }] });
       value.active = value.selected = 'child'; branchDemo.setState(value);
     }, quote);
@@ -51,6 +52,7 @@ const branch = pathToFileURL(path.join(__dirname, 'branching.html')).href;
     await page.waitForTimeout(650);
     const idle = await reader.evaluate(e => getComputedStyle(e, '::-webkit-scrollbar-thumb').backgroundColor);
     assert.notEqual(idle, 'rgba(0, 0, 0, 0)', '静止时滚动块可见');
+    assert.ok(await reader.evaluate(e => e.scrollHeight > e.clientHeight), '需要真实溢出才能测滚动状态');
     await reader.hover(); await page.mouse.wheel(0, 300);
     await page.waitForFunction(() => document.querySelector('#reader').classList.contains('scroll-active'));
     const active = await reader.evaluate(e => getComputedStyle(e, '::-webkit-scrollbar-thumb').backgroundColor);

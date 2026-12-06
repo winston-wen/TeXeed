@@ -102,9 +102,11 @@ def build(sources, run, baseline=False):
         "CFBundleIdentifier": "org.texeed.AIReaderProbe", "CFBundleExecutable": probe.name,
         "CFBundlePackageType": "APPL",
     }))
+    probe_source = run / "Probe.swift"
+    shutil.copy2(HERE / "Probe.swift", probe_source)
     flags = ["-D", "READER_BASELINE"] if baseline else []
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *flags,
-                    *map(str, sorted(snapshot.glob("*.swift"))), str(HERE / "Probe.swift"), "-o", str(probe)], check=True)
+                    *map(str, sorted(snapshot.glob("*.swift"))), str(probe_source), "-o", str(probe)], check=True)
     return probe
 
 
@@ -118,6 +120,7 @@ def main():
     parser.add_argument("--baseline-sources", type=Path)
     parser.add_argument("--baseline-bridge", type=Path)
     parser.add_argument("--pointers", action="store_true")
+    parser.add_argument("--rail-paint", action="store_true")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
         parser.error("--measure needs both baseline Swift sources and baseline bridge")
@@ -127,12 +130,13 @@ def main():
     project, core, home = (run / name for name in ("Project", "core", "home"))
     project.mkdir()
     home.mkdir()
-    notebook = seed(project, core, pointers=args.pointers)
+    notebook = seed(project, core, pointers=args.pointers or args.rail_paint)
     probe = args.binary or build(args.sources, run / "candidate")
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
-    if args.pointers:
-        subprocess.run([probe, project, notebook, "--pointers"], env=env, timeout=55, check=True)
+    if args.pointers or args.rail_paint:
+        options = ["--pointers", "--rail-paint"] if args.rail_paint else ["--pointers"]
+        subprocess.run([probe, project, notebook, *options], env=env, timeout=55, check=True)
         return
     if args.measure:
         baseline = build(args.baseline_sources, run / "baseline", baseline=True)

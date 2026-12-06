@@ -177,6 +177,11 @@ private struct ReaderProbe {
             pane.beginAnnotation()
             let formulaThumb = try track(internalFormula, offset: { formula.contentView.bounds.minX }, movement: .init(x: 13, y: 0),
                                          marking: true)
+            if CommandLine.arguments.contains("--rail-paint") {
+                let evidence = try await railEvidence(external, outer: outer, formula: formula,
+                    table: table, window: window)
+                trace("RAILS " + String(decoding: try JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys]), as: UTF8.self))
+            }
             let question = try find("后续问题 3", in: reader)
             reader.scrollRangeToVisible(question)
             try check(reader.readingPointer(at: point(question, reader)) == .text,
@@ -377,6 +382,115 @@ private struct ReaderProbe {
                   "native drag selected \(cell.selectedRange()) instead of \(selection) or displaced prose")
         trace("PASS native pointer drag selects the normal cell phrase")
     }
+
+    #if !READER_BASELINE
+    static func railEvidence(_ vertical: AIReadingScrollbar, outer: NSScrollView,
+                             formula: AIReadingFormulaScrollView, table: AIReadingTable,
+                             window: NSWindow) async throws -> [String: Any] {
+        let horizontal = try require(formula.horizontalScroller as? AIReadingScrollbar, "formula scrollbar")
+        let tableBar = try require(table.horizontalScroller as? AIReadingScrollbar, "table scrollbar")
+        let innerRegion = outer.contentView.bounds.origin
+        try check(vertical.bounds.width == 14 && horizontal.bounds.height == 12 && tableBar.bounds.height == 12,
+                  "scroll rail cross-axis thickness: \(vertical.bounds.width), \(horizontal.bounds.height), \(tableBar.bounds.height)")
+        func point(_ rail: NSScroller, _ part: NSScroller.Part) -> NSPoint {
+            let box = rail.rect(for: part)
+            return NSPoint(x: box.midX, y: box.midY)
+        }
+        func sample(_ rail: AIReadingScrollbar, _ part: NSScroller.Part, dark: Bool) throws -> [Int] {
+            let w = max(1, Int(ceil(rail.bounds.width))), h = max(1, Int(ceil(rail.bounds.height)))
+            let colorSpace = try require(CGColorSpace(name: CGColorSpace.sRGB), "sRGB")
+            let context = try require(CGContext(data: nil, width: w, height: h, bitsPerComponent: 8,
+                bytesPerRow: w * 4, space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue), "test color context")
+            context.setFillColor(Palette(dark: dark).editor.cgColor)
+            context.fill(rail.bounds)
+            let old = NSGraphicsContext.current
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+            rail.draw(rail.bounds)
+            NSGraphicsContext.current = old
+            let p = point(rail, part), bytes = try require(context.data, "test samples").assumingMemoryBound(to: UInt8.self)
+            let row = h - 1 - max(0, min(h - 1, Int(p.y)))
+            let offset = 4 * (max(0, min(w - 1, Int(p.x))) + w * row)
+            return (0..<3).map { Int(bytes[offset + $0]) }
+        }
+        func rgb(_ actual: [Int], _ expected: [Int], _ state: String) throws {
+            try check(zip(actual, expected).allSatisfy { abs($0 - $1) <= 2 }, "\(state) painted \(actual), expected \(expected)")
+        }
+        func set(_ origin: NSPoint, _ owner: NSScrollView) {
+            let clip = owner.contentView
+            clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin)
+            owner.reflectScrolledClipView(clip)
+        }
+        func click(_ rail: AIReadingScrollbar, _ part: NSScroller.Part, hold: Double = 0.025) throws {
+            let p = rail.convert(point(rail, part), to: nil)
+            try check(rail.testPart(p) == part, "test press did not hit \(part)")
+            let press = try mouse(.leftMouseDown, at: p, in: window)
+            let releaseTimer = Timer(timeInterval: hold, repeats: false) { _ in
+                MainActor.assumeIsolated {
+                    if let release = try? mouse(.leftMouseUp, at: p, in: window) { NSApp.postEvent(release, atStart: false) }
+                }
+            }
+            RunLoop.main.add(releaseTimer, forMode: .eventTracking)
+            rail.mouseDown(with: press)
+            releaseTimer.invalidate()
+        }
+        try await Task.sleep(for: .milliseconds(560))
+        var runs: [[String: Any]] = []
+        for dark in [true, false] {
+            vertical.applyTheme(dark: dark)
+            vertical.mouseExited(with: try mouse(.mouseMoved, at: .zero, in: window))
+            let idle = try sample(vertical, .knob, dark: dark)
+            let part: NSScroller.Part = vertical.rect(for: .incrementPage).height > 30 ? .incrementPage : .decrementPage
+            let track = try sample(vertical, part, dark: dark)
+            let thumb = vertical.convert(point(vertical, .knob), to: nil)
+            vertical.mouseMoved(with: try mouse(.mouseMoved, at: thumb, in: window))
+            let hover = try sample(vertical, .knob, dark: dark)
+            let start = outer.contentView.bounds.minY
+            try click(vertical, part)
+            let distance = outer.contentView.bounds.minY - start
+            try check(abs(abs(distance) - outer.contentSize.height) <= 1, "track click scrolled \(distance), not one viewport")
+            let during = try sample(vertical, .knob, dark: dark)
+            try await Task.sleep(for: .milliseconds(375))
+            let before = vertical.hasScrollHighlight
+            try await Task.sleep(for: .milliseconds(175))
+            let after = vertical.hasScrollHighlight
+            try check(before && !after, "scroll did not relinquish activity around 500 ms")
+            try rgb(track, dark ? [49,42,42] : [245,247,248], "track")
+            try rgb(idle, dark ? [118,98,65] : [51,130,223], "idle")
+            try rgb(hover, dark ? [161,140,106] : [77,131,197], "hover")
+            try rgb(during, dark ? [199,164,92] : [108,164,230], "active")
+            runs.append(["dark": dark, "idle": idle, "track": track, "hover": hover, "active": during,
+                         "pageDelta": distance, "activeAt375": before, "activeAt550": after])
+        }
+        set(.zero, outer)
+        try await Task.sleep(for: .milliseconds(550))
+        let repeatStart = outer.contentView.bounds.minY
+        try click(vertical, .incrementPage, hold: 0.9)
+        let held = outer.contentView.bounds.minY - repeatStart
+        try check(held > outer.contentSize.height * 1.8, "holding track did not repeat: \(held)")
+        // Remount the exact scroll position that contained the formula before paging.
+        set(innerRegion, outer)
+        let document = try require(outer.documentView, "reading document")
+        func visibleFormula() -> AIReadingFormulaScrollView? {
+            views(document).compactMap { $0 as? AIReadingFormulaScrollView }.first
+        }
+        try await until("remounted formula scrollbar") { visibleFormula() != nil }
+        let formula = try require(visibleFormula(), "remounted formula scroll view")
+        let inner = try require(formula.horizontalScroller as? AIReadingScrollbar, "remounted formula scrollbar")
+        try await Task.sleep(for: .milliseconds(550))
+        let y = outer.contentView.bounds.minY
+        set(.zero, formula)
+        let gesture = try require(CGEvent(scrollWheelEvent2Source: nil, units: .line,
+            wheelCount: 1, wheel1: -1, wheel2: 0, wheel3: 0), "missing discrete wheel input")
+        gesture.flags = .maskShift
+        let routed = formula.scrollFormula(with: try require(NSEvent(cgEvent: gesture), "missing native wheel"))
+        let x = formula.contentView.bounds.minX
+        try check(routed && abs(x - 48) <= 1 && inner.hasScrollHighlight && !vertical.hasScrollHighlight
+                  && y == outer.contentView.bounds.minY,
+                  "formula scroll: routed \(routed), x \(x), inner active \(inner.hasScrollHighlight), outer active \(vertical.hasScrollHighlight), y \(y) → \(outer.contentView.bounds.minY)")
+        return ["verticalWidth": vertical.bounds.width, "horizontalHeight": horizontal.bounds.height,
+                "tableHeight": tableBar.bounds.height, "heldDelta": held, "paint": runs]
+    }
+    #endif
 
     static func heap() -> Int {
         var stats = malloc_statistics_t()

@@ -369,6 +369,14 @@ private enum Probe {
             let captionBefore = caption.frame
             let outerBefore = clip.bounds.origin
             let innerBefore = inner.contentView.bounds.origin
+            for shifted in [false, true] {
+                let wheel = try require(CGEvent(scrollWheelEvent2Source: nil, units: .line,
+                    wheelCount: 1, wheel1: -1, wheel2: 0, wheel3: 0), "Missing preview wheel")
+                if shifted { wheel.flags = .maskShift }
+                inner.scrollWheel(with: try require(NSEvent(cgEvent: wheel), "Missing AppKit preview wheel"))
+                try expect(inner.contentView.bounds.origin == innerBefore && clip.bounds.origin == outerBefore,
+                           "A wheel event moved the preview or underlying transcript")
+            }
             let thickness = horizontal ? dimensions.height : dimensions.width
             if horizontal { try expect(abs(surface.bounds.width - 696) <= 0.75, "The wide preview exceeds the measured 800-point reading cap") }
             try expect(abs(thickness - (horizontal ? 12 : 14)) < 0.01, "Wrong " + name + " rail thickness: \(dimensions)")

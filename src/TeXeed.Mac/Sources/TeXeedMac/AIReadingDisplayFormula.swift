@@ -1,10 +1,9 @@
 import AppKit
 
 final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
-    static let scrollBarHeight = NSScroller.scrollerWidth(for: .small, scrollerStyle: .legacy)
+    static let scrollBarHeight: CGFloat = 12
     let formulaImage: NSImage
     var railHeight: CGFloat { row.horizontalRailHeight ?? Self.scrollBarHeight }
-    var fixedRailHeight: CGFloat? { row.horizontalRailHeight }
     var horizontalOffset: CGFloat = 0
     private let row: AIFormulaGroup.DisplayRow
     private static let blank = NSImage(size: NSSize(width: 1, height: 1))
@@ -62,7 +61,6 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
         horizontalScroller?.controlSize = .small
         horizontalScrollElasticity = .none
         verticalScrollElasticity = .none
-        horizontalScroller?.alphaValue = 0.65
         let ink = NSImageView(frame: NSRect(origin: .zero, size: formula.bounds.size))
         ink.image = formula.formulaImage
         ink.imageScaling = .scaleNone
@@ -74,11 +72,14 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
 
     override func tile() {
         super.tile()
-        guard let height = formula.fixedRailHeight, let rail = horizontalScroller else { return }
+        guard let rail = horizontalScroller else { return }
+        let height = formula.railHeight
         let visible = max(0, bounds.height - height)
         contentView.frame = NSRect(x: 0, y: isFlipped ? 0 : height, width: bounds.width, height: visible)
         rail.frame = NSRect(x: 0, y: isFlipped ? visible : 0, width: bounds.width, height: height)
     }
+
+    func applyRailTheme(dark: Bool) { readingRail.applyTheme(dark: dark) }
 
     func refreshReadingPointer() { readingRail.refreshPointer() }
 
@@ -97,7 +98,10 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
 
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
-        if clipView === contentView, frame.width > 0 { formula.horizontalOffset = clipView.bounds.minX }
+        if clipView === contentView, frame.width > 0 {
+            readingRail.reflectOrigin(clipView.bounds.origin)
+            formula.horizontalOffset = clipView.bounds.minX
+        }
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -131,6 +135,6 @@ struct AIReadingWheelRouting {
         if hasMovement { axis = abs(horizontal) >= abs(vertical) ? .horizontal : .vertical }
         defer { if event.momentumPhase == .ended { axis = nil } }
         guard axis != .vertical else { return nil }
-        return hasMovement ? horizontal * (event.hasPreciseScrollingDeltas ? 1 : 10) : 0
+        return hasMovement ? horizontal * (event.hasPreciseScrollingDeltas ? 1 : 48) : 0
     }
 }
