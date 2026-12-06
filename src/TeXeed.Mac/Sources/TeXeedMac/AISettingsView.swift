@@ -282,6 +282,12 @@ import AppKit
     private func changeActive(_ profile: AIProfile, activate: Bool) {
         guard page == .connections else { return }
         run { [self] in
+            if activate && profile.kind == "chatgpt" {
+                guard let account = try AIOAuth.account(for: profile), !account.accessToken.isEmpty else {
+                    status.stringValue = "该连接尚未配置完成或已被删除。"
+                    return
+                }
+            }
             var request = BridgeRequest("aiActivate")
             request.profileId = profile.id
             request.activateProfile = activate

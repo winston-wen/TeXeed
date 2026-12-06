@@ -85,7 +85,7 @@ internal static partial class Program
             or BridgeCommand.AiAttachmentAdd or BridgeCommand.AiAttachmentSelect or BridgeCommand.AiAttachmentRemove or BridgeCommand.AiAttachmentThumbnails
             or BridgeCommand.AiFormUpdate or BridgeCommand.AiFormUnlock or BridgeCommand.AiFormConfirm or BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel
             or BridgeCommand.AiRevision or BridgeCommand.AiRevisionHistory or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
-            or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin
+            or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionReviewRelated or BridgeCommand.AiRevisionTarget or BridgeCommand.AiRevisionJoin
             or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
             return await ExecuteAiAsync(request, output, ct);
 
@@ -213,7 +213,7 @@ internal static partial class Program
         AiEntriesSelectAll, AiEntriesClearDone,
         AiAttachmentAdd, AiAttachmentSelect, AiAttachmentRemove, AiAttachmentThumbnails,
         AiFormUpdate, AiFormUnlock, AiFormConfirm, AiFormRetry, AiFormCancel,
-        AiRevision, AiRevisionHistory, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionTarget, AiRevisionJoin,
+        AiRevision, AiRevisionHistory, AiRevisionDraft, AiRevisionCommit, AiRevisionPropose, AiRevisionApply, AiRevisionReviewRelated, AiRevisionTarget, AiRevisionJoin,
         AiRevisionDelete, AiRevisionCancel, AiRevisionUndo,
         AiHistory, AiHistoryRename, AiHistoryDelete, AiRelations
     }
@@ -294,6 +294,7 @@ internal static partial class Program
         public string? RevisionUndoState { get; init; }
         public string? RevisionDraftFingerprint { get; init; }
         public bool RevisionApproved { get; init; }
+        public bool RevisionRequireApproval { get; init; }
         public string? RevisionOperationId { get; init; }
         public string? RevisionTaskId { get; init; }
         public string? RevisionJoinRowId { get; init; }

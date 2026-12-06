@@ -1,0 +1,107 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": [
+    850,
+    690
+  ],
+  "pairs": [
+    {
+      "candidate": {
+        "dispatch": 0.29999999701976776,
+        "settled": 47.79999999701977,
+        "heap": 13076,
+        "controls": 13
+      },
+      "before": {
+        "dispatch": 0,
+        "settled": 47.6000000089407,
+        "heap": 17620,
+        "controls": 13
+      }
+    },
+    {
+      "before": {
+        "dispatch": 0.10000000894069672,
+        "settled": 47.20000000298023,
+        "heap": 17620,
+        "controls": 13
+      },
+      "candidate": {
+        "dispatch": 0.19999998807907104,
+        "settled": 48,
+        "heap": 13076,
+        "controls": 13
+      }
+    },
+    {
+      "candidate": {
+        "dispatch": 0.29999999701976776,
+        "settled": 47.599999994039536,
+        "heap": 13076,
+        "controls": 13
+      },
+      "before": {
+        "dispatch": 0.20000000298023224,
+        "settled": 46.20000000298023,
+        "heap": 17620,
+        "controls": 13
+      }
+    },
+    {
+      "before": {
+        "dispatch": 0,
+        "settled": 46,
+        "heap": 17620,
+        "controls": 13
+      },
+      "candidate": {
+        "dispatch": 0.20000000298023224,
+        "settled": 47.400000005960464,
+        "heap": 13076,
+        "controls": 13
+      }
+    },
+    {
+      "candidate": {
+        "dispatch": 0.20000000298023224,
+        "settled": 47.29999999701977,
+        "heap": 13088,
+        "controls": 13
+      },
+      "before": {
+        "dispatch": 0.09999999403953552,
+        "settled": 47.400000005960464,
+        "heap": 17608,
+        "controls": 13
+      }
+    },
+    {
+      "before": {
+        "dispatch": 0.09999999403953552,
+        "settled": 47.099999994039536,
+        "heap": 17620,
+        "controls": 13
+      },
+      "candidate": {
+        "dispatch": 0.20000000298023224,
+        "settled": 47.400000005960464,
+        "heap": 13076,
+        "controls": 13
+      }
+    },
+    {
+      "candidate": {
+        "dispatch": 0.10000000894069672,
+        "settled": 47.70000000298023,
+        "heap": 13076,
+        "controls": 13
+      },
+      "before": {
+        "dispatch": 0.09999999403953552,
+        "settled": 45.79999999701977,
+        "heap": 17620,
+        "controls": 13
+      }
+    }
+  ]
+}

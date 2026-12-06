@@ -1,0 +1,115 @@
+{
+  "beforeCommit": "1cb8069",
+  "fixtureSHA256": "bf871e9fd1ccf2c993b5ddaa145e6ae545ae208d9742651f5ae5c7ed1109dddf",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6"
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMS": 0.6829166668467224,
+        "settledMS": 48.36600000271574,
+        "liveBytesChanged": 914848,
+        "visibleControls": 2
+      },
+      "before": {
+        "dispatchMS": 0.704166668583639,
+        "settledMS": 48.22041667648591,
+        "liveBytesChanged": 912912,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.9055416740011424,
+        "settledMS": 49.50449999887496,
+        "liveBytesChanged": 910480,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "dispatchMS": 0.683416670653969,
+        "settledMS": 47.85658333275933,
+        "liveBytesChanged": 916160,
+        "visibleControls": 2
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.6334583304123953,
+        "settledMS": 47.41387499962002,
+        "liveBytesChanged": 915856,
+        "visibleControls": 2
+      },
+      "before": {
+        "dispatchMS": 0.8046666625887156,
+        "settledMS": 46.0096666647587,
+        "liveBytesChanged": 909696,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.7199583342298865,
+        "settledMS": 48.88341667538043,
+        "liveBytesChanged": 916048,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "dispatchMS": 0.6395416712621227,
+        "settledMS": 47.46095833252184,
+        "liveBytesChanged": 918688,
+        "visibleControls": 2
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.7387499936157838,
+        "settledMS": 47.95854166150093,
+        "liveBytesChanged": 918992,
+        "visibleControls": 2
+      },
+      "before": {
+        "dispatchMS": 0.742000003810972,
+        "settledMS": 48.637625004630536,
+        "liveBytesChanged": 914448,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.8587499905843288,
+        "settledMS": 46.397999991313554,
+        "liveBytesChanged": 920800,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "dispatchMS": 0.6348333263304085,
+        "settledMS": 46.452416660031304,
+        "liveBytesChanged": 910640,
+        "visibleControls": 2
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.6857916741864756,
+        "settledMS": 45.98645833902992,
+        "liveBytesChanged": 917888,
+        "visibleControls": 2
+      },
+      "before": {
+        "dispatchMS": 0.6962083280086517,
+        "settledMS": 45.99391666124575,
+        "liveBytesChanged": 910752,
+        "visibleControls": 3
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "dispatchMS": -0.08041666296776384,
+    "settledMS": -0.007458322215825319,
+    "liveBytesChanged": 4544,
+    "visibleControls": -1
+  }
+}

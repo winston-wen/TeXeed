@@ -1,0 +1,128 @@
+[
+  {
+    "candidate": {
+      "dispatchMs": 0.0349583278875798,
+      "liveHeapDeltaBytes": -536864,
+      "settledMs": 3.55016665707808,
+      "visibleControls": 13,
+      "rejected": true,
+      "profileBytesUnchanged": true
+    },
+    "baseline": {
+      "dispatchMs": 0.038875004975125194,
+      "liveHeapDeltaBytes": -256112,
+      "settledMs": 91.8259166792268,
+      "visibleControls": 13,
+      "rejected": false,
+      "profileBytesUnchanged": false
+    }
+  },
+  {
+    "baseline": {
+      "dispatchMs": 0.04308333154767752,
+      "liveHeapDeltaBytes": -267856,
+      "settledMs": 94.24108333769254,
+      "visibleControls": 13,
+      "rejected": false,
+      "profileBytesUnchanged": false
+    },
+    "candidate": {
+      "dispatchMs": 0.03191667201463133,
+      "liveHeapDeltaBytes": -592960,
+      "settledMs": 3.074541673413478,
+      "visibleControls": 13,
+      "rejected": true,
+      "profileBytesUnchanged": true
+    }
+  },
+  {
+    "candidate": {
+      "dispatchMs": 0.02904166467487812,
+      "liveHeapDeltaBytes": -593648,
+      "settledMs": 2.827125004841946,
+      "visibleControls": 13,
+      "rejected": true,
+      "profileBytesUnchanged": true
+    },
+    "baseline": {
+      "dispatchMs": 0.03237499913666397,
+      "liveHeapDeltaBytes": -242224,
+      "settledMs": 91.00079166819341,
+      "visibleControls": 13,
+      "rejected": false,
+      "profileBytesUnchanged": false
+    }
+  },
+  {
+    "baseline": {
+      "dispatchMs": 0.03883334284182638,
+      "liveHeapDeltaBytes": -192304,
+      "settledMs": 143.20395834511146,
+      "visibleControls": 13,
+      "rejected": false,
+      "profileBytesUnchanged": false
+    },
+    "candidate": {
+      "dispatchMs": 0.030541661544702947,
+      "liveHeapDeltaBytes": -592768,
+      "settledMs": 3.8055833283578977,
+      "visibleControls": 13,
+      "rejected": true,
+      "profileBytesUnchanged": true
+    }
+  },
+  {
+    "candidate": {
+      "dispatchMs": 0.036041674320586026,
+      "liveHeapDeltaBytes": -587248,
+      "settledMs": 3.0902500002412125,
+      "visibleControls": 13,
+      "rejected": true,
+      "profileBytesUnchanged": true
+    },
+    "baseline": {
+      "dispatchMs": 0.04016666207462549,
+      "liveHeapDeltaBytes": -295136,
+      "settledMs": 92.15108332864475,
+      "visibleControls": 13,
+      "rejected": false,
+      "profileBytesUnchanged": false
+    }
+  },
+  {
+    "baseline": {
+      "dispatchMs": 0.027250003768131137,
+      "liveHeapDeltaBytes": -267536,
+      "settledMs": 92.12083333113696,
+      "visibleControls": 13,
+      "rejected": false,
+      "profileBytesUnchanged": false
+    },
+    "candidate": {
+      "dispatchMs": 0.033125004847534,
+      "liveHeapDeltaBytes": -594128,
+      "settledMs": 3.6512083461275324,
+      "visibleControls": 13,
+      "rejected": true,
+      "profileBytesUnchanged": true
+    }
+  },
+  {
+    "candidate": {
+      "dispatchMs": 0.037125006201677024,
+      "liveHeapDeltaBytes": -593280,
+      "settledMs": 3.1587083358317614,
+      "visibleControls": 13,
+      "rejected": true,
+      "profileBytesUnchanged": true
+    },
+    "baseline": {
+      "dispatchMs": 0.034500000765547156,
+      "liveHeapDeltaBytes": -266496,
+      "settledMs": 92.53804165928159,
+      "visibleControls": 13,
+      "rejected": false,
+      "profileBytesUnchanged": false
+    }
+  }
+]

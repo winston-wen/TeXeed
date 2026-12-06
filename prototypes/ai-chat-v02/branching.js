@@ -251,7 +251,29 @@
     const turns = current().turns, index = turns.indexOf(turn); let submitted = -1, graded = -1, assessment = null;
     for (let i = index + 1; i < turns.length; i++) { if ((turns[i].formResponses || []).some(item => item.turnId === turn.id)) submitted = i; if (turns[i].formAssessment?.turnId === turn.id) { graded = i; assessment = turns[i].formAssessment; } }
     const submissionId = submitted >= 0 ? turns[submitted].id : null;
-    return { locked: submitted >= 0 && graded < submitted && turn.formUnlockedSubmissionId !== submissionId, assessment, submissionId };
+    return { locked: submitted >= 0 && graded < submitted && turn.formUnlockedSubmissionId !== submissionId, assessment, submissionId, submission: turns[submitted] };
+  }
+  function updateExerciseAttachment(button, turn, form = formState(turn)) {
+    const purpose = button.dataset.formPurpose;
+    const belongs = file => file.formOrigin?.turnId === turn.id && file.formOrigin.fieldId === button.dataset.formField;
+    const pending = form.locked ? [] : ensureSession(current()).attachments.filter(belongs);
+    const previous = (form.submission?.attachments || []).filter(belongs).map(file => file.path || file.name);
+    const count = form.locked ? previous.length : pending.filter(file => file.selected !== false).length;
+    const title = purpose + ' · 添加附件' + (count ? ` · ${form.locked ? '已提交' : '已选择'} ${count} 项` : '') +
+      (!form.locked && previous.length ? ` · 上次提交 ${previous.length} 项` : '');
+    if (button.textContent !== title) button.textContent = title;
+    const lines = form.locked ? (previous.length ? ['本次提交：', ...previous] : ['未提交附件']) : [
+      ...(previous.length ? ['上次提交（不会自动再次上传）：', ...previous] : []),
+      ...pending.map(file => (file.selected === false ? '未勾选：' : '待发送：') + (file.path || file.name))
+    ];
+    const help = [purpose, ...lines].join('\n');
+    if (button.title !== help) button.title = help;
+  }
+  function refreshExerciseAttachments() {
+    for (const button of transcript.querySelectorAll('[data-form-field]')) {
+      const turn = current().turns.find(item => item.id === button.dataset.formTurn);
+      if (turn) updateExerciseAttachment(button, turn);
+    }
   }
   const gradePausedMessage = '表单已重新开放；排队已暂停，请检查答案后选择是否继续。';
   function pausePendingFollowups(id) {
@@ -301,6 +323,7 @@
       const root = target.closest('.turn') || target.closest('.exercise');
       root.querySelectorAll('.exercise').forEach(exercise => {
         exercise.querySelectorAll('[aria-disabled="true"]').forEach(control => { control.removeAttribute('aria-disabled'); if ('readOnly' in control) control.readOnly = false; });
+        for (const filePicker of exercise.querySelectorAll('[data-form-field]')) updateExerciseAttachment(filePicker, turn);
         const status = exercise.querySelector('.exercise-locked'); if (status) status.textContent = '已解锁，可修改后再次提交。';
       });
       dismiss(); target.focus({ preventScroll: true });
@@ -465,10 +488,25 @@
         for (const option of options) { const choice = document.createElement('label'), control = document.createElement('input'); control.type = type; control.name = `${turn.id}-${id}`; control.disabled = locked; control.checked = type === 'radio' ? values[id] === option : Boolean(values[id]?.includes(option)); control.addEventListener('change', () => { if (type === 'radio') values[id] = option; else { const checked = new Set(values[id] || []); control.checked ? checked.add(option) : checked.delete(option); values[id] = [...checked]; } saveForm(turn); }); choice.append(control, document.createTextNode(option)); group.appendChild(choice); }
         el.appendChild(group);
       }
-      const fileGroup = document.createElement('fieldset'), fileTitle = document.createElement('legend'); fileTitle.textContent = '提供参考资料以核对题目'; fileGroup.appendChild(fileTitle);
+      const fileGroup = document.createElement('fieldset');
       const choices = document.createElement('span'); choices.className = 'form-attachment-menu'; choices.hidden = true;
-      const pick = document.createElement('button'); pick.type = 'button'; pick.textContent = '添加附件'; pick.disabled = locked; pick.setAttribute('aria-expanded', 'false'); pick.addEventListener('click', () => { choices.hidden = !choices.hidden; pick.setAttribute('aria-expanded', String(!choices.hidden)); }); fileGroup.append(pick, choices);
-      for (const [title, picker] of [['上传文件', 'form-file-input'], ['引用文件', 'form-path-file-input'], ['引用文件夹', 'form-folder-input']]) { const button = document.createElement('button'); button.type = 'button'; button.textContent = title; button.disabled = locked; button.addEventListener('click', () => { choices.hidden = true; pick.setAttribute('aria-expanded', 'false'); formAttachmentOrigin = { sessionId: current().id, turnId: turn.id, fieldId: 'source-material', purpose: '核对题目的参考资料' }; $(picker).click(); }); choices.appendChild(button); } el.appendChild(fileGroup);
+      const pick = document.createElement('button');
+      pick.type = 'button'; pick.disabled = locked;
+      pick.dataset.formField = 'source-material'; pick.dataset.formPurpose = '核对题目的参考资料'; pick.dataset.formTurn = turn.id;
+      pick.setAttribute('aria-label', '添加附件：' + pick.dataset.formPurpose);
+      pick.setAttribute('aria-expanded', 'false');
+      function showChoices(visible) { choices.hidden = !visible; pick.setAttribute('aria-expanded', String(visible)); }
+      pick.addEventListener('click', () => showChoices(choices.hidden));
+      pick.addEventListener('contextmenu', event => { event.preventDefault(); event.stopPropagation(); if (!pick.hasAttribute('aria-disabled')) showChoices(true); });
+      fileGroup.addEventListener('keydown', event => { if (event.key === 'Escape' && !choices.hidden) { event.preventDefault(); showChoices(false); pick.focus(); } });
+      fileGroup.append(pick, choices);
+      for (const [title, picker, help] of [['上传文件', 'form-file-input', '保存所选文件的内容快照。'], ['引用文件', 'form-path-file-input', '引用文件路径，按需读取当前内容。'], ['引用文件夹', 'form-folder-input', '引用文件夹路径，按需读取当前内容。']]) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = title; button.title = help; button.disabled = locked;
+        button.addEventListener('click', () => { showChoices(false); formAttachmentOrigin = { sessionId: current().id, turnId: turn.id, fieldId: pick.dataset.formField, purpose: pick.dataset.formPurpose }; $(picker).click(); });
+        choices.appendChild(button);
+      }
+      updateExerciseAttachment(pick, turn, form); el.appendChild(fileGroup);
       if (locked) {
         el.querySelectorAll('input, textarea, fieldset button').forEach(control => { control.disabled = false; control.setAttribute('aria-disabled', 'true'); if (control.matches('input[type=text], textarea')) control.readOnly = true; });
         const prompt = event => { const target = event.target.closest('input, textarea, fieldset button'); if (!target || !el.contains(target) || !formState(turn).locked) return; event.preventDefault(); event.stopImmediatePropagation(); offerFormUnlock(turn, target); };
@@ -890,6 +928,7 @@
     box.scrollTop = offset;
     if (!attachments.length) appendText('p', 'bookmarks-empty', '还没有附件。', box);
     $('attachments-toggle').textContent = '附件 · ' + attachmentGroups(attachments).length;
+    refreshExerciseAttachments();
   }
   function pathReference(name, kind) {
     const id = uid();
@@ -1190,6 +1229,7 @@
       files.forEach((file, index) => { file.selected = previous[index]; });
       e.target.checked = files.every(file => file.selected !== false);
     }
+    refreshExerciseAttachments();
   });
   function pasteImages(e, referenceId) {
     const image = Array.from(e.clipboardData?.files || []).find(file => file.type.startsWith('image/'));

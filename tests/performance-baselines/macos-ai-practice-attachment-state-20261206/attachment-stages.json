@@ -1,0 +1,99 @@
+{
+  "opened": {
+    "type": "file",
+    "id": "notes",
+    "token": "{{file:notes:整理笔记}}",
+    "label": "整理笔记",
+    "option": null,
+    "start": 117,
+    "value": "",
+    "locked": false,
+    "attachments": [],
+    "attachmentDescription": "",
+    "previousAttachmentCount": 0,
+    "grade": null,
+    "feedback": null
+  },
+  "both": {
+    "type": "file",
+    "id": "notes",
+    "token": "{{file:notes:整理笔记}}",
+    "label": "整理笔记",
+    "option": null,
+    "start": 117,
+    "value": "",
+    "locked": false,
+    "attachments": [
+      "notes.txt",
+      "additional.txt"
+    ],
+    "attachmentDescription": "待发送：notes.txt\n待发送：additional.txt",
+    "previousAttachmentCount": 0,
+    "grade": null,
+    "feedback": null
+  },
+  "chosen": {
+    "type": "file",
+    "id": "notes",
+    "token": "{{file:notes:整理笔记}}",
+    "label": "整理笔记",
+    "option": null,
+    "start": 117,
+    "value": "",
+    "locked": false,
+    "attachments": [
+      "notes.txt"
+    ],
+    "attachmentDescription": "待发送：notes.txt\n未勾选：additional.txt",
+    "previousAttachmentCount": 0,
+    "grade": null,
+    "feedback": null
+  },
+  "locked": {
+    "type": "file",
+    "id": "notes",
+    "token": "{{file:notes:整理笔记}}",
+    "label": "整理笔记",
+    "option": null,
+    "start": 117,
+    "value": "",
+    "locked": true,
+    "attachments": [
+      "notes.txt"
+    ],
+    "attachmentDescription": "本次提交：\nnotes.txt",
+    "previousAttachmentCount": 0,
+    "grade": null,
+    "feedback": null
+  },
+  "unlocked": {
+    "type": "file",
+    "id": "notes",
+    "token": "{{file:notes:整理笔记}}",
+    "label": "整理笔记",
+    "option": null,
+    "start": 117,
+    "value": "",
+    "locked": false,
+    "attachments": [],
+    "attachmentDescription": "上次提交（不会自动再次上传）：\nnotes.txt\n未勾选：additional.txt",
+    "previousAttachmentCount": 1,
+    "grade": null,
+    "feedback": null
+  },
+  "reopened": {
+    "type": "file",
+    "id": "notes",
+    "token": "{{file:notes:整理笔记}}",
+    "label": "整理笔记",
+    "option": null,
+    "start": 117,
+    "value": "",
+    "locked": false,
+    "attachments": [],
+    "attachmentDescription": "上次提交（不会自动再次上传）：\nnotes.txt\n未勾选：additional.txt",
+    "previousAttachmentCount": 1,
+    "grade": null,
+    "feedback": null
+  }
+}

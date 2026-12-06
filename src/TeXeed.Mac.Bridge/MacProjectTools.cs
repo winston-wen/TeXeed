@@ -8,8 +8,6 @@ namespace TeXeed.Mac.Bridge;
 internal sealed class MacProjectToolSession
 {
     private const int MaximumSourceLength = 8 * 1024 * 1024;
-    private const int MaximumReplyBytes = 48 * 1024 * 1024;
-    private static readonly JsonSerializerOptions Protocol = new(JsonSerializerDefaults.Web);
     private static readonly string[] ReadTools = ["list_files", "list_directory", "search_source", "read_source"];
     private static readonly string[] WriteTools = ["replace_source", "create_source", "save_project", "compile_project"];
     private static readonly HashSet<string> SourceExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -21,9 +19,8 @@ internal sealed class MacProjectToolSession
     private readonly string root;
     private readonly string notebookRoot;
     private readonly string conversation;
-    private readonly string mailbox;
+    private readonly MacHostMailbox mailbox;
     private readonly AiPermission permission;
-    private readonly BridgeOutput output;
     private readonly Dictionary<string, string> readVersions = new(StringComparer.Ordinal);
     private readonly HashSet<string> backedUp = new(StringComparer.Ordinal);
     private readonly string backupId = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)
@@ -38,28 +35,20 @@ internal sealed class MacProjectToolSession
     internal IEnumerable<string> Names => permission == AiPermission.ReadOnly ? ReadTools : ReadTools.Concat(WriteTools);
     internal AiPermission Permission => permission;
 
-    private MacProjectToolSession(string notebookRoot, string conversation, AiPermission permission, string mailbox, BridgeOutput output)
+    private MacProjectToolSession(string notebookRoot, string conversation, AiPermission permission, MacHostMailbox mailbox)
     {
         this.notebookRoot = notebookRoot;
         root = MacAiAttachments.ProjectRoot(notebookRoot);
         this.conversation = conversation;
         this.permission = permission;
         this.mailbox = mailbox;
-        this.output = output;
     }
 
     internal static MacProjectToolSession? Open(string root, string conversation, AiPermission permission,
         string? candidate, BridgeOutput? output)
     {
-        if (candidate is null || output is null) return null;
-        var directory = MacAiAttachments.ProjectRoot(candidate);
-        var name = Path.GetFileName(directory);
-        const string prefix = "TeXeed-project-tools-";
-        if (!name.StartsWith(prefix, StringComparison.Ordinal) || !Guid.TryParseExact(name[prefix.Length..], "N", out _) ||
-            !OperatingSystem.IsMacOS() ||
-            File.GetUnixFileMode(directory) != (UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute))
-            throw new UnauthorizedAccessException("项目编辑通道无效，请重新启动本轮操作。");
-        return new(root, conversation, permission, directory, output);
+        var mailbox = MacHostMailbox.Open(candidate, output);
+        return mailbox is null ? null : new(root, conversation, permission, mailbox);
     }
 
     internal async Task<string> ExecuteAsync(string name, string arguments, CancellationToken token)
@@ -184,42 +173,9 @@ internal sealed class MacProjectToolSession
 
     private async Task<HostReply> HostAsync(HostRequest request, CancellationToken token)
     {
-        var id = Guid.NewGuid().ToString("N");
-        var destination = Path.Combine(mailbox, id + ".json");
-        await output.PublishRequiredAsync(new("projectTool", JsonSerializer.Serialize(request, Protocol), id), token);
-        try
-        {
-            using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
-            limit.CancelAfter(TimeSpan.FromMinutes(request.Name == "compile" ? 5 : 2));
-            while (true)
-            {
-                try
-                {
-                    if (File.Exists(destination))
-                    {
-                        if ((File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0)
-                            throw new UnauthorizedAccessException("项目编辑通道回复不是普通文件。");
-                        using var stream = File.OpenRead(destination);
-                        if (stream.Length > MaximumReplyBytes) throw new InvalidDataException("项目编辑通道回复过大。");
-                        var reply = await JsonSerializer.DeserializeAsync<HostReply>(stream, Protocol, limit.Token)
-                            ?? throw new InvalidDataException("项目编辑通道没有收到有效回复。");
-                        if (!reply.Ok) throw new InvalidOperationException(reply.Error ?? "项目操作未执行。");
-                        return reply;
-                    }
-                    await Task.Delay(TimeSpan.FromMilliseconds(25), limit.Token);
-                }
-                catch (OperationCanceledException) when (!token.IsCancellationRequested)
-                {
-                    throw new IOException("编辑器没有及时确认项目操作，请核对当前项目后重试。");
-                }
-            }
-        }
-        finally
-        {
-            try { File.Delete(destination); }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-        }
+        var reply = await mailbox.RequestAsync<HostReply>("projectTool", request, TimeSpan.FromMinutes(request.Name == "compile" ? 5 : 2), token);
+        if (!reply.Ok) throw new InvalidOperationException(reply.Error ?? "项目操作未执行。");
+        return reply;
     }
 
     internal static async Task<ProjectFile> CreateSourceAsync(string root, string relative, string content, CancellationToken token)

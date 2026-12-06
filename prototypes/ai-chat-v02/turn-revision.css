@@ -27,6 +27,8 @@
 .revision-dialog header { justify-content:space-between;margin-bottom:.8em }
 .revision-dialog h2 { font:inherit;font-size:1.15em;margin:0 }
 .revision-dialog textarea { display:block;font:inherit;width:100%;min-height:5em;box-sizing:border-box;margin-top:.5em }
+.revision-approval details { margin:0 0 .75em }
+.revision-approval pre { white-space:pre-wrap;overflow-wrap:anywhere }
 .revision-history-body { margin-top:1em;line-height:1.6 }
 .revision-history-body { font:var(--reading-font)/var(--reading-line) var(--reading-face);font-synthesis:none;font-feature-settings:'ss04' 1 }
 .revision-history-body :is(h1,h2,h3,h4,h5,h6,p) { font:inherit;margin:0 }

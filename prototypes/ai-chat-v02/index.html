@@ -1844,11 +1844,11 @@ function resolveEquationReference(key,sourceId,local){
  const qualified=/^([1-9]\d*):(.+)$/.exec(key);
  if(!qualified)return local.find(key);
  const turns=current().turns;
- const bound=turns.find(t=>t.id===sourceId)?.equationReferenceTurns?.[key];
+ const owner=turns.find(t=>t.id===sourceId),bound=owner?.equationReferenceTurns?.[key];
  const destination=bound?turns.find(t=>t.id===bound):turns[Number(qualified[1])-1];
  if(!destination)return null;
  const same=destination.id===sourceId;
- const found=(same?local:publishedEquationIndex(destination)).find(qualified[2]);
+ const found=(same?local:publishedEquationIndex(destination)).find(owner?.equationReferenceAliases?.[key]??qualified[2]);
  return found&&{...found,tag:same?found.tag:(turns.indexOf(destination)+1)+':'+found.tag};
 }
 function prepareReadingLayout(answer){

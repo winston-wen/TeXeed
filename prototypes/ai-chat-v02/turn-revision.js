@@ -963,7 +963,7 @@
    const {rowIndex,error}=remaining[0];
    return {rowId:rows[rowIndex].id,error:error==='行间公式在整理区中保留为只读。'?error:'行内公式未通过 KaTeX 校验。AI 模拟修正未能修复。'+error.slice(0,180)};
  }
- function saveBeforeAi(turn){
+ function saveBeforeAi(turn,originalEquations){
    const draft=turn.readingRevisionDraft;
    if(draft&&(!Array.isArray(draft.rows)||(draft.baseVersion!=null&&draft.baseVersion!==(turn.readingRevisions?.length||0))))
      return '草稿与当前版本不一致，请在整理区核对。';
@@ -978,25 +978,26 @@
    if(checked.error)return checked.error;
    delete turn.readingRevisionDraft;
    const changed=JSON.stringify(checked.rows)!==JSON.stringify(original);
-   if(changed?commit(turn,checked.rows,'用户'):persist())return '';
+   if(changed?commit(turn,checked.rows,'用户',originalEquations):persist())return '';
    turn.readingRevisionDraft=draft;
    return '手动修改未能保存。';
  }
- function commit(turn,rows,author){
-   return commitBatch([{turn,rows}],author);
+ function commit(turn,rows,author,originalEquations){
+   return commitBatch([{turn,rows,originalEquations}],author);
  }
- function commitBatch(edits,author){
+ function commitBatch(edits,author,aliases=[]){
    const previous=edits.map(({turn})=>turn.readingRevisions);
    if(previous.some(history=>history!==undefined&&(!Array.isArray(history)||history.some(version=>!Array.isArray(version?.rows))))){
      status('该轮的版本记录来自其他版本，无法保存。');return false;
    }
    const originalSnapshots=edits.map(({turn})=>turn.originalEquationPreviews);
-   for(const {turn} of edits)if(!turn.readingRevisions?.length&&turn.originalEquationPreviews===undefined){
-     const previews=captureHistoryEquations(turn);
+   for(const {turn,originalEquations} of edits)if(!turn.readingRevisions?.length&&turn.originalEquationPreviews===undefined){
+     const previews=originalEquations??captureHistoryEquations(turn);
      if(previews)turn.originalEquationPreviews=previews;
    }
    for(const {turn,rows} of edits)turn.readingRevisions=[...(turn.readingRevisions||[]),
      {id:crypto.randomUUID(),author,at:new Date().toISOString(),rows:structuredClone(rows)}];
+   for(const [turn,{next}] of aliases)turn.equationReferenceAliases=next;
    for(const {turn} of edits){
      const revision=turn.readingRevisions.at(-1);
      const previews=captureHistoryEquations(turn,revision.rows);
@@ -1010,6 +1011,9 @@
      if(previous[i]===undefined)delete turn.readingRevisions;else turn.readingRevisions=previous[i];
      if(originalSnapshots[i]===undefined)delete turn.originalEquationPreviews;else turn.originalEquationPreviews=originalSnapshots[i];
    });
+   for(const [turn,{prior}] of aliases){
+     if(prior===undefined)delete turn.equationReferenceAliases;else turn.equationReferenceAliases=prior;
+   }
    return false;
  }
  const crossTurnEquations=/(?<!\\)\\(eqref|ref)\{([1-9]\d*:[^{}\r\n]+)\}/g;
@@ -1024,7 +1028,7 @@
    }
    return found;
  }
- function captureHistoryEquations(turn,rows){
+ function captureHistoryEquations(turn,rows,resolve=resolveEquationReference){
    if(!hasCrossTurnEquation.test(turn.answer)&&!rows?.some(row=>row.parts.some(part=>
      hasCrossTurnEquation.test(isText(part)?part:part.equation??part.tableSource??''))))return;
    const markup=rows?html(turn,rows):svgHtml(turn);
@@ -1032,7 +1036,7 @@
    const root=rootOf(markup),local=equationIndex(turn.id,root.querySelectorAll('.equation .math')),previews=new Map();
    for(const {matches} of historyEquationText(root))for(const [, ,label] of matches){
      if(previews.has(label))continue;
-     const target=resolveEquationReference(label,turn.id,local);
+     const target=resolve(label,turn.id,local);
      if(target?.turnId===turn.id)continue;
      previews.set(label,{caption:target?.tag??label+' ?',tex:target?.math.dataset.tex??null});
    }
@@ -1232,37 +1236,105 @@
    if(parents.some(p=>turn.sections?.[p.id])){for(const p of parents)turn.sections[p.id]=false;renderTurns();}
    scrollToReadingTarget(readingRow(id),'center');saveReading();
  }
+ function definitionReplacement(instruction,rows){
+   const requested=/(?:把|将)(?:这一|这条|这个|原有的)?(?:约定|定义)(?:值)?(?:改为|改成|替换为)\s*\$?([A-Za-z]\s*=\s*[+-]?\d+(?:\.\d+)?)\$?(?=[\s，。；、,;]|$)/u.exec(instruction)?.[1];
+   if(!requested)return null;
+   const variable=requested.split('=')[0].trim(),occurrences=[];
+   for(const row of rows)for(const part of row.parts)if(isText(part)){
+     for(const span of revisionFormulaSpans(part)){
+       if(span.display||!span.closed||!/(?:约定|定义)\s*$/u.test(part.slice(0,span.start)))continue;
+       const assignment=/^([A-Za-z])\s*=\s*[+-]?\d+(?:\.\d+)?$/u.exec(span.tex.trim());
+       if(assignment?.[1]===variable)occurrences.push({span,row});
+     }
+   }
+   if(occurrences.length!==1)return null;
+   const {span,row}=occurrences[0],old=span.tex.trim();
+   const displayCount=rows.flatMap(item=>item.parts).filter(isText).flatMap(revisionFormulaSpans).filter(item=>
+     item.display&&item.closed&&definitionFormulaBody(item)===old).length;
+   if(displayCount>1)return null;
+   return {rowId:row.id,old,replacement:requested,from:span.raw,to:span.left+requested+span.right};
+ }
+ function definitionFormulaBody(span){return span.tex.replace(/\\(?:label|tag\*?)\{[^{}]+\}/gu,'').trim();}
+ function syncDisplayedDefinition(rows,definition){
+   const matches=[];
+   for(const row of rows)for(const [index,part] of row.parts.entries())if(isText(part)){
+     for(const span of revisionFormulaSpans(part)){
+       if(span.display&&span.closed&&definitionFormulaBody(span)===definition.old)
+         matches.push({row,index,part,span});
+     }
+   }
+   if(matches.length!==1)return;
+   const {row,index,part,span}=matches[0],at=span.start+span.raw.indexOf(definition.old);
+   row.parts[index]=part.slice(0,at)+definition.replacement+part.slice(at+definition.old.length);
+ }
+ function changedFormulaSymbols(before,after){
+   function formulas(answer){
+     const counts=new Map();
+     for(const span of revisionFormulaSpans(answer))if(span.closed){
+       const tex=span.tex.replace(/\\(?:label|tag\*?|begin|end|text|operatorname|mathrm)\s*\{[^{}]*\}/gu,' ').trim();
+       counts.set(tex,(counts.get(tex)||0)+1);
+     }
+     return counts;
+   }
+   function symbols(source){
+     return Array.from(source.matchAll(/(?:\\[a-zA-Z]+|[a-zA-Zα-ωΑ-Ω])(?:_(?:\{[a-zA-Z0-9]+\}|[a-zA-Z0-9])|[₀-₉]+)?['′]*/gu),match=>
+       match[0].replace(/_\{([^{}]+)\}/gu,'_$1').replace(/′/gu,"'"));
+   }
+   const previous=formulas(before),latest=formulas(after),changed=new Set();
+   for(const tex of new Set([...previous.keys(),...latest.keys()]))if(previous.get(tex)!==latest.get(tex))
+     for(const symbol of symbols(tex))changed.add(symbol);
+   if(!changed.size)return ()=>false;
+   return answer=>Array.from(formulas(answer).keys()).some(tex=>symbols(tex).some(symbol=>changed.has(symbol)));
+ }
  function prepareAiEdits(turn,rows,before,captured,reviewEquation){
    const errors=checkFormulas(rows,before,true);
    if(errors.length)throw Error('替换内容中的公式未通过 KaTeX 校验。'+errors[0].error.slice(0,180));
-   const edits=[{turn,rows:aiPublishedRows(turn,rows,captured,before)}],pending=new Set(),review=new Set();
-   const oldIndex=publishedEquationIndex(turn),newIndex=revisionEquationIndex(turn,edits[0].rows);
+   const edit={turn,rows:aiPublishedRows(turn,rows,captured,before)},pending=new Set(),review=new Set(),aliases=new Map();
+   const oldIndex=publishedEquationIndex(turn),newIndex=revisionEquationIndex(turn,edit.rows);
    const rowOf=eq=>eq.math.closest('.passage').id;
    const retained=new Map(newIndex.entries.map(eq=>[rowOf(eq),eq]));
-   function fixReferences(source,sourceRows){
+   const conversation=current();
+   const oldKey=(source,label,key)=>(aliases.has(source)?aliases.get(source).prior:source.equationReferenceAliases)?.[label]??key;
+   function referencesPrimary(source,label){
+     const qualified=/^([1-9]\d*):(.+)$/u.exec(label);
+     const identity=source.equationReferenceTurns?.[label]??conversation.turns[Number(qualified?.[1])-1]?.id;
+     return qualified?identity===turn.id:source===turn;
+   }
+   function previousReference(source,label){
+     const key=label.replace(/^[1-9]\d*:/u,'');
+     const effective=oldKey(source,label,key);
+     const target=oldIndex.find(effective);
+     return target&&{...target,tag:source===turn?target.tag:(conversation.turns.indexOf(turn)+1)+':'+target.tag};
+   }
+   function fixReferences(source,sourceRows,rememberAliases=false){
      let changed=false;
-     const original=publishedEquationIndex(source);
      const cat=catalog(source);
      const fixed=sourceRows.map(row=>({...row,parts:row.parts.map(p=>mapEquationReferences(p,cat,part=>{
+       if(!referencesPrimary(source,part.label))return part;
        const match=/^([1-9]\d*):(.+)$/u.exec(part.label);
-       const prior=resolveEquationReference(part.label,source.id,original);
-       if(!prior||prior.turnId!==turn.id)return part;
+       const prior=previousReference(source,part.label);
+       if(!prior)return part;
        if(source!==turn&&prior.id===reviewEquation?.id){
        const containsMath=row.parts.some(p=>revisionFormulaSpans(isText(p)?p:tableSource(p,cat)||'').length);
          if(containsMath)review.add(current().turns.indexOf(source)+1);
        }
-       const key=match?match[2]:part.label;
+       const rawKey=match?match[2]:part.label,key=oldKey(source,part.label,rawKey);
        const same=newIndex.find(key),oldLabel=formulaLabel(prior.math.dataset.tex);
        const dest=(oldLabel&&newIndex.find(oldLabel))||retained.get(rowOf(prior));
        if(same&&(dest?rowOf(same)===rowOf(dest):key===/\\label\{([^{}]+)\}/.exec(same.math.dataset.tex)?.[1]))return part;
        if(!dest){pending.add(current().turns.indexOf(source)+1);return part;}
        const label=/\\label\{([^{}]+)\}/.exec(dest.math.dataset.tex)?.[1]||'eq-'+dest.tag;
+       if(rememberAliases&&match&&/^(?:eq-)?\d+$/u.test(rawKey)&&newIndex.find(label)===dest){
+         const patch=aliases.get(source)??{prior:source.equationReferenceAliases,next:{...source.equationReferenceAliases}};
+         patch.next[part.label]=label;
+         aliases.set(source,patch);
+       }
        const qualified=(match?match[1]+':':'')+label;
        changed=true;return {...part,label:qualified,equation:'\\'+(part.parentheses?'eqref':'ref')+'{'+qualified+'}'};
      }))}));
      return changed?fixed:null;
    }
-   edits[0].rows=fixReferences(turn,edits[0].rows)??edits[0].rows;
+   edit.rows=fixReferences(turn,edit.rows)??edit.rows;
    const existingMissing=new Map();
    function check(rowList,local,old){
      const cat=catalog(turn);
@@ -1275,21 +1347,56 @@
        return reference;
      });
    }
-   check(captured,oldIndex,true);check(edits[0].rows,newIndex,false);
-   for(const other of current().turns){
-     if(other===turn||other.incomplete||other.decision||!snapshot(other)?.includes(':'))continue;
-     let fixed=fixReferences(other,capture(other));
-     if(fixed&&other.readingRevisionDraft){
-       const saveError=saveBeforeAi(other);
-       if(saveError)throw Error(saveError);
-       fixed=fixReferences(other,capture(other));
-     }
-     if(fixed)edits.push({turn:other,rows:fixed});
+   check(captured,oldIndex,true);check(edit.rows,newIndex,false);
+   const changedEquations=JSON.stringify(oldIndex.entries.map(e=>e.math.dataset.tex))!==
+     JSON.stringify(newIndex.entries.map(e=>e.math.dataset.tex));
+   // Validate reference continuity before writing, without settling any other draft.
+   if(changedEquations||reviewEquation)for(const other of conversation.turns){
+     if(other!==turn&&canReviseTurn(other)&&snapshot(other)?.includes(':'))fixReferences(other,capture(other),true);
    }
-   return {edits,pending,review};
+   function hasReference(other,answer){
+     return Array.from(answer.matchAll(crossTurnEquations)).some(([, ,label])=>referencesPrimary(other,label)&&previousReference(other,label));
+   }
+   function originalEquations(other){
+     return captureHistoryEquations(other,undefined,(label,source,local)=>referencesPrimary(other,label)?
+       previousReference(other,label):resolveEquationReference(label,source,local));
+   }
+   return {edit,pending,review,aliases,fixReferences,hasReference,originalEquations};
+ }
+ function reviewRelated(conversation,turn,plan,before,after,statement){
+   const number=conversation.turns.indexOf(turn)+1;
+   const mention=new RegExp('第\\s*0*'+number+'\\s*轮','u'),sharesChangedMath=changedFormulaSymbols(before,after);
+   return conversation.turns.filter(other=>{
+     if(other===turn||!canReviseTurn(other))return false;
+     const answer=snapshot(other)||'';
+     const cited=(other.request?.annotations??other.annotations??[]).some(entry=>entry.citation?.turnId===turn.id);
+     return cited||mention.test(answer)||plan.hasReference(other,answer)||sharesChangedMath(answer)||
+       !!statement&&answer.includes(statement.before);
+   });
+ }
+ function proposeRelated(conversation,primary,turn,plan,statement){
+   const captured=capture(turn),answer=snapshot(turn)||'';
+   const match=new RegExp('第\\s*0*'+(conversation.turns.indexOf(primary)+1)+'\\s*轮','u');
+   const cites=(turn.request?.annotations??turn.annotations??[]).some(entry=>entry.citation?.turnId===primary.id);
+   let rows;
+   if(statement&&(match.test(answer)||cites||plan.hasReference(turn,answer))){
+     const before=aiSourceRows(turn,captured);
+     const occurrences=before.flatMap((row,i)=>row.parts.flatMap((part,j)=>{
+       if(!isText(part)||part.startsWith('|'))return [];
+       const at=part.indexOf(statement.before);
+       return at>=0&&part.indexOf(statement.before,at+1)<0?[{i,j}]:[];
+     }));
+     if(occurrences.length===1&&answer.indexOf(statement.before)===answer.lastIndexOf(statement.before)){
+       const {i,j}=occurrences[0],updated=structuredClone(before);
+       updated[i].parts[j]=updated[i].parts[j].replace(statement.before,()=>statement.after);
+       if(!checkFormulas(updated,before,true).length)rows=aiPublishedRows(turn,updated,captured,before);
+     }
+   }
+   return plan.fixReferences(turn,rows??captured)??rows??null;
  }
  function askAi(turn,prompt,requestedBinding,waitingReply,viewVersion){
    const conversation=current();
+   const requestedApproval=conversation.permission==='执行前询问';
    const prior=waitingReply?.decision?.task??turn.readingAiTask;
    const binding=requestedBinding||prior?.binding;
    let reply=waitingReply||(binding&&conversation.turns.find(t=>t.id===binding.replyId));
@@ -1352,9 +1459,11 @@
         }
       }
       task={...task,messages:[...task.messages,{author:'用户',text}]};
+      const definition=task.phase==='request'&&!entry?definitionReplacement(text,rows):null;
       if(task.phase==='request'){
         const match=/(?:把|将)?\s*[「“『]([^」”』]+)[」”』]\s*(?:改[成为]|替换[成为])\s*[「“『]([^」”』]*)[」”』]/u.exec(text);
         if(match){task.from=match[1];task.to=match[2];}
+        else if(definition){task.from=definition.from;task.to=definition.to;}
         else if(entry){task.from=excerpt;task.phase='replacement';}
         else task.phase='source';
       }else if(task.phase==='source'){task.from=text;task.phase='replacement';}
@@ -1366,7 +1475,7 @@
         }
         const found=[];
         for(const [i,row] of rows.entries()){
-          if(scope&&row.id!==scope.id)continue;
+          if(scope&&row.id!==scope.id||definition&&row.id!==definition.rowId)continue;
           const visible=row.parts.map(p=>isText(p)?p:atomic(p.ref)?'\ufffc':'').join('');
           for(let at=visible.indexOf(task.from);at>=0;at=visible.indexOf(task.from,at+1))found.push({i,at});
         }
@@ -1397,6 +1506,11 @@
           if(begin===undefined||end===undefined){feedback.textContent='请选择正文、公式或公式引用。';return;}
           if(refs(slice(row.parts,begin,end)).some(p=>atomic(p.ref))){feedback.textContent='选中的范围包含受保护的对象。';return;}
           row.parts=compact([...slice(row.parts,0,begin),task.to,...refs(slice(row.parts,begin,end)),...slice(row.parts,end)]);
+          if(definition)syncDisplayedDefinition(rows,definition);
+          const priorText=textOf(before[i].parts).trim(),updatedText=textOf(row.parts).trim();
+          const statement=!row.level&&(definition||priorText.length>=12)&&updatedText&&updatedText!==priorText&&
+            !priorText.startsWith('|')&&!priorText.includes('\n')&&!revisionFormulaSpans(priorText).some(span=>span.display)?
+            {before:priorText,after:updatedText}:null;
           if(blank(textOf(row.parts))&&!refs(row.parts).some(p=>atomic(p.ref))){const links=refs(row.parts);if(i>0){rows[i-1].parts.push(...links);rows.splice(i,1);}else if(!links.length)rows.splice(i,1);}
           let plan;
           try{
@@ -1409,47 +1523,120 @@
             delete task.to;task.phase='replacement';
           }
           if(plan){
-            const {edits,pending}=plan,versions=edits.map(({turn})=>turn.readingRevisions?.at(-1));
-            const numbers=edits.map(item=>conversation.turns.indexOf(item.turn)+1);
-            const previousEdits=reply?.annotationEdits??[],change={entryId:entry?.id,numbers};
+            const {edit,pending}=plan,primaryVersion=turn.readingRevisions?.at(-1);
+            const primaryNumber=conversation.turns.indexOf(turn)+1,answerBefore=snapshot(turn)||'';
+            const previousEdits=reply?.annotationEdits??[],change={entryId:entry?.id,numbers:[]};
+            const written=[],reviewed=[];
             if(entry?.citation.formula){
-              const index=revisionEquationIndex(turn,edits[0].rows),oldLabel=entry.citation.formula.label;
+              const index=revisionEquationIndex(turn,edit.rows),oldLabel=entry.citation.formula.label;
               const rowTargets=index.entries.filter(eq=>eq.math.closest('.passage')?.id===scope.id);
               const eq=(oldLabel&&index.find(oldLabel))||(rowTargets.length===1&&rowTargets[0]);
               if(!eq){feedback.textContent='请明确哪道公式承接原来的引用。';input.value='';return;}
-              change.reference='\\eqref{'+numbers[0]+':'+(formulaLabel(eq.math.dataset.tex)||'eq-'+eq.tag)+'}';
+              change.reference='\\eqref{'+primaryNumber+':'+(formulaLabel(eq.math.dataset.tex)||'eq-'+eq.tag)+'}';
             }
-            const allEdits=[...previousEdits,change];
-            const revisedTurns=[...new Set(allEdits.flatMap(edit=>edit.numbers))].sort((a,b)=>a-b);
-            const references=[...new Set(allEdits.map(edit=>edit.reference).filter(Boolean))];
-            let receipt='已修改第 '+revisedTurns.join('、')+' 轮。'+(references.length?'见公式 '+references.join('、')+'。':'');
-            if(plan.review.size)receipt+='第 '+[...plan.review].join('、')+' 轮引用这道公式，段中的符号也需核对。';
-            if(entry&&state.conversations.some(c=>c.branchSource?.parentId===conversation.id&&edits.some(e=>e.turn.id===c.branchSource.turn)))
-              receipt+='相关分支保留了分叉时的引文。';
-            function apply(){
-              if(current()!==conversation||conversation.permission==='只读'||edits.some(({turn},i)=>
-                !conversation.turns.includes(turn)||turn.readingRevisionDraft||versions[i]!==turn.readingRevisions?.at(-1))){
-                dismiss();status('会话、稿件或权限已变化，请重新核对。');return;
-              }
-              const previousReply=reply?.answer;
-              if(reply){reply.annotationEdits=allEdits;setReply(receipt);}
-              const undoDecision=reply&&turnDecision.finish(reply);
-              if(!commitBatch(edits,'AI')){undoDecision?.();if(reply){reply.annotationEdits=previousEdits;setReply(previousReply);}return;}
+            function receipt(){
+              const allEdits=[...previousEdits,{...change,numbers:written.map(item=>conversation.turns.indexOf(item)+1)}];
+              const numbers=[...new Set(allEdits.flatMap(item=>item.numbers))].sort((a,b)=>a-b);
+              const references=[...new Set(allEdits.map(item=>item.reference).filter(Boolean))];
+              let message='已修改第 '+numbers.join('、')+' 轮。'+(references.length?'见公式 '+references.join('、')+'。':'');
+              if(plan.review.size)message+='第 '+[...plan.review].join('、')+' 轮引用这道公式，段中的符号也需核对。';
+              if(entry&&state.conversations.some(c=>c.branchSource?.parentId===conversation.id&&written.some(item=>item.id===c.branchSource.turn)))
+                message+='相关分支保留了分叉时的引文。';
+              return {allEdits,message};
+            }
+            function stillWritable(candidate,version){
+              return current()===conversation&&conversation.permission!=='只读'&&
+                conversation.turns.includes(candidate)&&canReviseTurn(candidate)&&
+                !candidate.readingRevisionDraft&&version===candidate.readingRevisions?.at(-1);
+            }
+            function saveOne(item){
+              const previousReply=reply?.answer,priorEdits=reply?.annotationEdits,primary=written.length===0;
+              written.push(item.turn);
+              const undoDecision=primary&&reply?turnDecision.finish(reply):null;
+              if(reply){const result=receipt();reply.annotationEdits=result.allEdits;setReply(result.message);}
+              if(commitBatch([item],'AI',primary?plan.aliases:[])){renderTurns();return true;}
+              undoDecision?.();
+              written.pop();
+              if(reply){reply.annotationEdits=priorEdits;setReply(previousReply);}
+              return false;
+            }
+            function finish(stopped){
+              if(stopped&&reply)setReply(reply.answer+' '+stopped);
               delete turn.readingAiTask;persist();dismiss();
-              renderTurns();
-              const related=edits.slice(1).map(item=>conversation.turns.indexOf(item.turn)+1);
-              status('AI 模拟改稿已保存。'+(related.length?'已同步第 '+related.join('、')+' 轮的引用。':'')+
-                (pending.size?'第 '+[...pending].join('、')+' 轮引用的公式已删除，请核对。':''));
-              if(binding?.remaining?.length){
+              const related=written.slice(1).map(item=>conversation.turns.indexOf(item)+1);
+              const checked=reviewed.map(item=>conversation.turns.indexOf(item)+1);
+              status('AI 模拟改稿已保存。'+(related.length?'已同步第 '+related.join('、')+' 轮。':'')+
+                (checked.length?'已复核第 '+checked.join('、')+' 轮。':'')+
+                (pending.size?'第 '+[...pending].join('、')+' 轮引用的公式已删除，请核对。':'')+(stopped||''));
+              if(!stopped&&binding?.remaining?.length){
                 const [next,...remaining]=binding.remaining,note=reply.annotations.find(e=>e.id===next);
                 if(note)askAi(turn,note.question,{replyId:reply.id,entryId:next,remaining});
               }
             }
-            if(conversation.permission==='执行前询问'){
+            const approval=make('div','revision-approval');
+            function offer(message,approve,deny,proposed){
               label.hidden=true;send.hidden=true;
-              feedback.textContent='允许 AI 修改第 '+edits.map(item=>conversation.turns.indexOf(item.turn)+1).join('、')+' 轮吗？';
-              dialog.append(button('同意修改',apply,'revision-primary'),button('拒绝',()=>{dismiss();delete turn.readingAiTask;if(reply)turnDecision.finish(reply);report('已拒绝改稿。');}));
-            }else apply();
+              feedback.textContent=message;
+              approval.replaceChildren();
+              if(proposed){
+                const details=make('details'),summary=make('summary','','查看拟保存正文');
+                details.append(summary,make('pre','',proposed));approval.append(details);
+              }
+              const allow=button('同意修改',approve,'revision-primary');
+              approval.append(allow,button('拒绝',deny));
+              if(!approval.isConnected)dialog.append(approval);
+              if(dialog.open)allow.focus();
+            }
+            let candidates=[];
+            function reviewNext(){
+              while(candidates.length){
+                const candidate=candidates.shift();
+                if(current()!==conversation||conversation.permission==='只读'||!conversation.turns.includes(candidate)){
+                  finish('会话或权限已变化，连带改稿已停止。');return;
+                }
+                let proposed;
+                let originalEquations;
+                try{
+                  proposed=proposeRelated(conversation,turn,candidate,plan,statement);
+                  if(!proposed){reviewed.push(candidate);continue;}
+                  originalEquations=plan.originalEquations(candidate);
+                  const saveError=saveBeforeAi(candidate,originalEquations);
+                  if(saveError){finish(saveError);return;}
+                  proposed=proposeRelated(conversation,turn,candidate,plan,statement);
+                  if(!proposed){reviewed.push(candidate);continue;}
+                }catch(error){finish(error.message);return;}
+                const item={turn:candidate,rows:proposed,originalEquations};
+                const version=candidate.readingRevisions?.at(-1);
+                if(requestedApproval||conversation.permission==='执行前询问'){
+                  offer('AI 请求连带修改第 '+(conversation.turns.indexOf(candidate)+1)+' 轮。',()=>{
+                    if(!stillWritable(candidate,version)){finish('稿件或权限已变化，连带改稿已停止。');return;}
+                    if(saveOne(item))reviewNext();
+                  },()=>finish('已拒绝本轮连带改稿，后续写入已停止。'),
+                  snapshot({...candidate,readingRevisions:[{rows:proposed}]}));
+                  return;
+                }
+                if(!stillWritable(candidate,version)){finish('稿件或权限已变化，连带改稿已停止。');return;}
+                if(!saveOne(item)){finish('连带改稿未能保存。');return;}
+              }
+              finish();
+            }
+            function applyPrimary(){
+              if(!stillWritable(turn,primaryVersion)||Array.from(plan.aliases).some(([candidate,{prior}])=>
+                !conversation.turns.includes(candidate)||candidate.equationReferenceAliases!==prior)){
+                dismiss();status('会话、稿件或权限已变化，请重新核对。');return;
+              }
+              if(JSON.stringify(captured)===JSON.stringify(edit.rows)){
+                dismiss();delete turn.readingAiTask;if(reply)turnDecision.finish(reply);report('本轮正文已符合指令，无需修改。');return;
+              }
+              if(!saveOne(edit))return;
+              candidates=reviewRelated(conversation,turn,plan,answerBefore,snapshot(turn)||'',statement).filter(candidate=>candidate!==reply);
+              reviewNext();
+            }
+            if(requestedApproval||conversation.permission==='执行前询问'){
+              offer('允许 AI 修改第 '+primaryNumber+' 轮吗？',applyPrimary,()=>{
+                dismiss();delete turn.readingAiTask;if(reply)turnDecision.finish(reply);report('已拒绝改稿。');
+              });
+            }else applyPrimary();
             return;
           }
         }

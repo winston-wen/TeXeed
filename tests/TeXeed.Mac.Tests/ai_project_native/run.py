@@ -69,6 +69,12 @@ extension AppDelegate {
     }
 
     func openChat() { aiConversation() }
+    var fixtureChatPane: AIWorkspaceView? {
+        guard let key = focusedBaseTab, let id = Self.conversationID(for: key),
+              let tab = conversationTabs[id], tab.controller.hasLoadedConversation,
+              tab.view.window === window else { return nil }
+        return tab.view
+    }
     var fixtureWindow: NSWindow { window }
     var fixtureWorkspace: WorkspaceView { workspace }
     var fixtureState: Workspace { state }
@@ -115,7 +121,9 @@ def main():
         main_path.write_bytes(b"\xef\xbb\xbf" + raw.encode())
         (outside / "sentinel.tex").write_text("外部文件")
         (root / "linked").symlink_to(outside, target_is_directory=True)
-        env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge_path))
+        preferences = sandbox / "preferences"
+        preferences.mkdir()
+        env = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge_path), CFFIXED_USER_HOME=str(preferences))
         with server_for(Plan("full")) as port:
             configure(bridge, env, port)
             probe(binary, env, main_path)

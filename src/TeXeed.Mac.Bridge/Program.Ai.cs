@@ -59,6 +59,7 @@ internal static partial class Program
             BridgeCommand.AiFormRetry or BridgeCommand.AiFormCancel)
             return await ExecuteAiFormAsync(root, request, output, ct);
         if (request.Command == BridgeCommand.AiRevisionHistory) return ReadRevisionHistory(root, request);
+        if (request.Command == BridgeCommand.AiRevisionReviewRelated) return await ReviewRelatedRevisionAsync(root, request, output, ct);
         if (request.Command is BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin
             or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)

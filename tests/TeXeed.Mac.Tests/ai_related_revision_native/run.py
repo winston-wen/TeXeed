@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Exercise a primary AI revision and related turn review via AppKit and a local Responses server."""
+import argparse
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import shutil
+from statistics import median
+import subprocess
+import tempfile
+from threading import Thread
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SOURCE = Path("src/TeXeed.Mac/Sources/TeXeedMac")
+INSTRUCTION = "请改写第 1 轮：把约定改为 x=2，并同步确实沿用了这个定义的结论。"
+BEFORE = "因此约定 $x=1$。"
+AFTER = "因此约定 $x=2$。"
+FORMULA = r"$$x=1\label{a}\tag{1}$$"
+RELATED = r"沿用公式 \eqref{1:a}。" + BEFORE
+OTHER = "独立结论保持原样。"
+USER_EDIT = " 用户先前整理。"
+AT = "2026-12-06T00:00:00Z"
+
+
+def build(root, output, resources):
+    bundle = output / "TeXeedRevisionProbe.app"
+    executable = bundle / "Contents/MacOS/TeXeedRevisionProbe"
+    executable.parent.mkdir(parents=True)
+    (bundle / "Contents/Info.plist").write_text("""<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>org.texeed.local.related-revision-probe</string>
+<key>CFBundleExecutable</key><string>TeXeedRevisionProbe</string>
+<key>CFBundlePackageType</key><string>APPL</string></dict></plist>""")
+    target = bundle / "Contents/Resources"
+    target.mkdir()
+    if resources:
+        for child in resources.iterdir():
+            if child.name != "Runtime":
+                (target / child.name).symlink_to(child)
+    sources = sorted(path for path in (root / SOURCE).glob("*.swift") if path.name != "AppDelegate.swift")
+    probe = output / "Probe.swift"
+    shutil.copyfile(HERE / "Probe.swift", probe)
+    subprocess.run(["swiftc", "-O", "-j", "6", "-swift-version", "5", "-parse-as-library", *sources, probe,
+                    "-o", executable], check=True, timeout=180)
+    return executable
+
+
+def edit(row, new_text):
+    parts = [{"kind": "text", "value": new_text}]
+    parts.extend({"kind": "keep", "value": part["value"]} for part in row["parts"] if part["kind"] == "keep")
+    return {"position": "replace", "row": row["id"], "paragraphs": [{"level": row["level"], "parts": parts}]}
+
+
+def outcome(text):
+    return {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": text}]}
+
+
+def function(name, suffix, **arguments):
+    identity = "relation-fixture-" + suffix
+    return {"type": "function_call", "name": name, "call_id": identity, "id": identity,
+            "arguments": json.dumps(arguments, ensure_ascii=False)}
+
+
+def run_trial(executable, bridge, directory, phase, before=False, formal=False):
+    project = directory / "project"
+    project.mkdir(parents=True)
+    (project / "main.tex").write_text("\\documentclass{article}\n\\begin{document}Probe\\end{document}\n")
+    home = directory / "core"
+    user_home = directory / "user"
+    user_home.mkdir()
+    path = home / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
+    path.parent.mkdir(parents=True)
+    def turn(identity, question, answer):
+        return dict(Id=identity, Question=question, Answer=answer, CreatedAt=AT, SentAt=AT, AnsweredAt=AT,
+                    Segments=[dict(Id=identity + "-answer", Kind="final", Text=answer, CreatedAt=AT)])
+    primary = turn("a1", "公式定义？", BEFORE + "\n\n" + FORMULA)
+    related = turn("a2", "这一约定用于后面吗？", RELATED)
+    related["EquationReferenceTurns"] = {"1:a": "a1"}
+    unrelated = turn("a3", "无关问题？", OTHER)
+    original = dict(Id="root", Title="改稿关联", Permission=1 if phase in ("ask", "deny", "permission", "version") else 0,
+                    Turns=[primary, related, unrelated], Draft="保留未提交的其他材料")
+    path.write_text(json.dumps(dict(ActiveConversationId="root", Conversations=[original]), ensure_ascii=False))
+    environment = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(user_home), TEXEED_MAC_BRIDGE=str(bridge))
+
+    def call(command, **fields):
+        config = dict(command=command, root=str(project), **fields)
+        config.setdefault("conversationId", "root")
+        p = subprocess.run([bridge], input=json.dumps(config, ensure_ascii=False), text=True, capture_output=True,
+                           env=environment, check=True, timeout=25)
+        result = json.loads(p.stdout)
+        assert result["ok"], (command, result)
+        return result["result"]
+
+    notebook = call("aiNotebook")
+    segment = notebook["conversations"][0]["turns"][0]["segments"][0]
+    start = segment["text"].index(FORMULA)
+    branch = call("aiBranch", preserveActiveConversation=True, answerSelection=dict(turnId="a1", segmentId=segment["id"],
+                  revision=segment["revision"], offset=start, length=len(FORMULA), quote=FORMULA))
+    child = branch["branchConversationId"]
+    call("aiDraft", conversationId=child, text="保留子会话草稿", preserveActiveConversation=True)
+    if phase == "draft":
+        draft = call("aiRevision", turnId="a2")
+        row = draft["rows"][0]
+        parts = [{"kind": part["kind"], "value": part["value"]} for part in row["parts"]]
+        parts.append({"kind": "text", "value": USER_EDIT})
+        call("aiRevisionDraft", turnId="a2", revisionVersion=draft["version"], revisionChanges=[
+            {"position": "replace", "row": row["id"], "paragraphs": [{"level": row["level"], "parts": parts}]}])
+    records = []
+    related_calls = []
+    model_errors = []
+    proposed = None
+
+    class LocalModel(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            nonlocal proposed
+            try:
+                payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                records.append(payload)
+                inputs = payload["input"]
+                setup = json.loads(inputs[0]["content"])
+                if "target" in setup:
+                    assert setup["target"] == "a1" and INSTRUCTION in setup["instruction"], setup
+                    changes = [edit(row, row["text"].replace("x=1", "x=2")) for row in setup["rows"] if "x=1" in row["text"]]
+                    assert len(changes) == 2
+                    reply = outcome(json.dumps(dict(target="a1", version=setup["version"], changes=changes, clarification=None), ensure_ascii=False))
+                else:
+                    assert setup["potentiallyAffected"][0]["target"] == "a2" and len(setup["potentiallyAffected"]) == 1, setup
+                    assert AFTER in setup["savedAnswer"] and BEFORE in setup["before"] and setup["downstreamSnapshots"], setup
+                    related_calls.append(payload)
+                    results = {item["call_id"].rsplit("-", 1)[-1]: item["output"] for item in inputs if item.get("type") == "function_call_output"}
+                    if not formal and "guard" not in results:
+                        reply = function("read_related_answer_revision", "guard", target="a3", start_row=0, max_rows=2)
+                    elif not formal and "premature" not in results:
+                        assert "相关轮次" in results["guard"], results
+                        reply = function("apply_answer_revision", "premature", target="a2", version="unread-version", changes=[])
+                    elif "read" not in results:
+                        assert formal or "先读取" in results["premature"], results
+                        reply = function("read_related_answer_revision", "read", target="a2", start_row=0, max_rows=2)
+                    elif phase == "skip":
+                        assert json.loads(results["read"])["target"] == "a2"
+                        reply = outcome("已经复核，本轮无需进一步写回。")
+                    elif "write" not in results:
+                        page = json.loads(results["read"])
+                        assert page["target"] == "a2" and page["turn"] == 2 and BEFORE in page["rows"][0]["text"], page
+                        proposed = dict(target="a2", version=page["version"],
+                                        changes=[edit(page["rows"][0], page["rows"][0]["text"].replace(BEFORE, AFTER))])
+                        assert phase != "draft" or USER_EDIT in page["rows"][0]["text"], page
+                        reply = function("apply_answer_revision", "write", **proposed)
+                    else:
+                        expected = {"deny": "拒绝", "permission": "只读", "version": "最新稿"}.get(phase, "已保存到第 2 轮")
+                        assert expected in results["write"], results
+                        if not formal and "repeat" not in results:
+                            reply = function("apply_answer_revision", "repeat", **proposed)
+                        else:
+                            assert formal or expected in results["repeat"], results
+                            reply = outcome("复核已结束。")
+                response = {"type": "response.completed", "response": {"id": f"loopback-{len(records)}", "status": "completed", "output": [reply]}}
+                data = ("data: " + json.dumps(response, ensure_ascii=False) + "\n\n").encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            except (AssertionError, ValueError, KeyError, IndexError, TypeError) as error:
+                model_errors.append(str(error))
+                self.send_error(422, "Fixture mismatch")
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), LocalModel) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            call("aiConfigure", aiProfile=dict(id="loopback", name="Mock", baseUrl=f"http://127.0.0.1:{server.server_port}/v1",
+                 model="fixture", reasoningEffort="", kind="responses"), activateProfile=True)
+            args = [executable, project, phase, child]
+            if before:
+                args.append("--before")
+            def run(arguments, log):
+                res = subprocess.run(arguments, env=environment, text=True, capture_output=True, timeout=45)
+                (directory / log).write_text(res.stdout + res.stderr)
+                assert res.returncode == 0 and not model_errors, (phase, res.stdout, res.stderr, model_errors)
+                return json.loads(res.stdout)
+            result = run(args, "probe.log")
+            if not formal and phase in ("full", "ask", "draft"):
+                result.update(run([*args, "--reopen"], "reopen.log"))
+            if before:
+                assert not related_calls
+            else:
+                assert related_calls
+            stored = json.loads(path.read_text())
+            parent, branch_state = stored["Conversations"]
+            turns = parent["Turns"]
+            source_history = turns[0]["RevisionHistory"]
+            assert len(source_history) == 2 and source_history[1]["Author"] == "ai" and AFTER in turns[0]["Answer"]
+            related_history = turns[1].get("RevisionHistory") or []
+            wrote_related = not before and phase in ("full", "ask", "draft")
+            assert len(related_history) == (3 if phase == "draft" else 2 if wrote_related or phase == "version" else 0), turns[1]
+            latest = RELATED.replace(BEFORE, AFTER) if wrote_related else RELATED
+            if phase == "version":
+                latest += " 另一个窗口的手稿。"
+                assert related_history[1]["Author"] == "user"
+            if phase == "draft":
+                latest += USER_EDIT
+                assert related_history[1]["Author"] == "user" and related_history[2]["Author"] == "ai"
+                assert related_history[1]["Sources"]["a2-answer"] == RELATED + USER_EDIT
+                assert turns[1].get("UserRevisionDraft") is None
+            assert turns[1]["Answer"] == latest and turns[2]["Answer"] == OTHER and not turns[2].get("RevisionHistory")
+            assert not branch_state.get("Turns") and branch_state["BranchAnchor"]["PreviewSource"] == "x=1"
+            assert branch_state["InheritedTurns"][0]["Answer"] == primary["Answer"]
+            if wrote_related:
+                assert related_history[0]["Sources"]["a2-answer"] == RELATED and related_history[-1]["Author"] == "ai"
+                if not formal:
+                    count = len(records)
+                    replay = call("aiRevisionReviewRelated", turnId="a1", text=INSTRUCTION,
+                                  revisionOperationId=source_history[-1]["OperationId"], profileId="loopback")
+                    assert not replay["turns"] and len(records) == count, replay
+                    result["persistedReplayNoNewWrite"] = True
+            result.update(phase=phase, noUnrelatedWrites=True, originalChildSnapshot=True, relatedRequests=len(related_calls))
+            (directory / "requests.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n")
+            return result
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bridge", type=Path, required=True)
+    parser.add_argument("--resources", type=Path)
+    parser.add_argument("--source-root", type=Path, default=ROOT)
+    parser.add_argument("--binary", type=Path)
+    parser.add_argument("--baseline-binary", type=Path)
+    parser.add_argument("--baseline-bridge", type=Path)
+    parser.add_argument("--before", action="store_true")
+    parser.add_argument("--build-only", action="store_true")
+    parser.add_argument("--phase", choices=("full", "ask", "deny", "permission", "version", "skip", "draft"), action="append")
+    parser.add_argument("--samples", type=int, default=7)
+    parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-ai-related-revision")
+    args = parser.parse_args()
+    if bool(args.baseline_binary) != bool(args.baseline_bridge):
+        parser.error("Supply the baseline binary and bridge together")
+    args.output.mkdir(exist_ok=True, parents=True)
+    directory = Path(tempfile.mkdtemp(prefix="native-", dir=args.output.resolve()))
+    print(directory, flush=True)
+    binary = args.binary.resolve() if args.binary else build(args.source_root, directory, args.resources)
+    print(binary, flush=True)
+    if args.build_only:
+        return
+    bridge = args.bridge.resolve()
+    if args.baseline_binary:
+        pairs = []
+        for index in range(args.samples):
+            configs = [("baseline", args.baseline_binary.resolve(), args.baseline_bridge.resolve(), True),
+                       ("candidate", binary, bridge, False)]
+            if index % 2:
+                configs.reverse()
+            pairs.append({label: run_trial(exe, core, directory / f"{index+1}-{label}", "full", before, formal=True)
+                          for label, exe, core, before in configs})
+            print(f"Paired {index+1}/{args.samples}", flush=True)
+        keys = ("elapsedMilliseconds", "visiblePrimaryMilliseconds", "netLiveHeapAt520ms", "visibleControls")
+        readings = {key: dict(baseline=median(p["baseline"][key] for p in pairs),
+                              candidate=median(p["candidate"][key] for p in pairs),
+                              pairedDelta=median(p["candidate"][key] - p["baseline"][key] for p in pairs)) for key in keys}
+        result = dict(medians=readings, pairs=pairs)
+    else:
+        phases = args.phase or (["full"] if args.before else ["full", "ask", "deny", "permission", "version", "skip", "draft"])
+        result = {phase: run_trial(binary, bridge, directory / phase, phase, args.before) for phase in phases}
+    (directory / "evidence.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps(result.get("medians", result), ensure_ascii=False), flush=True)
+
+
+if __name__ == "__main__":
+    main()

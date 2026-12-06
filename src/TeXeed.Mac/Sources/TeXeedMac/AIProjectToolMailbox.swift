@@ -1,6 +1,8 @@
 import Foundation
 
-struct AIProjectToolRequest: Decodable, Sendable {
+private protocol AIHostRequest: Decodable { var root: String { get } }
+
+struct AIProjectToolRequest: AIHostRequest, Sendable {
     enum Action: String, Decodable, Sendable { case list, directory, search, read, replace, create, save, compile }
 
     let name: Action
@@ -15,6 +17,17 @@ struct AIProjectToolRequest: Decodable, Sendable {
     let query: String?
     let depth: Int?
     let pageOffset: Int?
+}
+
+struct AIRelatedRevisionApproval: AIHostRequest, Sendable {
+    let root: String
+    let conversationId: String
+    let primaryTurnId: String
+    let primaryOperationId: String
+    let turnId: String
+    let turn: Int
+    let reasons: [String]
+    let preview: String
 }
 
 struct AIProjectInventory: Encodable, Sendable {
@@ -55,7 +68,20 @@ struct AIProjectToolReply: Encodable, Sendable {
     @discardableResult
     func accept(_ progress: BridgeProgress,
                 perform: @escaping @MainActor (AIProjectToolRequest) async throws -> AIProjectToolReply) -> Bool {
-        guard progress.event == "projectTool" else { return false }
+        accept(progress, event: "projectTool", perform: perform)
+    }
+
+    @discardableResult
+    func acceptRevision(_ progress: BridgeProgress,
+                        decide: @escaping @MainActor (AIRelatedRevisionApproval) async throws -> Bool) -> Bool {
+        accept(progress, event: "revisionApproval") { request in
+            try await .success(decide(request) ? "approved" : "denied")
+        }
+    }
+
+    private func accept<Request: AIHostRequest>(_ progress: BridgeProgress, event: String,
+                        perform: @escaping @MainActor (Request) async throws -> AIProjectToolReply) -> Bool {
+        guard progress.event == event else { return false }
         guard !closed, let id = progress.id, id.utf8.count == 32,
               id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
               received.insert(id).inserted else { return true }
@@ -68,7 +94,7 @@ struct AIProjectToolReply: Encodable, Sendable {
                 guard let message = progress.text, message.utf8.count <= 48 * 1024 * 1024 else {
                     throw BridgeError(message: "项目工具请求无效。")
                 }
-                let request = try JSONDecoder().decode(AIProjectToolRequest.self, from: Data(message.utf8))
+                let request = try JSONDecoder().decode(Request.self, from: Data(message.utf8))
                 guard Self.canonicalPath(request.root) == root else {
                     throw BridgeError(message: "工具请求已不属于当前项目。")
                 }

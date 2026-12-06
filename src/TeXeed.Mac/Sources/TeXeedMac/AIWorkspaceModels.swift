@@ -499,6 +499,18 @@ struct AIRevision: Decodable {
     let permission: AIConversationPermission
     let requiresApproval: Bool
     let canModelRevise: Bool
+    let related: [AIRevisionImpactSummary]?
+}
+
+struct AIRevisionImpactSummary: Decodable {
+    let target: String
+    let turn: Int
+    let reasons: [String]
+}
+
+struct AIRelatedRevisionResult: Decodable {
+    let turns: [Int]
+    let denied: Bool
 }
 
 struct AIRevisionRecord: Decodable {

@@ -17,6 +17,8 @@ struct AIPracticeField: Decodable, Equatable {
     let value: String
     let locked: Bool
     let attachments: [String]
+    let attachmentDescription: String?
+    let previousAttachmentCount: Int?
     let grade: String?
     let feedback: String?
 }
@@ -325,7 +327,6 @@ struct AIPracticeState: Decodable, Equatable {
     private var multiline: NSTextView? { multilineArea?.editor }
     private var toggle: NSButton?
     private var picker: NSButton?
-    private var fileLabel: NSTextField?
     private var gradeMark: NSTextField?
     private weak var gradeTarget: NSView?
     private var originalGradeHelp: String?
@@ -380,25 +381,17 @@ struct AIPracticeState: Decodable, Equatable {
             control = button
             gradeTarget = button
         default:
-            let button = ActionButton(field.label ?? "添加附件") { [weak self] in self?.showPicker() }
+            let button = ActionButton("") { [weak self] in self?.showPicker() }
+            button.setAccessibilityLabel("添加附件：" + (field.label ?? field.id))
             button.menu = pickerMenu()
-            let list = NSTextField(labelWithString: "")
-            list.textColor = .secondaryLabelColor
-            list.lineBreakMode = .byTruncatingMiddle
-            list.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            let row = NSStackView(views: [button, list])
-            row.orientation = .horizontal
-            row.spacing = 8
-            row.alignment = .centerY
             picker = button
-            fileLabel = list
-            control = row
+            control = button
             gradeTarget = button
         }
         self.gradeTarget = gradeTarget
         originalGradeHelp = gradeTarget.accessibilityHelp()
         content.addArrangedSubview(control)
-        if toggle == nil {
+        if toggle == nil && picker == nil {
             control.setContentHuggingPriority(.defaultLow, for: .horizontal)
             addPinned(content, to: self)
         } else {
@@ -462,10 +455,21 @@ struct AIPracticeState: Decodable, Equatable {
         singleLine?.isEnabled = editable
         multiline?.isEditable = editable
         toggle?.isEnabled = editable
-        picker?.isEnabled = editable
-        let files = field.attachments.joined(separator: "、")
-        fileLabel?.stringValue = files
-        fileLabel?.toolTip = files
+        if let picker {
+            picker.isEnabled = editable
+            let purpose = field.label ?? field.id
+            var title = purpose + " · 添加附件"
+            if !field.attachments.isEmpty {
+                title += " · \(field.locked ? "已提交" : "已选择") \(field.attachments.count) 项"
+            }
+            if !field.locked, let previous = field.previousAttachmentCount, previous > 0 {
+                title += " · 上次提交 \(previous) 项"
+            }
+            if picker.title != title { picker.title = title }
+            let description = field.attachmentDescription ?? field.attachments.joined(separator: "\n")
+            let help = description.isEmpty ? purpose : purpose + "\n" + description
+            if picker.toolTip != help { picker.toolTip = help }
+        }
         updateGrade()
     }
 
@@ -541,15 +545,19 @@ struct AIPracticeState: Decodable, Equatable {
 
     private func showPicker() {
         guard enabled, !field.locked, let picker else { return }
-        pickerMenu().popUp(positioning: nil, at: .zero, in: picker)
+        picker.menu?.popUp(positioning: nil, at: .zero, in: picker)
     }
 
     private func pickerMenu() -> NSMenu {
         let menu = NSMenu()
-        for (title, kind) in [("上传文件", "upload"), ("引用文件", "file"), ("引用文件夹", "directory")] {
+        let choices = [("上传文件", "upload", "保存所选文件的内容快照。"),
+                       ("引用文件", "file", "引用文件路径，按需读取当前内容。"),
+                       ("引用文件夹", "directory", "引用文件夹路径，按需读取当前内容。")]
+        for (title, kind, help) in choices {
             let item = NSMenuItem(title: title, action: #selector(chooseFile(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = kind
+            item.toolTip = help
             menu.addItem(item)
         }
         return menu

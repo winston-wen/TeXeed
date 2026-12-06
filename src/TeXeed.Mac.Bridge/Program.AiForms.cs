@@ -12,6 +12,7 @@ internal static partial class Program
 {
     private sealed record MacFormEdit(string SegmentId, string Type, string Id, string? Value = null);
     private sealed record MacFormField(string Type, string Id, string Token, string? Label, string? Option, int? Start = null);
+    private sealed record MacFormFiles(string[] Paths, string Description = "", int PreviousCount = 0);
 
     private static async Task<object> ExecuteAiFormAsync(string root, BridgeRequest request, BridgeOutput? output, CancellationToken ct)
     {
@@ -68,6 +69,10 @@ internal static partial class Program
         var submitted = AiForms.SubmittedFor(conversation, turn.Id);
         var draft = AiForms.Draft(turn);
         var types = AiForms.FieldTypes(turn);
+        var previous = submitted is null && types.Values.Any(kinds => kinds.Contains("file"))
+            ? new Lazy<AiForms.Submission?>(() => conversation.Turns.AsEnumerable().Reverse()
+                .SelectMany(owningTurn => AiForms.AllFromTurn(owningTurn).Reverse()).FirstOrDefault(item => item.TurnId == turn.Id))
+            : null;
         var blocks = new List<object>();
         foreach (var segment in AnswerSegments(turn))
         {
@@ -82,18 +87,13 @@ internal static partial class Program
             {
                 var allowLegacy = reply is not null || AiForms.AllowLegacy(types, field.Id);
                 var grade = reply is null ? AiFormGrading.GradeFor(conversation, turn, field.Type, field.Id, types) : null;
-                string[] paths = [];
-                if (field.Type == "file")
-                {
-                    paths = reply is not null ? reply.Attachments?.GetValueOrDefault(field.Id) ?? []
-                        : submitted is not null ? AiFormAttachmentOrigins.ReadSelection(submitted, field.Id, allowLegacy)
-                        : PendingFormFiles(conversation, turn, field.Id).SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath).ToArray();
-                }
+                var files = field.Type == "file" ? FormFiles(conversation, turn, field.Id, reply, submitted, previous, allowLegacy, locked) : null;
                 return new
                 {
                     field.Type, field.Id, field.Token, field.Label, field.Option, field.Start,
                     Value = AiForms.Value(values, field.Type, field.Id, allowLegacy),
-                    Locked = locked, Attachments = paths, Grade = grade?.Result, Feedback = grade?.Comment
+                    Locked = locked, Attachments = files?.Paths ?? [], AttachmentDescription = files?.Description,
+                    PreviousAttachmentCount = files?.PreviousCount, Grade = grade?.Result, Feedback = grade?.Comment
                 };
             }).ToArray();
             if (fields.Length > 0) blocks.Add(new { SegmentId = segment.Id, Fields = fields });
@@ -111,6 +111,37 @@ internal static partial class Program
                     PendingFormFiles(conversation, turn).Any(entry => !BelongsToBlockingForm(conversation, entry))),
             Blocks = blocks
         };
+    }
+
+    private static MacFormFiles FormFiles(AiConversation conversation, AiTurn turn, string fieldId, AiInputReply? reply,
+        AiForms.Submission? submitted, Lazy<AiForms.Submission?>? previous, bool allowLegacy, bool locked)
+    {
+        if (reply is not null)
+        {
+            var paths = reply.Attachments?.GetValueOrDefault(fieldId) ?? [];
+            return new(paths, paths.Length == 0 ? "未提交附件" : string.Join("\n", paths));
+        }
+        if (submitted is not null)
+        {
+            if (submitted.Attachments is null && !allowLegacy && submitted.Values.TryGetValue(fieldId, out var unresolved))
+                return new([], "旧值同时对应多种控件，无法确定附件归属，请核对原始记录：\n" + unresolved);
+            var paths = AiFormAttachmentOrigins.ReadSelection(submitted, fieldId, submitted.Attachments is not null || allowLegacy);
+            var description = paths.Length == 0 ? "未提交附件" : "本次提交：\n" + string.Join("\n", paths);
+            if (submitted.AmbiguousLegacy?.TryGetValue(fieldId, out var old) == true)
+                description += "\n旧值同时对应多种控件，无法确定归属，请核对原始记录：\n" + old;
+            return new(paths, description);
+        }
+        if (locked) return new([], "未提交附件");
+
+        var entries = FormFilesForTurn(conversation, turn, fieldId).ToArray();
+        var selected = entries.Where(entry => entry.AttachmentSelected)
+            .SelectMany(entry => entry.AttachmentItems).Select(item => item.DisplayPath).ToArray();
+        var lines = entries.SelectMany(entry => entry.AttachmentItems.Select(item =>
+            (entry.AttachmentSelected ? "待发送：" : "未勾选：") + item.DisplayPath));
+        var saved = previous?.Value;
+        var earlier = saved is null ? [] : AiFormAttachmentOrigins.ReadSelection(saved, fieldId, saved.Attachments is not null || allowLegacy);
+        if (earlier.Length > 0) lines = new[] { "上次提交（不会自动再次上传）：" }.Concat(earlier).Concat(lines);
+        return new(selected, string.Join("\n", lines), earlier.Length);
     }
 
     private static MacFormField DecodeFormField(Match match)
@@ -163,8 +194,11 @@ internal static partial class Program
         AiFormAttachmentOrigins.TryGet(entry, out var source) && source!.ConversationId == conversation.Id &&
         conversation.Turns.Any(turn => turn.Id == source.TurnId && (source.InputSegmentId is not null || turn.IsWaitingForInput));
 
-    private static IEnumerable<AiEntry> PendingFormFiles(AiConversation conversation, AiTurn turn, string? fieldId = null) =>
-        conversation.Entries.Where(entry => entry.HasAttachments && entry.AttachmentSelected &&
+    private static IEnumerable<AiEntry> PendingFormFiles(AiConversation conversation, AiTurn turn) =>
+        FormFilesForTurn(conversation, turn).Where(entry => entry.AttachmentSelected);
+
+    private static IEnumerable<AiEntry> FormFilesForTurn(AiConversation conversation, AiTurn turn, string? fieldId = null) =>
+        conversation.Entries.Where(entry => entry.HasAttachments &&
             AiFormAttachmentOrigins.TryGet(entry, out var origin) && origin!.ConversationId == conversation.Id &&
             origin.TurnId == turn.Id && (fieldId is null || origin.FieldId == fieldId) &&
             (origin.InputSegmentId is null ? !turn.IsWaitingForInput || turn.InputReplies.Length == 0

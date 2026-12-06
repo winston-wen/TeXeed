@@ -3,6 +3,8 @@ import Security
 
 @main @MainActor
 struct OAuthUIProbe {
+    private enum ActivationProbe { case verify, measureSignedOut, measureAuthorized }
+
     private static let settingsBrowser = BrowserRelay()
     private static var revocationAttempt: (credential: AIOAuthAccount, profile: String)?
     private static var revocationResult: Bool?
@@ -33,6 +35,18 @@ struct OAuthUIProbe {
     }
 
     private static func run() async throws {
+        if CommandLine.arguments.contains("--measure-activate-signed-out") {
+            try await nativeSettings(activation: .measureSignedOut)
+            return
+        }
+        if CommandLine.arguments.contains("--measure-activate-authorized") {
+            try await nativeSettings(activation: .measureAuthorized)
+            return
+        }
+        if CommandLine.arguments.contains("--probe-activation") {
+            try await nativeSettings(activation: .verify)
+            return
+        }
         if CommandLine.arguments.contains("--measure-logout") {
             try await nativeSettings(measureLogout: true)
             return
@@ -105,7 +119,8 @@ struct OAuthUIProbe {
         log("PASS: unique temporary OAuth identity round-tripped in the actual native Keychain and supplied its current bearer.")
     }
 
-    private static func nativeSettings(measure: Bool = false, measureLogout: Bool = false) async throws {
+    private static func nativeSettings(measure: Bool = false, measureLogout: Bool = false,
+                                       activation: ActivationProbe? = nil) async throws {
         let window = OffscreenWindow(contentRect: CGRect(x: -2400, y: -900, width: 890, height: 680),
                                      styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: window)
@@ -117,6 +132,10 @@ struct OAuthUIProbe {
         let settings = try require(views(root).compactMap { $0 as? AISettingsView }.first { !$0.isHiddenOrHasHiddenAncestor })
         defer { settings.close() }
         try await until("AI connection list did not load") { settingsStatus(settings).contains("尚未添加连接。") }
+        if let activation {
+            try await nativeActivation(activation, root: root, settings: settings)
+            return
+        }
         if measureLogout {
             let profile = AIProfile(id: UUID().uuidString, name: "Fixture OAuth", baseUrl: AIOAuth.endpoint,
                                     model: "", reasoningEffort: "", kind: "chatgpt")
@@ -321,11 +340,126 @@ struct OAuthUIProbe {
         log(String(decoding: try JSONSerialization.data(withJSONObject: measurement, options: .sortedKeys), as: UTF8.self))
     }
 
-    private static func logoutFixture() -> AIOAuthAccount {
+    private static func nativeActivation(_ probe: ActivationProbe, root: NSView, settings: AISettingsView) async throws {
+        let oauth = AIProfile(id: UUID().uuidString, name: "Fixture OAuth", baseUrl: AIOAuth.endpoint,
+                              model: "oauth-default", reasoningEffort: "high", kind: "chatgpt")
+        let other = AIProfile(id: UUID().uuidString, name: "Fixture Magpie", baseUrl: "http://127.0.0.1:1/v1",
+                               model: "other-default", reasoningEffort: "low", kind: "magpie")
+        defer { try? AIOAuth.unlink(oauth) }
+        try await save(oauth)
+        try await save(other, activate: true)
+        try AIOAuth.store(logoutFixture(), for: oauth)
+
+        func reopen() async throws {
+            try press("← 返回欢迎页", in: root)
+            try press("AI 设置", in: root)
+            try await until("Welcome settings did not load the activation fixture") {
+                (try? connectionSwitch(other.name, active: true, in: settings))?.state == .on
+            }
+        }
+        try await reopen()
+        revocationAttempt = nil
+        revocationResult = true
+        try edit(oauth.name, in: settings)
+        try press("退出登录", in: settings)
+        try await until("Synthetic logout did not finish") { settingsStatus(settings).contains("已退出 ChatGPT。") }
+        try check(revocationAttempt?.profile == oauth.id, "Logout did not use the synthetic account")
+        try press("取消", in: settings)
+
+        if probe == .measureAuthorized {
+            try reportActivation(try await activateExpired(oauth, alongside: other, in: settings))
+            return
+        }
+
+        let home = try require(ProcessInfo.processInfo.environment["TEXEED_HOME"])
+        let configuration = URL(fileURLWithPath: home).appendingPathComponent("ai/mac-profiles.json")
+        let previous = try Data(contentsOf: configuration)
+        let failure = "该连接尚未配置完成或已被删除。"
+        settings.layoutSubtreeIfNeeded()
+        let rejectedSample = try await sampleActivation(oauth, settings: settings, acceptedOrRejected: failure)
+        let unchanged = try Data(contentsOf: configuration) == previous
+        let signedOut = try await profiles()
+        let rejected = signedOut.activeProfileId == other.id && unchanged
+        if probe == .measureSignedOut {
+            var report = rejectedSample
+            report["rejected"] = rejected
+            report["profileBytesUnchanged"] = unchanged
+            try reportActivation(report)
+            return
+        }
+
+        try check(rejected && signedOut.profiles == [oauth, other], "The signed-out row displaced the active configuration")
+        try check(settingsStatus(settings).contains(failure), "No visible activation explanation")
+        let signedOutRow = try connectionSwitch(oauth.name, active: false, in: settings)
+        try check(signedOutRow.state == .off, "Signed-out toggle remained on")
+        try await reopen()
+        let attempt = try connectionSwitch(oauth.name, active: false, in: settings)
+        try check(attempt.state == .off, "Reopening activated the signed-out account")
+        let active = try connectionSwitch(other.name, active: true, in: settings)
+        if let action = attempt.action { attempt.sendAction(action, to: attempt.target) }
+        if let action = active.action { active.sendAction(action, to: active.target) }
+        try await until("A newer, valid deactivation was lost") {
+            settingsStatus(settings).contains("已停用「\(other.name)」。")
+        }
+        let deactivated = try await profiles()
+        try check(deactivated.activeProfileId == nil, "A denied request overwrote a newer switch action")
+        _ = try await activateExpired(oauth, alongside: other, in: settings)
+
+        try AIOAuth.unlink(oauth)
+        let legacyActive = try connectionSwitch(oauth.name, active: true, in: settings)
+        if let action = legacyActive.action { legacyActive.sendAction(action, to: legacyActive.target) }
+        try await until("A previously active signed-out connection could not be disabled") {
+            settingsStatus(settings).contains("已停用「\(oauth.name)」。")
+        }
+        let final = try await profiles()
+        try check(final.activeProfileId == nil && final.profiles == [oauth, other], "Disabling old configuration lost an existing profile")
+        log("PASS: the welcome list rejected a signed-out OAuth activation across reopening, preserved the newer switch action, and accepted a stored expired account without login.")
+    }
+
+    private static func activateExpired(_ oauth: AIProfile, alongside other: AIProfile, in settings: AISettingsView) async throws -> [String: Any] {
+        try AIOAuth.store(logoutFixture(expiresAt: 1), for: oauth)
+        settings.layoutSubtreeIfNeeded()
+        let sample = try await sampleActivation(oauth, settings: settings)
+        let authorized = try await profiles()
+        try check(authorized.activeProfileId == oauth.id && authorized.profiles == [oauth, other], "Stored expired credentials were blocked or changed the profile defaults")
+        return sample
+    }
+
+    private static func reportActivation(_ measurement: [String: Any]) throws {
+        log(String(decoding: try JSONSerialization.data(withJSONObject: measurement, options: .sortedKeys), as: UTF8.self))
+    }
+
+    private static func sampleActivation(_ profile: AIProfile, settings: AISettingsView,
+                                         acceptedOrRejected: String? = nil) async throws -> [String: Any] {
+        let toggle = try connectionSwitch(profile.name, active: false, in: settings)
+        let activated = "已激活「\(profile.name)」。"
+        let heapBefore = heapBytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        if let action = toggle.action { toggle.sendAction(action, to: toggle.target) }
+        let dispatched = ProcessInfo.processInfo.systemUptime
+        try await until("Activation did not finish", interval: 2) {
+            settingsStatus(settings).contains { $0 == activated || $0 == acceptedOrRejected }
+        }
+        settings.layoutSubtreeIfNeeded()
+        let finished = ProcessInfo.processInfo.systemUptime
+        let heapDelta = heapBytes() - heapBefore
+        let visible = views(settings).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        return ["dispatchMs": (dispatched - start) * 1_000, "settledMs": (finished - start) * 1_000,
+                "liveHeapDeltaBytes": heapDelta, "visibleControls": visible.count]
+    }
+
+    private static func connectionSwitch(_ name: String, active: Bool, in settings: AISettingsView) throws -> NSSwitch {
+        let label = (active ? "停用" : "激活") + "「\(name)」"
+        return try require(views(settings).compactMap { $0 as? NSSwitch }.first {
+            $0.accessibilityLabel() == label && !$0.isHiddenOrHasHiddenAncestor
+        })
+    }
+
+    private static func logoutFixture(expiresAt: Int64 = Int64(Date().timeIntervalSince1970) + 3600) -> AIOAuthAccount {
         AIOAuthAccount(clientId: "logout-probe-registration", subject: "logout-probe-subject",
             email: "logout-probe@example.invalid", accessToken: "fixture-access", refreshToken: "fixture-refresh",
             idToken: "fixture-id", scope: "chatgpt.tokens.use.direct",
-            expiresAt: Int64(Date().timeIntervalSince1970) + 3600)
+            expiresAt: expiresAt)
     }
 
     private static func profiles() async throws -> AIProfiles { try await Bridge.required(BridgeRequest("aiProfiles")) }
@@ -336,10 +470,10 @@ struct OAuthUIProbe {
         return Int(stats.size_in_use)
     }
 
-    private static func save(_ profile: AIProfile) async throws {
+    private static func save(_ profile: AIProfile, activate: Bool = false) async throws {
         var request = BridgeRequest("aiConfigure")
         request.aiProfile = profile
-        request.activateProfile = false
+        request.activateProfile = activate
         let _: AIProfiles = try await Bridge.required(request)
     }
 

@@ -37,7 +37,9 @@ import Darwin
         permission.permission = .fullAccess
         let _: AINotebook = try await Bridge.required(permission)
         delegate.openChat()
-        let composer = try findText(named: "AIComposer", in: workspace.aiPane)
+        try await wait("selected conversation tab is attached") { delegate.fixtureChatPane != nil }
+        let chat = delegate.fixtureChatPane!
+        let composer = try findText(named: "AIComposer", in: chat)
         try await wait("chat opens") { composer.isEditable }
         precondition(window.makeFirstResponder(composer))
         let prompt = "把 main.tex 中唯一的原有改成模型修改，保存，并新建 chapters/new.tex。"
@@ -47,7 +49,7 @@ import Darwin
                                      charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36)!
         precondition(composer.performKeyEquivalent(with: press))
         let created = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("chapters/new.tex")
-        let reader = try findText(named: "AIReadingTextView", in: workspace.aiPane)
+        let reader = try findText(named: "AIReadingTextView", in: chat)
         try await wait("host edit/create/save and completed model turn") {
             let data = try? Data(contentsOf: URL(fileURLWithPath: path))
             return data.map { String(decoding: $0, as: UTF8.self).contains("用户草稿\r\n模型修改\r\n") } == true &&
@@ -89,7 +91,8 @@ import Darwin
         let _: AINotebook = try await Bridge.required(request)
         delegate.openChat()
         let window = delegate.fixtureWindow
-        let view = delegate.fixtureWorkspace.aiPane
+        try await wait("selected notes conversation tab is attached") { delegate.fixtureChatPane != nil }
+        let view = delegate.fixtureChatPane!
         let composer = try findText(named: "AIComposer", in: view)
         try await wait("notes chat loaded") { composer.isEditable }
         precondition(window.makeFirstResponder(composer))

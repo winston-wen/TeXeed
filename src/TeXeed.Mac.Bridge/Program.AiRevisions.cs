@@ -137,7 +137,8 @@ internal static partial class Program
         return AiRevisionText.Normalize(target.Baseline, rows, RevisionMathScope.Inline);
     }
 
-    private static async Task<object> CommitRevisionAsync(string root, BridgeRequest request, CancellationToken token)
+    private static async Task<object> CommitRevisionAsync(string root, BridgeRequest request, CancellationToken token,
+        Action<RevisionTarget>? validateScope = null)
     {
         var model = request.Command == BridgeCommand.AiRevisionApply;
         var operationId = model ? ValidOperationId(request.RevisionOperationId) : null;
@@ -149,6 +150,7 @@ internal static partial class Program
         using (await OpenNotebookLockAsync(root, token))
         {
             original = ReadRevisionTarget(root, request);
+            validateScope?.Invoke(original);
             if (model)
             {
                 RequireModelRevision(original, approving: true, request.RevisionApproved);
@@ -182,6 +184,7 @@ internal static partial class Program
 
         using var access = await OpenNotebookLockAsync(root, token);
         var current = ReadRevisionTarget(root, request);
+        validateScope?.Invoke(current);
         if (model)
         {
             RequireModelRevision(current, approving: true, request.RevisionApproved);

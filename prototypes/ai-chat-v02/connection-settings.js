@@ -237,7 +237,7 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     if (!item) return;
     if (button.dataset.action === 'enable') {
       if (data.activeId !== item.id && item.type === 'oauth' && !item.identity) {
-        status.textContent = '请先编辑连接并登录 ChatGPT。'; return;
+        status.textContent = '该连接尚未配置完成或已被删除。'; return;
       }
       if (save(current => current.connections.some(entry => entry.id === item.id) ?
         { ...current, activeId:current.activeId === item.id ? null : item.id } : null)) {

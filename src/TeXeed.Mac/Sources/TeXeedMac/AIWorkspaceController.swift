@@ -1759,7 +1759,13 @@ enum ProjectFileRenameConflict: Error {
 
     private func performAIRevision(root: String, conversation id: String, turn: String, instruction: String,
                                    profile: AIProfile, taskId: String? = nil, submittedDraft: String? = nil) async throws {
+        let generation = queueGeneration
+        func checkScope() throws {
+            try Task.checkCancellation()
+            guard self.root == root, selectedID == id, queueGeneration == generation else { throw CancellationError() }
+        }
         try await closeRevisionPanel()
+        try checkScope()
         var target = try await getRevision(root: root, id: id, turn: turn)
         guard target.canModelRevise else { throw BridgeError(message: "当前会话为只读，切换权限后才能让 AI 写回回答。") }
         if target.userDraft != nil {
@@ -1776,6 +1782,7 @@ enum ProjectFileRenameConflict: Error {
         preview.revisionTaskId = taskId
         view.setActivity("AI 正在整理指定轮次…", sending: true, pending: instruction)
         let proposal: AIRevisionProposal = try await Bridge.required(preview)
+        try checkScope()
         if proposal.awaitingReply == true {
             if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
             await load(root: root)
@@ -1796,6 +1803,7 @@ enum ProjectFileRenameConflict: Error {
                 return
             }
         }
+        try checkScope()
         var save = BridgeRequest("aiRevisionApply")
         save.root = root
         save.conversationId = id
@@ -1804,10 +1812,47 @@ enum ProjectFileRenameConflict: Error {
         save.revisionChanges = proposal.changes
         save.revisionOperationId = proposal.operationId
         save.revisionApproved = proposal.requiresApproval
-        let _: AIRevision = try await Bridge.required(save)
+        let applied: AIRevision = try await Bridge.required(save)
+        try checkScope()
         if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
         await load(root: root)
-        view.setActivity("AI 修订已写回原轮。", sending: false)
+        try checkScope()
+        if applied.related?.isEmpty == false {
+            let mailbox = try AIProjectToolMailbox(root: root)
+            defer { mailbox.finish() }
+            var review = BridgeRequest("aiRevisionReviewRelated")
+            review.root = root
+            review.conversationId = id
+            review.turnId = turn
+            review.text = instruction
+            review.profileId = profile.id
+            review.bearer = preview.bearer
+            review.revisionOperationId = proposal.operationId
+            review.revisionRequireApproval = proposal.requiresApproval
+            review.projectToolMailbox = mailbox.directoryPath
+            view.setActivity("原轮已保存，正在复核相关轮次…", sending: true)
+            do {
+                let result: AIRelatedRevisionResult = try await Bridge.streaming(review) { event in
+                    mailbox.acceptRevision(event) { approval in
+                        try checkScope()
+                        guard approval.conversationId == id, approval.primaryTurnId == turn,
+                              approval.primaryOperationId == proposal.operationId else { throw CancellationError() }
+                        return await self.approveRevision(approval.preview, affected: approval)
+                    }
+                }
+                try checkScope()
+                await load(root: root)
+                try checkScope()
+                let changed = result.turns.map(String.init).joined(separator: "、")
+                let status = changed.isEmpty ? "AI 修订已写回原轮。" : "AI 修订已写回原轮及第 \(changed) 轮。"
+                view.setActivity(status + (result.denied ? "已停止后续连带改稿。" : ""), sending: false)
+            } catch {
+                if self.root == root, selectedID == id, queueGeneration == generation { await load(root: root) }
+                throw error
+            }
+        } else {
+            view.setActivity("AI 修订已写回原轮。", sending: false)
+        }
     }
 
     private func clearSubmittedRevisionDraft(_ root: String, id: String, instruction: String) async throws {
@@ -1824,10 +1869,11 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func approveRevision(_ preview: String) async -> Bool {
+    private func approveRevision(_ preview: String, affected: AIRelatedRevisionApproval? = nil) async -> Bool {
         guard let window else { return false }
         let review = NSAlert()
-        review.messageText = "确认写回改稿"
+        review.messageText = affected.map { "确认连带改稿 · 第 \($0.turn) 轮" } ?? "确认写回改稿"
+        if let affected { review.informativeText = affected.reasons.joined(separator: "\n") }
         review.addButton(withTitle: "允许写回")
         review.addButton(withTitle: "取消")
         let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 535, height: 315))

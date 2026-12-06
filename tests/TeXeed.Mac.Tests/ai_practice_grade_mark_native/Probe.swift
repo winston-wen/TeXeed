@@ -135,19 +135,22 @@ import Darwin
     }
 
     private static func verifyAdditionalFields(in pane: AIWorkspaceView, longComment: String) throws {
-        func field(_ type: String, _ value: String, grade: String? = nil) -> AIPracticeField {
-            .init(type: type, id: type, token: "", label: "可选择答案", option: "choice", start: nil,
-                  value: value, locked: false, attachments: [], grade: grade, feedback: grade == nil ? nil : longComment)
+        func field(_ type: String, _ value: String, grade: String? = nil) throws -> AIPracticeField {
+            var json: [String: Any] = ["type": type, "id": type, "token": "", "label": "可选择答案", "option": "choice",
+                                       "value": value, "locked": false, "attachments": [String]()]
+            json["grade"] = grade
+            json["feedback"] = grade.map { _ in longComment }
+            return try JSONDecoder().decode(AIPracticeField.self, from: JSONSerialization.data(withJSONObject: json))
         }
         for type in ["textarea", "radio", "checkbox"] {
             let value = type == "textarea" ? "第一行\n第二行\n第三行" : type == "radio" ? "choice" : "true"
-            let row = AIPracticeControl(field: field(type, value))
+            let row = try AIPracticeControl(field: field(type, value))
             let width: CGFloat = type == "textarea" ? 140 : 210
             let startingHeight = row.preferredHeight(forWidth: width)
             row.frame.size = NSSize(width: width, height: startingHeight)
             pane.addSubview(row)
             defer { row.removeFromSuperview() }
-            row.apply(field(type, value, grade: "correct"), enabled: true)
+            try row.apply(field(type, value, grade: "correct"), enabled: true)
             row.layoutSubtreeIfNeeded()
             let mark = try require(views(row).compactMap { $0 as? NSTextField }.first { $0.stringValue == "✓" }, "Missing \(type) mark")
             let control = try require(views(row).first { $0 is AIPracticeMultiline || $0 is NSButton }, "Missing \(type) field")

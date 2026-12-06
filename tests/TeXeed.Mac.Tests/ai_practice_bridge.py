@@ -11,10 +11,11 @@ import subprocess
 import tempfile
 
 
-def check_practice(folder, bridge):
+def check_practice(folder, bridge, attachment_evidence=None):
     workspace = folder / 'project'
     workspace.mkdir()
     (workspace / 'notes.txt').write_text('TEST_EXERCISE_ATTACHMENT', encoding='utf-8')
+    (workspace / 'additional.txt').write_text('NOT_SELECTED_EXERCISE_ATTACHMENT', encoding='utf-8')
     home = folder / 'home'
     projects = home / 'ai' / 'projects'
     projects.mkdir(parents=True)
@@ -70,6 +71,7 @@ def check_practice(folder, bridge):
                     return value in wire or escaped.casefold() in wire.casefold()
                 if mode == 'ordinary':
                     assert all(x in wire for x in ['新作答', '两行', 'blue', 'notes.txt']), wire
+                    assert 'additional.txt' not in wire and 'NOT_SELECTED_EXERCISE_ATTACHMENT' not in wire, wire
                     value = [message('练习已接收。')]
                 elif mode == 'grade':
                     stored=json.loads(notebook.read_text())['Conversations'][0]['Turns'][-1]['Id']
@@ -122,24 +124,42 @@ def check_practice(folder, bridge):
         edited('practice','practice-segment','textarea','reason','两行\n说明')
         edited('practice','practice-segment','radio','option','blue')
         edited('practice','practice-segment','checkbox','confirm','true')
-        c=success('aiAttachmentAdd',turnId='practice',formEdit=dict(segmentId='practice-segment',type='file',id='notes'),attachments=[dict(kind='upload',path=str(workspace/'notes.txt'))])
-        assert choose(c['turns'][0],'notes')[1]['attachments']==['notes.txt']
+        form_attachment = dict(turnId='practice', formEdit=dict(segmentId='practice-segment', type='file', id='notes'))
+        opened = choose(success('aiNotebook')['turns'][0], 'notes')[1]
+        c=success('aiAttachmentAdd', **form_attachment, attachments=[dict(kind='upload', path=str(workspace/'notes.txt'))])
+        c=success('aiAttachmentAdd', **form_attachment, attachments=[dict(kind='reference', path=str(workspace/'additional.txt'))])
+        both = choose(c['turns'][0], 'notes')[1]
+        assert both['attachments'] == ['notes.txt', 'additional.txt'], both
+        additional = next(item for item in c['attachments'] if item['name'] == 'additional.txt')
+        c=success('aiAttachmentSelect', attachmentId=additional['id'], attachmentSelected=False)
+        chosen = choose(c['turns'][0], 'notes')[1]
+        assert chosen['attachments'] == ['notes.txt'] and chosen['attachmentDescription'] == '待发送：notes.txt\n未勾选：additional.txt', chosen
         assert success('aiNotebook')['draft']=='保留尚未发送的编辑框草稿'
         mode('ordinary')
         c=success('aiSend',text='',stream=True)
         assert not server.errors, server.errors
         assert c['turns'][-1]['answer']=='练习已接收。', c['turns'][-1]
         assert c['turns'][0]['form']['canUnlock'] and all(item['locked'] for _,item in fields(c['turns'][0]))
+        locked = choose(c['turns'][0], 'notes')[1]
+        assert locked['attachments'] == ['notes.txt'] and locked['attachmentDescription'] == '本次提交：\nnotes.txt', locked
         assert c['draft']=='保留尚未发送的编辑框草稿'
         assert not call('aiFormUpdate',turnId='practice',formEdit=dict(segmentId='practice-segment',type='text',id='answer',value='blocked'))['ok']
         c=success('aiFormUnlock',turnId='practice')
         assert choose(c['turns'][0],'answer')[1]['value']=='新作答'
+        unlocked = choose(c['turns'][0], 'notes')[1]
+        assert unlocked['attachments'] == [] and unlocked['previousAttachmentCount'] == 1, unlocked
+        assert unlocked['attachmentDescription'] == '上次提交（不会自动再次上传）：\nnotes.txt\n未勾选：additional.txt', unlocked
+        reopened = choose(success('aiNotebook')['turns'][0], 'notes')[1]
+        assert reopened == unlocked
         edited('practice','practice-segment','text','answer','再次作答')
         mode('grade')
         c=success('aiSend',text='需要批改')
         assert not server.errors, server.errors
         graded=choose(c['turns'][0],'answer')[1]
         assert not graded['locked'] and graded['grade']=='incorrect' and graded['feedback']=='需要核对', graded
+        if attachment_evidence:
+            attachment_evidence.write_text(json.dumps(dict(opened=opened, both=both, chosen=chosen, locked=locked,
+                unlocked=unlocked, reopened=reopened), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
         mode('waiting')
         c=success('aiSend',text='进入确认流程',stream=True)
@@ -194,9 +214,11 @@ if __name__ == "__main__":
     repository = Path(__file__).resolve().parents[2]
     bundled = "artifacts/macos/TeXeed.app/Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     parser.add_argument("bridge", nargs="?", type=Path, default=repository / bundled)
-    executable = parser.parse_args().bridge.resolve()
+    parser.add_argument("--attachment-evidence", type=Path, help="Save the attachment stages for the native layout probe")
+    args = parser.parse_args()
+    executable = args.bridge.resolve()
     bridge = [str(executable)]
     if executable.suffix == ".dll":
         bridge.insert(0, os.environ.get("DOTNET", "dotnet"))
     with tempfile.TemporaryDirectory(prefix="texeed-ai-practice-") as directory:
-        check_practice(Path(directory), bridge)
+        check_practice(Path(directory), bridge, args.attachment_evidence)

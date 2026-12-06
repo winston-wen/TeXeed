@@ -1,0 +1,227 @@
+{
+  "ask": {
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "childQuote": "$$x=1\\label{a}\\tag{1}$$",
+    "elapsedMilliseconds": 4293.659583,
+    "foregroundUnchanged": true,
+    "historyAuthors": [
+      [
+        "ai",
+        "ai"
+      ],
+      [
+        "ai",
+        "ai"
+      ],
+      []
+    ],
+    "netLiveHeapAt520ms": 3702576,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "persistedReplayNoNewWrite": true,
+    "phase": "ask",
+    "primaryHistory": 2,
+    "rejectedUnrelatedAndUnreadWrite": true,
+    "relatedAnswer": "沿用公式 \\eqref{1:a}。因此约定 $x=2$。",
+    "relatedHistory": 2,
+    "relatedRequests": 6,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "repeatReceipt": "已保存到第 2 轮。",
+    "sourceVersion": "因此约定 $x=2$。\n\n$$x=2\\label{a}\\tag{1}$$",
+    "visibleControls": 26,
+    "visiblePrimaryMilliseconds": 3767.163791,
+    "writeReceipt": "已保存到第 2 轮。"
+  },
+  "deny": {
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "childQuote": "$$x=1\\label{a}\\tag{1}$$",
+    "elapsedMilliseconds": 3454.651084,
+    "foregroundUnchanged": true,
+    "historyAuthors": [
+      [
+        "ai",
+        "ai"
+      ],
+      [],
+      []
+    ],
+    "netLiveHeapAt520ms": 3701072,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "phase": "deny",
+    "primaryHistory": 2,
+    "rejectedUnrelatedAndUnreadWrite": true,
+    "relatedAnswer": "沿用公式 \\eqref{1:a}。因此约定 $x=1$。",
+    "relatedHistory": 0,
+    "relatedRequests": 6,
+    "repeatReceipt": "用户已拒绝相关轮次改稿，后续写入已停止。",
+    "sourceVersion": "因此约定 $x=2$。\n\n$$x=2\\label{a}\\tag{1}$$",
+    "visibleControls": 26,
+    "visiblePrimaryMilliseconds": 3166.699084,
+    "writeReceipt": "用户已拒绝相关轮次改稿，已保存的原轮及前序修改仍保留。"
+  },
+  "draft": {
+    "approvals": [],
+    "childQuote": "$$x=1\\label{a}\\tag{1}$$",
+    "elapsedMilliseconds": 2782.317958,
+    "foregroundUnchanged": true,
+    "historyAuthors": [
+      [
+        "ai",
+        "ai"
+      ],
+      [
+        "ai",
+        "user",
+        "ai"
+      ],
+      []
+    ],
+    "netLiveHeapAt520ms": 1612944,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "persistedReplayNoNewWrite": true,
+    "phase": "draft",
+    "primaryHistory": 2,
+    "rejectedUnrelatedAndUnreadWrite": true,
+    "relatedAnswer": "沿用公式 \\eqref{1:a}。因此约定 $x=2$。 用户先前整理。",
+    "relatedHistory": 3,
+    "relatedRequests": 6,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "repeatReceipt": "已保存到第 2 轮。",
+    "sourceVersion": "因此约定 $x=2$。\n\n$$x=2\\label{a}\\tag{1}$$",
+    "visibleControls": 26,
+    "visiblePrimaryMilliseconds": 2067.386958,
+    "writeReceipt": "已保存到第 2 轮。"
+  },
+  "full": {
+    "approvals": [],
+    "childQuote": "$$x=1\\label{a}\\tag{1}$$",
+    "elapsedMilliseconds": 3824.513167,
+    "foregroundUnchanged": true,
+    "historyAuthors": [
+      [
+        "ai",
+        "ai"
+      ],
+      [
+        "ai",
+        "ai"
+      ],
+      []
+    ],
+    "netLiveHeapAt520ms": 1610032,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "persistedReplayNoNewWrite": true,
+    "phase": "full",
+    "primaryHistory": 2,
+    "rejectedUnrelatedAndUnreadWrite": true,
+    "relatedAnswer": "沿用公式 \\eqref{1:a}。因此约定 $x=2$。",
+    "relatedHistory": 2,
+    "relatedRequests": 6,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "repeatReceipt": "已保存到第 2 轮。",
+    "sourceVersion": "因此约定 $x=2$。\n\n$$x=2\\label{a}\\tag{1}$$",
+    "visibleControls": 26,
+    "visiblePrimaryMilliseconds": 2812.588542,
+    "writeReceipt": "已保存到第 2 轮。"
+  },
+  "permission": {
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "childQuote": "$$x=1\\label{a}\\tag{1}$$",
+    "elapsedMilliseconds": 3457.303792,
+    "foregroundUnchanged": true,
+    "historyAuthors": [
+      [
+        "ai",
+        "ai"
+      ],
+      [],
+      []
+    ],
+    "netLiveHeapAt520ms": 3644832,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "phase": "permission",
+    "primaryHistory": 2,
+    "rejectedUnrelatedAndUnreadWrite": true,
+    "relatedAnswer": "沿用公式 \\eqref{1:a}。因此约定 $x=1$。",
+    "relatedHistory": 0,
+    "relatedRequests": 6,
+    "repeatReceipt": "操作失败：当前会话为只读，AI 无权复核并改写正文。",
+    "sourceVersion": "因此约定 $x=2$。\n\n$$x=2\\label{a}\\tag{1}$$",
+    "visibleControls": 26,
+    "visiblePrimaryMilliseconds": 3166.335959,
+    "writeReceipt": "操作失败：当前会话为只读，AI 无权复核并改写正文。"
+  },
+  "skip": {
+    "approvals": [],
+    "childQuote": "$$x=1\\label{a}\\tag{1}$$",
+    "elapsedMilliseconds": 2597.85575,
+    "foregroundUnchanged": true,
+    "historyAuthors": [
+      [
+        "ai",
+        "ai"
+      ],
+      [],
+      []
+    ],
+    "netLiveHeapAt520ms": 1542352,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "phase": "skip",
+    "primaryHistory": 2,
+    "rejectedUnrelatedAndUnreadWrite": true,
+    "relatedAnswer": "沿用公式 \\eqref{1:a}。因此约定 $x=1$。",
+    "relatedHistory": 0,
+    "relatedRequests": 4,
+    "sourceVersion": "因此约定 $x=2$。\n\n$$x=2\\label{a}\\tag{1}$$",
+    "visibleControls": 26,
+    "visiblePrimaryMilliseconds": 2075.766375
+  },
+  "version": {
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "childQuote": "$$x=1\\label{a}\\tag{1}$$",
+    "elapsedMilliseconds": 3434.960959,
+    "foregroundUnchanged": true,
+    "historyAuthors": [
+      [
+        "ai",
+        "ai"
+      ],
+      [
+        "ai",
+        "user"
+      ],
+      []
+    ],
+    "netLiveHeapAt520ms": 3678720,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "phase": "version",
+    "primaryHistory": 2,
+    "rejectedUnrelatedAndUnreadWrite": true,
+    "relatedAnswer": "沿用公式 \\eqref{1:a}。因此约定 $x=1$。 另一个窗口的手稿。",
+    "relatedHistory": 2,
+    "relatedRequests": 6,
+    "repeatReceipt": "操作失败：该轮正文或引用已更新，请打开最新稿。未保存的整理内容仍保留。",
+    "sourceVersion": "因此约定 $x=2$。\n\n$$x=2\\label{a}\\tag{1}$$",
+    "visibleControls": 26,
+    "visiblePrimaryMilliseconds": 3139.379917,
+    "writeReceipt": "操作失败：该轮正文或引用已更新，请打开最新稿。未保存的整理内容仍保留。"
+  }
+}

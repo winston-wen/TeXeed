@@ -39,12 +39,14 @@ def compile_probe(workspace, sources):
     return binary
 
 
-def run_probe(workspace, binary, bridge, measure=None):
+def run_probe(workspace, binary, bridge, measure=None, verify_activation=False):
     home = workspace / "home"
     home.mkdir(parents=True)
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(workspace / "ai-home"),
                TEXEED_MAC_BRIDGE=str(bridge))
     arguments = [binary, "--probe"] + ([f"--measure-{measure}"] if measure else [])
+    if verify_activation:
+        arguments.append("--probe-activation")
     result = subprocess.run(arguments, env=env, timeout=70, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(result.stdout, end="", flush=True)
     if result.returncode != 0 or "PASS completed native OAuth probe" not in result.stdout:
@@ -60,7 +62,7 @@ def main():
     parser.add_argument("--sources", type=Path, default=ROOT / "src/TeXeed.Mac/Sources/TeXeedMac")
     parser.add_argument("--baseline-sources", type=Path)
     parser.add_argument("--measure-output", type=Path)
-    parser.add_argument("--measure", choices=("rename", "logout"), default="rename")
+    parser.add_argument("--measure", choices=("rename", "logout", "activate-signed-out", "activate-authorized"), default="rename")
     args = parser.parse_args()
     if args.measure_output and not args.baseline_sources:
         parser.error("--measure-output requires --baseline-sources")
@@ -68,11 +70,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix="texeed-native-oauth-") as temporary:
         workspace = Path(temporary)
         current = compile_probe(workspace / "current", args.sources)
-        run_probe(workspace / "verify", current, bridge)
+        run_probe(workspace / "verify", current, bridge, verify_activation=args.measure.startswith("activate-"))
         if args.measure_output:
             baseline = compile_probe(workspace / "baseline", args.baseline_sources)
             samples = []
-            for i in range(8 if args.measure == "logout" else 6):
+            for i in range(6 if args.measure == "rename" else 8):
                 variants = [("baseline", baseline), ("current", current)]
                 pair = {name: run_probe(workspace / f"sample-{i}-{name}", binary, bridge, measure=args.measure)
                         for name, binary in variants[::(-1 if i % 2 else 1)]}
