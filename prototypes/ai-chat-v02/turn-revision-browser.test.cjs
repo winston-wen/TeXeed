@@ -73,7 +73,7 @@ async function checkEditedStrong(page){
  assert.match(await page.locator('#equation-preview .math').getAttribute('data-tex'),/eq:recover/);
  await page.keyboard.press('Escape');
  await reading.locator('strong .equation-ref').dblclick();
- await page.locator('#bold-eq-1.equation-target').waitFor();
+ await page.waitForFunction(()=>{const a=$('bold-eq-1')?.getBoundingClientRect(),r=$('reader').getBoundingClientRect();return a&&a.height&&a.top>=r.top-.65&&a.bottom<=r.bottom+.65;});
 }
 
 async function placeAtParagraphEnd(field){
@@ -472,7 +472,7 @@ async function checkCaretBlink(page,editor,dir){
   assert.deepEqual(await page.evaluate(()=>window.validationCalls),['x+2'],'A valid edit is compiled once; the untouched expression is reused');
   assert.match(await page.locator('#tex-edit-p0 .math').first().getAttribute('data-tex'),/^x\+2$/);
   assert.equal(await page.locator('#tex-edit .equation-ref').count(),2);
-  assert.equal(await page.locator('#tex-edit .equation-ref').first().textContent(),'（1234567890123456789012345678901234567890）');
+  assert.equal(await page.locator('#tex-edit .equation-ref').first().textContent(),'(1234567890123456789012345678901234567890)');
   assert.equal(await page.locator('#tex-edit .answer table').count(),1);
   await editTex();await measureCompiles();
   await formula.fill('计算 $\\frca{1}{2}$，再核对 \\(y-2\\)。');await save();

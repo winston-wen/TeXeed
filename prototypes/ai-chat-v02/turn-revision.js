@@ -1291,7 +1291,7 @@
    if(anchor.formula){
      const equation=citationEquation(turn,anchor);
      if(!equation)return status('当前稿中无法唯一确定这道公式，可查看批注时版本。');
-     jumpToEquation({dataset:{equationTurn:turn.id,equationRef:equation.id}});return;
+     jumpToEquation({dataset:{equationTurn:turn.id,equationRef:equation.id}},{center:true});return;
    }
    if(revealFoldedTurn(turn))renderTurns();
    const id=citationRow(turn,entry,replyId)?.id,row=readingRow(id),passage=row?.closest('.passage');

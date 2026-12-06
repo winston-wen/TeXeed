@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import runpy
 import shutil
 from statistics import median
@@ -25,7 +26,7 @@ def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def seed(project, home, fixture, remove_target):
+def seed(project, home, fixture, remove_target, live=False):
     origin_id = fixture["activeTurn"]
     first, second = fixture["single"], fixture["multi"]
     original = fixture["answerPrefix"] + "\n\n$$" + first + r"\label{example}$$"
@@ -57,6 +58,17 @@ def seed(project, home, fixture, remove_target):
     target = turn("target", "定义", "当前改过的目标\n\n$$x=42\\label{eq:decode}$$")
     target["Collapsed"] = True
     turns = ([] if remove_target else [target]) + [turn(f"middle-{i}", "隔开目标", "很远的正文") for i in range(37)] + [origin]
+    if live:
+        wide = 'w=' + '+'.join('a_{'+str(i)+'}' for i in range(1, 65))
+        tall = r'\begin{aligned}'+r'\\'.join('a_{'+str(i)+'}&=x+y' for i in range(1, 22))+r'\end{aligned}'
+        def display(tex, label):
+            return '$$'+tex+r'\label{'+label+'}$$'
+        body = '\n\n'.join((
+            '本轮 \\eqref{one}，跨轮 \\eqref{1:two}，缺失 \\eqref{ghost}，宽式 \\eqref{wide}，高式 \\eqref{tall}。',
+            '这是实际阅读滚动的起点。', *['中间段 %s' % i for i in range(30)], '# 目标正文', display(first, 'one'),
+            display(wide, 'wide'), display(tall, 'tall'), *['目标之后 %s' % i for i in range(14)]))
+        turns = [turn('target', '要保留原位的跨轮源', '# 跨轮目标\n\n'+display(second, 'two')), turn('origin', '预览核对', body)]
+        turns[0]['Collapsed'] = True
     notebook = dict(ActiveConversationId="root", Conversations=[dict(Id="root", Title="历史跨轮公式夹具",
                     Draft="这个草稿不受历史窗口影响", Turns=turns)])
     project.mkdir(parents=True)
@@ -78,6 +90,8 @@ def main():
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--probe", type=Path)
     parser.add_argument("--before-probe", type=Path)
+    parser.add_argument("--skip-live", action="store_true")
+    parser.add_argument("--compare-popup-layout", action="store_true", help="Use a baseline with the old AppKit popover")
     parser.add_argument("--compare-number-size", action="store_true", help="Use a baseline with historical previews and an older number size")
     parser.add_argument("--baseline-number-font", action="store_true", help="Run the functional checks against an older number size")
     parser.add_argument("--pairs", type=int, default=7)
@@ -95,6 +109,8 @@ def main():
     def build_history(checkout, directory):
         dialog = (checkout / SOURCE / "AIRevisionHistoryDialog.swift").read_text()
         flags = ("-O", "-j", "4")
+        if not (checkout / SOURCE / "AIEquationPreview.swift").exists():
+            flags += ("-D", "TEXEED_HISTORY_LEGACY_POPOVER")
         if "init(page: AIRevisionHistoryPage, projectRoot:" not in dialog:
             flags += ("-D", "TEXEED_HISTORY_LEGACY_INIT")
         return build(checkout, directory, "Probe.swift", flags, foreground=False)
@@ -104,7 +120,7 @@ def main():
     def replay(executable, bridge, name, *flags, remove_target=False):
         location = run / name
         project, home = (location / part for part in ("Project", "Core"))
-        notebook = seed(project, home, fixture, remove_target)
+        notebook = seed(project, home, fixture, remove_target, live="--live-surface" in flags)
         initial = notebook.read_bytes()
         environment = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(location),
                            TEXEED_MAC_BRIDGE=str(bridge.resolve()))
@@ -114,7 +130,17 @@ def main():
         if result.returncode:
             print(result.stderr, flush=True)
             result.check_returncode()
-        assert notebook.read_bytes() == initial
+        after = notebook.read_bytes()
+        if "--live-surface" in flags:
+            before_book, after_book = (json.loads(payload)["Conversations"][0] for payload in (initial, after))
+            assert before_book["Draft"] == after_book["Draft"]
+            old_turns, new_turns = before_book["Turns"], after_book["Turns"]
+            assert len(old_turns) == len(new_turns)
+            for before_turn, after_turn in zip(old_turns, new_turns):
+                assert all(before_turn[key] == after_turn[key] for key in ("Id", "Question", "Prompt", "Answer"))
+            assert old_turns[0]["Collapsed"] and not new_turns[0]["Collapsed"]
+        else:
+            assert after == initial
         return json.loads(result.stdout)
 
     font_flags = ("--baseline-number-font",) if args.baseline_number_font else ()
@@ -124,6 +150,13 @@ def main():
     assert removed["assetSize"] == functional["assetSize"] and removed["oldTeX"] == functional["oldTeX"]
     save(run / "removed-target.json", removed)
     print("PASS historical AppKit preview, frozen asset, cross/local double click, removed live target and version switch", flush=True)
+    if not args.baseline_number_font and not args.skip_live:
+        live = replay(candidate, args.bridge, "live", "--live-surface")
+        vector = (run / "live" / "single-vector.pdf").read_bytes()
+        live["pdfImageObjects"] = len(re.findall(rb"/Subtype\s*/Image\b", vector))
+        assert live["pdfImageObjects"] == 0, "The native formula preview emitted a raster image"
+        save(run / "live.json", live)
+        print("PASS live AppKit equation ownership, geometry, independent rails, focus, dismiss and folded target", flush=True)
     if not args.before:
         return
     baseline = args.before_probe
@@ -133,7 +166,7 @@ def main():
         archive = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", checkout], input=archive, check=True)
         baseline = build_history(checkout, run / "baseline")
-    before_flags = ("--baseline-number-font",) if args.compare_number_size else ("--before",)
+    before_flags = ("--baseline-number-font",) if args.compare_number_size else () if args.compare_popup_layout else ("--before",)
     variants = [("before", baseline, args.before_bridge or args.bridge, before_flags), ("candidate", candidate, args.bridge, font_flags)]
     pairs = []
     for index in range(args.pairs + 1):

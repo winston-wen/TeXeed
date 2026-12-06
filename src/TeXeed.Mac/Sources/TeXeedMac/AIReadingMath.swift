@@ -131,6 +131,11 @@ extension NSAttributedString.Key {
         }
     }
 
+    func previewWhenResolved(_ spec: AIMathSpec, ready: @escaping (NSImage?) -> Void) {
+        guard cache.object(forKey: key(spec)) == nil else { return }
+        preview(spec, ready: ready)
+    }
+
     func preview(_ spec: AIMathSpec, ready: @escaping (NSImage?) -> Void) {
         if let asset = cache.object(forKey: key(spec)) { ready(asset.svg) }
         else if Self.supports(spec) {

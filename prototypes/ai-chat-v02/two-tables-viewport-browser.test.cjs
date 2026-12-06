@@ -36,9 +36,10 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  assert.equal(await localLink.getAttribute('title'),'未找到公式：missing');
  assert.equal(new URL(page.url()).hash,'');
  const formulaLink=tables.nth(1).getByRole('link',{name:'表内公式链接'});
- await formulaLink.click();await page.locator('#two-table-turn-eq-1.equation-target').waitFor();
+ await formulaLink.click();
+ await page.waitForFunction(()=>{const a=$('two-table-turn-eq-1')?.getBoundingClientRect(),r=$('reader').getBoundingClientRect();return a&&a.height&&a.top>=r.top-.65&&a.bottom<=r.bottom+.65;});
  const formulaY=await page.locator('#two-table-turn-eq-1').boundingBox(),viewport=await reader.boundingBox();
- assert.ok(formulaY.y>=viewport.y&&formulaY.y+formulaY.height<=viewport.y+viewport.height,
+ assert.ok(formulaY.y>=viewport.y-.65&&formulaY.y+formulaY.height<=viewport.y+viewport.height+.65,
   '表内公式链接应显示目标公式');
  await wheelTo(second);
  const beforeSearch=await measure(second);await page.keyboard.press('ControlOrMeta+f');

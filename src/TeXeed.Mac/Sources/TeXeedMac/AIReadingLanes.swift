@@ -41,6 +41,9 @@ struct AIReadingLanes {
     var footerWidth: CGFloat { lineWidth - insets.leading - insets.footerTrailing }
     var footerTrailing: CGFloat { textLeading + footerWidth }
 
+    // The WPF preview caps its width to MarkdownView, inside History's 8-point trailing margin.
+    var equationPreviewWidth: CGFloat { max(1, footerWidth - 8) }
+
     func paragraph(lineHeight: CGFloat, track: Track = .answer) -> NSMutableParagraphStyle {
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = lineHeight

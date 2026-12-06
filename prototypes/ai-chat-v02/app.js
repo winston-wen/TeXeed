@@ -1783,26 +1783,38 @@ function prepareReadingLayout(answer){
  for(const node of nodes){
   const fragment=document.createDocumentFragment();let start=0;
   for(const match of node.data.matchAll(pattern)){
-   const target=resolveEquationReference(match[2]||match[3],tid,local);
-   if(!target)continue;
-   const link=document.createElement('button'),direct=match[1]!=='eqref';
-   link.type='button';link.className='equation-ref';link.dataset.equationRef=target.id;link.dataset.equationTurn=target.turnId;
+   const key=match[2]||match[3],qualified=/^[1-9]\d*:.+/.test(key);
+   const target=resolveEquationReference(key,tid,local);
+   if(!target&&match[3])continue;
+   const link=document.createElement('button'),direct=match[1]!=='eqref'&&!qualified;
+   link.type='button';link.className='equation-ref';link.dataset.equationRef=target?.id??'';link.dataset.equationTurn=target?.turnId??'';
+   link.dataset.equationCaption=target?.tag??key+' ?';
+   if(qualified)link.dataset.qualified='true';
    if(direct)link.dataset.direct='true';
-   link.textContent=match[3]?match[0]:direct?target.tag:'（'+target.tag+'）';
-   link.title=direct?'跳转到公式 '+target.tag:'单击预览公式，双击跳转。Enter 预览，Ctrl+Enter 跳转。';
+   link.textContent=match[3]?match[0]:match[1]==='ref'?link.dataset.equationCaption:'('+link.dataset.equationCaption+')';
+   link.title=direct?'跳转到公式 '+key:'单击预览公式，双击跳转。Enter 预览，Ctrl+Enter 跳转。';
+   if(!target&&direct)link.dataset.missingEquation=key;
    if(!direct)link.setAttribute('aria-expanded','false');
    fragment.append(node.data.slice(start,match.index),link);start=match.index+match[0].length;
   }
   if(start){fragment.append(node.data.slice(start));node.replaceWith(fragment);}
  }
 }
-function jumpToEquation(b){const id=b.dataset.equationRef,turn=current().turns.find(t=>t.id===b.dataset.equationTurn);
- if(!turn)return;
+function jumpToEquation(b,{center=false}={}){const id=b.dataset.equationRef,turn=current().turns.find(t=>t.id===b.dataset.equationTurn);
+ if(!turn){if(!b.dataset.direct)previewEquation(b);return;}
  closeEquationPreview();cancelReadingRestore();
  if(revealFoldedTurn(turn))renderTurns();
  const target=$(id);if(!target?.closest('.answer'))return;
  if(revealHeadingAncestors(turn,target))renderTurns();
- queueReadingNavigation(()=>{const target=$(id);if(target){scrollToReadingTarget(target,'center');target.classList.add('equation-target');saveReading();}});
+ queueReadingNavigation(()=>{const target=$(id);if(!target)return;
+  if(center){scrollToReadingTarget(target,'center');saveReading();return;}
+  const reader=$('reader'),view=reader.getBoundingClientRect(),rect=target.getBoundingClientRect();
+  lastReaderBounds=view;readerRounding=0;chromeScrollOffset=null;
+  const start=rect.top-view.top,end=rect.bottom-view.top,height=reader.clientHeight;
+  const movement=b.dataset.qualified?start-24:start<=0&&end>=height?0:start<0?Math.max(start,end-height):end>height?Math.min(start,end-height):0;
+  if(Math.abs(movement)>.5)reader.scrollTop+=movement;
+  saveReading();
+ });
 }
 let equationPreviewLink=null,equationPreviewAnchor=null;
 function closeEquationPreview(){
@@ -1811,7 +1823,7 @@ function closeEquationPreview(){
  $('equation-preview')?.remove();
 }
 function previewEquation(link,snapshot){
- if(equationPreviewLink===link){if(!snapshot)closeEquationPreview();return;}
+ if(equationPreviewLink===link)return;
  closeEquationPreview();
  const host=snapshot?link.closest('dialog'):document.body;
  if(!host)return;
@@ -1826,13 +1838,14 @@ function previewEquation(link,snapshot){
   const target=$(link.dataset.equationRef),turn=current().turns.find(t=>t.id===link.dataset.equationTurn);
   original=(target?.matches('.math')?target:target?.querySelector('.math'))||
    (turn&&publishedEquationIndex(turn).entries.find(eq=>eq.id===link.dataset.equationRef)?.math);
-  if(!original)return;
  }
  const popup=document.createElement('aside');
  popup.id='equation-preview';popup.setAttribute('aria-label','公式预览');
  if(original){
   const content=original.cloneNode(true);
   content.removeAttribute('id');content.removeAttribute('tabindex');content.dataset.display='true';
+  content.classList.remove('has-reading-horizontal-rail','scroll-active');
+  content.querySelectorAll('.reading-horizontal-rail').forEach(rail=>rail.remove());
   if(content.querySelector('.render-fallback'))content.innerHTML=renderRichText('$$'+content.dataset.tex.replace(/\\(?:label|tag\*?)\{[^{}]+\}/g,'').trim()+'$$',true);
   // SVG glyphs must resolve within the preview even when their original heading is folded.
   for(const def of content.querySelectorAll('svg [id]'))def.id='equation-preview-'+def.id;
@@ -1840,40 +1853,52 @@ function previewEquation(link,snapshot){
    if(attr.localName==='href'&&attr.value.startsWith('#'))attr.value='#equation-preview-'+attr.value.slice(1);
   const body=document.createElement('div'),number=document.createElement('span');
   body.className='equation-preview-body';body.append(content);
-  number.className='equation-number';number.textContent=snapshot?'('+snapshot.caption+')':link.textContent.replace('（','(').replace('）',')');
+  number.className='equation-number';number.textContent='('+(snapshot?.caption??link.dataset.equationCaption)+')';
   popup.append(body,number);host.append(popup);prepareReadingMath(body);
- }else{popup.textContent='未找到引用的公式';host.append(popup);}
- const anchor=link.getBoundingClientRect(),reader=(snapshot?host:$('reader')).getBoundingClientRect(),gap=6;
- popup.style.maxWidth=Math.max(1,reader.width-2*gap)+'px';
- const above=anchor.top-reader.top-gap,below=reader.bottom-anchor.bottom-gap;
- const showAbove=popup.offsetHeight>below&&above>below;
- popup.style.maxHeight=Math.max(32,showAbove?above:below)+'px';
- popup.style.top=(showAbove?anchor.top-gap-popup.offsetHeight:anchor.bottom+gap)+'px';
- popup.style.left=Math.max(reader.left+gap,Math.min(anchor.left,reader.right-popup.offsetWidth-gap))+'px';
+ }else{popup.classList.add('equation-preview-missing');popup.textContent='未找到引用的公式';host.append(popup);}
+ const anchor=link.getBoundingClientRect(),owner=snapshot?host:document.documentElement;
+ const readingWidth=(link.closest('.answer,.revision-preview')??$('reader')).getBoundingClientRect().width;
+ popup.style.maxWidth=Math.max(100,Math.min(owner.clientWidth-16,readingWidth))+'px';
+ popup.style.setProperty('--equation-preview-limit',Math.max(80,owner.clientHeight*.65)+'px');
+ popup.style.maxHeight='var(--equation-preview-limit)';
+ const width=popup.getBoundingClientRect().width,height=popup.getBoundingClientRect().height,gap=3;
+ let top=anchor.bottom+gap;
+ if(top+height>innerHeight&&anchor.top+gap-height>=0)top=anchor.top+gap-height;
+ popup.style.top=Math.max(0,Math.min(top,innerHeight-height))+'px';
+ popup.style.left=Math.max(0,Math.min(anchor.left,innerWidth-width))+'px';
  link.setAttribute('aria-expanded','true');equationPreviewLink=link;equationPreviewAnchor=anchor;
 }
+let equationPress=null;
 $('thread').addEventListener('click',event=>{
  const missing=event.target.closest('[data-missing-equation]');
  if(missing){event.preventDefault();missing.title='未找到公式：'+missing.dataset.missingEquation;return;}
  const link=event.target.closest('[data-equation-ref]');if(!link)return;
  event.preventDefault();
  if(link.dataset.direct)jumpToEquation(link);
- else if(event.detail<=1)previewEquation(link);
-});
-$('thread').addEventListener('dblclick',event=>{
- const link=event.target.closest('[data-equation-ref]');if(!link||link.dataset.direct)return;
- event.preventDefault();jumpToEquation(link);
+ else if(event.detail===0)previewEquation(link);
 });
 $('thread').addEventListener('keydown',event=>{
- const link=event.target.closest('[data-equation-ref]');if(link&&event.ctrlKey&&event.key==='Enter'){event.preventDefault();jumpToEquation(link);}
+ const link=event.target.closest('[data-equation-ref]');
+ if(link&&event.ctrlKey&&!event.shiftKey&&!event.altKey&&!event.metaKey&&event.key==='Enter'){event.preventDefault();jumpToEquation(link);}
 });
-document.addEventListener('pointerdown',event=>{
- if(equationPreviewLink&&!event.target.closest('#equation-preview,[data-equation-ref],[data-history-equation]'))closeEquationPreview();
+document.addEventListener('mousedown',event=>{
+ equationPress=null;
+ const link=event.target.closest('[data-equation-ref]:not([data-direct])');
+ if(equationPreviewLink&&event.target!==equationPreviewLink&&!equationPreviewLink.contains(event.target)&&!event.target.closest('#equation-preview'))closeEquationPreview();
+ if(!link||event.button!==0||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return;
+ event.preventDefault();$('reader').focus({preventScroll:true});
+ if(event.detail===2&&equationPreviewLink===link){jumpToEquation(link);return;}
+ equationPress={link,x:event.clientX,y:event.clientY};
 });
-document.addEventListener('focusin',event=>{
- if(equationPreviewLink&&event.target!==equationPreviewLink&&!event.target.closest('#equation-preview'))closeEquationPreview();
+document.addEventListener('mouseup',event=>{
+ const press=equationPress;equationPress=null;
+ if(press&&press.link.contains(event.target)&&Math.abs(event.clientX-press.x)<=4&&Math.abs(event.clientY-press.y)<=4)
+    previewEquation(press.link);
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeEquationPreview();});
+document.addEventListener('pointercancel',()=>{equationPress=null;});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&equationPreviewLink){closeEquationPreview();event.preventDefault();event.stopImmediatePropagation();}
+},true);
 document.addEventListener('scroll',event=>{
  if(!equationPreviewLink||!event.target.contains?.(equationPreviewLink))return;
  const bounds=equationPreviewLink.getBoundingClientRect();
@@ -1881,6 +1906,7 @@ document.addEventListener('scroll',event=>{
  if(bounds.top!==equationPreviewAnchor.top||bounds.left!==equationPreviewAnchor.left)closeEquationPreview();
 },true);
 window.addEventListener('resize',closeEquationPreview);
+window.addEventListener('blur',closeEquationPreview);
 
 function annotationLayoutChanged(){
  if(!annotationCanDrag||!editing){commitAnnotation();return;}

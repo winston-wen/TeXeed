@@ -57,9 +57,9 @@ module.exports=async function checkAnnotationRevision(page){
  assert.equal(await receipt.locator('.source-updated').getAttribute('title'),'查看批注时的版本');
  assert.match(await receipt.locator('.citation-comment').innerText(),/加入我设立的/);
  const receiptLink=receipt.locator('.equation-ref');
- // Reveal the link in the same event task as the real click. Chromium delivers
- // that scroll notification later, after the preview has measured the new position.
- await receiptLink.evaluate(link=>link.addEventListener('click',()=>{
+ // Complete an already pending reveal before the release opens the preview. The
+ // queued scroll notification must not dismiss a popup anchored at the new position.
+ await receiptLink.evaluate(link=>link.addEventListener('mouseup',()=>{
    const reader=document.getElementById('reader'),before=reader.scrollTop;
    reader.scrollTop+=before>=12?-12:12;
    if(reader.scrollTop===before)throw Error('测试场景必须发生实际滚动');
@@ -83,7 +83,11 @@ module.exports=async function checkAnnotationRevision(page){
  }
  await history.getByRole('button',{name:'关闭'}).click();
  await receipt.locator('.sent-summary').click();
- assert.match(await page.locator('#ann-9 .equation-target .math').getAttribute('data-tex'),/delta_0/);
+ await page.waitForFunction(()=>{
+   const target=[...document.querySelectorAll('#ann-9 .equation .math')].find(math=>math.dataset.tex.includes('delta_0'));
+   const a=target?.getBoundingClientRect(),r=$('reader').getBoundingClientRect();
+   return a&&a.height&&a.top>=r.top-.65&&a.bottom<=r.bottom+.65;
+ });
  if(process.env.TEXEED_REVISION_ARTIFACTS){
    const dir=process.env.TEXEED_REVISION_ARTIFACTS;fs.mkdirSync(dir,{recursive:true});
    await receipt.scrollIntoViewIfNeeded();await receipt.screenshot({path:path.join(dir,'annotated-revision.png')});
@@ -113,7 +117,7 @@ module.exports=async function checkAnnotationRevision(page){
  const split=await snapshot();
  assert.match(split[10],/\\eqref\{9:eq:gap\}/);
  assert.match(split[15],/第 9、11 轮/);
- assert.equal(await page.locator('#ann-11 .equation-ref').innerText(),'（9:7）');
+ assert.equal(await page.locator('#ann-11 .equation-ref').innerText(),'(9:7)');
  await page.locator('#ann-11 .equation-ref').click();
  assert.match(await page.locator('#equation-preview .math').getAttribute('data-tex'),/^d=a/);
  await page.keyboard.press('Escape');

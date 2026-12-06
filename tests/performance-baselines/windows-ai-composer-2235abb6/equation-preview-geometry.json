@@ -1,0 +1,1116 @@
+{
+  "single-same-dark": {
+    "name": "single-same-dark",
+    "label": "(1)",
+    "surfaceDip": [
+      0,
+      0,
+      203.21999990000003,
+      41.8217775334625
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      13,
+      9,
+      150.05999990000004,
+      23.8217775334625
+    ],
+    "formulaBaselineDip": 26.646772399862503,
+    "numberDip": [
+      175.05999990000004,
+      9,
+      15.16,
+      23.8217775334625
+    ],
+    "numberInkDip": [
+      175.59320308460468,
+      16.269521713256836,
+      14.091695725917816,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      175.05999990000004,
+      25.295888766731252
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      150.05999990000004,
+      23.8217775334625
+    ],
+    "viewportDip": [
+      150.05999990000004,
+      23.8217775334625
+    ],
+    "scrollRangeDip": [
+      0,
+      0
+    ],
+    "scrollOffsetDip": [
+      0,
+      0
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      }
+    ]
+  },
+  "single-cross-dark": {
+    "name": "single-cross-dark",
+    "label": "(2:1)",
+    "surfaceDip": [
+      0,
+      0,
+      211.86224633333336,
+      41.8217775334625
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      13,
+      9,
+      148.58891300000002,
+      23.8217775334625
+    ],
+    "formulaBaselineDip": 26.646772399862503,
+    "numberDip": [
+      173.58891300000002,
+      9,
+      25.273333333333333,
+      23.8217775334625
+    ],
+    "numberInkDip": [
+      174.12211618460466,
+      16.269521713256836,
+      24.205696046352386,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      173.58891300000002,
+      25.295888766731252
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      148.58891300000002,
+      23.8217775334625
+    ],
+    "viewportDip": [
+      148.58891300000002,
+      23.8217775334625
+    ],
+    "scrollRangeDip": [
+      0,
+      0
+    ],
+    "scrollOffsetDip": [
+      0,
+      0
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      }
+    ]
+  },
+  "aligned-same-dark": {
+    "name": "aligned-same-dark",
+    "label": "(2)",
+    "surfaceDip": [
+      0,
+      0,
+      295.4258315,
+      81.1135208
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      13,
+      9,
+      242.26583150000002,
+      63.1135208
+    ],
+    "formulaBaselineDip": 45.7317604,
+    "numberDip": [
+      267.2658315,
+      9,
+      15.16,
+      63.1135208
+    ],
+    "numberInkDip": [
+      267.79903468460464,
+      35.9153938293457,
+      14.091695725917816,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      267.2658315,
+      44.9417604
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      242.26583150000002,
+      63.1135208
+    ],
+    "viewportDip": [
+      242.26583150000002,
+      63.1135208
+    ],
+    "scrollRangeDip": [
+      0,
+      0
+    ],
+    "scrollOffsetDip": [
+      0,
+      0
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      }
+    ]
+  },
+  "aligned-cross-dark": {
+    "name": "aligned-cross-dark",
+    "label": "(2:2)",
+    "surfaceDip": [
+      0,
+      0,
+      308.26686593333335,
+      81.1135208
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      13,
+      9,
+      244.99353260000004,
+      63.1135208
+    ],
+    "formulaBaselineDip": 45.7317604,
+    "numberDip": [
+      269.9935326,
+      9,
+      25.273333333333333,
+      63.1135208
+    ],
+    "numberInkDip": [
+      270.5267357846046,
+      35.9153938293457,
+      24.205696046352386,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      269.9935326,
+      44.9417604
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      244.9935326,
+      63.1135208
+    ],
+    "viewportDip": [
+      244.99353260000004,
+      63.1135208
+    ],
+    "scrollRangeDip": [
+      0,
+      0
+    ],
+    "scrollOffsetDip": [
+      0,
+      0
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      }
+    ]
+  },
+  "wide-dark": {
+    "name": "wide-dark",
+    "label": "(3)",
+    "surfaceDip": [
+      0,
+      0,
+      696,
+      47.4697583731625
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      13,
+      9,
+      1408.255949,
+      17.4697583731625
+    ],
+    "formulaBaselineDip": 22.0749931,
+    "numberDip": [
+      667.84,
+      9,
+      15.16,
+      29.4697583731625
+    ],
+    "numberInkDip": [
+      668.3732031846047,
+      19.0935115814209,
+      14.091695725917816,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      667.84,
+      28.11987918658125
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      642.84,
+      29.4697583731625
+    ],
+    "viewportDip": [
+      642.84,
+      17.4697583731625
+    ],
+    "scrollRangeDip": [
+      765.4159490000001,
+      0
+    ],
+    "scrollOffsetDip": [
+      0,
+      0
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Visible",
+        "boundsDip": [
+          13,
+          26.4697583731625,
+          642.84,
+          12
+        ],
+        "thumbDip": [
+          [
+            13,
+            26.4697583731625,
+            293.44329480265526,
+            12
+          ]
+        ]
+      }
+    ]
+  },
+  "wide-dark-scrolled": {
+    "name": "wide-dark-scrolled",
+    "label": "(3)",
+    "surfaceDip": [
+      0,
+      0,
+      696,
+      47.4697583731625
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      -74.62715132847988,
+      9,
+      1408.255949,
+      17.4697583731625
+    ],
+    "formulaBaselineDip": 22.0749931,
+    "numberDip": [
+      667.84,
+      9,
+      15.16,
+      29.4697583731625
+    ],
+    "numberInkDip": [
+      668.3732031846047,
+      19.0935115814209,
+      14.091695725917816,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      667.84,
+      28.11987918658125
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      642.84,
+      29.4697583731625
+    ],
+    "viewportDip": [
+      642.84,
+      17.4697583731625
+    ],
+    "scrollRangeDip": [
+      765.4159490000001,
+      0
+    ],
+    "scrollOffsetDip": [
+      87.62715132847988,
+      0
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Visible",
+        "boundsDip": [
+          13,
+          26.4697583731625,
+          642.84,
+          12
+        ],
+        "thumbDip": [
+          [
+            53,
+            26.4697583731625,
+            293.44329480265526,
+            12
+          ]
+        ]
+      }
+    ]
+  },
+  "tall-light": {
+    "name": "tall-light",
+    "label": "(4)",
+    "surfaceDip": [
+      0,
+      0,
+      206.3284465,
+      302.90000000000003
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      13,
+      9,
+      139.16844650000002,
+      616.79
+    ],
+    "formulaBaselineDip": 322.57000000000005,
+    "numberDip": [
+      178.16844650000002,
+      9,
+      15.16,
+      284.90000000000003
+    ],
+    "numberInkDip": [
+      178.70164968460466,
+      146.8086395263672,
+      14.091695725917816,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      178.16844650000002,
+      155.83500000000004
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      153.16844650000002,
+      284.90000000000003
+    ],
+    "viewportDip": [
+      139.16844650000002,
+      284.90000000000003
+    ],
+    "scrollRangeDip": [
+      0,
+      331.88999999999993
+    ],
+    "scrollOffsetDip": [
+      0,
+      0
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Visible",
+        "boundsDip": [
+          152.16844650000002,
+          9,
+          14,
+          284.90000000000003
+        ],
+        "thumbDip": [
+          [
+            152.16844650000002,
+            9,
+            14,
+            131.59748050389928
+          ]
+        ]
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      }
+    ]
+  },
+  "tall-light-scrolled": {
+    "name": "tall-light-scrolled",
+    "label": "(4)",
+    "surfaceDip": [
+      0,
+      0,
+      206.3284465,
+      302.90000000000003
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": [
+      13,
+      -45.123376623376615,
+      139.16844650000002,
+      616.79
+    ],
+    "formulaBaselineDip": 268.44662337662345,
+    "numberDip": [
+      178.16844650000002,
+      9,
+      15.16,
+      284.90000000000003
+    ],
+    "numberInkDip": [
+      178.70164968460466,
+      146.8086395263672,
+      14.091695725917816,
+      11.806640625
+    ],
+    "numberBaselineDip": [
+      178.16844650000002,
+      155.83500000000004
+    ],
+    "missingDip": null,
+    "scrollViewerDip": [
+      13,
+      9,
+      153.16844650000002,
+      284.90000000000003
+    ],
+    "viewportDip": [
+      139.16844650000002,
+      284.90000000000003
+    ],
+    "scrollRangeDip": [
+      0,
+      331.88999999999993
+    ],
+    "scrollOffsetDip": [
+      0,
+      54.123376623376615
+    ],
+    "bars": [
+      {
+        "orientation": "Vertical",
+        "visibility": "Visible",
+        "boundsDip": [
+          152.16844650000002,
+          9,
+          14,
+          284.90000000000003
+        ],
+        "thumbDip": [
+          [
+            152.16844650000002,
+            34,
+            14,
+            131.59748050389928
+          ]
+        ]
+      },
+      {
+        "orientation": "Horizontal",
+        "visibility": "Collapsed",
+        "boundsDip": null,
+        "thumbDip": []
+      }
+    ]
+  },
+  "missing-same": {
+    "name": "missing-same",
+    "label": "(ghost ?)",
+    "surfaceDip": [
+      0,
+      0,
+      170,
+      41.400000000000006
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": null,
+    "formulaBaselineDip": null,
+    "numberDip": null,
+    "numberInkDip": null,
+    "numberBaselineDip": null,
+    "missingDip": [
+      13,
+      9,
+      144,
+      23.400000000000006
+    ],
+    "scrollViewerDip": null,
+    "viewportDip": null,
+    "scrollRangeDip": null,
+    "scrollOffsetDip": null,
+    "bars": []
+  },
+  "missing-cross": {
+    "name": "missing-cross",
+    "label": "(66:1 ?)",
+    "surfaceDip": [
+      0,
+      0,
+      170,
+      41.400000000000006
+    ],
+    "borderDip": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "paddingDip": [
+      12,
+      8,
+      12,
+      8
+    ],
+    "formulaDip": null,
+    "formulaBaselineDip": null,
+    "numberDip": null,
+    "numberInkDip": null,
+    "numberBaselineDip": null,
+    "missingDip": [
+      13,
+      9,
+      144,
+      23.400000000000006
+    ],
+    "scrollViewerDip": null,
+    "viewportDip": null,
+    "scrollRangeDip": null,
+    "scrollOffsetDip": null,
+    "bars": []
+  },
+  "edge-center": {
+    "name": "edge-center",
+    "dpi": 192,
+    "placement": "Bottom",
+    "placementRectangleDip": [
+      5,
+      28.126666666666665,
+      0,
+      28.12666666666667
+    ],
+    "requestedOffsetsDip": [
+      0,
+      3
+    ],
+    "anchorTopPx": [
+      175,
+      449
+    ],
+    "anchorBottomPx": [
+      175,
+      505
+    ],
+    "belowCandidatePx": [
+      175,
+      511
+    ],
+    "popupPx": [
+      175,
+      511,
+      617,
+      162
+    ],
+    "nativeShiftFromBelowPx": [
+      0,
+      0
+    ],
+    "nativeShiftFromBelowDip": [
+      0,
+      0
+    ],
+    "popupTopRelativeAnchorTopPx": 62,
+    "popupBottomRelativeAnchorTopPx": 224,
+    "workAreaPx": [
+      0,
+      0,
+      2704,
+      1602
+    ],
+    "monitorPx": [
+      0,
+      0,
+      2704,
+      1698
+    ],
+    "parentWindowPx": [
+      63,
+      94,
+      1220,
+      1060
+    ]
+  },
+  "edge-right": {
+    "name": "edge-right",
+    "dpi": 192,
+    "placement": "Bottom",
+    "placementRectangleDip": [
+      5,
+      28.126666666666665,
+      0,
+      28.12666666666667
+    ],
+    "requestedOffsetsDip": [
+      0,
+      3
+    ],
+    "anchorTopPx": [
+      2649,
+      449
+    ],
+    "anchorBottomPx": [
+      2649,
+      505
+    ],
+    "belowCandidatePx": [
+      2649,
+      511
+    ],
+    "popupPx": [
+      2087,
+      511,
+      617,
+      162
+    ],
+    "nativeShiftFromBelowPx": [
+      -562,
+      0
+    ],
+    "nativeShiftFromBelowDip": [
+      -281,
+      0
+    ],
+    "popupTopRelativeAnchorTopPx": 62,
+    "popupBottomRelativeAnchorTopPx": 224,
+    "workAreaPx": [
+      0,
+      0,
+      2704,
+      1602
+    ],
+    "monitorPx": [
+      0,
+      0,
+      2704,
+      1698
+    ],
+    "parentWindowPx": [
+      2537,
+      94,
+      1220,
+      1060
+    ]
+  },
+  "edge-bottom": {
+    "name": "edge-bottom",
+    "dpi": 192,
+    "placement": "Bottom",
+    "placementRectangleDip": [
+      5,
+      28.126666666666665,
+      0,
+      28.12666666666667
+    ],
+    "requestedOffsetsDip": [
+      0,
+      3
+    ],
+    "anchorTopPx": [
+      175,
+      1558
+    ],
+    "anchorBottomPx": [
+      175,
+      1614
+    ],
+    "belowCandidatePx": [
+      175,
+      1620
+    ],
+    "popupPx": [
+      175,
+      1402,
+      617,
+      162
+    ],
+    "nativeShiftFromBelowPx": [
+      0,
+      -218
+    ],
+    "nativeShiftFromBelowDip": [
+      0,
+      -109
+    ],
+    "popupTopRelativeAnchorTopPx": -156,
+    "popupBottomRelativeAnchorTopPx": 6,
+    "workAreaPx": [
+      0,
+      0,
+      2704,
+      1602
+    ],
+    "monitorPx": [
+      0,
+      0,
+      2704,
+      1698
+    ],
+    "parentWindowPx": [
+      63,
+      1203,
+      1220,
+      1060
+    ]
+  },
+  "edge-right-bottom": {
+    "name": "edge-right-bottom",
+    "dpi": 192,
+    "placement": "Bottom",
+    "placementRectangleDip": [
+      5,
+      28.126666666666665,
+      0,
+      28.12666666666667
+    ],
+    "requestedOffsetsDip": [
+      0,
+      3
+    ],
+    "anchorTopPx": [
+      2649,
+      1558
+    ],
+    "anchorBottomPx": [
+      2649,
+      1614
+    ],
+    "belowCandidatePx": [
+      2649,
+      1620
+    ],
+    "popupPx": [
+      2087,
+      1402,
+      617,
+      162
+    ],
+    "nativeShiftFromBelowPx": [
+      -562,
+      -218
+    ],
+    "nativeShiftFromBelowDip": [
+      -281,
+      -109
+    ],
+    "popupTopRelativeAnchorTopPx": -156,
+    "popupBottomRelativeAnchorTopPx": 6,
+    "workAreaPx": [
+      0,
+      0,
+      2704,
+      1602
+    ],
+    "monitorPx": [
+      0,
+      0,
+      2704,
+      1698
+    ],
+    "parentWindowPx": [
+      2537,
+      1203,
+      1220,
+      1060
+    ]
+  },
+  "between-workarea-and-monitor": {
+    "name": "between-workarea-and-monitor",
+    "dpi": 192,
+    "placement": "Bottom",
+    "placementRectangleDip": [
+      5,
+      28.126666666666665,
+      0,
+      28.12666666666667
+    ],
+    "requestedOffsetsDip": [
+      0,
+      3
+    ],
+    "anchorTopPx": [
+      175,
+      1462
+    ],
+    "anchorBottomPx": [
+      175,
+      1518
+    ],
+    "belowCandidatePx": [
+      175,
+      1524
+    ],
+    "popupPx": [
+      175,
+      1524,
+      617,
+      162
+    ],
+    "nativeShiftFromBelowPx": [
+      0,
+      0
+    ],
+    "nativeShiftFromBelowDip": [
+      0,
+      0
+    ],
+    "popupTopRelativeAnchorTopPx": 62,
+    "popupBottomRelativeAnchorTopPx": 224,
+    "workAreaPx": [
+      0,
+      0,
+      2704,
+      1602
+    ],
+    "monitorPx": [
+      0,
+      0,
+      2704,
+      1698
+    ],
+    "parentWindowPx": [
+      63,
+      1107,
+      1220,
+      1060
+    ]
+  },
+  "local-window-edge": {
+    "name": "local-window-edge",
+    "dpi": 192,
+    "placement": "Bottom",
+    "placementRectangleDip": [
+      126.35333333333334,
+      66.25333333333333,
+      0,
+      28.12666666666667
+    ],
+    "requestedOffsetsDip": [
+      0,
+      3
+    ],
+    "anchorTopPx": [
+      418,
+      525
+    ],
+    "anchorBottomPx": [
+      418,
+      582
+    ],
+    "belowCandidatePx": [
+      418,
+      588
+    ],
+    "popupPx": [
+      418,
+      588,
+      413,
+      611
+    ],
+    "nativeShiftFromBelowPx": [
+      0,
+      0
+    ],
+    "nativeShiftFromBelowDip": [
+      0,
+      0
+    ],
+    "popupTopRelativeAnchorTopPx": 63,
+    "popupBottomRelativeAnchorTopPx": 674,
+    "workAreaPx": [
+      0,
+      0,
+      2704,
+      1602
+    ],
+    "monitorPx": [
+      0,
+      0,
+      2704,
+      1698
+    ],
+    "parentWindowPx": [
+      63,
+      94,
+      1220,
+      940
+    ]
+  }
+}

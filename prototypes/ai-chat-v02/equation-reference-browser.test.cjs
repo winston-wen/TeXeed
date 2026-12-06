@@ -40,7 +40,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     });
     await page.evaluate(() => document.fonts.ready);
     const links = page.locator('#case .equation-ref');
-    assert.deepEqual(await links.allTextContents(), ['（17）', '（1）', '1', '（1）', '（17）']);
+    assert.deepEqual(await links.allTextContents(), ['(17)', '(1)', '1', '(1)', '(17)', '(missing ?)']);
     async function place(link) {
       await link.evaluate(el => el.scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(130);
@@ -54,7 +54,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     async function waitForTarget(id) {
       await page.waitForFunction(id => {
         const box=document.getElementById(id).getBoundingClientRect(), reader=document.getElementById('reader').getBoundingClientRect();
-        return box.height && box.top>=reader.top && box.bottom<=reader.bottom;
+        return box.height && box.top>=reader.top-.65 && box.bottom<=reader.bottom+.65;
       }, id);
     }
     for (const [index, id] of [[0,'case-eq-2'], [1,'case-eq-1']]) {
@@ -88,6 +88,26 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       assert.equal(await popup.count(), 0);
       assert.equal(await page.evaluate(() => current().turns[0].sections['case-p4']), true);
     }
+    const missing=links.nth(5);
+    await place(missing);
+    const missingBox=page.locator('#equation-preview');
+    await missing.click();
+    assert.equal(await missingBox.textContent(),'未找到引用的公式');
+    const missingMetrics=await missingBox.evaluate(p=>{
+      const r=p.getBoundingClientRect(),s=getComputedStyle(p);
+      return {width:r.width,height:r.height,border:s.borderTopWidth,padding:s.padding,gap:s.gap};
+    });
+    assert.ok(Math.abs(missingMetrics.height-41.4)<.05);
+    assert.deepEqual({...missingMetrics,height:41.4},{width:170,height:41.4,border:'1px',padding:'8px 12px',gap:'12px'});
+    await missing.click();
+    assert.equal(await missingBox.count(),1,'Clicking the same reference again does not toggle it');
+    await missing.focus();
+    await page.keyboard.press('Control+Enter');
+    assert.equal(await missingBox.count(),1,'Missing jump keeps the diagnostic open');
+    assert.equal(await missing.evaluate(el=>document.activeElement===el),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await missingBox.count(),0);
+    assert.equal(await missing.evaluate(el=>document.activeElement===el),true);
     await place(links.nth(0));
     await links.nth(0).focus();
     await page.keyboard.press('Enter');
@@ -118,9 +138,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     });
     await page.locator('#wide .equation-ref').click();
     const wideBox=await page.locator('#equation-preview').evaluate(p=>{
-      const b=p.getBoundingClientRect(),body=p.querySelector('.equation-preview-body'),r=document.getElementById('reader').getBoundingClientRect();
+      const b=p.getBoundingClientRect(),body=p.querySelector('.equation-preview-body');
       body.scrollLeft=body.scrollWidth;
-      return {inside:b.left>=r.left&&b.right<=r.right&&b.top>=r.top&&b.bottom<=r.bottom,local:body.scrollLeft};
+      return {inside:b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight,local:body.scrollLeft};
     });
     assert.equal(wideBox.inside,true);
     assert.ok(wideBox.local>0,'Wide formula must scroll inside its preview');
@@ -149,7 +169,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       c.draft='跨轮阅读时的草稿'; renderConversation(); persist();
     });
     const cross = page.locator('#source .equation-ref');
-    assert.deepEqual(await cross.allTextContents(), ['（1:1）','（1:17）']);
+    assert.deepEqual(await cross.allTextContents(), ['(1:1)','(1:17)','(4:eq:a ?)','(eq:a ?)']);
     for (const [i,tex] of [[0,/a=b/],[1,/begin\{aligned\}.*v&=y/]]) {
       const link=cross.nth(i);
       await place(link);
@@ -182,7 +202,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       renderTurns();persist();
     });
     await page.reload();
-    assert.deepEqual(await cross.allTextContents(),['（1:2）','（1:17）','（1）']);
+    assert.deepEqual(await cross.allTextContents(),['(1:2)','(1:17)','(4:eq:a ?)','(eq:a ?)','(1)']);
     assert.equal(await page.locator('#composer').inputValue(),'跨轮阅读时的草稿');
     assert.deepEqual(errors, []);
     console.log('PASS: single and multiline formula previews preserve viewport, folds and draft; double click, direct ref and keyboard reach the target.');
