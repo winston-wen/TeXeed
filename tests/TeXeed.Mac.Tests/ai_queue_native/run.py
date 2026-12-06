@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import shutil
 import statistics
 import subprocess
 import tempfile
@@ -25,11 +26,14 @@ def build(source_root, directory, optimize=False):
     executable.parent.mkdir(parents=True)
     (app / 'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='org.texeed.AIQueueProbe', CFBundleExecutable='AIQueueProbe', CFBundlePackageType='APPL')))
     sources = source_root / 'src/TeXeed.Mac/Sources/TeXeedMac'
-    flags = ['-O'] if optimize else []
+    flags = ['-O', '-j', '4'] if optimize else ['-j', '8']
     probe = directory / 'Probe.swift'
     probe.write_bytes((HERE / 'Probe.swift').read_bytes())
     subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', *flags, *map(str, sorted(
         file for file in sources.glob('*.swift') if file.name != 'AppDelegate.swift')), str(probe), '-o', executable], check=True)
+    fonts = app / 'Resources' / 'Assets' / 'Fonts'
+    fonts.mkdir(parents=True)
+    shutil.copy2(ROOT / 'src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf', fonts)
     return executable
 
 
@@ -46,10 +50,22 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
         dict(Id='older', Kind='queue', Prompt='older question', State='dispatching', DispatchTurnId='missing', Entries=[]),
         dict(Id='later', Kind='queue', Prompt='waiting behind older question', State='pending', Entries=[]),
     ])
+    marks = ['卷首正文保持不动。'] + [f'队列定位：第 {index} 段。' for index in range(1, 72)]
+    answer = '\n\n'.join(marks)
+    stamp = '2026-12-07T05:00:00Z'
+    long_turn = dict(Id='reference-history', Question='长会话定位夹具', Answer=answer, CreatedAt=stamp, SentAt=stamp,
+                     AnsweredAt=stamp, Segments=[dict(Id='history-answer', Kind='final', Text=answer, CreatedAt=stamp)])
     notebook.write_text(json.dumps(dict(ActiveConversationId='one', Conversations=[
-        dict(Id='one', Title='Queue fixture'),
+        dict(Id='one', Title='Queue fixture', Turns=[long_turn]),
         dict(Id='two', Title='Legacy fixture', Draft='second conversation draft', __texeed_followups_v1=legacy),
     ])))
+    local_fonts = Path.home() / 'Library/Application Support/TeXeed/Fonts/WindowsUI'
+    if local_fonts.is_dir():
+        target = home / 'Library/Application Support/TeXeed/Fonts/WindowsUI'
+        target.mkdir(parents=True)
+        for face in ('segoeui.ttf', 'msyh.ttc'):
+            if (local_fonts / face).is_file():
+                shutil.copy2(local_fonts / face, target)
     print(f'Evidence: {run}', flush=True)
     executable = executable or build(ROOT, run)
 
@@ -111,10 +127,12 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
         subprocess.run(args, check=True, env=env, timeout=55)
         assert len(sent) == expected_requests, f'Expected {expected_requests} actual loopback requests, saw {len(sent)}'
         conversation = json.loads(notebook.read_text())['Conversations'][0]
+        assert conversation['Turns'][0]['Id'] == 'reference-history'
+        turns = conversation['Turns'][1:]
         if steering:
             assert conversation['Draft'] == 'unsubmitted draft'
-            assert [turn['Prompt'] for turn in conversation['Turns']] == ['request 0', 'request 1']
-            for index, turn in enumerate(conversation['Turns']):
+            assert [turn['Prompt'] for turn in turns] == ['request 0', 'request 1']
+            for index, turn in enumerate(turns):
                 instruction = ['direct steering', 'converted steering'][index]
                 resumes = sent[2 * index + 1]['input']
                 assert any(f'partial {index}' in json.dumps(item) for item in resumes), resumes
@@ -124,14 +142,14 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
             durable = conversation['__texeed_followups_v1']['Items']
             assert len(durable) == 2 and all(item['State'] == 'accepted' for item in durable), durable
             assert [record['Id'] for record in durable] == [turn['__texeed_steering_history_v1'][0]['Id']
-                                                         for turn in conversation['Turns']]
+                                                         for turn in turns]
             return json.loads((run / 'metrics.json').read_text())
         if expected_requests == 3:
             assert conversation['Draft'] == 'independent current draft'
-            assert [turn['Prompt'] for turn in conversation['Turns']] == ['initial run', 'queued 1', 'queued 2 revised']
-            assert conversation['Turns'][1]['EndReason'] == 'user' and '__texeed_followups_v1' not in conversation
+            assert [turn['Prompt'] for turn in turns] == ['initial run', 'queued 1', 'queued 2 revised']
+            assert turns[1]['EndReason'] == 'user' and '__texeed_followups_v1' not in conversation
         else:
-            assert conversation['Draft'] == '' and [turn['Prompt'] for turn in conversation['Turns']] == ['initial run']
+            assert conversation['Draft'] == '' and [turn['Prompt'] for turn in turns] == ['initial run']
         return json.loads((run / 'metrics.json').read_text())
     finally:
         server.shutdown()
@@ -139,7 +157,7 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
         server.server_close()
 
 
-def compare(bridge, output, baseline, dotnet, rounds):
+def compare(bridge, output, baseline, dotnet, rounds, shared_bridge=False):
     output.mkdir(parents=True, exist_ok=True)
     builds = Path(tempfile.mkdtemp(prefix='benchmark-', dir=output.resolve()))
     old = builds / 'previous'
@@ -150,15 +168,21 @@ def compare(bridge, output, baseline, dotnet, rounds):
     with ThreadPoolExecutor(max_workers=3) as pool:
         baseline_build = pool.submit(build, old, old, True)
         active_build = pool.submit(build, ROOT, builds, True)
-        bridge_build = pool.submit(subprocess.run, [dotnet, 'build', 'src/TeXeed.Mac.Bridge/TeXeed.Mac.Bridge.csproj',
-                                                   '-c', 'Release', '-r', 'osx-arm64', '-o', old_runtime], cwd=old, check=True)
+        bridge_build = None if shared_bridge else pool.submit(
+            subprocess.run, [dotnet, 'build', 'src/TeXeed.Mac.Bridge/TeXeed.Mac.Bridge.csproj',
+                             '-c', 'Release', '-r', 'osx-arm64', '-o', old_runtime], cwd=old, check=True)
         baseline_app = baseline_build.result()
         candidate_app = active_build.result()
-        bridge_build.result()
+        if bridge_build:
+            bridge_build.result()
     old_view = old / 'src/TeXeed.Mac/Sources/TeXeedMac/AIWorkspaceView.swift'
     previous_requests = 3 if 'onEnqueue' in old_view.read_text() else 1
-    versions = [('previous', baseline_app, old_runtime / 'TeXeed.Mac.Bridge', previous_requests),
-                ('candidate', candidate_app, bridge, 3)]
+    compare_apps(bridge, builds, baseline, dotnet, rounds, baseline_app, candidate_app,
+                 bridge if shared_bridge else old_runtime / 'TeXeed.Mac.Bridge', previous_requests)
+
+
+def compare_apps(bridge, builds, baseline, dotnet, rounds, baseline_app, candidate_app, old_bridge, previous_requests=3):
+    versions = [('previous', baseline_app, old_bridge, previous_requests), ('candidate', candidate_app, bridge, 3)]
     rows = []
     for count in range(rounds + 2):
         for name, executable, backend, requests in (versions if count % 2 == 0 else reversed(versions)):
@@ -169,7 +193,7 @@ def compare(bridge, output, baseline, dotnet, rounds):
         samples = [row for row in rows if row['version'] == name and not row['warmup']]
         medians[name] = {key: round(statistics.median(row[key] for row in samples), 2)
                          for key in samples[0] if key not in ('version', 'round', 'warmup')}
-    result = dict(baseline=baseline, macOS=subprocess.check_output(['sw_vers', '-productVersion'], text=True).strip(),
+    result = dict(baseline=baseline, sharedBridge=bridge.resolve() == old_bridge.resolve(), macOS=subprocess.check_output(['sw_vers', '-productVersion'], text=True).strip(),
                   hardware=subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip(),
                   swift=subprocess.check_output(['xcrun', 'swiftc', '--version'], text=True).splitlines()[0],
                   dotnet=subprocess.check_output([dotnet, '--version'], text=True).strip(), medians=medians, samples=rows)
@@ -182,6 +206,8 @@ if __name__ == '__main__':
     parser.add_argument('bridge', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/ai-queue-native')
     parser.add_argument('--benchmark', metavar='BASELINE', help='Pair the same normal send with a historical source revision')
+    parser.add_argument('--shared-bridge', action='store_true',
+                        help='Use one verified-identical backend for both source revisions')
     parser.add_argument('--steering', action='store_true', help='Click real AppKit steer and convert controls against local SSE')
     parser.add_argument('--dotnet', default='dotnet')
     parser.add_argument('--rounds', type=int, default=5)
@@ -189,6 +215,6 @@ if __name__ == '__main__':
     if args.rounds < 1:
         parser.error('--rounds must be at least one')
     if args.benchmark:
-        compare(args.bridge, args.output, args.benchmark, args.dotnet, args.rounds)
+        compare(args.bridge, args.output, args.benchmark, args.dotnet, args.rounds, args.shared_bridge)
     else:
         run(args.bridge, args.output, steering=args.steering, expected_requests=4 if args.steering else 3)

@@ -514,6 +514,7 @@ enum AIKeychain {
         }
         revisionSurface?.applyTheme(palette)
         bookmarkShelf?.applyTheme(palette)
+        followUps?.applyTheme(palette)
         let paper = composerPaper
         composer.backgroundColor = paper
         if let composerPanel { paint(composerPanel, paper) }
@@ -784,7 +785,13 @@ enum AIKeychain {
         followUps?.setSteering(available: canSteer, dispatching: steerDispatches, accepted: steerReceipts)
     }
 
-    func acceptQueuedMessage(_ id: String) { followUps?.accepted(id) }
+    func acceptQueuedMessage(_ id: String) {
+        historyRevealPending = false
+        practiceWidthAnchor = nil
+        cancelWidthReadingRestore()
+        followsLiveReply = true
+        followUps?.accepted(id)
+    }
     func finishEditingQueuedMessage(_ id: String) { followUps?.finishEdit(id) }
 
     private var bookmarkableLiveTurn: String? {
@@ -1276,6 +1283,7 @@ enum AIKeychain {
         panel.onChange = { [weak self] in self?.onFollowUpAction?($0) }
         stack.insertArrangedSubview(panel, at: index)
         panel.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        panel.applyTheme(palette)
         panel.setSaving(savingFollowUps)
         followUps = panel
         updateSteeringRows()

@@ -918,12 +918,81 @@ function hideReadingMenus(restore=true){
 function closePopups(closeEditor=false){hideReadingMenus();composerOptions?.close(false);closeComposerItems();composerChoices?.close();if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function renderComposerFollowUps(){
- const pending=current().prototypeFollowUps||[];
- $('composer-follow-ups').hidden=pending.length===0;
- $('resume-composer-queue').hidden=!!running||pending.length===0;
- $('composer-queue-items').replaceChildren(...pending.map(entry=>{
-  const row=document.createElement('li');row.textContent=entry.prompt;return row;
- }));
+ const conversation=current(),pending=conversation.prototypeFollowUps||[];
+ const paused=conversation.prototypeQueuePaused??(!running&&pending.length>0);
+ const list=$('composer-queue-items'),resume=$('resume-composer-queue');
+ $('composer-follow-ups').hidden=!pending.length;
+ $('composer-queue-heading').textContent=paused?'待处理消息 · 已暂停':'待处理消息';
+ resume.hidden=!paused||!pending.some(item=>!item.state||item.state==='pending');
+ const retained=new Map([...list.children].map(row=>[row.dataset.id,row]));
+ const rows=pending.map(entry=>{
+  let row=retained.get(entry.id);
+  if(row?.dataset.editing==='true'&&row.dataset.conversation===conversation.id)return row;
+  const phase=entry.state==='dispatching'&&!running?'unknown':entry.state||'pending',kind=entry.kind||'queue',canSteer=!!running&&kind==='queue'&&phase==='pending';
+  const stamp=JSON.stringify([entry.prompt,phase,kind,canSteer]);
+  if(row?.dataset.stamp===stamp)return row;
+  row=document.createElement('li');row.className='composer-queue-row';row.dataset.id=entry.id;row.dataset.stamp=stamp;row.dataset.conversation=conversation.id;
+  const add=(action,text,label,fire,enabled=true)=>{
+   const button=document.createElement('button');button.type='button';button.dataset.action=action;button.textContent=text;
+   button.title=label;button.setAttribute('aria-label',label);button.disabled=!enabled;button.onclick=fire;row.append(button);
+  };
+  const change=(update)=>mutateComposerQueue(conversation,update);
+  const swap=offset=>change(items=>{
+   const from=items.findIndex(item=>item.id===entry.id),to=from+offset;
+   if(from<0||to<0||to>=items.length)return null;
+   [items[from],items[to]]=[items[to],items[from]];return items;
+  });
+  add('remove','×','删除这条待处理消息',()=>change(items=>items.filter(item=>item.id!==entry.id)),phase!=='dispatching'&&(kind!=='steer'||phase!=='pending'));
+  if(phase==='failed'||phase==='unknown')add('retry','重试',kind==='steer'?'将此消息作为下一轮排队发送':'确认后再次发送',()=>change(items=>items.map(item=>item.id===entry.id?{...item,kind:'queue',state:'pending'}:item)));
+  if(kind==='queue'&&phase==='pending'){
+   if(canSteer)add('convert','转为引导','将排队消息交给当前任务',()=>convertComposerFollowUp(conversation,entry));
+   add('down','↓','下移',()=>swap(1));add('up','↑','上移',()=>swap(-1));
+   add('edit','编辑','编辑消息文字',()=>{
+    const editor=document.createElement('div');editor.className='composer-queue-edit';
+    const input=document.createElement('textarea');input.rows=1;input.value=entry.prompt;input.setAttribute('aria-label','编辑排队消息');
+    const save=document.createElement('button');save.type='button';save.textContent='保存';save.setAttribute('aria-label','保存消息文字');
+    save.onclick=()=>{
+     row.dataset.editing='false';delete row.dataset.stamp;
+     if(!change(items=>items.map(item=>item.id===entry.id?{...item,prompt:input.value.trim()}:item)))row.dataset.editing='true';
+    };
+    editor.append(input,save);row.replaceChildren(editor);row.dataset.editing='true';input.focus();
+   });
+  }
+  const name=document.createElement('span');name.className='composer-queue-label';name.title=entry.error??entry.prompt;
+  name.textContent=(kind==='steer'?'引导':'排队')+' · '+(phase==='unknown'?'结果未知':phase==='failed'?'失败':kind==='steer'&&phase==='dispatching'?'发送中':'等待')+'  '+(entry.prompt||'引用与附件');
+  row.append(name);return row;
+ });
+ for(let index=0;index<rows.length;index++)if(list.children[index]!==rows[index])list.insertBefore(rows[index],list.children[index]??null);
+ for(const row of [...list.children])if(!rows.includes(row))row.remove();
+}
+function mutateComposerQueue(conversation,update){
+ const before=conversation.prototypeFollowUps,after=update([...(before||[])]);
+ if(!after)return false;
+ conversation.prototypeFollowUps=after;
+ if(!persist()){conversation.prototypeFollowUps=before;return false;}
+ const focused=$('composer-queue-items').contains(document.activeElement);
+ renderComposerFollowUps();
+ if(focused)document.querySelector('main.app').focus({preventScroll:true});
+ return true;
+}
+function convertComposerFollowUp(conversation,entry){
+ if(!running||conversation!==current())return;
+ const turns=running.turn.segments;
+ turns.push({kind:'activity',text:'已引导当前任务：'+entry.prompt,time:new Date().toISOString()});
+ if(!mutateComposerQueue(conversation,items=>items.map(item=>item.id===entry.id?stageComposerSteering(item,running.turn):item))){turns.pop();return;}
+ renderTurns();
+ status('排队消息已转为引导，等待当前任务交接。');
+}
+function stageComposerSteering(entry,turn){
+ return {...entry,kind:'steer',state:'dispatching',target:turn.id};
+}
+function finishComposerSteers(conversation,turn,succeeded){
+ const pending=conversation?.prototypeFollowUps;
+ if(!pending)return;
+ const applies=item=>item.kind==='steer'&&item.state==='dispatching'&&item.target===turn.id;
+ conversation.prototypeFollowUps=succeeded?pending.filter(item=>!applies(item)):
+  pending.map(item=>applies(item)?{...item,state:'unknown'}:item);
+ if(!succeeded&&conversation.prototypeFollowUps.length)conversation.prototypeQueuePaused=true;
 }
 function setBusy(value){
  $('send').hidden=value;$('stop').hidden=!value;$('composer-steer').disabled=!value;$('composer-enqueue').disabled=!value;
@@ -935,22 +1004,28 @@ function submitComposerFollowUp(mode){
  if(!running)return;
  const c=current(),draft=$('composer').value,prompt=draft.trim();
  if(!prompt){status('请输入要提交的后续消息。');return;}
- const previous=c.prototypeFollowUps,entry={id:crypto.randomUUID(),prompt};
+ const previous=c.prototypeFollowUps,previousPaused=c.prototypeQueuePaused,entry={id:crypto.randomUUID(),prompt};
  const records=running.turn.segments;
- if(mode==='queue')c.prototypeFollowUps=[...(previous||[]),entry];
- else records.push({kind:'activity',text:'已引导当前任务：'+prompt,time:new Date().toISOString()});
+ if(mode==='queue'){c.prototypeFollowUps=[...(previous||[]),entry];c.prototypeQueuePaused??=false;}
+ else {c.prototypeFollowUps=[...(previous||[]),stageComposerSteering(entry,running.turn)];records.push({kind:'activity',text:'已引导当前任务：'+prompt,time:new Date().toISOString()});}
  c.draft='';
  if(!persist()){
-  c.draft=draft;c.prototypeFollowUps=previous;
+  c.draft=draft;c.prototypeFollowUps=previous;c.prototypeQueuePaused=previousPaused;
   if(mode!=='queue')records.pop();
   return;
  }
  loadComposerDraft($('composer'),'');refreshEditors();renderComposerFollowUps();
  if(mode==='steer')renderTurns();
+ status(mode==='queue'?'消息已排队。':'引导已保存，等待当前任务交接。');
 }
 function dispatchComposerQueue(){
- const next=current().prototypeFollowUps?.[0];
- if(next&&!running)send(null,next);
+ const c=current(),next=c.prototypeFollowUps?.find(item=>(!item.state||item.state==='pending')&&(!item.kind||item.kind==='queue'));
+ if(next&&!running&&!c.prototypeQueuePaused)send(null,next);
+}
+function resumeComposerQueue(){
+ const c=current(),before=c.prototypeQueuePaused;c.prototypeQueuePaused=false;
+ if(!persist()){c.prototypeQueuePaused=before;return;}
+ renderComposerFollowUps();dispatchComposerQueue();
 }
 const playbackResponseMs=1700;
 function profileForPlayback(turn) {
@@ -1022,6 +1097,7 @@ function send(retryTurn=null,queued=null){
     results:['正方形的四条边长度相同。周长是四条边之和，所以周长等于边长的四倍。','取一个具体例子：正方形边长为 3，周长就是 4 × 3 = 12。']});
   }
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}
+  finishComposerSteers(c,t,!t.incomplete);
   if(t.answeredAt)c.contextUsage={model:t.request.model,tokens:105};
   requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();prototypeComposerModels.renderUsage($('context-usage'),conversationModel(c),c.contextUsage);if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
   if(visible&&!t.incomplete&&!t.decision)dispatchComposerQueue();
@@ -1029,7 +1105,7 @@ function send(retryTurn=null,queued=null){
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
-function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
+function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;const owner=state.conversations.find(item=>item.id===id);finishComposerSteers(owner,job.turn,false);job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
 function newConversation(){
  saveReading();
  let c=state.conversations.find(item=>item.title==='新对话'&&item.draft===''&&!item.turns.length&&!item.entries.length&&
@@ -1321,7 +1397,7 @@ $('composer').onkeydown=e=>{
 $('send').onclick=()=>send();$('stop').onclick=()=>stopConversation();
 $('composer-steer').onclick=()=>submitComposerFollowUp('steer');
 $('composer-enqueue').onclick=()=>submitComposerFollowUp('queue');
-$('resume-composer-queue').onclick=dispatchComposerQueue;
+$('resume-composer-queue').onclick=resumeComposerQueue;
 function composerOption(op){
  if(['upload','reference','directory'].includes(op)){choosePrototypeAttachment(op);return;}
  if(op==='add'){

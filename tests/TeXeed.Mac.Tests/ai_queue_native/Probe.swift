@@ -28,7 +28,7 @@ import AppKit
         let comparison = CommandLine.arguments.dropFirst(3).contains("--measurement")
         let started = clock()
         let initialHeap = heap()
-        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 780, height: 620), styleMask: [.titled, .resizable],
+        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 876, height: 727), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
         if ProcessInfo.processInfo.environment["TEXEED_QUEUE_OFFSCREEN"] == "1" { window.alphaValue = 0 }
         let view = AIWorkspaceView(frame: window.contentLayoutRect)
@@ -40,6 +40,7 @@ import AppKit
         let composer = try textView("AI 对话输入", in: view)
         try await until("conversation opened in the native input view") { controller.currentConversationID == "one" && composer.isEditable }
         try check(queuePanel(view) == nil, "The idle composer allocated the hidden queue panel")
+        var geometry: [String: Any] = [:]
         var measures = ["openMs": clock() - started, "openLiveBytes": Double(heap() - initialHeap),
                         "idleControls": Double(controls(view))]
         let queueAction = button("排队作为下一轮", in: view)
@@ -79,22 +80,58 @@ import AppKit
         queue.performClick(nil)
         try await until("first message saved in the actual queue and draft cleared") { labels(view) == ["排队 · 等待  queued 1"] && composer.string.isEmpty }
         let panel = try require("native queue panel after the first item", queuePanel(view))
+        geometry["one"] = geometryOfQueue(view)
+        if !comparison {
+            try validateQueueGeometry(geometry["one"], count: 1, paused: false)
+            try capture(view, to: output.appendingPathComponent("waiting-one.png"))
+        }
         measures["enqueueMs"] = clock() - enqueueStart
         measures["enqueueLiveBytes"] = Double(heap() - enqueueHeap)
         write(draftB, to: composer, in: window)
         queue.performClick(nil)
         try await until("both pending rows are visible") { labels(view) == ["排队 · 等待  queued 1", "排队 · 等待  queued 2"] }
+        geometry["two"] = geometryOfQueue(view)
+        if !comparison {
+            try validateQueueGeometry(geometry["two"], count: 2, paused: false)
+            let first = try require("first queued row", queueRow(draftA, in: view))
+            let remove = try require("first delete", button("×", in: first))
+            let boundary = try require("first up", button("上移", in: first))
+            try check(window.makeFirstResponder(remove), "Could not focus first command")
+            let tab = try require("tab key", NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48))
+            remove.keyDown(with: tab)
+            let next = button("转为引导", in: first) ?? button("下移", in: first)
+            try check(window.firstResponder === next, "Tab must follow right docking order: \(String(describing: window.firstResponder))")
+            if next?.title == "转为引导" {
+                next?.keyDown(with: tab)
+                try check(window.firstResponder === button("下移", in: first), "Tab from Convert did not reach Down")
+            }
+            try check(window.makeFirstResponder(boundary), "Could not focus boundary command")
+            boundary.performClick(nil)
+            try await until("boundary save settles") { composer.isEditable }
+            try check(window.firstResponder === boundary && labels(view) == ["排队 · 等待  queued 1", "排队 · 等待  queued 2"],
+                      "Boundary command dropped focus or reordered")
+        }
         measures["twoRowControls"] = Double(controls(view))
         let second = try require("second queue row", queueRow(draftB, in: view))
         let reorderStart = clock()
-        try require("move up", button("上移", in: second)).performClick(nil)
+        let move = try require("move up", button("上移", in: second))
+        if !comparison { _ = window.makeFirstResponder(move) }
+        move.performClick(nil)
         try await until("up moves the second draft before the first") { labels(view) == ["排队 · 等待  queued 2", "排队 · 等待  queued 1"] }
         measures["reorderMs"] = clock() - reorderStart
+        if !comparison { try check(window.firstResponder === window, "A successful move did not restore window focus") }
         try require("move down", button("下移", in: require("queued row after reorder", queueRow(draftB, in: view)))).performClick(nil)
         try await until("down reverses the reorder") { labels(view) == ["排队 · 等待  queued 1", "排队 · 等待  queued 2"] }
         try require("edit queued text", button("编辑消息文字", in: require("queue row after moving", queueRow(draftB, in: view)))).performClick(nil)
         let inline = try textView("编辑排队消息", in: view)
         try check(window.firstResponder === inline && inline.string == draftB, "Queue editor did not open with its own draft and focus")
+        geometry["inline"] = geometryOfQueue(view)
+        if !comparison {
+            guard let editor = (geometry["inline"] as? [String: Any])?["edit"] as? [Double] else { throw Failure(errorDescription: "Missing inline queue editor rectangle") }
+            try check(abs(editor[3] - 45) < 0.3 && button("取消", in: panel) == nil, "Queue editor geometry or actions differ")
+            try capture(view, to: output.appendingPathComponent("inline.png"))
+        }
         write("queued 2 revised", to: inline, in: window)
         let editStart = clock()
         try require("save queued text", button("保存消息文字", in: view)).performClick(nil)
@@ -105,7 +142,7 @@ import AppKit
                   "A queue refresh duplicated the active question or showed an interruption during the live answer")
         if !comparison {
             try capture(view, to: output.appendingPathComponent("waiting.png"))
-            window.setContentSize(NSSize(width: 390, height: 620))
+            window.setContentSize(NSSize(width: 390, height: 727))
             view.layoutSubtreeIfNeeded()
             let narrow = try require("narrow queued row", queueRow("queued 2 revised", in: view))
             let shown = walk(narrow).compactMap { $0 as? NSButton }
@@ -114,8 +151,10 @@ import AppKit
                       "The narrow queue clipped or hid a pending-row action")
             try check(composer.enclosingScrollView?.rulersVisible == true, "Queue layout detached Build 8's composer ruler")
             try capture(view, to: output.appendingPathComponent("waiting-narrow.png"))
-            window.setContentSize(NSSize(width: 780, height: 620))
+            window.setContentSize(NSSize(width: 876, height: 727))
         }
+        try scrollToHistoryTop(view)
+        let handoffStart = clock()
         try Data().write(to: output.appendingPathComponent("release-0"))
         try await until("accepted turn left the queue and appeared in the actual transcript") {
             FileManager.default.fileExists(atPath: output.appendingPathComponent("request-1").path) &&
@@ -123,19 +162,31 @@ import AppKit
         }
         try check(transcript(view).components(separatedBy: draftA).count == 2,
                   "The queued question appeared twice after it entered the transcript")
+        if !comparison { try await until("automatic handoff reveals the new question before any response") { (try? readingOffset(view)) ?? 0 > 800 } }
+        geometry["automaticReadingOffset"] = try readingOffset(view)
+        measures["automaticHandoffMs"] = clock() - handoffStart
         if !comparison { try capture(view, to: output.appendingPathComponent("accepted.png")) }
         try require("stop queued response", button("停止", in: view)).performClick(nil)
         try await until("stop paused the remaining queue") {
             button("继续排队", in: view) != nil && visibleLabels(view).contains("待处理消息 · 已暂停")
         }
         try check(composer.string == "independent current draft", "Stopping replaced the independent composer draft")
-        if !comparison { try capture(view, to: output.appendingPathComponent("paused.png")) }
+        geometry["paused"] = geometryOfQueue(view)
+        if !comparison {
+            try validateQueueGeometry(geometry["paused"], count: 1, paused: true)
+            try capture(view, to: output.appendingPathComponent("paused.png"))
+        }
+        try scrollToHistoryTop(view)
         try Data().write(to: output.appendingPathComponent("release-1"))
+        let resumeStart = clock()
         try require("resume queue", button("继续排队", in: view)).performClick(nil)
         try await until("resume sent the revised row once") {
             FileManager.default.fileExists(atPath: output.appendingPathComponent("request-2").path) &&
             labels(view).isEmpty && transcript(view).contains("queued 2 revised")
         }
+        if !comparison { try await until("manual resume reveals the new question before any response") { (try? readingOffset(view)) ?? 0 > 800 } }
+        geometry["resumedReadingOffset"] = try readingOffset(view)
+        measures["resumeHandoffMs"] = clock() - resumeStart
         try Data().write(to: output.appendingPathComponent("release-2"))
         try await until("resumed mock answer persisted") { button("停止", in: view) == nil && transcript(view).contains("mock: 2") }
         try check(composer.string == "independent current draft", "The accepted row consumed a later draft")
@@ -161,14 +212,17 @@ import AppKit
         controller.show(root: project, selecting: "one")
         try await until("switching back preserved the first conversation's draft") { composer.string == "independent current draft" }
         try store(measures, in: output)
+        try JSONSerialization.data(withJSONObject: geometry, options: [.prettyPrinted, .sortedKeys])
+            .write(to: output.appendingPathComponent("geometry.json"))
         window.orderOut(nil)
     }
 
     static func runSteering() async throws {
         let project = CommandLine.arguments[1]
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
-        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 780, height: 620), styleMask: [.titled, .resizable],
+        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 876, height: 727), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
+        if ProcessInfo.processInfo.environment["TEXEED_QUEUE_OFFSCREEN"] == "1" { window.alphaValue = 0 }
         let view = AIWorkspaceView(frame: window.contentLayoutRect)
         view.applyTheme(dark: true)
         let controller = AIWorkspaceController(view: view, window: window)
@@ -188,6 +242,7 @@ import AppKit
             try await until("initial answer visible in the same native turn") {
                 steer.isEnabled && composer.string.isEmpty && transcript(view).contains("partial \(index)")
             }
+            try scrollToHistoryTop(view)
             let instruction = index == 0 ? "direct steering" : "converted steering"
             write(instruction, to: composer, in: window)
             var dispatchStart = clock()
@@ -198,9 +253,11 @@ import AppKit
                 queue.performClick(nil)
                 try await until("queued item waits while the original turn runs") { labels(view) == ["排队 · 等待  converted steering"] }
                 let row = try require("queued row available for conversion", queueRow(instruction, in: view))
-                let titles = walk(row).compactMap { ($0 as? NSButton)?.title }
+                view.layoutSubtreeIfNeeded()
+                row.layoutSubtreeIfNeeded()
+                let titles = walk(row).compactMap { $0 as? NSButton }.sorted { $0.frame.minX < $1.frame.minX }.map(\.title)
                 try check(titles == ["编辑", "↑", "↓", "转为引导", "×"], "WPF pending row commands are out of order: \(titles)")
-                window.setContentSize(NSSize(width: 390, height: 620))
+                window.setContentSize(NSSize(width: 390, height: 727))
                 view.layoutSubtreeIfNeeded()
                 try check(walk(row).compactMap { $0 as? NSButton }.allSatisfy { view.bounds.contains(view.convert($0.bounds, from: $0)) },
                           "Narrow queue row clips its conversion controls")
@@ -214,6 +271,13 @@ import AppKit
                 visibleLabels(view).contains("引导 · 发送中  " + instruction) && composer.isEditable
             }
             let name = index == 0 ? "steer" : "convert"
+            let dispatchY = try readingOffset(view)
+            try check(abs(dispatchY)<0.6, "Same-round \(name) moved to the bottom during handoff: \(dispatchY)")
+            measures[name + "DispatchY"] = dispatchY
+            if let pending = queuePanel(view) {
+                let delete = try require("visible dispatching delete control", button("×", in: pending))
+                try check(!delete.isEnabled, "Dispatching delete became interactive")
+            }
             measures[name + "DispatchMs"] = clock() - dispatchStart
             measures[name + "LiveBytes"] = Double(heap() - dispatchHeap)
             measures[name + "Controls"] = Double(controls(view))
@@ -227,6 +291,9 @@ import AppKit
                 !steer.isEnabled && visibleLabels(view).allSatisfy { !$0.hasPrefix("引导 · ") } &&
                     transcript(view).contains("done \(index)")
             }
+            let finishedY = try readingOffset(view)
+            try check(abs(finishedY)<0.6, "Same-round \(name) jumped on reliable completion: \(finishedY)")
+            measures[name + "FinishedY"] = finishedY
             try check(transcript(view).contains("partial \(index)") && transcript(view).components(separatedBy: prompt).count == 2,
                       "Saved steering duplicated the question or discarded the earlier visible partial")
         }
@@ -241,6 +308,69 @@ import AppKit
         try capture(view, to: output.appendingPathComponent("accepted.png"))
         try store(measures, in: output)
         window.orderOut(nil)
+    }
+
+    static func readingScroll(_ view: NSView) throws -> NSScrollView {
+        try require("reader scroll view", textView("AI 回答阅读区", in: view).enclosingScrollView)
+    }
+
+    static func readingOffset(_ view: NSView) throws -> CGFloat { try readingScroll(view).contentView.bounds.minY }
+
+    static func scrollToHistoryTop(_ view: NSView) throws {
+        let reader = try readingScroll(view)
+        let notifications = NotificationCenter.default
+        notifications.post(name: NSScrollView.willStartLiveScrollNotification, object: reader)
+        reader.contentView.scroll(to: .zero)
+        reader.reflectScrolledClipView(reader.contentView)
+        notifications.post(name: NSScrollView.didLiveScrollNotification, object: reader)
+        notifications.post(name: NSScrollView.didEndLiveScrollNotification, object: reader)
+        try check(abs(reader.contentView.bounds.minY) < 1 && (reader.documentView?.bounds.height ?? 0) > 1_100,
+                  "Long history fixture did not put the reader away from the tail")
+    }
+
+    static func geometryOfQueue(_ view: NSView) -> [String: Any] {
+        view.layoutSubtreeIfNeeded()
+        func rect(_ node: NSView?) -> [Double]? {
+            guard let node else { return nil }
+            let frame = view.convert(node.bounds, from: node)
+            return [frame.minX, view.isFlipped ? frame.minY : view.bounds.maxY - frame.maxY, frame.width, frame.height]
+        }
+        let panel = queuePanel(view)
+        panel?.layoutSubtreeIfNeeded()
+        let all = panel.map(walk) ?? []
+        let rows = all.filter { $0.accessibilityIdentifier().hasPrefix("TeXeed.AI.FollowUp.") }
+        func identifier(_ id: String) -> NSView? {
+            walk(view).first { $0.accessibilityIdentifier() == id && !$0.isHiddenOrHasHiddenAncestor }
+        }
+        var result: [String: Any] = ["rows": rows.compactMap(rect), "actions": rows.map {
+            walk($0).compactMap { $0 as? NSButton }.sorted { $0.frame.minX < $1.frame.minX }.compactMap { button in
+                rect(button).map { ["title": button.title, "rect": $0] as [String: Any] }
+            }
+        }]
+        result["dock"] = rect(panel)
+        result["header"] = rect(identifier("TeXeed.AI.Queue.Header"))
+        result["list"] = rect(identifier("TeXeed.AI.Queue.Scroll"))
+        result["resume"] = rect(button("继续排队", in: view))
+        result["composerEditor"] = rect(identifier("TeXeed.AI.ComposerEditor"))
+        result["edit"] = rect((try? textView("编辑排队消息", in: view))?.enclosingScrollView)
+        return result
+    }
+
+    static func validateQueueGeometry(_ value: Any?, count: Int, paused: Bool) throws {
+        guard let sample = value as? [String: Any], let dock = sample["dock"] as? [Double],
+              let header = sample["header"] as? [Double], let list = sample["list"] as? [Double],
+              let rows = sample["rows"] as? [[Double]], let editor = sample["composerEditor"] as? [Double]
+        else { throw Failure(errorDescription: "Incomplete native queue hierarchy: \(String(describing: value))") }
+        func near(_ actual: Double, _ expected: Double) -> Bool { abs(actual - expected) < 0.31 }
+        try check(near(dock[0], 21) && near(dock[2], 840) && near(header[1]-dock[1], 5) &&
+                  near(header[3], paused ? 21.29 : 15.96) && near(list[1]-header[1]-header[3], 0) &&
+                  near(list[3], Double(count)*22.29) && near(dock[3] + dock[1], editor[1]) &&
+                  near(dock[3], header[3]+list[3]+11) && near(editor[1],607) && rows.count==count &&
+                  rows.enumerated().allSatisfy { index,row in near(row[1]-list[1], 3+Double(index)*22.29) && near(row[3],19.29) },
+                  "Queue docking or composer guides differ from KUMA: \(sample)")
+        if paused, let resume = sample["resume"] as? [Double] {
+            try check(near(resume[0],794) && near(resume[2],64) && near(resume[3],21.29), "Paused queue button axes differ: \(resume)")
+        }
     }
 
     static func write(_ value: String, to text: NSTextView, in window: NSWindow) {

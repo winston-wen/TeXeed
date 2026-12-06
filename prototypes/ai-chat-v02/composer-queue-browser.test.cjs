@@ -1,0 +1,117 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+let chromium;
+try { ({ chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')); }
+catch { console.log('SKIP composer queue browser: Playwright unavailable'); process.exit(0); }
+
+(async () => {
+  const browser = await chromium.launch({
+    headless: true, ignoreDefaultArgs: ['--hide-scrollbars'],
+    ...(process.env.TEXEED_BROWSER_PATH ? { executablePath: process.env.TEXEED_BROWSER_PATH } : {})
+  });
+  try {
+    const page = await browser.newPage({ viewport: { width: 876, height: 727 }, deviceScaleFactor: 2 });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?preview=visual&test=1');
+    await page.clock.install();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      const paragraphs=Array.from({length:72},(_,i)=>'队列定位夹具：第 '+i+' 段。');
+      const stamp='2026-12-07T05:00:00Z';
+      current().turns.push({id:'queue-long-history',question:'保留这份长会话',answer:paragraphs.join('\n\n'),
+        answerHtml:paragraphs.map(text=>'<p>'+text+'</p>').join(''),sentAt:stamp,answeredAt:stamp,incomplete:false,segments:[]});
+      renderTurns();
+    });
+    const field = page.locator('#composer'), rows = page.locator('.composer-queue-row');
+    const label = page.locator('.composer-queue-row .composer-queue-label');
+    const part = name => page.locator(name).boundingBox();
+    const near = (a,b,tolerance=.09) => assert(Math.abs(a-b)<tolerance, `${a} != ${b}`);
+    const expectDock = async (count, paused) => {
+      const dock = await part('#composer-follow-ups'), header = await part('.composer-queue-header');
+      const list = await part('.composer-queue-list'), editor = await part('.composer-shell > .code-editor');
+      near(dock.x,21);near(dock.width,840);near(header.y-dock.y,5);
+      near(header.height,paused?21.29:15.96);near(list.y-header.y-header.height,0);
+      near(list.height,count*22.29);near(dock.y+dock.height,editor.y);
+      near(dock.height,header.height+list.height+11);
+      for(let index=0;index<count;index++){
+        const row = await rows.nth(index).boundingBox();
+        near(row.y-list.y,3+22.29*index);near(row.height,19.29);
+      }
+      if(paused){
+        const resume=await part('#resume-composer-queue');
+        near(resume.x,794);near(resume.width,64);near(resume.height,21.29);
+      }
+      return { dock, header, list, editor };
+    };
+    const enqueue = async text => { await field.fill(text); await page.locator('#composer-enqueue').click(); };
+    const question = '先发送这条夹具消息';
+    await field.fill(question);await page.locator('#send').click();
+    const before = await part('.composer-shell > .code-editor');
+    await enqueue('第一条队列消息');
+    const one = await expectDock(1,false);
+    near(one.editor.y,before.y);
+    await enqueue('第二条队列消息');
+    const two = await expectDock(2,false);
+    near(two.editor.y,one.editor.y);
+
+    const first = rows.first(), second = rows.nth(1);
+    const actions = first.locator('button');
+    assert.deepEqual(await actions.allTextContents(), ['×','转为引导','↓','↑','编辑']);
+    const boxes = await Promise.all((await actions.all()).map(item=>item.boundingBox()));
+    [20.893,64,18.137,18.137,38].forEach((width,index)=>{
+      near(boxes[index].width,width);
+      if(index)near(boxes[index-1].x-boxes[index].x-boxes[index].width,2);
+    });
+    await actions.first().focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'convert');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'down');
+    await first.getByRole('button',{name:'上移'}).click();
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'up');
+    assert.deepEqual(await label.allTextContents(), ['排队 · 等待  第一条队列消息','排队 · 等待  第二条队列消息']);
+    await second.getByRole('button',{name:'上移'}).click();
+    assert.deepEqual(await label.allTextContents(), ['排队 · 等待  第二条队列消息','排队 · 等待  第一条队列消息']);
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'MAIN');
+    await first.getByRole('button',{name:'下移'}).click();
+    await second.getByRole('button',{name:'编辑消息文字'}).click();
+    const inline = page.getByRole('textbox',{name:'编辑排队消息'});
+    near((await inline.boundingBox()).height,45);
+    assert(await inline.evaluate(node => node === document.activeElement));
+    await inline.fill('第二条已编辑');
+    await page.getByRole('button',{name:'保存消息文字'}).click();
+    assert.deepEqual(await label.allTextContents(), ['排队 · 等待  第一条队列消息','排队 · 等待  第二条已编辑']);
+    await enqueue('应该删除的消息');
+    await rows.last().getByRole('button',{name:'删除这条待处理消息'}).click();
+    assert.equal(await rows.count(),2);
+    await enqueue('只引导当前轮');
+    await rows.last().getByRole('button',{name:'将排队消息交给当前任务'}).click();
+    const steering=rows.last();
+    assert.match(await steering.textContent(), /引导 · 发送中  只引导当前轮/);
+    assert.deepEqual(await steering.locator('button').allTextContents(),['×']);
+    assert(await steering.getByRole('button',{name:'删除这条待处理消息'}).isDisabled());
+    await field.fill('不提交的独立草稿');
+    await page.evaluate(() => {const reader=document.querySelector('#reader');cancelReadingRestore();reader.scrollTop=0;});
+    assert(await page.locator('#reader').evaluate(node=>node.scrollHeight-node.clientHeight>600));
+    await page.clock.runFor(1800);
+    assert.equal(await page.evaluate(() => current().turns.at(-1).prompt),'第一条队列消息');
+    assert(await page.locator('#reader').evaluate(node=>node.scrollTop>600));
+    assert.equal(await field.inputValue(),'不提交的独立草稿');
+    await page.locator('#stop').click();
+    const paused = await expectDock(1,true);
+    assert.equal(await page.locator('#composer-queue-heading').textContent(),'待处理消息 · 已暂停');
+    assert.equal(await rows.first().getByRole('button',{name:'将排队消息交给当前任务'}).count(),0);
+    await page.evaluate(() => {const reader=document.querySelector('#reader');cancelReadingRestore();reader.scrollTop=0;});
+    await page.locator('#resume-composer-queue').click();
+    assert.equal(await page.evaluate(() => current().turns.at(-1).prompt),'第二条已编辑');
+    assert(await page.locator('#reader').evaluate(node=>node.scrollTop>600));
+    assert(await page.locator('#composer-follow-ups').isHidden());
+    assert.equal(await field.inputValue(),'不提交的独立草稿');
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({one,two,paused}));
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode=1; });

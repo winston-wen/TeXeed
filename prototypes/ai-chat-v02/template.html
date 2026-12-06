@@ -377,9 +377,25 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-toolbar .send svg { width:14px; height:14px }
 .usage { font:11px/18px var(--sans); color:var(--quiet); font-variant-numeric:tabular-nums; white-space:nowrap; margin-left:8px }
 .composer-workspace { min-width:0; max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:13px/18px var(--sans) }
-.composer-follow-ups { max-height:150px; overflow:auto; border-bottom:1px solid var(--line); padding:5px 0; font:12px/18px var(--sans) }
-.composer-follow-ups ol { margin:2px 0; padding-left:24px }
-.composer-follow-ups button { padding:1px 5px }
+.composer-follow-ups { border-bottom:1px solid var(--line); padding:5px 0; font:13px/17.29px var(--sans) }
+.composer-queue-header,.composer-queue-row { display:flex; flex-direction:row-reverse; align-items:center; min-width:0 }
+.composer-queue-header { min-height:15.96px; font-size:12px; line-height:15.96px; color:var(--muted) }
+.composer-queue-list { margin:0; padding:0; max-height:150px; overflow:auto; overflow-x:hidden; list-style:none }
+.composer-queue-list::-webkit-scrollbar { width:14px }
+.composer-queue-row { margin-top:3px; min-height:19.29px }
+.composer-queue-label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.composer-follow-ups button { flex:none; box-sizing:border-box; min-height:19.29px; height:19.29px; margin:0 0 0 2px; padding:0 5px; border:1px solid var(--line); border-radius:4px; font:inherit; background:transparent; cursor:pointer; color:var(--ink) }
+.composer-follow-ups button:hover:not(:disabled) { background:var(--hover) }
+.composer-follow-ups button:active:not(:disabled) { opacity:.7 }
+.composer-follow-ups button:disabled { opacity:.4; cursor:default }
+.composer-queue-row [data-action=remove] { width:20.893px }
+.composer-queue-row [data-action=up],.composer-queue-row [data-action=down] { width:18.137px }
+.composer-queue-row [data-action=edit],.composer-queue-row [data-action=retry] { width:38px }
+.composer-queue-row [data-action=convert],#resume-composer-queue { width:64px }
+#resume-composer-queue { margin:0 3px; height:21.29px; font:13px/17.29px var(--sans) }
+.composer-queue-edit { width:100%; display:flex; flex-direction:column }
+.composer-queue-edit textarea { box-sizing:border-box; width:100%; min-height:45px; resize:none; field-sizing:content; border:1px solid var(--line); border-radius:0; padding:6px 8px; margin:0; background:var(--sidebar); color:var(--ink); font:13px/17.29px var(--editor-font) }
+.composer-queue-edit button { align-self:flex-end; width:54px; height:33.29px; margin-right:3px }
 .composer-actions { grid-area:1/3; align-self:start; display:grid; gap:7px; width:24px; margin-top:-4px }
 .composer-resize { position:absolute; z-index:3; left:0; right:0; top:0; height:4px; cursor:ns-resize; touch-action:none }
 .composer-resize:focus-visible { outline:1px solid var(--focus); outline-offset:-1px }
@@ -604,9 +620,9 @@ dialog textarea { width:100%; height:220px }
   <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div><span class="reading-vertical-rail" role="scrollbar" aria-label="纵向阅读滚动条" aria-controls="reader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-disabled="true"><i></i></span></div>
   <div id="status" class="status" role="status" hidden></div>
   <div class="composer-shell">
-   <section class="composer-follow-ups" id="composer-follow-ups" aria-label="排队消息" hidden>
-    <div class="row"><span>排队消息</span><span class="spacer"></span><button id="resume-composer-queue" hidden>继续排队</button></div>
-    <ol id="composer-queue-items"></ol>
+   <section class="composer-follow-ups" id="composer-follow-ups" aria-label="待处理消息" hidden>
+    <div class="composer-queue-header"><button type="button" id="resume-composer-queue" hidden>继续排队</button><span class="composer-queue-label" id="composer-queue-heading">待处理消息</span></div>
+    <ol class="composer-queue-list" id="composer-queue-items"></ol>
    </section>
    <textarea class="composer-input" id="composer" aria-label="AI 对话编辑栏" rows="2" title="Enter / Shift+Enter 换行；Ctrl+Enter 发送"></textarea>
    <div class="composer-actions" id="composer-actions">

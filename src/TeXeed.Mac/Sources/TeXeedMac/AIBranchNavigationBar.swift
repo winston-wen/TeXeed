@@ -43,7 +43,7 @@ import CoreText
     }
 }
 
-@MainActor final class AIBranchNavigationButton: ActionButton {
+@MainActor class AIBranchNavigationButton: ActionButton {
     private var tracking: NSTrackingArea?
     private var hovering = false
     private var palette = Palette(dark: true)
