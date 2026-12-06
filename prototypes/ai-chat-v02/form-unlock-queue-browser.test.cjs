@@ -37,7 +37,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await field.scrollIntoViewIfNeeded();
     const box = await field.boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    const unlock = page.getByRole('button', { name: '解锁题目' });
+    const unlock = page.getByRole('button', { name: '解锁本轮题目' });
     await page.evaluate(() => {
       window.fixtureStorage = Storage.prototype.setItem;
       Storage.prototype.setItem = () => { throw new DOMException('fixture storage failure', 'QuotaExceededError'); };
@@ -46,12 +46,12 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const rolledBack = await state();
     assert.equal(rolledBack.pausedFollowups[rolledBack.active], false);
     assert.deepEqual(pending(rolledBack), items);
-    assert.equal(await field.isDisabled(), true);
+    assert.equal(await field.isEditable(), false);
     await page.evaluate(() => { Storage.prototype.setItem = window.fixtureStorage; });
     await unlock.click();
     const notice = page.getByText('题目已解锁，排队已暂停；填写后可继续。', { exact: true });
     await notice.waitFor();
-    assert.equal(await field.isDisabled(), false);
+    assert.equal(await field.isEditable(), true);
     assert.deepEqual(pending(await state()), items);
     await page.locator('#demo-running').click();
     await page.locator('#demo-running').click();

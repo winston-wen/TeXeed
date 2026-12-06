@@ -18,7 +18,7 @@ import CoreText
     }()
     private static var baselines: [String: CGFloat] = [:]
 
-    let editor = NSTextView(frame: .zero)
+    let editor = AIPracticeReadOnlyTextView(frame: .zero)
     var onResize: ((CGFloat) -> Void)?
 
     private let scroll = AIPracticeFieldScrollView(horizontalInset: horizontalInset, verticalInset: 1)

@@ -16,7 +16,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const originalRow = await page.getByLabel('A 的 b').locator('xpath=ancestor::tr').boundingBox();
     await page.locator('#composer').fill('请批改我的答案');
     await page.locator('#send').click();
-    assert.equal(await page.getByLabel('A 的 a').isDisabled(), false, '判题后表单重新开放');
+    assert.equal(await page.getByLabel('A 的 a').isEditable(), true, '判题后表单重新开放');
     const incorrect = page.locator('.exercise-verdict[title="AI 判定：错误"]');
     const correct = page.locator('.exercise-verdict[title="AI 判定：正确"]');
     assert.equal(await correct.textContent(), '✓');
@@ -42,17 +42,17 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.getByLabel('A 的 b').fill('10');
     await page.reload();
     assert.equal(await page.getByLabel('A 的 b').inputValue(), '10');
-    assert.equal(await page.getByLabel('A 的 b').isDisabled(), false, '刷新保留修改与开放状态');
+    assert.equal(await page.getByLabel('A 的 b').isEditable(), true, '刷新保留修改与开放状态');
     await page.locator('#composer').fill('继续讲解');
     await page.locator('#send').click();
-    assert.equal(await page.getByLabel('A 的 b').isDisabled(), true, '再次发送后冻结');
+    assert.equal(await page.getByLabel('A 的 b').isEditable(), false, '再次发送后冻结');
     let s = await page.evaluate(() => branchDemo.getState());
     const turns = s.sessions.find(item => item.id === s.active).turns;
     assert.equal(turns.at(-2).formAssessment.fields.Ab.value, '99', '保留上次判题的原答案');
     assert.equal(turns.at(-1).formResponses[0].values.Ab, '10', '再次提交保存新答案');
     await page.locator('#composer').fill('再帮我批改');
     await page.locator('#send').click();
-    assert.equal(await page.getByLabel('A 的 b').isDisabled(), false, '针对之前的提交再次判题后开放');
+    assert.equal(await page.getByLabel('A 的 b').isEditable(), true, '针对之前的提交再次判题后开放');
     assert.equal(await correct.count(), 2);
     s = await page.evaluate(() => branchDemo.getState());
     assert.equal(s.sessions.find(item => item.id === s.active).turns.filter(turn => turn.formAssessment).length, 2);
@@ -60,7 +60,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.locator('#demo-forms').click();
     await page.getByLabel('A 的 a').fill('83');
     await page.locator('#send').click();
-    assert.equal(await page.getByLabel('A 的 a').isDisabled(), false, '示例练习可在未明确要求批改时判题并重开');
+    assert.equal(await page.getByLabel('A 的 a').isEditable(), true, '示例练习可在未明确要求批改时判题并重开');
     assert.equal(await correct.count(), 1);
     await page.evaluate(() => {
       const state = branchDemo.getState();

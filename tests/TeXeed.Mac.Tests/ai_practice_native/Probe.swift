@@ -205,7 +205,7 @@ import CoreText
         try await until("both confirmed answers restored as locked native controls") {
             let field = textField("answer", in: reopened)
             let other = views(reopened).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "explain" }
-            return field?.stringValue == "首次确认文本" && field?.isEnabled == false &&
+            return field?.stringValue == "首次确认文本" && field?.isEnabled == true && field?.isEditable == false &&
                    other?.string.contains("后续确认文本") == true && other?.isEditable == false
         }
         print("PASS native TextKit table and standalone practice controls, actual bridge confirmation/failure/retry, second question in same round, reopen retains both answers and unsent draft")

@@ -38,7 +38,7 @@ struct AIPracticeState: Decodable, Equatable {
     let blocks: [Block]
 }
 
-@MainActor final class AIPracticePanel: NSView, NSPopoverDelegate {
+@MainActor final class AIPracticePanel: NSView {
     enum Action { case confirm, retry, cancel, unlock }
     var onEdit: ((AIPracticeEdit) -> Void)?
     var onAttachment: ((AIPracticeEdit, String) -> Void)?
@@ -66,17 +66,9 @@ struct AIPracticeState: Decodable, Equatable {
     private var busy = false
     private var phase: String?
     private var palette = Palette(dark: true)
-    private var unlockPopover: NSPopover?
+    private var unlockPopup: AIPracticeUnlockPopup?
     private weak var unlockAnchor: NSView?
-    private var unlockButton: ActionButton?
-    private var unlockMessage: NSTextField?
     private var unlockAttempt: UUID?
-
-    private final class UnlockContent: NSViewController {
-        var onCancel: (() -> Void)?
-
-        override func cancelOperation(_ sender: Any?) { onCancel?() }
-    }
 
     init(inline: Bool = false) {
         self.inline = inline
@@ -97,7 +89,6 @@ struct AIPracticeState: Decodable, Equatable {
         secondaryButton.fire = { [weak self] in
             guard let self, let state, !busy else { return }
             if state.state == .waiting { activateReplyAction(.cancel) }
-            else if state.canUnlock { requestUnlock(from: secondaryButton) }
         }
     }
 
@@ -182,10 +173,10 @@ struct AIPracticeState: Decodable, Equatable {
         row.onAttachment = { [weak self] kind in self?.onAttachment?(edit, kind) }
         row.onResize = { [weak self] in self?.onResize?() }
         row.onLocked = { [weak self, weak row] in
-            if let row { self?.requestUnlock(from: row) }
+            if let row { self?.requestUnlock(from: row.unlockTarget) }
         }
         row.onDetached = { [weak self, weak row] in
-            if let self, let row, unlockAnchor === row { dismissUnlock() }
+            if let self, let row, let anchor = unlockAnchor, anchor === row || anchor.isDescendant(of: row) { dismissUnlock() }
         }
         rows[position] = row
         if !inline {
@@ -201,7 +192,7 @@ struct AIPracticeState: Decodable, Equatable {
         let waiting = state.state == .waiting
         let retry = state.state == .retry
         let continuing = phase != nil
-        footer.isHidden = !continuing && !waiting && !retry && !state.canUnlock
+        footer.isHidden = !continuing && !waiting && !retry
         let stamp = phase ?? (waiting ? "等待你确认答案" : retry ? "本轮已中止" : "")
         notice.display(stamp, progress: continuing, palette: palette)
         notice.isHidden = stamp.isEmpty
@@ -209,9 +200,9 @@ struct AIPracticeState: Decodable, Equatable {
         confirmButton.isHidden = continuing || (!waiting && !retry)
         confirmButton.isEnabled = !busy && (retry || state.canConfirm)
         confirmButton.toolTip = waiting ? (state.canConfirm ? "提交这道题的答案，在本轮继续" : "请先填写或选择答案") : "重试继续"
-        secondaryButton.title = waiting ? "结束本轮" : "解锁后重新填写"
+        secondaryButton.title = "结束本轮"
         secondaryButton.toolTip = nil
-        secondaryButton.isHidden = continuing || (!waiting && !state.canUnlock)
+        secondaryButton.isHidden = continuing || !waiting
         secondaryButton.isEnabled = !busy
         footer.style(palette, showsRule: replacesAnswerTime)
     }
@@ -219,30 +210,17 @@ struct AIPracticeState: Decodable, Equatable {
     private func requestUnlock(from anchor: NSView) {
         guard state?.canUnlock == true, !busy, anchor.window != nil else { return }
         onUnlockPresented?()
-        if let popover = unlockPopover, unlockAttempt != nil {
-            unlockAnchor = anchor
-            if anchor.window?.isVisible == true {
-                popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
-            }
-            return
+        let popup: AIPracticeUnlockPopup
+        if let unlockPopup {
+            popup = unlockPopup
+        } else {
+            popup = AIPracticeUnlockPopup()
+            popup.onDismiss = { [weak self] in self?.dismissUnlock() }
+            popup.dispatchAction = { [weak self] in self?.beginUnlock() }
+            unlockPopup = popup
         }
-        unlockPopover?.close()
-        let popover = NSPopover()
-        let controller = UnlockContent()
-        controller.onCancel = { [weak self] in self?.dismissUnlock() }
-        controller.view = NSView(frame: NSRect(x: 0, y: 0, width: 210, height: 44))
-        let button = ActionButton("解锁后重新填写") { [weak self] in self?.beginUnlock() }
-        addPinned(button, to: controller.view)
-        popover.contentSize = controller.view.bounds.size
-        popover.contentViewController = controller
-        popover.behavior = .transient
-        popover.delegate = self
-        unlockPopover = popover
         unlockAnchor = anchor
-        unlockButton = button
-        if anchor.window?.isVisible == true {
-            popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
-        }
+        popup.open(from: anchor, palette: palette)
     }
 
     private func beginUnlock() {
@@ -256,62 +234,42 @@ struct AIPracticeState: Decodable, Equatable {
                 finishUnlock(attempt)
             } else {
                 unlockAttempt = nil
-                unlockPopover?.behavior = .transient
-                showUnlockMessage("公式排版失败，题目仍锁定", buttonTitle: "解锁后重新填写")
+                unlockPopup?.isWaiting = false
+                unlockPopup?.display("公式排版失败，题目仍锁定", action: "解锁本轮题目", palette: palette)
             }
         } ?? false
         if deferred {
             guard unlockAttempt == attempt else { return }
-            unlockPopover?.behavior = .applicationDefined
-            showUnlockMessage("正在排版，稍后解锁", buttonTitle: "取消")
+            unlockPopup?.isWaiting = true
+            unlockPopup?.display("正在排版，稍后解锁", action: "取消", palette: palette)
         } else {
             finishUnlock(attempt)
         }
     }
 
-    private func showUnlockMessage(_ text: String, buttonTitle: String) {
-        guard let popover = unlockPopover, let content = popover.contentViewController?.view,
-              let button = unlockButton else { return }
-        button.title = buttonTitle
-        if let unlockMessage {
-            unlockMessage.stringValue = text
-        } else {
-            let message = NSTextField(labelWithString: text)
-            message.textColor = .secondaryLabelColor
-            let focused = content.window?.firstResponder === button
-            button.removeFromSuperview()
-            let controls = NSStackView(views: [message, button])
-            controls.orientation = .horizontal
-            controls.alignment = .centerY
-            controls.spacing = 8
-            controls.edgeInsets = NSEdgeInsets(top: 5, left: 10, bottom: 5, right: 10)
-            addPinned(controls, to: content)
-            unlockMessage = message
-            popover.contentSize = NSSize(width: 290, height: 44)
-            if focused { content.window?.makeFirstResponder(button) }
+    private func finishUnlock(_ attempt: UUID) {
+        guard unlockAttempt == attempt else { return }
+        let window = unlockAnchor?.window
+        let available = state?.canUnlock == true && !busy && window != nil
+        dismissUnlock()
+        if available, let window {
+            _ = window.makeFirstResponder(window)
+            onAction?(.unlock)
         }
     }
 
-    private func finishUnlock(_ attempt: UUID) {
-        guard unlockAttempt == attempt else { return }
-        let available = state?.canUnlock == true && !busy && unlockAnchor?.window != nil
-        dismissUnlock()
-        if available { onAction?(.unlock) }
-    }
-
     func dismissUnlock() {
-        let popup = unlockPopover
-        unlockPopover = nil
+        let popup = unlockPopup
+        unlockPopup = nil
         unlockAnchor = nil
-        unlockButton = nil
-        unlockMessage = nil
         unlockAttempt = nil
         popup?.close()
+        if popup != nil { onResize?() }
     }
 
-    func popoverDidClose(_ notification: Notification) {
-        guard let popover = notification.object as? NSPopover, popover === unlockPopover else { return }
-        dismissUnlock()
+    func holdsUnlockTarget(in view: NSView) -> Bool {
+        guard unlockPopup != nil, let anchor = unlockAnchor else { return false }
+        return anchor === view || anchor.isDescendant(of: view)
     }
 
     override func viewDidMoveToWindow() {
@@ -320,7 +278,7 @@ struct AIPracticeState: Decodable, Equatable {
     }
 }
 
-@MainActor final class AIPracticeControl: NSView, NSTextFieldDelegate, NSTextViewDelegate {
+@MainActor final class AIPracticeControl: NSView, NSTextFieldDelegate, NSTextViewDelegate, TeXeedFocusBoundary {
     var onChange: ((String) -> Void)?
     var onAttachment: ((String) -> Void)?
     var onLocked: (() -> Void)?
@@ -359,6 +317,7 @@ struct AIPracticeState: Decodable, Equatable {
         case "textarea":
             let area = AIPracticeMultiline(frame: .zero)
             area.editor.delegate = self
+            area.editor.onReadOnlyActivation = { [weak self] in self?.showReadOnlyPrompt() }
             area.editor.setAccessibilityLabel(field.id)
             let height = area.heightAnchor.constraint(equalToConstant: AIPracticeMultiline.minimumHeight)
             height.isActive = true
@@ -372,7 +331,9 @@ struct AIPracticeState: Decodable, Equatable {
             control = area
             gradeTarget = area.editor
         case "text":
-            let text = NSTextField(string: "")
+            let text = AIPracticeReadOnlyField(string: "")
+            text.isSelectable = true
+            text.onReadOnlyActivation = { [weak self] in self?.showReadOnlyPrompt() }
             text.usesSingleLineMode = true
             text.placeholderString = "输入答案"
             text.setAccessibilityLabel(field.id)
@@ -436,14 +397,31 @@ struct AIPracticeState: Decodable, Equatable {
         gradeMark?.textColor = palette.practiceGrade
     }
 
+    var unlockTarget: NSView {
+        if let singleLine { return singleLine }
+        if let multilineArea { return multilineArea }
+        if let toggle { return toggle }
+        if let picker { return picker }
+        return self
+    }
+    override var acceptsFirstResponder: Bool { field.locked && singleLine == nil && multiline == nil }
+
+    private func showReadOnlyPrompt() {
+        if field.locked { onLocked?() }
+    }
+
+    func keyboardFocusWithinChanged(_ focused: Bool) {
+        if focused, NSEvent.pressedMouseButtons & 1 == 0 { showReadOnlyPrompt() }
+    }
+
     override func mouseDown(with event: NSEvent) {
-        if field.locked { onLocked?(); return }
+        if field.locked { showReadOnlyPrompt(); return }
         super.mouseDown(with: event)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard let hit = super.hitTest(point) else { return nil }
-        return field.locked ? self : hit
+        return field.locked && singleLine == nil && multiline == nil ? self : hit
     }
 
     func apply(_ field: AIPracticeField, enabled: Bool) {
@@ -460,7 +438,8 @@ struct AIPracticeState: Decodable, Equatable {
             toggle.state = (field.type == "radio" ? field.value == field.option : field.value == "true") ? .on : .off
         }
         let editable = enabled && !field.locked
-        singleLine?.isEnabled = editable
+        singleLine?.isEnabled = true
+        singleLine?.isEditable = editable
         multiline?.isEditable = editable
         toggle?.isEnabled = editable
         if let picker {

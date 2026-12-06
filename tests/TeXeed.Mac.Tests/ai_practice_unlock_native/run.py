@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shutil
 from statistics import median
 import subprocess
 import tempfile
@@ -62,11 +63,16 @@ def seed(folder, cached_formula=None):
     return project, core, store, gate
 
 
-def compile_probe(source, executable):
-    files = sorted(file for file in source.glob("*.swift") if file.name not in {"AppDelegate.swift", "main.swift"})
+def compile_probe(source, executable, modern=False):
+    frozen = executable.with_suffix(".sources")
+    frozen.mkdir()
+    files = [Path(shutil.copy2(file, frozen)) for file in sorted(source.glob("*.swift"))
+             if file.name not in {"AppDelegate.swift", "main.swift"}]
+    probe = shutil.copy2(HERE / "Probe.swift", frozen)
     with executable.with_suffix(".compile.log").open("w") as log:
-        subprocess.run(["swiftc", "-swift-version", "5", "-O", "-j", "4", "-parse-as-library", *map(str, files),
-                        str(HERE / "Probe.swift"), "-o", str(executable)], stdout=log, stderr=log, cwd=ROOT, check=True)
+        subprocess.run(["swiftc", "-swift-version", "5", "-O", "-j", "5", "-parse-as-library",
+                        *(["-D", "PRACTICE_UNLOCK_POPUP"] if modern else []), *map(str, files),
+                        str(probe), "-o", str(executable)], stdout=log, stderr=log, cwd=ROOT, check=True)
 
 
 def trial(executable, bridge, folder, mode, wrapper, cached_formula=None):
@@ -124,7 +130,7 @@ def main():
     candidate = args.candidate_probe
     if candidate is None and (any(mode != "baseline" for mode in args.cases) or args.pairs > 0):
         candidate = run / "candidate"
-        compile_probe(ROOT / SOURCE, candidate)
+        compile_probe(ROOT / SOURCE, candidate, modern=True)
 
     evidence = [trial(baseline if mode == "baseline" else candidate, args.bridge.resolve(), run / ("case-" + mode), mode, wrapper)
                 for mode in args.cases]

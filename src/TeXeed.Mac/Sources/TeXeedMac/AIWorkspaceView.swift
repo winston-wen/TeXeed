@@ -2679,7 +2679,8 @@ enum AIKeychain {
         var needsFormulaAssets = false
         for placement in tablePlacements {
             let table = placement.view
-            if !NSLocationInRange(placement.offset, outer), responder?.isDescendant(of: table) != true {
+            if !NSLocationInRange(placement.offset, outer), responder?.isDescendant(of: table) != true,
+               practiceUnlockPanel?.holdsUnlockTarget(in: table) != true {
                 if table.superview != nil { table.removeFromSuperview() }
                 continue
             }
@@ -2699,7 +2700,8 @@ enum AIKeychain {
             let key = ObjectIdentifier(parent)
             if visible[key] == nil, parent.window != nil { visible[key] = visibleCharacters(of: parent) }
             if visible[key].map({ NSLocationInRange(placement.offset, $0) }) != true,
-               responder !== placement.view, responder?.isDescendant(of: placement.view) != true {
+               responder !== placement.view, responder?.isDescendant(of: placement.view) != true,
+               practiceUnlockPanel?.holdsUnlockTarget(in: placement.view) != true {
                 if placement.view.superview != nil { placement.view.removeFromSuperview() }
                 continue
             }

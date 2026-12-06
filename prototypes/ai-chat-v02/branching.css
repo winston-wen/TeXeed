@@ -69,6 +69,7 @@
 .exercise .exercise-multiline textarea,.exercise-line-numbers,.exercise-line-mirror{font-family:"TeXeed Sarasa Light","TeXeed Sarasa Regular","Sarasa Mono SC",var(--editor-font);font-size:18px;line-height:25px;tab-size:8}
 .exercise-line-mirror{position:absolute;top:2px;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;pointer-events:none}
 .exercise fieldset button{border:1px solid #80696a;border-radius:3px;padding:4px 9px;color:inherit;font:inherit}.exercise fieldset button:disabled{opacity:.55}.attachment-purpose{color:#a79595;font-size:12px}
-.exercise [aria-disabled=true]{opacity:.7}.exercise-unlock-popover{position:fixed;z-index:40;border:1px solid var(--guide);background:var(--panel);color:var(--ink);font:13px var(--sans);padding:6px 10px;box-shadow:0 4px 16px #0007;white-space:nowrap}.exercise-unlock-popover span:not([hidden]){margin-right:8px}
+.exercise [aria-disabled=true]{opacity:.7}.exercise-unlock-popover{display:flex;align-items:center;gap:8px;position:fixed;z-index:40;border:1px solid var(--guide);border-radius:4px;background:var(--panel);color:var(--muted);font:18px/23px var(--sans);padding:5px 7px;white-space:nowrap}
+.exercise-unlock-popover button{margin:0 3px;padding:2px 7px;min-height:28.5px;border:1px solid var(--guide);border-radius:4px;color:var(--ink);font:18px/22.5px var(--sans)}
 .form-attachment-menu{display:inline-flex;gap:5px}.form-attachment-menu[hidden]{display:none}
 .exercise-answer{display:flex;align-items:center;gap:5px}.exercise-answer input{flex:1 1 0}.exercise-verdict{flex:none;margin-right:2px;color:#d8c09b;font:600 15px/1 system-ui}

@@ -42,7 +42,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await composer.fill('请批改答案');
     await page.locator('#send').click();
     await notice.waitFor();
-    assert.equal(await field.isDisabled(), false);
+    assert.equal(await field.isEditable(), true);
     assert.deepEqual(pending(await state()), [next]);
 
     await seed([first, next]);
@@ -55,7 +55,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.deepEqual(pending(afterGrade), [next]);
     assert.equal(turns(afterGrade).at(-1).id, first.id);
     assert.equal(turns(afterGrade).at(-1).formResponses[0].values.Aa, '9');
-    assert.equal(await field.isDisabled(), false);
+    assert.equal(await field.isEditable(), true);
     await demo.click();
     await demo.click();
     assert.deepEqual(pending(await state()), [next]);
@@ -79,7 +79,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await demo.click();
     assert.equal(paused(await state()), false);
     assert.deepEqual(pending(await state()), [next]);
-    assert.equal(await field.isDisabled(), true);
+    assert.equal(await field.isEditable(), false);
 
     await seed([next], true);
     await composer.fill('请批改答案');

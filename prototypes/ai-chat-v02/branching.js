@@ -300,33 +300,62 @@
     }
     return true;
   }
-  let dismissFormUnlock = null, pendingFormUnlock = null;
+  let dismissFormUnlock = null, pendingFormUnlock = null, formUnlockTarget = null, restoringUnlockFocus = false;
+  const formUnlockLabel = '解锁本轮题目';
+  function focusWithoutUnlockPrompt(target) {
+    restoringUnlockFocus = true;
+    try { target.focus({ preventScroll: true }); } finally { restoringUnlockFocus = false; }
+  }
   function offerFormUnlock(turn, target) {
+    if (restoringUnlockFocus || formUnlockTarget === target) return;
     if (pendingFormUnlock?.turn === turn) { pendingFormUnlock.move(target); return; }
     dismissFormUnlock?.();
     const popover = document.createElement('div'); popover.className = 'exercise-unlock-popover';
-    const message = document.createElement('span'); message.hidden = true;
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = '解锁题目'; popover.append(message, button);
+    const message = document.createElement('span'); message.textContent = '已锁定';
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = formUnlockLabel;
+    button.title = '保留已提交的答案，重新填写本轮题目'; popover.append(message, button);
     let waiting = null;
     document.body.appendChild(popover);
-    const position = () => { const rect = target.getBoundingClientRect(), area = reader.getBoundingClientRect(), size = popover.getBoundingClientRect(), gap = 5; if (!target.isConnected || (!waiting && (rect.bottom < area.top || rect.top > area.bottom))) { dismiss(); return; } popover.style.left = Math.max(8, Math.min(rect.left, innerWidth - size.width - 8)) + 'px'; popover.style.top = Math.max(area.top + 4, Math.min(area.bottom - size.height - 4, rect.bottom + gap + size.height <= area.bottom ? rect.bottom + gap : rect.top - gap - size.height)) + 'px'; };
-    const dismiss = () => { waiting?.abort(); waiting = null; popover.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape, true); document.removeEventListener('scroll', position, true); if (dismissFormUnlock === dismiss) { dismissFormUnlock = null; pendingFormUnlock = null; } };
-    const outside = event => { if (!waiting && !popover.contains(event.target)) dismiss(); };
-    const escape = event => { if (event.key === 'Escape') { dismiss(); target.focus({ preventScroll: true }); event.preventDefault(); } };
-    dismissFormUnlock = dismiss; document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', escape, true); document.addEventListener('scroll', position, true); position();
+    const position = () => {
+      const rect = target.getBoundingClientRect(), size = popover.getBoundingClientRect();
+      if (!target.isConnected) { dismiss(); return; }
+      popover.style.left = Math.max(0, Math.min(rect.left, innerWidth - size.width)) + 'px';
+      popover.style.top = Math.max(0, Math.min(innerHeight - size.height, rect.bottom + size.height <= innerHeight ? rect.bottom : rect.top - size.height)) + 'px';
+    };
+    const dismiss = () => {
+      waiting?.abort(); waiting = null; popover.remove();
+      document.removeEventListener('keydown', keys, true);
+      window.removeEventListener('resize', position);
+      if (dismissFormUnlock === dismiss) { dismissFormUnlock = null; pendingFormUnlock = null; formUnlockTarget = null; }
+    };
+    const keys = event => {
+      if (event.key === 'Escape' && document.activeElement === button) {
+        dismiss(); focusWithoutUnlockPrompt(target); event.preventDefault(); event.stopImmediatePropagation();
+      }
+      else if (event.key === 'Tab' && !event.shiftKey && document.activeElement === target) {
+        if (!waiting) position();
+        button.focus({ preventScroll: true }); event.preventDefault();
+      } else if (event.key === 'Tab' && event.shiftKey && document.activeElement === button) {
+        focusWithoutUnlockPrompt(target); event.preventDefault();
+      }
+    };
+    formUnlockTarget = target; dismissFormUnlock = dismiss;
+    document.addEventListener('keydown', keys, true); window.addEventListener('resize', position); position();
     const restorePrompt = text => {
       waiting?.abort(); waiting = null; pendingFormUnlock = null;
-      message.textContent = text; message.hidden = !text; button.textContent = '解锁题目'; position();
+      message.textContent = text || '已锁定'; button.textContent = formUnlockLabel; position();
     };
     const completeUnlock = () => {
       if (!unlockForm(turn)) { restorePrompt(''); return; }
       const root = target.closest('.turn') || target.closest('.exercise');
       root.querySelectorAll('.exercise').forEach(exercise => {
-        exercise.querySelectorAll('[aria-disabled="true"]').forEach(control => { control.removeAttribute('aria-disabled'); if ('readOnly' in control) control.readOnly = false; });
+        exercise.querySelectorAll('[aria-disabled="true"],[readonly]').forEach(control => {
+          control.removeAttribute('aria-disabled'); if ('readOnly' in control) control.readOnly = false;
+        });
         for (const filePicker of exercise.querySelectorAll('[data-form-field]')) updateExerciseAttachment(filePicker, turn);
         const status = exercise.querySelector('.exercise-locked'); if (status) status.textContent = '已解锁，可修改后再次提交。';
       });
-      dismiss(); target.focus({ preventScroll: true });
+      dismiss(); $('conversation-view').focus({ preventScroll: true });
     };
     button.addEventListener('click', () => {
       if (waiting) { dismiss(); return; }
@@ -334,8 +363,8 @@
       const fontPending = document.fonts?.status === 'loading';
       if (!fontPending && !images.length) { completeUnlock(); return; }
       waiting = new AbortController(); const signal = waiting.signal;
-      pendingFormUnlock = { turn, move: anchor => { target = anchor; position(); } };
-      message.textContent = '正在排版，稍后解锁'; message.hidden = false; button.textContent = '取消'; position();
+      pendingFormUnlock = { turn, move: anchor => { target = anchor; formUnlockTarget = anchor; position(); } };
+      message.textContent = '正在排版，稍后解锁'; button.textContent = '取消'; position();
       const tasks = images.map(img => new Promise(resolve => {
         img.addEventListener('load', () => resolve(true), { once: true, signal });
         img.addEventListener('error', () => resolve(false), { once: true, signal });
@@ -350,7 +379,6 @@
         else restorePrompt('公式排版失败，题目仍锁定');
       });
     });
-    button.focus({ preventScroll: true });
   }
   function gradeDemo(question, responses) {
     if (!/批改|判题|判对错|对错|评分|检查.*答案/.test(question) && !(question.length === 0 && responses.length)) return null;
@@ -508,8 +536,18 @@
       }
       updateExerciseAttachment(pick, turn, form); el.appendChild(fileGroup);
       if (locked) {
-        el.querySelectorAll('input, textarea, fieldset button').forEach(control => { control.disabled = false; control.setAttribute('aria-disabled', 'true'); if (control.matches('input[type=text], textarea')) control.readOnly = true; });
-        const prompt = event => { const target = event.target.closest('input, textarea, fieldset button'); if (!target || !el.contains(target) || !formState(turn).locked) return; event.preventDefault(); event.stopImmediatePropagation(); offerFormUnlock(turn, target); };
+        el.querySelectorAll('input, textarea, fieldset button').forEach(control => {
+          control.disabled = false;
+          if (control.matches('input[type=text], textarea')) control.readOnly = true;
+          else control.setAttribute('aria-disabled', 'true');
+        });
+        const prompt = event => {
+          const target = event.target.closest('input, textarea, fieldset button');
+          if (!target || !el.contains(target) || !formState(turn).locked) return;
+          if (event.type !== 'focusin' && !target.readOnly) { event.preventDefault(); event.stopImmediatePropagation(); }
+          offerFormUnlock(turn, target);
+        };
+        el.addEventListener('focusin', prompt);
         el.addEventListener('click', prompt, true);
         el.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ' || (event.target.matches('input[type=radio]') && event.key.startsWith('Arrow'))) prompt(event); }, true);
       }
