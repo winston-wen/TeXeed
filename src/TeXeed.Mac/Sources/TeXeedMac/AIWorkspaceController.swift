@@ -228,6 +228,8 @@ enum ProjectFileRenameConflict: Error {
         itemsPopover.delegate = entriesController
         itemsPopover.contentSize = NSSize(width: 410, height: 285)
         annotationPopover.behavior = .applicationDefined
+        // Let the next annotation reuse the popover as soon as the current one closes.
+        annotationPopover.animates = false
     }
 
     func show(root newRoot: String, selecting id: String? = nil, snapshot: AINotebook? = nil) {

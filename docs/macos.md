@@ -70,7 +70,7 @@ AI 写回原轮后会复核同一会话里沿用被改公式、定义或结论�
 
 向主编辑框一次拖入、粘贴或上传多个文件时，有效项仍按原顺序加入同一批附件。状态区列出跳过的空文件或无法读取的文件。全部无法读取时会显示原因。重开会话可继续使用已保存的附件快照和草稿。 [夹具与复测](../tests/performance-baselines/macos-ai-mixed-attachment-batch-20261206/)
 
-等待提交的回答批注在原文行右侧显示编号，超出阅读区边界的部分随视口裁切。点击编号可直接重开已有批注，光标停在原有批注文字末尾。用 ⌘Return、Ctrl+Enter 或「✓ 完成」保存并关闭浮窗，主输入框草稿继续保留。两端用同一份两段回答实测了点击各自编号、立即续写、保存，以及缩窄窗口和滚回原文后的编号。保存后批注仍是原来的两个条目，原文和主草稿逐字保留。 [Windows 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/native.json) · [底边裁切复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/viewport-clip.json)
+等待提交的回答批注在原文行右侧显示编号，超出阅读区边界的部分随视口裁切。点击编号可直接重开已有批注，光标停在原有批注文字末尾。用 ⌘Return、Ctrl+Enter 或「✓ 完成」保存并关闭浮窗，主输入框草稿继续保留。完成后可立即点击另一条批注继续编辑。两端用同一份两段回答实测了点击各自编号、立即续写、保存，以及缩窄窗口和滚回原文后的编号。保存后批注仍是原来的两个条目，原文和主草稿逐字保留。 [Windows 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 实测与坐标](../tests/performance-baselines/macos-answer-annotation-pins-20261206/native.json) · [底边裁切复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/viewport-clip.json)
 
 回答批注的垃圾桶首次激活显示「再点一下删除」。续写、调整图片或移出浮窗会取消确认。源码和 PDF 批注沿用双击删除，也可在垃圾桶有焦点时连续按两次回车或空格。受保护的追问出处显示停用的垃圾桶。 [批注删除和确认复测](../tests/performance-baselines/macos-annotation-delete-scope-20261206/)
 

@@ -1,0 +1,1219 @@
+{
+  "beforeRevision": "51cb560",
+  "candidateSourceDifference": "// Let the next annotation reuse the popover as soon as the current one closes.\n        annotationPopover.animates = false",
+  "probeSha256": "d2b87c7be46bb9e10c067978ed865789cd5bf5a48d5576c66d967a32cda75b73",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "warmupPairs": 1,
+  "platform": {
+    "macOS": "27.2.1",
+    "build": "26B7131",
+    "architecture": "arm64",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)\nTarget: arm64-apple-macosx27.2.0"
+  },
+  "fixture": {
+    "question": "需要批注哪一处？",
+    "answer": "我们选中这句话，写下批注。\n\n第二行也需要批注。",
+    "draft": "主输入框未提交的内容",
+    "opening": [
+      "点击阅读区的批注编号 1",
+      "续写乙，Ctrl+Enter，等待写入和关闭",
+      "立即点击批注编号 2",
+      "续写丙，Command+Enter"
+    ],
+    "timeoutMilliseconds": 2250,
+    "windowPoints": [
+      970,
+      870
+    ],
+    "narrowWindowPoints": [
+      480,
+      870
+    ]
+  },
+  "measurement": {
+    "dispatch": "Actual local AppKit mouse-down with queued mouse-up, synchronous call duration",
+    "open": "From local mouse dispatch to a visible labeled native editor which is the first responder; poll at up to 15ms",
+    "timeout": "Right-censored at 2250 ms; observed wall clock can exceed by scheduling delay",
+    "heap": "Net live malloc change, AppKit process default queried malloc zone only; excludes separate bridge processes",
+    "controls": "Nonhidden AppKit NSControl with nonempty visibleRect, counted in reader and visible popup separately",
+    "host": "Activation prohibited; in-process events; alpha-zero offscreen host and popup; frontmost PID unchanged per replay"
+  },
+  "pairs": [
+    {
+      "index": 0,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2983120,
+          "observedMilliseconds": 202.08625,
+          "pointerDispatchMilliseconds": 0.342541,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 108544,
+          "observedMilliseconds": 2252.752958,
+          "pointerDispatchMilliseconds": 0.223292,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      },
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2955296,
+          "observedMilliseconds": 200.660125,
+          "pointerDispatchMilliseconds": 0.36925,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 460768,
+          "observedMilliseconds": 194.398583,
+          "pointerDispatchMilliseconds": 0.22325,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2957248,
+          "observedMilliseconds": 198.932625,
+          "pointerDispatchMilliseconds": 0.345417,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 462336,
+          "observedMilliseconds": 194.399166,
+          "pointerDispatchMilliseconds": 0.207833,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      },
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2982576,
+          "observedMilliseconds": 200.962333,
+          "pointerDispatchMilliseconds": 0.352,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 116768,
+          "observedMilliseconds": 2254.226334,
+          "pointerDispatchMilliseconds": 0.212167,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2992720,
+          "observedMilliseconds": 198.795708,
+          "pointerDispatchMilliseconds": 0.361375,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 111856,
+          "observedMilliseconds": 2255.539167,
+          "pointerDispatchMilliseconds": 0.220209,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      },
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2935344,
+          "observedMilliseconds": 200.772375,
+          "pointerDispatchMilliseconds": 0.358333,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 465968,
+          "observedMilliseconds": 195.329292,
+          "pointerDispatchMilliseconds": 0.226208,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2963264,
+          "observedMilliseconds": 197.889208,
+          "pointerDispatchMilliseconds": 0.36075,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 252976,
+          "observedMilliseconds": 185.08675,
+          "pointerDispatchMilliseconds": 0.216,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      },
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2983536,
+          "observedMilliseconds": 200.666667,
+          "pointerDispatchMilliseconds": 0.343667,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 112512,
+          "observedMilliseconds": 2254.895792,
+          "pointerDispatchMilliseconds": 0.221708,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2999056,
+          "observedMilliseconds": 214.67675,
+          "pointerDispatchMilliseconds": 0.537917,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 115936,
+          "observedMilliseconds": 2256.572458,
+          "pointerDispatchMilliseconds": 0.222667,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      },
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2934672,
+          "observedMilliseconds": 199.634209,
+          "pointerDispatchMilliseconds": 0.335917,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 242080,
+          "observedMilliseconds": 186.311708,
+          "pointerDispatchMilliseconds": 0.217458,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2985536,
+          "observedMilliseconds": 201.043584,
+          "pointerDispatchMilliseconds": 0.355625,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 254416,
+          "observedMilliseconds": 186.853,
+          "pointerDispatchMilliseconds": 0.214125,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      },
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2987840,
+          "observedMilliseconds": 200.783,
+          "pointerDispatchMilliseconds": 0.345666,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 119232,
+          "observedMilliseconds": 2256.711541,
+          "pointerDispatchMilliseconds": 0.225583,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2975952,
+          "observedMilliseconds": 202.784417,
+          "pointerDispatchMilliseconds": 0.3665,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 115008,
+          "observedMilliseconds": 2251.237416,
+          "pointerDispatchMilliseconds": 0.221333,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      },
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2968848,
+          "observedMilliseconds": 200.053,
+          "pointerDispatchMilliseconds": 0.367333,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 460624,
+          "observedMilliseconds": 192.646167,
+          "pointerDispatchMilliseconds": 0.210542,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2958944,
+          "observedMilliseconds": 201.605334,
+          "pointerDispatchMilliseconds": 0.342917,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 159392,
+          "observedMilliseconds": 185.0385,
+          "pointerDispatchMilliseconds": 0.231208,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二丙"
+        ]
+      },
+      "before": {
+        "draft": "主输入框未提交的内容",
+        "edit1": {
+          "caretUTF16": 4,
+          "focusedAndVisible": true,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": true
+            }
+          ],
+          "netLiveMallocBytes": 2975008,
+          "observedMilliseconds": 199.541208,
+          "pointerDispatchMilliseconds": 0.385292,
+          "readerVisibleControls": 30,
+          "savedAndHidden": true,
+          "timedOut": false,
+          "visibleAnnotationControls": 7
+        },
+        "edit2": {
+          "focusedAndVisible": false,
+          "matchingEditorViews": [
+            {
+              "firstResponder": true,
+              "windowVisible": false
+            }
+          ],
+          "netLiveMallocBytes": 118592,
+          "observedMilliseconds": 2251.328417,
+          "pointerDispatchMilliseconds": 0.220667,
+          "readerVisibleControls": 30,
+          "timedOut": true,
+          "visibleAnnotationControls": 0
+        },
+        "persistedStateVerified": true,
+        "pin1": {
+          "frame": [
+            940,
+            582.3749817609787,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            569.2499635219574,
+            18,
+            37.1250182390213
+          ]
+        },
+        "pin2": {
+          "frame": [
+            940,
+            517.1249635219574,
+            28,
+            24
+          ],
+          "glyph": [
+            56,
+            503.9999452829361,
+            18,
+            37.1250182390213
+          ]
+        },
+        "readerVisibleControls": 30,
+        "referenceTexts": [
+          "原批注一乙",
+          "原批注二"
+        ]
+      }
+    }
+  ]
+}

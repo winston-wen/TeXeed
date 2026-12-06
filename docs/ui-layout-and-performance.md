@@ -2379,3 +2379,9 @@ Windows 原版和 Mac 使用同一份带 UTF-8 BOM 和 CRLF 的 `notes.md`，在
 在 macOS 27.2.1 上用 Chromium 159.0.8154.6 打开同一份 45 段会话，点第 27 段的批注编号前让阅读区移动 1 像素，使这次滚动在批注打开后才收到通知。与 `51cb560` 同夹具预热一对后交错测七对。基线在渲染时关闭浮窗，修复后七次都保留输入焦点和文末插入点，三个批注控件仍可见。打开后实际滚动时会保存并关闭浮窗。 [浏览器复测](../prototypes/ai-chat-v02/annotation-popup-browser.test.cjs)
 
 点击同步、首帧和第二帧耗时的配对中位差分别为 +0.10、+0.30 和 −0.70 ms。计至第二帧，V8 已用堆和嵌入器已用堆的净变动配对中位差分别为 −28,236 B 和 +15,024 B。嵌入器差值为 −50,880 至 +20,072 B，包含保留浮窗布局的成本和渲染器波动。 [独立浏览器进程的逐次样本](../tests/performance-baselines/ai-prototype-annotation-reopen-20261206/chromium.json)
+
+### macOS 完成批注后立即重开另一条（2026-12-06）
+
+构建 100 `51cb560` 与构建 101 共用同一桥接程序和 970 × 870 点 AppKit 窗口。用同一份两段回答点开第一条批注，续写并用 Ctrl+Enter 保存，浮窗关闭后立即点第二条。预热后交错七对。构建 100 的第二个浮窗在 2,250 ms 截尾时均不可见。构建 101 七次均打开并将光标放在批注末尾，中位 187 ms。两条续写、主草稿、阅读位置及缩窄窗口后的编号均通过校验。Windows 原版已有同一夹具的对应记录。 [Windows 原生复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 原生复测入口](../tests/TeXeed.Mac.Tests/ai_annotation_pins_native/run.py)
+
+首次分发及可输入耗时的配对中位差为 −0.003 ms 和 −2.030 ms，净在用堆少 20,272 B。阅读区始终显示 30 个控件，首次浮窗显示 7 个。第二次分别在基线超时和候选可输入时取样，候选显示 7 个浮窗控件，净在用堆配对中位多 140,464 B。 [逐次 AppKit 样本](../tests/performance-baselines/macos-annotation-popover-reopen-20261206/appkit.json)

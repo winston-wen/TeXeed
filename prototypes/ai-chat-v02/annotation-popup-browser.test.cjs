@@ -20,6 +20,15 @@ async function checkOpeningFocus(page) {
   const paragraph=page.locator('#focus-check-p26 p');
   await paragraph.evaluate(p=>p.scrollIntoView({block:'center'}));
   const anchorY=()=>paragraph.evaluate(p=>p.getBoundingClientRect().top);
+  async function clickVisible(locator){
+    const point=await locator.evaluate(element=>{
+      const {x,y,width,height}=element.getBoundingClientRect();
+      const center={x:x+width/2,y:y+height/2};
+      return element.contains(document.elementFromPoint(center.x,center.y))?center:null;
+    });
+    assert(point,'The annotation control must already be visible to click it without scrolling');
+    await page.mouse.click(point.x,point.y);
+  }
   const top=await anchorY();
   const points=await paragraph.evaluate(p=>{
     const text=p.firstChild,value='选择这几个字',start=text.data.indexOf(value),end=start+value.length;
@@ -45,16 +54,20 @@ async function checkOpeningFocus(page) {
   assert.deepEqual(await quote(),['focus-check-p26','选择这几个字','第一条批注']);
   const bubble=paragraph.locator('xpath=ancestor::section[1]').locator('[data-bubble]');
   assert(await bubble.evaluate(el=>document.activeElement===el));
-  await bubble.click();
+  await clickVisible(bubble);
+  assert.equal(await page.locator('#annotation-editor').evaluate(el=>el.getAnimations().length),0);
   assert.deepEqual(await caret(),[true,'第一条批注'.length,'第一条批注'.length]);
   await page.keyboard.insertText('，补充说明');
   assert.equal(await field.inputValue(),'第一条批注，补充说明');
   if(process.env.TEXEED_ANNOTATION_FOCUS_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_ANNOTATION_FOCUS_SCREENSHOT,caret:'initial'});
-  await page.locator('#send-annotation').click();
+  const beforeCompleting=await anchorY();
+  await clickVisible(page.locator('#send-annotation'));
   assert.deepEqual(await quote(),['focus-check-p26','选择这几个字','第一条批注，补充说明']);
   assert(await bubble.evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('#composer').inputValue(),'继续写主草稿');
-  assert(Math.abs(await anchorY()-top)<1,'Completing the annotation moved the source paragraph');
+  const afterCompleting=await anchorY();
+  assert(Math.abs(afterCompleting-top)<1,
+    'The source paragraph moved during annotation editing '+JSON.stringify({top,beforeCompleting,afterCompleting}));
   await page.evaluate(()=>{
     const session=current();
     session.entries.push({id:'second-pin',number:session.next++,title:'AI 回答批注',question:'另一段的批注',
