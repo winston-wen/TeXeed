@@ -2,7 +2,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
+using ICSharpCode.AvalonEdit.Rendering;
 using TeXeed.App;
 using TeXeed.App.Controls;
 
@@ -38,39 +40,53 @@ internal static partial class Program
                 "切换注释", "增加缩进", "减少缩进", "查找", "替换", "格式化文档"]),
                 "The source gutter must share the TeXeed source context commands");
             var copy = items.Single(item => Equals(item.Header, "复制"));
-            var gutterHit = false;
-            editor.PreviewMouseRightButtonDown += (_, args) => gutterHit = ReferenceEquals(args.OriginalSource, gutter);
+            string? surfaceHit = null;
+            editor.PreviewMouseRightButtonDown += (_, args) =>
+            {
+                if (ReferenceEquals(args.OriginalSource, gutter)) surfaceHit = "gutter";
+                else if (new Rect(text.RenderSize).Contains(args.GetPosition(text))) surfaceHit = "source";
+            };
             var offsets = new[] { editor.Document.GetLineByNumber(3).Offset, editor.Document.GetLineByNumber(4).Offset };
 
-            async Task CopyFromGutter(int clickLine, int caret, int selectedLength, string expected)
+            Point GutterPoint(int clickLine)
             {
                 text.EnsureVisualLines();
                 var row = text.GetVisualLine(clickLine) ?? throw new InvalidOperationException("Fixture gutter row is not visible");
                 var y = text.TranslatePoint(new Point(0, row.VisualTop - text.ScrollOffset.Y + row.Height / 2), window).Y;
-                var point = new Point(input.Center(gutter).X, y);
-                gutterHit = false;
+                return new Point(input.Center(gutter).X, y);
+            }
+
+            async Task CopyFromContext(string surface, int clickLine, Point point, int caret, int selectedLength, string expected)
+            {
+                surfaceHit = null;
                 CheckWorkspaceInput(area.Caret.Offset == caret && area.Selection.Length == selectedLength,
-                    "The source-gutter fixture did not start with the intended selection and active end");
+                    "The source fixture did not start with the intended selection and active end");
                 await input.RightClickAsync(point, () =>
-                    CheckWorkspaceInput(gutterHit && area.Caret.Offset == caret && area.Selection.IsEmpty,
-                        "Right-button down in the line number did not preserve the active end and clear the selection"));
+                    CheckWorkspaceInput(surfaceHit == surface && area.Caret.Offset == caret && area.Selection.IsEmpty && !context.IsOpen,
+                        "Right-button down did not hit the intended surface and clear the selection before the menu opened"));
                 CheckWorkspaceInput(context.IsOpen && copy.IsEnabled && items[0].IsEnabled,
-                    "A native gutter right-click did not open the TeXeed context menu with Copy and Annotation available");
+                    "Right-button release did not open the TeXeed context menu with Copy and Annotation available");
                 copy.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, copy));
                 var clipboard = Clipboard.GetText();
                 CheckWorkspaceInput(clipboard.Replace("\r\n", "\n", StringComparison.Ordinal) == expected
                     && area.Caret.Offset == caret && area.Selection.IsEmpty,
                     "Gutter Copy did not use the full physical line at the unchanged caret");
-                Console.WriteLine($"Source gutter context line {clickLine}: beforeSelection={selectedLength}, preservedCaret={caret}, copied={System.Text.Json.JsonSerializer.Serialize(clipboard)}");
+                Console.WriteLine($"Source context {surface} line {clickLine}: beforeSelection={selectedLength}, preservedCaret={caret}, menuOn=release, copied={System.Text.Json.JsonSerializer.Serialize(clipboard)}");
                 context.IsOpen = false;
                 await input.SettleAsync();
             }
 
             area.Caret.Offset = offsets[0] + 4;
             area.Selection = Selection.Create(area, offsets[1] + 8, offsets[0] + 4);
-            await CopyFromGutter(4, offsets[0] + 4, offsets[1] + 8 - (offsets[0] + 4), "First source line.\n");
+            await CopyFromContext("gutter", 4, GutterPoint(4), offsets[0] + 4, offsets[1] + 8 - (offsets[0] + 4), "First source line.\n");
             area.Caret.Offset = offsets[1] + 5;
-            await CopyFromGutter(3, offsets[1] + 5, 0, "Second source line.\n");
+            await CopyFromContext("gutter", 3, GutterPoint(3), offsets[1] + 5, 0, "Second source line.\n");
+
+            area.Caret.Offset = offsets[0] + 4;
+            area.Selection = Selection.Create(area, offsets[1] + 8, offsets[0] + 4);
+            var bodyPosition = text.GetVisualPosition(new TextViewPosition(4, 15), VisualYPosition.LineMiddle);
+            var bodyPoint = text.TranslatePoint(bodyPosition - text.ScrollOffset, window);
+            await CopyFromContext("source", 4, bodyPoint, offsets[0] + 4, offsets[1] + 8 - (offsets[0] + 4), "First source line.\n");
             CheckWorkspaceInput(editor.Text == source && File.ReadAllBytes(path).SequenceEqual(bytes),
                 "The source gutter context operations changed the unsaved or stored document");
             await CloseAndObserveAsync(window, "source gutter context");

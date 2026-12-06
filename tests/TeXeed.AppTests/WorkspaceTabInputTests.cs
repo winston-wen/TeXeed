@@ -403,7 +403,7 @@ internal static partial class Program
         if (!value) throw new InvalidOperationException(message);
     }
 
-    private sealed class WorkspaceTabInput(MainWindow window)
+    private sealed class WorkspaceTabInput(Window window)
     {
         private readonly nint _handle = new WindowInteropHelper(window).Handle;
         internal bool OwnsKeyboardFocus => GetFocus() == _handle;

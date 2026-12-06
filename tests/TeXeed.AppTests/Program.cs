@@ -37,6 +37,11 @@ internal static partial class Program
             CheckTabPaddingDragOnInputDesktopAsync(output).GetAwaiter().GetResult();
             return 0;
         }
+        if (args.Contains("--ai-tab-rename-input-only"))
+        {
+            RunOnInputDesktopAsync("AI tab native rename", "--ai-tab-rename-input-native", output).GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--revision-editor-only"))
         {
             RunOnInputDesktopAsync("revision editor", "--revision-editor-native", output).GetAwaiter().GetResult();
@@ -54,7 +59,8 @@ internal static partial class Program
             return 0;
         }
         if (args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
-            args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") || args.Contains("--tab-padding-drag-native"))
+            args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") || args.Contains("--tab-padding-drag-native") ||
+            args.Contains("--ai-tab-rename-input-native"))
         {
             var log = new StreamWriter(Path.Combine(output, "input.log")) { AutoFlush = true };
             Console.SetOut(log);
@@ -130,6 +136,11 @@ internal static partial class Program
                 {
                     await CheckTabPaddingDragAsync(window, output);
                     await CloseAndObserveAsync(window, "tab padding drag"); result = 0; return;
+                }
+                if (args.Contains("--ai-tab-rename-input-native"))
+                {
+                    await CheckAiTabRenameInputAsync(window, output);
+                    await CloseAndObserveAsync(window, "AI tab native rename"); result = 0; return;
                 }
                 if (args.Contains("--answer-annotation-offscreen"))
                 {
