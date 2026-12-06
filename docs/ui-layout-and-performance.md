@@ -1379,6 +1379,12 @@ Apple M6、macOS 27.2.1，同一右栏打开五个源码、PDF 和设置标签�
 
 手动短边切换时配对净堆差为 −154,064 到 +165,984 B，切回单面时为 −14,976 到 +17,472 B。样本没有把这些小幅中位差归因到复选框更新或图像缓存。打印队列能力仅在打开窗口、切换队列或应用驱动设置后查询，在后台执行。通过本机回环 IPP 服务覆盖单面、仅长边、仅短边、两种翻面及未报告能力。无打印队列的 AppKit 窗口测试验证手动选项、刷新保留用户设置及三页原稿导出为四面 PDF。真实打印机和手动放回纸张未实测。 [复测脚本](../tests/TeXeed.Mac.Tests/print_duplex_native/run.py) · [原始样本](../tests/performance-baselines/macos-print-duplex-20261205/native.json)
 
+### macOS 打印驱动的二次拼版
+
+同一份三页彩色 PDF 在两版 TeXeed 都以每张两页拼出两面。使用未注册的通用打印设备，并把系统输出限定为本地 PDF。构建 88 的已验证票据仍有 `number-up=4`，系统把两个已排版面合并为一面。候选在任务副本关闭驱动拼版，实际 PDF 保留两面、色块和 A4 横向尺寸。驱动原预设仍是四页合一，无拼版预设时新旧两版的输出也一致。 [原生票据和色块读数](../tests/performance-baselines/macos-print-driver-nup-20261206/)
+
+交错七对的打印阶段用时为 149.20 → 26.25 ms，配对差 −121.09 ms。差异来自系统省去额外的四页合一，打印两面各自保持原样。净在用堆配对差 −4,608 B。这个探针直接测量已排版 PDF 进入系统打印的阶段，没有增加可见控件。 [逐对读数](../tests/performance-baselines/macos-print-driver-nup-20261206/native.json)
+
 ### macOS 高级打印设置及导航（2026-12-05）
 
 Apple M6、macOS 27.2.1。使用 Windows WPF `2235abb` 的同一份三页 PDF，五对 AppKit 进程交错运行构建 13 `1b41906` 和候选。打开、切换单双面的耗时计至实际新栅格，包含 130 ms 的合并刷新。测试环境无打印机队列，通过文件和回环 IPP 验证输出与驱动能力。 [逐次样本](../tests/performance-baselines/macos-print-controls-20261205/native.json)

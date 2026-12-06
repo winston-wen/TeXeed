@@ -1,0 +1,1011 @@
+{
+  "arch": "arm64",
+  "baselineRevision": "1cb8069",
+  "conditions": {
+    "case": "Shared mixed-paper three-page PDF, TeXeed 2-up, 150 dpi, A4 landscape, driver preset 2 by 2, simplex",
+    "compile": "Swift 5 mode, -O -j 4",
+    "endpoint": "Core Printing registered no queue. Use an unregistered generic printer and require a file destination before beginning the real printed PDF.",
+    "macOSBuild": "26B7131",
+    "measurements": "One functional pair with driver four-up and one with default driver settings, followed by seven alternating four-up pairs.",
+    "model": "Apple M6, Mac18,1",
+    "timing": "Start at the production job setup after the prepared PDF exists, finish when Core Printing returns from the end of the job. Measure net live heap immediately. No AppKit controls created for this stage."
+  },
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "functional": {
+    "baseline": {
+      "driverDefault": {
+        "driverPreset": [
+          -1,
+          -1,
+          -1
+        ],
+        "driverPresetAfter": [
+          -1,
+          -1,
+          -1
+        ],
+        "netLiveHeap": -4160,
+        "outputOptions": [
+          "collate=False",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 25.635958,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "driverFourUp": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 147.385375,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    },
+    "candidate": {
+      "driverDefault": {
+        "driverPreset": [
+          -1,
+          -1,
+          -1
+        ],
+        "driverPresetAfter": [
+          -1,
+          -1,
+          -1
+        ],
+        "netLiveHeap": -3616,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 25.716708,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "driverFourUp": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 27.200833,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    }
+  },
+  "macOS": "27.2.1",
+  "medians": {
+    "netLiveHeap": {
+      "baseline": 768,
+      "candidate": -3840,
+      "pairedDelta": -4608
+    },
+    "submissionMS": {
+      "baseline": 149.198167,
+      "candidate": 26.249833,
+      "pairedDelta": -121.088333
+    },
+    "visibleControls": {
+      "baseline": 0,
+      "candidate": 0,
+      "pairedDelta": 0
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 155.930833,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "candidate": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 26.403833,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 145.230375,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "candidate": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 25.692166,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 144.543208,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "candidate": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 25.623875,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 149.198167,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "candidate": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 26.249833,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 149.719833,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "candidate": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 25.808208,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 150.937083,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "candidate": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 29.936792,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": 768,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=2",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=True",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=2",
+          "copies=1",
+          "number-up=4",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 148.014,
+        "system": [
+          {
+            "blue": 271,
+            "green": 234,
+            "height": 595,
+            "red": 449,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      },
+      "candidate": {
+        "driverPreset": [
+          1,
+          2,
+          2
+        ],
+        "driverPresetAfter": [
+          1,
+          2,
+          2
+        ],
+        "netLiveHeap": -3840,
+        "outputOptions": [
+          "collate=False",
+          "com.apple.print.PrintSettings.PMLayoutColumns..n.=1",
+          "com.apple.print.PrintSettings.PMLayoutNUp..b.=False",
+          "com.apple.print.PrintSettings.PMLayoutRows..n.=1",
+          "copies=1",
+          "org.texeed.test.DriverOption=preserve",
+          "sides=one-sided"
+        ],
+        "prepared": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595.2756,
+            "red": 2380,
+            "width": 841.8898
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595.2756,
+            "red": 0,
+            "width": 841.8898
+          }
+        ],
+        "submissionMS": 26.925667,
+        "system": [
+          {
+            "blue": 1406,
+            "green": 9,
+            "height": 595,
+            "red": 2380,
+            "width": 842
+          },
+          {
+            "blue": 0,
+            "green": 1260,
+            "height": 595,
+            "red": 0,
+            "width": 842
+          }
+        ],
+        "visibleControls": 0
+      }
+    }
+  ]
+}

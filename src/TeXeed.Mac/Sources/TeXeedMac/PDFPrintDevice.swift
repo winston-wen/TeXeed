@@ -77,10 +77,20 @@ enum PDFPrintDevice {
         try PDFPrintSpoolJob.check(PMPrintSettingsSetJobName(settings, title as CFString), "设置任务标题")
         try PDFPrintSpoolJob.check(PMSetCopies(settings, 1, false), "设置打印份数")
         try PDFPrintSpoolJob.check(PMSetCollate(settings, false), "设置逐份打印")
+        // Each face has already been imposed by TeXeed. Keep the driver's preset on the original print info.
+        let one = NSNumber(value: 1)
+        try PDFPrintSpoolJob.check(PMPrintSettingsSetValue(settings, kPMLayoutNUpStr as CFString, kCFBooleanFalse, false), "关闭驱动拼版")
+        try PDFPrintSpoolJob.check(PMPrintSettingsSetValue(settings, kPMLayoutRowsStr as CFString, one, false), "设置每张纸为一行")
+        try PDFPrintSpoolJob.check(PMPrintSettingsSetValue(settings, kPMLayoutColumnsStr as CFString, one, false), "设置每张纸为一列")
         let desired = PMDuplexMode(duplex == .automaticLongEdge ? kPMDuplexNoTumble : duplex == .automaticShortEdge ? kPMDuplexTumble : kPMDuplexNone)
         try PDFPrintSpoolJob.check(PMSetDuplex(settings, desired), "设置双面打印")
         var changed: DarwinBoolean = false
         try PDFPrintSpoolJob.check(PMSessionValidatePrintSettings(session, settings, &changed), "验证打印设置")
+        var nUp: Unmanaged<CFTypeRef>?
+        if PMPrintSettingsGetValue(settings, kPMLayoutNUpStr as CFString, &nUp) == noErr,
+           (nUp?.takeUnretainedValue() as? NSNumber)?.boolValue == true {
+            throw PDFPrintIssue(message: "打印机保留了驱动拼版。请在打印机属性中将每张纸设为一页。")
+        }
         var actual = PMDuplexMode(kPMDuplexNone)
         try PDFPrintSpoolJob.check(PMGetDuplex(settings, &actual), "读取实际双面设置")
         guard actual == desired else {
