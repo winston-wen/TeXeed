@@ -31,7 +31,8 @@ import AppKit
         for item in [query, matches, previous, next] { addArrangedSubview(item) }
         query.setContentHuggingPriority(.defaultLow, for: .horizontal)
         matches.widthAnchor.constraint(greaterThanOrEqualToConstant: 30).isActive = true
-        heightAnchor.constraint(equalToConstant: 34).isActive = true
+        for control in [query, previous, next] { control.heightAnchor.constraint(equalToConstant: 30.25).isActive = true }
+        heightAnchor.constraint(equalToConstant: 38.25).isActive = true
         update(position: 0, count: 0)
     }
 

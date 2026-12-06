@@ -165,7 +165,7 @@ struct Palette {
     }
 }
 
-@MainActor private final class WorkspaceDivider: NSView {
+@MainActor private final class WorkspaceDivider: NSView, TeXeedWorkspaceResizeCapture {
     static let lineWidth: CGFloat = 2
     static let overlap: CGFloat = 3
     static let hitWidth = lineWidth + 2 * overlap
@@ -180,6 +180,7 @@ struct Palette {
     private var hovered = false
     private var dragging = false
 
+    var capturesWorkspaceResize: Bool { press != nil }
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 

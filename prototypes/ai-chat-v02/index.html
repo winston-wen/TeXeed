@@ -88,7 +88,7 @@ details[open]>summary:before { transform:rotate(90deg) }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
 .chat { --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; padding-top:10px; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto }
-.chat > .search, .chat > .status { width:min(1100px,calc(100% - 40px)); margin-left:auto; margin-right:auto }
+.chat > .status { width:min(1100px,calc(100% - 40px)); margin-left:auto; margin-right:auto }
 .bookmark-ball { position:absolute; z-index:20; width:36px; height:36px; padding:0; display:grid; place-items:center; border:1px solid var(--guide); border-radius:50%; background:var(--question); color:var(--accent); box-shadow:0 3px 12px #0005; cursor:grab; touch-action:none }
 .bookmark-ball:active { cursor:grabbing }
 .bookmark-ball svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
@@ -103,7 +103,9 @@ details[open]>summary:before { transform:rotate(90deg) }
 .bookmark-row .bookmark-target[aria-selected=true] { color:var(--accent); background:var(--hover) }
 .bookmark-row .bookmark-remove { flex:none; color:var(--quiet); border:0; padding:4px 7px }
 .bookmark-empty { color:var(--quiet); font-size:12px; padding:4px 5px }
-.search { grid-row:1; display:flex; gap:6px; align-items:center; margin-bottom:10px }
+.chat > .search { grid-row:1; display:flex; gap:6px; align-items:center; width:calc(100% - 34px);
+  height:30.25px; margin:0 14px 8px 20px }
+.chat > .search :is(input,button) { height:30.25px; box-sizing:border-box }
 .search input { min-width:0; flex:1 }
 .search span { font-size:12px; color:var(--muted) }
 .reading-shell { grid-row:2; position:relative; min-height:0; display:flex; flex-direction:column; overflow:hidden; container-type:inline-size }
@@ -512,7 +514,7 @@ dialog textarea { width:100%; height:220px }
  .tabs { padding:7px 10px; gap:4px }
  .app-tab { padding-left:10px; gap:6px }
  .chat { padding-top:6px }
- .chat > .search, .chat > .status { width:calc(100% - 24px) }
+ .chat > .status { width:calc(100% - 24px) }
  .thread { padding-top:16px }
  .margin-notes { right:-28px }
  .bubble { min-width:23px }

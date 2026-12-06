@@ -26,6 +26,10 @@ extension TeXeedWindowContextMenu {
     var workspaceTabKey: String? { get }
 }
 
+@MainActor protocol TeXeedWorkspaceResizeCapture: AnyObject {
+    var capturesWorkspaceResize: Bool { get }
+}
+
 @MainActor protocol TeXeedFocusBoundary: AnyObject {
     func keyboardFocusWithinChanged(_ focused: Bool)
 }
@@ -267,6 +271,8 @@ class TeXeedWindow: NSWindow {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .scrollWheel,
+           (firstResponder as? TeXeedWorkspaceResizeCapture)?.capturesWorkspaceResize == true { return }
         if captionMenu?.handle(event) == true { return }
         if event.type == .keyDown {
             if onKeyDown?(event) == true { return }

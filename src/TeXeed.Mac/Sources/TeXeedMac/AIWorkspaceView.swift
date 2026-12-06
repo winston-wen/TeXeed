@@ -346,7 +346,8 @@ enum AIKeychain {
     private var renderedReadingInsets: AIReadingLanes.Insets?
     private var renderedFormulaNumberTabStop: CGFloat?
     private var practiceWidthAnchor: (editor: NSTextView, conversation: String?, range: NSRange, screenY: CGFloat)?
-    private var formulaWidthAnchor: (conversation: String?, range: NSRange, screenY: CGFloat)?
+    private var widthReadingOrigin: NSPoint?
+    private var widthReadingSettle: Task<Void, Never>?
     private enum PendingReadingSegment {
         case text(String)
         case activity(AIActivityRecord, String?)
@@ -470,14 +471,14 @@ enum AIKeychain {
                field.isDescendant(of: self), let anchor = practiceReadingAnchor() {
                 practiceWidthAnchor = (editor, current?.id, anchor.range, anchor.screenY)
             }
-            if renderedFormulaNumberTabStop != nil, formulaWidthAnchor == nil, practiceWidthAnchor == nil,
-               !followsLiveReply, let anchor = practiceReadingAnchor() {
-                formulaWidthAnchor = (current?.id, anchor.range, anchor.screenY)
+            if !historyOnly, current != nil, practiceWidthAnchor == nil, !followsLiveReply {
+                if widthReadingOrigin == nil { widthReadingOrigin = reading.contentView.bounds.origin }
+                scheduleWidthReadingSettle()
             }
         }
         super.setFrameSize(newSize)
         updateComposerHeight()
-        if formulaWidthAnchor != nil { scheduleReadingLaneRefresh() }
+        if widthReadingOrigin != nil { scheduleReadingLaneRefresh() }
     }
 
     private func updateComposerHeight() {
@@ -538,7 +539,7 @@ enum AIKeychain {
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
             next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
-            formulaWidthAnchor = nil
+            cancelWidthReadingRestore()
             ReadingAutoScroll.stop(in: reading)
             cancelPracticeUnlock()
             acceptedTurnID = nil
@@ -887,6 +888,7 @@ enum AIKeychain {
         transcript.onLayout = { [weak self] in
             self?.schedulePracticeLayout()
             self?.updateFoldOverlay()
+            self?.restoreWidthReadingOrigin()
         }
         transcript.setAccessibilityLabel("AI 回答阅读区")
         transcript.textContainerInset = NSSize(width: 14, height: 14)
@@ -1225,7 +1227,7 @@ enum AIKeychain {
         if !finished {
             historyRevealPending = false
             practiceWidthAnchor = nil
-            formulaWidthAnchor = nil
+            cancelWidthReadingRestore()
             navigationStartOffset = reading.contentView.bounds.minY
         } else {
             let y = reading.contentView.bounds.minY
@@ -1259,28 +1261,51 @@ enum AIKeychain {
     }
 
     private func scheduleReadingLaneRefresh() {
-        guard readingLayoutNeedsRefresh || formulaWidthAnchor != nil, readingLaneRefresh == nil else { return }
+        guard readingLayoutNeedsRefresh || widthReadingOrigin != nil, readingLaneRefresh == nil else { return }
         readingLaneRefresh = Task { [weak self] in
             guard let self else { return }
             readingLaneRefresh = nil
-            let resizeAnchor = formulaWidthAnchor
-            formulaWidthAnchor = nil
-            guard readingLayoutNeedsRefresh else { return }
-            let anchor: (range: NSRange, screenY: CGFloat)?
-            if followsLiveReply {
-                anchor = nil
-            } else if let resizeAnchor, resizeAnchor.conversation == current?.id {
-                anchor = (resizeAnchor.range, resizeAnchor.screenY)
-            } else {
-                anchor = practiceReadingAnchor()
+            if readingLayoutNeedsRefresh {
+                let anchor = followsLiveReply || widthReadingOrigin != nil ? nil : practiceReadingAnchor()
+                if let renderedReadingInsets, renderedReadingInsets != readingLanes.insets {
+                    renderTranscript(scrollToEnd: followsLiveReply)
+                } else {
+                    refreshFormulaNumberTabStops()
+                }
+                if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
             }
-            if let renderedReadingInsets, renderedReadingInsets != readingLanes.insets {
-                renderTranscript(scrollToEnd: followsLiveReply)
-            } else {
-                refreshFormulaNumberTabStops()
-            }
-            if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
+            restoreWidthReadingOrigin()
         }
+    }
+
+    private func scheduleWidthReadingSettle() {
+        widthReadingSettle?.cancel()
+        widthReadingSettle = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(100)) }
+            catch { return }
+            guard let self else { return }
+            restoreWidthReadingOrigin()
+            widthReadingOrigin = nil
+            widthReadingSettle = nil
+        }
+    }
+
+    // A width change reflows the transcript at the existing scroll coordinate.
+    // Explicit reading input cancels the pending correction rather than being undone by it.
+    private func restoreWidthReadingOrigin() {
+        guard let widthReadingOrigin else { return }
+        let clip = reading.contentView
+        let target = clip.constrainBoundsRect(NSRect(origin: widthReadingOrigin, size: clip.bounds.size)).origin
+        if abs(target.y - clip.bounds.minY) > 0.25 {
+            clip.scroll(to: target)
+            reading.reflectScrolledClipView(clip)
+        }
+    }
+
+    private func cancelWidthReadingRestore() {
+        widthReadingOrigin = nil
+        widthReadingSettle?.cancel()
+        widthReadingSettle = nil
     }
 
     private func refreshFormulaNumberTabStops() {
@@ -1310,7 +1335,7 @@ enum AIKeychain {
 
     private func scrollToReadingTail() {
         practiceWidthAnchor = nil
-        formulaWidthAnchor = nil
+        cancelWidthReadingRestore()
         guard let storage = transcript.textStorage, storage.length > 0 else { return }
         transcript.scrollRangeToVisible(NSRange(location: storage.length, length: 0))
         let clip = reading.contentView
@@ -1329,7 +1354,7 @@ enum AIKeychain {
 
     func displayHistory(_ page: AIRevisionHistoryPage) {
         clearDisplayFormulaScrollers()
-        formulaWidthAnchor = nil
+        cancelWidthReadingRestore()
         renderedReadingInsets = nil
         renderedFormulaNumberTabStop = nil
         ReadingAutoScroll.stop(in: reading)
@@ -1378,7 +1403,7 @@ enum AIKeychain {
 
     func displayHistoricalQuote(_ anchor: AIAnswerAnchor) {
         clearDisplayFormulaScrollers()
-        formulaWidthAnchor = nil
+        cancelWidthReadingRestore()
         renderedReadingInsets = nil
         renderedFormulaNumberTabStop = nil
         hasPictures = false
@@ -1418,7 +1443,7 @@ enum AIKeychain {
     private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil) {
         equationPreview.close()
         clearDisplayFormulaScrollers()
-        formulaWidthAnchor = nil
+        if scrollToEnd { cancelWidthReadingRestore() }
         transcript.hasAnswerCodeBlocks = false
         transcript.hasAnswerInlineCode = false
         updateEmptyIntro()
@@ -2210,6 +2235,7 @@ enum AIKeychain {
 
     private func changeTurnFold(_ action: AITurnFoldLayout.Action, id: String, preserving control: FoldControl? = nil,
                                 hintFocus: Bool = false) {
+        cancelWidthReadingRestore()
         guard var conversation = current, let index = conversation.turns.firstIndex(where: { $0.id == id }) else { return }
         let previous = conversation.turns.map(\.foldState)
         var layout = AITurnFoldLayout(previous)
@@ -2364,7 +2390,6 @@ enum AIKeychain {
             practicePlacements[index].offset = transform(NSRange(location: practicePlacements[index].offset, length: 1)).location
         }
         if reader === transcript {
-            if let anchor = formulaWidthAnchor { formulaWidthAnchor?.range = transform(anchor.range) }
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
             for index in citationSpans.indices {
                 citationSpans[index].range = transform(citationSpans[index].range)
@@ -2517,6 +2542,7 @@ enum AIKeychain {
                 restorePracticeReading(anchor.range, screenY: anchor.screenY)
             }
         }
+        restoreWidthReadingOrigin()
     }
 
     private func visibleCharacters(of reader: AIReadingTextView) -> NSRange {
@@ -3445,7 +3471,7 @@ enum AIKeychain {
 
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true, topInset: CGFloat? = nil) {
         practiceWidthAnchor = nil
-        formulaWidthAnchor = nil
+        cancelWidthReadingRestore()
         let reader = target ?? transcript
         guard NSMaxRange(range) <= (reader.string as NSString).length else { return }
         followsLiveReply = false
@@ -4181,7 +4207,7 @@ enum AIKeychain {
         guard let range = visibleAnswerRange(turn: target.turnId, segment: target.segmentId, source: source, in: destination)
         else { return }
         practiceWidthAnchor = nil
-        formulaWidthAnchor = nil
+        cancelWidthReadingRestore()
         followsLiveReply = false
         self.layoutSubtreeIfNeeded()
         if destination !== transcript, let table = tablePlacements.first(where: { $0.view.textView === destination }) {
@@ -4360,6 +4386,7 @@ enum AIKeychain {
 
     private func setSearchVisible(_ visible: Bool) {
         guard let searchBar, searchBar.isHidden == visible else { return }
+        cancelWidthReadingRestore()
         let clip = reading.contentView
         func topInWindow() -> CGFloat {
             let top = clip.isFlipped ? clip.bounds.minY : clip.bounds.maxY

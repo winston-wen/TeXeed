@@ -1,0 +1,188 @@
+{
+  "baseline": "24e9c895",
+  "candidateBundleBuild": 123,
+  "macOS": "27.2.1 (26B7131)",
+  "warmupOutsidePairs": true,
+  "pairs": [
+    {
+      "base": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 944.04625,
+          "netHeap": 656992
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 1059.64875,
+          "netHeap": 1320096
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 846.318958,
+          "netHeap": 2017120
+        }
+      },
+      "new": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 981.985167,
+          "netHeap": 666576
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 952.693833,
+          "netHeap": 966912
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 833.836834,
+          "netHeap": 2125024
+        }
+      }
+    },
+    {
+      "base": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 973.2655,
+          "netHeap": 648592
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 1007.008791,
+          "netHeap": 1227984
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 833.013125,
+          "netHeap": 2298832
+        }
+      },
+      "new": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 978.208917,
+          "netHeap": 675392
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 973.542334,
+          "netHeap": 1376176
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 832.399583,
+          "netHeap": 2174448
+        }
+      }
+    },
+    {
+      "base": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 982.39275,
+          "netHeap": 648848
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 1036.577834,
+          "netHeap": 1451152
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 838.93275,
+          "netHeap": 2276000
+        }
+      },
+      "new": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 989.446833,
+          "netHeap": 669376
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 963.082709,
+          "netHeap": 987392
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 841.1605,
+          "netHeap": 2141392
+        }
+      }
+    },
+    {
+      "base": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 956.379166,
+          "netHeap": 690064
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 1029.831375,
+          "netHeap": 1108864
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 847.726583,
+          "netHeap": 2291664
+        }
+      },
+      "new": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 958.7075,
+          "netHeap": 664976
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 969.894458,
+          "netHeap": 982496
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 839.85825,
+          "netHeap": 2147600
+        }
+      }
+    },
+    {
+      "base": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 971.15425,
+          "netHeap": 657456
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 1027.63325,
+          "netHeap": 1283072
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 835.926834,
+          "netHeap": 2011168
+        }
+      },
+      "new": {
+        "plain": {
+          "controls": 24,
+          "milliseconds": 998.501708,
+          "netHeap": 657184
+        },
+        "mixed": {
+          "controls": 24,
+          "milliseconds": 966.008,
+          "netHeap": 994016
+        },
+        "kuma": {
+          "controls": 24,
+          "milliseconds": 833.283083,
+          "netHeap": 1993392
+        }
+      }
+    }
+  ]
+}

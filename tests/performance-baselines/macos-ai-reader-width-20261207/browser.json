@@ -1,0 +1,104 @@
+{
+  "base": {
+    "before": {
+      "offset": 4059,
+      "y": 281.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p29"
+    },
+    "narrow": {
+      "offset": 4059,
+      "y": 4155.09375,
+      "viewportY": 92.59375,
+      "viewportHeight": 463.625,
+      "firstVisible": "resize-p15"
+    },
+    "restored": {
+      "offset": 4059,
+      "y": 281.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p29"
+    },
+    "moved": {
+      "offset": 4107,
+      "y": 233.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p30"
+    },
+    "again": {
+      "offset": 4107,
+      "y": 233.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p30"
+    },
+    "searchOpen": {
+      "offset": 4154,
+      "y": 233.34375,
+      "viewportY": 143.09375,
+      "viewportHeight": 464.515625,
+      "firstVisible": "resize-p30"
+    },
+    "searchClosed": {
+      "offset": 4107,
+      "y": 233.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p30"
+    }
+  },
+  "new": {
+    "before": {
+      "offset": 4059,
+      "y": 281.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p29"
+    },
+    "narrow": {
+      "offset": 4059,
+      "y": 4155.09375,
+      "viewportY": 92.59375,
+      "viewportHeight": 463.625,
+      "firstVisible": "resize-p15"
+    },
+    "restored": {
+      "offset": 4059,
+      "y": 281.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p29"
+    },
+    "moved": {
+      "offset": 4107,
+      "y": 233.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p30"
+    },
+    "again": {
+      "offset": 4107,
+      "y": 233.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p30"
+    },
+    "searchOpen": {
+      "offset": 4145,
+      "y": 234.09375,
+      "viewportY": 134.84375,
+      "viewportHeight": 472.765625,
+      "firstVisible": "resize-p30"
+    },
+    "searchClosed": {
+      "offset": 4107,
+      "y": 233.84375,
+      "viewportY": 96.59375,
+      "viewportHeight": 511.015625,
+      "firstVisible": "resize-p30"
+    }
+  }
+}
