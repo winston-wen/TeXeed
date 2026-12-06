@@ -119,7 +119,7 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
   function pickType() {
     if (editing && !editing.id) drafts.set(editing.type, {name:name.value, url:url.value, identity:editing.identity});
     stopAuthorization(); key.value = ''; editing = undefined;
-    show(typePage); typePage.querySelector('h3').focus();
+    show(typePage); typePage.querySelector('[data-type="oauth"]').focus();
   }
   function openEditor(type, item) {
     stopAuthorization();

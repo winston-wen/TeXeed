@@ -1,0 +1,482 @@
+{
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "baseline": "6b55965",
+  "results": {
+    "wizard-focus": [
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.515791,
+          "mode": "wizard-focus",
+          "netHeapBytes": 343248,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 45.071916,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.96575,
+          "mode": "wizard-focus",
+          "netHeapBytes": 295344,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 48.070542,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.09425,
+          "mode": "wizard-focus",
+          "netHeapBytes": 343728,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 44.80075,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 8.568125,
+          "mode": "wizard-focus",
+          "netHeapBytes": -90768,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 53.701417,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        }
+      },
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.490292,
+          "mode": "wizard-focus",
+          "netHeapBytes": -125168,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 48.599125,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.7765,
+          "mode": "wizard-focus",
+          "netHeapBytes": -124688,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 47.885833,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.520458,
+          "mode": "wizard-focus",
+          "netHeapBytes": -129680,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 48.6495,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.150083,
+          "mode": "wizard-focus",
+          "netHeapBytes": 284784,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 46.036333,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        }
+      },
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.54075,
+          "mode": "wizard-focus",
+          "netHeapBytes": -129552,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 43.620834,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.615458,
+          "mode": "wizard-focus",
+          "netHeapBytes": -132112,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 44.654333,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.503917,
+          "mode": "wizard-focus",
+          "netHeapBytes": -102160,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 44.007792,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.544084,
+          "mode": "wizard-focus",
+          "netHeapBytes": -80512,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 47.625334,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        }
+      },
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.078,
+          "mode": "wizard-focus",
+          "netHeapBytes": 312336,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 48.1985,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.138875,
+          "mode": "wizard-focus",
+          "netHeapBytes": 300208,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 45.547542,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      }
+    ],
+    "welcome-wizard-focus": [
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.924375,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 342992,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 45.333458,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.420834,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": -67824,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 47.515,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.156208,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 345568,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 46.553583,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.096,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 348512,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 48.186208,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        }
+      },
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.220917,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 355680,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 44.404333,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.739708,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": -68336,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 45.153208,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.817875,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": -58400,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 47.914666,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.071375,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 333280,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 44.971208,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        }
+      },
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.613333,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": -48880,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 47.541833,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.693833,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": -63312,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 46.610875,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.198667,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 350816,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 46.946,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 3.2,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 354736,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 48.318042,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        }
+      },
+      {
+        "candidate": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.8485,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 430992,
+          "newConnectionFocused": true,
+          "oauthChoiceFocused": true,
+          "pickerFocusRestored": true,
+          "refreshPreservedFocus": true,
+          "settledMs": 45.078334,
+          "spaceOpenedEditor": true,
+          "visibleControls": 5
+        },
+        "baseline": {
+          "draftRetained": true,
+          "firstLayoutMs": 2.725875,
+          "mode": "welcome-wizard-focus",
+          "netHeapBytes": 434960,
+          "newConnectionFocused": false,
+          "oauthChoiceFocused": false,
+          "pickerFocusRestored": false,
+          "refreshPreservedFocus": false,
+          "settledMs": 45.143541,
+          "spaceOpenedEditor": false,
+          "visibleControls": 5
+        }
+      }
+    ]
+  },
+  "summary": {
+    "wizard-focus": {
+      "firstLayoutMs": {
+        "baselineMedian": 3.094,
+        "candidateMedian": 3.15,
+        "pairedMedian": 0.04,
+        "pairedRange": [
+          -1.075,
+          5.474
+        ]
+      },
+      "settledMs": {
+        "baselineMedian": 45.548,
+        "candidateMedian": 47.625,
+        "pairedMedian": 0.713,
+        "pairedRange": [
+          -2.999,
+          8.901
+        ]
+      },
+      "netHeapBytes": {
+        "baselineMedian": -102160,
+        "candidateMedian": -80512,
+        "pairedMedian": 12128,
+        "pairedRange": [
+          -434496,
+          414464
+        ]
+      },
+      "visibleControls": {
+        "baselineMedian": 5,
+        "candidateMedian": 5,
+        "pairedMedian": 0,
+        "pairedRange": [
+          0,
+          0
+        ]
+      }
+    },
+    "welcome-wizard-focus": {
+      "firstLayoutMs": {
+        "baselineMedian": 2.74,
+        "candidateMedian": 3.071,
+        "pairedMedian": 0.123,
+        "pairedRange": [
+          -0.081,
+          0.504
+        ]
+      },
+      "settledMs": {
+        "baselineMedian": 46.611,
+        "candidateMedian": 45.333,
+        "pairedMedian": -0.065,
+        "pairedRange": [
+          -2.943,
+          1.633
+        ]
+      },
+      "netHeapBytes": {
+        "baselineMedian": -58400,
+        "candidateMedian": 348512,
+        "pairedMedian": 14432,
+        "pairedRange": [
+          -3968,
+          424016
+        ]
+      },
+      "visibleControls": {
+        "baselineMedian": 5,
+        "candidateMedian": 5,
+        "pairedMedian": 0,
+        "pairedRange": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "platform": "macOS 27.2.1 (26B7131), Mac18,1, Apple M6",
+  "method": "Fresh AppKit process and matching profile fixture per trial, one warmup pair discarded, alternating order. Measure opening the type picker and wait 40 ms."
+}

@@ -8,6 +8,11 @@ protocol TeXeedContextMenuProvider: AnyObject {}
     func windowContextMenu(at point: NSPoint) -> NSMenu?
 }
 
+/// A workspace tab whose menu uses the grid and the tab under the pointer.
+@MainActor protocol TeXeedWorkspaceTabContext: AnyObject {
+    var workspaceTabKey: String? { get }
+}
+
 @MainActor
 enum TeXeedTextContextMenu {
     static func editing(_ editor: NSTextView) -> NSMenu {
@@ -222,6 +227,7 @@ extension NSAlert {
 private final class TeXeedTextContextRouter {
     @MainActor private enum TextContext {
         case feature(NSView & TeXeedWindowContextMenu)
+        case workspaceTab(NSView & TeXeedWorkspaceTabContext)
         case editor(NSTextView)
         case field(NSTextField)
         case passive
@@ -231,6 +237,9 @@ private final class TeXeedTextContextRouter {
             case let .feature(view):
                 guard view.window === window, !view.isHiddenOrHasHiddenAncestor else { return nil }
                 return view.windowContextMenu(at: point)
+            case let .workspaceTab(tab):
+                guard tab.window === window, !tab.isHiddenOrHasHiddenAncestor else { return nil }
+                return tab.menu
             case let .editor(editor):
                 guard editor.window === window, !editor.isHiddenOrHasHiddenAncestor else { return nil }
                 return TeXeedTextContextMenu.atPointer(point, in: editor)
@@ -254,6 +263,9 @@ private final class TeXeedTextContextRouter {
             textContextPress = nil
             guard event.type == .rightMouseDown || event.modifierFlags.contains(.control),
                   let target = textContext(at: event.locationInWindow, in: window) else { return false }
+            if case let .workspaceTab(tab) = target, let key = tab.workspaceTabKey {
+                (window as? TeXeedWindow)?.onTabGridPress?(key)
+            }
             textContextPress = (event.type, event.locationInWindow, target)
             return true
         case .leftMouseDragged:
@@ -262,8 +274,13 @@ private final class TeXeedTextContextRouter {
             let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
             guard let press = textContextPress, press.type == downType else { return false }
             textContextPress = nil
-            if let contentView = window.contentView, let menu = press.target.menu(at: press.location, in: window) {
-                menu.popUp(positioning: nil, at: contentView.convert(press.location, from: nil), in: contentView)
+            var point = press.location
+            if case let .workspaceTab(tab) = press.target {
+                point = event.locationInWindow
+                guard let view = hitView(at: point, in: window), view === tab || view.isDescendant(of: tab) else { return true }
+            }
+            if let contentView = window.contentView, let menu = press.target.menu(at: point, in: window) {
+                menu.popUp(positioning: nil, at: contentView.convert(point, from: nil), in: contentView)
             }
             return true
         default:
@@ -271,13 +288,21 @@ private final class TeXeedTextContextRouter {
         }
     }
 
-    private func textContext(at location: NSPoint, in window: NSWindow) -> TextContext? {
+    private func hitView(at location: NSPoint, in window: NSWindow) -> NSView? {
         guard let contentView = window.contentView else { return nil }
         let point = contentView.superview?.convert(location, from: nil) ?? location
-        guard let hit = contentView.hitTest(point) else { return nil }
+        return contentView.hitTest(point)
+    }
+
+    private func textContext(at location: NSPoint, in window: NSWindow) -> TextContext? {
+        guard let hit = hitView(at: location, in: window) else { return nil }
         var ancestor: NSView? = hit
         while let view = ancestor {
             if let feature = view as? (NSView & TeXeedWindowContextMenu) { return .feature(feature) }
+            if let tab = (view as? (NSView & TeXeedWorkspaceTabContext))
+                ?? (view.superview as? (NSView & TeXeedWorkspaceTabContext)), tab.menu != nil {
+                return .workspaceTab(tab)
+            }
             if view is TeXeedContextMenuProvider { return nil }
             if let menu = view.menu, menu !== type(of: view).defaultMenu { return nil }
             ancestor = view.superview

@@ -38,7 +38,7 @@ def build(out, revision, tab_grip=False):
         docks.write_text(code.replace(launch, "TabGripCapture.begin(self, pasteboard: pasteboard)"))
     subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library",
                     *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift",
-                    HERE / "DockEdgeProbe.swift", HERE / "DockLayoutProbe.swift", HERE / "MiddleClickProbe.swift", HERE / "TabGripProbe.swift",
+                    HERE / "DockEdgeProbe.swift", HERE / "DockLayoutProbe.swift", HERE / "MiddleClickProbe.swift", HERE / "TabGripProbe.swift", HERE / "TabContextFocusProbe.swift",
                     "-o", binary],
                    check=True)
     return binary
@@ -167,7 +167,7 @@ def middle_close(out, previous, candidate, bridge, rounds):
 
 
 
-def tab_grip(out, previous, candidate, bridge, rounds):
+def tab_pointer(out, previous, candidate, bridge, rounds, case):
     variants = [(name, binary, flags) for name, binary, flags in
                 (("before", previous, ["--previous"]), ("candidate", candidate, [])) if binary]
     pairs = []
@@ -175,11 +175,11 @@ def tab_grip(out, previous, candidate, bridge, rounds):
         pair = {}
         for label, binary, flags in (variants if index % 2 else reversed(variants)):
             source = fixture(out / f"{index:02}-{label}")
-            probe(binary, source, bridge, ["--tab-grip", *flags])
-            pair[label] = json.loads((source.parent / "tab-grip.json").read_text())
+            probe(binary, source, bridge, ["--" + case, *flags])
+            pair[label] = json.loads((source.parent / (case + ".json")).read_text())
         pairs.append(pair)
     report = {"warmupPairs": int(bool(rounds)), "pairs": pairs}
-    (out / "tab-grip.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / (case + ".json")).write_text(json.dumps(report, indent=2) + "\n")
 
 
 def main():
@@ -198,14 +198,15 @@ def main():
     parser.add_argument("--middle-close", action="store_true", help="Check tab middle-click closure and drag-out")
     parser.add_argument("--single-tab", action="store_true", help="Check edge drop with a single base or docked PDF tab")
     parser.add_argument("--tab-grip", action="store_true", help="Check tab drag initiation from title and padding")
+    parser.add_argument("--tab-context-focus", action="store_true", help="Check the grid focused by a native tab context menu")
     parser.add_argument("--only-baseline", action="store_true")
     parser.add_argument("--previous-closes-pdf", action="store_true",
                         help="Use PDF as the expected close target in both versions of an ordinary dock creation run")
     parser.add_argument("--same-target", action="store_true",
                         help="Compare both versions' dock close button and the candidate's Command-W on the same PDF")
     args = parser.parse_args()
-    if args.only_baseline and not ((args.single_tab or args.tab_grip) and (args.previous or args.previous_probe)):
-        parser.error("--only-baseline needs a previous version in --single-tab or --tab-grip mode")
+    if args.only_baseline and not ((args.single_tab or args.tab_grip or args.tab_context_focus) and (args.previous or args.previous_probe)):
+        parser.error("--only-baseline needs a previous version and a tab test mode")
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not bridge.is_file():
         parser.error(f"Compiled Mac bridge is missing at {bridge}")
@@ -216,8 +217,9 @@ def main():
     print(out, flush=True)
     candidate = None if args.only_baseline else (args.candidate_probe or build(out / "new-binary", None, args.tab_grip))
     previous = args.previous_probe or (build(out / "old-binary", args.previous, args.tab_grip) if args.previous else None)
-    if args.tab_grip:
-        tab_grip(out, previous, candidate, bridge, args.rounds)
+    if args.tab_grip or args.tab_context_focus:
+        case = "tab-context-focus" if args.tab_context_focus else "tab-grip"
+        tab_pointer(out, previous, candidate, bridge, args.rounds, case)
         return
     if args.dock_layout:
         dock_layout(out, previous, candidate, bridge, args.rounds, args.layout_quick, args.layout_case)

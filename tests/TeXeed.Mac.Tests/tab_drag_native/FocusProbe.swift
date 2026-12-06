@@ -3,9 +3,15 @@ import Darwin
 import PDFKit
 
 @MainActor final class HiddenDockWindow: TeXeedWindow {
+    var allowsBackgroundOrdering = false
     override var isKeyWindow: Bool { true }
     override func makeKeyAndOrderFront(_ sender: Any?) {}
-    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {}
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
+        if allowsBackgroundOrdering { super.order(place, relativeTo: otherWin) }
+    }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        allowsBackgroundOrdering ? frameRect : super.constrainFrameRect(frameRect, to: screen)
+    }
 }
 
 @main @MainActor struct DockFocusProbe {
@@ -39,6 +45,12 @@ import PDFKit
         let original = try Data(contentsOf: document)
         let mtime = try document.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
         let arguments = CommandLine.arguments
+        if arguments.contains("--tab-context-focus") {
+            window.alphaValue = 0
+            window.allowsBackgroundOrdering = true
+            window.setFrameOrigin(NSPoint(x: -30000, y: 40))
+            window.orderBack(nil)
+        }
         delegate.application(app, open: [document])
         try await until("first source file") { window.representedURL?.path == path }
         let workspace = try need(walk(window.contentView).compactMap { $0 as? WorkspaceView }.first, "Workspace missing")
@@ -48,6 +60,9 @@ import PDFKit
         if let mode = arguments.first(where: { $0.hasPrefix("--layout-") }) {
             try await checkPDFOnlyLayout(mode, previous: arguments.contains("--previous"), document: document,
                                          workspace: workspace, window: window, app: app, delegate: delegate)
+        } else if arguments.contains("--tab-context-focus") {
+            try await checkTabContextFocus(previous: arguments.contains("--previous"), document: document,
+                                            workspace: workspace, window: window, app: app, delegate: delegate)
         } else if arguments.contains("--tab-grip") {
             try await checkTabGrip(previous: arguments.contains("--previous"), document: document,
                                    workspace: workspace, window: window, app: app, delegate: delegate)
@@ -155,8 +170,10 @@ import PDFKit
             try check(content == original && modified == mtime, "Source bytes or timestamp changed")
         }
         let finalForeground = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        try check(!app.isActive && !window.isVisible && finalForeground != ProcessInfo.processInfo.processIdentifier,
-                  "Probe took over the foreground")
+        let transparentOffscreen = arguments.contains("--tab-context-focus") && window.alphaValue == 0 &&
+            NSScreen.screens.allSatisfy { !$0.frame.intersects(window.frame) }
+        try check(!app.isActive && (!window.isVisible || transparentOffscreen) &&
+                  finalForeground != ProcessInfo.processInfo.processIdentifier, "Probe took over the foreground")
         if finalForeground != foreground { print("System foreground changed while the probe remained hidden") }
     }
 

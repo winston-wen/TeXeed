@@ -144,7 +144,7 @@ final class WorkspaceTabStrip: NSScrollView {
 }
 
 @MainActor
-final class WorkspaceTabChip: NSStackView {
+final class WorkspaceTabChip: NSStackView, TeXeedWorkspaceTabContext {
     var workspaceTabKey: String?
     var closeTab: (() -> Void)?
 

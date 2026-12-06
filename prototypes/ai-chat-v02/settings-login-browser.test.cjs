@@ -24,9 +24,13 @@ async function snapshot(page, file) {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(fixture);
     const settings = async () => { await page.locator('#ai-menu-button').click(); await page.locator('#ai-settings').click(); };
-    const begin = async type => {
-      await page.locator('#connection-new').click();
-      await page.locator('[data-type="' + type + '"]').click();
+    const focused = control => control.evaluate(element => element === document.activeElement);
+    const begin = async (type, surface = page) => {
+      await surface.locator('#connection-new').click();
+      assert(await focused(surface.locator('[data-type="oauth"]')));
+      if (type === 'oauth') await surface.keyboard.press('Space');
+      else await surface.locator('[data-type="' + type + '"]').click();
+      assert(await focused(surface.locator('#connection-name')));
     };
     const toggle = label => page.getByRole('switch',{name:'激活 '+label,exact:true});
     const action = (op,label) => page.getByRole('button',{name:op+' '+label,exact:true});
@@ -49,6 +53,16 @@ async function snapshot(page, file) {
     assert.equal(await toggle('个人账户').getAttribute('aria-checked'),'true');
     assert.equal(await checked(),1);
     const beforeTabClose = await saved();
+    await begin('oauth');
+    await page.locator('#connection-name').fill('未保存的键盘草稿');
+    await page.locator('#connection-edit-back').click();
+    assert(await focused(page.locator('[data-type="oauth"]')));
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('#connection-name').inputValue(),'未保存的键盘草稿');
+    await page.locator('#connection-edit-back').click();
+    await page.locator('#connection-type-page .connection-back').click();
+    assert(await focused(page.locator('#connection-new')));
+    assert.deepEqual(await saved(),beforeTabClose);
     await begin('magpie');
     await page.locator('#connection-name').fill('继续编辑连接');
     await page.locator('#connection-url').fill('http://127.0.0.1:3426/v1');
@@ -221,8 +235,7 @@ async function snapshot(page, file) {
       await welcome.evaluate(()=>[...openTabs].forEach(id=>closeTab(id)));
       const openSettings = async () => { await welcome.locator('#ai-menu-button').click(); await welcome.locator('#ai-settings').click(); };
       await openSettings();
-      await welcome.locator('#connection-new').click();
-      await welcome.locator('[data-type="oauth"]').click();
+      await begin('oauth', welcome);
       await welcome.locator('#connection-name').fill('欢迎页授权');
       await welcome.locator('#playback-mode').evaluate(el=>{el.value='failure';});
       await welcome.locator('#oauth-login').click();

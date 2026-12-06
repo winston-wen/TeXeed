@@ -39,7 +39,9 @@ import Darwin
 #if SETTINGS
         app.setActivationPolicy(.prohibited)
 #else
-        app.setActivationPolicy(ProcessInfo.processInfo.environment["TEXEED_FULLSCREEN_ARROWS"] == nil ? .accessory : .prohibited)
+        let environment = ProcessInfo.processInfo.environment
+        let isolated = environment["TEXEED_FULLSCREEN_ARROWS"] != nil || environment["TEXEED_FULLSCREEN_ENDS"] != nil
+        app.setActivationPolicy(isolated ? .prohibited : .accessory)
 #endif
         Task {
             do {
@@ -181,6 +183,53 @@ import Darwin
             trackingOwner = edgeView()
         }
         defer { controller?.stop() }
+        if let mode = ProcessInfo.processInfo.environment["TEXEED_FULLSCREEN_ENDS"] {
+            let first = "其他视图选项"
+            let last = "视图命令 24"
+            for number in 1...24 {
+                view.addItem(withTitle: "视图命令 \(number)", action: #selector(FixtureSource.useOriginalItem(_:)), keyEquivalent: "")
+            }
+            let lastDisabled = NSMenuItem(title: "最后停用项", action: #selector(FixtureCommand.disabled), keyEquivalent: "")
+            lastDisabled.target = disabled
+            view.addItem(lastDisabled)
+            func navigationKey(_ code: UInt16, _ character: Int) {
+                keyboard(.keyDown, code, String(UnicodeScalar(character)!))
+            }
+            func home() { navigationKey(115, NSHomeFunctionKey) }
+            func end() { navigationKey(119, NSEndFunctionKey) }
+            func escape() { keyboard(.keyDown, 53, "\u{1b}") }
+            let supported = mode == "candidate"
+            option()
+            end()
+            try require(window.firstResponder === button(supported ? "AI" : "文件"), "End did not reach the last heading")
+            if !supported { navigationKey(124, NSRightArrowFunctionKey) }
+            home()
+            try require(window.firstResponder === button(supported ? "TeXeed" : "编辑"), "Home did not reach the first heading")
+            escape()
+            keyboard(.flagsChanged, 58, "", .option)
+            keyboard(.keyDown, 9, "v", .option)
+            keyboard(.flagsChanged, 58)
+            try require(window.firstResponder === button(first), "View did not focus the first enabled command")
+            try await record("end_from_first") { end() }
+            try require(window.firstResponder === button(supported ? last : first), "End did not select the last enabled command")
+            if supported { home() }
+            try await record("equivalent_last") { if supported { end() } else { navigationKey(126, NSUpArrowFunctionKey) } }
+            try require(window.firstResponder === button(last) && (button(last)?.visibleRect.height ?? 0) > 0,
+                        "The last enabled command is not focused and visible")
+            try await record("home_from_last") { home() }
+            try require(window.firstResponder === button(supported ? first : last), "Home did not select the first enabled command")
+            if supported { end() }
+            try await record("equivalent_first") { if supported { home() } else { navigationKey(125, NSDownArrowFunctionKey) } }
+            try require(window.firstResponder === button(first) && (button(first)?.visibleRect.height ?? 0) > 0,
+                        "The first enabled command is not focused and visible")
+            escape()
+            escape()
+            try require(surfaceCount() == 0 && window.firstResponder === source && source.selectedRange() == selection && source.received == nil,
+                        "Menu navigation changed the source focus, selection or command state")
+            print("PASS \(mode): Home and End for headings and a scrollable command group")
+            withExtendedLifetime(disabled) {}
+            return
+        }
         if let mode = ProcessInfo.processInfo.environment["TEXEED_FULLSCREEN_ARROWS"] {
             func addGroup(to menu: NSMenu, title: String, first: String? = nil) {
                 let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")

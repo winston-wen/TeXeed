@@ -21,9 +21,11 @@ def main():
     parser.add_argument("--verify-settings", action="store_true", help="Run the isolated production settings sheet")
     parser.add_argument("--arrow-navigation", action="store_true", help="Compare menu arrow navigation in builds with the menu")
     parser.add_argument("--disabled-submenus", action="store_true", help="Compare navigation in a group of disabled commands")
+    parser.add_argument("--navigation-ends", action="store_true", help="Check Home and End for headings and menu commands")
     parser.add_argument("--bridge", type=Path, help="Built bridge for the production project fixture")
     args = parser.parse_args()
-    baseline_revision = args.baseline or ("0d2724b" if args.disabled_submenus else "23dedca")
+    previous = "6b55965" if args.navigation_ends else "0d2724b" if args.disabled_submenus else "23dedca"
+    baseline_revision = args.baseline or previous
     verify_arrows = args.arrow_navigation or args.disabled_submenus
     sources = Path("src/TeXeed.Mac/Sources/TeXeedMac")
     output = args.output.resolve()
@@ -63,6 +65,8 @@ def main():
             environment = dict(os.environ)
             if verify_arrows:
                 environment["TEXEED_FULLSCREEN_ARROWS"] = "arrows-only" if args.disabled_submenus and variant == "baseline" else variant
+            if args.navigation_ends:
+                environment["TEXEED_FULLSCREEN_ENDS"] = variant
             result = subprocess.run([output / variant], capture_output=True, text=True, timeout=20, env=environment)
             (output / f"{index:02d}-{variant}.log").write_text(result.stdout + result.stderr)
             print(f"{index:02d} {variant} exit {result.returncode}", flush=True)

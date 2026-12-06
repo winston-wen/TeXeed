@@ -17,6 +17,7 @@ import AppKit
     private let effort = NSPopUpButton()
     private let modelDirectory: AIComposerModelDirectory
     private let openAuthorization: (URL) -> Bool
+    private weak var newConnectionButton: NSButton?
     private var profiles = AIProfiles(profiles: [], activeProfileId: nil) {
         didSet {
             if profiles.active != oldValue.active { modelDirectory.profileChanged(profiles.active, credentialsChanged: false) }
@@ -137,12 +138,15 @@ import AppKit
         return stack
     }
 
-    private func showConnections(_ message: String = "") {
+    private func showConnections(_ message: String = "", focusNewConnection: Bool = false) {
+        let restoreFocus = focusNewConnection || newConnectionButton.map { window?.firstResponder === $0 } == true
         editorId = nil
         editorKind = ""
         wizardDraft.removeAll()
         startPage(.connections, title: "AI 设置")
-        add(button("新建连接向导") { [weak self] in self?.showConnectionTypes() })
+        let newConnection = button("新建连接向导") { [weak self] in self?.showConnectionTypes() }
+        newConnectionButton = newConnection
+        add(newConnection)
         for profile in profiles.profiles {
             let active = profiles.activeProfileId == profile.id
             let title = NSTextField(labelWithString: profile.name)
@@ -171,14 +175,17 @@ import AppKit
         if profiles.profiles.isEmpty { add(NSTextField(labelWithString: "尚未添加连接。")) }
         add(status, fill: true)
         status.stringValue = message
+        if restoreFocus { window?.makeFirstResponder(newConnection) }
     }
 
     private func showConnectionTypes() {
         startPage(.connectionTypes, title: "新建连接向导")
         add(NSTextField(labelWithString: "选择连接类型"))
-        add(button("ChatGPT OAuth") { [weak self] in self?.showEditor("chatgpt", nil) })
+        let oauth = button("ChatGPT OAuth") { [weak self] in self?.showEditor("chatgpt", nil) }
+        add(oauth)
         add(button("Magpie") { [weak self] in self?.showEditor("magpie", nil) })
-        add(button("返回连接列表") { [weak self] in self?.showConnections() })
+        add(button("返回连接列表") { [weak self] in self?.showConnections(focusNewConnection: true) })
+        window?.makeFirstResponder(oauth)
     }
 
     private func showEditor(_ kind: String, _ profile: AIProfile?) {

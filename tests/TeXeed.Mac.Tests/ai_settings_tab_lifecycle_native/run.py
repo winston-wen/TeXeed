@@ -18,6 +18,7 @@ BUILD = runpy.run_path(str(HERE.parent / 'markdown_live_native/run.py'))['build_
 BUILD.__globals__['HERE'] = HERE
 MODES = ('x', 'file', 'key', 'split', 'auth-pending', 'auth-callback',
          'welcome-project', 'welcome-auth', 'quit-auth')
+FOCUS_MODES = ('wizard-focus', 'welcome-wizard-focus')
 
 
 def build(output, revision=None):
@@ -69,7 +70,7 @@ def main():
     parser.add_argument('--baseline')
     parser.add_argument('--baseline-probe', type=Path)
     parser.add_argument('--candidate-probe', type=Path)
-    parser.add_argument('--modes', nargs='+', choices=MODES, default=MODES)
+    parser.add_argument('--modes', nargs='+', choices=MODES + FOCUS_MODES, default=MODES)
     parser.add_argument('--pairs', type=int, default=0)
     args = parser.parse_args()
     if args.pairs and not (args.baseline or args.baseline_probe):

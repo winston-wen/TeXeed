@@ -1398,5 +1398,14 @@
         }
       }
     }
+  },
+  "windowsVerification": {
+    "revision": "2235abb",
+    "evidence": "https://github.com/winston-wen/TeXeed/actions/runs/47608076236/job/145951176878",
+    "cases": [
+      "title presses launch and move across grids",
+      "border and title-area padding presses launch and move across grids",
+      "preview and close controls do not launch a drag"
+    ]
   }
 }

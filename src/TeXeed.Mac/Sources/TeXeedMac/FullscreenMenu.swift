@@ -321,6 +321,10 @@ import AppKit
                 let step = key == 126 ? -1 : 1
                 focusCommand(items[(index + step + items.count) % items.count])
             }
+        case 115, 119:
+            let destination = items[key == 115 ? 0 : items.count - 1]
+            if inHeader { window.makeFirstResponder(destination) }
+            else { focusCommand(destination) }
         default: return false
         }
         return true

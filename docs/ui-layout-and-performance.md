@@ -1376,6 +1376,14 @@ Apple M6、macOS 27.2.1，同一右栏打开五个源码、PDF 和设置标签�
 
 预热后交错执行五对进程，使用同一桥接包和相同三份 TeX 夹具。`--measure-close-range`测量同步关闭及两轮后续布局；旧版加 `--allow-old-close`。两版同步中位数 46.54→44.50 ms，稳定耗时 144.38→134.82 ms。配对净堆增量中位数 +42,416 B，范围 −470,160 至 +705,536 B。两版拆除预览与旧文档时释放约 50 MB，AppKit 缓存受最终可见页影响。可见控件均为 44 个，可见视图中位数 141→142。 [原始样本](../tests/performance-baselines/macos-tab-close-20261205/native.json)
 
+### macOS 标签右键的网格焦点与释放
+
+构建 102 `6b55965` 与候选使用同一 AppKit 窗口、两份实际编译的 TeX 文稿和同一桥接。在左栏活动源码未保存时，对另一基础栏及独立 PDF 栏的后台标签分别发出实际右按和 Control 点按。每次记录原生菜单开始跟踪的阶段及所需时间，以及关闭菜单后含 350 ms 延迟保存的总时长、净在用堆和可见控件。 [原始样本与同条件复测](../tests/performance-baselines/macos-tab-context-focus-20261206/)
+
+预热后交错运行七对。旧版四种场景均在按下时进入菜单跟踪，候选均在松手时进入。候选在按下时记录网格焦点，按下返回的中位数为 0.025 至 0.051 ms。菜单开始跟踪阶段的配对中位差依次为 −1.965、−0.402、−0.424 和 −0.245 ms。候选有较窄的同步阶段，两版完整耗时还包括离屏夹具的备用取消跟踪及延迟保存，配对中位差为 +0.997、+6.402、+2.490 和 +7.100 ms。
+
+四种场景的可见控件数两版分别一致，基础栏均为 38 个，独立栏均为 41 个。净在用堆配对中位差依次为 −174,112、−15,120、−124,240 和 −137,328 B。独立栏的普通右键样本跨 −18.15 至 +10.32 MB，包含 PDFKit 布局和释放。四种菜单关闭后均复核了实际快捷键目标，同栏的范围关闭、主源码草稿和磁盘文件均通过。
+
 ### macOS 打印双面选项（2026-12-05）
 
 在 Apple M6、macOS 27.2.1 上，用相同三页 PDF 和无打印队列环境，将 `3bc6224` 与候选版交错运行八对独立进程。耗时从打开窗口或操作控件计至实际预览栅格更新，包含 130 ms 的排版合并延迟。净堆是各步骤前后原生 `malloc` 的在用字节差，包含 AppKit 和图像缓存。
@@ -2389,3 +2397,9 @@ Windows 原版和 Mac 使用同一份带 UTF-8 BOM 和 CRLF 的 `notes.md`，在
 构建 100 `51cb560` 与构建 101 共用同一桥接程序和 970 × 870 点 AppKit 窗口。用同一份两段回答点开第一条批注，续写并用 Ctrl+Enter 保存，浮窗关闭后立即点第二条。预热后交错七对。构建 100 的第二个浮窗在 2,250 ms 截尾时均不可见。构建 101 七次均打开并将光标放在批注末尾，中位 187 ms。两条续写、主草稿、阅读位置及缩窄窗口后的编号均通过校验。Windows 原版已有同一夹具的对应记录。 [Windows 原生复测](../tests/performance-baselines/macos-answer-annotation-pins-20261206/windows.json) · [Mac 原生复测入口](../tests/TeXeed.Mac.Tests/ai_annotation_pins_native/run.py)
 
 首次分发及可输入耗时的配对中位差为 −0.003 ms 和 −2.030 ms，净在用堆少 20,272 B。阅读区始终显示 30 个控件，首次浮窗显示 7 个。第二次分别在基线超时和候选可输入时取样，候选显示 7 个浮窗控件，净在用堆配对中位多 140,464 B。 [逐次 AppKit 样本](../tests/performance-baselines/macos-annotation-popover-reopen-20261206/appkit.json)
+
+### macOS 全屏菜单的 Home 和 End（2026-12-06）
+
+Windows 窄菜单按 Home 和 End 跳到当前层的首个或最后一个可用命令，并将焦点滚入视口。Mac 在同一个 800 × 580 点 AppKit 夹具中比较构建 102 和候选，菜单含 24 个长列表项目及最前和最后的停用项。构建 102 按 Home 和 End 后仍停在原项。候选的顶栏和命令列表都跳到对应首尾，停用项被跳过，Esc 仍恢复源文稿的焦点及选区。 [Windows 导航实现](../src/TeXeed.App/Controls/CompactMenuPanel.cs)
+
+预热一对后交错测七对。完成同样首尾跳转时，基线使用循环上下键，候选使用 End 或 Home。到末项、到首项的同步配对中位差分别为 −0.137、−0.139 ms，等待 36 ms 布局后的差为 +0.347、+0.375 ms。净在用堆配对中位差分别为 −36,048 B、−1,312 B。两版可见控件均为 71 个。可运行 `python3 tests/TeXeed.Mac.Tests/fullscreen_menu_native/run.py --navigation-ends --output artifacts/macos-fullscreen-navigation-ends/paired`。 [逐次 AppKit 样本](../tests/performance-baselines/macos-fullscreen-menu-ends-20261206/appkit.json)

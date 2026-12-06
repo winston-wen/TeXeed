@@ -76,6 +76,10 @@ import Darwin
         let settings = try require(views(root).compactMap { $0 as? AISettingsView }.first { !$0.isHiddenOrHasHiddenAncestor }, "No visible AI settings pane")
         defer { settings.close() }
         _ = try await until("Existing connection is visible") { texts(settings).contains("现有连接") }
+        if mode.hasSuffix("wizard-focus") {
+            return try await wizardFocus(mode, app: app, window: window, settings: settings,
+                                         configuration: configuration, original: initialConfiguration, baseline: old)
+        }
         if mode == "split" {
             try check(workspace.onPreviewDock?(tabKey, .base(group: .left, index: 0, split: true)) == true &&
                       workspace.baseTabLayout.group(owning: tabKey) == .left && !settings.isHiddenOrHasHiddenAncestor,
@@ -198,6 +202,73 @@ import Darwin
         return ["mode": mode, "closeMs": closeMs, "reopenMs": reopenMs, "fullMs": fullMs,
                 "netHeapBytes": netHeap, "visibleControls": controls, "draftRetained": retain,
                 "authorizationStillPendingOnReturn": reopenedPending, "callbackPreserved": callbackPreserved]
+    }
+
+    static func wizardFocus(_ mode: String, app: SettingsApplication, window: NSWindow, settings: AISettingsView,
+                            configuration: URL, original: Data, baseline: Bool) async throws -> [String: Any] {
+        func nameField() -> NSTextField? {
+            views(settings).compactMap { $0 as? NSTextField }.first {
+                !$0.isHiddenOrHasHiddenAncestor && $0.accessibilityIdentifier() == "TeXeed.AISettings.ConnectionName"
+            }
+        }
+        func space() throws {
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                try require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                           windowNumber: window.windowNumber, context: nil, characters: " ",
+                                           charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49), "No native Space event")
+            }
+            window.sendEvent(try event(.keyDown))
+            window.sendEvent(try event(.keyUp))
+        }
+        let before = heap()
+        let start = ContinuousClock.now
+        try click("新建连接向导", in: settings)
+        settings.layoutSubtreeIfNeeded()
+        let firstLayoutMs = milliseconds(since: start)
+        let oauth = try require(button("ChatGPT OAuth", in: settings), "The connection type picker did not appear")
+        let choiceFocus = window.firstResponder === oauth
+        try await Task.sleep(for: .milliseconds(40))
+        settings.layoutSubtreeIfNeeded()
+        let settledMs = milliseconds(since: start)
+        let netHeap = heap() - before
+        let visibleControls = views(settings).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
+        try check(choiceFocus == !baseline, "Unexpected initial focus on the OAuth connection type")
+        try space()
+        try await Task.sleep(for: .milliseconds(25))
+        let spaceOpened = nameField() != nil
+        try check(spaceOpened == !baseline, "Unexpected native Space outcome on the connection type picker")
+        if baseline { try click("ChatGPT OAuth", in: settings) }
+        let name = try require(nameField(), "Opening the OAuth type did not show the name field")
+        let editor = try require(name.currentEditor() as? NSTextView, "Opening the editor did not focus the name")
+        editor.insertText(draftName, replacementRange: editor.selectedRange())
+        try check(editor.string == draftName, "Could not enter the unsaved name")
+        try click("上一步", in: settings)
+        let pickerRestored = window.firstResponder === button("ChatGPT OAuth", in: settings)
+        try check(pickerRestored == !baseline, "Unexpected focus after returning to the connection type picker")
+        if baseline { try click("ChatGPT OAuth", in: settings) } else { try space() }
+        _ = try await until("the same unsaved connection editor reappears") { nameField().map(draftValue) == draftName }
+        try click("上一步", in: settings)
+        try click("返回连接列表", in: settings)
+        let listFocus = window.firstResponder === button("新建连接向导", in: settings)
+        try check(listFocus == !baseline, "Unexpected focus after returning to the connection list")
+        func existingConnectionLabel() -> NSTextField? {
+            views(settings).compactMap { $0 as? NSTextField }.first { $0.stringValue == "现有连接" }
+        }
+        let previousLabel = try require(existingConnectionLabel(), "Missing fixture profile after returning to the list")
+        let openItem = try require(app.mainMenu?.item(withTitle: "AI")?.submenu?.item(withTitle: "AI 设置"), "No reopen action")
+        try invoke(openItem, app)
+        _ = try await until("the live profile list is refreshed") {
+            existingConnectionLabel().map { $0 !== previousLabel } == true
+        }
+        let listFocusAfterRefresh = window.firstResponder === button("新建连接向导", in: settings)
+        try check(listFocusAfterRefresh == !baseline, "Refreshing the visible profile list changed its keyboard focus")
+        try check(try Data(contentsOf: configuration) == original && authorizeURL == nil,
+                  "Testing keyboard focus wrote the connection or opened an authorization")
+        try check(!app.isActive && !window.isVisible, "The probe took foreground focus")
+        return ["mode": mode, "oauthChoiceFocused": choiceFocus, "spaceOpenedEditor": spaceOpened,
+                "pickerFocusRestored": pickerRestored, "newConnectionFocused": listFocus, "refreshPreservedFocus": listFocusAfterRefresh,
+                "draftRetained": true, "firstLayoutMs": firstLayoutMs, "settledMs": settledMs,
+                "netHeapBytes": netHeap, "visibleControls": visibleControls]
     }
 
     static func replyURL(_ auth: URL) throws -> URL {
