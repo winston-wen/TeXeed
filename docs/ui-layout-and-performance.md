@@ -1711,6 +1711,12 @@ Apple M6、macOS 27.2.1 使用优化构建与同一离屏窗口和会话，以 `
 
 KUMA 原版中，输入滚动轨道铺满 81 DIP 区段，而文字与行号在 12／60／9 DIP 总高内裁剪。相同的 12 行草稿在两端的滚动范围为 180，滑块为 14 × 24，从轨道内 y=0 移至 y=57；无溢出时不显示轨道。原生复测还覆盖拖曳、按住轨道连续翻页和折行变化。 [Windows 参照及校验](../tests/performance-baselines/windows-ai-composer-2235abb6/) · [复测证据](../tests/performance-baselines/macos-ai-composer-full-rail-20261206/)
 
+### macOS AI 引用和附件浮窗
+
+两种列表在按钮上方显示不抢主窗激活的子窗口。宽为分栏宽减 24，限制在 230–480；列表区域最大高度为分栏高的 35%，限制在 40–260。内容从 1 点边线和 12 点内边距开始，「完成」在首行右侧，空引用不显示标题，附件标题在按钮行之后。打开保留入口焦点，Esc 不关闭；外点输入框仍将焦点交给输入框；「完成」关闭后焦点落到所属窗口。新开浮窗持有初始鼠标捕获，从一个入口点另一入口时第一下仅转移焦点；点击列表内按钮后不再实行这一步。
+
+AppKit 的精确布局尺寸与 2 倍屏幕取整后的窗口外框分别核对。空附件在 KUMA 为 480 × 82.58 DIP，Mac 同样宽、原生外框取整到 83 点；「完成」外框和附件标题实际对齐区的差不超过一个物理像素。修改分栏时验证浮窗继续锚在入口，下方正文草稿保持。KUMA 同时有完整的非空条目尺寸和键盘焦点记录；Mac 的条目内联批注控件、行结构及进入条目后的键盘焦点仍需分别核对，不作同等验收结论。 [KUMA 原版实测](../tests/performance-baselines/windows-ai-composer-2235abb6/items-popup-rows.md) · [AppKit 复测](../tests/TeXeed.Mac.Tests/ai_composer_items_native/run.py) · [浏览器复测](../prototypes/ai-chat-v02/composer-items-browser.test.cjs)
+
 ### macOS AI 会话默认模型（2026-12-05）
 
 在 Apple M6、macOS 27.2.1 使用同一 1030 点双栏 AppKit 窗口、A/B 回环目录和预先配置的默认模型。构建 13 `1b41906` 与候选各预热一次，再交错运行五对。两栏草稿可编辑中位数为 195.21→191.31 ms，模型目录可显示为 237.76→236.65 ms，打开原生模型菜单为 15.21→16.68 ms。双栏首开净堆中位数为 3,409,056→3,413,216 B。可见控件保持 60 个。窄窗阶段两版均变为两行，含后台布局的中位数为 76.73→78.05 ms。净堆为当前进程在用字节。 [逐次样本](../tests/performance-baselines/macos-ai-catalog-defaults-20261205/native.json)

@@ -316,8 +316,15 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-shell .line-numbers { width:33px; font:15px/20px var(--composer-face); padding:0 6px 0 0; background:transparent; border:0 }
 .composer-shell .line-numbers>div { top:0; right:6px }
 .composer-shell .line-numbers span { min-height:20px }
-.attachments-dialog ol { padding-inline-start:22px }
-.attachments-dialog p { margin-block:8px }
+.composer-items { position:fixed; inset:auto; margin:0; border:1px solid var(--guide); border-radius:10px; padding:12px;
+  background:var(--panel); color:var(--ink); font:13px/17.29px var(--sans); overflow:visible }
+.composer-items .items-done { display:flex; justify-content:flex-end; padding-right:3px }
+.composer-items .items-done button { width:54px; height:33.29px; padding:7px 13px }
+.composer-items .items-title { margin:0 0 6px; font:inherit }
+.composer-items .entries-scroll { max-height:var(--items-scroll-limit,260px); overflow:auto; margin:0; padding:0 }
+.composer-items ol { list-style:none }
+.composer-items li { border-bottom:1px solid var(--line); margin-bottom:4px; padding:4px 2px }
+.composer-items summary { cursor:pointer; min-height:17.29px }
 
 /* Annotation and snapshot surfaces. */
 .popup { position:fixed; z-index:25; background:var(--question); border:1px solid var(--guide); padding:14px; border-radius:8px; width:360px; max-width:calc(100vw - 24px); box-shadow:0 8px 24px #0004 }
@@ -340,8 +347,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #annotation-editor .line-numbers>div { top:8px; right:4px }
 #annotation-editor .line-numbers span { min-height:20px }
 .entries-scroll { max-height:170px; overflow:auto }
-#entries-dialog { width:760px }
-#entries-dialog .entries-scroll { max-height:62vh; padding:3px 8px 8px 0 }
 .entry { border-bottom:1px solid var(--line); padding:10px 0 14px; margin-bottom:10px; font-size:13px }
 .entry-head { display:flex; align-items:center; gap:0; min-height:20px; margin-bottom:8px }
 .entry-title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -471,7 +476,7 @@ dialog textarea { width:100%; height:220px }
     <div class="composer-primary">
      <button class="icon-button" id="options-button" aria-label="添加圈点与对话操作" title="添加圈点与对话操作"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
      <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select>
-     <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点">引用 · 0</button><button id="attachments-button" aria-label="附件">附件 · 0</button></div>
+     <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点" aria-controls="entries-dialog" aria-expanded="false">引用 · 0</button><button id="attachments-button" aria-label="附件" aria-controls="attachments-dialog" aria-expanded="false">附件 · 0</button></div>
     </div>
     <div class="composer-secondary">
      <div class="models" id="models"><span class="usage" id="context-usage" aria-label="上下文使用百分比">—</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
@@ -537,19 +542,20 @@ dialog textarea { width:100%; height:220px }
  </form>
 </dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
-<div class="menu" id="options" hidden><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
+<div class="menu" id="options" hidden><button data-option="upload">上传文件</button><hr><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
 <div class="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><span id="bookmark-unavailable" class="menu-note" hidden></span><button id="copy-selection">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
 <div class="menu" id="reply-footer-menu" hidden><button id="reply-footer-edit">整理这一轮</button><button id="reply-footer-ai">请 AI 改这一轮</button><button id="reply-footer-history">编辑历史</button></div>
 <div class="menu" id="question-citation-menu" hidden><button id="bookmark-citation">为所选内容添加标签</button><button id="copy-citation">复制</button><button id="select-citations">全选</button></div>
 <dialog id="bookmark-dialog" aria-label="添加标签"><form id="bookmark-form"><label for="bookmark-name">标签名称</label><input id="bookmark-name" maxlength="120" autocomplete="off"><div class="row"><button type="button" id="bookmark-cancel">取消</button><button type="submit" id="bookmark-save">添加</button></div></form></dialog>
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea></section>
 
-<dialog id="entries-dialog" aria-label="本次圈点编辑"><div class="row"><h2>本次圈点</h2><span class="spacer"></span><button id="close-entries">完成</button></div><p class="muted">发送快照保存后即移出编辑区；停止或失败也可从历史查看原文。</p><div class="entries-scroll" id="entries"></div></dialog>
+<section id="entries-dialog" class="composer-items" popover="manual" role="dialog" aria-label="本次圈点编辑"><div class="items-done"><button id="close-entries">完成</button></div><details id="entries-disclosure" open hidden><summary id="entries-heading">引用与批注</summary><div class="entries-scroll" id="entries"></div></details></section>
 <dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p class="muted">收集的只读源码快照 · 文件内容不会随项目改动而更新</p><div id="source-lines" tabindex="0"></div></dialog>
 <dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2><button id="image-close" class="icon-button" aria-label="关闭图片预览"><svg class="icon" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg></button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit">适应窗口</button><button id="image-actual">原尺寸</button></div></dialog>
 <div id="context-tooltip" role="tooltip" hidden></div>
 <dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">等待方向选择</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
-<dialog id="attachments-dialog" class="attachments-dialog" aria-labelledby="attachments-heading"><div class="row"><h2 id="attachments-heading">附件</h2><span class="spacer"></span><button id="close-attachments">关闭</button></div><p id="attachments-empty" class="muted">暂无附件。</p><ol id="attachments-list"></ol><button id="choose-attachments">选择文件</button><input id="prototype-attachments" type="file" multiple hidden></dialog>
+<section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list"></ol></section>
+<input id="prototype-attachments" type="file" multiple hidden>
 <dialog id="copy-dialog"><div class="row"><h2>复制文本</h2><span class="spacer"></span><button id="close-copy">关闭</button></div><textarea id="copy-text" aria-label="复制文本"></textarea></dialog>
 <dialog id="rename-dialog" aria-label="重命名 AI 对话"><form id="rename-form"><label for="rename-title">AI 对话标题</label><input id="rename-title" maxlength="200" autocomplete="off"><div class="row"><button type="button" id="rename-cancel">取消</button><button type="submit" id="rename-save">确定</button></div></form></dialog>
 <script src="vendor/markdown-it/markdown-it.min.js"></script>

@@ -107,6 +107,8 @@ enum AIKeychain {
     var onMention: ((AIAttachmentInput, String, String) -> Void)?
     var onAttachments: ((NSView) -> Void)?
     var onReferences: ((NSView) -> Void)?
+    var onItemsThemeChanged: (() -> Void)?
+    var onDismissItems: (() -> Void)?
     var onAnswerAnnotation: ((AIAnswerSelection, NSRect) -> Void)?
     var onEditAnswerAnnotation: ((String, NSView) -> Void)?
     var onAnnotationModeChanged: (() -> Void)?
@@ -166,8 +168,8 @@ enum AIKeychain {
     private let queueButton = ActionButton("排队作为下一轮", symbol: "text.badge.plus", fire: {})
     private let stopButton = ActionButton("停止", fire: {})
     private let addAttachment = ActionButton("添加附件", fire: {})
-    private let attachmentsButton = ActionButton("附件", fire: {})
-    private let referencesButton = ActionButton("引用", fire: {})
+    private let attachmentsButton = AIComposerItemButton("附件", fire: {})
+    private let referencesButton = AIComposerItemButton("引用", fire: {})
     private lazy var bookmarkShelf = historyOnly ? nil : AIBookmarkShelf()
     private let relationButton = ActionButton("会话关系", fire: {})
     private let sourceButton = ActionButton("↑ 上游会话", fire: {})
@@ -372,6 +374,7 @@ enum AIKeychain {
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         stopReadingAutoScroll()
+        if newWindow !== window { onDismissItems?() }
         if newWindow == nil { cancelPracticeUnlock() }
         super.viewWillMove(toWindow: newWindow)
     }
@@ -386,6 +389,7 @@ enum AIKeychain {
         stopReadingAutoScroll()
         cancelPracticeUnlock()
         bookmarkShelf?.dismiss()
+        onDismissItems?()
     }
 
     override func viewDidUnhide() {
@@ -498,6 +502,7 @@ enum AIKeychain {
         for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton || button === stopButton ? composerFocus : palette.muted
         }
+        onItemsThemeChanged?()
         renderTranscript(scrollToEnd: false)
     }
 

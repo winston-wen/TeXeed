@@ -1,0 +1,219 @@
+import AppKit
+
+@MainActor private final class ItemsWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor private enum ItemsProbe {
+    struct Failure: LocalizedError { let errorDescription: String? }
+
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        Task {
+            do { try await run(); exit(0) }
+            catch { fputs("\(error.localizedDescription)\n", stderr); exit(1) }
+        }
+        app.run()
+    }
+
+    static func run() async throws {
+        let recordOnly = CommandLine.arguments.contains("--baseline")
+        let window = ItemsWindow(contentRect: NSRect(x: -2700, y: 450, width: 850, height: 650),
+                                 styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let pane = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = pane
+        window.alphaValue = 0
+        window.orderBack(nil)
+        let controller = AIWorkspaceController(view: pane, window: window)
+        defer { controller.close(); window.close() }
+        let fixture = Data("""
+          {"activeConversationId":"scenario","conversations":[{"id":"scenario","title":"复测","draft":"保留草稿 Ag0","permission":"fullAccess","turns":[],"references":[],"attachments":[],"children":[]}]}
+          """.utf8)
+        controller.show(root: CommandLine.arguments[1], snapshot: try JSONDecoder().decode(AINotebook.self, from: fixture))
+        pane.layoutSubtreeIfNeeded()
+        guard let edit = descendants(pane).compactMap({$0 as? AIComposer}).first,
+              let refs = button(in: pane, "引用 · 0"), let attachments = button(in: pane, "附件 · 0") else {
+            throw Failure(errorDescription:"Missing composer or popup anchors")
+        }
+        pane.focusComposer()
+        edit.setSelectedRange(NSRange(location: 1, length: 2))
+
+        func surface() -> NSWindow? {
+            if let owned = window.childWindows?.first(where: {$0.accessibilityIdentifier() == "TeXeed.AI.ItemsPopup"}) { return owned }
+            let baseline = Mirror(reflecting: controller).descendant("itemsPopover") as? NSPopover
+            return baseline?.isShown == true ? baseline?.contentViewController?.view.window : nil
+        }
+        func name(_ sender: NSResponder?) -> String {
+            if sender === edit { return "Composer" }
+            if sender === refs { return "EntriesButton" }
+            if sender === attachments { return "AttachmentsButton" }
+            if sender === window { return "Window" }
+            return sender.map {String(describing: type(of:$0))} ?? "nil"
+        }
+        func size(_ v: NSRect) -> [CGFloat] { [v.minX,v.minY,v.width,v.height] }
+        var events: [[String:Any]] = []
+        func report(_ label: String, anchor: NSView) -> [String:Any] {
+            let overlay = surface()
+            overlay?.contentView?.layoutSubtreeIfNeeded()
+            let anchorFrame = window.convertToScreen(anchor.convert(anchor.bounds, to: nil))
+            let children = overlay?.contentView.map(descendants) ?? []
+            let done = children.compactMap({$0 as? NSButton}).first { $0.title == "完成" }
+            let title = children.compactMap({$0 as? NSTextField}).first { $0.stringValue == "附件" && !$0.isHiddenOrHasHiddenAncestor }
+            let controls = children.compactMap { $0 as? NSControl }.filter { control in
+                var ancestor = control.superview
+                while let current = ancestor {
+                    if current is NSControl { return false }
+                    ancestor = current.superview
+                }
+                return !control.isHiddenOrHasHiddenAncestor && !control.visibleRect.isEmpty
+            }
+            func rect(_ view: NSView?, alignment: Bool = false) -> [CGFloat] {
+                guard let view, let root = overlay?.contentView else { return [] }
+                let frame = alignment ? root.convert(view.alignmentRect(forFrame: view.frame), from: view.superview)
+                    : root.convert(view.bounds, from: view)
+                return [frame.minX,root.isFlipped ? frame.minY : root.bounds.maxY - frame.maxY,frame.width,frame.height]
+            }
+            let state: [String:Any] = ["stage":label,"focus":name(window.firstResponder),"open":overlay != nil,
+                "owned":overlay?.parent === window,"key":overlay?.isKeyWindow ?? false,
+                "frame":overlay.map {size($0.frame)} ?? [],"anchor":size(anchorFrame),
+                "done":rect(done),"title":rect(title, alignment: true),"panelWidth":pane.bounds.width,
+                "controls":controls.count,"controlTypes":controls.map{String(describing:type(of:$0))}]
+            events.append(state)
+            return state
+        }
+        func escape() throws {
+            guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+                isARepeat: false, keyCode: 53) else { throw Failure(errorDescription:"Missing key event") }
+            NSApp.sendEvent(event)
+        }
+        func mouseClick(_ target: NSView) throws {
+            guard let host = target.window else { throw Failure(errorDescription:"No mouse event host") }
+            let visible = target is NSTextView ? target.visibleRect : target.bounds
+            let point = target.convert(NSPoint(x: visible.midX, y: visible.midY), to: nil)
+            let content = host.contentView
+            let hit = content?.hitTest(content?.superview?.convert(point, from: nil) ?? point)
+            try check(hit === target || hit?.isDescendant(of: target) == true,
+                      "Mouse sample did not reach \(type(of:target)), hit \(String(describing:hit)) at \(point), local \(target.bounds), visible \(target.visibleRect)")
+            let now = ProcessInfo.processInfo.systemUptime
+            guard let down = NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [], timestamp: now,
+                            windowNumber: host.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1),
+                  let up = NSEvent.mouseEvent(with: .leftMouseUp, location: point, modifierFlags: [], timestamp: now + 0.02,
+                            windowNumber: host.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 0)
+            else { throw Failure(errorDescription:"Missing mouse events") }
+            if target is NSButton {
+                NSApp.sendEvent(down)
+                NSApp.sendEvent(up)
+            } else {
+                NSApp.postEvent(up, atStart: true)
+                NSApp.sendEvent(down)
+            }
+        }
+        let referenceOpen = try await measure(window, work: {
+            refs.performClick(nil)
+        })
+        let reference = report("references-open", anchor: refs)
+        if !recordOnly {
+            try check(reference["focus"] as? String == "EntriesButton" && reference["owned"] as? Bool == true &&
+                      reference["key"] as? Bool == false && reference["controls"] as? Int == 1, "Wrong reference opening: \(reference)")
+            try verifyGeometry(reference, width: 480, height: 59.29, attachment: false)
+        }
+        try escape()
+        let escaped = report("references-escape", anchor: refs)
+        if !recordOnly { try check(escaped["open"] as? Bool == true && escaped["focus"] as? String == "EntriesButton", "Escape changed references") }
+        if recordOnly {
+            (Mirror(reflecting: controller).descendant("itemsPopover") as? NSPopover)?.close()
+        } else {
+            try mouseClick(edit)
+            let outside = report("references-click-editor", anchor: refs)
+            try check(outside["open"] as? Bool == false && outside["focus"] as? String == "Composer",
+                      "Outside click was consumed or missed the editor: \(outside)")
+        }
+
+        let attachmentOpen = try await measure(window) { attachments.performClick(nil) }
+        let attachment = report("attachments-open", anchor: attachments)
+        if !recordOnly {
+            try check(attachment["focus"] as? String == "AttachmentsButton" && attachment["key"] as? Bool == false &&
+                      attachment["controls"] as? Int == 2, "Wrong attachment opening: \(attachment)")
+            try verifyGeometry(attachment, width: 480, height: 82.58, attachment: true)
+        }
+        try escape()
+        let attachmentEscape = report("attachments-escape", anchor: attachments)
+        if !recordOnly {
+            try check(attachmentEscape["open"] as? Bool == true && attachmentEscape["focus"] as? String == "AttachmentsButton",
+                      "Escape changed attachments")
+        }
+        if recordOnly && surface() == nil { attachments.performClick(nil) }
+        let resize = try await measure(window) { window.setContentSize(NSSize(width: 368, height: 650)) }
+        let resized = report("attachments-resize", anchor: attachments)
+        if !recordOnly {
+            try verifyGeometry(resized, width: 344, height: 82.58, attachment: true)
+            guard let content = surface()?.contentView, let done = button(in: content,"完成") else {
+                throw Failure(errorDescription: "Missing completion control")
+            }
+            try mouseClick(done)
+            let closed = report("attachments-done", anchor: attachments)
+            try check(closed["open"] as? Bool == false && closed["focus"] as? String == "Window", "Wrong Done focus: \(closed)")
+            refs.performClick(nil)
+            refs.performClick(nil)
+            try check(surface() == nil && window.firstResponder === refs, "Second click did not toggle the reference list")
+            refs.performClick(nil)
+            try mouseClick(attachments)
+            let focusOnly = report("first-cross-click", anchor: refs)
+            try check(focusOnly["open"] as? Bool == true && focusOnly["focus"] as? String == "AttachmentsButton" &&
+                      focusOnly["title"] as? [CGFloat] == [], "First cross click replaced the captured list: \(focusOnly)")
+            attachments.performClick(nil)
+            let switched = report("activate-other-list", anchor: attachments)
+            try verifyGeometry(switched, width: 344, height: 82.58, attachment: true)
+            attachments.performClick(nil)
+            attachments.performClick(nil)
+            pane.isHidden = true
+            try check(surface() == nil, "Hidden pane kept its child window")
+            pane.isHidden = false
+        }
+        try check(edit.string == "保留草稿 Ag0" && !NSApp.isActive, "Draft or application activation changed")
+        let data = try JSONSerialization.data(withJSONObject: ["sequence":events,
+            "measurement":["referenceOpen":referenceOpen,"attachmentOpen":attachmentOpen,"resize":resize]], options: [.sortedKeys])
+        FileHandle.standardOutput.write(data + Data([10]))
+    }
+
+    static func verifyGeometry(_ record: [String:Any], width: CGFloat, height: CGFloat, attachment: Bool) throws {
+        let frame = (record["frame"] as? [CGFloat]) ?? []
+        let anchor = (record["anchor"] as? [CGFloat]) ?? []
+        let done = (record["done"] as? [CGFloat]) ?? []
+        let title = (record["title"] as? [CGFloat]) ?? []
+        try check(frame.count==4 && anchor.count==4 && abs(frame[2]-width)<0.06 && abs(frame[3]-height)<1.01 &&
+                  abs(frame[0]-anchor[0])<0.51 && abs(frame[1]-anchor[1]-anchor[3])<0.51, "Popup frame: \(record)")
+        func match(_ a:[CGFloat],_ b:[CGFloat]) -> Bool {
+            a.count==b.count && zip(a,b).allSatisfy{abs($0-$1)<0.51}
+        }
+        try check(match(done,[width-70,13,54,33.29]), "Done was not top-right at the WPF insets: \(record)")
+        try check(!attachment || match(title,[13,46.29,width-26,17.29]), "Attachment heading differs: \(record)")
+    }
+
+    static func measure(_ window: NSWindow, work: () -> Void) async throws -> [String:Double] {
+        let before = heap()
+        let start = ProcessInfo.processInfo.systemUptime
+        work()
+        let dispatch = (ProcessInfo.processInfo.systemUptime - start)*1000
+        try await Task.sleep(for: .milliseconds(36))
+        window.contentView?.layoutSubtreeIfNeeded()
+        return ["dispatchMs":dispatch,"settledMs":(ProcessInfo.processInfo.systemUptime-start)*1000,
+                "liveHeapBytes":Double(heap()-before)]
+    }
+
+    static func descendants(_ root: NSView) -> [NSView] { [root]+root.subviews.flatMap(descendants) }
+    static func button(in root:NSView,_ title:String) -> NSButton? {
+        descendants(root).compactMap{$0 as? NSButton}.first{$0.title==title && !$0.isHiddenOrHasHiddenAncestor}
+    }
+    static func heap() -> Int {
+        var stats = malloc_statistics_t()
+        malloc_zone_statistics(nil,&stats)
+        return Int(stats.size_in_use)
+    }
+    static func check(_ condition:Bool,_ message:String) throws {
+        if !condition { throw Failure(errorDescription:message) }
+    }
+}

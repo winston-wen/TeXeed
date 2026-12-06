@@ -45,7 +45,7 @@ enum ProjectFileRenameConflict: Error {
     private var bookmarkWrite: Task<Void, Never>?
     private var foldFailure: String?
     private var foldGeneration = UUID()
-    private let itemsPopover = NSPopover()
+    private lazy var itemsPopover = AIComposerItemsPopup(content: entriesController)
     private let entriesController = AIEntriesController()
     private var entriesKind: String?
     private let annotationPopover = NSPopover()
@@ -223,10 +223,11 @@ enum ProjectFileRenameConflict: Error {
         view.onEditAnswer = { [weak self] in self?.editRevision($0, location: $1) }
         view.onAIRevise = { [weak self] in self?.askRevisionInstruction($0) }
         view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
-        itemsPopover.behavior = .transient
-        itemsPopover.contentViewController = entriesController
-        itemsPopover.delegate = entriesController
-        itemsPopover.contentSize = NSSize(width: 410, height: 285)
+        view.onItemsThemeChanged = { [weak self] in
+            guard let self, entriesKind != nil else { return }
+            itemsPopover.scheduleLayout()
+        }
+        view.onDismissItems = { [weak self] in self?.dismissItems() }
         annotationPopover.behavior = .applicationDefined
         // Let the next annotation reuse the popover as soon as the current one closes.
         annotationPopover.animates = false
@@ -320,7 +321,7 @@ enum ProjectFileRenameConflict: Error {
         revisionPanel = nil
         view.setRevisionPanel(nil)
         annotationPopover.close()
-        itemsPopover.close()
+        dismissItems()
         if let draft = pendingAnnotation {
             let earlier = annotationWrite
             let task = Task { [weak self] in
@@ -1113,19 +1114,24 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func showEntries(_ kind: String, anchor: NSView) {
-        if itemsPopover.isShown { itemsPopover.close() }
+        guard conversation != nil, !itemsPopover.toggleClosed(at: anchor) else { return }
+        itemsPopover.close()
         entriesKind = kind
-        entriesController.attachmentAnchor = kind == "attachment" ? view : nil
-        refreshEntries()
-        itemsPopover.contentSize = entriesController.popoverSize
-        itemsPopover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+        refreshEntries(opening: true)
+        itemsPopover.show(anchor: anchor, workspace: view)
     }
 
-    private func refreshEntries() {
-        guard let entriesKind, let conversation else { return }
+    private func dismissItems() {
+        guard entriesKind != nil else { return }
+        entriesKind = nil
+        itemsPopover.close()
+    }
+
+    private func refreshEntries(opening: Bool = false) {
+        guard let entriesKind, let conversation, opening || itemsPopover.isShown else { return }
         if entriesKind == "attachment" {
             guard let root else { return }
-            entriesController.display(title: "附件", entries: conversation.attachments.map { item in
+            entriesController.display(entries: conversation.attachments.map { item in
                 let rows = (item.rows ?? []).map { row in
                     AIEntriesController.AttachmentRow(id: row.id, path: row.displayPath(in: root), isFolder: row.isFolder, canPreview: row.canPreview) { [weak self] in
                         self?.changeEntries("aiAttachmentRemove") { request in
@@ -1140,10 +1146,9 @@ enum ProjectFileRenameConflict: Error {
                 return .init(name: item.name, detail: item.formOrigin ?? "", selected: item.selected, toggle: { [weak self] checked in
                     self?.changeEntries("aiAttachmentSelect") { $0.attachmentId = item.id; $0.attachmentSelected = checked }
                 }, attachmentRows: rows.isEmpty ? [fallback] : rows)
-            }, empty: "从加号上传文件、引用项目路径，也可以粘贴文件或图片。",
-               thumbnailScope: .init(root: root, conversationId: conversation.id))
+            }, thumbnailScope: .init(root: root, conversationId: conversation.id))
         } else {
-            entriesController.display(title: "引用", entries: conversation.references.map { reference in
+            entriesController.display(entries: conversation.references.map { reference in
                 let toggle: ((Bool) -> Void)? = reference.selectionLocked ? nil : { [weak self] checked in
                     self?.changeEntries("aiAnnotationUpdate") { $0.referenceId = reference.id; $0.referenceSelected = checked }
                 }
@@ -1160,7 +1165,7 @@ enum ProjectFileRenameConflict: Error {
                 }
                 let details = [reference.summary, reference.text].filter { !$0.isEmpty }.joined(separator: "\n")
                 return .init(name: reference.title, detail: details, selected: reference.selected, toggle: toggle, actions: actions)
-            }, empty: "从源码、PDF 或 AI 回答中选择需要引用的区域。")
+            })
         }
     }
 

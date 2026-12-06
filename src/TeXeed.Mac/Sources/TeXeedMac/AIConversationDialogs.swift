@@ -1,60 +1,117 @@
 import AppKit
 
-@MainActor final class AIEntriesController: NSViewController, NSPopoverDelegate {
+@MainActor final class AIEntriesController: NSViewController {
+    private static let inset: CGFloat = 13
+    private static let doneHeight: CGFloat = 33.29
+    private static let titleHeight: CGFloat = 17.29
     private let list = NSStackView()
     private let scroll = NSScrollView()
-    private let attachmentHeading = NSStackView()
+    private let attachmentTitle = NSTextField(labelWithString: "附件")
+    private let referenceHeading = ActionButton("引用与批注", fire: {})
+    private let done = ActionButton("完成", fire: {})
+    private var scrollHeight: NSLayoutConstraint!
+    private var attachmentList = false
+    private var referenceList = false
+    private var referencesExpanded = true
     private var thumbnails: [String: NSImageView] = [:]
     private var thumbnailOrder: [String] = []
     private var thumbnailScope: AIAttachmentThumbnailScope?
     private var thumbnailLoading: Task<Void, Never>?
     private var isOpen = false
-    private weak var popover: NSPopover?
-    private var resizeObserver: NSObjectProtocol?
-    weak var attachmentAnchor: NSView?
-
-    var popoverSize: NSSize {
-        let width = attachmentAnchor.map { min(480, max(150, $0.bounds.width - 37)) } ?? 410
-        return NSSize(width: width, height: 285)
-    }
-
-    deinit {
-        if let resizeObserver { NotificationCenter.default.removeObserver(resizeObserver) }
-    }
+    private var currentTheme: Bool?
+    var onDone: (() -> Void)?
+    var onLayoutChange: (() -> Void)?
 
     override func loadView() {
-        let base = NSView(frame: NSRect(x: 0, y: 0, width: 410, height: 285))
+        let base = NSView(frame: NSRect(x: 0, y: 0, width: 430, height: 286))
+        base.wantsLayer = true
+        base.layer?.cornerRadius = 10
+        base.layer?.borderWidth = 1
+        base.layer?.masksToBounds = true
+        base.setAccessibilityIdentifier("TeXeed.AI.ItemsSurface")
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
-        let title = NSTextField(labelWithString: "附件")
-        title.font = .systemFont(ofSize: 13, weight: .semibold)
-        attachmentHeading.orientation = .horizontal
-        attachmentHeading.alignment = .centerY
-        attachmentHeading.edgeInsets = NSEdgeInsets(top: 8, left: 10, bottom: 0, right: 10)
-        attachmentHeading.addArrangedSubview(title)
-        attachmentHeading.addArrangedSubview(NSView())
-        attachmentHeading.addArrangedSubview(ActionButton("完成") { [weak self] in self?.popover?.close() })
-        attachmentHeading.isHidden = true
-        let shell = NSStackView(views: [attachmentHeading, scroll])
+        scroll.autohidesScrollers = true
+        scroll.setAccessibilityIdentifier("TeXeed.AI.ItemsScroll")
+        attachmentTitle.font = .systemFont(ofSize: 13)
+        done.font = .systemFont(ofSize: 13)
+        done.fire = { [weak self] in self?.onDone?() }
+        let doneRow = NSView()
+        done.translatesAutoresizingMaskIntoConstraints = false
+        doneRow.addSubview(done)
+        NSLayoutConstraint.activate([
+            doneRow.heightAnchor.constraint(equalToConstant: Self.doneHeight),
+            done.trailingAnchor.constraint(equalTo: doneRow.trailingAnchor, constant: -3),
+            done.topAnchor.constraint(equalTo: doneRow.topAnchor),
+            done.bottomAnchor.constraint(equalTo: doneRow.bottomAnchor),
+            done.widthAnchor.constraint(equalToConstant: 54)
+        ])
+        referenceHeading.font = .systemFont(ofSize: 13)
+        referenceHeading.alignment = .left
+        referenceHeading.fire = { [weak self] in
+            guard let self else { return }
+            referencesExpanded.toggle()
+            scroll.isHidden = !referencesExpanded
+            updateReferenceIndicator()
+            onLayoutChange?()
+        }
+        let shell = NSStackView(views: [doneRow, attachmentTitle, referenceHeading, scroll])
         shell.orientation = .vertical
         shell.alignment = .leading
         shell.spacing = 0
-        addPinned(shell, to: base)
-        scroll.widthAnchor.constraint(equalTo: shell.widthAnchor).isActive = true
-        attachmentHeading.widthAnchor.constraint(equalTo: shell.widthAnchor).isActive = true
+        shell.setCustomSpacing(6, after: attachmentTitle)
+        shell.translatesAutoresizingMaskIntoConstraints = false
+        base.addSubview(shell)
+        NSLayoutConstraint.activate([
+            shell.leadingAnchor.constraint(equalTo: base.leadingAnchor, constant: Self.inset),
+            shell.trailingAnchor.constraint(equalTo: base.trailingAnchor, constant: -Self.inset),
+            shell.topAnchor.constraint(equalTo: base.topAnchor, constant: Self.inset),
+            attachmentTitle.heightAnchor.constraint(equalToConstant: Self.titleHeight),
+            referenceHeading.heightAnchor.constraint(equalToConstant: Self.titleHeight)
+        ] + [doneRow, attachmentTitle, referenceHeading, scroll].map { $0.widthAnchor.constraint(equalTo: shell.widthAnchor) })
+        scrollHeight = scroll.heightAnchor.constraint(equalToConstant: 0)
+        scrollHeight.isActive = true
         let document = NSView()
         scroll.documentView = document
         document.translatesAutoresizingMaskIntoConstraints = false
         document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor).isActive = true
         list.orientation = .vertical
         list.alignment = .leading
-        list.spacing = 9
-        list.edgeInsets = NSEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+        list.spacing = 4
         addPinned(list, to: document)
         view = base
     }
 
-    func display(title: String, entries: [Entry], empty: String, thumbnailScope: AIAttachmentThumbnailScope? = nil) {
+    func applyTheme(dark: Bool) {
+        guard currentTheme != dark else { return }
+        currentTheme = dark
+        let palette = Palette(dark: dark)
+        view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        view.layer?.backgroundColor = palette.panel.cgColor
+        view.layer?.borderColor = palette.practiceGuide.cgColor
+        attachmentTitle.textColor = palette.ink
+        referenceHeading.contentTintColor = palette.ink
+        done.contentTintColor = palette.ink
+    }
+
+    func fit(to workspace: NSSize) -> NSSize {
+        let width = min(480, max(230, workspace.width - 24))
+        if view.frame.width != width { view.setFrameSize(NSSize(width: width, height: view.frame.height)) }
+        let limit = min(260, max(40, workspace.height * 0.35))
+        view.layoutSubtreeIfNeeded()
+        let rows = scroll.isHidden ? 0 : min(limit, list.fittingSize.height)
+        if scrollHeight.constant != rows { scrollHeight.constant = rows }
+        let heading = attachmentList ? Self.titleHeight + 6 : referenceList ? Self.titleHeight : 0
+        return NSSize(width: width, height: Self.inset * 2 + Self.doneHeight + heading + rows)
+    }
+
+    private func updateReferenceIndicator() {
+        referenceHeading.image = NSImage(systemSymbolName: referencesExpanded ? "chevron.down" : "chevron.right",
+                                        accessibilityDescription: nil)
+        referenceHeading.imagePosition = .imageLeading
+    }
+
+    func display(entries: [Entry], thumbnailScope: AIAttachmentThumbnailScope? = nil) {
         _ = self.view
         let previousScope = self.thumbnailScope
         let previousOrigin = scroll.contentView.bounds.origin
@@ -64,7 +121,13 @@ import AppKit
         self.thumbnailScope = thumbnailScope
         thumbnails.removeAll(keepingCapacity: true)
         thumbnailOrder.removeAll(keepingCapacity: true)
-        attachmentHeading.isHidden = thumbnailScope == nil
+        attachmentList = thumbnailScope != nil
+        referenceList = !attachmentList && !entries.isEmpty
+        attachmentTitle.isHidden = !attachmentList
+        referenceHeading.isHidden = !referenceList
+        referenceHeading.title = "引用与批注 · \(entries.count)"
+        updateReferenceIndicator()
+        scroll.isHidden = entries.isEmpty || (referenceList && !referencesExpanded)
         defer {
             for (id, thumbnail) in oldThumbnails where thumbnails[id] !== thumbnail {
                 thumbnail.image = nil
@@ -78,21 +141,11 @@ import AppKit
                 scroll.reflectScrolledClipView(clip)
             }
             if thumbnailOrder != previousOrder || thumbnailScope != previousScope { loadThumbnails() }
+            onLayoutChange?()
         }
         for child in list.arrangedSubviews {
             list.removeArrangedSubview(child)
             child.removeFromSuperview()
-        }
-        if thumbnailScope == nil {
-            let heading = NSTextField(labelWithString: title)
-            heading.font = .systemFont(ofSize: 13, weight: .semibold)
-            list.addArrangedSubview(heading)
-        }
-        if entries.isEmpty {
-            let help = NSTextField(wrappingLabelWithString: empty)
-            help.textColor = .secondaryLabelColor
-            list.addArrangedSubview(help)
-            return
         }
         for entry in entries {
             if !entry.attachmentRows.isEmpty {
@@ -127,31 +180,17 @@ import AppKit
             }
             if !entry.actions.isEmpty { row.addArrangedSubview(buttons) }
             list.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -20).isActive = true
+            row.widthAnchor.constraint(equalTo: list.widthAnchor).isActive = true
         }
     }
 
-    func popoverWillShow(_ notification: Notification) {
+    func open() {
         isOpen = true
-        popover = notification.object as? NSPopover
-        if let attachmentAnchor {
-            attachmentAnchor.postsFrameChangedNotifications = true
-            resizeObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification,
-                                                                      object: attachmentAnchor, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, let popover = self.popover, popover.contentSize != self.popoverSize else { return }
-                    popover.contentSize = self.popoverSize
-                }
-            }
-        }
         loadThumbnails()
     }
 
-    func popoverWillClose(_ notification: Notification) {
+    func close() {
         isOpen = false
-        popover = nil
-        if let resizeObserver { NotificationCenter.default.removeObserver(resizeObserver) }
-        resizeObserver = nil
         thumbnailLoading?.cancel()
         thumbnailLoading = nil
         for thumbnail in thumbnails.values {
@@ -198,7 +237,7 @@ import AppKit
         group.alignment = .top
         group.spacing = 8
         list.addArrangedSubview(group)
-        group.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -20).isActive = true
+        group.widthAnchor.constraint(equalTo: list.widthAnchor).isActive = true
     }
 
     private func thumbnail(for file: AttachmentRow, reusing existing: NSImageView?) -> NSImageView {
@@ -240,6 +279,7 @@ import AppKit
                         thumbnails[id]?.image = NSImage(cgImage: image, size: .zero)
                         thumbnails[id]?.isHidden = false
                     }
+                    onLayoutChange?()
                 } catch { return }
             }
         }

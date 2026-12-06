@@ -24,8 +24,13 @@ import AppKit
         let original = try Data(contentsOf: image)
         let window = FixtureWindow(contentRect: NSRect(x: -2450, y: -950, width: 850, height: 650),
                                    styleMask: [.titled, .resizable], backing: .buffered, defer: false)
-        let view = AIWorkspaceView(frame: window.contentView!.bounds)
-        window.contentView = view
+        let container = window.contentView!
+        let view = AIWorkspaceView(frame: container.bounds)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(view)
+        let paneWidth = view.widthAnchor.constraint(equalToConstant: 850)
+        NSLayoutConstraint.activate([paneWidth, view.heightAnchor.constraint(equalToConstant: 650),
+            view.leadingAnchor.constraint(equalTo: container.leadingAnchor), view.topAnchor.constraint(equalTo: container.topAnchor)])
         window.orderFront(nil)
         let controller = AIWorkspaceController(view: view, window: window)
         defer { controller.close(); window.orderOut(nil); clipboard.releaseGlobally() }
@@ -59,9 +64,10 @@ import AppKit
         #endif
         try check(view.draft == "KEEP-COMPOSER", "Mixed composer paste changed the draft")
 
-        let reference = AIReference(id: "note", title: "合成批注", text: "KEEP-COMMENT", selected: true,
-                                    protected: false, selectionLocked: false, sourceConversationId: nil, answerAnchor: nil,
-                                    sources: [], pdfPath: nil, pdfBlocks: [], imageCount: 0, ownerId: nil)
+        let reference = try JSONDecoder().decode(AIReference.self, from: Data("""
+            {"id":"note","title":"合成批注","text":"KEEP-COMMENT","selected":true,"protected":false,
+             "selectionLocked":false,"sources":[],"pdfBlocks":[],"imageCount":0}
+            """.utf8))
         let annotation = AIAnnotationEditor(detail: .init(reference: reference, images: [], pdfPreviewImage: nil))
         let comment = try require(views(annotation.view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "批注文本" })
         var committed: (String, [AIPastedQuoteImage])?
@@ -79,28 +85,50 @@ import AppKit
         try await until("Current path references appear separately") { button(ready, in: view) != nil }
         try "WRITTEN-NEW".write(to: text, atomically: true, encoding: .utf8)
         try Data(contentsOf: project.appendingPathComponent("changed.png")).write(to: image, options: .atomic)
+        #if ATTACHMENT_GROUPS_BASELINE
         let popover = try require(Mirror(reflecting: controller).descendant("itemsPopover") as? NSPopover)
         popover.animates = false
+        #endif
         let start = ProcessInfo.processInfo.systemUptime
         let heapBefore = heapBytes()
         try click(ready, in: view)
         let dispatched = (ProcessInfo.processInfo.systemUptime - start) * 1_000
+        #if ATTACHMENT_GROUPS_BASELINE
         let content = try require(popover.contentViewController?.view)
+        #else
+        let popover = try require(window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ItemsPopup" })
+        let content = try require(popover.contentViewController?.view)
+        #endif
+        func popupWidth() -> CGFloat {
+            #if ATTACHMENT_GROUPS_BASELINE
+            popover.contentSize.width
+            #else
+            popover.frame.width
+            #endif
+        }
+        func closePopup() {
+            #if ATTACHMENT_GROUPS_BASELINE
+            popover.close()
+            #else
+            (views(content).compactMap { $0 as? NSButton }.first { $0.title == "完成" })?.performClick(nil)
+            #endif
+        }
         let measuring = CommandLine.arguments.contains("--measure")
         if measuring {
             try await Task.sleep(for: .milliseconds(650))
             let controls = views(content).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
-            let wide = popover.contentSize.width
+            let wide = popupWidth()
             let heapDelta = heapBytes() - heapBefore
-            window.setContentSize(NSSize(width: 370, height: 650))
+            paneWidth.constant = 370
+            container.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(60))
             let sample: [String: Any] = ["dispatchMs": dispatched, "liveHeapDeltaBytes": heapBytes() - heapBefore,
                                         "wideHeapDeltaBytes": heapDelta, "visibleControls": controls,
-                                        "widePopup": wide, "narrowPopup": popover.contentSize.width,
+                                        "widePopup": wide, "narrowPopup": popupWidth(),
                                         "loadedImages": imageViews(content).filter { $0.image != nil }.count]
             let data = try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys)
             print(String(decoding: data, as: UTF8.self))
-            popover.close()
+            closePopup()
             return
         }
         #if !ATTACHMENT_GROUPS_BASELINE
@@ -117,7 +145,7 @@ import AppKit
         let paths = { views(content).compactMap { $0 as? AIAttachmentPathLabel } }
         let brokenPath = try require(paths().first { $0.fullPath == "broken.png" })
         try check(broken.isHidden && broken.image == nil && brokenPath.displayedPath == "broken.png",
-                  "Damaged legacy image filename is \(brokenPath.displayedPath) at \(brokenPath.bounds.width) pt, popup \(popover.contentSize.width) pt")
+                  "Damaged legacy image filename is \(brokenPath.displayedPath) at \(brokenPath.bounds.width) pt, popup \(popupWidth()) pt")
         let emptyPath = folder.path + "/"
         try check(thumbnails.count == 3 && paths().contains { $0.fullPath == emptyPath } && paths().contains { $0.fullPath == image.path },
                   "Expected paths \(emptyPath), \(image.path), found \(paths().map(\.fullPath)); thumbnail slots \(thumbnails.count)")
@@ -128,9 +156,14 @@ import AppKit
         try check(pixel.redComponent > 0.05 && pixel.blueComponent > 0.05 &&
                   abs(pixel.redComponent - storedPixel.redComponent) < 0.05 && abs(pixel.greenComponent - storedPixel.greenComponent) < 0.05,
                   "Uploaded image decoded the overwritten project path rather than the stored snapshot")
-        let wide = popover.contentSize.width
-        window.setContentSize(NSSize(width: 370, height: 650))
-        try await until("Narrow attachment pane width follows the native host") { popover.contentSize.width == 333 }
+        let wide = popupWidth()
+        paneWidth.constant = 370
+        container.layoutSubtreeIfNeeded()
+        do {
+            try await until("Narrow attachment pane width follows the native host") { popupWidth() == 346 }
+        } catch {
+            throw BridgeError(message: "Narrow popup \(popupWidth()) for host \(view.bounds.width), visible \(popover.isVisible), owner \(String(describing: popover.parent))")
+        }
         content.layoutSubtreeIfNeeded()
         let deep = try require(paths().first { $0.fullPath == deepFolder.path + "/" })
         let oversized = try require(paths().first { $0.fullPath == longLeaf.path + "/" })
@@ -142,7 +175,7 @@ import AppKit
         miniature.layout()
         try check(miniature.displayedPath.hasSuffix("/"), "Terminal slash disappeared in a 22 pt path row")
 
-        try clickAccessibility("附件：3 个文件", in: content)
+        try clickAccessibility("附件：3 个文件", in: content, byPointer: true)
         try await until("One checkbox deselects the group only") {
             let stored = try await snapshot(project.path)
             return stored.attachments.first { $0.id == mixedGroup.id }?.selected == false &&
@@ -163,9 +196,9 @@ import AppKit
             try await snapshot(project.path).attachments.first { $0.id == mixedGroup.id }?.rows?.map(\.name) == ["empty/"]
         }
         #endif
-        popover.close()
+        closePopup()
         #if !ATTACHMENT_GROUPS_BASELINE
-        try await until("Popover close released decoded images") { !popover.isShown && thumbnails.allSatisfy { $0.image == nil && $0.isHidden } }
+        try await until("Popup close released decoded images") { !popover.isVisible && thumbnails.allSatisfy { $0.image == nil && $0.isHidden } }
         controller.close()
         await controller.finishCleanup()
         controller.show(root: project.path)
@@ -174,7 +207,7 @@ import AppKit
             return button("附件 · 8", in: view) != nil && entries.allSatisfy(\.selected) &&
                 entries.first { $0.id == mixedGroup.id }?.rows?.map(\.name) == ["empty/"]
         }
-        print("PASS native 480/333 pt popup, full paths and terminal slash, group selection, per-row removal, preserved snapshot thumbnails and reopen")
+        print("PASS native 480/346 pt popup, full paths and terminal slash, group selection, per-row removal, preserved snapshot thumbnails and reopen")
         #endif
 
         // Submit through the same bridge used by the composer to inspect matched upload/reference content at the test server.
@@ -216,9 +249,19 @@ import AppKit
         control.performClick(nil)
     }
 
-    static func clickAccessibility(_ label: String, in view: NSView) throws {
+    static func clickAccessibility(_ label: String, in view: NSView, byPointer: Bool = false) throws {
         let control = try require(views(view).compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == label })
-        control.performClick(nil)
+        guard byPointer else { control.performClick(nil); return }
+        control.scrollToVisible(control.bounds)
+        let window = try require(control.window)
+        let point = control.convert(NSPoint(x: control.bounds.midX, y: control.bounds.midY), to: nil)
+        let timestamp = ProcessInfo.processInfo.systemUptime
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let event = try require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                timestamp: timestamp, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 12, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0))
+            NSApp.sendEvent(event)
+        }
     }
 
     static func check(_ condition: Bool, _ message: String) throws {

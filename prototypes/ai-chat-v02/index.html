@@ -316,8 +316,15 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-shell .line-numbers { width:33px; font:15px/20px var(--composer-face); padding:0 6px 0 0; background:transparent; border:0 }
 .composer-shell .line-numbers>div { top:0; right:6px }
 .composer-shell .line-numbers span { min-height:20px }
-.attachments-dialog ol { padding-inline-start:22px }
-.attachments-dialog p { margin-block:8px }
+.composer-items { position:fixed; inset:auto; margin:0; border:1px solid var(--guide); border-radius:10px; padding:12px;
+  background:var(--panel); color:var(--ink); font:13px/17.29px var(--sans); overflow:visible }
+.composer-items .items-done { display:flex; justify-content:flex-end; padding-right:3px }
+.composer-items .items-done button { width:54px; height:33.29px; padding:7px 13px }
+.composer-items .items-title { margin:0 0 6px; font:inherit }
+.composer-items .entries-scroll { max-height:var(--items-scroll-limit,260px); overflow:auto; margin:0; padding:0 }
+.composer-items ol { list-style:none }
+.composer-items li { border-bottom:1px solid var(--line); margin-bottom:4px; padding:4px 2px }
+.composer-items summary { cursor:pointer; min-height:17.29px }
 
 /* Annotation and snapshot surfaces. */
 .popup { position:fixed; z-index:25; background:var(--question); border:1px solid var(--guide); padding:14px; border-radius:8px; width:360px; max-width:calc(100vw - 24px); box-shadow:0 8px 24px #0004 }
@@ -340,8 +347,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 #annotation-editor .line-numbers>div { top:8px; right:4px }
 #annotation-editor .line-numbers span { min-height:20px }
 .entries-scroll { max-height:170px; overflow:auto }
-#entries-dialog { width:760px }
-#entries-dialog .entries-scroll { max-height:62vh; padding:3px 8px 8px 0 }
 .entry { border-bottom:1px solid var(--line); padding:10px 0 14px; margin-bottom:10px; font-size:13px }
 .entry-head { display:flex; align-items:center; gap:0; min-height:20px; margin-bottom:8px }
 .entry-title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -471,7 +476,7 @@ dialog textarea { width:100%; height:220px }
     <div class="composer-primary">
      <button class="icon-button" id="options-button" aria-label="添加圈点与对话操作" title="添加圈点与对话操作"><svg class="icon" viewBox="0 0 16 16"><path d="M8,1 V15 M1,8 H15"/></svg></button>
      <select class="permission" id="permission" aria-label="会话权限"><option>完全访问</option><option>执行前询问</option><option>只读</option></select>
-     <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点">引用 · 0</button><button id="attachments-button" aria-label="附件">附件 · 0</button></div>
+     <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点" aria-controls="entries-dialog" aria-expanded="false">引用 · 0</button><button id="attachments-button" aria-label="附件" aria-controls="attachments-dialog" aria-expanded="false">附件 · 0</button></div>
     </div>
     <div class="composer-secondary">
      <div class="models" id="models"><span class="usage" id="context-usage" aria-label="上下文使用百分比">—</span><span id="composer-workspace" class="composer-workspace"></span><select id="model" aria-label="AI 对话模型"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><select class="effort" id="effort" aria-label="AI 推理强度"><option>服务端默认</option><option>低</option><option>中</option><option selected>高</option><option>很高</option><option>最高</option></select></div>
@@ -537,19 +542,20 @@ dialog textarea { width:100%; height:220px }
  </form>
 </dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
-<div class="menu" id="options" hidden><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
+<div class="menu" id="options" hidden><button data-option="upload">上传文件</button><hr><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
 <div class="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><span id="bookmark-unavailable" class="menu-note" hidden></span><button id="copy-selection">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
 <div class="menu" id="reply-footer-menu" hidden><button id="reply-footer-edit">整理这一轮</button><button id="reply-footer-ai">请 AI 改这一轮</button><button id="reply-footer-history">编辑历史</button></div>
 <div class="menu" id="question-citation-menu" hidden><button id="bookmark-citation">为所选内容添加标签</button><button id="copy-citation">复制</button><button id="select-citations">全选</button></div>
 <dialog id="bookmark-dialog" aria-label="添加标签"><form id="bookmark-form"><label for="bookmark-name">标签名称</label><input id="bookmark-name" maxlength="120" autocomplete="off"><div class="row"><button type="button" id="bookmark-cancel">取消</button><button type="submit" id="bookmark-save">添加</button></div></form></dialog>
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea></section>
 
-<dialog id="entries-dialog" aria-label="本次圈点编辑"><div class="row"><h2>本次圈点</h2><span class="spacer"></span><button id="close-entries">完成</button></div><p class="muted">发送快照保存后即移出编辑区；停止或失败也可从历史查看原文。</p><div class="entries-scroll" id="entries"></div></dialog>
+<section id="entries-dialog" class="composer-items" popover="manual" role="dialog" aria-label="本次圈点编辑"><div class="items-done"><button id="close-entries">完成</button></div><details id="entries-disclosure" open hidden><summary id="entries-heading">引用与批注</summary><div class="entries-scroll" id="entries"></div></details></section>
 <dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p class="muted">收集的只读源码快照 · 文件内容不会随项目改动而更新</p><div id="source-lines" tabindex="0"></div></dialog>
 <dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2><button id="image-close" class="icon-button" aria-label="关闭图片预览"><svg class="icon" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg></button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit">适应窗口</button><button id="image-actual">原尺寸</button></div></dialog>
 <div id="context-tooltip" role="tooltip" hidden></div>
 <dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">等待方向选择</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
-<dialog id="attachments-dialog" class="attachments-dialog" aria-labelledby="attachments-heading"><div class="row"><h2 id="attachments-heading">附件</h2><span class="spacer"></span><button id="close-attachments">关闭</button></div><p id="attachments-empty" class="muted">暂无附件。</p><ol id="attachments-list"></ol><button id="choose-attachments">选择文件</button><input id="prototype-attachments" type="file" multiple hidden></dialog>
+<section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list"></ol></section>
+<input id="prototype-attachments" type="file" multiple hidden>
 <dialog id="copy-dialog"><div class="row"><h2>复制文本</h2><span class="spacer"></span><button id="close-copy">关闭</button></div><textarea id="copy-text" aria-label="复制文本"></textarea></dialog>
 <dialog id="rename-dialog" aria-label="重命名 AI 对话"><form id="rename-form"><label for="rename-title">AI 对话标题</label><input id="rename-title" maxlength="200" autocomplete="off"><div class="row"><button type="button" id="rename-cancel">取消</button><button type="submit" id="rename-save">确定</button></div></form></dialog>
 <script src="vendor/markdown-it/markdown-it.min.js"></script>
@@ -736,6 +742,8 @@ if(VISUAL_PREVIEW&&!state.visualMediaVersion){for(const c of DATA.visualPreview.
 const requests=new Map(),composerHeights=new Map();
 let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=>['settings','history'].includes(id)||state.conversations.some(c=>c.id===id));
 let running=null,editing=null,context=null,searchQuery=null,matchIndex=0,matches=[];
+let composerItems=null;
+let composerItemsFocusOnly=null;
 const searchAnswers=new WeakMap();
 function current(){return state.conversations.find(c=>c.id===state.active)||state.conversations[0];}
 function defaultModel(){return state.defaultModel||'gpt-6.1-sol';}
@@ -1220,9 +1228,12 @@ function renderEntries(){
  current().entries.forEach((e,i)=>e.number=i+1);current().next=current().entries.length+1;
  const scroll=$('entries').scrollTop;
  $('entries-button').textContent='引用 · '+current().entries.length;
+ $('entries-disclosure').hidden=!current().entries.length;
+ $('entries-heading').textContent='引用与批注 · '+current().entries.length;
  renderAttachments();
  $('entries').innerHTML=current().entries.map(e=>'<section class="entry" data-entry="'+e.id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+e.id+'" '+(e.selected?'checked':'')+(running||e.sourceLocked?' disabled':'')+'><span class="entry-title">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+e.id+'" aria-label="移除圈点 '+e.number+'" '+(running||e.sourceLocked?'disabled':'')+'>×</button></div><button class="entry-context-preview '+(e.contextExpanded?'expanded':'')+'" data-preview="'+e.id+'" aria-expanded="'+!!e.contextExpanded+'" aria-label="圈点 '+e.number+' 原文；双击展开或收起">'+esc(contextText(e))+'</button>'+(e.pdf?.length?'<div class="context-body">'+e.pdf.map(p=>'<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" alt="PDF 圈选快照" src="data:image/png;base64,'+p.image+'">').join('')+'</div>':'')+'<textarea class="entry-question" rows="2" data-question="'+e.id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea></section>').join('')||'<p class="muted">本次尚未添加圈点。右键选择回答内容可添加。</p>';
  mountEditors($('entries'));$('entries').scrollTop=scroll;renderBubbles();
+ positionComposerItems();
 }
 
 function renderBubbles(){
@@ -1488,7 +1499,7 @@ function confirmAnnotation(id){
  const e=current().entries.find(e=>e.id===id);if(!e)return;
  const fromPopup=editing===id;
  if(fromPopup)commitAnnotation();e.selected=true;renderEntries();
- if($('entries-dialog').open)$('entries-dialog').close();
+ closeComposerItems('entries-dialog');
  if(fromPopup){
   const selector=CSS.escape(id);
   const bubble=document.querySelector('[data-bubble="'+selector+'"],[data-pdf-pin="'+selector+'"],[data-source-pin="'+selector+'"]');
@@ -1526,7 +1537,7 @@ annotationHeader.addEventListener('pointercancel',()=>{annotationDrag=null;});
 $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 
-function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;if(closeEditor)commitAnnotation();}
+function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;closeComposerItems();if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function renderComposerFollowUps(){
  const pending=current().prototypeFollowUps||[];
@@ -1619,7 +1630,7 @@ function send(retryTurn=null,queued=null){
  else if(!retryTurn){c.entries=c.entries.filter(e=>!selected.includes(e));c.draft='';c.prototypeAttachments=[];}
  if(c.title==='新对话')c.title=shortTitle(question);
  if(!persist()){c.turns.pop();Object.assign(c,beforeSend);return;}
- if(!retryTurn&&!queued){loadComposerDraft($('composer'),'');refreshEditors();}if($('entries-dialog').open)$('entries-dialog').close();selected.forEach(e=>e.state='提交中');const job={turn:t,selected,timers:[]};requests.set(c.id,job);running=job;renderTabs();status('');setBusy(true);renderTurns();scrollEnd();record('send',{question,entries:selected.map(e=>e.number)});
+ if(!retryTurn&&!queued){loadComposerDraft($('composer'),'');refreshEditors();}selected.forEach(e=>e.state='提交中');const job={turn:t,selected,timers:[]};requests.set(c.id,job);running=job;renderTabs();status('');setBusy(true);renderTurns();scrollEnd();record('send',{question,entries:selected.map(e=>e.number)});
  const mode=$('playback-mode').value;
  const finish=()=>{
   if(requests.get(c.id)!==job)return;const visible=state.active===c.id;const follow=visible&&(readingEndPinned()||$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<=2);
@@ -1871,7 +1882,7 @@ $('resume-composer-queue').onclick=dispatchComposerQueue;
 function toggleOptions(){const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);}
 $('options-button').onclick=toggleOptions;
 $('options-button').addEventListener('contextmenu',e=>{e.preventDefault();toggleOptions();});
-$('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');$('entries-dialog').showModal();refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
+$('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='upload'){$('prototype-attachments').click();return;}if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');openComposerItems('entries-dialog','entries-button');refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
 function setModelPreference(field){
  const c=current(),previous={model:c.model,effort:c.effort,modelPreferenceExplicit:c.modelPreferenceExplicit};
@@ -1926,6 +1937,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.altKey&&key==='a'){e.preventDefault();showAiMenu();}
  if(e.key==='Escape'){
+  if(composerItems)return;
   setAnswerMarking(false);hideAiMenu();closePopups();
   if(!$('search').hidden){$('search').hidden=true;$('composer').focus({preventScroll:true});}
  }
@@ -1972,16 +1984,78 @@ function migrateSnapshots(){
  state.snapshotVersion=1;
 }
 function reconcileSentEntries(){for(const c of state.conversations){const sent=new Map(c.turns.flatMap(t=>t.annotations||[]).map(e=>[e.id,e]));c.entries=c.entries.filter(e=>{const old=sent.get(e.id);return !old||['question','title','sources','pdf','quote'].some(k=>JSON.stringify(e[k])!==JSON.stringify(old[k]));});}}
-$('entries-button').onclick=()=>{closePopups(true);renderEntries();$('entries-dialog').showModal();refreshEditors();};$('close-entries').onclick=()=>$('entries-dialog').close();$('close-source').onclick=()=>$('source-dialog').close();
+function positionComposerItems(){
+ if(!composerItems)return;
+ const {popup,anchor}=composerItems,r=anchor.getBoundingClientRect(),area=$('chat').getBoundingClientRect();
+ if(!r.width){closeComposerItems();return;}
+ const width=Math.min(innerWidth,480,Math.max(230,area.width-24));
+ popup.style.width=width+'px';
+ popup.style.setProperty('--items-scroll-limit',Math.min(260,Math.max(40,area.height*.35))+'px');
+ const height=popup.getBoundingClientRect().height,above=r.top-height;
+ popup.style.left=Math.max(0,Math.min(r.left,innerWidth-width))+'px';
+ popup.style.top=(above>=0?above:r.bottom+height<=innerHeight?r.bottom:Math.max(0,Math.min(r.top,innerHeight-height)))+'px';
+}
+const composerItemsResize=new ResizeObserver(positionComposerItems);
+function closeComposerItems(id,clearFocus=false){
+ if(!composerItems||(id&&composerItems.popup.id!==id))return;
+ const {popup,anchor}=composerItems;
+ composerItems=null;
+ composerItemsResize.disconnect();
+ anchor.setAttribute('aria-expanded','false');
+ popup.hidePopover();
+ if(clearFocus)document.activeElement?.blur();
+ if(popup.id==='entries-dialog'){
+  clearTimeout(tooltipTimer);$('context-tooltip').hidden=true;document.body.append($('context-tooltip'));
+ }
+}
+function openComposerItems(id,anchorId){
+ const wasOpen=composerItems?.popup.id===id;
+ closePopups(true);
+ if(wasOpen)return;
+ const popup=$(id),anchor=$(anchorId);
+ composerItems={popup,anchor,openingCapture:true};
+ anchor.setAttribute('aria-expanded','true');
+ anchor.focus({preventScroll:true});
+ popup.showPopover();
+ positionComposerItems();
+ for(const changed of [popup,$('chat')])composerItemsResize.observe(changed);
+}
+window.addEventListener('resize',positionComposerItems);
+document.addEventListener('pointerdown',event=>{
+ const hit=event.target;
+ composerItemsFocusOnly=null;
+ if(!composerItems)return;
+ if(composerItems.popup.contains(hit)){
+  if(event.button===0&&hit.closest('button,input,textarea,summary'))composerItems.openingCapture=false;
+  return;
+ }
+ if(event.button===0&&composerItems.anchor.contains(hit))return;
+ const itemButton=hit.closest('.composer-badges > button');
+ if(event.button===0&&itemButton&&composerItems.openingCapture){
+  composerItems.openingCapture=false;
+  composerItemsFocusOnly=itemButton;
+  itemButton.focus({preventScroll:true});
+  event.preventDefault();
+  return;
+ }
+ closeComposerItems();
+},true);
+document.addEventListener('click',event=>{
+ if(event.detail&&composerItemsFocusOnly?.contains(event.target)){
+  composerItemsFocusOnly=null;
+  event.preventDefault();event.stopImmediatePropagation();
+ }
+},true);
+$('entries-button').onclick=()=>{renderEntries();openComposerItems('entries-dialog','entries-button');refreshEditors();};
+$('close-entries').onclick=()=>closeComposerItems('entries-dialog',true);
+$('close-source').onclick=()=>$('source-dialog').close();
 function renderAttachments(){
  const files=current().prototypeAttachments||[];
  $('attachments-button').textContent='附件 · '+files.length;
- $('attachments-empty').hidden=files.length>0;
  $('attachments-list').innerHTML=files.map((file,index)=>'<li>'+esc(file.name)+' <button type="button" data-remove-attachment="'+index+'" aria-label="移除 '+esc(file.name)+'">×</button></li>').join('');
 }
-$('attachments-button').onclick=()=>{closePopups(true);renderAttachments();$('attachments-dialog').showModal();};
-$('close-attachments').onclick=()=>$('attachments-dialog').close();
-$('choose-attachments').onclick=()=>$('prototype-attachments').click();
+$('attachments-button').onclick=()=>{renderAttachments();openComposerItems('attachments-dialog','attachments-button');};
+$('close-attachments').onclick=()=>closeComposerItems('attachments-dialog',true);
 $('prototype-attachments').onchange=({target})=>{
  const c=current(), previous=c.prototypeAttachments;
  c.prototypeAttachments=[...(previous||[]),...Array.from(target.files,file=>({name:file.name,size:file.size}))];
@@ -1993,15 +2067,14 @@ $('attachments-list').onclick=event=>{
  const c=current(), previous=c.prototypeAttachments;
  c.prototypeAttachments=previous.filter((_,i)=>i!==Number(index));
  if(!persist())c.prototypeAttachments=previous;
- renderAttachments();$('choose-attachments').focus();
+ renderAttachments();$('close-attachments').focus();
 };
 $('entries').addEventListener('dblclick',event=>{const b=event.target.closest('[data-preview]');if(!b)return;const e=current().entries.find(e=>e.id===b.dataset.preview);e.contextExpanded=!e.contextExpanded;b.classList.toggle('expanded',e.contextExpanded);b.setAttribute('aria-expanded',String(e.contextExpanded));persist();});
 $('entries').addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.dataset.preview){event.preventDefault();event.target.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));}});
 let tooltipTimer;
 $('entries').addEventListener('pointerover',event=>{const b=event.target.closest('[data-preview]');if(!b)return;clearTimeout(tooltipTimer);tooltipTimer=setTimeout(()=>{const tooltip=$('context-tooltip'),r=b.getBoundingClientRect();tooltip.textContent=b.textContent;tooltip.hidden=false;tooltip.style.left=Math.max(10,Math.min(r.left,innerWidth-tooltip.offsetWidth-10))+'px';tooltip.style.top=Math.max(10,Math.min(r.bottom+5,innerHeight-tooltip.offsetHeight-10))+'px';// Keep the tooltip in the modal top layer.
- if($('entries-dialog').open)$('entries-dialog').append(tooltip);},350);});
+ if(composerItems?.popup.id==='entries-dialog')composerItems.popup.append(tooltip);},350);});
 $('entries').addEventListener('pointerout',()=>{clearTimeout(tooltipTimer);$('context-tooltip').hidden=true;});
-$('entries-dialog').addEventListener('close',()=>{clearTimeout(tooltipTimer);$('context-tooltip').hidden=true;document.body.append($('context-tooltip'));});
 $('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){openConversation(b.dataset.openChild);return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const t=current().turns.at(-1);if(!running&&t?.id===b.dataset.retryTurn&&turnEnd(t).incomplete)send(t);return;}if(b.dataset.file){openSource(b.dataset.file);return;}if(b.dataset.section){const answer=b.closest('.answer'),turn=current().turns.find(t=>t.id===answer.dataset.turn),p=$(b.dataset.section),offset=p.getBoundingClientRect().top;turn.sections||={};turn.sections[p.id]=!turn.sections[p.id];renderTurns();$('reader').scrollTop+=$(p.id).getBoundingClientRect().top-offset;saveReading();}});
 // Persist answer and heading folds independently of activity disclosures.
 $('thread').addEventListener('dblclick',event=>{

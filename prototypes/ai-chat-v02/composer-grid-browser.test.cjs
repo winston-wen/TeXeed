@@ -100,17 +100,16 @@ async function checkNumericWrap(page) {
   assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 60]);
   await field.fill(draft);
   assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 60]);
-  const rail = await field.evaluate(async node => {
-    const tint = () => getComputedStyle(node, '::-webkit-scrollbar-thumb').backgroundColor;
-    const resting = tint();
-    node.scrollTop = 1000;
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const moving = tint();
-    await new Promise(resolve => setTimeout(resolve, 525));
-    return [node.scrollTop, node.clientHeight, getComputedStyle(node, '::-webkit-scrollbar').width,
-      getComputedStyle(node, '::-webkit-scrollbar-thumb').minHeight, resting, moving, tint()];
-  });
-  assert.deepEqual(rail, [40, 81, '14px', '24px', 'rgba(249, 204, 108, 0.35)', 'rgba(249, 204, 108, 0.75)', 'rgba(249, 204, 108, 0.35)']);
+  const tint = index => page.waitForFunction(alpha => getComputedStyle(
+    document.querySelector('#composer'), '::-webkit-scrollbar-thumb').backgroundColor === `rgba(249, 204, 108, ${alpha})`, index);
+  await field.evaluate(node => { node.scrollTop = 0; });
+  await tint(0.35);
+  await field.evaluate(node => { node.scrollTop = 1000; });
+  await tint(0.75);
+  const rail = await field.evaluate(node => [node.scrollTop, node.clientHeight, getComputedStyle(node, '::-webkit-scrollbar').width,
+    getComputedStyle(node, '::-webkit-scrollbar-thumb').minHeight]);
+  assert.deepEqual(rail, [40, 81, '14px', '24px']);
+  await tint(0.35);
   await size(650);
   assert.deepEqual(await geometry(), [2, 638, 0, 12, 60, 9, 60]);
   assert.equal(await field.inputValue(), draft);
@@ -164,8 +163,11 @@ async function checkPanelGuides(page, width) {
   assert.equal(await page.locator('#attachments-button').textContent(), '附件 · 1');
   assert.match(await page.locator('#attachments-list').textContent(), /draft\.txt/);
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#attachments-dialog').evaluate(dialog => dialog.open), false);
+  assert.equal(await page.locator('#attachments-dialog').evaluate(dialog => dialog.matches(':popover-open')), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'attachments-button');
+  await page.locator('#close-attachments').click();
+  assert.equal(await page.locator('#attachments-dialog').evaluate(dialog => dialog.matches(':popover-open')), false);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'BODY');
 }
 
 async function checkTextButtons(browser) {

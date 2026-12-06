@@ -1,0 +1,468 @@
+{
+  "before": [
+    {
+      "anchor": [
+        798,
+        461,
+        58,
+        24
+      ],
+      "controls": 3,
+      "controlTypes": [
+        "NSTextField",
+        "NSTextField",
+        "NSScroller"
+      ],
+      "done": [
+        370,
+        0,
+        30,
+        16
+      ],
+      "focus": "Composer",
+      "frame": [
+        609,
+        150,
+        436,
+        311
+      ],
+      "key": true,
+      "open": true,
+      "owned": true,
+      "panelWidth": 850,
+      "stage": "references-open",
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        58,
+        24
+      ],
+      "controls": 3,
+      "controlTypes": [
+        "NSTextField",
+        "NSTextField",
+        "NSScroller"
+      ],
+      "done": [
+        370,
+        0,
+        30,
+        16
+      ],
+      "focus": "Composer",
+      "frame": [
+        609,
+        150,
+        436,
+        311
+      ],
+      "key": false,
+      "open": true,
+      "owned": false,
+      "panelWidth": 850,
+      "stage": "references-escape",
+      "title": []
+    },
+    {
+      "anchor": [
+        862,
+        461,
+        58,
+        24
+      ],
+      "controls": 4,
+      "controlTypes": [
+        "NSTextField",
+        "ActionButton",
+        "NSTextField",
+        "NSScroller"
+      ],
+      "done": [
+        440,
+        8,
+        30,
+        16
+      ],
+      "focus": "Composer",
+      "frame": [
+        574,
+        150,
+        506,
+        311
+      ],
+      "key": false,
+      "open": true,
+      "owned": false,
+      "panelWidth": 850,
+      "stage": "attachments-open",
+      "title": [
+        10,
+        8,
+        26,
+        16
+      ]
+    },
+    {
+      "anchor": [
+        862,
+        461,
+        58,
+        24
+      ],
+      "controls": 4,
+      "controlTypes": [
+        "NSTextField",
+        "ActionButton",
+        "NSTextField",
+        "NSScroller"
+      ],
+      "done": [
+        440,
+        8,
+        30,
+        16
+      ],
+      "focus": "Composer",
+      "frame": [
+        574,
+        150,
+        506,
+        311
+      ],
+      "key": false,
+      "open": true,
+      "owned": false,
+      "panelWidth": 850,
+      "stage": "attachments-escape",
+      "title": [
+        10,
+        8,
+        26,
+        16
+      ]
+    },
+    {
+      "anchor": [
+        862,
+        487,
+        58,
+        24
+      ],
+      "controls": 4,
+      "controlTypes": [
+        "NSTextField",
+        "ActionButton",
+        "NSTextField",
+        "NSScroller"
+      ],
+      "done": [
+        440,
+        8,
+        30,
+        16
+      ],
+      "focus": "Composer",
+      "frame": [
+        574,
+        150,
+        506,
+        311
+      ],
+      "key": false,
+      "open": true,
+      "owned": false,
+      "panelWidth": 368,
+      "stage": "attachments-resize",
+      "title": [
+        10,
+        8,
+        26,
+        16
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "anchor": [
+        798,
+        461,
+        58,
+        24
+      ],
+      "controls": 1,
+      "controlTypes": [
+        "ActionButton"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        60
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 850,
+      "stage": "references-open",
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        58,
+        24
+      ],
+      "controls": 1,
+      "controlTypes": [
+        "ActionButton"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        60
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 850,
+      "stage": "references-escape",
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        58,
+        24
+      ],
+      "controls": 0,
+      "controlTypes": [],
+      "done": [],
+      "focus": "Composer",
+      "frame": [],
+      "key": false,
+      "open": false,
+      "owned": false,
+      "panelWidth": 850,
+      "stage": "references-click-editor",
+      "title": []
+    },
+    {
+      "anchor": [
+        862,
+        461,
+        58,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "NSTextField"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "AttachmentsButton",
+      "frame": [
+        862,
+        485,
+        480,
+        83
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 850,
+      "stage": "attachments-open",
+      "title": [
+        13,
+        46.5,
+        454,
+        17
+      ]
+    },
+    {
+      "anchor": [
+        862,
+        461,
+        58,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "NSTextField"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "AttachmentsButton",
+      "frame": [
+        862,
+        485,
+        480,
+        83
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 850,
+      "stage": "attachments-escape",
+      "title": [
+        13,
+        46.5,
+        454,
+        17
+      ]
+    },
+    {
+      "anchor": [
+        862,
+        487,
+        58,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "NSTextField"
+      ],
+      "done": [
+        274,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "AttachmentsButton",
+      "frame": [
+        862,
+        511,
+        344,
+        83
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 368,
+      "stage": "attachments-resize",
+      "title": [
+        13,
+        46.5,
+        318,
+        17
+      ]
+    },
+    {
+      "anchor": [
+        862,
+        487,
+        58,
+        24
+      ],
+      "controls": 0,
+      "controlTypes": [],
+      "done": [],
+      "focus": "Window",
+      "frame": [],
+      "key": false,
+      "open": false,
+      "owned": false,
+      "panelWidth": 368,
+      "stage": "attachments-done",
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        487,
+        58,
+        24
+      ],
+      "controls": 1,
+      "controlTypes": [
+        "ActionButton"
+      ],
+      "done": [
+        274,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "AttachmentsButton",
+      "frame": [
+        798,
+        511,
+        344,
+        60
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 368,
+      "stage": "first-cross-click",
+      "title": []
+    },
+    {
+      "anchor": [
+        862,
+        487,
+        58,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "NSTextField"
+      ],
+      "done": [
+        274,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "AttachmentsButton",
+      "frame": [
+        862,
+        511,
+        344,
+        83
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 368,
+      "stage": "activate-other-list",
+      "title": [
+        13,
+        46.5,
+        318,
+        17
+      ]
+    }
+  ]
+}

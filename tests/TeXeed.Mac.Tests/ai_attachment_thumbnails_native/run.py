@@ -81,6 +81,9 @@ def compile_probe(sources, workspace, baseline=False):
              "if let data = aiPNG(from: AttachmentProbe.clipboard)")]:
         file = snapshot / filename
         code = file.read_text()
+        if filename == "AIWorkspaceView.swift" and not code.count(original):
+            original = "if !acceptPastedAttachments(NSPasteboard.general)"
+            replacement = "if !acceptPastedAttachments(AttachmentProbe.clipboard)"
         if code.count(original) != 1:
             raise ValueError("Update the named-pasteboard fixture for " + filename)
         file.write_text(code.replace(original, replacement, 1))
