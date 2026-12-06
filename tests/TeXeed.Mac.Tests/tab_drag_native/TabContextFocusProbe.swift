@@ -7,6 +7,7 @@ import AppKit
     var openedAt: ContinuousClock.Instant?
     var focusAtOpen: String?
     var usedFallback = false
+    var escapeMethod: String?
     var escape: Timer?
     var fallback: Timer?
 
@@ -15,12 +16,21 @@ import AppKit
         openedPhase = phase
         openedAt = .now
         focusAtOpen = focus
-        let escape = Timer(timeInterval: 0.035, repeats: false) { _ in
+        let escape = Timer(timeInterval: 0.035, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
+                if CGPreflightPostEventAccess(),
+                   let down = CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: true),
+                   let up = CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: false) {
+                    self?.escapeMethod = "Quartz process event"
+                    down.postToPid(ProcessInfo.processInfo.processIdentifier)
+                    up.postToPid(ProcessInfo.processInfo.processIdentifier)
+                    return
+                }
                 if let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
                     timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil,
                     characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53) {
                     if NSApp.currentEvent?.type == .keyDown { return }
+                    self?.escapeMethod = "AppKit posted event"
                     NSApp.postEvent(event, atStart: true)
                 }
             }
@@ -47,6 +57,7 @@ import AppKit
         openedAt = nil
         focusAtOpen = nil
         usedFallback = false
+        escapeMethod = nil
     }
 }
 
@@ -142,9 +153,14 @@ extension DockFocusProbe {
             let duration = onset.duration(to: started).components
             let openMilliseconds = Double(duration.seconds) * 1000 + Double(duration.attoseconds) / 1e15
             let usedFallback = observation.usedFallback
+            let escapeMethod = observation.escapeMethod
+            if CommandLine.arguments.contains("--require-native-menu-escape") {
+                try check(escapeMethod == "Quartz process event" && !usedFallback, "Escape did not cancel native menu tracking")
+            }
             try await Task.sleep(for: .milliseconds(410))
             window.contentView?.layoutSubtreeIfNeeded()
             let row: [String: Any] = ["menuOpenedOn": phase, "escapeUsedFallback": usedFallback,
+                "escapeMethod": escapeMethod as Any? ?? NSNull(),
                 "baseGroupAfterPress": focusAtDown, "visibleDockSelectionAfterPress": dockAtDown as Any? ?? NSNull(),
                 "baseGroupAtMenu": observation.focusAtOpen as Any? ?? NSNull(), "menuCommands": menu.items.map(\.title),
                 "controlsBefore": controlsBefore, "visibleControls": visibleControls(),

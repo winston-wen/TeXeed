@@ -1,0 +1,1266 @@
+{
+  "baselineCommit": "fe53400",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.215834,
+            "netLiveMallocBytes": -474128,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.30575,
+            "text": "{}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 1.733125,
+            "netLiveMallocBytes": 14304,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 41.907,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.369792,
+            "netLiveMallocBytes": 12608,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.450708,
+            "text": "ab",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 2.003166,
+            "netLiveMallocBytes": 18112,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 41.597,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.314,
+            "netLiveMallocBytes": 1116416,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 39.08825,
+            "text": "alpha {}beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 1.658375,
+            "netLiveMallocBytes": 2080,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.987583,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 2.316417,
+            "netLiveMallocBytes": 761664,
+            "selection": [
+              3,
+              3
+            ],
+            "settledMs": 38.862875,
+            "text": "a [😀中] z",
+            "visibleControls": 0,
+            "visibleViews": 11
+          }
+        }
+      },
+      "baseline": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.266667,
+            "netLiveMallocBytes": 11104,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.352167,
+            "text": "{}}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.393375,
+            "netLiveMallocBytes": 8656,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.480625,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.285292,
+            "netLiveMallocBytes": 4144,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.3795,
+            "text": "a]b",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 0.401375,
+            "netLiveMallocBytes": 9328,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 40.5935,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.425792,
+            "netLiveMallocBytes": 1123728,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.30175,
+            "text": "alpha {beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 2.871,
+            "netLiveMallocBytes": 14752,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 40.356625,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 1.446708,
+            "netLiveMallocBytes": 82544,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 37.089083,
+            "text": "a [ z",
+            "visibleControls": 0,
+            "visibleViews": 12
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.30975,
+            "netLiveMallocBytes": 12000,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.401875,
+            "text": "{}}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.389375,
+            "netLiveMallocBytes": 8656,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.494708,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.385959,
+            "netLiveMallocBytes": 7952,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.52175,
+            "text": "a]b",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 0.425083,
+            "netLiveMallocBytes": 5232,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 40.584375,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.497083,
+            "netLiveMallocBytes": 1089184,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.771792,
+            "text": "alpha {beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 2.190458,
+            "netLiveMallocBytes": 18848,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 42.387708,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 1.558291,
+            "netLiveMallocBytes": 111136,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.653083,
+            "text": "a [ z",
+            "visibleControls": 0,
+            "visibleViews": 12
+          }
+        }
+      },
+      "candidate": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.187583,
+            "netLiveMallocBytes": -473712,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 38.038375,
+            "text": "{}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.714792,
+            "netLiveMallocBytes": 18288,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.96075,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.750917,
+            "netLiveMallocBytes": 7824,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.57775,
+            "text": "ab",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 2.571,
+            "netLiveMallocBytes": 18048,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 41.134666,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.498291,
+            "netLiveMallocBytes": 1113904,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.890666,
+            "text": "alpha {}beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 1.193666,
+            "netLiveMallocBytes": 2016,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 37.883166,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 2.353916,
+            "netLiveMallocBytes": 759824,
+            "selection": [
+              3,
+              3
+            ],
+            "settledMs": 42.448791,
+            "text": "a [😀中] z",
+            "visibleControls": 0,
+            "visibleViews": 11
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.210459,
+            "netLiveMallocBytes": -468048,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.291959,
+            "text": "{}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.530042,
+            "netLiveMallocBytes": 18288,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.710542,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.387875,
+            "netLiveMallocBytes": 8864,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.483334,
+            "text": "ab",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 2.695417,
+            "netLiveMallocBytes": 18048,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 42.931667,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.225417,
+            "netLiveMallocBytes": 1125968,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.920375,
+            "text": "alpha {}beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 1.52125,
+            "netLiveMallocBytes": 2016,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.800292,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 4.641375,
+            "netLiveMallocBytes": 761200,
+            "selection": [
+              3,
+              3
+            ],
+            "settledMs": 43.162041,
+            "text": "a [😀中] z",
+            "visibleControls": 0,
+            "visibleViews": 11
+          }
+        }
+      },
+      "baseline": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.290833,
+            "netLiveMallocBytes": 19856,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 41.02675,
+            "text": "{}}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.352209,
+            "netLiveMallocBytes": 7920,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.516209,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.472708,
+            "netLiveMallocBytes": -8544,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 39.989375,
+            "text": "a]b",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 0.831875,
+            "netLiveMallocBytes": 3600,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 39.751875,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.39125,
+            "netLiveMallocBytes": 1120992,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 40.424958,
+            "text": "alpha {beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 2.62825,
+            "netLiveMallocBytes": 18848,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 38.930708,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 1.50025,
+            "netLiveMallocBytes": 115488,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.593833,
+            "text": "a [ z",
+            "visibleControls": 0,
+            "visibleViews": 12
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.2785,
+            "netLiveMallocBytes": -512,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 41.632958,
+            "text": "{}}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.616583,
+            "netLiveMallocBytes": 12640,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.812583,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.344917,
+            "netLiveMallocBytes": -9648,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.543625,
+            "text": "a]b",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 0.826875,
+            "netLiveMallocBytes": 9376,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 41.1025,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.39225,
+            "netLiveMallocBytes": 1116496,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 40.6485,
+            "text": "alpha {beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 3.104667,
+            "netLiveMallocBytes": 14752,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 43.312375,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 1.454667,
+            "netLiveMallocBytes": 105360,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.539667,
+            "text": "a [ z",
+            "visibleControls": 0,
+            "visibleViews": 12
+          }
+        }
+      },
+      "candidate": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 2.707334,
+            "netLiveMallocBytes": -468560,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 42.792875,
+            "text": "{}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 1.023625,
+            "netLiveMallocBytes": 18288,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 41.221416,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.337666,
+            "netLiveMallocBytes": 8864,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 37.977458,
+            "text": "ab",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 1.846417,
+            "netLiveMallocBytes": 18048,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 42.131125,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.250417,
+            "netLiveMallocBytes": 1113360,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.121333,
+            "text": "alpha {}beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 1.645625,
+            "netLiveMallocBytes": -2080,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 38.8355,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 2.773833,
+            "netLiveMallocBytes": 794320,
+            "selection": [
+              3,
+              3
+            ],
+            "settledMs": 37.85875,
+            "text": "a [😀中] z",
+            "visibleControls": 0,
+            "visibleViews": 11
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.206416,
+            "netLiveMallocBytes": -473424,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.286875,
+            "text": "{}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.478625,
+            "netLiveMallocBytes": 18288,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.608083,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.332584,
+            "netLiveMallocBytes": 12960,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.41025,
+            "text": "ab",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 8.625583,
+            "netLiveMallocBytes": 23424,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 44.403791,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.225875,
+            "netLiveMallocBytes": 1116480,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 40.059584,
+            "text": "alpha {}beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 1.261917,
+            "netLiveMallocBytes": -2080,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 37.149167,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 2.418458,
+            "netLiveMallocBytes": 760624,
+            "selection": [
+              3,
+              3
+            ],
+            "settledMs": 40.831708,
+            "text": "a [😀中] z",
+            "visibleControls": 0,
+            "visibleViews": 11
+          }
+        }
+      },
+      "baseline": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.290625,
+            "netLiveMallocBytes": 7968,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.383625,
+            "text": "{}}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.386459,
+            "netLiveMallocBytes": 8720,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.585417,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.489666,
+            "netLiveMallocBytes": 8640,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.589041,
+            "text": "a]b",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 0.816709,
+            "netLiveMallocBytes": 3664,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 40.986875,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.482375,
+            "netLiveMallocBytes": 1107008,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.742042,
+            "text": "alpha {beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 3.49775,
+            "netLiveMallocBytes": 14816,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 40.189834,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 1.469125,
+            "netLiveMallocBytes": 111200,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.562375,
+            "text": "a [ z",
+            "visibleControls": 0,
+            "visibleViews": 12
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.334708,
+            "netLiveMallocBytes": 16096,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.423208,
+            "text": "{}}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.915209,
+            "netLiveMallocBytes": 4560,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 41.089542,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.318958,
+            "netLiveMallocBytes": 9232,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.404458,
+            "text": "a]b",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 0.778834,
+            "netLiveMallocBytes": 8096,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 40.3375,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.32175,
+            "netLiveMallocBytes": 1103056,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 39.663583,
+            "text": "alpha {beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 3.438958,
+            "netLiveMallocBytes": 14752,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 43.530625,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 1.423666,
+            "netLiveMallocBytes": 111392,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.513916,
+            "text": "a [ z",
+            "visibleControls": 0,
+            "visibleViews": 12
+          }
+        }
+      },
+      "candidate": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.290958,
+            "netLiveMallocBytes": -468000,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.424375,
+            "text": "{}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.383291,
+            "netLiveMallocBytes": 14192,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.469708,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.323375,
+            "netLiveMallocBytes": 17056,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.422375,
+            "text": "ab",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 1.036125,
+            "netLiveMallocBytes": 18000,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 41.112625,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.477542,
+            "netLiveMallocBytes": 1121664,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.340167,
+            "text": "alpha {}beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 0.611917,
+            "netLiveMallocBytes": -2128,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 39.206,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 2.304041,
+            "netLiveMallocBytes": 759728,
+            "selection": [
+              3,
+              3
+            ],
+            "settledMs": 42.365208,
+            "text": "a [😀中] z",
+            "visibleControls": 0,
+            "visibleViews": 11
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.218334,
+            "netLiveMallocBytes": -474480,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.303959,
+            "text": "{}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.54275,
+            "netLiveMallocBytes": 14240,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 40.739875,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.371667,
+            "netLiveMallocBytes": 8448,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.458459,
+            "text": "ab",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 2.608042,
+            "netLiveMallocBytes": 27520,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 42.815167,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.345958,
+            "netLiveMallocBytes": 1124816,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 41.745166,
+            "text": "alpha {}beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 1.28525,
+            "netLiveMallocBytes": -2080,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 38.240292,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 2.383916,
+            "netLiveMallocBytes": 761552,
+            "selection": [
+              3,
+              3
+            ],
+            "settledMs": 37.79125,
+            "text": "a [😀中] z",
+            "visibleControls": 0,
+            "visibleViews": 11
+          }
+        }
+      },
+      "baseline": {
+        "foregroundChanged": false,
+        "observations": {
+          "closingCurly": {
+            "inputMs": 0.304875,
+            "netLiveMallocBytes": 12064,
+            "selection": [
+              2,
+              0
+            ],
+            "settledMs": 40.409292,
+            "text": "{}}",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "comment": {
+            "inputMs": 0.372834,
+            "netLiveMallocBytes": 5040,
+            "selection": [
+              5,
+              0
+            ],
+            "settledMs": 39.827917,
+            "text": "% a {",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "emptyBackspace": {
+            "inputMs": 0.415458,
+            "netLiveMallocBytes": -17440,
+            "selection": [
+              1,
+              0
+            ],
+            "settledMs": 40.508333,
+            "text": "a]b",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "escaped": {
+            "inputMs": 0.98875,
+            "netLiveMallocBytes": 9440,
+            "selection": [
+              4,
+              0
+            ],
+            "settledMs": 38.959417,
+            "text": "x \\[",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "openingCurly": {
+            "inputMs": 3.348792,
+            "netLiveMallocBytes": 1131120,
+            "selection": [
+              7,
+              0
+            ],
+            "settledMs": 39.955708,
+            "text": "alpha {beta",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "paste": {
+            "inputMs": 3.734458,
+            "netLiveMallocBytes": 14816,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.906792,
+            "text": "al{pha",
+            "visibleControls": 0,
+            "visibleViews": 12
+          },
+          "wrapUnicode": {
+            "inputMs": 1.51675,
+            "netLiveMallocBytes": 110176,
+            "selection": [
+              3,
+              0
+            ],
+            "settledMs": 41.617167,
+            "text": "a [ z",
+            "visibleControls": 0,
+            "visibleViews": 12
+          }
+        }
+      }
+    }
+  ]
+}

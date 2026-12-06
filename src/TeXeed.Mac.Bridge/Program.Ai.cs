@@ -19,20 +19,41 @@ internal static partial class Program
                 var index = saved.Profiles.FindIndex(existing => existing.Id == profile.Id);
                 if (index < 0) saved.Profiles.Add(profile);
                 else saved.Profiles[index] = profile;
-                return request.ActivateProfile == false ? saved : saved with { ActiveProfileId = profile.Id };
+                return profile.IsAgy || request.ActivateProfile == false ? saved : saved with { ActiveProfileId = profile.Id };
             }, ct);
         }
         if (request.Command == BridgeCommand.AiActivate)
+        {
+            MacAiProfile? checkedAgy = null;
+            if (request.ActivateProfile != false && request.ProfileId is { } profileId)
+            {
+                var candidate = MacAiProfiles.Load().Get(profileId, onlyActive: false);
+                if (candidate.IsAgy)
+                {
+                    await AgyAcpClient.CatalogAsync(candidate.ExecutablePath, ct);
+                    checkedAgy = candidate;
+                }
+            }
             return await MacAiProfiles.ChangeAsync(saved =>
             {
                 if (request.ProfileId is { } id)
                 {
-                    _ = saved.Get(id, onlyActive: false);
+                    var active = saved.Get(id, onlyActive: false);
                     if (request.ActivateProfile == false)
                         return saved.ActiveProfileId == id ? saved with { ActiveProfileId = null } : saved;
+                    if (active.IsAgy && (checkedAgy is null || active.ExecutablePath != checkedAgy.ExecutablePath))
+                        throw new InvalidOperationException("连接已改变，请重新检测后激活。");
                 }
                 return saved with { ActiveProfileId = request.ProfileId };
             }, ct);
+        }
+        if (request.Command == BridgeCommand.AiCheckAgy)
+        {
+            var profile = Required(request.AiProfile, "aiProfile").Normalize();
+            if (!profile.IsAgy) throw new ArgumentException("请选择 Antigravity CLI (agy) 连接。");
+            await AgyAcpClient.CatalogAsync(profile.ExecutablePath, ct);
+            return true;
+        }
         if (request.Command == BridgeCommand.AiDeleteProfile)
         {
             var id = Required(request.ProfileId, "profileId");
@@ -184,10 +205,16 @@ internal static partial class Program
         var synchronizeDefaults = request.SyncActiveModelDefaults == true;
         var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: synchronizeDefaults);
         var bearer = profile.Bearer(request.Bearer);
-        using var connection = new AiConnection(profile, bearer);
         try
         {
-            var models = (await connection.ModelsAsync(ct)).Where(model => bearer.Length == 0 || !model.Id.Contains(bearer, StringComparison.Ordinal)).ToArray();
+            AiModel[] models;
+            if (profile.IsAgy)
+                models = await AgyModelsAsync(profile, ct);
+            else
+            {
+                using var connection = new AiConnection(profile, bearer);
+                models = (await connection.ModelsAsync(ct)).Where(model => bearer.Length == 0 || !model.Id.Contains(bearer, StringComparison.Ordinal)).ToArray();
+            }
             var visible = models.Select(model => new
                 {
                     model.Id, Name = Redact(model.Name, bearer),
@@ -213,8 +240,9 @@ internal static partial class Program
         var state = await MacAiProfiles.ChangeAsync(current =>
         {
             var active = current.Get(profile.Id, onlyActive: true);
-            if (active.BaseUrl != profile.BaseUrl || active.Kind != profile.Kind)
+            if (active.BaseUrl != profile.BaseUrl || active.Kind != profile.Kind || active.ExecutablePath != profile.ExecutablePath)
                 throw new InvalidOperationException("连接已改变，请重新读取模型列表。");
+            if (active.IsAgy && active.Model.Length != 0) return current;
             var model = models.FirstOrDefault(item => item.Id == active.Model) ?? models.FirstOrDefault();
             if (model is null) return current;
             var effort = AiEffort.Choices(model).Any(choice => choice.Value == active.ReasoningEffort) ? active.ReasoningEffort : "";
@@ -238,6 +266,7 @@ internal static partial class Program
         MacProjectToolSession? projectTools;
         AiTurn[] history;
         List<AiEntry> batch;
+        string? agyPrompt = null;
         var retrying = request.TurnId is not null;
         var dispatching = request.Command == BridgeCommand.AiDispatchQueued;
         BridgeOutput.QuestionCheckpoint? questionCheckpoint = null;
@@ -256,10 +285,11 @@ internal static partial class Program
                 if (queued is null || queued.Id != Required(request.QueueItemId, "queueItemId")) return NotebookSnapshot(book, conversation.Id);
                 text = queued.Prompt;
             }
-            projectTools = MacProjectToolSession.Open(root, conversation.Id, conversation.Permission, request.ProjectToolMailbox, output);
+            projectTools = profile.IsAgy ? null :
+                MacProjectToolSession.Open(root, conversation.Id, conversation.Permission, request.ProjectToolMailbox, output);
             var model = NormalizeModel(request.Model) ?? NormalizeModel(conversation.SelectedModelId) ?? profile.Model;
             var effort = request.ReasoningEffort?.Trim() ?? conversation.SelectedReasoningEffort?.Trim() ?? profile.ReasoningEffort;
-            if (string.IsNullOrWhiteSpace(model)) throw new ArgumentException("请先选择 AI 模型。");
+            if (!profile.IsAgy && string.IsNullOrWhiteSpace(model)) throw new ArgumentException("请先选择 AI 模型。");
             if (bearer.Length > 0 && model.Contains(bearer, StringComparison.Ordinal)) throw new ArgumentException("AI 模型名称无效。");
             var retry = retrying ? conversation.Turns.LastOrDefault() : null;
             if (retrying && (retry is null || retry.Id != request.TurnId || !retry.IsIncomplete || retry.IsWaitingForInput || retry.CanRetryInputReply))
@@ -273,6 +303,7 @@ internal static partial class Program
             var forms = retry is null ? PendingPracticeSubmissions(conversation, submitted) : AiForms.AllFromTurn(retry);
             if (retry is not null) text = retry.Prompt ?? (submitted.Count == 0 ? retry.DisplayQuestion : "");
             ValidateSendBatch(text, submitted, forms);
+            if (profile.IsAgy) ValidateAgySubmission(submitted, retry, steeringHistory);
             batch = submitted.Select(item =>
             {
                 var snapshot = item.Snapshot();
@@ -322,6 +353,7 @@ internal static partial class Program
             }
             foreach (var form in forms)
                 batch.Add(new AiEntry { Title = "用户填写的控件", Question = "本次提交消息标识：" + pending.Id + "\n" + AiForms.Describe(form) });
+            if (profile.IsAgy) agyPrompt = BuildAgyPrompt(batch, history);
             if (request.PreserveActiveConversation != true) book.ActiveConversationId = conversation.Id;
             context = new(ModelContextWindow(request, pending.Model), conversation.ContextMemory, conversation.ParentConversationId is not null);
             ct.ThrowIfCancellationRequested();
@@ -337,11 +369,11 @@ internal static partial class Program
         }
 
         FormResponse result;
-        await using (var steering = StartSteering(root, conversationId, pending.Id, output, ct))
+        await using (var steering = profile.IsAgy ? null : StartSteering(root, conversationId, pending.Id, output, ct))
         {
             output?.Publish(new("accepted", "", pending.Id, Question: questionCheckpoint));
             if (steering is not null) output?.Publish(new("steeringReady", steering.Channel, pending.Id));
-            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, context, output, ct, retrying, projectTools, steering);
+            result = await ReceiveFormResponseAsync(root, profile, bearer, pending, batch, history, context, output, ct, retrying, projectTools, steering, agyPrompt);
         }
         var segments = result.Segments;
         var answer = FormAnswer(segments);
@@ -365,6 +397,7 @@ internal static partial class Program
         current.Turns[index] = result.Waiting && result.Reason is null ? AiTurnInput.WithQuestion(finished, segments) : finished;
         SaveFormGrade(current, current.Turns[index], result.GradingSources);
         SaveRequestContext(current, context, result);
+        if (profile.IsAgy) current.ContextUsage = null;
         current.UpdatedAt = result.Finished;
         AiStorage.Save(root, saved);
         ct.ThrowIfCancellationRequested();

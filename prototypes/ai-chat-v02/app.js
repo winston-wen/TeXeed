@@ -764,6 +764,7 @@ function profileForPlayback(turn) {
  }
  return profile;
 }
+const agyRevisionUnsupported='Antigravity CLI (agy) 暂不支持 AI 写回改稿。请切换连接后继续。';
 function send(retryTurn=null){
  if(running)return;
  const profile=profileForPlayback(retryTurn);
@@ -783,6 +784,12 @@ function send(retryTurn=null){
   status('本次有多个改稿目标，请分别发送对应的批注。');return;
  }
  const revision=notes[0]||explicit;
+ if(profile.type==='agy'){
+  if(revision){status(agyRevisionUnsupported);return;}
+  if(selected.some(entry=>entry.preview?.kind==='image'||entry.citation?.kind==='image'||entry.pdf?.some(region=>region.image))){
+   status('Antigravity CLI (agy) 暂不支持图片或截图。请取消勾选这类引文或切换连接。');return;
+  }
+ }
  const outgoing=clone(selected).map((e,i)=>({...e,number:i+1}));
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+e.question)].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
@@ -1057,6 +1064,7 @@ $('model').onchange=()=>setModelPreference('model');
 $('effort').onchange=()=>setModelPreference('effort');
 
 function prototypeModels(provider) {
+ if(provider === 'agy') return [['agy-demo-model','Antigravity 演示模型']];
  return provider === 'magpie' ? [['codex/gpt-6.1-sol','codex/gpt-6.1-sol']] :
    provider ? [['gpt-6.1-sol','GPT-6.1-Sol'],['example-model-b','示例模型 B']] : [];
 }

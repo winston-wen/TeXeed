@@ -77,6 +77,7 @@ internal static partial class Program
 
             var mailbox = MacHostMailbox.Open(request.ProjectToolMailbox, output);
             var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: true);
+            profile.RequireResponses();
             var bearer = profile.Bearer(request.Bearer);
             var (model, effort) = RevisionModel(initial.Conversation, request, profile, bearer);
             var task = JsonSerializer.Serialize(new

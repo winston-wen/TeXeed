@@ -2,7 +2,7 @@
 
 function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, legacyDefaults) {
   const byId = id => document.getElementById(id);
-  const types = { oauth: 'ChatGPT OAuth', magpie: 'Magpie', apiKey: 'API Key' };
+  const types = { oauth: 'ChatGPT OAuth', magpie: 'Magpie', agy: 'Antigravity CLI (agy)', apiKey: 'API Key' };
   const storageKey = storagePrefix + '-workspaces';
   const catalog = byId('connection-list');
   const overview = byId('connection-overview');
@@ -12,12 +12,15 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
   const dialog = byId('workspace-delete-dialog');
   const name = byId('connection-name');
   const url = byId('connection-url');
+  const executable = byId('connection-executable');
+  const checkAgy = byId('agy-check');
   const key = byId('connection-key');
   const clearKey = byId('connection-clear-key');
-  let editing, removal, authTimer, catalogState;
+  let editing, removal, authTimer, agyTimer, catalogState, agyEffortOptions = false;
   const drafts = new Map();
   function defaultsFor(type) {
-    return { model:type === 'magpie' ? 'codex/gpt-6.1-sol' : 'gpt-6.1-sol', effort:'服务端默认' };
+    const model = type === 'magpie' ? 'codex/gpt-6.1-sol' : type === 'agy' ? 'agy-demo-model' : 'gpt-6.1-sol';
+    return { model, effort:'服务端默认' };
   }
   function migrateDefaults(saved) {
     if (saved.connections.every(item => typeof item.model === 'string' && typeof item.effort === 'string')) return saved;
@@ -108,8 +111,13 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     clearTimeout(authTimer); authTimer = null;
     byId('oauth-login').disabled = false; byId('oauth-cancel').hidden = true;
   }
+  function stopAgyCheck() {
+    if (agyTimer == null) return;
+    clearTimeout(agyTimer); agyTimer = null;
+    checkAgy.disabled = false;
+  }
   function leave(message = '', rowsChanged = false) {
-    stopAuthorization(); key.value = '';
+    stopAuthorization(); stopAgyCheck(); key.value = '';
     const id = editing?.id;
     editing = undefined; drafts.clear();
     show(overview, message);
@@ -117,21 +125,23 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     focusOn('edit', id);
   }
   function pickType() {
-    if (editing && !editing.id) drafts.set(editing.type, {name:name.value, url:url.value, identity:editing.identity});
-    stopAuthorization(); key.value = ''; editing = undefined;
+    if (editing && !editing.id) drafts.set(editing.type, {name:name.value, url:url.value, executablePath:executable.value, identity:editing.identity});
+    stopAuthorization(); stopAgyCheck(); key.value = ''; editing = undefined;
     show(typePage); typePage.querySelector('[data-type="oauth"]').focus();
   }
   function openEditor(type, item) {
-    stopAuthorization();
+    stopAuthorization(); stopAgyCheck();
     const draft = !item && drafts.get(type);
     editing = { type, id:item?.id, original:item, identity:item ? item.identity : draft?.identity };
     editor.reset(); key.disabled = false;
     name.value = item?.name ?? draft?.name ?? (type === 'magpie' ? 'Magpie' : '');
     url.value = item?.url || draft?.url || 'http://127.0.0.1:3425/v1';
+    executable.value = item?.executablePath ?? draft?.executablePath ?? '';
     byId('connection-edit-title').textContent = (item ? '编辑' : '新建') + ' ' + types[type] + ' 连接';
     byId('connection-edit-back').textContent = item ? '‹ 返回连接列表' : '‹ 选择连接类型';
     byId('oauth-fields').hidden = type !== 'oauth'; byId('magpie-fields').hidden = type !== 'magpie';
-    byId('key-field').hidden = type === 'oauth'; url.required = type === 'magpie';
+    byId('agy-fields').hidden = type !== 'agy';
+    byId('key-field').hidden = type !== 'apiKey' && type !== 'magpie'; url.required = type === 'magpie';
     byId('key-label').textContent = type === 'apiKey' ? '替换 API Key' : '网关密钥（可选）';
     byId('clear-key-label').hidden = type !== 'magpie' || !item?.hasKey;
     key.placeholder = item?.hasKey ? '留空保留已保存的密钥' : '仅用于演示';
@@ -142,6 +152,12 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     if (!byId('connection-models').hidden) {
       byId('settings-model').value = item.model;
       byId('settings-effort').value = item.effort;
+    }
+    if (agyEffortOptions !== (type === 'agy')) {
+      agyEffortOptions = type === 'agy';
+      for (const option of byId('settings-effort').options) {
+        option.hidden = option.disabled = agyEffortOptions && option.value !== '服务端默认';
+      }
     }
     show(editor); name.focus();
   }
@@ -188,6 +204,25 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     }, 650);
   };
   byId('oauth-cancel').onclick = () => { stopAuthorization(); status.textContent = '已取消模拟授权。'; };
+  function agyExecutablePath() {
+    const path = executable.value.trim();
+    if (!path || path.startsWith('/')) return path;
+    status.textContent = '请输入 agy 可执行文件的绝对路径，或留空自动查找。';
+    executable.focus();
+  }
+  executable.oninput = () => {
+    stopAgyCheck();
+    status.textContent = '';
+  };
+  checkAgy.onclick = () => {
+    if (agyExecutablePath() === undefined) return;
+    checkAgy.disabled = true; status.textContent = '正在模拟检查 Antigravity CLI…';
+    const failed = ['failure', 'program-failure'].includes(byId('playback-mode').value);
+    agyTimer = setTimeout(() => {
+      stopAgyCheck();
+      status.textContent = failed ? '模拟检查失败，可核对路径和终端登录后重试。' : '模拟检查通过：Antigravity CLI 连接可用。';
+    }, 350);
+  };
   clearKey.onchange = () => { if (clearKey.checked) key.value = ''; key.disabled = clearKey.checked; };
   editor.onsubmit = event => {
     event.preventDefault();
@@ -196,7 +231,11 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
       status.textContent = '请先完成授权。'; return;
     }
     if (authTimer) stopAuthorization();
-    let endpoint;
+    let endpoint, executablePath;
+    if (editing.type === 'agy') {
+      executablePath = agyExecutablePath();
+      if (executablePath === undefined) return;
+    }
     if (editing.type === 'magpie') {
       try {
         const entered = new URL(url.value);
@@ -216,7 +255,8 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     }
     if (editing.type === 'oauth') change.identity = editing.identity;
     if (editing.type === 'magpie') change.url = endpoint;
-    if (editing.type !== 'oauth') change.hasKey = Boolean(key.value || (editing.original?.hasKey && !clearKey.checked));
+    if (editing.type === 'agy') change.executablePath = executablePath;
+    if (editing.type === 'magpie' || editing.type === 'apiKey') change.hasKey = Boolean(key.value || (editing.original?.hasKey && !clearKey.checked));
     const ok = save(current => {
       if (!editing.id) return { ...current, connections:[...current.connections, change] };
       const original = current.connections.find(item => item.id === editing.id);
@@ -248,7 +288,8 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
       openEditor(item.type, item);
     } else {
       removal = item;
-      byId('workspace-delete-target').textContent = '删除「' + item.name + ' · ' + (types[item.type] || item.type) + '」？';
+      byId('workspace-delete-target').textContent = '删除「' + item.name + ' · ' + (types[item.type] || item.type) + '」？' +
+        (item.type === 'agy' ? '仅删除 TeXeed 保存的配置，不会退出 CLI 登录。' : '');
       dialog.showModal();
     }
   };

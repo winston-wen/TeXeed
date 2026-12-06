@@ -57,6 +57,7 @@ struct AIOAuthAccount: Codable, Equatable, Sendable {
     }
 
     static func bearer(for profile: AIProfile) async throws -> String? {
+        if profile.kind == "agy" { return nil }
         guard profile.kind == "chatgpt" else { return try AIKeychain.read(profile: profile) }
         guard profile.baseUrl == endpoint, let stored = try account(for: profile) else {
             throw BridgeError(message: "请在 AI 设置中登录此 ChatGPT 连接。")

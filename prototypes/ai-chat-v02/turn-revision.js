@@ -1395,6 +1395,7 @@
    return plan.fixReferences(turn,rows??captured)??rows??null;
  }
  function askAi(turn,prompt,requestedBinding,waitingReply,viewVersion){
+   if(connections.active()?.type==='agy'){status(agyRevisionUnsupported);return;}
    const conversation=current();
    const requestedApproval=conversation.permission==='执行前询问';
    const prior=waitingReply?.decision?.task??turn.readingAiTask;

@@ -19,6 +19,7 @@ BUILD.__globals__['HERE'] = HERE
 MODES = ('x', 'file', 'key', 'split', 'auth-pending', 'auth-callback',
          'welcome-project', 'welcome-auth', 'quit-auth')
 FOCUS_MODES = ('wizard-focus', 'welcome-wizard-focus')
+AGY_MODE = 'welcome-agy'
 
 
 def build(output, revision=None):
@@ -36,10 +37,11 @@ def build(output, revision=None):
     if base.count(settings) != 1:
         raise ValueError('The AppDelegate settings constructor changed')
     delegate.write_text(base.replace(settings, 'AISettingsView(modelDirectory: models, openAuthorization: SettingsTabProbe.openBrowser)'))
-    return BUILD(source, output / label, 'Probe.swift', ('-O', '-j6'), foreground=False)
+    return BUILD(source, output / label, 'Probe.swift',
+                 ('-O', '-j6', '-module-cache-path', str(output / 'module-cache')), foreground=False)
 
 
-def trial(binary, work, bridge, mode, *, baseline=False):
+def trial(binary, work, bridge, mode, *, baseline=False, agy_fixture=None):
     project = work / 'project'
     project.mkdir(parents=True)
     tex = project / 'main.tex'
@@ -54,6 +56,11 @@ def trial(binary, work, bridge, mode, *, baseline=False):
         'ActiveProfileId': 'existing',
     }, ensure_ascii=False))
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge))
+    if mode == AGY_MODE:
+        fixture = work / 'agy fixture'
+        shutil.copyfile(agy_fixture, fixture)
+        fixture.chmod(0o700)
+        env['TEXEED_TEST_AGY'] = str(fixture)
     flags = ['--baseline'] if baseline else []
     call = subprocess.run([binary, '--probe', mode, tex, profiles, *flags], env=env,
                           capture_output=True, text=True, timeout=55)
@@ -70,11 +77,15 @@ def main():
     parser.add_argument('--baseline')
     parser.add_argument('--baseline-probe', type=Path)
     parser.add_argument('--candidate-probe', type=Path)
-    parser.add_argument('--modes', nargs='+', choices=MODES + FOCUS_MODES, default=MODES)
+    parser.add_argument('--modes', nargs='+', choices=MODES + FOCUS_MODES + (AGY_MODE,), default=MODES)
+    parser.add_argument('--agy-fixture', type=Path, default=HERE.parent / 'fixtures/agy_acp.py',
+                        help='Synthetic ACP CLI for the welcome-agy scenario')
     parser.add_argument('--pairs', type=int, default=0)
     args = parser.parse_args()
     if args.pairs and not (args.baseline or args.baseline_probe):
         parser.error('paired observations require a baseline')
+    if AGY_MODE in args.modes and not args.agy_fixture.is_file():
+        parser.error('welcome-agy requires a synthetic --agy-fixture')
     args.output.mkdir(parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix='settings-tab-', dir=args.output.resolve()))
     print('Evidence:', output, flush=True)
@@ -83,11 +94,21 @@ def main():
     bridge = args.bridge.resolve(strict=True)
     versions = [('baseline', baseline), ('candidate', candidate)] if baseline else [('candidate', candidate)]
     evidence = dict(bridgeSHA256=sha256(bridge.read_bytes()).hexdigest(), baseline=args.baseline, results={})
+    if AGY_MODE in args.modes:
+        assembly = bridge.with_name(bridge.name + '.dll')
+        evidence['environment'] = {
+            'fixtureSHA256': sha256(args.agy_fixture.read_bytes()).hexdigest(),
+            'bridgeAssemblySHA256': sha256(assembly.read_bytes()).hexdigest() if assembly.is_file() else None,
+            'macOS': subprocess.check_output(['sw_vers', '-productVersion'], text=True).strip(),
+            'hardware': subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip(),
+            'swift': subprocess.check_output(['xcrun', 'swiftc', '--version'], text=True).splitlines()[0],
+        }
     for mode in args.modes:
         samples = []
         for index in range(args.pairs + 1):
             variants = versions[::-1] if index % 2 else versions
-            results = {label: trial(binary, output / f'{mode}-{index}-{label}', bridge, mode, baseline=label == 'baseline')
+            results = {label: trial(binary, output / f'{mode}-{index}-{label}', bridge, mode,
+                                    baseline=label == 'baseline', agy_fixture=args.agy_fixture)
                        for label, binary in variants}
             print('PASS', mode, index, results, flush=True)
             if not args.pairs or index:

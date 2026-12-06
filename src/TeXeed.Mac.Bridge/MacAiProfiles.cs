@@ -4,14 +4,29 @@ using TeXeed.App.Services;
 
 namespace TeXeed.Mac.Bridge;
 
-internal sealed record MacAiProfile(string Id, string Name, string BaseUrl, string Model, string ReasoningEffort, string Kind)
+internal sealed record MacAiProfile(string Id, string Name, string BaseUrl, string Model, string ReasoningEffort, string Kind,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? ExecutablePath = null)
 {
+    internal bool IsAgy => Kind == "agy";
+
     internal MacAiProfile Normalize()
     {
         if (string.IsNullOrWhiteSpace(Id) || Id.Length > 128 || Id.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('-' or '_')))
             throw new ArgumentException("连接 ID 无效。");
         if (string.IsNullOrWhiteSpace(Name) || Name.Length > 200) throw new ArgumentException("请填写 1–200 字的连接名称。");
-        if (Kind is not ("responses" or "magpie" or "chatgpt")) throw new ArgumentException("请选择 ChatGPT、Responses 或 Magpie 连接。");
+        if (Kind is not ("responses" or "magpie" or "chatgpt" or "agy")) throw new ArgumentException("请选择有效的 AI 连接类型。");
+        if (IsAgy)
+        {
+            var executable = ExecutablePath?.Trim();
+            if (!string.IsNullOrEmpty(executable) && (!Path.IsPathFullyQualified(executable) || executable.Any(char.IsControl)))
+                throw new ArgumentException("请输入 agy 可执行文件的绝对路径，或留空让 TeXeed 自动查找。");
+            return this with
+            {
+                Name = Name.Trim(), BaseUrl = "", ExecutablePath = string.IsNullOrEmpty(executable) ? null : Path.GetFullPath(executable),
+                Model = Model?.Trim() ?? "", ReasoningEffort = ReasoningEffort?.Trim() ?? ""
+            };
+        }
         if (Kind == "chatgpt")
         {
             if (!string.IsNullOrWhiteSpace(BaseUrl) &&
@@ -19,7 +34,7 @@ internal sealed record MacAiProfile(string Id, string Name, string BaseUrl, stri
                 throw new ArgumentException("ChatGPT 登录的 API 地址由服务固定。");
             return this with
             {
-                Name = Name.Trim(), BaseUrl = ChatGptLogin.Resource,
+                Name = Name.Trim(), BaseUrl = ChatGptLogin.Resource, ExecutablePath = null,
                 Model = Model?.Trim() ?? "", ReasoningEffort = ReasoningEffort?.Trim() ?? ""
             };
         }
@@ -33,19 +48,26 @@ internal sealed record MacAiProfile(string Id, string Name, string BaseUrl, stri
             throw new ArgumentException("Magpie 的 API 地址应以 /v1 结尾。");
         return this with
         {
-            Name = Name.Trim(), BaseUrl = uri.GetLeftPart(UriPartial.Authority) + path,
+            Name = Name.Trim(), BaseUrl = uri.GetLeftPart(UriPartial.Authority) + path, ExecutablePath = null,
             Model = Model?.Trim() ?? "", ReasoningEffort = ReasoningEffort?.Trim() ?? ""
         };
     }
 
     internal string Bearer(string? input)
     {
+        if (IsAgy) return "";
         var key = input?.Trim() ?? "";
         if (key.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))) throw new ArgumentException("密钥不能包含空格或换行。");
         if (key.Length > 0) return key;
         if (Kind == "chatgpt") throw new InvalidOperationException("请在 AI 设置中登录所选的 ChatGPT 账号。");
         if (!new Uri(BaseUrl).IsLoopback) throw new InvalidOperationException("请在 AI 设置中填写该连接的密钥。");
         return Kind == "magpie" ? "magpie-texeed" : "";
+    }
+
+    internal void RequireResponses()
+    {
+        if (IsAgy)
+            throw new InvalidOperationException("Antigravity CLI (agy) 当前仅用于讨论。此操作需要 ChatGPT、Responses 或 Magpie 连接。");
     }
 }
 

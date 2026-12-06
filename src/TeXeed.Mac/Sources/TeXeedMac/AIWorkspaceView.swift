@@ -10,6 +10,7 @@ struct AIProfile: Codable, Equatable {
     var model: String
     var reasoningEffort: String
     var kind: String
+    var executablePath: String? = nil
 }
 
 struct AIProfiles: Decodable {

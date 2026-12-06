@@ -79,7 +79,7 @@ internal static partial class Program
         if (request.Command == BridgeCommand.ProjectDocumentTitle)
             return new { DocumentTitle = TexProject.TitleFromSource(Required(request.Text, "text")) };
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
-            or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiPendingDocumentAnnotations or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
+            or BridgeCommand.AiModels or BridgeCommand.AiCheckAgy or BridgeCommand.AiNotebook or BridgeCommand.AiPendingDocumentAnnotations or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiQueue or BridgeCommand.AiDispatchQueued
             or BridgeCommand.AiTurnFold or BridgeCommand.AiHeadingFold or BridgeCommand.AiActivityRead or BridgeCommand.AiBranch or BridgeCommand.AiPermission
             or BridgeCommand.AiBookmarkAdd or BridgeCommand.AiBookmarkUpdate or BridgeCommand.AiEntriesSelectAll or BridgeCommand.AiEntriesClearDone
@@ -217,7 +217,7 @@ internal static partial class Program
     private enum BridgeCommand
     {
         Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, ValidateProjectFileRename, RenameProjectFile, ProjectDocumentTitle, SetProjectName,
-        AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
+        AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiCheckAgy, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
         AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiBookmarkUpdate, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
         AiEntriesSelectAll, AiEntriesClearDone,

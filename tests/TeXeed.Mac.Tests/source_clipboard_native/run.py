@@ -53,21 +53,25 @@ def main():
     parser.add_argument("--hidden-menu", action="store_true")
     parser.add_argument("--gutter-context", action="store_true")
     parser.add_argument("--gutter-context-before", action="store_true")
+    parser.add_argument("--typing-pairs", action="store_true")
+    parser.add_argument("--typing-pairs-before", action="store_true")
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--baseline-probe", type=Path)
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
+    typing = args.typing_pairs or args.typing_pairs_before
+    optimized = args.context_caret or args.gutter_context or args.gutter_context_before or typing
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
     print("Evidence:", run, flush=True)
-    candidate = args.candidate_probe or build(ROOT / SWIFT, run / "candidate-input", run / "candidate", optimized=args.context_caret or args.gutter_context or args.gutter_context_before)
+    candidate = args.candidate_probe or build(ROOT / SWIFT, run / "candidate-input", run / "candidate", optimized=optimized)
     if args.build_only:
         print("Candidate probe:", candidate)
         if not args.measure:
             return
 
     gutter = args.gutter_context or args.gutter_context_before
-    hidden = args.context_caret or args.context_caret_before or args.hidden_menu or gutter
+    hidden = args.context_caret or args.context_caret_before or args.hidden_menu or gutter or typing
     fixtures = {"main.tex": GUTTER_FIXTURE} if gutter else FIXTURES
 
     def probe(binary, sample, flags=()):
@@ -87,7 +91,9 @@ def main():
         return result.stdout
 
     if not args.build_only:
-        if gutter:
+        if typing:
+            scenario = ("--typing-pairs-before",) if args.typing_pairs_before else ("--typing-pairs",)
+        elif gutter:
             scenario = ("--gutter-context-before",) if args.gutter_context_before else ("--gutter-context",)
         else:
             scenario = ("--context-caret",) if args.context_caret else ("--context-caret-before",) if args.context_caret_before else ()
@@ -99,7 +105,7 @@ def main():
             previous.mkdir()
             archive = subprocess.check_output(["git", "archive", args.baseline, str(SWIFT)], cwd=ROOT)
             subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
-            baseline = build(previous / SWIFT, run / "baseline-input", run / "baseline", optimized=args.context_caret or args.gutter_context or args.gutter_context_before)
+            baseline = build(previous / SWIFT, run / "baseline-input", run / "baseline", optimized=optimized)
         if args.build_only:
             print("Baseline probe:", baseline)
             return
@@ -110,14 +116,17 @@ def main():
             for index in range(args.measure + 1):
                 pair = {}
                 for name, binary in variants[::(-1 if index % 2 else 1)]:
-                    flags = ("--gutter-context-before",) if gutter and name == "baseline" else (mode,)
+                    baseline_mode = {"--gutter-context": "--gutter-context-before", "--typing-pairs": "--typing-pairs-before"}.get(mode, mode)
+                    flags = (baseline_mode,) if name == "baseline" else (mode,)
                     raw = probe(binary, run / f"{mode[2:]}-{index:02}-{name}", flags)
                     pair[name] = json.loads(raw)
                 if index:
                     samples.append(pair)
             return samples
 
-        if gutter:
+        if typing:
+            report = {"baselineCommit": args.baseline, "warmupPairs": 1, "pairs": pairs("--typing-pairs")}
+        elif gutter:
             report = {"baselineCommit": args.baseline, "warmupPairs": 1, "pairs": pairs("--gutter-context")}
         elif args.context_caret:
             report = {

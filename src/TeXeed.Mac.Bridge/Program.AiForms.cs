@@ -234,6 +234,7 @@ internal static partial class Program
         BridgeOutput? output, CancellationToken ct)
     {
         var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: true);
+        profile.RequireResponses();
         var bearer = profile.Bearer(request.Bearer);
         using var send = await MacAiProfiles.LockAsync(AiStorage.NotebookPath(root) + ".send-" + AiStorage.Hash(conversationId), ct);
         var confirm = request.Command == BridgeCommand.AiFormConfirm;
@@ -361,7 +362,8 @@ internal static partial class Program
 
     private static async Task<FormResponse> ReceiveFormResponseAsync(string root, MacAiProfile profile, string bearer, AiTurn pending,
         IReadOnlyList<AiEntry> batch, IReadOnlyList<AiTurn> history, AiTurnContext context, BridgeOutput? output, CancellationToken ct,
-        bool retrying = false, MacProjectToolSession? projectTools = null, MacSteeringSession? steering = null)
+        bool retrying = false, MacProjectToolSession? projectTools = null, MacSteeringSession? steering = null,
+        string? agyPrompt = null)
     {
         var buffer = new AiStreamBuffer();
         var progress = output is null ? null : new AiProgress(output, bearer, pending.SentAt ?? pending.CreatedAt.ToLocalTime());
@@ -384,13 +386,17 @@ internal static partial class Program
         if (steering is not null) steering.Observe = Observe;
         try
         {
-            await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, Observe,
-                context, ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources,
-                projectTools: projectTools, steering: steering?.Controller, usage: ObserveUsage, compacted: summary => memory = summary);
+            if (agyPrompt is not null)
+                await RunAgyDiscussionAsync(root, profile, pending, agyPrompt, Observe, ct);
+            else
+                await RunAiResponseWithAttachmentsAsync(root, profile, bearer, pending, batch, history, Observe,
+                    context, ct, retrying, waitForInput: () => waiting = true, gradingAvailable: sources => grading = sources,
+                    projectTools: projectTools, steering: steering?.Controller, usage: ObserveUsage, compacted: summary => memory = summary);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { reason = "user"; failure = "已停止。"; }
         catch (Exception error) when (error is InvalidOperationException or IOException or InvalidDataException
-            or HttpRequestException or JsonException or OperationCanceledException or ArgumentException or FormatException or KeyNotFoundException)
+            or UnauthorizedAccessException or NotSupportedException or HttpRequestException or JsonException
+            or OperationCanceledException or ArgumentException or FormatException or KeyNotFoundException)
         {
             reason = "program";
             failure = Redact(error.Message, bearer);

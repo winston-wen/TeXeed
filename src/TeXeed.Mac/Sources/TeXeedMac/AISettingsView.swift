@@ -2,6 +2,12 @@ import AppKit
 
 @MainActor final class AISettingsView: NSView {
     private enum Page: Equatable { case connections, connectionTypes, editor }
+    private struct ConnectionDraft {
+        let name: String
+        let address: String
+        let secret: String
+        let executablePath: String?
+    }
 
     private let scroll = NSScrollView()
     private let document = AISettingsDocument()
@@ -10,6 +16,13 @@ import AppKit
     private let status = NSTextField(wrappingLabelWithString: "")
     private let name = NSTextField()
     private let address = NSTextField()
+    private lazy var executablePath: NSTextField = {
+        let path = NSTextField()
+        path.setAccessibilityIdentifier("TeXeed.AISettings.AgyExecutable")
+        path.setAccessibilityLabel("agy 可执行文件路径（可选）")
+        path.placeholderString = "留空自动查找 agy"
+        return path
+    }()
     private let secret = NSSecureTextField()
     private let clearSecret = NSButton(checkboxWithTitle: "清除已保存的网关密钥", target: nil, action: nil)
     private let accountLabel = NSTextField(wrappingLabelWithString: "")
@@ -33,7 +46,7 @@ import AppKit
     private var modelOptions: [AIModelChoice] = []
     private var modelDefaults: (model: String, effort: String)?
     private var modelPresentation: Task<Void, Never>?
-    private var wizardDraft: [String: (name: String, address: String, secret: String)] = [:]
+    private var wizardDraft: [String: ConnectionDraft] = [:]
     private weak var authorizationButton: NSButton?
     private var authorizationTitle: String?
 
@@ -184,6 +197,7 @@ import AppKit
         let oauth = button("ChatGPT OAuth") { [weak self] in self?.showEditor("chatgpt", nil) }
         add(oauth)
         add(button("Magpie") { [weak self] in self?.showEditor("magpie", nil) })
+        add(button(providerName("agy")) { [weak self] in self?.showEditor("agy", nil) })
         add(button("返回连接列表") { [weak self] in self?.showConnections(focusNewConnection: true) })
         window?.makeFirstResponder(oauth)
     }
@@ -210,6 +224,17 @@ import AppKit
                 signOut.isEnabled = account != nil
                 add(row([signIn, signOut]))
             }
+        } else if kind == "agy" {
+            let instruction = NSTextField(wrappingLabelWithString:
+                "请先在终端运行 agy acp --login。TeXeed 使用该 CLI 已登录的 Google 账号，不保存登录凭据。")
+            instruction.isSelectable = true
+            add(instruction, fill: true)
+            add(NSTextField(labelWithString: "agy 可执行文件路径（可选）"))
+            executablePath.stringValue = draft?.executablePath ?? profile?.executablePath ?? ""
+            add(executablePath, fill: true)
+            add(NSTextField(wrappingLabelWithString:
+                "支持文字对话及文字引文；暂不支持附件或截图，也不能操作项目文件、写回改稿或运行编译。"), fill: true)
+            add(button("检查连接") { [weak self] in self?.checkAgy() })
         } else {
             address.stringValue = draft?.address ?? profile?.baseUrl ?? "http://127.0.0.1:3425/v1"
             add(NSTextField(labelWithString: "服务地址"))
@@ -246,6 +271,7 @@ import AppKit
         switch kind {
         case "chatgpt": "ChatGPT OAuth"
         case "magpie": "Magpie"
+        case "agy": "Antigravity CLI (agy)"
         default: "Responses API"
         }
     }
@@ -258,7 +284,8 @@ import AppKit
     private func backFromEditor() {
         cancelOperation()
         guard editorId == nil else { showConnections(); return }
-        wizardDraft[editorKind] = (name.stringValue, address.stringValue, secret.stringValue)
+        wizardDraft[editorKind] = ConnectionDraft(name: name.stringValue, address: address.stringValue,
+            secret: secret.stringValue, executablePath: editorKind == "agy" ? agyPathInput() : nil)
         showConnectionTypes()
     }
 
@@ -311,6 +338,7 @@ import AppKit
             var request = BridgeRequest("aiActivate")
             request.profileId = profile.id
             request.activateProfile = activate
+            if activate && profile.kind == "agy" { status.stringValue = "正在检查 Antigravity CLI…" }
             let saved: AIProfiles = try await Bridge.required(request)
             try Task.checkCancellation()
             profiles = saved
@@ -325,7 +353,9 @@ import AppKit
         guard let window else { return }
         let confirm = NSAlert()
         confirm.messageText = "删除「\(profile.name)」？"
-        confirm.informativeText = "将移除本机保存的连接配置与凭据。"
+        confirm.informativeText = profile.kind == "agy"
+            ? "仅移除 TeXeed 的连接配置，不会退出 Antigravity CLI 登录。"
+            : "将移除本机保存的连接配置与凭据。"
         confirm.addButton(withTitle: "取消")
         confirm.addButton(withTitle: "删除")
         confirm.beginTeXeedSheetModal(for: window) { [weak self] result in
@@ -340,7 +370,7 @@ import AppKit
                 request.profileId = profile.id
                 let value: AIProfiles = try await Bridge.required(request)
                 if profile.kind == "chatgpt" { try AIOAuth.unlink(profile) }
-                else { try AIKeychain.remove(profile: profile) }
+                else if profile.kind != "agy" { try AIKeychain.remove(profile: profile) }
                 return value
             }
             profiles = saved
@@ -362,12 +392,13 @@ import AppKit
             return
         }
         let editedDefaults = previous?.id != nil && previous?.id == profiles.activeProfileId
-        let endpoint = editorKind == "chatgpt" ? AIOAuth.endpoint : address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let endpoint = editorKind == "chatgpt" ? AIOAuth.endpoint
+            : editorKind == "agy" ? "" : address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         let profile = AIProfile(id: previous?.id ?? UUID().uuidString, name: title, baseUrl: endpoint,
                                 model: editedDefaults ? model.stringValue : previous?.model ?? "",
                                 reasoningEffort: editedDefaults ? (effort.selectedItem?.representedObject as? String ?? "") : previous?.reasoningEffort ?? "",
-                                kind: editorKind)
-        let token = secret.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                                kind: editorKind, executablePath: editorKind == "agy" ? currentAgyPath() : nil)
+        let token = editorKind == "agy" ? "" : secret.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         let removeSecret = clearSecret.superview != nil && clearSecret.state == .on
         run { [self] in
             let account = creatingOAuth ? try await signIn(initialLabel: "登录并保存", prior: nil) : nil
@@ -378,7 +409,7 @@ import AppKit
                 let value: AIProfiles = try await Bridge.required(request)
                 let normalized = value.profiles.first { $0.id == profile.id } ?? profile
                 if let account { try AIOAuth.store(account, for: normalized) }
-                else if normalized.kind != "chatgpt" {
+                else if normalized.kind != "chatgpt" && normalized.kind != "agy" {
                     if removeSecret { try AIKeychain.remove(profile: normalized) }
                     else if !token.isEmpty { try AIKeychain.write(token, profile: normalized) }
                 }
@@ -390,6 +421,39 @@ import AppKit
                 modelDirectory.profileChanged(saved.active, credentialsChanged: true)
             }
             showConnections(previous == nil ? "已添加「\(title)」。可在列表中激活。" : "已保存「\(title)」。")
+        }
+    }
+
+    private func agyPathInput() -> String {
+        executablePath.currentEditor()?.string ?? executablePath.stringValue
+    }
+
+    private func currentAgyPath() -> String? {
+        let path = agyPathInput().trimmingCharacters(in: .whitespacesAndNewlines)
+        return path.isEmpty ? nil : path
+    }
+
+    private func checkAgy() {
+        guard page == .editor, editorKind == "agy" else { return }
+        let path = currentAgyPath()
+        let profile = AIProfile(id: editorId ?? UUID().uuidString, name: providerName("agy"),
+                                baseUrl: "", model: "", reasoningEffort: "", kind: "agy", executablePath: path)
+        run { [self] in
+            let progress = "正在检查 Antigravity CLI…"
+            status.stringValue = progress
+            var request = BridgeRequest("aiCheckAgy")
+            request.aiProfile = profile
+            do {
+                let checked: Bool = try await Bridge.required(request)
+                try Task.checkCancellation()
+                guard checked else { throw BridgeError(message: "Antigravity CLI 连接检查未完成。") }
+                if status.stringValue == progress {
+                    status.stringValue = currentAgyPath() == path ? "Antigravity CLI 连接可用。" : ""
+                }
+            } catch {
+                if currentAgyPath() == path { throw error }
+                if !Task.isCancelled && status.stringValue == progress { status.stringValue = "" }
+            }
         }
     }
 
@@ -511,7 +575,8 @@ import AppKit
 
     private func setEfforts(_ selected: String) {
         let modelEfforts = modelOptions.first { $0.id == model.stringValue }?.reasoningEfforts ?? []
-        var choices = modelEfforts.isEmpty ? ["low", "medium", "high", "xhigh"] : modelEfforts.filter { !$0.isEmpty }
+        var choices = modelEfforts.isEmpty && editorKind != "agy"
+            ? ["low", "medium", "high", "xhigh"] : modelEfforts.filter { !$0.isEmpty }
         if !selected.isEmpty && !choices.contains(selected) { choices.append(selected) }
         effort.removeAllItems()
         for value in [""] + choices {

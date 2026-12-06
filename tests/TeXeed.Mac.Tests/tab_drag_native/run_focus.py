@@ -167,7 +167,7 @@ def middle_close(out, previous, candidate, bridge, rounds):
 
 
 
-def tab_pointer(out, previous, candidate, bridge, rounds, case, previous_context_keeps_grid):
+def tab_pointer(out, previous, candidate, bridge, rounds, case, previous_context_keeps_grid, require_native_escape):
     previous_flags = ["--previous"]
     if previous_context_keeps_grid:
         previous_flags.append("--context-keeps-grid")
@@ -178,7 +178,10 @@ def tab_pointer(out, previous, candidate, bridge, rounds, case, previous_context
         pair = {}
         for label, binary, flags in (variants if index % 2 else reversed(variants)):
             source = fixture(out / f"{index:02}-{label}")
-            probe(binary, source, bridge, ["--" + case, *flags])
+            options = ["--" + case, *flags]
+            if require_native_escape:
+                options.append("--require-native-menu-escape")
+            probe(binary, source, bridge, options)
             pair[label] = json.loads((source.parent / (case + ".json")).read_text())
         pairs.append(pair)
     report = {"warmupPairs": int(bool(rounds)), "pairs": pairs}
@@ -204,6 +207,7 @@ def main():
     parser.add_argument("--tab-grip", action="store_true", help="Check tab drag initiation from title and padding")
     parser.add_argument("--tab-context-focus", action="store_true", help="Check the grid focused by a native tab context menu")
     parser.add_argument("--previous-context-keeps-grid", action="store_true", help="The previous tab context retains the clicked grid after opening the menu")
+    parser.add_argument("--require-native-menu-escape", action="store_true", help="Fail if a process-targeted Escape does not close native menu tracking")
     parser.add_argument("--only-baseline", action="store_true")
     parser.add_argument("--previous-closes-pdf", action="store_true",
                         help="Use PDF as the expected close target in both versions of an ordinary dock creation run")
@@ -226,7 +230,7 @@ def main():
         return
     if args.tab_grip or args.tab_context_focus:
         case = "tab-context-focus" if args.tab_context_focus else "tab-grip"
-        tab_pointer(out, previous, candidate, bridge, args.rounds, case, args.previous_context_keeps_grid)
+        tab_pointer(out, previous, candidate, bridge, args.rounds, case, args.previous_context_keeps_grid, args.require_native_menu_escape)
         return
     if args.dock_layout:
         dock_layout(out, previous, candidate, bridge, args.rounds, args.layout_quick, args.layout_case)

@@ -35,8 +35,8 @@ private enum Probe {
                 try await run(app, hidden: hidden)
                 if hidden {
                     let after = NSWorkspace.shared.frontmostApplication?.processIdentifier
-                    let gutter = CommandLine.arguments.contains { $0.hasPrefix("--gutter-context") }
-                    try check(!app.isActive && after != ProcessInfo.processInfo.processIdentifier && (gutter || after == foreground),
+                    let recordsForeground = CommandLine.arguments.contains { $0.hasPrefix("--gutter-context") || $0.hasPrefix("--typing-pairs") }
+                    try check(!app.isActive && after != ProcessInfo.processInfo.processIdentifier && (recordsForeground || after == foreground),
                               "The AppKit probe observed unexpected activation")
                 }
                 exit(0)
@@ -181,6 +181,72 @@ private enum Probe {
             if let selection {
                 try check(source.selectedRange() == selection, "Undo returned caret/selection \(source.selectedRange()) instead of \(selection)")
             }
+        }
+
+        let typingBefore = CommandLine.arguments.contains("--typing-pairs-before")
+        if typingBefore || CommandLine.arguments.contains("--typing-pairs") {
+            let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
+            var observations: [String: [String: Any]] = [:]
+            func compare(_ name: String, original: String, selection: NSRange, text: String, after: NSRange,
+                         action: () throws -> Void) async throws {
+                reset(original, at: selection.location, selectionLength: selection.length)
+                let memory = heap()
+                let start = DispatchTime.now().uptimeNanoseconds
+                try action()
+                let returned = DispatchTime.now().uptimeNanoseconds
+                let written = editor.text
+                let next = source.selectedRange()
+                try await Task.sleep(for: .milliseconds(35))
+                host.contentView?.layoutSubtreeIfNeeded()
+                observations[name] = ["text": written, "selection": [next.location, next.length],
+                    "inputMs": Double(returned - start) / 1e6,
+                    "settledMs": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6,
+                    "netLiveMallocBytes": heap() - memory,
+                    "visibleControls": views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count,
+                    "visibleViews": views(editor).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
+                if !typingBefore || name == "comment" || name == "escaped" || name == "paste" {
+                    try check(written == text && next == after, "\(name): got \(written.debugDescription) at \(next)")
+                }
+                if !typingBefore && written != original {
+                    try await undoText(original, selection: selection)
+                } else if !typingBefore {
+                    try check(source.undoManager?.canUndo == false, "\(name): a caret-only move unexpectedly created Undo")
+                }
+            }
+            try await compare("openingCurly", original: "alpha beta", selection: NSRange(location: 6, length: 0),
+                              text: "alpha {}beta", after: NSRange(location: 7, length: 0)) {
+                try key("{", code: 33, modifiers: .shift)
+            }
+            try await compare("wrapUnicode", original: "a 😀中 z", selection: NSRange(location: 2, length: 3),
+                              text: "a [😀中] z", after: NSRange(location: 3, length: 3)) {
+                try key("[", code: 33, modifiers: [])
+            }
+            try await compare("closingCurly", original: "{}", selection: NSRange(location: 1, length: 0),
+                              text: "{}", after: NSRange(location: 2, length: 0)) {
+                try key("}", code: 30, modifiers: .shift)
+            }
+            try await compare("emptyBackspace", original: "a[]b", selection: NSRange(location: 2, length: 0),
+                              text: "ab", after: NSRange(location: 1, length: 0)) {
+                try key("\u{7f}", code: 51, modifiers: [])
+            }
+            try await compare("comment", original: "% a ", selection: NSRange(location: 4, length: 0),
+                              text: "% a {", after: NSRange(location: 5, length: 0)) {
+                try key("{", code: 33, modifiers: .shift)
+            }
+            try await compare("escaped", original: "x \\", selection: NSRange(location: 3, length: 0),
+                              text: "x \\[", after: NSRange(location: 4, length: 0)) {
+                try key("[", code: 33, modifiers: [])
+            }
+            try await compare("paste", original: "alpha", selection: NSRange(location: 2, length: 0),
+                              text: "al{pha", after: NSRange(location: 3, length: 0)) {
+                board.clearContents()
+                board.setString("{", forType: .string)
+                source.paste(nil)
+            }
+            try check(try Data(contentsOf: file) == saved, "Typing the fixture changed its original disk bytes")
+            try log(["observations": observations,
+                     "foregroundChanged": foreground != NSWorkspace.shared.frontmostApplication?.processIdentifier])
+            return
         }
 
         if gutterContext {

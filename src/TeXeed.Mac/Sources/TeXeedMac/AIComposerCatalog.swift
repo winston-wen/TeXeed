@@ -90,6 +90,12 @@ struct AIComposerCatalog {
     }
 
     func effortTooltip(for conversation: AIConversation?) -> String {
+        if profile.kind == "agy", selectedID(.effort, for: conversation)?.isEmpty != false {
+            if let value = model(for: conversation)?.defaultReasoningEffort, !value.isEmpty {
+                return "使用 Antigravity CLI 的默认推理强度：" + Self.label(value, fallback: value)
+            }
+            return "使用 Antigravity CLI 的默认推理强度。"
+        }
         if let selected = selectedID(.effort, for: conversation), !selected.isEmpty {
             return "本次请求明确使用：" + Self.label(selected, fallback: selected)
         }

@@ -1537,6 +1537,7 @@ private final class EditorScrollView: NSScrollView {
 private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     private static let sourceLineType = NSPasteboard.PasteboardType("org.texeed.source-line")
     private static let sourceClipboardNewline = "\r\n"
+    private static let sourceDelimiterKeys: Set<String> = ["{", "[", "}", "]"]
     var hasSourceDocument = false
     private var sourcePasteboard: NSPasteboard { NSPasteboard.general }
     var sync: (() -> Void)?
@@ -1568,6 +1569,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     private var highlightedSourceLine: NSRange?
     private var sourceLineBackground: NSColor?
     private var applyingCaretEdit = false
+    private var typedSourceDelimiter: String?
     private var composition: CaretComposition?
     private var restoringNativeComposition = false
     var hasAdditionalCarets: Bool { !carets.isEmpty }
@@ -1638,6 +1640,14 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             if !hasAdditionalCarets { complete(nil) }
             return
         }
+        let precedingDelimiter = typedSourceDelimiter
+        if modifiers.isDisjoint(with: [.control, .command]), let characters = event.characters,
+           Self.sourceDelimiterKeys.contains(characters) {
+            typedSourceDelimiter = characters
+        } else {
+            typedSourceDelimiter = nil
+        }
+        defer { typedSourceDelimiter = precedingDelimiter }
         guard modifiers.contains(.shift) else {
             super.keyDown(with: event)
             return
@@ -1870,8 +1880,26 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             editAdditionalCarets(.insert(text, pair: true))
         } else {
             clearAdditionalCarets()
+            if let text, text == typedSourceDelimiter, (replacementRange.location == NSNotFound || replacementRange == selectedRange()),
+               insertSourceDelimiter(text) { return }
             super.insertText(value, replacementRange: replacementRange)
         }
+    }
+
+    private func insertSourceDelimiter(_ value: String) -> Bool {
+        guard usesTeXCompletion, isEditable, !hasMarkedText(), !isProvisionalComposition else { return false }
+        let selection = selectedRange()
+        let caret = trackedSourceAnchor(for: selection) == NSMaxRange(selection) ? selection.location : NSMaxRange(selection)
+        guard let edit = delimiterInsertion(value, source: string as NSString, selection: selection,
+                                            contextOffset: caret, canSkip: true) else { return false }
+        let next = NSRange(location: selection.location + 1, length: edit.isEmpty ? 0 : selection.length)
+        if edit.isEmpty {
+            setSelectedRange(next)
+            scrollRangeToVisible(next)
+        } else if withSeparateUndoGroup(isolateEvent: true, { replaceSourceRange(selection, with: edit, selection: next) }) {
+            rememberSourceAnchor(next.location, in: next)
+        }
+        return true
     }
 
     override func setMarkedText(_ value: Any, selectedRange: NSRange, replacementRange: NSRange) {
@@ -1911,7 +1939,16 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func deleteBackward(_ sender: Any?) {
-        if hasAdditionalCarets { editAdditionalCarets(.backward) } else { super.deleteBackward(sender) }
+        if hasAdditionalCarets { editAdditionalCarets(.backward); return }
+        let selection = selectedRange()
+        guard usesTeXCompletion, isEditable, !hasMarkedText(), !isProvisionalComposition, selection.length == 0,
+              let range = delimiterDeletion(source: string as NSString, at: selection.location) else {
+            super.deleteBackward(sender)
+            return
+        }
+        _ = withSeparateUndoGroup(isolateEvent: true) {
+            replaceSourceRange(range, with: "", selection: NSRange(location: range.location, length: 0))
+        }
     }
 
     override func deleteForward(_ sender: Any?) {
@@ -2538,7 +2575,6 @@ private extension EditorTextView {
 
     func planEdit(_ command: CaretCommand, caret: EditorCaret, index: Int, source: NSString) -> CaretEdit {
         let start = caret.range.location
-        let end = NSMaxRange(caret.range)
         let padding = caret.padding
         let blank = NSRange(location: start, length: 0)
         func plan(_ range: NSRange, _ text: String = "", location: Int = 0, selection: Int = 0, virtual: Int = 0) -> CaretEdit {
@@ -2561,10 +2597,7 @@ private extension EditorTextView {
             switch command {
             case .backward:
                 guard start > 0 else { return plan(blank) }
-                if start < source.length {
-                    let pair = (source.character(at: start - 1), source.character(at: start))
-                    if pair == (123, 125) || pair == (91, 93) { return plan(NSRange(location: start - 1, length: 2)) }
-                }
+                if let pair = delimiterDeletion(source: source, at: start) { return plan(pair) }
                 return plan(source.editorCharacter(at: start - 1))
             case .forward:
                 return start < source.length ? plan(source.editorCharacter(at: start)) : plan(blank)
@@ -2582,19 +2615,34 @@ private extension EditorTextView {
             let count = SourceGridUnicode.tabWidth(after: SourceGridUnicode.column(in: linePrefix) + padding)
             return plan(caret.range, String(repeating: " ", count: count), location: count)
         case let .insert(value, pair):
-            if pair, value == "{" || value == "[" || value == "}" || value == "]",
-               !TeXCompletion.isComment(linePrefix), linePrefix.reversed().prefix(while: { $0 == "\\" }).count % 2 == 0 {
-                if caret.isEmpty, padding == 0, end < source.length,
-                   (value == "}" || value == "]"), source.substring(with: NSRange(location: end, length: 1)) == value {
-                    return plan(blank, location: 1)
-                }
-                if value == "{" || value == "[" {
-                    let selected = source.substring(with: caret.range)
-                    return plan(caret.range, value + selected + (value == "{" ? "}" : "]"), location: 1, selection: caret.range.length)
-                }
+            if pair, let edit = delimiterInsertion(value, source: source, selection: caret.range,
+                                                   contextOffset: start, canSkip: caret.isEmpty && padding == 0) {
+                return plan(caret.range, edit, location: 1, selection: caret.range.length)
             }
             return plan(caret.range, value, location: (value as NSString).length, virtual: value.isEmpty ? padding : 0)
         }
+    }
+
+    func delimiterInsertion(_ value: String, source: NSString, selection: NSRange,
+                            contextOffset: Int, canSkip: Bool) -> String? {
+        guard Self.sourceDelimiterKeys.contains(value) else { return nil }
+        let line = source.lineRange(for: NSRange(location: contextOffset, length: 0))
+        let prefix = source.substring(with: NSRange(location: line.location, length: contextOffset - line.location))
+        guard !TeXCompletion.isComment(prefix), prefix.reversed().prefix(while: { $0 == "\\" }).count.isMultiple(of: 2) else { return nil }
+        if value == "{" || value == "[" {
+            return value + source.substring(with: selection) + (value == "{" ? "}" : "]")
+        }
+        let end = NSMaxRange(selection)
+        guard canSkip, selection.length == 0, end < source.length,
+              source.substring(with: NSRange(location: end, length: 1)) == value else { return nil }
+        return ""
+    }
+
+    func delimiterDeletion(source: NSString, at offset: Int) -> NSRange? {
+        guard offset > 0, offset < source.length else { return nil }
+        let pair = (source.character(at: offset - 1), source.character(at: offset))
+        guard pair == (123, 125) || pair == (91, 93) else { return nil }
+        return NSRange(location: offset - 1, length: 2)
     }
 }
 

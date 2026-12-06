@@ -474,6 +474,7 @@ dialog textarea { width:100%; height:220px }
    <div class="connection-choices" role="group" aria-label="选择连接类型">
     <button type="button" data-type="oauth">ChatGPT OAuth</button>
     <button type="button" data-type="magpie">Magpie</button>
+    <button type="button" data-type="agy">Antigravity CLI (agy)</button>
    </div>
   </div>
   <form id="connection-editor" hidden autocomplete="off">
@@ -482,6 +483,12 @@ dialog textarea { width:100%; height:220px }
    <label for="connection-name">连接名称</label><input id="connection-name" type="text" required maxlength="80">
    <div id="oauth-fields"><label>ChatGPT 账号</label><div class="field-action"><span id="oauth-identity"></span><button type="button" id="oauth-login">浏览器登录</button><button type="button" id="oauth-cancel" hidden>取消授权</button><button type="button" id="oauth-logout" hidden>退出登录</button></div></div>
    <div id="magpie-fields"><label for="connection-url">网关地址</label><input id="connection-url" type="url" spellcheck="false"></div>
+   <div id="agy-fields" hidden>
+    <p id="agy-login-note" class="note">请先在终端运行 <code>agy acp --login</code>。TeXeed 使用该 CLI 已登录的 Google 账号，不保存登录凭据。</p>
+    <label for="connection-executable">agy 可执行文件路径（可选）</label><input id="connection-executable" type="text" spellcheck="false" aria-describedby="agy-login-note" placeholder="留空自动查找 agy">
+    <p class="note">支持文字对话及文字引文；暂不支持附件或截图，也不能操作项目文件、写回改稿或运行编译。</p>
+    <button type="button" id="agy-check">检查连接</button>
+   </div>
    <div id="key-field"><label id="key-label" for="connection-key"></label><input id="connection-key" type="password" autocomplete="new-password" placeholder="仅用于演示"><label id="clear-key-label" hidden><input id="connection-clear-key" type="checkbox">清除已保存的网关密钥</label></div>
    <div class="model-defaults" id="connection-models" hidden><h3>新会话默认设置</h3>
     <label for="settings-model">模型</label><div class="field-action"><select id="settings-model"><option value="gpt-6.1-sol">GPT-6.1-Sol</option><option value="example-model-b">示例模型 B</option></select><button type="button" data-setting="refresh">刷新模型</button></div>
@@ -1426,6 +1433,7 @@ function profileForPlayback(turn) {
  }
  return profile;
 }
+const agyRevisionUnsupported='Antigravity CLI (agy) 暂不支持 AI 写回改稿。请切换连接后继续。';
 function send(retryTurn=null){
  if(running)return;
  const profile=profileForPlayback(retryTurn);
@@ -1445,6 +1453,12 @@ function send(retryTurn=null){
   status('本次有多个改稿目标，请分别发送对应的批注。');return;
  }
  const revision=notes[0]||explicit;
+ if(profile.type==='agy'){
+  if(revision){status(agyRevisionUnsupported);return;}
+  if(selected.some(entry=>entry.preview?.kind==='image'||entry.citation?.kind==='image'||entry.pdf?.some(region=>region.image))){
+   status('Antigravity CLI (agy) 暂不支持图片或截图。请取消勾选这类引文或切换连接。');return;
+  }
+ }
  const outgoing=clone(selected).map((e,i)=>({...e,number:i+1}));
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+e.question)].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
@@ -1719,6 +1733,7 @@ $('model').onchange=()=>setModelPreference('model');
 $('effort').onchange=()=>setModelPreference('effort');
 
 function prototypeModels(provider) {
+ if(provider === 'agy') return [['agy-demo-model','Antigravity 演示模型']];
  return provider === 'magpie' ? [['codex/gpt-6.1-sol','codex/gpt-6.1-sol']] :
    provider ? [['gpt-6.1-sol','GPT-6.1-Sol'],['example-model-b','示例模型 B']] : [];
 }

@@ -12,7 +12,7 @@ internal sealed class AiConnection(MacAiProfile profile, string bearer, IReadOnl
     private readonly HttpClient client = new(new HttpClientHandler
     {
         AllowAutoRedirect = false,
-        UseProxy = !new Uri(profile.BaseUrl).IsLoopback
+        UseProxy = UsesProxy(profile)
     }) { Timeout = TimeSpan.FromMinutes(10), MaxResponseContentBufferSize = 8_000_000 };
 
     internal string ConnectionIdentity => profile.Id;
@@ -91,6 +91,12 @@ internal sealed class AiConnection(MacAiProfile profile, string bearer, IReadOnl
         if (bearer.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         if (profile.Kind == "magpie") request.Headers.UserAgent.ParseAdd("TeXeed");
         return request;
+    }
+
+    private static bool UsesProxy(MacAiProfile profile)
+    {
+        profile.RequireResponses();
+        return !new Uri(profile.BaseUrl).IsLoopback;
     }
 
     public void Dispose() => client.Dispose();

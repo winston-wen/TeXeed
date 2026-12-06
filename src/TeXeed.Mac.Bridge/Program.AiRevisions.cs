@@ -255,6 +255,7 @@ internal static partial class Program
         }
 
         var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: true);
+        profile.RequireResponses();
         var bearer = profile.Bearer(request.Bearer);
         var (model, effort) = RevisionModel(target.Conversation, request, profile, bearer);
         using var connection = new AiConnection(profile, bearer);
@@ -369,6 +370,7 @@ internal static partial class Program
         IReadOnlyList<AiRevisionFormulaIssue> issues, CancellationToken token)
     {
         var profile = MacAiProfiles.Load().Get(request.ProfileId, onlyActive: true);
+        profile.RequireResponses();
         var bearer = profile.Bearer(request.Bearer);
         var (model, effort) = RevisionModel(conversation, request, profile, bearer);
         using var connection = new AiConnection(profile, bearer);

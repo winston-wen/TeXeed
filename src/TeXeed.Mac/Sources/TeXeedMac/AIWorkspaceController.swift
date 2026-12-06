@@ -787,7 +787,7 @@ enum ProjectFileRenameConflict: Error {
                     request.profileId = profile.id
                     request.modelContextWindows = composerModels.contextWindows(for: profile)
                     request.bearer = try await AIOAuth.bearer(for: profile)
-                    let mailbox = try projectMailbox(for: root)
+                    let mailbox = try projectMailbox(for: root, connection: profile)
                     defer { mailbox?.finish() }
                     request.projectToolMailbox = mailbox?.directoryPath
                     view.setActivity("等待 AI 响应", sending: true, retrying: turn, continuingPractice: true)
@@ -823,8 +823,9 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func projectMailbox(for root: String) throws -> AIProjectToolMailbox? {
-        onProjectTool == nil ? nil : try AIProjectToolMailbox(root: root)
+    private func projectMailbox(for root: String, connection: AIProfile) throws -> AIProjectToolMailbox? {
+        guard connection.kind != "agy", onProjectTool != nil else { return nil }
+        return try AIProjectToolMailbox(root: root)
     }
 
     private func relayProjectTool(_ event: BridgeProgress, via mailbox: AIProjectToolMailbox?) -> Bool {
@@ -913,7 +914,7 @@ enum ProjectFileRenameConflict: Error {
                 request.profileId = profile.id
                 request.modelContextWindows = composerModels.contextWindows(for: profile)
                 request.bearer = try await AIOAuth.bearer(for: profile)
-                let mailbox = try projectMailbox(for: root)
+                let mailbox = try projectMailbox(for: root, connection: profile)
                 defer { mailbox?.finish() }
                 request.projectToolMailbox = mailbox?.directoryPath
                 view.setActivity("正在等待答复…", sending: true, pending: pending, retrying: retryID)
@@ -1749,7 +1750,6 @@ enum ProjectFileRenameConflict: Error {
                 defer { sendTask = nil }
                 do {
                     try await flushAnnotation()
-                    try await closeRevisionPanel()
                     let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
                     guard let profile = profiles.active else { throw BridgeError(message: "请先启用 AI 连接。") }
                     try await performAIRevision(root: root, conversation: id, turn: turn, instruction: message, profile: profile)
@@ -1761,16 +1761,21 @@ enum ProjectFileRenameConflict: Error {
 
     private func performAIRevision(root: String, conversation id: String, turn: String, instruction: String,
                                    profile: AIProfile, taskId: String? = nil, submittedDraft: String? = nil) async throws {
+        let discussionOnly = profile.kind == "agy"
+        if discussionOnly && taskId == nil {
+            throw BridgeError(message: "Antigravity CLI (agy) 暂不支持 AI 写回改稿。请切换连接后继续。")
+        }
         let generation = queueGeneration
         func checkScope() throws {
             try Task.checkCancellation()
             guard self.root == root, selectedID == id, queueGeneration == generation else { throw CancellationError() }
         }
-        try await closeRevisionPanel()
+        // Pending tasks may still be cancelled with agy active. The bridge checks that locally.
+        if !discussionOnly { try await closeRevisionPanel() }
         try checkScope()
         var target = try await getRevision(root: root, id: id, turn: turn)
         guard target.canModelRevise else { throw BridgeError(message: "当前会话为只读，切换权限后才能让 AI 写回回答。") }
-        if target.userDraft != nil {
+        if !discussionOnly && target.userDraft != nil {
             target = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: target, profile: profile)
         }
         var preview = BridgeRequest("aiRevisionPropose")
@@ -1782,7 +1787,7 @@ enum ProjectFileRenameConflict: Error {
         preview.bearer = try await AIOAuth.bearer(for: profile)
         preview.revisionVersion = target.version
         preview.revisionTaskId = taskId
-        view.setActivity("AI 正在整理指定轮次…", sending: true, pending: instruction)
+        view.setActivity(discussionOnly ? "正在检查改稿指令…" : "AI 正在整理指定轮次…", sending: true, pending: instruction)
         let proposal: AIRevisionProposal = try await Bridge.required(preview)
         try checkScope()
         if proposal.awaitingReply == true {

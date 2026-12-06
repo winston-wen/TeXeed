@@ -76,6 +76,10 @@ import Darwin
         let settings = try require(views(root).compactMap { $0 as? AISettingsView }.first { !$0.isHiddenOrHasHiddenAncestor }, "No visible AI settings pane")
         defer { settings.close() }
         _ = try await until("Existing connection is visible") { texts(settings).contains("现有连接") }
+        if mode == "welcome-agy" {
+            return try await agyWizard(app: app, window: window, settings: settings,
+                                       configuration: configuration, original: initialConfiguration, baseline: old)
+        }
         if mode.hasSuffix("wizard-focus") {
             return try await wizardFocus(mode, app: app, window: window, settings: settings,
                                          configuration: configuration, original: initialConfiguration, baseline: old)
@@ -202,6 +206,129 @@ import Darwin
         return ["mode": mode, "closeMs": closeMs, "reopenMs": reopenMs, "fullMs": fullMs,
                 "netHeapBytes": netHeap, "visibleControls": controls, "draftRetained": retain,
                 "authorizationStillPendingOnReturn": reopenedPending, "callbackPreserved": callbackPreserved]
+    }
+
+    static func agyWizard(app: SettingsApplication, window: NSWindow, settings: AISettingsView,
+                          configuration: URL, original: Data, baseline: Bool) async throws -> [String: Any] {
+        let provider = "Antigravity CLI (agy)"
+        let connection = "合成 agy"
+        func field(_ id: String) -> NSTextField? {
+            views(settings).compactMap { $0 as? NSTextField }.first {
+                !$0.isHiddenOrHasHiddenAncestor && $0.accessibilityIdentifier() == "TeXeed.AISettings.\(id)"
+            }
+        }
+        func status() -> String { field("Status")?.stringValue ?? "" }
+        func saved() -> [String: Any] {
+            let data = (try? Data(contentsOf: configuration)) ?? Data()
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+        }
+        func profile() -> [String: Any]? {
+            (saved()["Profiles"] as? [[String: Any]])?.first { $0["Kind"] as? String == "agy" }
+        }
+        func toggle(_ title: String) throws {
+            let control = try require(views(settings).compactMap { $0 as? NSSwitch }.first {
+                $0.accessibilityLabel() == title && !$0.isHiddenOrHasHiddenAncestor
+            }, "Missing activation switch \(title)")
+            let action = try require(control.action, "Missing activation action")
+            try check(control.sendAction(action, to: control.target), "Activation action not dispatched")
+        }
+        func editConnection() throws {
+            var container: NSView? = views(settings).compactMap { $0 as? NSTextField }.first {
+                $0.stringValue == connection
+            }
+            while let view = container, view !== settings {
+                if button("编辑", in: view) != nil { try click("编辑", in: view); return }
+                container = view.superview
+            }
+            throw Failure(description: "Missing agy edit action")
+        }
+
+        let before = heap()
+        let start = ContinuousClock.now
+        try click("新建连接向导", in: settings)
+        settings.layoutSubtreeIfNeeded()
+        let firstLayoutMs = milliseconds(since: start)
+        try await Task.sleep(for: .milliseconds(40))
+        settings.layoutSubtreeIfNeeded()
+        let settledMs = milliseconds(since: start)
+        let heapBytes = heap() - before
+        let visibleControls = views(settings).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
+        var result: [String: Any] = ["mode": "welcome-agy", "firstLayoutMs": firstLayoutMs, "settledMs": settledMs,
+                                     "netHeapBytes": heapBytes, "visibleControls": visibleControls, "agyAvailable": !baseline]
+        try check((button(provider, in: settings) != nil) == !baseline, "Unexpected Antigravity CLI type in the wizard")
+        if baseline {
+            try check(try Data(contentsOf: configuration) == original, "Version without agy changed activation")
+            return result
+        }
+        let fixture = try require(ProcessInfo.processInfo.environment["TEXEED_TEST_AGY"], "No synthetic CLI executable")
+        try click(provider, in: settings)
+        let name = try require(field("ConnectionName"), "Missing agy connection name field")
+        let path = try require(field("AgyExecutable"), "Missing agy executable field")
+        try check(path.stringValue.isEmpty && !views(settings).contains { $0 is NSSecureTextField },
+                  "agy needs a blank auto-detect path and no credential input")
+        try check(texts(settings).contains { $0.contains("agy acp --login") }, "Missing Terminal login guidance")
+        try check(window.makeFirstResponder(nil), "Could not leave name field")
+        name.stringValue = connection
+        path.stringValue = fixture + ".missing"
+        try click("上一步", in: settings)
+        try click(provider, in: settings)
+        try check(draftValue(name) == connection && path.stringValue == fixture + ".missing", "Wizard back lost agy fields")
+        try click("检查连接", in: settings)
+        _ = try await until("the missing executable check reports an error") {
+            !status().isEmpty && !status().contains("正在") && !status().contains("连接可用")
+        }
+        try check(try Data(contentsOf: configuration) == original && path.stringValue == fixture + ".missing",
+                  "An unsuccessful executable check wrote settings or lost the draft")
+        path.stringValue = fixture
+        try click("检查连接", in: settings)
+        _ = try await until("the real bridge verifies the synthetic ACP connection") { status() == "Antigravity CLI 连接可用。" }
+        try check(try Data(contentsOf: configuration) == original, "Testing the unsaved connection persisted it")
+        try click("保存", in: settings)
+        _ = try await until("the saved agy row and activation switch appear") {
+            button("新建连接向导", in: settings) != nil && texts(settings).contains(connection) && profile() != nil
+        }
+        let id = try require(profile()?["Id"] as? String, "No persisted agy profile ID")
+        try check(saved()["ActiveProfileId"] as? String == "existing" && profile()?["ExecutablePath"] as? String == fixture
+                  && profile()?["BaseUrl"] as? String == "", "Saving agy changed activation or wrote the wrong path")
+
+        let executable = URL(fileURLWithPath: fixture)
+        let disabled = executable.appendingPathExtension("disabled")
+        try FileManager.default.moveItem(at: executable, to: disabled)
+        defer {
+            if FileManager.default.fileExists(atPath: disabled.path) {
+                try? FileManager.default.moveItem(at: disabled, to: executable)
+            }
+        }
+        let beforeFailure = try Data(contentsOf: configuration)
+        try toggle("激活「\(connection)」")
+        _ = try await until("failed activation leaves the previous connection active") {
+            !status().isEmpty && !status().hasPrefix("正在") && !status().hasPrefix("已添加") &&
+                !status().hasPrefix("已激活")
+        }
+        try check(try Data(contentsOf: configuration) == beforeFailure, "Failed agy activation changed saved settings")
+        try FileManager.default.moveItem(at: disabled, to: executable)
+        try toggle("激活「\(connection)」")
+        _ = try await until("the agy row becomes the only active connection") {
+            saved()["ActiveProfileId"] as? String == id && status() == "已激活「\(connection)」。"
+        }
+        _ = try await until("the ACP default model is recorded") { (profile()?["Model"] as? String)?.isEmpty == false }
+        try editConnection()
+        _ = try await until("the active editor shows the two ACP models and reported efforts") {
+            let combo = views(settings).compactMap { $0 as? NSComboBox }.first
+            let picker = views(settings).compactMap { $0 as? NSPopUpButton }.first
+            return combo?.objectValues as? [String] == ["agy-fixture", "agy-alternate"] &&
+                picker?.itemTitles == ["默认", "low", "high"]
+        }
+        try check(field("AgyExecutable")?.stringValue == fixture, "The saved executable path was not restored")
+        try click("取消", in: settings)
+        try toggle("停用「\(connection)」")
+        _ = try await until("disabling agy leaves no active profile") { status() == "已停用「\(connection)」。" }
+        try check(saved()["ActiveProfileId"] is NSNull && authorizeURL == nil, "An unrelated connection or web login was activated")
+        try check(!app.isActive && !window.isVisible, "The probe took foreground focus")
+        result["verifiedAndSaved"] = true
+        result["failedActivationRetainedPrevious"] = true
+        result["activatedAndDisabled"] = true
+        return result
     }
 
     static func wizardFocus(_ mode: String, app: SettingsApplication, window: NSWindow, settings: AISettingsView,
