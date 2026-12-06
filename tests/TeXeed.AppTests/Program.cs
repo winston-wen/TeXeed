@@ -32,6 +32,11 @@ internal static partial class Program
             CheckWorkspaceChromeAsync(output).GetAwaiter().GetResult();
             return 0;
         }
+        if (args.Contains("--tab-padding-drag-only"))
+        {
+            CheckTabPaddingDragOnInputDesktopAsync(output).GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--revision-editor-only"))
         {
             RunOnInputDesktopAsync("revision editor", "--revision-editor-native", output).GetAwaiter().GetResult();
@@ -49,7 +54,7 @@ internal static partial class Program
             return 0;
         }
         if (args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
-            args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native"))
+            args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") || args.Contains("--tab-padding-drag-native"))
         {
             var log = new StreamWriter(Path.Combine(output, "input.log")) { AutoFlush = true };
             Console.SetOut(log);
@@ -119,6 +124,11 @@ internal static partial class Program
                     await ExerciseWorkspaceChromeAsync(window, output);
                     await CheckWorkspaceTabInputAsync(output);
                     await CloseAndObserveAsync(window, "workspace chrome"); result = 0; return;
+                }
+                if (args.Contains("--tab-padding-drag-native"))
+                {
+                    await CheckTabPaddingDragAsync(window, output);
+                    await CloseAndObserveAsync(window, "tab padding drag"); result = 0; return;
                 }
                 if (args.Contains("--answer-annotation-offscreen"))
                 {
@@ -946,6 +956,7 @@ internal static partial class Program
                 await Task.Delay(200); Capture(settings, Path.Combine(output, "settings.png")); settings.Close();
                 Console.WriteLine("PASS: WPF startup, main/child editing, multi-file save, detached buffer preservation, settings and layout rendering");
                 await CheckWorkspaceChromeAsync(output);
+                await CheckTabPaddingDragOnInputDesktopAsync(output);
                 await CheckClosingAsync(window, main);
                 if (app.Windows.OfType<MainWindow>().Any()) throw new Exception("A MainWindow remained open after the close regressions");
                 Console.WriteLine($"Render output: {output}"); result = 0;

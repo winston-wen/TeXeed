@@ -261,6 +261,41 @@ internal static partial class Program
         internal Task LeftClickAsync(Point point) => ClickAsync(point, 1, 1, 0x0201, 0x0202, null, null);
         internal Task MiddleAsync(Point point, Point? detour, Action onDown) => ClickAsync(point, 4, 0x10, 0x0207, 0x0208, detour, onDown);
 
+        internal async Task LeftDragAsync(Point start, Point thresholdPoint, Action afterDown, Action afterThreshold, Point? destination = null, Action? beforeDrop = null)
+        {
+            var keys = new byte[256];
+            CheckWorkspaceInput(GetKeyboardState(keys), "Could not read the private desktop key state");
+            var pressed = (byte[])keys.Clone();
+            pressed[1] = 0x80;
+            bool buttonDown = false;
+            var position = start;
+            SetCapture(_handle);
+            try
+            {
+                CheckWorkspaceInput(GetCapture() == _handle, "Could not capture native input for the tab drag");
+                await MouseAsync(0x0200, 0, start);
+                CheckWorkspaceInput(SetKeyboardState(pressed), "Could not set the left button state");
+                buttonDown = true;
+                await MouseAsync(0x0201, 1, start);
+                afterDown();
+                position = thresholdPoint;
+                await MouseAsync(0x0200, 1, position);
+                afterThreshold();
+                if (destination is { } target)
+                {
+                    position = target;
+                    await MouseAsync(0x0200, 1, position);
+                    beforeDrop?.Invoke();
+                }
+            }
+            finally
+            {
+                SetKeyboardState(keys);
+                if (buttonDown) await MouseAsync(0x0202, 0, position);
+                if (GetCapture() == _handle) ReleaseCapture();
+            }
+        }
+
         private async Task ClickAsync(Point point, int key, int buttons, uint down, uint up, Point? detour, Action? onDown)
         {
             var keys = new byte[256];
