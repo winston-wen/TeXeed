@@ -63,8 +63,6 @@ struct PDFPrintOptions: Sendable {
     var copies = 1
     var collate = true
     var duplex = PDFPrintDuplex.single
-    var reverseBacks = false
-    var rotateBacks = false
 }
 
 // Page geometry uses physical PDF points. Rectangles within a face and its source

@@ -1,0 +1,2986 @@
+{
+  "fixtureSHA256": "58ec2d87aa28ad7c0e83dc737114041f87b8f3b3787d6584feac8d9868029337",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "baselineRevision": "73ddee3",
+  "macOS": "27.2.1",
+  "macOSBuild": "26B7131",
+  "cpu": "Apple M6",
+  "scenario": "520 \u00d7 640 AppKit PDF viewport, 300% zoom, physical edge of page 20 positioned 80 points beyond the viewport. Native pointer events are sent to the mounted preview's local event router in an unordered window. Hold the pointer still at 28 and 20 points from the bottom for 420 ms; release, use the preview's annotation menu action, validate original coordinate PNGs, then wait 115 ms to check autoscroll has stopped. The positive control at 20 points scrolls in both builds. Also compare the first step after a valid central drag enters the edge band and after a short retreat and reentry.",
+  "functional": {
+    "baseline": {
+      "bottom20": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 34.342083,
+        "compressed": false,
+        "dispatchMilliseconds": 0.039916,
+        "distance": 240,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 48.158708,
+        "heldMilliseconds": 425.486417,
+        "imagePayloadBase64Bytes": 836,
+        "inset": 20,
+        "netLiveMallocBytes": 169936,
+        "pages": [
+          20,
+          21
+        ],
+        "positions": [
+          0,
+          24,
+          48,
+          72,
+          96,
+          120,
+          144,
+          168,
+          192,
+          216,
+          240
+        ],
+        "positionSampleMilliseconds": [
+          12.050208,
+          48.15875,
+          93.784583,
+          129.890333,
+          175.118542,
+          209.873208,
+          245.973125,
+          292.562542,
+          328.673167,
+          373.700125,
+          413.456875
+        ],
+        "sourceRegions": [
+          {
+            "height": 45,
+            "page": 20,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 255
+          },
+          {
+            "height": 30.5,
+            "page": 21,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 0
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom26": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.032791,
+        "distance": 72,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 58.214292,
+        "heldMilliseconds": 151.89675,
+        "inset": 26,
+        "netLiveMallocBytes": 19152,
+        "positions": [
+          0,
+          24,
+          48,
+          72
+        ],
+        "positionSampleMilliseconds": [
+          12.100208,
+          58.214833,
+          90.730875,
+          129.068708
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom28": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 7.04625,
+        "compressed": false,
+        "dispatchMilliseconds": 0.147125,
+        "distance": 240,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 46.583583,
+        "heldMilliseconds": 420.605875,
+        "imagePayloadBase64Bytes": 828,
+        "inset": 28,
+        "netLiveMallocBytes": 7446464,
+        "pages": [
+          20,
+          21
+        ],
+        "positions": [
+          0,
+          24,
+          48,
+          72,
+          96,
+          120,
+          144,
+          168,
+          192,
+          216,
+          240
+        ],
+        "positionSampleMilliseconds": [
+          18.465708,
+          46.584083,
+          93.796792,
+          128.11625,
+          173.951792,
+          210.258833,
+          249.898208,
+          296.788375,
+          341.822125,
+          365.168583,
+          408.57075
+        ],
+        "sourceRegions": [
+          {
+            "height": 45,
+            "page": 20,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 255
+          },
+          {
+            "height": 28.5,
+            "page": 21,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 0
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom31": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.037958,
+        "distance": 72,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 46.47225,
+        "heldMilliseconds": 155.81925,
+        "inset": 31,
+        "netLiveMallocBytes": -28624,
+        "positions": [
+          0,
+          24,
+          48,
+          72
+        ],
+        "positionSampleMilliseconds": [
+          12.070042,
+          46.472417,
+          97.544084,
+          129.223209
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom32": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.026834,
+        "distance": 0,
+        "edge": "bottom",
+        "heldMilliseconds": 153.096083,
+        "inset": 32,
+        "netLiveMallocBytes": -30512,
+        "positions": [
+          0
+        ],
+        "positionSampleMilliseconds": [
+          12.117333
+        ],
+        "stayedStill": true,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom36": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.023542,
+        "distance": 0,
+        "edge": "bottom",
+        "heldMilliseconds": 156.788042,
+        "inset": 36,
+        "netLiveMallocBytes": -37664,
+        "positions": [
+          0
+        ],
+        "positionSampleMilliseconds": [
+          11.303667
+        ],
+        "stayedStill": true,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "compressedBottom28": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 41.346,
+        "compressed": true,
+        "dispatchMilliseconds": 0.032,
+        "distance": 240,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 48.198333,
+        "heldMilliseconds": 431.526958,
+        "imagePayloadBase64Bytes": 1008,
+        "inset": 28,
+        "netLiveMallocBytes": -37648,
+        "pages": [
+          20,
+          21
+        ],
+        "positions": [
+          0,
+          24,
+          48,
+          72,
+          96,
+          120,
+          144,
+          168,
+          192,
+          216,
+          240
+        ],
+        "positionSampleMilliseconds": [
+          12.018083,
+          48.198417,
+          88.017125,
+          132.197542,
+          177.267417,
+          213.477292,
+          259.94975,
+          291.855458,
+          325.961,
+          371.347542,
+          419.484
+        ],
+        "sourceRegions": [
+          {
+            "height": 18.571428571332035,
+            "page": 20,
+            "width": 12.857142857142875,
+            "x": 93.57142249071562,
+            "y": 57.428571428667965
+          },
+          {
+            "height": 20,
+            "page": 20,
+            "width": 12.857142857142875,
+            "x": 93.57142249071562,
+            "y": 276
+          },
+          {
+            "height": 26.571428571529168,
+            "page": 21,
+            "width": 12.857142857142875,
+            "x": 93.57142249071562,
+            "y": 22.000000000000227
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 349.99999999999994
+      },
+      "phase": {
+        "earlyEntries": 0,
+        "earlyReturns": 0,
+        "samples": [
+          {
+            "centralDwellMS": 142.043416,
+            "controls": 10,
+            "edge": "bottom",
+            "entryObservationWindowMS": [
+              38.649542,
+              42.035875
+            ],
+            "reentryObservationWindowMS": [
+              41.418542,
+              44.771459
+            ],
+            "retreatDwellMS": 30.041333,
+            "stepPoints": [
+              24,
+              24
+            ],
+            "timeBetweenObservedMovementsMS": 74.814334
+          },
+          {
+            "centralDwellMS": 154.060958,
+            "controls": 10,
+            "edge": "bottom",
+            "entryObservationWindowMS": [
+              47.766584,
+              50.790959
+            ],
+            "reentryObservationWindowMS": [
+              48.551792,
+              51.584875
+            ],
+            "retreatDwellMS": 21.27525,
+            "stepPoints": [
+              24,
+              24
+            ],
+            "timeBetweenObservedMovementsMS": 72.862291
+          },
+          {
+            "centralDwellMS": 154.052833,
+            "controls": 10,
+            "edge": "bottom",
+            "entryObservationWindowMS": [
+              44.622625,
+              47.653
+            ],
+            "reentryObservationWindowMS": [
+              48.518875,
+              51.549583
+            ],
+            "retreatDwellMS": 30.051833,
+            "stepPoints": [
+              24,
+              24
+            ],
+            "timeBetweenObservedMovementsMS": 81.6035
+          },
+          {
+            "centralDwellMS": 133.697709,
+            "controls": 10,
+            "edge": "top",
+            "entryObservationWindowMS": [
+              39.425125,
+              42.455291
+            ],
+            "reentryObservationWindowMS": [
+              38.027625,
+              41.315042
+            ],
+            "retreatDwellMS": 24.053917,
+            "stepPoints": [
+              -24,
+              -24
+            ],
+            "timeBetweenObservedMovementsMS": 65.370709
+          },
+          {
+            "centralDwellMS": 145.675791,
+            "controls": 10,
+            "edge": "top",
+            "entryObservationWindowMS": [
+              47.781834,
+              50.8145
+            ],
+            "reentryObservationWindowMS": [
+              46.814292,
+              51.883709
+            ],
+            "retreatDwellMS": 23.917958,
+            "stepPoints": [
+              -24,
+              -24
+            ],
+            "timeBetweenObservedMovementsMS": 75.805959
+          },
+          {
+            "centralDwellMS": 154.115042,
+            "controls": 10,
+            "edge": "top",
+            "entryObservationWindowMS": [
+              47.498458,
+              51.032
+            ],
+            "reentryObservationWindowMS": [
+              32.298875,
+              44.944167
+            ],
+            "retreatDwellMS": 33.262541,
+            "stepPoints": [
+              -24,
+              -24
+            ],
+            "timeBetweenObservedMovementsMS": 78.21025
+          }
+        ]
+      },
+      "top28": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 40.032791,
+        "compressed": false,
+        "dispatchMilliseconds": 0.04225,
+        "distance": -240,
+        "edge": "top",
+        "firstMotionMilliseconds": 44.643417,
+        "heldMilliseconds": 431.912584,
+        "imagePayloadBase64Bytes": 840,
+        "inset": 28,
+        "netLiveMallocBytes": -29680,
+        "pages": [
+          19,
+          20
+        ],
+        "positions": [
+          0,
+          -24,
+          -48,
+          -72,
+          -96,
+          -120,
+          -144,
+          -168,
+          -192,
+          -216,
+          -240
+        ],
+        "positionSampleMilliseconds": [
+          12.07875,
+          44.643584,
+          85.424709,
+          133.454917,
+          170.472417,
+          213.482709,
+          247.070792,
+          290.941917,
+          339.189792,
+          362.29175,
+          409.814584
+        ],
+        "sourceRegions": [
+          {
+            "height": 28.5,
+            "page": 19,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 271.5
+          },
+          {
+            "height": 45,
+            "page": 20,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 0
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      }
+    },
+    "candidate": {
+      "bottom20": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 30.760791,
+        "compressed": false,
+        "dispatchMilliseconds": 0.033,
+        "distance": 240,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 45.523333,
+        "heldMilliseconds": 430.298292,
+        "imagePayloadBase64Bytes": 836,
+        "inset": 20,
+        "netLiveMallocBytes": 152816,
+        "pages": [
+          20,
+          21
+        ],
+        "positions": [
+          0,
+          24,
+          48,
+          72,
+          96,
+          120,
+          144,
+          168,
+          192,
+          216,
+          240
+        ],
+        "positionSampleMilliseconds": [
+          12.041042,
+          45.523375,
+          90.299542,
+          137.354083,
+          167.762583,
+          213.2645,
+          247.551375,
+          295.776792,
+          331.910375,
+          364.686375,
+          406.225917
+        ],
+        "sourceRegions": [
+          {
+            "height": 45,
+            "page": 20,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 255
+          },
+          {
+            "height": 30.5,
+            "page": 21,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 0
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom26": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.046542,
+        "distance": 72,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 48.225666,
+        "heldMilliseconds": 154.612958,
+        "inset": 26,
+        "netLiveMallocBytes": 12896,
+        "positions": [
+          0,
+          24,
+          48,
+          72
+        ],
+        "positionSampleMilliseconds": [
+          12.0915,
+          48.22575,
+          84.364291,
+          130.492458
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom28": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 7.206917,
+        "compressed": false,
+        "dispatchMilliseconds": 0.272584,
+        "distance": 240,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 40.563375,
+        "heldMilliseconds": 430.648,
+        "imagePayloadBase64Bytes": 828,
+        "inset": 28,
+        "netLiveMallocBytes": 7382144,
+        "pages": [
+          20,
+          21
+        ],
+        "positions": [
+          0,
+          24,
+          48,
+          72,
+          96,
+          120,
+          144,
+          168,
+          192,
+          216,
+          240
+        ],
+        "positionSampleMilliseconds": [
+          22.960667,
+          40.5635,
+          92.642375,
+          138.791333,
+          174.893792,
+          210.941583,
+          245.105417,
+          291.16575,
+          327.270083,
+          370.470792,
+          406.572875
+        ],
+        "sourceRegions": [
+          {
+            "height": 45,
+            "page": 20,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 255
+          },
+          {
+            "height": 28.5,
+            "page": 21,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 0
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom31": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.029459,
+        "distance": 72,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 46.434333,
+        "heldMilliseconds": 151.6545,
+        "inset": 31,
+        "netLiveMallocBytes": -26112,
+        "positions": [
+          0,
+          24,
+          48,
+          72
+        ],
+        "positionSampleMilliseconds": [
+          10.162041,
+          46.434625,
+          91.325,
+          127.554708
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom32": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.027666,
+        "distance": 0,
+        "edge": "bottom",
+        "heldMilliseconds": 155.719334,
+        "inset": 32,
+        "netLiveMallocBytes": -16320,
+        "positions": [
+          0
+        ],
+        "positionSampleMilliseconds": [
+          14.353084
+        ],
+        "stayedStill": true,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "bottom36": {
+        "afterReleaseDelta": 0,
+        "compressed": false,
+        "dispatchMilliseconds": 0.038792,
+        "distance": 0,
+        "edge": "bottom",
+        "heldMilliseconds": 150.221334,
+        "inset": 36,
+        "netLiveMallocBytes": -28224,
+        "positions": [
+          0
+        ],
+        "positionSampleMilliseconds": [
+          12.087042
+        ],
+        "stayedStill": true,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      },
+      "compressedBottom28": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 40.638417,
+        "compressed": true,
+        "dispatchMilliseconds": 0.046625,
+        "distance": 240,
+        "edge": "bottom",
+        "firstMotionMilliseconds": 56.494042,
+        "heldMilliseconds": 422.660333,
+        "imagePayloadBase64Bytes": 1008,
+        "inset": 28,
+        "netLiveMallocBytes": -23728,
+        "pages": [
+          20,
+          21
+        ],
+        "positions": [
+          0,
+          24,
+          48,
+          72,
+          96,
+          120,
+          144,
+          168,
+          192,
+          216,
+          240
+        ],
+        "positionSampleMilliseconds": [
+          12.221375,
+          56.494375,
+          91.51775,
+          134.092625,
+          180.586375,
+          210.67425,
+          248.240292,
+          290.911792,
+          337.1385,
+          369.608542,
+          412.352625
+        ],
+        "sourceRegions": [
+          {
+            "height": 18.571428571332035,
+            "page": 20,
+            "width": 12.857142857142875,
+            "x": 93.57142249071562,
+            "y": 57.428571428667965
+          },
+          {
+            "height": 20,
+            "page": 20,
+            "width": 12.857142857142875,
+            "x": 93.57142249071562,
+            "y": 276
+          },
+          {
+            "height": 26.571428571529168,
+            "page": 21,
+            "width": 12.857142857142875,
+            "x": 93.57142249071562,
+            "y": 22.000000000000227
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 349.99999999999994
+      },
+      "phase": {
+        "earlyEntries": 5,
+        "earlyReturns": 6,
+        "samples": [
+          {
+            "centralDwellMS": 137.707334,
+            "controls": 10,
+            "edge": "bottom",
+            "entryObservationWindowMS": [
+              30.378166,
+              33.233791
+            ],
+            "reentryObservationWindowMS": [
+              2.358375,
+              4.806208
+            ],
+            "retreatDwellMS": 30.053459,
+            "stepPoints": [
+              24,
+              24
+            ],
+            "timeBetweenObservedMovementsMS": 34.862292
+          },
+          {
+            "centralDwellMS": 148.343792,
+            "controls": 10,
+            "edge": "bottom",
+            "entryObservationWindowMS": [
+              15.238375,
+              18.532083
+            ],
+            "reentryObservationWindowMS": [
+              12.209958,
+              15.290208
+            ],
+            "retreatDwellMS": 29.161667,
+            "stepPoints": [
+              24,
+              24
+            ],
+            "timeBetweenObservedMovementsMS": 44.454958
+          },
+          {
+            "centralDwellMS": 145.126667,
+            "controls": 10,
+            "edge": "bottom",
+            "entryObservationWindowMS": [
+              18.397292,
+              21.43275
+            ],
+            "reentryObservationWindowMS": [
+              9.2405,
+              12.274416
+            ],
+            "retreatDwellMS": 27.952917,
+            "stepPoints": [
+              24,
+              24
+            ],
+            "timeBetweenObservedMovementsMS": 40.230708
+          },
+          {
+            "centralDwellMS": 134.045834,
+            "controls": 10,
+            "edge": "top",
+            "entryObservationWindowMS": [
+              30.617666,
+              34.115333
+            ],
+            "reentryObservationWindowMS": [
+              6.083375,
+              8.428792
+            ],
+            "retreatDwellMS": 30.040125,
+            "stepPoints": [
+              -24,
+              -24
+            ],
+            "timeBetweenObservedMovementsMS": 38.471375
+          },
+          {
+            "centralDwellMS": 149.145417,
+            "controls": 10,
+            "edge": "top",
+            "entryObservationWindowMS": [
+              9.223625,
+              12.290541
+            ],
+            "reentryObservationWindowMS": [
+              23.244375,
+              26.356625
+            ],
+            "retreatDwellMS": 21.765125,
+            "stepPoints": [
+              -24,
+              -24
+            ],
+            "timeBetweenObservedMovementsMS": 48.12525
+          },
+          {
+            "centralDwellMS": 146.61925,
+            "controls": 10,
+            "edge": "top",
+            "entryObservationWindowMS": [
+              21.597333,
+              24.695333
+            ],
+            "reentryObservationWindowMS": [
+              6.113375,
+              9.252458
+            ],
+            "retreatDwellMS": 30.094542,
+            "stepPoints": [
+              -24,
+              -24
+            ],
+            "timeBetweenObservedMovementsMS": 39.34975
+          }
+        ]
+      },
+      "phaseLifecycle": {
+        "clipDeltaAfterDragStops": {
+          "annotationCancelled": 0,
+          "previewHidden": 0,
+          "previewUnmounted": 0,
+          "windowResignedKey": 0
+        },
+        "invalidSelectionFirstObservationMS": [
+          43.809125,
+          55.617834
+        ]
+      },
+      "top28": {
+        "afterReleaseDelta": 0,
+        "captureMillisecondsFromRelease": 41.294875,
+        "compressed": false,
+        "dispatchMilliseconds": 0.024875,
+        "distance": -240,
+        "edge": "top",
+        "firstMotionMilliseconds": 53.612167,
+        "heldMilliseconds": 430.483959,
+        "imagePayloadBase64Bytes": 840,
+        "inset": 28,
+        "netLiveMallocBytes": -35040,
+        "pages": [
+          19,
+          20
+        ],
+        "positions": [
+          0,
+          -24,
+          -48,
+          -72,
+          -96,
+          -120,
+          -144,
+          -168,
+          -192,
+          -216,
+          -240
+        ],
+        "positionSampleMilliseconds": [
+          8.454834,
+          53.612334,
+          95.016334,
+          122.588167,
+          168.654667,
+          215.074459,
+          255.91875,
+          288.950375,
+          336.64175,
+          372.120125,
+          418.385917
+        ],
+        "sourceRegions": [
+          {
+            "height": 28.5,
+            "page": 19,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 271.5
+          },
+          {
+            "height": 45,
+            "page": 20,
+            "width": 15,
+            "x": 92.50000000000001,
+            "y": 0
+          }
+        ],
+        "stayedStill": false,
+        "visibleControls": [
+          10,
+          10
+        ],
+        "visibleControlsAfter": 10,
+        "zoomPercent": 300
+      }
+    }
+  },
+  "warmupPairs": 1,
+  "pairOrders": [
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ]
+  ],
+  "pairs": [
+    {
+      "baseline": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.350834,
+          "compressed": false,
+          "dispatchMilliseconds": 0.03475,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 46.815292,
+          "heldMilliseconds": 426.709,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": 113696,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.039042,
+            46.815334,
+            94.707292,
+            130.819334,
+            165.491709,
+            213.69725,
+            257.991042,
+            293.792834,
+            329.892459,
+            378.033917,
+            402.576375
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.034083,
+          "compressed": false,
+          "dispatchMilliseconds": 0.147875,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.5465,
+          "heldMilliseconds": 428.554375,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7381312,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            18.433833,
+            48.546583,
+            93.715083,
+            139.521375,
+            173.738583,
+            220.091833,
+            241.312625,
+            286.763542,
+            332.27625,
+            368.382292,
+            416.521
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      },
+      "candidate": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 34.269333,
+          "compressed": false,
+          "dispatchMilliseconds": 0.082459,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 49.650583,
+          "heldMilliseconds": 420.722375,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -34576,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.072792,
+            49.650833,
+            95.037208,
+            136.549042,
+            173.436125,
+            211.050708,
+            244.207542,
+            298.81825,
+            338.801917,
+            383.424042,
+            410.437125
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 6.623291,
+          "compressed": false,
+          "dispatchMilliseconds": 0.144208,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 45.555,
+          "heldMilliseconds": 422.246,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7375216,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            35.966541,
+            45.55525,
+            88.406916,
+            133.795,
+            166.660666,
+            210.923583,
+            243.054916,
+            297.493875,
+            334.418083,
+            380.80725,
+            410.202875
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      }
+    },
+    {
+      "candidate": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 32.7485,
+          "compressed": false,
+          "dispatchMilliseconds": 0.057667,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 58.6685,
+          "heldMilliseconds": 430.435416,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -17328,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            10.801125,
+            58.668791,
+            82.820791,
+            130.997208,
+            179.150958,
+            215.295375,
+            249.849875,
+            298.024708,
+            331.99225,
+            368.095625,
+            411.001375
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 13.221333,
+          "compressed": false,
+          "dispatchMilliseconds": 0.139458,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 43.619417,
+          "heldMilliseconds": 424.461167,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7370256,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            23.742625,
+            43.619709,
+            97.847209,
+            125.411125,
+            178.644084,
+            219.765959,
+            253.162,
+            294.708042,
+            330.158709,
+            366.693875,
+            412.254
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      },
+      "baseline": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 32.100625,
+          "compressed": false,
+          "dispatchMilliseconds": 0.048792,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.205708,
+          "heldMilliseconds": 427.387417,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -166608,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.058958,
+            48.205792,
+            96.494583,
+            132.780042,
+            178.757292,
+            202.824208,
+            251.060875,
+            299.064208,
+            332.865708,
+            380.462,
+            415.332083
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.429375,
+          "compressed": false,
+          "dispatchMilliseconds": 0.157792,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 52.015,
+          "heldMilliseconds": 430.888333,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7506576,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            24.620833,
+            52.015083,
+            89.377042,
+            136.381542,
+            168.389333,
+            204.552375,
+            247.1555,
+            292.88125,
+            341.17375,
+            372.808167,
+            418.849792
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      }
+    },
+    {
+      "baseline": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.372084,
+          "compressed": false,
+          "dispatchMilliseconds": 0.043958,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 46.259083,
+          "heldMilliseconds": 431.041916,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": 32576,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.13425,
+            46.259583,
+            92.877416,
+            133.913375,
+            166.956791,
+            203.165458,
+            256.794916,
+            292.924041,
+            325.807833,
+            370.753625,
+            418.976166
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.620583,
+          "compressed": false,
+          "dispatchMilliseconds": 0.164875,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 45.066708,
+          "heldMilliseconds": 423.85225,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7381696,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            27.098667,
+            45.06675,
+            95.16625,
+            124.282833,
+            169.98225,
+            218.2955,
+            251.368833,
+            296.803792,
+            332.950375,
+            364.55175,
+            411.808125
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      },
+      "candidate": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 34.824625,
+          "compressed": false,
+          "dispatchMilliseconds": 0.041833,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.468833,
+          "heldMilliseconds": 426.579916,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -82992,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.140875,
+            48.468916,
+            96.940625,
+            133.12275,
+            168.092583,
+            202.406333,
+            250.593791,
+            284.631416,
+            337.783875,
+            372.507125,
+            405.232291
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.523791,
+          "compressed": false,
+          "dispatchMilliseconds": 0.218417,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 44.135375,
+          "heldMilliseconds": 429.005209,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7429296,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            26.365667,
+            44.135542,
+            93.729417,
+            126.579875,
+            171.944417,
+            206.268,
+            250.638959,
+            298.85025,
+            335.022875,
+            368.668709,
+            416.97075
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      }
+    },
+    {
+      "candidate": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.260709,
+          "compressed": false,
+          "dispatchMilliseconds": 0.049583,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.515708,
+          "heldMilliseconds": 424.387583,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -257872,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.054167,
+            48.51575,
+            84.71925,
+            120.886583,
+            165.279958,
+            213.53375,
+            250.519125,
+            291.056,
+            327.295125,
+            364.080958,
+            412.349917
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.804791,
+          "compressed": false,
+          "dispatchMilliseconds": 0.125458,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 46.0845,
+          "heldMilliseconds": 426.653917,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7420192,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            27.657875,
+            46.084625,
+            96.0805,
+            132.189833,
+            176.754,
+            201.0815,
+            249.333625,
+            285.572958,
+            333.71975,
+            369.951375,
+            418.245917
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      },
+      "baseline": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.375584,
+          "compressed": false,
+          "dispatchMilliseconds": 0.047541,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.231708,
+          "heldMilliseconds": 420.535333,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": 112704,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.060458,
+            48.231958,
+            96.381375,
+            132.48275,
+            180.68875,
+            204.82025,
+            250.878625,
+            299.016917,
+            332.343875,
+            372.39175,
+            408.501375
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.645209,
+          "compressed": false,
+          "dispatchMilliseconds": 0.140875,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 51.890875,
+          "heldMilliseconds": 422.927625,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7067856,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            21.137042,
+            51.891,
+            100.112959,
+            127.570417,
+            172.019584,
+            220.240875,
+            244.316834,
+            290.0315,
+            338.42175,
+            374.669125,
+            410.785375
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      }
+    },
+    {
+      "baseline": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.291292,
+          "compressed": false,
+          "dispatchMilliseconds": 0.053,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 46.189709,
+          "heldMilliseconds": 421.65225,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": 66560,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.111084,
+            46.189792,
+            92.263,
+            126.658209,
+            174.855125,
+            211.083792,
+            244.270875,
+            289.195292,
+            325.321042,
+            373.497667,
+            421.652209
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.507958,
+          "compressed": false,
+          "dispatchMilliseconds": 0.138291,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.322875,
+          "heldMilliseconds": 428.548083,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7440560,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            23.331333,
+            48.322958,
+            89.607583,
+            136.77825,
+            161.745666,
+            219.744875,
+            240.995291,
+            289.187458,
+            334.347541,
+            370.500875,
+            406.694416
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      },
+      "candidate": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.45,
+          "compressed": false,
+          "dispatchMilliseconds": 0.065459,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.228834,
+          "heldMilliseconds": 429.532875,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": 27152,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.076875,
+            48.229,
+            81.994084,
+            130.27275,
+            178.409,
+            214.565334,
+            249.795167,
+            297.937917,
+            339.901125,
+            374.970459,
+            419.809834
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.811542,
+          "compressed": false,
+          "dispatchMilliseconds": 0.136167,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 46.924625,
+          "heldMilliseconds": 425.955958,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7337904,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            28.108875,
+            46.924875,
+            91.242542,
+            133.661667,
+            179.29775,
+            215.401917,
+            247.909333,
+            284.486583,
+            332.628042,
+            368.72675,
+            413.848667
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      }
+    },
+    {
+      "candidate": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.271417,
+          "compressed": false,
+          "dispatchMilliseconds": 0.042083,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.137041,
+          "heldMilliseconds": 428.197166,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -36048,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.037625,
+            48.137125,
+            96.356125,
+            132.535083,
+            175.731,
+            213.478958,
+            259.931333,
+            291.288875,
+            334.742416,
+            370.89725,
+            416.164458
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.445,
+          "compressed": false,
+          "dispatchMilliseconds": 0.127834,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 45.695458,
+          "heldMilliseconds": 420.097292,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7361360,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            28.777333,
+            45.695667,
+            87.362875,
+            133.836,
+            169.092625,
+            211.456458,
+            246.685458,
+            294.862417,
+            327.333917,
+            371.93725,
+            408.043458
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      },
+      "baseline": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 31.394042,
+          "compressed": false,
+          "dispatchMilliseconds": 0.051666,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 53.486208,
+          "heldMilliseconds": 430.455916,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -26464,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            8.347958,
+            53.48625,
+            101.6995,
+            137.94975,
+            171.59025,
+            207.772708,
+            257.991083,
+            292.741333,
+            336.007666,
+            370.112208,
+            418.40525
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 11.149917,
+          "compressed": false,
+          "dispatchMilliseconds": 0.126625,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 48.470791,
+          "heldMilliseconds": 430.198958,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7374912,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            29.95225,
+            48.470875,
+            83.672833,
+            129.087291,
+            173.896666,
+            217.971,
+            242.7445,
+            300.193625,
+            324.363166,
+            370.834375,
+            406.12575
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      }
+    },
+    {
+      "baseline": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 33.231167,
+          "compressed": false,
+          "dispatchMilliseconds": 0.081417,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 45.179625,
+          "heldMilliseconds": 424.432042,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -125728,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            9.008875,
+            45.179709,
+            90.000125,
+            125.41375,
+            170.465042,
+            214.861417,
+            250.989125,
+            283.254542,
+            331.432334,
+            364.258959,
+            412.396459
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.250833,
+          "compressed": false,
+          "dispatchMilliseconds": 0.142708,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 46.06125,
+          "heldMilliseconds": 420.343625,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7480608,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            29.127417,
+            46.061458,
+            95.301708,
+            131.488667,
+            179.851292,
+            216.077,
+            243.864333,
+            292.020375,
+            326.443083,
+            374.609583,
+            408.31125
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      },
+      "candidate": {
+        "bottom20": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 41.177417,
+          "compressed": false,
+          "dispatchMilliseconds": 0.034042,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 57.47825,
+          "heldMilliseconds": 423.209208,
+          "imagePayloadBase64Bytes": 836,
+          "inset": 20,
+          "netLiveMallocBytes": -239232,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            12.0375,
+            57.478291,
+            93.581958,
+            127.387708,
+            174.323625,
+            206.64,
+            254.756458,
+            290.853708,
+            326.951041,
+            375.074833,
+            411.179041
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 30.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        },
+        "bottom28": {
+          "afterReleaseDelta": 0,
+          "captureMillisecondsFromRelease": 7.126542,
+          "compressed": false,
+          "dispatchMilliseconds": 0.154959,
+          "distance": 240,
+          "edge": "bottom",
+          "firstMotionMilliseconds": 41.238,
+          "heldMilliseconds": 427.8485,
+          "imagePayloadBase64Bytes": 828,
+          "inset": 28,
+          "netLiveMallocBytes": 7696352,
+          "pages": [
+            20,
+            21
+          ],
+          "positions": [
+            0,
+            24,
+            48,
+            72,
+            96,
+            120,
+            144,
+            168,
+            192,
+            216,
+            240
+          ],
+          "positionSampleMilliseconds": [
+            22.956708,
+            41.238208,
+            92.306125,
+            125.214708,
+            173.314708,
+            209.636042,
+            245.864667,
+            292.179167,
+            328.31575,
+            361.027583,
+            415.811
+          ],
+          "sourceRegions": [
+            {
+              "height": 45,
+              "page": 20,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 255
+            },
+            {
+              "height": 28.5,
+              "page": 21,
+              "width": 15,
+              "x": 92.50000000000001,
+              "y": 0
+            }
+          ],
+          "stayedStill": false,
+          "visibleControls": [
+            10,
+            10
+          ],
+          "visibleControlsAfter": 10,
+          "zoomPercent": 300
+        }
+      }
+    }
+  ],
+  "medians": {
+    "bottom28": {
+      "baseline": {
+        "dispatchMilliseconds": 0.142708,
+        "captureMillisecondsFromRelease": 7.507958,
+        "netLiveMallocBytes": 7381696,
+        "visibleControlsAfter": 10
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.139458,
+        "captureMillisecondsFromRelease": 7.523791,
+        "netLiveMallocBytes": 7375216,
+        "visibleControlsAfter": 10
+      },
+      "pairedDelta": {
+        "dispatchMilliseconds": -0.002123999999999987,
+        "captureMillisecondsFromRelease": -0.09679199999999977,
+        "netLiveMallocBytes": -6096,
+        "visibleControlsAfter": 0
+      }
+    },
+    "bottom20": {
+      "baseline": {
+        "dispatchMilliseconds": 0.048792,
+        "captureMillisecondsFromRelease": 41.291292,
+        "netLiveMallocBytes": 32576,
+        "visibleControlsAfter": 10
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.049583,
+        "captureMillisecondsFromRelease": 41.177417,
+        "netLiveMallocBytes": -36048,
+        "visibleControlsAfter": 10
+      },
+      "pairedDelta": {
+        "dispatchMilliseconds": 0.002042000000000002,
+        "captureMillisecondsFromRelease": 0.1587080000000043,
+        "netLiveMallocBytes": -113504,
+        "visibleControlsAfter": 0
+      }
+    }
+  }
+}

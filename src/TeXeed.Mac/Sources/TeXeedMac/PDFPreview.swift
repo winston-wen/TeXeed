@@ -133,6 +133,7 @@ final class PDFPreview: NSView {
         super.viewDidHide()
         secondaryPress = nil
         secondaryMenu?.cancel()
+        annotationOverlay.cancelDrag()
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
     }
 
@@ -140,6 +141,7 @@ final class PDFPreview: NSView {
         if let scroll = viewer.documentView?.enclosingScrollView { ReadingAutoScroll.stop(in: scroll) }
         if let window {
             NotificationCenter.default.removeObserver(self, name: NSWindow.didChangeScreenNotification, object: window)
+            NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: window)
         }
         if let pointerMonitor { NSEvent.removeMonitor(pointerMonitor) }
         pointerMonitor = nil
@@ -154,12 +156,18 @@ final class PDFPreview: NSView {
         guard let window else { return }
         NotificationCenter.default.addObserver(self, selector: #selector(previewScreenChanged),
                                                name: NSWindow.didChangeScreenNotification, object: window)
+        NotificationCenter.default.addObserver(self, selector: #selector(previewWindowResignedKey(_:)),
+                                               name: NSWindow.didResignKeyNotification, object: window)
         pointerMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged,
                                                                     .leftMouseUp, .rightMouseDown,
                                                                     .rightMouseUp, .otherMouseDown,
                                                                     .scrollWheel, .keyDown, .cursorUpdate]) { [weak self] event in
             self?.handlePreviewEvent(event) == true ? nil : event
         }
+    }
+
+    @objc private func previewWindowResignedKey(_ notification: Notification) {
+        annotationOverlay.cancelDrag()
     }
 
     func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool, compress: Bool = true) {
@@ -1480,6 +1488,10 @@ private final class PDFAnnotationOverlay: NSView {
         needsDisplay = true
     }
 
+    func cancelDrag() {
+        if isDragging { clearSelection() }
+    }
+
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow == nil { clearSelection() }
         super.viewWillMove(toWindow: newWindow)
@@ -1509,16 +1521,11 @@ private final class PDFAnnotationOverlay: NSView {
     func dragSelection(to windowPoint: CGPoint) {
         lastDragLocation = windowPoint
         updateSelection(at: windowPoint)
-        if selectedRegion != nil, let clip = viewer?.documentView?.enclosingScrollView?.contentView,
-           scrollDirection(at: windowPoint, in: clip) != 0 {
-            if autoScroll == nil {
-                let timer = Timer(timeInterval: 0.04, target: self, selector: #selector(scrollAtEdge), userInfo: nil, repeats: true)
-                autoScroll = timer
-                RunLoop.main.add(timer, forMode: .common)
-            }
-        } else {
-            stopAutoScroll()
-        }
+        guard selectedRegion != nil, autoScroll == nil else { return }
+        // Keep the same timer phase as the drag crosses in and out of the edge band.
+        let timer = Timer(timeInterval: 0.04, target: self, selector: #selector(scrollAtEdge), userInfo: nil, repeats: true)
+        autoScroll = timer
+        RunLoop.main.add(timer, forMode: .common)
     }
 
     func finishSelection(at windowPoint: CGPoint) {
@@ -1569,16 +1576,13 @@ private final class PDFAnnotationOverlay: NSView {
     }
 
     @objc private func scrollAtEdge() {
-        guard let point = lastDragLocation, let scroll = viewer?.documentView?.enclosingScrollView else {
+        guard isDragging, let point = lastDragLocation, let scroll = viewer?.documentView?.enclosingScrollView else {
             stopAutoScroll()
             return
         }
         let clip = scroll.contentView
         let direction = scrollDirection(at: point, in: clip)
-        guard direction != 0 else {
-            stopAutoScroll()
-            return
-        }
+        guard direction != 0 else { return }
         let step = abs(clip.convert(NSSize(width: 0, height: 24), from: self).height)
         let amount = direction * (clip.isFlipped ? step : -step)
         let target = clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: amount))

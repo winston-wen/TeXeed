@@ -102,7 +102,7 @@ Mac 队列与正文使用同一次文档保存交接消息。两端以本地模�
 
 右键、双指轻点或 Control 点按 PDF，菜单就地提供「跳转到源码」和「AI 圈点」。圈点期间仍用同一个手势打开菜单，用「结束 AI 圈点」或 Esc 退出。先框选再右键确认，或先进入圈点模式再框选，都在发起的预览中打开批注。项目、源码、对话与标签条各自处理右键。系统打开和保存对话框保留系统行为。 [AppKit 原生复测，使用 --marking-menu](../tests/TeXeed.Mac.Tests/pdf_annotation_pins_native/run.py)
 
-框选 PDF 时，指针停在距阅读视口上缘或下缘不足 32 点的位置，选区会随滚动继续延伸。每 40 毫秒移动 24 个视口点，缩放时保持同样的屏幕步幅。松开鼠标后停止，跨页所选区块按原 PDF 的页码和坐标保存。 [原生框选复测](../tests/TeXeed.Mac.Tests/pdf_selection_edge_native/run.py)
+框选 PDF 时，从形成有效选区开始，每 40 毫秒检查指针位置。距阅读视口上缘或下缘不足 32 点时，每步移动 24 个视口点，选区随之延伸。沿同一次拖动离开边缘再返回时，沿用已有的计时节奏。松开鼠标、窗口失焦、预览隐藏或卸载时结束自动滚动。跨页选区按原 PDF 的页码和坐标保存。 [原生框选复测](../tests/TeXeed.Mac.Tests/pdf_selection_edge_native/run.py)
 
 Windows 与 Mac 用同一 60 页 PDF 验证了 24 点步幅、32 点触边阈值和松手后停止。完整页面下，距边缘 28 点停留约 420 ms，Windows 移动 192 点，Mac 移动 240 点。两端向上圈到第 19、20 页，向下圈到第 20、21 页。 [Windows 样本](../tests/performance-baselines/macos-pdf-selection-edge-20261206/windows-2235abb.json) · [Mac 样本](../tests/performance-baselines/macos-pdf-selection-edge-20261206/native.json)
 
@@ -438,7 +438,7 @@ Mac 的「文件 → 打印与预览」支持阅读当前页、视口裁切、�
 
 两端用同一三页彩色 PDF，在输入 `3,1` 后立即按 Control+P，光标仍在输入框时已提交第 3 页绿色、第 1 页红色的两张纵向 A4。重复按键事件均未追加任务。Windows 原版生成了本地 XPS，Mac 原生探针将实际排版所得 PDF 暂存为本地文件。 [Windows 原版](../tests/performance-baselines/macos-print-submit-shortcut-20261206/windows-2235abb.json) · [Mac 原生快捷键复测](../tests/TeXeed.Mac.Tests/print_submit_shortcut_native/run.py)
 
-「双面方式」提供单面和两种手动翻面，安装的打印队列报告支持某种翻面方式才会出现相应的自动选项。手动翻面默认逆序输出背面，选择短边时默认将背面旋转 180°。可以在排版窗口及开始打印背面之前调整这两项。未安装打印队列时，仍可预览和保存排版 PDF。
+「双面方式」提供单面和两种手动翻面，安装的打印队列报告支持某种翻面方式才会出现相应的自动选项。提交正面后，在放回纸张的提示里选择背面逆序和旋转。每次都默认勾选背面逆序，短边翻面另默认勾选旋转 180°。未安装打印队列时，仍可预览和保存排版 PDF。 [放纸提示和排版复测](../tests/performance-baselines/macos-print-refeed-only-20261206/)
 
 手动双面提示出现后，按 Esc 或点击「取消背面」只取消背面的后续提交。已提交的正面仍可在打印队列中查看。 [正反面及取消复测](../tests/performance-baselines/macos-print-manual-duplex-escape-20261206/)
 

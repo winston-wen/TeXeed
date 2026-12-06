@@ -29,7 +29,7 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
-def compile_probe(output, revision=None, probe_file=HERE / "Probe.swift"):
+def compile_probe(output, revision=None, probe_file=HERE / "Probe.swift", capture_export=False):
     source_folder = output.parent / f"{output.name}-sources"
     source_folder.mkdir()
     for name in SOURCES:
@@ -47,6 +47,13 @@ def compile_probe(output, revision=None, probe_file=HERE / "Probe.swift"):
             text = (text[:before_transport] +
                     "        try await PrintShortcutProbe.record(source: source, faces: faces, settings: settings)" +
                     text[after_transport:])
+            if capture_export:
+                text = replace_once(text, "            let panel = NSSavePanel()",
+                                    "            if let destination = PrintShortcutProbe.exportDestination() {\n"
+                                    "                writeExport(to: destination, source: source, faces: output, settings: settings)\n"
+                                    "                return\n"
+                                    "            }\n"
+                                    "            let panel = NSSavePanel()")
         elif name == "PDFPrintDevice.swift":
             queue_lookup = "        guard let printer = NSPrinter(name: name) else { return nil }"
             text = replace_once(text, queue_lookup, f'        if name == "{QUEUE}" {{ return nil }}\n' + queue_lookup)

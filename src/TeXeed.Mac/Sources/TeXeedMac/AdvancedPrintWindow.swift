@@ -70,8 +70,6 @@ import UniformTypeIdentifiers
     private let copies = AdvancedPrintWindow.field("1")
     private let collate = NSButton(checkboxWithTitle: "逐份打印", target: nil, action: nil)
     private let duplex = NSPopUpButton()
-    private let reverseBacks = NSButton(checkboxWithTitle: "背面逆序", target: nil, action: nil)
-    private let rotateBacks = NSButton(checkboxWithTitle: "背面旋转 180°", target: nil, action: nil)
     private let status = NSTextField(wrappingLabelWithString: "")
     private let sheetInfo = NSTextField(wrappingLabelWithString: "")
     private let faceNumber = AdvancedPrintWindow.field("1")
@@ -88,7 +86,6 @@ import UniformTypeIdentifiers
     private var multipleControls: NSView?
     private var bookletControls: NSView?
     private var posterControls: NSView?
-    private var manualControls: NSView?
 
     init(source: PDFPrintSource, asSheet: Bool = false) {
         self.source = source
@@ -214,10 +211,9 @@ import UniformTypeIdentifiers
         duplex.setAccessibilityLabel("双面方式")
         let advanced = NSButton(title: "高级打印设置…", target: self, action: #selector(showAdvancedSettings))
         group("输出", rows: [row("内容", content), row("份数", copies, collate), row("颜色", gray, advanced), row("双面", duplex)])
-        manualControls = conditional([reverseBacks, rotateBacks])
 
         let buttons: [NSControl] = [device, reverse, mode, scaleMode, nUp, order, border, binding, bookletSide,
-            cutMarks, orientation, sourcePaper, gray, content, collate, duplex, reverseBacks, rotateBacks] + scope + parity
+            cutMarks, orientation, sourcePaper, gray, content, collate, duplex] + scope + parity
         for button in buttons {
             button.target = self
             button.action = #selector(optionChanged(_:))
@@ -439,14 +435,7 @@ import UniformTypeIdentifiers
             deviceTemplate = nil
             refreshDuplexChoices()
         }
-        if sender === duplex {
-            let selected = selectedDuplex
-            if selected != duplexChoice, selected.isManual {
-                reverseBacks.state = .on
-                rotateBacks.state = selected == .manualShortEdge ? .on : .off
-            }
-            duplexChoice = selected
-        }
+        if sender === duplex { duplexChoice = selectedDuplex }
         if sender === gray { outputColor = gray.state == .on ? .gray : .color }
         if sender === device || sender === duplex { updateButtons() }
         scheduleRefresh()
@@ -492,7 +481,6 @@ import UniformTypeIdentifiers
         update = nil
         imageUpdate?.cancel()
         updateLayoutControls()
-        manualControls?.isHidden = !selectedDuplex.isManual
         range.isEnabled = !busy
         do {
             let requested = try readOptions()
@@ -582,8 +570,6 @@ import UniformTypeIdentifiers
         settings.copies = Int(count)
         settings.collate = collate.state == .on
         settings.duplex = selectedDuplex
-        settings.reverseBacks = reverseBacks.state == .on
-        settings.rotateBacks = rotateBacks.state == .on
         return settings
     }
 
@@ -767,7 +753,7 @@ import UniformTypeIdentifiers
                     let split = PDFPrintPlan.manualFaces(output, reverseBacks: false, rotateBacks: false)
                     try await submit(source: source, faces: split.fronts, settings: settings, profiles: matchedProfiles, duplex: .single)
                     try Task.checkCancellation()
-                    let confirmed = await confirmManualDuplex(pages: split.fronts.count, settings: settings)
+                    let confirmed = await confirmManualDuplex(pages: split.fronts.count, duplex: settings.duplex)
                     guard let confirmed else { throw CancellationError() }
                     try Task.checkCancellation()
                     let backs = PDFPrintPlan.manualFaces(output, reverseBacks: confirmed.reverse, rotateBacks: confirmed.rotate).backs
@@ -793,18 +779,19 @@ import UniformTypeIdentifiers
         }
     }
 
-    private func confirmManualDuplex(pages: Int, settings: PDFPrintOptions) async -> (reverse: Bool, rotate: Bool)? {
+    private func confirmManualDuplex(pages: Int, duplex: PDFPrintDuplex) async -> (reverse: Bool, rotate: Bool)? {
         guard let window else { return nil }
         let alert = NSAlert()
         alert.messageText = "请放回打印纸，准备打印背面"
-        let edge = settings.duplex == .manualShortEdge ? "短边" : "长边"
+        let shortEdge = duplex == .manualShortEdge
+        let edge = shortEdge ? "短边" : "长边"
         alert.informativeText = "\(pages) 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按\(edge)翻转。"
         alert.addButton(withTitle: "打印背面")
         alert.addButton(withTitle: "取消背面").keyEquivalent = "\u{1b}"
         let reverse = NSButton(checkboxWithTitle: "背面逆序", target: nil, action: nil)
         let rotate = NSButton(checkboxWithTitle: "背面旋转 180°", target: nil, action: nil)
-        reverse.state = settings.reverseBacks ? .on : .off
-        rotate.state = settings.rotateBacks ? .on : .off
+        reverse.state = .on
+        rotate.state = shortEdge ? .on : .off
         let accessory = NSStackView(views: [reverse, rotate])
         accessory.orientation = .vertical
         accessory.alignment = .leading

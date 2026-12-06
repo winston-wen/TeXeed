@@ -34,8 +34,12 @@ def build(binary, revision=None):
                         *swift, HERE / "Probe.swift", "-o", binary], check=True, stdout=log, stderr=log, timeout=210)
 
 
-def trial(binary, fixture, output, bridge, *, baseline=False, formal=False):
-    flags = (["--baseline"] if baseline else []) + (["--formal"] if formal else [])
+def trial(binary, fixture, output, bridge, *, baseline=False, formal=False, phase=False):
+    flags = ["--phase"] if phase else []
+    if baseline:
+        flags.append("--legacy-phase" if phase else "--baseline")
+    if formal:
+        flags.append("--formal")
     env = dict(os.environ, TEXEED_MAC_BRIDGE=str(bridge), TEXEED_HOME=str(output.with_suffix(".core")))
     run = subprocess.run([binary, fixture, *flags], capture_output=True, text=True, timeout=35, env=env)
     output.write_text(run.stdout + run.stderr)
@@ -49,6 +53,7 @@ def main():
     parser.add_argument("--baseline", metavar="REVISION")
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=0)
+    parser.add_argument("--phase", action="store_true", help="Compare timer activation while a valid selection moves through the center and the edge")
     parser.add_argument("--reuse-binaries", type=Path)
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-pdf-selection-edge")
     args = parser.parse_args()
@@ -71,7 +76,7 @@ def main():
 
     def run_trial(version, label, formal=False):
         return trial(binaries / version, fixture, run / f"{label}-{version}.log", bridge,
-                     baseline=version == "baseline", formal=formal)
+                     baseline=version == "baseline", formal=formal, phase=args.phase)
 
     results = {
         "fixtureSHA256": FIXTURE_HASH,
@@ -87,6 +92,8 @@ def main():
                     "then wait 115 ms to check autoscroll has stopped. The positive control at 20 points scrolls in both builds.",
         "functional": {version: run_trial(version, "function") for version in versions},
     }
+    if args.phase:
+        results["scenario"] += " Also compare the first step after a valid central drag enters the edge band and after a short retreat and reentry."
     if args.pairs:
         for version in versions:
             run_trial(version, "warmup", formal=True)
@@ -104,7 +111,7 @@ def main():
                         sample[name][scenario][metric] if name != "pairedDelta"
                         else sample["candidate"][scenario][metric] - sample["baseline"][scenario][metric]
                         for sample in pairs)
-                    for metric in METRICS
+                    for metric in (*METRICS, "visibleControlsAfter")
                 }
                 for name in (*versions, "pairedDelta")
             }

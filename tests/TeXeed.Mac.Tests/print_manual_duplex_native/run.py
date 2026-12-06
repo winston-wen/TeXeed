@@ -18,14 +18,16 @@ TRANSPORT_HARNESS = HERE.parent / "print_submit_shortcut_native" / "run.py"
 SPEC = importlib.util.spec_from_file_location("print_test_transport", TRANSPORT_HARNESS)
 TRANSPORT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(TRANSPORT)
-METRICS = ("refeedMs", "dispatchMs", "finishedMs", "settledMs", "liveBytes", "visibleControls")
+METRICS = ("refeedMs", "dispatchMs", "finishedMs", "settledMs", "liveBytes", "visibleControls", "visibleParentControls")
 
 
-def run(binary, fixture, output, action, baseline=False, measure=False):
+def run(binary, fixture, output, action, baseline=False, measure=False, baseline_has_escape=False):
     output.mkdir()
     preferences = output / "preferences"
     preferences.mkdir()
     flags = (["--baseline"] if baseline else []) + (["--measure"] if measure else [])
+    if baseline and not baseline_has_escape:
+        flags.append("--broken-escape")
     env = dict(os.environ, CFFIXED_USER_HOME=str(preferences))
     result = subprocess.run([binary, fixture, output, action, *flags], env=env,
                             capture_output=True, text=True, timeout=20)
@@ -40,6 +42,7 @@ def main():
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=TRANSPORT.ROOT / "artifacts/macos-print-manual-duplex")
     parser.add_argument("--baseline", metavar="REVISION")
+    parser.add_argument("--baseline-has-escape", action="store_true", help="Compare with a build that already cancels the refeed sheet on Escape")
     parser.add_argument("--reuse-probes", type=Path)
     parser.add_argument("--pairs", type=int, default=0)
     options = parser.parse_args()
@@ -57,23 +60,29 @@ def main():
     candidate = binary_root / "candidate"
     before = binary_root / "before"
     if not options.reuse_probes:
-        TRANSPORT.compile_probe(candidate, probe_file=HERE / "Probe.swift")
+        TRANSPORT.compile_probe(candidate, probe_file=HERE / "Probe.swift", capture_export=True)
         if options.baseline:
-            TRANSPORT.compile_probe(before, options.baseline, probe_file=HERE / "Probe.swift")
+            TRANSPORT.compile_probe(before, options.baseline, probe_file=HERE / "Probe.swift", capture_export=True)
     variants = [("candidate", candidate, False)]
     if options.baseline:
         variants.insert(0, ("before", before, True))
     if options.reuse_probes:
         prior = json.loads((binary_root / "native.json").read_text())
-        if prior["baseline"] != options.baseline or prior["fixtureSHA256"] != TRANSPORT.SHARED_DIGEST:
+        if (prior["baseline"] != options.baseline or prior["fixtureSHA256"] != TRANSPORT.SHARED_DIGEST
+                or prior["baselineHasEscape"] != options.baseline_has_escape):
             parser.error("reused probes must have been verified with the same baseline and fixture")
         functional = prior["functional"]
     else:
         functional = {
-            action: {name: run(binary, source, output / f"{action}-{name}", action, baseline=baseline)
+            action: {name: run(binary, source, output / f"{action}-{name}", action,
+                               baseline=baseline, baseline_has_escape=options.baseline_has_escape)
                      for name, binary, baseline in variants}
-            for action in ("confirm", "cancel", "escape")
+            for action in ("confirm", "cancel", "escape", "override", "long-cancel")
         }
+        if options.baseline:
+            for field in ("previewSHA256", "exportPixelsSHA256", "colors"):
+                if functional["override"]["before"][field] != functional["override"]["candidate"][field]:
+                    raise RuntimeError(f"Preview, export or local print output changed for {field}")
     samples, differences = {}, {}
     if options.pairs:
         for action in ("confirm", "cancel"):
@@ -82,7 +91,8 @@ def main():
                 order = variants[::(-1 if index % 2 else 1)]
                 pair = {}
                 for name, binary, baseline in order:
-                    result = run(binary, source, output / f"{action}-{index}-{name}", action, baseline, measure=True)
+                    result = run(binary, source, output / f"{action}-{index}-{name}", action,
+                                 baseline=baseline, measure=True, baseline_has_escape=options.baseline_has_escape)
                     pair[name] = {key: result[key] for key in METRICS}
                 if index:
                     pairs.append(pair)
@@ -94,6 +104,7 @@ def main():
     if hashlib.sha256(source.read_bytes()).hexdigest() != TRANSPORT.SHARED_DIGEST:
         raise RuntimeError("The source PDF was changed")
     report = {"fixtureSHA256": TRANSPORT.SHARED_DIGEST, "baseline": options.baseline,
+              "baselineHasEscape": options.baseline_has_escape,
               "macOS": platform.mac_ver()[0], "architecture": platform.machine(), "physicalJobs": 0,
               "functional": functional, "samples": samples, "pairedMedianChange": differences}
     (output / "native.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")

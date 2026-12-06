@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import CryptoKit
 
 @MainActor @main struct PrintShortcutProbe {
     struct Failure: LocalizedError { let errorDescription: String? }
@@ -9,7 +10,14 @@ import CoreGraphics
     }
     static var destination: URL!
     static var jobs: [Job] = []
+    static var exports: [URL] = []
     static var checksPixels = true
+
+    static func exportDestination() -> URL? {
+        let url = destination.appendingPathComponent("export-\(exports.count + 1).pdf")
+        exports.append(url)
+        return url
+    }
 
     static func record(source: PDFPrintSource, faces: [PDFPrintFace], settings: PDFPrintOptions) async throws {
         let url = destination.appendingPathComponent("job-\(jobs.count+1).pdf")
@@ -34,7 +42,8 @@ import CoreGraphics
                 destination = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
                 checksPixels = !CommandLine.arguments.contains("--measure")
                 let evidence = try await run(URL(fileURLWithPath: CommandLine.arguments[1]), action: CommandLine.arguments[3],
-                                             baseline: CommandLine.arguments.contains("--baseline"))
+                                             baseline: CommandLine.arguments.contains("--baseline"),
+                                             brokenEscape: CommandLine.arguments.contains("--broken-escape"))
                 print(String(decoding: try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys]), as: UTF8.self))
                 exit(0)
             } catch {
@@ -45,7 +54,7 @@ import CoreGraphics
         app.run()
     }
 
-    static func run(_ fixture: URL, action: String, baseline: Bool) async throws -> [String: Any] {
+    static func run(_ fixture: URL, action: String, baseline: Bool, brokenEscape: Bool) async throws -> [String: Any] {
         let app = NSApplication.shared
         try check(app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited), "Cannot prohibit activation")
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
@@ -90,11 +99,68 @@ import CoreGraphics
         collate.state = .off
         _ = collate.sendAction(collate.action, to: collate.target)
         let duplex = try need(controls.compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles.contains("手动 · 短边") }, "manual short edge")
-        duplex.selectItem(withTitle: "手动 · 短边")
+        let shortEdge = action != "long-cancel"
+        let manualMode: PDFPrintDuplex = shortEdge ? .manualShortEdge : .manualLongEdge
+        let customBacks = action == "override"
+        let confirms = action == "confirm" || customBacks
+        duplex.selectItem(withTitle: shortEdge ? "手动 · 短边" : "手动 · 长边")
         _ = duplex.sendAction(duplex.action, to: duplex.target)
         try await wait("Manual settings") {
             guard let opts: PDFPrintOptions = property("options", on: controller) else { return false }
-            return opts.duplex == .manualShortEdge && opts.copies == 2 && !opts.collate && opts.range == "3,1,2" && printButton.isEnabled
+            return opts.duplex == manualMode && opts.copies == 2 && !opts.collate && opts.range == "3,1,2" && printButton.isEnabled
+        }
+        let parentChoices = controls.compactMap { $0 as? NSButton }
+            .filter { ["背面逆序", "背面旋转 180°"].contains($0.title) && !$0.isHiddenOrHasHiddenAncestor }
+        try check(parentChoices.count == (baseline ? 2 : 0), "Unexpected duplicate back-side controls in the print window")
+        window.contentView?.layoutSubtreeIfNeeded()
+        let visibleParentControls = controls.filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        var previewSHA: String?
+        var exportSHA: String?
+        if customBacks {
+            let preview = try need(views(window.contentView).first { $0.accessibilityLabel() == "打印纸张预览" }, "print preview")
+            let export = try button("保存排版 PDF…")
+            let exportAction = try need(export.action, "export action")
+            func settledRaster(replacing old: CGImage?) async throws -> CGImage {
+                try await wait("Fresh print raster") {
+                    guard let image: CGImage = property("image", on: preview) else { return false }
+                    return image !== old
+                }
+                return try need(property("image", on: preview), "preview image")
+            }
+            func exportPixels() async throws -> [[UInt8]] {
+                let count = exports.count
+                try check(app.sendAction(exportAction, to: export.target, from: export), "Export action did not dispatch")
+                try await wait("Direct layout PDF") {
+                    exports.count == count + 1 && export.isEnabled &&
+                              FileManager.default.fileExists(atPath: exports[count].path)
+                }
+                return try pixels(exports[count])
+            }
+            let initialRaster: CGImage? = property("image", on: preview)
+            try button("刷新").performClick(nil)
+            let original = try await settledRaster(replacing: initialRaster)
+            let originalBytes = try need(original.dataProvider?.data, "original preview bytes") as Data
+            let firstExport = try await exportPixels()
+            if baseline {
+                let beforeToggle: CGImage = try need(property("image", on: preview), "preview before toggling")
+                for control in parentChoices {
+                    control.state = .off
+                    _ = control.sendAction(control.action, to: control.target)
+                }
+                try await wait("Old parent choices propagated") {
+                    guard let configured: PDFPrintOptions = property("options", on: controller) else { return false }
+                    return (property("reverseBacks", on: configured) as Bool?) == false &&
+                        (property("rotateBacks", on: configured) as Bool?) == false
+                }
+                let refreshed = try await settledRaster(replacing: beforeToggle)
+                let bytes = try need(refreshed.dataProvider?.data, "refreshed preview bytes") as Data
+                try check(bytes == originalBytes, "The old parent controls changed the preview")
+            }
+            let secondExport = try await exportPixels()
+            try check(secondExport == firstExport && firstExport.map(classify) ==
+                ["green","red","green","red","blue","white","blue","white"], "Direct PDF export changed layout order or pixels")
+            previewSHA = hash([originalBytes])
+            exportSHA = hash(firstExport.map { Data($0) })
         }
         let printAction = try need(printButton.action, "print action")
         let refeedStart = ProcessInfo.processInfo.systemUptime
@@ -109,9 +175,11 @@ import CoreGraphics
         let rotate = try need(fields.first { $0.title == "背面旋转 180°" }, "rotate backs")
         let approve = try need(fields.first { $0.title == "打印背面" }, "approve backs")
         let cancel = try need(fields.first { $0.title == "取消背面" }, "cancel backs")
-        try check(reverse.state == .on && rotate.state == .on, "Short edge did not offer reverse and rotation by default")
+        let usingParentOverrides = customBacks && baseline
+        try check((reverse.state == .on) == !usingParentOverrides && (rotate.state == .on) == (shortEdge && !usingParentOverrides),
+                  "Wrong refeed defaults")
         let texts = views(child.contentView).compactMap { ($0 as? NSTextField)?.stringValue }
-        try check(texts.contains { $0.contains("4 张纸") && $0.contains("短边") }, "Wrong paper count or edge in the prompt")
+        try check(texts.contains { $0.contains("4 张纸") && $0.contains(shortEdge ? "短边" : "长边") }, "Wrong paper count or edge in the prompt")
         try check(pages(jobs[0]) == [3,3,2,2] && jobs[0].faces.allSatisfy { !$0.rotate180 }, "Wrong front grouping")
         child.contentView?.layoutSubtreeIfNeeded()
         let controlsBefore = views(child.contentView).filter { $0 is NSControl && !$0.visibleRect.isEmpty && !$0.isHiddenOrHasHiddenAncestor }.count
@@ -119,9 +187,13 @@ import CoreGraphics
         var escapeClosed: Bool?
         let heapBefore = heapBytes()
         let actionStart = ProcessInfo.processInfo.systemUptime
-        if action == "confirm" {
+        if confirms {
+            if customBacks && !baseline {
+                reverse.performClick(nil)
+                rotate.performClick(nil)
+            }
             approve.performClick(nil)
-        } else if action == "cancel" {
+        } else if action != "escape" {
             cancel.performClick(nil)
         } else {
             let escape = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
@@ -132,7 +204,7 @@ import CoreGraphics
             if !handled { child.sendEvent(escape) }
             try await Task.sleep(for: .milliseconds(200))
             escapeClosed = window.attachedSheet == nil
-            try check(escapeClosed == !baseline && handled == !baseline, "Unexpected Escape handling")
+            try check(escapeClosed == !brokenEscape && handled == !brokenEscape, "Unexpected Escape handling")
             if escapeClosed != true { cancel.performClick(nil) }
         }
         let dispatchMs = (ProcessInfo.processInfo.systemUptime - actionStart) * 1_000
@@ -141,33 +213,67 @@ import CoreGraphics
         try await Task.sleep(for: .milliseconds(40))
         let settledMs = (ProcessInfo.processInfo.systemUptime - actionStart) * 1_000
         let liveBytes = heapBytes() - heapBefore
-        if action == "confirm" {
-            try check(jobs.count == 2 && pages(jobs[1]) == [0,0,1,1] && jobs[1].faces.allSatisfy(\.rotate180), "Wrong back grouping")
+        if confirms {
+            let expected = customBacks ? [1,1,0,0] : [0,0,1,1]
+            try check(jobs.count == 2 && pages(jobs[1]) == expected &&
+                      jobs[1].faces.allSatisfy { $0.rotate180 == !customBacks }, "Wrong back grouping or orientation")
         } else { try check(jobs.count == 1, "Cancelled backs still staged a job") }
         try checkForeground()
         let status: NSTextField? = property("status", on: controller)
-        try check(status?.stringValue.contains(action == "confirm" ? "已提交" : "已取消后续操作") == true,
+        try check(status?.stringValue.contains(confirms ? "已提交" : "已取消后续操作") == true,
                   "Print status did not match the chosen action")
         var result: [String: Any] = ["action":action,"papers":4,"prompt":texts,"pages":jobs.map(pages),
             "rotate180":jobs.map { $0.faces.map(\.rotate180) },"cancelKey":cancel.keyEquivalent,
             "escapeHandled":keyEquivalentHandled.map { $0 as Any } ?? NSNull(),
             "escapeClosed":escapeClosed.map { $0 as Any } ?? NSNull(),"status":status?.stringValue ?? "",
             "refeedMs":refeedMs,"dispatchMs":dispatchMs,"finishedMs":finishedMs,"settledMs":settledMs,
-            "liveBytes":liveBytes,"visibleControls":controlsBefore,"foregroundChanged":false]
-        if checksPixels { try checkLocalPDFs(&result) }
+            "liveBytes":liveBytes,"visibleControls":controlsBefore,"visibleParentControls":visibleParentControls,
+            "parentControls":parentChoices.count,"foregroundChanged":false]
+        if checksPixels { try checkLocalPDFs(&result, rotates: !customBacks) }
+        if customBacks {
+            result["previewSHA256"] = previewSHA
+            result["exportPixelsSHA256"] = exportSHA
+            try check(app.sendAction(printAction, to: printButton.target, from: printButton), "Reprint did not dispatch")
+            try await wait("Reopened paper refeed sheet") { window.attachedSheet != nil && jobs.count == 3 }
+            let next = try need(window.attachedSheet, "no second refeed sheet")
+            next.alphaValue = 0
+            let buttons = views(next.contentView).compactMap { $0 as? NSButton }
+            let defaults = try ["背面逆序", "背面旋转 180°"].map { title in
+                try need(buttons.first { $0.title == title }, title).state == .on
+            }
+            try check(defaults == [!baseline,!baseline], "A new job did not use its refeed defaults")
+            try need(buttons.first { $0.title == "取消背面" }, "second cancel").performClick(nil)
+            try await wait("Closed repeated refeed sheet") { window.attachedSheet == nil && printButton.isEnabled }
+            try check(jobs.count == 3 && pages(jobs[2]) == [3,3,2,2], "Cancelled repeat sent a back job")
+            try checkForeground()
+            result["repeatedDefaults"] = defaults
+        }
         return result
     }
 
-    static func checkLocalPDFs(_ result: inout [String: Any]) throws {
+    static func hash(_ buffers: [Data]) -> String {
+        var digest = SHA256()
+        for buffer in buffers { digest.update(data: buffer) }
+        return digest.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func checkLocalPDFs(_ result: inout [String: Any], rotates: Bool) throws {
         let colors = try jobs.map { try pixels($0.url).map(classify) }
         try check(colors[0] == ["green","green","blue","blue"], "Front PDF page colors changed")
         result["colors"] = colors
         guard jobs.count == 2 else { return }
-        try check(colors[1] == ["white","white","red","red"], "Back PDF page colors or padding changed")
+        let expected = rotates ? ["white","white","red","red"] : ["red","red","white","white"]
+        try check(colors[1] == expected, "Back PDF page colors or padding changed")
         let unrotated = try pixels(destination.appendingPathComponent("unrotated-reference.pdf"))
         let back = try pixels(jobs[1].url)
-        let original = unrotated[2]
-        let actual = back[2]
+        let index = rotates ? 2 : 0
+        let original = unrotated[index]
+        let actual = back[index]
+        if !rotates {
+            try check(actual == original, "The customized back should remain upright")
+            result["uprightPixelsMatch"] = true
+            return
+        }
         var flipped = [UInt8]()
         for pixel in (0..<(96 * 96)).reversed() {
             let start = pixel * 4

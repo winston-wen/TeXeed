@@ -22,7 +22,7 @@ private enum Probe {
         }
         #endif
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        guard app.activationPolicy() == .prohibited || app.setActivationPolicy(.prohibited) else { exit(2) }
         Task { @MainActor in
             do {
                 if args.first == "--fixture" {
@@ -93,6 +93,7 @@ private enum Probe {
 
     @MainActor private static func run(sourceURL: URL, outputURL: URL, baseline: Bool) async throws {
         try require(NSPrinter.printerNames.isEmpty, "The printer-free fixture requires no configured printers")
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let source = try PDFPrintSource(data: Data(contentsOf: sourceURL), title: "三页打印", readingPage: 1,
                                         visiblePageRect: CGRect(x: 100, y: 100, width: 200, height: 120),
                                         originalURL: sourceURL)
@@ -101,6 +102,7 @@ private enum Probe {
         let controller = AdvancedPrintWindow(source: source)
         let window = try unwrap(controller.window, "No print window")
         let content = try unwrap(window.contentView, "No print controls")
+        window.alphaValue = 0
         window.orderBack(nil)
         defer { window.close() }
         content.layoutSubtreeIfNeeded()
@@ -114,8 +116,6 @@ private enum Probe {
         func button(_ title: String) throws -> NSButton {
             try unwrap(controls.compactMap { $0 as? NSButton }.first { $0.title == title }, "Missing \(title)")
         }
-        let reverse = try button("背面逆序")
-        let rotate = try button("背面旋转 180°")
         let printButton = try button("打印")
         let export = try button("保存排版 PDF…")
         let longs = baseline ? "手动双面 · 长边" : "手动 · 长边"
@@ -124,8 +124,11 @@ private enum Probe {
             : ["单面", longs, shorts]
         try require(popup.itemTitles == expectedModes, "Unexpected duplex choices: \(popup.itemTitles)")
         try require(!printButton.isEnabled && export.isEnabled, "Offline preview must permit PDF export only")
-        try require(reverse.isHiddenOrHasHiddenAncestor && rotate.isHiddenOrHasHiddenAncestor,
-                    "Manual switches should start hidden")
+        func raster() throws -> Data {
+            let image: CGImage = try unwrap(value("image", on: view), "No preview raster")
+            return try unwrap(image.dataProvider?.data, "No preview raster bytes") as Data
+        }
+        let initialRaster = try raster()
 
         func visibleControls() -> Int {
             content.layoutSubtreeIfNeeded()
@@ -147,22 +150,16 @@ private enum Probe {
         }
 
         let long = try await change(popup, choosing: longs)
-        try require(!reverse.isHiddenOrHasHiddenAncestor && !rotate.isHiddenOrHasHiddenAncestor,
-                    "The manual switches should be visible")
-        try require((reverse.state == .on) == !baseline && rotate.state == .off, "Wrong long-edge defaults")
+        let longRaster = try raster()
+        try require(longRaster == initialRaster, "Manual long edge changed preview pixels")
         let short = try await change(popup, choosing: shorts)
-        try require((reverse.state == .on) == !baseline && (rotate.state == .on) == !baseline, "Wrong short-edge defaults")
-        reverse.state = .off
-        rotate.state = .off
-        _ = try await change(reverse)
-        try require(reverse.state == .off && rotate.state == .off, "Regular refresh replaced the overrides")
+        let shortRaster = try raster()
+        try require(shortRaster == initialRaster, "Manual short edge changed preview pixels")
         _ = try await change(try button("刷新"))
-        try require(reverse.state == .off && rotate.state == .off, "Explicit refresh replaced the overrides")
+        let refreshedRaster = try raster()
+        try require(refreshedRaster == initialRaster, "Refreshing changed the manual preview")
         let single = try await change(popup, choosing: "单面")
-        try require(reverse.isHiddenOrHasHiddenAncestor && rotate.isHiddenOrHasHiddenAncestor,
-                    "Single-sided return must hide manual switches")
         _ = try await change(popup, choosing: shorts)
-        try require((reverse.state == .on) == !baseline && (rotate.state == .on) == !baseline, "Re-entering manual lost defaults")
         try require(export.isEnabled && !printButton.isEnabled, "Manual mode stopped offline export")
         let selectedOptions: PDFPrintOptions = try unwrap(value("options", on: controller), "No calculated options")
         let planned: [PDFPrintFace] = try unwrap(value("faces", on: controller), "No calculated print faces")
@@ -172,11 +169,13 @@ private enum Probe {
         try PDFPrintDocument.write(source: source, faces: padded, options: selectedOptions, to: outputURL)
         let document = try unwrap(PDFDocument(url: outputURL), "Could not reopen exported PDF")
         try require(planned.count == 3 && document.pageCount == 4, "Export lost native duplex padding")
+        try require(!NSApp.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == front,
+                    "The preview probe changed the foreground")
 
         let payload: [String: Any] = [
             "open": ["rasterMilliseconds": openMS, "netLiveMallocBytes": openLiveBytes, "visibleNativeControls": openCount],
             "manualLong": long, "manualShort": short, "single": single,
-            "choices": popup.itemTitles, "exportFaces": document.pageCount
+            "choices": popup.itemTitles, "exportFaces": document.pageCount, "samePreviewPixels": true
         ]
         print(String(decoding: try JSONSerialization.data(withJSONObject: payload, options: .sortedKeys), as: UTF8.self))
     }

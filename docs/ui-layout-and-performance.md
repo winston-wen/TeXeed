@@ -1721,6 +1721,10 @@ Windows 原版和 Mac 使用同一份 60 页 PDF 及版心文件，在 520 × 64
 
 Windows 全页上下跨页各生成两块截图，压缩后按原始内容带生成两至四块。Mac 和 Windows 的实际拖动起点和宽度有差别，两端保留各自测得的原页区域。Windows 全页上边 20 DIP 圈点包含第 19 页尾和第 20 页首，Mac 上边 28 点抓取同一对页。 [Windows 原版轨迹与归一化坐标](../tests/performance-baselines/macos-pdf-selection-edge-20261206/windows-2235abb.json) · [Mac 原页坐标](../tests/performance-baselines/macos-pdf-selection-edge-20261206/native.json)
 
+Windows 原版在选区首次有效时开始计时，拖动过程中离开触边带也保留相位。Mac 现行实现采用同一启动条件。与构建 93 使用同一 PDF 及 AppKit 探针，中央先形成有效框选再进入触边带，顶底六次首次看到纸面移动的时间由 42.04–51.03 ms 变为 12.29–34.12 ms。离带再进入时由 41.32–51.88 ms 变为 4.81–26.36 ms。样本保留每一步前后两次观测的时间；每步均为 24 点。无效框选后才直接入带时，首步观测为 55.62 ms。松手、收到窗口失焦通知、隐藏、取消或卸载后均无继续位移。Windows 相位的源依据是原版选区计时器，两阶段动作的 Windows 原生对应数据待复测。 [Windows 原版选区计时器](../src/TeXeed.App/Controls/PdfPreview.Ai.cs) · [Mac 同夹具性能及相位样本](../tests/performance-baselines/macos-pdf-selection-phase-20261206/native.json)
+
+用 `pdf_selection_edge_native/run.py --bridge /绝对路径/TeXeed.Mac.Bridge --baseline 73ddee3 --phase --pairs 7` 在 Apple M6、macOS 27.2.1 上预热并交错复测。直接进入 28 点触边带后持续框选的七对样本均滚动 240 点并截取第 20、21 页。事件同步分发中位数为 0.143 → 0.139 ms，松手到截取完成为 7.508 → 7.524 ms。净在用堆配对中位差为 −6,096 B，各对为 −136,320 至 +352,336 B，可见控件均为 10。20 点正控的位移、所截页与控件数在各对一致。 [原生逐对数据](../tests/performance-baselines/macos-pdf-selection-phase-20261206/native.json)
+
 在 Apple M6、macOS 27.2.1 上用同一桥接程序预热一对，再交错运行七对。28 点场景中，按下及拖动事件的同步分发中位数为 0.145 → 0.145 ms，从松手到渲染完成的中位数为 7.53 → 7.59 ms，配对差 +0.030 ms。候选每次比构建 59 多截取一页。净在用堆配对中位差 −24,848 B，六对为 −93,504 至 −2,496 B。第四对的 +3,092,016 B 伴随旧版该次仅 7.20 MB，旧版其他六次为 9.93–10.14 MB。
 
 20 点正控中，两版均截取两页，渲染完成的中位数为 41.40 → 41.33 ms，配对差约 0 ms，净在用堆配对中位差 −158,176 B。两种场景的可见控件均为 10 个。净在用堆包含 PDFKit 排版和栅格、圈点图片及松开后 115 ms 的延迟开销。复测以同一二进制桥接分别跑两版，参数为 `--bridge /绝对路径/TeXeed.Mac.Bridge --baseline c8121da --pairs 7`。 [逐次原生样本](../tests/performance-baselines/macos-pdf-selection-edge-20261206/native.json)

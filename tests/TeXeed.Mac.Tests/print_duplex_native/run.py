@@ -83,7 +83,7 @@ def main():
             sample = json.loads(run(binary, fixture, output, *flags))
             payload[label].append(sample)
     (folder / "native.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
-    print(f"PASS native duplex menu, manual defaults and overrides, preview, PDF export and IPP capabilities ({args.samples} sample(s))")
+    print(f"PASS native duplex menu, unchanged preview pixels, PDF padding and IPP capabilities ({args.samples} sample(s))")
 
 
 if __name__ == "__main__":
