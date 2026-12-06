@@ -162,6 +162,16 @@ internal static partial class Program
             Check(Control<Button>("OAuthChoice").IsVisible && Control<Button>("MagpieChoice").IsVisible &&
                 !Descendants<Button>(settings).Any(b => b.IsVisible && Equals(b.Content, "API Key")),
                 "Wizard must offer exactly OAuth and Magpie connection types");
+            Check(Control<Button>("OAuthChoice").IsKeyboardFocused, "The new connection wizard did not focus its OAuth choice");
+            Press("OAuthChoice");
+            Check(Control<TextBox>("ConnectionNameBox").IsKeyboardFocused, "The OAuth editor did not focus the connection name");
+            Press("BackButton");
+            Check(Control<Button>("OAuthChoice").IsKeyboardFocused, "Going back did not restore the OAuth choice focus");
+            Press("BackButton");
+            Check(Control<Button>("NewConnectionButton").IsKeyboardFocused, "Returning to the list did not focus New Connection");
+            Console.WriteLine("PASS: AI connection wizard keyboard focus follows the type picker, editor and list");
+
+            Press("NewConnectionButton");
             Press("MagpieChoice");
             var nameBox = Control<TextBox>("ConnectionNameBox");
             nameBox.Text = "网关测试";

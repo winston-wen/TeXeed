@@ -20,6 +20,7 @@ internal static partial class Program
         {
             ("base source", CheckSourceTabInputAsync),
             ("independent PDF", CheckIndependentPdfTabInputAsync),
+            ("right source context menu", CheckRightTabContextFocusAsync),
             ("AI settings", CheckSettingsTabInputAsync)
         };
         var failures = new List<Exception>();
@@ -158,6 +159,53 @@ internal static partial class Program
         Console.WriteLine("PASS: workspace tab native input (independent PDF): middle close preserves active preview, focused Ctrl+F4 closes the remaining preview");
     }
 
+    private static async Task CheckRightTabContextFocusAsync(WorkspaceTabFixture fixture)
+    {
+        var (window, input, tabs, dock, main, chapter, paperKey, preview) = fixture;
+        var paper = Path.Combine(Path.GetDirectoryName(main)!, "paper.tex");
+        Invoke(window, "ActivateFile", chapter);
+        Invoke(window, "MoveWorkspaceTab", chapter, TabSide.Right, int.MaxValue, false);
+        Invoke(window, "ActivateFile", paper);
+        Invoke(window, "MoveWorkspaceTab", paper, TabSide.Right, int.MaxValue, false);
+        Point Title(string key) => input.Center((Button)((Grid)WorkspaceTab(window, tabs, key).Child).Children[0]);
+        await input.LeftClickAsync(Title(main));
+        var leftEditor = (LatexEditor)window.FindName("LeftEditor");
+        var rightEditor = (LatexEditor)window.FindName("RightEditor");
+        CheckWorkspaceInput(tabs.FocusedSide == TabSide.Left && tabs.FocusedTab == main && leftEditor.CurrentFilePath == main
+            && tabs.Tabs(TabSide.Right).SequenceEqual([chapter, paper]) && tabs.Active(TabSide.Right) == paper && rightEditor.CurrentFilePath == paper
+            && tabs.Active(dock) == paperKey && preview.IsVisible, "Right-click fixture did not start with two visible source grids and an independent PDF");
+
+        var target = WorkspaceTab(window, tabs, chapter);
+        var point = Title(chapter);
+        await input.RightClickAsync(point, () =>
+        {
+            Console.WriteLine($"Workspace tab context down at {point}: focused={tabs.FocusedSide}/{Path.GetFileName(tabs.FocusedTab)}, menu={target.ContextMenu?.IsOpen == true}");
+            CheckWorkspaceInput(tabs.FocusedSide == TabSide.Right && tabs.FocusedTab == paper && rightEditor.CurrentFilePath == paper,
+                "Right-button down selected the background source or did not focus its grid");
+            CheckWorkspaceInput(target.ContextMenu?.IsOpen != true, "Tab menu opened before right-button release");
+        });
+        var menu = target.ContextMenu;
+        CheckWorkspaceInput(menu is { IsOpen: true } && ReferenceEquals(menu.PlacementTarget, target), "Right-button release did not open the background tab's WPF menu");
+        try
+        {
+            var items = menu!.Items.OfType<MenuItem>().ToArray();
+            Console.WriteLine($"Workspace tab context release: focused={tabs.FocusedSide}/{Path.GetFileName(tabs.FocusedTab)}, items=[{string.Join(", ", items.Select(item => $"{item.Header}/{item.IsEnabled}"))}]");
+            CheckWorkspaceInput(items.Select(item => item.Header as string).SequenceEqual(["全部关闭", "关闭其他标签", "关闭左侧标签", "关闭右侧标签"])
+                && items.Select(item => item.IsEnabled).SequenceEqual([true, true, false, true]), "The context menu did not reflect the background tab's index");
+            CheckWorkspaceInput(tabs.FocusedTab == paper && tabs.Active(TabSide.Left) == main && tabs.Active(dock) == paperKey,
+                "Showing the menu changed a grid's active document");
+        }
+        finally { menu!.IsOpen = false; }
+        await input.SettleAsync();
+        CheckWorkspaceInput(tabs.FocusedSide == TabSide.Right && tabs.FocusedTab == paper, "Dismissing the WPF popup lost right-grid focus");
+        await input.CloseShortcutAsync("right tab context menu");
+        CheckWorkspaceInput(tabs.Owner(paper) is null && tabs.FocusedSide == TabSide.Right && tabs.FocusedTab == chapter && rightEditor.CurrentFilePath == chapter,
+            "Ctrl+F4 did not close the right grid's originally active source");
+        CheckWorkspaceInput(tabs.Owner(main) == TabSide.Left && leftEditor.CurrentFilePath == main && tabs.Active(dock) == paperKey && preview.IsVisible,
+            "Ctrl+F4 after the tab context menu disturbed another grid");
+        Console.WriteLine("PASS: workspace tab native context input: down focuses the right grid without selecting, release opens the background tab menu, Ctrl+F4 closes the previously active source");
+    }
+
     private static async Task CheckSettingsTabInputAsync(WorkspaceTabFixture fixture)
     {
         var (window, input, tabs, dock, _, _, paperKey, preview) = fixture;
@@ -260,6 +308,7 @@ internal static partial class Program
 
         internal Task LeftClickAsync(Point point) => ClickAsync(point, 1, 1, 0x0201, 0x0202, null, null);
         internal Task MiddleAsync(Point point, Point? detour, Action onDown) => ClickAsync(point, 4, 0x10, 0x0207, 0x0208, detour, onDown);
+        internal Task RightClickAsync(Point point, Action onDown) => ClickAsync(point, 2, 2, 0x0204, 0x0205, null, onDown);
 
         internal async Task LeftDragAsync(Point start, Point thresholdPoint, Action afterDown, Action afterThreshold, Point? destination = null, Action? beforeDrop = null)
         {
