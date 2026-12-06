@@ -1,0 +1,39 @@
+{
+  "baseline": "c05ea10",
+  "baselineScenes": [
+    "SIDEBAR_SPLIT_FOCUS 1 false EditorTextView 51.949875 115.742584 324064 33",
+    "SIDEBAR_SPLIT_FOCUS 2 false EditorTextView 46.198834 110.11225 258352 33",
+    "SIDEBAR_SPLIT_FOCUS 3 false EditorTextView 53.076125 117.45675 258496 33",
+    "SIDEBAR_SPLIT_FOCUS 4 false EditorTextView 50.961334 112.257375 83632 33",
+    "SIDEBAR_SPLIT_FOCUS 5 false EditorTextView 49.6315 112.139042 69104 33",
+    "SIDEBAR_SPLIT_FOCUS 6 false EditorTextView 50.730666 114.116916 22832 33",
+    "SIDEBAR_SPLIT_FOCUS 7 false EditorTextView 51.706917 115.436917 -105152 33",
+    "PASS sidebar collapse with both sources, only the left source, and a PDF-only workspace",
+    "PASS workspace native probe complete"
+  ],
+  "candidateScenes": [
+    "SIDEBAR_SPLIT_FOCUS 1 true EditorTextView 50.489333 113.280583 304608 33",
+    "SIDEBAR_SPLIT_FOCUS 2 true EditorTextView 52.109042 116.733583 282880 33",
+    "SIDEBAR_SPLIT_FOCUS 3 true EditorTextView 48.800583 113.147167 234416 33",
+    "SIDEBAR_SPLIT_FOCUS 4 true EditorTextView 51.196792 112.128792 132880 33",
+    "SIDEBAR_SPLIT_FOCUS 5 true EditorTextView 51.816542 116.148125 60240 33",
+    "SIDEBAR_SPLIT_FOCUS 6 true EditorTextView 51.447875 115.832708 29728 33",
+    "SIDEBAR_SPLIT_FOCUS 7 true EditorTextView 51.783583 116.162625 -105232 33",
+    "PASS sidebar collapse with both sources, only the left source, and a PDF-only workspace",
+    "PASS workspace native probe complete"
+  ],
+  "singleSourceRegression": [
+    "SIDEBAR_FOCUS 1 true true 77.479417 145.791792 -653376 40",
+    "SIDEBAR_FOCUS 2 true true 63.814083 125.580791 96320 40",
+    "SIDEBAR_FOCUS 3 true true 75.957208 139.36 -459872 40",
+    "SIDEBAR_FOCUS 4 true true 75.029333 136.225792 -506032 40",
+    "SIDEBAR_FOCUS 5 true true 66.2425 130.338792 -509328 40",
+    "SIDEBAR_FOCUS 6 true true 71.075625 135.621792 -509504 40",
+    "SIDEBAR_FOCUS 7 true true 70.617459 131.523667 -515696 40",
+    "PASS workspace native probe complete"
+  ],
+  "dividerHistoryRegression": [
+    "PASS new projects inherit current dividers and saved projects restore their own widths",
+    "PASS workspace native probe complete"
+  ]
+}

@@ -1,0 +1,930 @@
+{
+  "baseline": "c05ea10",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "pairs": [
+    {
+      "candidate": [
+        {
+          "index": 1,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 43.906541,
+          "settledMs": 104.368708,
+          "netHeapBytes": 320144,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 38.930792,
+          "settledMs": 102.112458,
+          "netHeapBytes": 243472,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 40.778875,
+          "settledMs": 101.950209,
+          "netHeapBytes": 214512,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 37.938583,
+          "settledMs": 105.122416,
+          "netHeapBytes": 147088,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.868417,
+          "settledMs": 115.592667,
+          "netHeapBytes": 30272,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 37.4325,
+          "settledMs": 100.225791,
+          "netHeapBytes": 16912,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 41.016791,
+          "settledMs": 102.271833,
+          "netHeapBytes": -117664,
+          "visibleControls": 33
+        }
+      ],
+      "baseline": [
+        {
+          "index": 1,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.523208,
+          "settledMs": 113.955792,
+          "netHeapBytes": 312400,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.050292,
+          "settledMs": 110.325209,
+          "netHeapBytes": 266512,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.496292,
+          "settledMs": 111.287334,
+          "netHeapBytes": 223008,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.264125,
+          "settledMs": 114.637875,
+          "netHeapBytes": 106352,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.085167,
+          "settledMs": 114.371125,
+          "netHeapBytes": 56720,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.327125,
+          "settledMs": 110.896291,
+          "netHeapBytes": 18016,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.692875,
+          "settledMs": 116.8415,
+          "netHeapBytes": -123840,
+          "visibleControls": 33
+        }
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "index": 1,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 46.610833,
+          "settledMs": 111.011792,
+          "netHeapBytes": 386624,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 45.842917,
+          "settledMs": 110.186,
+          "netHeapBytes": 258448,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 42.733875,
+          "settledMs": 107.561042,
+          "netHeapBytes": 242464,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.893084,
+          "settledMs": 114.79225,
+          "netHeapBytes": 147888,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.882334,
+          "settledMs": 114.154709,
+          "netHeapBytes": 34368,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.059875,
+          "settledMs": 114.375875,
+          "netHeapBytes": 19120,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.660417,
+          "settledMs": 110.098875,
+          "netHeapBytes": -125136,
+          "visibleControls": 33
+        }
+      ],
+      "candidate": [
+        {
+          "index": 1,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.051,
+          "settledMs": 111.891833,
+          "netHeapBytes": 331152,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.536166,
+          "settledMs": 113.939375,
+          "netHeapBytes": 262624,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 38.473959,
+          "settledMs": 106.652959,
+          "netHeapBytes": 211072,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 44.344209,
+          "settledMs": 105.600209,
+          "netHeapBytes": 139408,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 40.639458,
+          "settledMs": 101.169208,
+          "netHeapBytes": 26288,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 44.557292,
+          "settledMs": 111.966792,
+          "netHeapBytes": 22048,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 44.046083,
+          "settledMs": 108.751583,
+          "netHeapBytes": -106912,
+          "visibleControls": 33
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "index": 1,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 39.7765,
+          "settledMs": 101.920958,
+          "netHeapBytes": 316480,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 47.637458,
+          "settledMs": 110.022125,
+          "netHeapBytes": 257152,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 39.176291,
+          "settledMs": 99.980875,
+          "netHeapBytes": 218192,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 51.477667,
+          "settledMs": 112.1065,
+          "netHeapBytes": 148624,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.07175,
+          "settledMs": 114.146875,
+          "netHeapBytes": 43856,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.830583,
+          "settledMs": 110.725667,
+          "netHeapBytes": 14352,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.804833,
+          "settledMs": 114.837375,
+          "netHeapBytes": -119424,
+          "visibleControls": 33
+        }
+      ],
+      "baseline": [
+        {
+          "index": 1,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.825166,
+          "settledMs": 112.611416,
+          "netHeapBytes": 301280,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.036916,
+          "settledMs": 113.255166,
+          "netHeapBytes": 246368,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.713167,
+          "settledMs": 113.000792,
+          "netHeapBytes": 232336,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.500125,
+          "settledMs": 110.137292,
+          "netHeapBytes": 152192,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.019916,
+          "settledMs": 111.669416,
+          "netHeapBytes": 50864,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.882334,
+          "settledMs": 116.085917,
+          "netHeapBytes": 30272,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.122125,
+          "settledMs": 111.762709,
+          "netHeapBytes": -120032,
+          "visibleControls": 33
+        }
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "index": 1,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.242375,
+          "settledMs": 114.749333,
+          "netHeapBytes": 315056,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 42.869125,
+          "settledMs": 107.344375,
+          "netHeapBytes": 265104,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.322125,
+          "settledMs": 114.70975,
+          "netHeapBytes": 208832,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.078125,
+          "settledMs": 114.591042,
+          "netHeapBytes": 104384,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.21725,
+          "settledMs": 114.552084,
+          "netHeapBytes": 69072,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.102958,
+          "settledMs": 114.460542,
+          "netHeapBytes": -3760,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.152292,
+          "settledMs": 111.974375,
+          "netHeapBytes": -102528,
+          "visibleControls": 33
+        }
+      ],
+      "candidate": [
+        {
+          "index": 1,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 39.018083,
+          "settledMs": 104.74975,
+          "netHeapBytes": 343120,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 46.221083,
+          "settledMs": 107.899542,
+          "netHeapBytes": 277232,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 38.304375,
+          "settledMs": 101.581208,
+          "netHeapBytes": 200176,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 38.582375,
+          "settledMs": 103.001875,
+          "netHeapBytes": 128208,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 37.867084,
+          "settledMs": 100.5585,
+          "netHeapBytes": 25168,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 38.898209,
+          "settledMs": 99.291334,
+          "netHeapBytes": 168256,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 51.89575,
+          "settledMs": 112.975458,
+          "netHeapBytes": -138768,
+          "visibleControls": 33
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "index": 1,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.639708,
+          "settledMs": 114.074708,
+          "netHeapBytes": 333424,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.190667,
+          "settledMs": 116.000125,
+          "netHeapBytes": 233088,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.985,
+          "settledMs": 114.404084,
+          "netHeapBytes": 240176,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.469833,
+          "settledMs": 112.747125,
+          "netHeapBytes": 91968,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.308792,
+          "settledMs": 114.630292,
+          "netHeapBytes": 58688,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.898292,
+          "settledMs": 116.648,
+          "netHeapBytes": -15296,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.6135,
+          "settledMs": 112.097084,
+          "netHeapBytes": -122240,
+          "visibleControls": 33
+        }
+      ],
+      "baseline": [
+        {
+          "index": 1,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 41.889125,
+          "settledMs": 106.263333,
+          "netHeapBytes": 317664,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.89275,
+          "settledMs": 114.406875,
+          "netHeapBytes": 259232,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.398625,
+          "settledMs": 113.687375,
+          "netHeapBytes": 221264,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.71225,
+          "settledMs": 118.716584,
+          "netHeapBytes": 140304,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 44.335833,
+          "settledMs": 106.073166,
+          "netHeapBytes": 35728,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.07025,
+          "settledMs": 117.32625,
+          "netHeapBytes": 21104,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.314875,
+          "settledMs": 111.769,
+          "netHeapBytes": -125360,
+          "visibleControls": 33
+        }
+      ]
+    },
+    {
+      "baseline": [
+        {
+          "index": 1,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 46.588417,
+          "settledMs": 111.088417,
+          "netHeapBytes": 323264,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.455834,
+          "settledMs": 112.289625,
+          "netHeapBytes": 242688,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 45.962375,
+          "settledMs": 110.258125,
+          "netHeapBytes": 193936,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 44.97075,
+          "settledMs": 109.298334,
+          "netHeapBytes": 151088,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 38.883792,
+          "settledMs": 106.106042,
+          "netHeapBytes": 44416,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 36.85625,
+          "settledMs": 97.6655,
+          "netHeapBytes": 19136,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 45.638542,
+          "settledMs": 112.333167,
+          "netHeapBytes": -126704,
+          "visibleControls": 33
+        }
+      ],
+      "candidate": [
+        {
+          "index": 1,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 39.532291,
+          "settledMs": 100.951208,
+          "netHeapBytes": 293488,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.723375,
+          "settledMs": 114.112333,
+          "netHeapBytes": 285648,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 46.3175,
+          "settledMs": 115.335958,
+          "netHeapBytes": 188720,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.535083,
+          "settledMs": 115.037416,
+          "netHeapBytes": 157936,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.439708,
+          "settledMs": 116.770958,
+          "netHeapBytes": 32496,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.114166,
+          "settledMs": 112.458166,
+          "netHeapBytes": 12016,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.44025,
+          "settledMs": 113.570375,
+          "netHeapBytes": -124224,
+          "visibleControls": 33
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "index": 1,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.112792,
+          "settledMs": 113.481333,
+          "netHeapBytes": 350736,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.97975,
+          "settledMs": 109.935459,
+          "netHeapBytes": 270816,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.214916,
+          "settledMs": 113.802291,
+          "netHeapBytes": 249776,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.380042,
+          "settledMs": 117.760167,
+          "netHeapBytes": 108512,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.350209,
+          "settledMs": 111.65,
+          "netHeapBytes": 47136,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 48.79975,
+          "settledMs": 109.769625,
+          "netHeapBytes": -16640,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": true,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.262417,
+          "settledMs": 113.545417,
+          "netHeapBytes": -120688,
+          "visibleControls": 33
+        }
+      ],
+      "baseline": [
+        {
+          "index": 1,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.584959,
+          "settledMs": 115.115167,
+          "netHeapBytes": 397328,
+          "visibleControls": 33
+        },
+        {
+          "index": 2,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.177792,
+          "settledMs": 114.619542,
+          "netHeapBytes": 237744,
+          "visibleControls": 33
+        },
+        {
+          "index": 3,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.759458,
+          "settledMs": 114.136042,
+          "netHeapBytes": 221904,
+          "visibleControls": 33
+        },
+        {
+          "index": 4,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.353625,
+          "settledMs": 114.71,
+          "netHeapBytes": 129616,
+          "visibleControls": 33
+        },
+        {
+          "index": 5,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 42.773917,
+          "settledMs": 109.652709,
+          "netHeapBytes": 52096,
+          "visibleControls": 33
+        },
+        {
+          "index": 6,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 49.977208,
+          "settledMs": 114.332292,
+          "netHeapBytes": 30848,
+          "visibleControls": 33
+        },
+        {
+          "index": 7,
+          "focusedVisibleSource": false,
+          "responder": "EditorTextView",
+          "dispatchMs": 50.688083,
+          "settledMs": 116.552583,
+          "netHeapBytes": -125552,
+          "visibleControls": 33
+        }
+      ]
+    }
+  ]
+}

@@ -76,6 +76,8 @@ internal static partial class Program
         if (request.Command == BridgeCommand.PageLayouts) return TexPageLayout.Read(Required(request.PdfPath, "pdfPath"));
         if (request.Command == BridgeCommand.ValidateProjectFileRename) return ValidateProjectFileRename(request);
         if (request.Command == BridgeCommand.RenameProjectFile) return await RenameProjectFileAsync(request, ct);
+        if (request.Command == BridgeCommand.ProjectDocumentTitle)
+            return new { DocumentTitle = TexProject.TitleFromSource(Required(request.Text, "text")) };
         if (request.Command is BridgeCommand.AiProfiles or BridgeCommand.AiConfigure or BridgeCommand.AiActivate or BridgeCommand.AiDeleteProfile
             or BridgeCommand.AiModels or BridgeCommand.AiNotebook or BridgeCommand.AiPendingDocumentAnnotations or BridgeCommand.AiFocusConversation or BridgeCommand.AiDraft or BridgeCommand.AiNew
             or BridgeCommand.AiPreference or BridgeCommand.AiSend or BridgeCommand.AiQueue or BridgeCommand.AiDispatchQueued
@@ -113,6 +115,7 @@ internal static partial class Program
         {
             BridgeCommand.Open => Snapshot(await KeepFilesAsync(projectService, project, retained, ct)),
             BridgeCommand.Save => Snapshot(await SaveAsync(projectService, project, Required(request.Changes, "changes"), retained, ct)),
+            BridgeCommand.SetProjectName => await SetProjectNameAsync(projectService, project, Required(request.Text, "text")),
             BridgeCommand.Index => DocumentIndex(WithDrafts(await KeepFilesAsync(projectService, project, retained, ct), changeContents)),
             BridgeCommand.Search => LatexIndexer.Search(WithDrafts(await KeepFilesAsync(projectService, project, retained, ct), changeContents).Files, Required(request.Query, "query")),
             BridgeCommand.Compile => await CompileAsync(project, settings, ct),
@@ -127,9 +130,16 @@ internal static partial class Program
 
     private static object Snapshot(TexProject project) => new
     {
-        project.Root, project.MainPath, project.Name, project.DocumentTitle, project.IsMarkdown,
+        project.Root, project.MainPath, project.Name, project.ConfiguredName, project.DocumentTitle, project.IsMarkdown,
         project.IsolateEntryOutputs, project.Warnings, project.Files, Index = DocumentIndex(project)
     };
+
+    private static async Task<object> SetProjectNameAsync(ProjectService service, TexProject project, string name)
+    {
+        if (project.IsMarkdown) throw new ArgumentException("Markdown 文稿没有独立的项目名称。");
+        var renamed = await service.SetNameAsync(project, name);
+        return new { renamed.Name, renamed.ConfiguredName };
+    }
 
     private static TexProject WithDrafts(TexProject project, Dictionary<string, string>? drafts) => drafts is null ? project : project with
     {
@@ -206,7 +216,7 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, ValidateProjectFileRename, RenameProjectFile,
+        Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, ValidateProjectFileRename, RenameProjectFile, ProjectDocumentTitle, SetProjectName,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
         AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiBookmarkUpdate, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,

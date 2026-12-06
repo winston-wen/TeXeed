@@ -69,17 +69,49 @@ import AppKit
     private var entryRestoreTask: Task<Void, Never>?
     private var syncRevision = 0
     private var sourceSelectionRevision = 0
+    private struct SavedProjectName: Decodable {
+        let name: String
+        let configuredName: String
+
+        func apply(to project: inout Project) {
+            project.name = name
+            project.configuredName = configuredName
+        }
+    }
+    private var savedProjectName: SavedProjectName?
     private enum BuildRequest { case automatic, explicit }
     private var queuedBuild: BuildRequest?
     private var queuedMarkdownSaves: Set<String> = []
 
     var entry: Entry? { mainPath.flatMap { entries[$0] } }
+    var typesettingProject: Project? {
+        guard let projectPath, let project = entries[projectPath]?.project, !project.isMarkdown else { return nil }
+        return project
+    }
     var isCompilingForAI: Bool { aiBuildTask != nil }
     var previewCompilation: Compilation? { (loggedEntry ?? mainPath).flatMap { entries[$0]?.compilation } }
     var activeFile: ProjectFile? { activePath.flatMap { files[$0] } }
     var activeText: String { activePath.map(text(for:)) ?? "" }
 
     func text(for path: String) -> String { dirty[path] ?? files[path]?.content ?? "" }
+
+    func saveProjectName(_ name: String, session: Int) async throws {
+        guard session == projectSession, !opening, let project = typesettingProject else {
+            throw BridgeError(message: "当前项目已切换。")
+        }
+        var request = BridgeRequest("setProjectName", project: project)
+        request.text = name
+        let result: SavedProjectName = try await Bridge.required(request)
+        guard session == projectSession, typesettingProject?.root == project.root else { return }
+        savedProjectName = result
+        for path in entryOrder where entries[path]?.project.root == project.root {
+            if var entry = entries[path] {
+                result.apply(to: &entry.project)
+                entries[path] = entry
+            }
+        }
+        onState?()
+    }
 
     func updateStatus(_ text: String) {
         status = text
@@ -396,6 +428,7 @@ import AppKit
             let old = value.project
             value.project = Project(root: old.root, mainPath: path(old.mainPath),
                                     name: old.isMarkdown && old.mainPath == previous ? name : old.name,
+                                    configuredName: old.configuredName,
                                     documentTitle: old.documentTitle, isMarkdown: old.isMarkdown, isolateEntryOutputs: old.isolateEntryOutputs,
                                     warnings: old.warnings, files: old.files.map(file), index: renamedIndex(old.index))
             value.current = false
@@ -895,6 +928,8 @@ import AppKit
     }
 
     private func installProject(_ project: Project, accepting: Set<String> = []) {
+        var project = project
+        if !project.isMarkdown { savedProjectName?.apply(to: &project) }
         let key = project.mainPath
         if entries[key] == nil { entries[key] = Entry(project: project) }
         else { entries[key]?.project = project }
@@ -917,6 +952,7 @@ import AppKit
         queuedBuild = nil
         queuedMarkdownSaves.removeAll()
         entries.removeAll()
+        savedProjectName = nil
         loggedEntry = nil
         entryOrder.removeAll()
         mainPath = nil

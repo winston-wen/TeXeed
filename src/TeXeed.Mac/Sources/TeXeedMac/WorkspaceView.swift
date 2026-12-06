@@ -1318,13 +1318,23 @@ enum SidebarMode: Int, CaseIterable {
 
     private func setSidebar(_ visible: Bool, notify: Bool) {
         if !visible { table.stopRevealingTitle() }
-        let focusWasInPanel = (window?.firstResponder as? NSView)?.isDescendant(of: sidebarPane) == true
+        let responder = window?.firstResponder
+        let focusWasInPanel = (responder as? NSView)?.isDescendant(of: sidebarPane) == true
         showsSidebar = visible
         sidebarPane.isHidden = !visible
         sidebarDivider.isHidden = !visible
         sidebarDividerSpacing.constant = visible ? WorkspaceDivider.lineWidth : 0
         applySidebarWidth()
-        if !visible, focusWasInPanel { editor.focus() }
+        if !visible, focusWasInPanel {
+            let preferred = editor
+            let source = preferred.isHiddenOrHasHiddenAncestor
+                ? sourceEditor(in: lastSourceGroup == .left ? .right : .left) : preferred
+            if !source.isHiddenOrHasHiddenAncestor, source.isEditable {
+                source.focus()
+            } else if window?.firstResponder === responder {
+                window?.makeFirstResponder(nil)
+            }
+        }
         refreshRail()
         if notify { onWorkspaceGeometry?() }
     }

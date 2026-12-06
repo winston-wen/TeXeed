@@ -12,6 +12,15 @@ import AppKit
         let sourceFont: SourceFontPreferences
     }
 
+    struct ProjectName {
+        let current: String
+        let folder: String
+        let documentTitle: String
+        let save: (String) async throws -> Void
+    }
+
+    private struct DocumentTitle: Decodable { let documentTitle: String }
+
     private static let engines = [
         ("自动", "auto"), ("Latexmk", "latexmk"), ("XeLaTeX", "xeLaTeX"),
         ("pdfLaTeX", "pdfLaTeX"), ("LuaLaTeX", "luaLaTeX"), ("Tectonic", "tectonic")
@@ -34,6 +43,11 @@ import AppKit
     private let debounce = NSTextField()
     private let sourceFont: SourceFontControls
     private let detected = NSTextField(wrappingLabelWithString: "")
+    private let projectName: ProjectName?
+    private let projectNameField: NSTextField?
+    private let useTitle: NSButton?
+    private var title = ""
+    private var savingProjectName = false
     private let preview: PDFPreview?
     private let originalReading: PDFReadingState?
     private let originalWidth: Double
@@ -47,10 +61,14 @@ import AppKit
 
     init(settings: BridgeSettings, follow: Int, live: Bool, invert: Bool, crop: Bool, compress: Bool, debounce: Int,
          sourceFont: SourceFontPreferences = .defaults,
-         preview: PDFPreview?, applyPDFSettings: @escaping (Double, Bool, Bool, Bool) -> Void) {
+         preview: PDFPreview?, projectName: ProjectName? = nil,
+         applyPDFSettings: @escaping (Double, Bool, Bool, Bool) -> Void) {
         self.settings = settings
         self.sourceFont = SourceFontControls(preferences: sourceFont)
         self.preview = preview
+        self.projectName = projectName
+        projectNameField = projectName.map { NSTextField(string: $0.current) }
+        useTitle = projectName.map { _ in NSButton(title: "使用 \\title", target: nil, action: nil) }
         originalReading = preview?.readingState()
         originalWidth = settings.autoWidthMaximumCm
         originalInvert = invert
@@ -59,6 +77,10 @@ import AppKit
         self.applyPDFSettings = applyPDFSettings
         appliedWidth = settings.autoWidthMaximumCm
         super.init()
+        projectNameField?.setAccessibilityLabel("项目名称")
+        useTitle?.target = self
+        useTitle?.action = #selector(useDocumentTitle)
+        setDocumentTitle(projectName?.documentTitle ?? "")
         engine.addItems(withTitles: Self.engines.map(\.0))
         engine.selectItem(at: Self.engines.firstIndex(where: { $0.1 == settings.engine }) ?? 0)
         enginePath.stringValue = settings.enginePath
@@ -129,9 +151,39 @@ import AppKit
         }
     }
 
+    func readDraftTitle(_ source: String) {
+        useTitle?.isEnabled = false
+        useTitle?.toolTip = "正在读取主文件标题"
+        Task { [weak self] in
+            var request = BridgeRequest("projectDocumentTitle")
+            request.text = source
+            do {
+                let result: DocumentTitle = try await Bridge.required(request)
+                self?.setDocumentTitle(result.documentTitle)
+            } catch {
+                self?.useTitle?.toolTip = "无法读取主文件标题"
+            }
+        }
+    }
+
+    private func setDocumentTitle(_ value: String) {
+        title = value
+        let available = !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        useTitle?.isEnabled = available
+        useTitle?.toolTip = available ? value : "主文件没有可用的 \\title"
+    }
+
+    @objc private func useDocumentTitle() {
+        projectNameField?.stringValue = title
+        if let editor = projectNameField?.currentEditor() as? NSTextView {
+            editor.string = title
+            editor.setSelectedRange(NSRange(location: title.utf16.count, length: 0))
+        }
+    }
+
     @objc private func saveSettings() {
         let sheet = alert.window
-        guard let owner = sheet.sheetParent, sheet.attachedSheet == nil, updateZoomEntry() else { return }
+        guard let owner = sheet.sheetParent, sheet.attachedSheet == nil, !savingProjectName, updateZoomEntry() else { return }
         let font = sourceFont.preferences
         guard font != nil, validDebounce != nil else {
             let focus = font == nil ? sourceFont.size : debounce
@@ -146,7 +198,34 @@ import AppKit
             }
             return
         }
-        owner.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+        guard let projectName, let projectNameField else {
+            owner.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+            return
+        }
+        let name = draft(in: projectNameField).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name != projectName.current else {
+            owner.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+            return
+        }
+        savingProjectName = true
+        alert.buttons.forEach { $0.isEnabled = false }
+        Task {
+            defer {
+                savingProjectName = false
+                alert.buttons.forEach { $0.isEnabled = true }
+            }
+            do {
+                try await projectName.save(name)
+                if sheet.sheetParent === owner { owner.endSheet(sheet, returnCode: .alertFirstButtonReturn) }
+            } catch {
+                guard sheet.sheetParent === owner else { return }
+                let warning = NSAlert(error: error)
+                warning.messageText = "无法保存项目名称"
+                warning.beginSheetModal(for: sheet) { [weak parent = sheet, weak field = projectNameField] _ in
+                    if let field { parent?.makeFirstResponder(field) }
+                }
+            }
+        }
     }
 
     private var validDebounce: Int? {
@@ -232,7 +311,7 @@ import AppKit
     }
 
     private func form() -> NSView {
-        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: 438))
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 490, height: projectName == nil ? 438 : 490))
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -255,7 +334,7 @@ import AppKit
         editNumbers.columnSpacing = 12
         for index in 0..<2 { editNumbers.column(at: index).xPlacement = .fill }
         debounce.widthAnchor.constraint(equalTo: sourceFont.size.widthAnchor).isActive = true
-        let grid = NSGridView(views: [
+        var rows: [[NSView]] = [
             [label("编译引擎"), engineRow],
             [label("引擎路径"), enginePath],
             [label("SyncTeX 路径"), synctexPath],
@@ -268,7 +347,17 @@ import AppKit
             [NSGridCell.emptyContentView, invert],
             [NSGridCell.emptyContentView, crop],
             [NSGridCell.emptyContentView, compressionRow]
-        ])
+        ]
+        if let projectName, let projectNameField, let useTitle {
+            let nameRow = NSStackView(views: [projectNameField, useTitle])
+            nameRow.spacing = 6
+            projectNameField.widthAnchor.constraint(greaterThanOrEqualToConstant: 193).isActive = true
+            let hint = NSTextField(labelWithString: "留空使用主文件所在目录名：\(projectName.folder)")
+            hint.textColor = .secondaryLabelColor
+            hint.lineBreakMode = .byTruncatingTail
+            rows.insert(contentsOf: [[label("项目名称"), nameRow], [NSGridCell.emptyContentView, hint]], at: 0)
+        }
+        let grid = NSGridView(views: rows)
         grid.columnSpacing = 10
         grid.rowSpacing = 6
         grid.column(at: 1).xPlacement = .fill

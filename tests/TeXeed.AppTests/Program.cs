@@ -117,6 +117,7 @@ internal static partial class Program
                 if (args.Contains("--workspace-chrome-native"))
                 {
                     await ExerciseWorkspaceChromeAsync(window, output);
+                    await CheckWorkspaceTabInputAsync(window, output);
                     await CloseAndObserveAsync(window, "workspace chrome"); result = 0; return;
                 }
                 if (args.Contains("--answer-annotation-offscreen"))

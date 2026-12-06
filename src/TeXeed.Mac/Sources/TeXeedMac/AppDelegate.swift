@@ -2546,11 +2546,22 @@ import UniformTypeIdentifiers
     }
 
     @objc private func preferences() {
+        let project = state.typesettingProject
+        let session = state.projectSession
+        let draftMainSource = project.flatMap { state.dirty[$0.mainPath] }
+        let projectName = project.map { project in
+            SettingsPanel.ProjectName(current: project.configuredName ?? "",
+                                      folder: URL(fileURLWithPath: project.root).lastPathComponent,
+                                      documentTitle: draftMainSource == nil ? project.documentTitle : "") { [weak self] name in
+                guard let self else { throw BridgeError(message: "当前项目已关闭。") }
+                try await state.saveProjectName(name, session: session)
+            }
+        }
         let dialog = SettingsPanel(
             settings: state.settings, follow: state.followMode, live: state.livePreview,
             invert: invert, crop: crop, compress: compressWhitespace, debounce: state.debounceMs,
             sourceFont: SourceFontPreferences.load(from: defaults),
-            preview: previewForEntry(outputEntry)
+            preview: previewForEntry(outputEntry), projectName: projectName
         ) { [weak self] width, invert, crop, compress in
             self?.applyPDFPreviewSettings(width: width, invert: invert, crop: crop, compress: compress)
         }
@@ -2574,6 +2585,7 @@ import UniformTypeIdentifiers
             defaults.set(choice.compress, forKey: "compressPdfWhitespace")
             applyTheme()
         }
+        if let draftMainSource { dialog.readDraftTitle(draftMainSource) }
     }
 
     private func configureMenu() {

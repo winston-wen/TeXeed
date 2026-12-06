@@ -77,6 +77,7 @@ def main():
     parser.add_argument("--settings-only", action="store_true")
     parser.add_argument("--rename-only", action="store_true")
     parser.add_argument("--divider-history", action="store_true", help="Check pane widths across project switches and saved history")
+    parser.add_argument("--sidebar-split-focus", choices=("before", "check"), help="Check focus when a split sidebar collapses")
     parser.add_argument("--sidebar-focus", choices=("before", "check"), help="Check keyboard focus when the sidebar closes and reopens")
     parser.add_argument("--file-tree-keyboard", choices=("before", "check"), help="Exercise the project file tree with native arrow keys")
     parser.add_argument("--catalogue-only", action="store_true", help="Check the native project tree with empty and linked directories")
@@ -85,11 +86,14 @@ def main():
     parser.add_argument("--filename-ordinal", choices=("before", "check", "measure"),
                         help="Verify Unicode filename filtering or measure a 1,800-file project")
     parser.add_argument("--file-order", choices=("before", "check"), help="Verify ordering in the native project tree")
+    parser.add_argument("--project-name", choices=("before", "check", "measure"), help="Exercise TeX project naming from 排版")
     parser.add_argument("--binary", type=Path, help="Use a compiled native probe")
+    parser.add_argument("--compile-only", action="store_true")
     args = parser.parse_args()
     if args.catalogue_before and not args.catalogue_only:
         parser.error("--catalogue-before requires --catalogue-only")
-    offscreen = args.file_filter or args.filename_ordinal or args.file_order or args.sidebar_focus or args.file_tree_keyboard
+    offscreen = (args.file_filter or args.filename_ordinal or args.file_order or args.sidebar_focus
+                 or args.sidebar_split_focus or args.file_tree_keyboard or args.project_name)
     bridge = args.bridge.resolve() if args.bridge else args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not bridge.is_file():
         parser.error(f"Missing compiled bridge: {bridge}")
@@ -111,7 +115,27 @@ def main():
                     code = code.replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
                 if offscreen:
                     code = code.replace("        window.makeKeyAndOrderFront(nil)\n", "", 1)
+                if args.project_name:
+                    code = code.replace('        window.setFrameAutosaveName("TeXeed Main")\n', "", 1)
+                    code = code.replace("        configureMenu()\n", "        configureMenu()\n"
+                                        "        WorkspaceMenuProbe.seedProjectNamePDF = { $0.seedProjectNamePDF($1) }\n", 1)
+                    anchor = '        panel.nameFieldStringValue = name + ".pdf"\n'
+                    assert code.count(anchor) == 1
+                    code = code.replace(anchor, anchor +
+                                        '        if ProcessInfo.processInfo.environment["TEXEED_PROJECT_NAME_PROBE"] != nil {\n'
+                                        '            WorkspaceMenuProbe.projectNameExport = panel.nameFieldStringValue\n'
+                                        '            return\n'
+                                        '        }\n', 1)
+                    code += "\nextension AppDelegate { func seedProjectNamePDF(_ path: String) { state.seedProjectNamePDF(path) } }\n"
                 (source / original.name).write_text(code)
+            elif args.project_name and original.name == "Workspace.swift":
+                (source / original.name).write_text(original.read_text() + """
+extension Workspace {
+    func seedProjectNamePDF(_ path: String) {
+        if let mainPath { entries[mainPath]?.pdfPath = path }
+    }
+}
+""")
             else:
                 shutil.copy2(original, source / original.name)
         binary = run / "TeXeedWorkspaceProbe"
@@ -120,6 +144,9 @@ def main():
         optimization = ["-O"] if args.catalogue_only or offscreen else []
         subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *map(str, source.glob("*.swift")),
                         str(probe), "-o", str(binary)], check=True)
+    if args.compile_only:
+        print(binary)
+        return
 
     home = run / "home"
     home.mkdir()
@@ -145,8 +172,15 @@ def main():
         env["TEXEED_WORKSPACE_PROBE"] = str(project / "main.tex")
         if args.sidebar_focus:
             env["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"] = args.sidebar_focus
+        if args.sidebar_split_focus:
+            env["TEXEED_WORKSPACE_PROBE_SIDEBAR_SPLIT_FOCUS"] = args.sidebar_split_focus
         if args.file_tree_keyboard:
             env["TEXEED_WORKSPACE_PROBE_FILE_TREE_KEYBOARD"] = args.file_tree_keyboard
+        if args.project_name:
+            env["TEXEED_PROJECT_NAME_PROBE"] = args.project_name
+            (project / "alternate.tex").write_text("\\documentclass{article}\n\\title{Alternate entry}\n"
+                                                   "\\begin{document}\nSecond entry.\n\\end{document}\n")
+            (project.parent / "Standalone.md").write_text("# Standalone Markdown\n")
         if args.file_filter:
             (project / "other.tex").write_text("\\documentclass{article}\n\\begin{document}\nSecond entry.\n\\end{document}\n")
             env["TEXEED_WORKSPACE_PROBE_FILE_FILTER"] = args.file_filter

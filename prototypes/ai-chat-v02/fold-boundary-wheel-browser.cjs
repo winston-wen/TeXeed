@@ -94,7 +94,7 @@ module.exports=async function checkFoldBoundary(page){
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await runWheel([-240,-240,-240,-240]);
   const where=await reader.evaluate(el=>el.scrollTop);
-  await question.waitFor();assert.match(await question.innerText(),/什么文字/);
+  await question.filter({hasText:/什么文字/}).waitFor();
   assert.equal(await reader.evaluate(el=>el.scrollTop),where,'后台生成下一题时不能从用户当前位置滚回原轮次');
   console.log('PASS: long first turn, folded 2–5, repeated native wheel, rest/reversal, cancelled stale navigation, fresh explicit jump');
 };

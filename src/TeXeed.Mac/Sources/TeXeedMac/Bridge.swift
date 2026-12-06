@@ -3,7 +3,8 @@ import Foundation
 struct Project: Decodable {
     let root: String
     let mainPath: String
-    let name: String
+    var name: String
+    var configuredName: String? = nil
     let documentTitle: String
     let isMarkdown: Bool
     let isolateEntryOutputs: Bool

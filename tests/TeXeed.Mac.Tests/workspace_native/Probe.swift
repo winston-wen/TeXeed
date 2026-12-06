@@ -7,6 +7,8 @@ import Darwin
 
 @main @MainActor
 struct WorkspaceMenuProbe {
+    static var projectNameExport: String?
+    static var seedProjectNamePDF: ((AppDelegate, String) -> Void)?
     struct Failure: LocalizedError {
         let errorDescription: String?
         init(_ message: String) { errorDescription = message }
@@ -18,8 +20,11 @@ struct WorkspaceMenuProbe {
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
         let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
         let sidebarFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"]
+        let sidebarSplitFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_SPLIT_FOCUS"]
         let fileTreeKeyboard = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_TREE_KEYBOARD"]
-        let offscreen = [fileFilter, filenameOrdinal, fileOrder, sidebarFocus, fileTreeKeyboard].contains { $0 != nil }
+        let projectName = ProcessInfo.processInfo.environment["TEXEED_PROJECT_NAME_PROBE"]
+        let offscreen = [fileFilter, filenameOrdinal, fileOrder, sidebarFocus, sidebarSplitFocus, fileTreeKeyboard, projectName]
+            .contains { $0 != nil }
         app.setActivationPolicy(offscreen ? .prohibited : .accessory)
         Task { @MainActor in
             do {
@@ -43,16 +48,24 @@ struct WorkspaceMenuProbe {
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
         let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
         let sidebarFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"]
+        let sidebarSplitFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_SPLIT_FOCUS"]
         let fileTreeKeyboard = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_TREE_KEYBOARD"]
+        let projectName = ProcessInfo.processInfo.environment["TEXEED_PROJECT_NAME_PROBE"]
         let projectCatalogue = catalogueMode != nil || fileFilter != nil || filenameOrdinal != nil || fileOrder != nil
-        let sidebarKeyboard = sidebarFocus != nil || fileTreeKeyboard != nil
+        let sidebarKeyboard = sidebarFocus != nil || sidebarSplitFocus != nil || fileTreeKeyboard != nil
         let historyTarget = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"]
-        if renameOnly || projectCatalogue || historyTarget != nil || sidebarKeyboard { UserDefaults.standard.set(false, forKey: "live") }
+        if renameOnly || projectCatalogue || historyTarget != nil || sidebarKeyboard || projectName != nil {
+            UserDefaults.standard.set(false, forKey: "live")
+        }
         let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
                                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: workspaceWindow)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try require(app.windows.first { $0.title == "TeXeed" }, "Welcome window missing")
+        if let projectName, let path = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE"] {
+            try await projectNameWorkflow(app, delegate: delegate, window: window, path: path, mode: projectName)
+            return
+        }
         if !renameOnly && !projectCatalogue && historyTarget == nil && !sidebarKeyboard {
             try await layoutSettings(window)
             try await aiSettings(window, workspace: nil)
@@ -64,6 +77,10 @@ struct WorkspaceMenuProbe {
         let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "No workspace view")
         if let sidebarFocus {
             try await sidebarFocusWorkflow(window, workspace: workspace, baseline: sidebarFocus == "before")
+            return
+        }
+        if let sidebarSplitFocus {
+            try await sidebarSplitFocusWorkflow(window, workspace: workspace, main: file, baseline: sidebarSplitFocus == "before")
             return
         }
         if let fileTreeKeyboard {
@@ -210,6 +227,142 @@ struct WorkspaceMenuProbe {
             }
         }
         try check(!window.isVisible && !NSApp.isActive, "Sidebar probe activated the desktop")
+    }
+
+    static func sidebarSplitFocusWorkflow(_ window: NSWindow, workspace: WorkspaceView, main: String, baseline: Bool) async throws {
+        let panel = try identified("TeXeed.SidebarPanel", in: workspace)
+        let divider = try identified("TeXeed.SidebarDivider", in: workspace)
+        let rail = try identified("TeXeed.SidebarRail", in: workspace)
+        let searchButton = try require(try identified("TeXeed.Sidebar.search", in: workspace) as? NSButton, "Search button missing")
+        let table = try require(views(panel).compactMap { $0 as? NSTableView }.first, "Search results missing")
+        let child = URL(fileURLWithPath: main).deletingLastPathComponent().appendingPathComponent("sections/introduction.tex").path
+        let leftKey = WorkspaceView.sourceTabKey(main), rightKey = WorkspaceView.sourceTabKey(child)
+
+        let toggle = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                                                  timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                  context: nil, characters: "b", charactersIgnoringModifiers: "b",
+                                                  isARepeat: false, keyCode: 11), "No sidebar keyboard event")
+        func keyboardToggle() throws {
+            try check(NSApp.mainMenu?.performKeyEquivalent(with: toggle) == true, "Sidebar shortcut did not dispatch")
+            workspace.layoutSubtreeIfNeeded()
+        }
+        func input(in group: WorkspaceTabGroup) throws -> NSTextView {
+            try require(views(workspace.sourceEditor(in: group)).compactMap { $0 as? NSTextView }
+                .first { $0.isEditable && !$0.isHiddenOrHasHiddenAncestor }, "Missing visible source in \(group)")
+        }
+        func prepare(_ text: NSTextView, name: String) throws -> (text: String, selection: NSRange) {
+            try check(window.makeFirstResponder(text), "Cannot focus " + name)
+            let draft = "% sidebar focus draft in \(name)\n"
+            text.insertText(draft, replacementRange: NSRange(location: 0, length: 0))
+            try check(text.string.hasPrefix(draft), "The source draft did not enter " + name)
+            let selection = NSRange(location: 2, length: 7)
+            text.setSelectedRange(selection)
+            return (text.string, selection)
+        }
+        func search() throws {
+            if !workspace.sidebarVisible || workspace.mode != .search { searchButton.performClick(nil) }
+            try check(window.makeFirstResponder(workspace.search), "Cannot focus the native search field")
+            try check(window.firstResponder === workspace.search.currentEditor(), "The active focus is not the search field editor")
+        }
+        func collapsed() throws {
+            try check(!workspace.sidebarVisible && panel.isHidden && divider.isHidden && abs(rail.frame.width - 42) < 0.5 &&
+                      abs(workspace.sidebarWidth() - 374) < 0.5, "Collapsing changed the 42 point rail or remembered width")
+        }
+        func memory() -> Int {
+            var bytes = malloc_statistics_t()
+            malloc_zone_statistics(nil, &bytes)
+            return Int(bytes.size_in_use)
+        }
+        func milliseconds(_ start: ContinuousClock.Instant) -> Double {
+            let elapsed = (ContinuousClock.now - start).components
+            return Double(elapsed.seconds) * 1000 + Double(elapsed.attoseconds) / 1e15
+        }
+
+        workspace.restoreSidebar(visible: true, width: 374)
+        try await until("ResearchNote was not ready for compilation") {
+            workspace.sourceEditor(in: .left).documentPath == main && workspace.sourceEditor(in: .left).isEditable
+        }
+        workspace.onBuild?()
+        try await until("ResearchNote PDF never opened") { workspace.preview.pageCount > 0 }
+        let pages = workspace.preview.pageCount
+        let left = try input(in: .left)
+        let leftOriginal = try String(contentsOfFile: main, encoding: .utf8)
+        let rightOriginal = try String(contentsOfFile: child, encoding: .utf8)
+        let leftDraft = try prepare(left, name: "left")
+        workspace.onRow?(.init(title: "introduction.tex", path: child))
+        try await until("Project did not open its input file") { workspace.baseTabLayout.group(owning: rightKey) != nil }
+        try check(workspace.onPreviewDock?(rightKey, .base(group: .right, index: 0, split: false)) == true,
+                  "Workspace refused its normal right tab target")
+        try await until("Both source tabs were not visible together") {
+            workspace.activeBaseTab(in: .left) == leftKey && workspace.activeBaseTab(in: .right) == rightKey
+        }
+        let right = try input(in: .right)
+        let rightDraft = try prepare(right, name: "right")
+        try search()
+        let field = try require(workspace.search.currentEditor() as? NSTextView, "Missing working search input")
+        field.insertText("Introduction", replacementRange: NSRange(location: 0, length: field.string.utf16.count))
+        try await until("Real search produced no results") { workspace.filterText == "Introduction" && table.numberOfRows > 0 }
+        try keyboardToggle()
+        try collapsed()
+        try check(window.firstResponder === right, "Closing with both visible source tabs did not return to the last source")
+
+        let pdfTab = try require(views(workspace).compactMap { $0 as? PDFDockTab }
+            .first { $0.tabKey == main && !$0.isHiddenOrHasHiddenAncestor }, "Missing actual PDF tab in the right group")
+        pdfTab.performClick(nil)
+        try await until("The right PDF tab never hid its source") {
+            workspace.activeBaseTab(in: .right) == main && workspace.sourceEditor(in: .right).isHiddenOrHasHiddenAncestor &&
+            !workspace.sourceEditor(in: .left).isHiddenOrHasHiddenAncestor
+        }
+        let runs = 8
+        for sample in 0..<runs {
+            try search()
+            try check(workspace.filterText == "Introduction" && table.numberOfRows > 0, "Reopened sidebar lost the search")
+            let heap = memory()
+            let start = ContinuousClock.now
+            try keyboardToggle()
+            let dispatch = milliseconds(start)
+            try collapsed()
+            let focus = window.firstResponder
+            try check((focus === left) != baseline, "The visible left source did not get the expected keyboard focus: \(String(describing: focus))")
+            try check(left.string == leftDraft.text && left.selectedRange() == leftDraft.selection &&
+                      right.string == rightDraft.text && right.selectedRange() == rightDraft.selection,
+                      "Folding the sidebar changed a document draft or text selection")
+            try await Task.sleep(for: .milliseconds(60))
+            workspace.layoutSubtreeIfNeeded()
+            let controls = views(workspace).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
+            if sample > 0 {
+                let focusType = focus.map { String(describing: type(of: $0)) } ?? "nil"
+                print("SIDEBAR_SPLIT_FOCUS \(sample) \(focus === left) \(focusType) \(dispatch) \(milliseconds(start)) \(memory() - heap) \(controls)")
+            }
+        }
+
+        // Repeated activation of the active search icon uses the same collapse route.
+        try search()
+        searchButton.performClick(nil)
+        workspace.layoutSubtreeIfNeeded()
+        try collapsed()
+        try check(left.string == leftDraft.text && left.selectedRange() == leftDraft.selection,
+                  "Same-icon collapse changed the left draft or selection")
+        try search()
+        workspace.onCloseWorkspaceTabs?([leftKey, rightKey])
+        try await until("Only the PDF tab should remain visible") {
+            workspace.baseTabLayout.group(owning: leftKey) == nil && workspace.baseTabLayout.group(owning: rightKey) == nil &&
+            workspace.activeBaseTab(in: .right) == main && workspace.pdfPreview(in: .right).pageCount == pages
+        }
+        try search()
+        try keyboardToggle()
+        try collapsed()
+        if !baseline {
+            let visible = (window.firstResponder as? NSView).map { !$0.isHiddenOrHasHiddenAncestor } ?? true
+            try check(visible && window.firstResponder !== left && window.firstResponder !== right &&
+                      workspace.search.currentEditor() == nil,
+                      "Folding an all-PDF workspace sent keyboard focus to a hidden source or search field")
+        }
+        try check(try String(contentsOfFile: main, encoding: .utf8) == leftOriginal &&
+                  String(contentsOfFile: child, encoding: .utf8) == rightOriginal,
+                  "The sidebar operation wrote unsaved drafts to disk")
+        try check(!window.isVisible && !NSApp.isActive, "Sidebar test activated the desktop")
+        print("PASS sidebar collapse with both sources, only the left source, and a PDF-only workspace")
     }
 
     static func fileTreeKeyboardWorkflow(_ window: NSWindow, workspace: WorkspaceView, main: String, baseline: Bool) async throws {
@@ -658,6 +811,133 @@ struct WorkspaceMenuProbe {
         let outsideAfter = try Data(contentsOf: outside)
         try check(outsideAfter == originalOutside, "The external fixture changed")
         print("PASS native empty and linked directories, terminal links, search and expansion restoration")
+    }
+
+    static func projectNameWorkflow(_ app: NSApplication, delegate: AppDelegate, window: NSWindow,
+                                    path: String, mode: String) async throws {
+        let main = URL(fileURLWithPath: path).standardizedFileURL
+        let root = main.deletingLastPathComponent()
+        let metadata = root.appendingPathComponent(".texeed/project.json")
+        let folder = root.lastPathComponent
+        let sourceBytes = try Data(contentsOf: main)
+        func settings() async throws -> NSView {
+            try trigger("排版", "设置…")
+            try await until("Missing typesetting sheet") { window.attachedSheet?.contentView != nil }
+            return try require(window.attachedSheet?.contentView, "No settings content")
+        }
+        func nameField(_ view: NSView) -> NSTextField? {
+            views(view).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "项目名称" }
+        }
+        func finish(_ name: String, in view: NSView) async throws {
+            try press(name, in: view)
+            try await until("Naming sheet did not close on \(name)") { window.attachedSheet == nil }
+        }
+        func open(_ file: URL) async throws {
+            delegate.application(app, open: [file])
+            try await until("Project fixture did not load") { window.representedURL?.path == file.path }
+        }
+        func savedName() throws -> String? {
+            let document = try JSONSerialization.jsonObject(with: Data(contentsOf: metadata)) as? [String: String]
+            return document?["Name"]
+        }
+        func heapSize() -> Int {
+            var statistics = malloc_statistics_t()
+            malloc_zone_statistics(nil, &statistics)
+            return statistics.size_in_use
+        }
+        let welcome = try await settings()
+        try check(nameField(welcome) == nil, "Welcome showed project name")
+        try await finish("取消", in: welcome)
+        try await open(main)
+        try check(window.title == folder + " — TeXeed", "Opening caption did not use default directory")
+        let mallocBefore = heapSize()
+        let started = DispatchTime.now().uptimeNanoseconds
+        let first = try await settings()
+        first.layoutSubtreeIfNeeded()
+        let immediate = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
+        try await Task.sleep(for: .milliseconds(36))
+        first.layoutSubtreeIfNeeded()
+        let settled = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
+        let visibleControls = views(first).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
+        let bytes = heapSize() - mallocBefore
+        print("NAME_STAGE \(immediate) \(settled) \(bytes) \(visibleControls)")
+        if mode == "before" || mode == "measure" {
+            try check((nameField(first) != nil) == (mode == "measure"), "Unexpected availability of project naming")
+            try await finish("取消", in: first)
+            return
+        }
+        let initial = try require(nameField(first), "Missing project name")
+        try check(initial.stringValue.isEmpty, "Default project name was not blank")
+        try press("使用 \\title", in: first)
+        try check(initial.stringValue == "A Small Research Note", "Saved title was not previewed")
+        try await finish("取消", in: first)
+        try check(!FileManager.default.fileExists(atPath: metadata.path), "Cancel wrote project metadata")
+        let host = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "Missing project workspace")
+        host.changeMode(.files)
+        func sidebarShows(_ name: String) -> Bool {
+            views(host).compactMap { $0 as? NSTextField }.contains {
+                !$0.isHiddenOrHasHiddenAncestor && $0.stringValue == name
+            }
+        }
+        let original = String(decoding: sourceBytes, as: UTF8.self)
+        let editor = try require(views(host.editor).compactMap { $0 as? NSTextView }.first { $0.string == original }, "Missing original source")
+        let old = (editor.string as NSString).range(of: "\\title{A Small Research Note}")
+        try check(old.location != NSNotFound, "No title in the fixture")
+        editor.insertText("\\title{密码协议与 \\textbf{LaTeX} 排版}", replacementRange: old)
+        let draft = editor.string
+        let fromTitle = try await settings()
+        let sourceTitle = try require(nameField(fromTitle), "No project name after editing source")
+        let useTitle = try require(views(fromTitle).compactMap { $0 as? NSButton }.first { $0.title == "使用 \\title" }, "No title action")
+        try await until("The live TeX title did not become available") { useTitle.isEnabled }
+        let sheet = try require(window.attachedSheet, "No sheet before type selection")
+        try check(sheet.makeFirstResponder(sourceTitle), "The project name field could not take focus")
+        sourceTitle.currentEditor()?.string = "未保存临时名称"
+        useTitle.performClick(nil)
+        try check(sourceTitle.stringValue == "密码协议与 LaTeX 排版" &&
+                  (sourceTitle.currentEditor()?.string ?? sourceTitle.stringValue) == "密码协议与 LaTeX 排版",
+                  "Using title did not replace the project name with the unsaved main source")
+        try await finish("保存", in: fromTitle)
+        let origin = try savedName()
+        let unchanged = try Data(contentsOf: main)
+        try check(origin == "密码协议与 LaTeX 排版" && window.title == "密码协议与 LaTeX 排版 — TeXeed" &&
+                  sidebarShows("密码协议与 LaTeX 排版") && editor.string == draft && unchanged == sourceBytes,
+                  "Using title lost data or changed the source file")
+        let next = try await settings()
+        let manual = try require(nameField(next), "Saved project title field did not reopen")
+        try check(manual.stringValue == origin, "Saved project name was not restored")
+        manual.stringValue = "  手工项目名  "
+        try await finish("保存", in: next)
+        let explicitName = try savedName()
+        try check(explicitName == "手工项目名" && window.title == "手工项目名 — TeXeed" && sidebarShows("手工项目名"),
+                  "Manual name did not take precedence")
+        let alternate = root.appendingPathComponent("alternate.tex")
+        try await open(alternate)
+        try check(window.title == "手工项目名 — TeXeed", "Alternate entry lost the project name")
+        let seedPDF = try require(seedProjectNamePDF, "Missing project export fixture")
+        seedPDF(delegate, root.appendingPathComponent("alternate.pdf").path)
+        try trigger("文件", "导出 PDF…")
+        try check(projectNameExport == "手工项目名.pdf", "Alternate-entry export did not use the project display name")
+        let clear = try await settings()
+        let named = try require(nameField(clear), "Alternate entry lost the project field")
+        try check(named.stringValue == "手工项目名", "Alternate entry did not use the name override")
+        named.stringValue = ""
+        try await finish("保存", in: clear)
+        let resetName = try savedName()
+        seedPDF(delegate, root.appendingPathComponent("alternate.pdf").path)
+        try trigger("文件", "导出 PDF…")
+        try check(resetName == "" && window.title == folder + " — TeXeed" && projectNameExport == folder + ".pdf",
+                  "Reset did not restore directory name and PDF suggestion")
+        try await open(main)
+        let recovered = try require(views(host.editor).compactMap { $0 as? NSTextView }.first { $0.string == draft },
+                                    "Changing entry lost the original unsaved TeX title")
+        recovered.insertText(original, replacementRange: NSRange(location: 0, length: draft.utf16.count))
+        let finalSource = try Data(contentsOf: main)
+        try check(finalSource == sourceBytes, "Project naming wrote the TeX document")
+        try await open(root.deletingLastPathComponent().appendingPathComponent("Standalone.md"))
+        let markdown = try await settings()
+        try check(nameField(markdown) == nil, "Standalone Markdown showed project naming")
+        try await finish("取消", in: markdown)
+        print("PASS real settings name, canceled metadata write, unsaved TeX title, manual override, alternate entry, export, reset and standalone Markdown")
     }
 
     static func layoutSettings(_ window: NSWindow) async throws {

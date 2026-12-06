@@ -140,7 +140,7 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     if(dir) await page.screenshot({path:path.join(dir,'search-window.png')});
     await page.keyboard.press('Escape');
     assert(await page.locator('#search').isHidden());
-    assert(await reader.evaluate(el=>document.activeElement===el),'Closing search lost keyboard focus in the reader');
+    assert(await page.locator('#composer').evaluate(el=>document.activeElement===el),'Closing search did not return keyboard focus to the composer');
     await stable('search-closed');
     for(let i=0;i<4;i++){
       await page.keyboard.press('Control+f'); await settle();
