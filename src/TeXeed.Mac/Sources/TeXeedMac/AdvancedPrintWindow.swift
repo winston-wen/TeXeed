@@ -53,7 +53,7 @@ import UniformTypeIdentifiers
     private let actualPages = NSTextField(wrappingLabelWithString: "")
     private let mode = NSSegmentedControl(labels: ["单页", "每张多页", "小册子", "海报"], trackingMode: .selectOne,
                                           target: nil, action: nil)
-    private let scaleMode = AdvancedPrintWindow.popup(["适合可打印区域", "实际大小", "仅缩小大页", "自定义倍率"])
+    private let scaleModes = AdvancedPrintWindow.radioButtons(["适合可打印区域", "实际大小", "仅缩小大页", "自定义倍率"])
     private let scale = PrintScaleField(frame: .zero)
     private let nUp = AdvancedPrintWindow.popup(["2 页", "4 页", "6 页", "9 页", "16 页"], selected: 1)
     private let order = AdvancedPrintWindow.popup(["先行后列", "先列后行"])
@@ -202,7 +202,11 @@ import UniformTypeIdentifiers
         mode.segmentDistribution = .fillEqually
         mode.setAccessibilityLabel("版式")
         form.addArrangedSubview(mode)
-        singleControls = conditional([row("缩放", scaleMode, scale)])
+        let scaleGrid = NSGridView(views: [[scaleModes[0], scaleModes[1]], [scaleModes[2], scaleModes[3]]])
+        scaleGrid.xPlacement = .leading
+        scaleGrid.columnSpacing = 14
+        scaleGrid.rowSpacing = 6
+        singleControls = conditional([scaleGrid, row("倍率", scale, NSTextField(labelWithString: "%"))])
         multipleControls = conditional([row("每张", nUp, order), border])
         bookletControls = conditional([row("小册子", binding, bookletSide)])
         posterControls = conditional([row("拼接倍率 %", posterScale), row("重叠边 mm", overlap), cutMarks])
@@ -212,8 +216,8 @@ import UniformTypeIdentifiers
         let advanced = NSButton(title: "高级打印设置…", target: self, action: #selector(showAdvancedSettings))
         group("输出", rows: [row("内容", content), row("份数", copies, collate), row("颜色", gray, advanced), row("双面", duplex)])
 
-        let buttons: [NSControl] = [device, reverse, mode, scaleMode, nUp, order, border, binding, bookletSide,
-            cutMarks, orientation, sourcePaper, gray, content, collate, duplex] + scope + parity
+        let buttons: [NSControl] = [device, reverse, mode, nUp, order, border, binding, bookletSide,
+            cutMarks, orientation, sourcePaper, gray, content, collate, duplex] + scope + parity + scaleModes
         for button in buttons {
             button.target = self
             button.action = #selector(optionChanged(_:))
@@ -427,6 +431,8 @@ import UniformTypeIdentifiers
                 selectRadio(button.tag, in: scope)
             } else if parity.contains(button) {
                 selectRadio(button.tag, in: parity)
+            } else if scaleModes.contains(button) {
+                selectRadio(button.tag, in: scaleModes)
             }
         }
         if sender === mode { updateLayoutControls() }
@@ -448,8 +454,9 @@ import UniformTypeIdentifiers
     }
 
     private func selectCustomScale() {
-        guard scaleMode.indexOfSelectedItem != PDFPrintScale.custom.rawValue else { return }
-        scaleMode.selectItem(at: PDFPrintScale.custom.rawValue)
+        let index = PDFPrintScale.custom.rawValue
+        guard scaleModes[index].state != .on else { return }
+        selectRadio(index, in: scaleModes)
         scheduleRefresh()
     }
 
@@ -539,7 +546,7 @@ import UniformTypeIdentifiers
         }
         var settings = PDFPrintOptions()
         settings.mode = selectedMode
-        settings.scaleMode = PDFPrintScale(rawValue: scaleMode.indexOfSelectedItem) ?? .fit
+        settings.scaleMode = PDFPrintScale(rawValue: scaleModes.first(where: { $0.state == .on })?.tag ?? 0) ?? .fit
         if settings.mode == .single, settings.scaleMode == .custom { settings.scale = try number(scale, range: 1...1000, label: "打印倍率 (%)") }
         settings.orientation = PDFPrintOrientation(rawValue: orientation.indexOfSelectedItem) ?? .automatic
         let preset = pageSettings.paper
@@ -636,7 +643,6 @@ import UniformTypeIdentifiers
         let stepped = min(1000, max(minimum, value + amount))
         let formatted = String(format: "%.2f", stepped)
         editor.insertText(formatted, replacementRange: NSRange(location: 0, length: (editor.string as NSString).length))
-        if !poster { scaleMode.selectItem(at: PDFPrintScale.custom.rawValue) }
         scheduleRefresh()
     }
 

@@ -515,14 +515,20 @@ async function checkCaretBlink(page,editor,dir){
   assert(geometry.x<1&&geometry.mid<1&&geometry.color==='rgb(98, 229, 255)',JSON.stringify(geometry));
   await checkCaretBlink(page,editor,dir);
   await page.locator('#composer').focus();assert.equal(await fields.count(),0);
-  await page.keyboard.press('Control+s');
-  assert.equal(await page.evaluate(()=>current().turns.at(-1).readingRevisions?.length||0),0,'主输入框里的 Ctrl+S 不应提交失焦的整理稿');
+  for(const shortcut of ['Control+s','Meta+s']){
+    await page.keyboard.press(shortcut);
+    assert.deepEqual(await page.evaluate(()=>{
+      const turn=current().turns.at(-1);
+      return [turn.readingRevisions?.length||0,turn.readingRevisionDraft.rows[1].parts];
+    }),[0,['先计算 $x_1$，再核对**符号**。已核对。']],`主输入框里的 ${shortcut} 保留整理草稿`);
+  }
   await page.evaluate(()=>renderTurns());assert.equal(await fields.count(),0);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'composer');
   assert.equal(await editor.locator('.revision-caret').count(),0);assert.equal(await editor.locator('.math').count(),2);
   await page.reload();await editFromFooter(page,'focus');
   assert.match(await row('focus-p1').textContent(),/已核对/);
-  await save();assert.deepEqual(await page.evaluate(()=>current().turns.at(-1).readingRevisions.map(v=>v.author)),['用户']);
+  await page.keyboard.press('Meta+s');
+  assert.deepEqual(await page.evaluate(()=>current().turns.at(-1).readingRevisions.map(v=>v.author)),['用户']);
   await page.evaluate(()=>{
     current().turns=[
       {id:'source-math',question:'定义',answer:'先计算。\n\n$$w=x\\label{eq:old}$$\n\n参见公式 \\eqref{eq:old}。',segments:[]},

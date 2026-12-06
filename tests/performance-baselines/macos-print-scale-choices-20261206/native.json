@@ -1,0 +1,746 @@
+{
+  "beforeRevision": "68797b9",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Offscreen optimized AppKit. Command-P on the Windows three-page PDF. Dispatch the native action for each scale without synthetic control highlighting. Measure through the replacement raster and deferred layout. No printer submission.",
+  "before": [
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.169541,
+          "netLiveMallocBytes": 9397328,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 140.65725,
+          "visibleNativeControls": 49
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.163125,
+          "netLiveMallocBytes": 9929216,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 144.21175,
+          "visibleNativeControls": 49
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.1515,
+          "netLiveMallocBytes": 9398272,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 142.555417,
+          "visibleNativeControls": 49
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.238916,
+          "netLiveMallocBytes": 18799136,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 141.071208,
+          "visibleNativeControls": 49
+        }
+      },
+      "directChoices": [],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.182792,
+          "netLiveMallocBytes": 9389744,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 148.614458,
+          "visibleNativeControls": 49
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.195167,
+          "netLiveMallocBytes": 9935520,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 142.084625,
+          "visibleNativeControls": 49
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.189625,
+          "netLiveMallocBytes": 9399552,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 152.564916,
+          "visibleNativeControls": 49
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.228417,
+          "netLiveMallocBytes": 18803696,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 140.008667,
+          "visibleNativeControls": 49
+        }
+      },
+      "directChoices": [],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.195542,
+          "netLiveMallocBytes": 9385552,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 145.667375,
+          "visibleNativeControls": 49
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.257584,
+          "netLiveMallocBytes": 9939312,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 143.237917,
+          "visibleNativeControls": 49
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.162916,
+          "netLiveMallocBytes": 9398672,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 140.453375,
+          "visibleNativeControls": 49
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.237541,
+          "netLiveMallocBytes": 9396704,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 143.147958,
+          "visibleNativeControls": 49
+        }
+      },
+      "directChoices": [],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.198458,
+          "netLiveMallocBytes": 9389440,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 141.896458,
+          "visibleNativeControls": 49
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.214625,
+          "netLiveMallocBytes": 9936688,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 143.446458,
+          "visibleNativeControls": 49
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.19225,
+          "netLiveMallocBytes": 9404672,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 141.342125,
+          "visibleNativeControls": 49
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.244583,
+          "netLiveMallocBytes": 18798016,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 138.040208,
+          "visibleNativeControls": 49
+        }
+      },
+      "directChoices": [],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.189708,
+          "netLiveMallocBytes": 9389408,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 139.250791,
+          "visibleNativeControls": 49
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.227792,
+          "netLiveMallocBytes": 9936064,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 143.305375,
+          "visibleNativeControls": 49
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.231875,
+          "netLiveMallocBytes": 9398272,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 139.116667,
+          "visibleNativeControls": 49
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.225583,
+          "netLiveMallocBytes": 18799216,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 137.884417,
+          "visibleNativeControls": 49
+        }
+      },
+      "directChoices": [],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.226,
+          "netLiveMallocBytes": 9396304,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 148.473125,
+          "visibleNativeControls": 49
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.284458,
+          "netLiveMallocBytes": 9933984,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 138.342208,
+          "visibleNativeControls": 49
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.29825,
+          "netLiveMallocBytes": 9398736,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 147.294,
+          "visibleNativeControls": 49
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.348,
+          "netLiveMallocBytes": 18802736,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 159.396833,
+          "visibleNativeControls": 49
+        }
+      },
+      "directChoices": [],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.182916,
+          "netLiveMallocBytes": 9388400,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 140.174,
+          "visibleNativeControls": 49
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.262292,
+          "netLiveMallocBytes": 9943648,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 144.711334,
+          "visibleNativeControls": 49
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.351666,
+          "netLiveMallocBytes": 9398272,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 140.774708,
+          "visibleNativeControls": 49
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.377042,
+          "netLiveMallocBytes": 9397584,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 150.141375,
+          "visibleNativeControls": 49
+        }
+      },
+      "directChoices": [],
+      "physicalJobs": 0
+    }
+  ],
+  "candidate": [
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.073125,
+          "netLiveMallocBytes": 9392256,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 141.17275,
+          "visibleNativeControls": 53
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.047625,
+          "netLiveMallocBytes": 9939344,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 148.684333,
+          "visibleNativeControls": 53
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.054334,
+          "netLiveMallocBytes": 9399120,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 140.965167,
+          "visibleNativeControls": 53
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.065584,
+          "netLiveMallocBytes": 18801968,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 137.862125,
+          "visibleNativeControls": 53
+        }
+      },
+      "directChoices": [
+        "适合可打印区域",
+        "实际大小",
+        "仅缩小大页",
+        "自定义倍率"
+      ],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.0655,
+          "netLiveMallocBytes": 9401728,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 144.592208,
+          "visibleNativeControls": 53
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.062584,
+          "netLiveMallocBytes": 9934336,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 148.828,
+          "visibleNativeControls": 53
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.051375,
+          "netLiveMallocBytes": 9399504,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 144.267833,
+          "visibleNativeControls": 53
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.056125,
+          "netLiveMallocBytes": 18873776,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 155.002042,
+          "visibleNativeControls": 53
+        }
+      },
+      "directChoices": [
+        "适合可打印区域",
+        "实际大小",
+        "仅缩小大页",
+        "自定义倍率"
+      ],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.061583,
+          "netLiveMallocBytes": 9398592,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 139.680583,
+          "visibleNativeControls": 53
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.056625,
+          "netLiveMallocBytes": 9399744,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 139.57275,
+          "visibleNativeControls": 53
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.048166,
+          "netLiveMallocBytes": 9398272,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 138.865041,
+          "visibleNativeControls": 53
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.064208,
+          "netLiveMallocBytes": 19335904,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 150.358916,
+          "visibleNativeControls": 53
+        }
+      },
+      "directChoices": [
+        "适合可打印区域",
+        "实际大小",
+        "仅缩小大页",
+        "自定义倍率"
+      ],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.0735,
+          "netLiveMallocBytes": 9388448,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 139.84875,
+          "visibleNativeControls": 53
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.058292,
+          "netLiveMallocBytes": 9938768,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 143.371792,
+          "visibleNativeControls": 53
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.063375,
+          "netLiveMallocBytes": 9397888,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 140.661417,
+          "visibleNativeControls": 53
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.067833,
+          "netLiveMallocBytes": 18798208,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 137.932583,
+          "visibleNativeControls": 53
+        }
+      },
+      "directChoices": [
+        "适合可打印区域",
+        "实际大小",
+        "仅缩小大页",
+        "自定义倍率"
+      ],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.035625,
+          "netLiveMallocBytes": 9711856,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 139.701917,
+          "visibleNativeControls": 53
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.0415,
+          "netLiveMallocBytes": 9650256,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 148.028125,
+          "visibleNativeControls": 53
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.038333,
+          "netLiveMallocBytes": 8121184,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 140.02,
+          "visibleNativeControls": 53
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.061708,
+          "netLiveMallocBytes": 9723376,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 140.538167,
+          "visibleNativeControls": 53
+        }
+      },
+      "directChoices": [
+        "适合可打印区域",
+        "实际大小",
+        "仅缩小大页",
+        "自定义倍率"
+      ],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.106209,
+          "netLiveMallocBytes": 9398656,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 149.089875,
+          "visibleNativeControls": 53
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.094291,
+          "netLiveMallocBytes": 9396000,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 140.355583,
+          "visibleNativeControls": 53
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.097958,
+          "netLiveMallocBytes": 9397968,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 163.957,
+          "visibleNativeControls": 53
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.136083,
+          "netLiveMallocBytes": 9940784,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 138.931083,
+          "visibleNativeControls": 53
+        }
+      },
+      "directChoices": [
+        "适合可打印区域",
+        "实际大小",
+        "仅缩小大页",
+        "自定义倍率"
+      ],
+      "physicalJobs": 0
+    },
+    {
+      "actions": {
+        "仅缩小大页": {
+          "actionMilliseconds": 0.123708,
+          "netLiveMallocBytes": 9399936,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1
+          ],
+          "rasterMilliseconds": 143.0575,
+          "visibleNativeControls": 53
+        },
+        "实际大小": {
+          "actionMilliseconds": 0.0555,
+          "netLiveMallocBytes": 9941552,
+          "placementRatios": [
+            1,
+            1,
+            1
+          ],
+          "rasterMilliseconds": 141.458958,
+          "visibleNativeControls": 53
+        },
+        "自定义倍率": {
+          "actionMilliseconds": 0.096791,
+          "netLiveMallocBytes": 9398224,
+          "placementRatios": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "rasterMilliseconds": 141.407541,
+          "visibleNativeControls": 53
+        },
+        "适合可打印区域": {
+          "actionMilliseconds": 0.076166,
+          "netLiveMallocBytes": 9397680,
+          "placementRatios": [
+            0.9138490041685966,
+            0.9138490041685966,
+            1.865485564304462
+          ],
+          "rasterMilliseconds": 148.036291,
+          "visibleNativeControls": 53
+        }
+      },
+      "directChoices": [
+        "适合可打印区域",
+        "实际大小",
+        "仅缩小大页",
+        "自定义倍率"
+      ],
+      "physicalJobs": 0
+    }
+  ],
+  "warmupPairs": 1
+}

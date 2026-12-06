@@ -815,9 +815,7 @@ enum AIKeychain {
         }
         transcript.questionSelectionScope = { [weak self] offset in self?.questionRange(at: offset) }
         transcript.onRevisionCommand = { [weak self] command in
-            guard let self, let panel = revisionSurface,
-                  answerSpans.contains(where: { $0.id == panel.revision.turnId &&
-                      NSLocationInRange(self.transcript.selectedRange().location, $0.range) }) else { return false }
+            guard let panel = self?.focusedRevisionPanel else { return false }
             if command == "z" { _ = panel.undo() }
             else { panel.onCommit?() }
             return true
@@ -3897,6 +3895,15 @@ enum AIKeychain {
             candidate = view.superview
         }
         return nil
+    }
+
+    var focusedRevisionPanel: AIRevisionPanel? {
+        guard let panel = revisionSurface, let responder = window?.firstResponder as? NSView else { return nil }
+        if responder === panel || responder.isDescendant(of: panel) { return panel }
+        // A locked row or an editable row after Esc uses the shared reading text view.
+        guard let reader = responder as? AIReadingTextView,
+              revisionRow(at: reader.selectedRange().location, in: reader, panel: panel) != nil else { return nil }
+        return panel
     }
 
     static func handleBookmarkShortcut(_ event: NSEvent, in window: NSWindow) -> Bool {

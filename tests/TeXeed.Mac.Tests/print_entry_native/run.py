@@ -89,6 +89,7 @@ def main():
     parser.add_argument("--owner-sheet", action="store_true", help="Verify closing and reopening advanced print from a new reader page or crop")
     parser.add_argument("--print-menu", action="store_true", help="Verify one visible print command and both native equivalents offscreen")
     parser.add_argument("--paper-hit", action="store_true", help="Verify clicks on paper and preview margins before and after zoom")
+    parser.add_argument("--scale-choices", action="store_true", help="Verify visible single-page scale choices and their rendered output")
     parser.add_argument("--reuse-probes", type=Path, help="Use the already compiled before and candidate probe executables")
     comparison.add_argument("--compare-settings", metavar="REVISION", help="Interleave the Page Setup benchmark with a current-UI source revision")
     comparison.add_argument("--compare-choices", metavar="REVISION", help="Interleave direct choices with the prior popup controls")
@@ -96,6 +97,7 @@ def main():
     comparison.add_argument("--compare-owner-sheet", metavar="REVISION", help="Interleave the repeated open workflow with the nonmodal release")
     comparison.add_argument("--compare-print-menu", metavar="REVISION", help="Interleave native print entry before and after hiding its alias")
     comparison.add_argument("--compare-paper-hit", metavar="REVISION", help="Interleave native double-clicks on the print paper and side margin")
+    comparison.add_argument("--compare-scale-choices", metavar="REVISION", help="Compare direct scale choices with the previous popup")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="entry-"))
@@ -106,9 +108,11 @@ def main():
     owner_sheet = args.owner_sheet or bool(args.compare_owner_sheet)
     print_menu = args.print_menu or bool(args.compare_print_menu)
     paper_hit = args.paper_hit or bool(args.compare_paper_hit)
+    scale_choices = args.scale_choices or bool(args.compare_scale_choices)
     paper_flags = ["--paper-hit"] + ([] if args.paper_hit else ["--measure-paper-hit"])
-    offscreen = direct or source_paper or owner_sheet or print_menu or paper_hit
-    revision = args.compare_choices or args.compare_settings or args.compare_source_paper or args.compare_owner_sheet or args.compare_print_menu or args.compare_paper_hit
+    offscreen = direct or source_paper or owner_sheet or print_menu or paper_hit or scale_choices
+    revision = (args.compare_choices or args.compare_settings or args.compare_source_paper or args.compare_owner_sheet
+                or args.compare_print_menu or args.compare_paper_hit or args.compare_scale_choices)
     probes = args.reuse_probes.resolve() if args.reuse_probes else run
     if revision:
         before = probes / "before"
@@ -121,6 +125,8 @@ def main():
             compile_probe(source_snapshot / source_path, before, offscreen=offscreen, owner_sheet=owner_sheet)
         if args.compare_paper_hit:
             benchmarks = paper_flags + ["--before-paper-hit"]
+        elif args.compare_scale_choices:
+            benchmarks = ["--scale-choices", "--before-scale-choices", "--measure-scale-choices"]
         elif args.compare_print_menu:
             benchmarks = ["--print-menu", "--before-print-menu"]
         elif args.compare_owner_sheet:
@@ -155,6 +161,10 @@ def main():
         flags.append("--print-menu")
     if paper_hit:
         flags.extend(paper_flags)
+    if scale_choices:
+        flags.append("--scale-choices")
+    if args.compare_scale_choices:
+        flags.append("--measure-scale-choices")
     if offscreen:
         binaries = [(binary, flags + ["--offscreen"]) for binary, flags in binaries]
         flags.append("--offscreen")
@@ -187,7 +197,13 @@ def main():
         observations["scenario"] = ("Offscreen AppKit, normal Command-P on the three-page PDF. "
                                     "Measure a double-click inside the paper and then one outside after mouse dispatch "
                                     "and a 50 ms layout allowance. Retain rendered output face and preview focus.")
-    if args.compare_choices or args.compare_source_paper or args.compare_owner_sheet or args.compare_print_menu or (args.compare_paper_hit and not args.paper_hit):
+    if scale_choices:
+        actions = ("Dispatch the native action for each scale without synthetic control highlighting. "
+                   if args.compare_scale_choices else "Click each visible scale choice on the same print face. ")
+        observations["scenario"] = ("Offscreen optimized AppKit. Command-P on the Windows three-page PDF. " + actions +
+                                    "Measure through the replacement raster and deferred layout. No printer submission.")
+    if (args.compare_choices or args.compare_source_paper or args.compare_owner_sheet or args.compare_print_menu
+            or (args.compare_paper_hit and not args.paper_hit) or args.compare_scale_choices):
         observations["warmupPairs"] = 1
         for binary, flags in binaries:
             run_trial(binary, run / f"{binary.name}-warmup", args.fixture, args.bridge.resolve(), flags)
@@ -204,6 +220,8 @@ def main():
         print("PASS paired paper and margin double-clicks")
     elif owner_sheet:
         print("PASS print ownership, reopen with a new page, viewport and PDF, nested detail sheet and cropped export")
+    elif scale_choices:
+        print("PASS advanced-print choices, preserved custom scale and native output")
     else:
         print("PASS real File → Print and preview, Command+P, Command+Shift+P, detail view and live PDF viewport")
 

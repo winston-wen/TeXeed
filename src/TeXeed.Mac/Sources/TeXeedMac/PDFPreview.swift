@@ -224,6 +224,10 @@ final class PDFPreview: NSView {
         }
     }
 
+    func focusReading() {
+        window?.makeFirstResponder(marking ? annotationOverlay : viewer)
+    }
+
     func beginAnnotation() {
         guard canMark, !marking else { return }
         annotationOverlay.clearSelection()
@@ -1118,7 +1122,7 @@ final class PDFPreview: NSView {
             onActivate?(nil)
             guard canMark else { return false }
             viewer.clearSelection()
-            window.makeFirstResponder(marking ? annotationOverlay : viewer)
+            focusReading()
             return annotationOverlay.startSelection(at: event.locationInWindow)
         case .leftMouseDragged:
             if secondaryPress?.event.type == .leftMouseDown { return true }

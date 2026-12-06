@@ -311,12 +311,12 @@ import UniformTypeIdentifiers
             cancelPendingPreviewActivation()
             guard let root = state.entry?.project.root else { return }
             if let (entry, preview) = workspace.additionalDocks.activePreview(atWindowPoint: point) {
-                activateVisiblePreview(preview, entry: entry)
+                activateVisiblePreview(preview, entry: entry, takingReadingFocus: true)
                 return
             }
             guard let key = workspace.activeTab(atWindowPoint: point) else { return }
             if state.entries[key] != nil, let preview = previewForEntry(key) {
-                activateVisiblePreview(preview, entry: key)
+                activateVisiblePreview(preview, entry: key, takingReadingFocus: true)
                 return
             }
             guard key != focusedWorkspaceTab else { return }
@@ -990,9 +990,11 @@ import UniformTypeIdentifiers
         previewInputSequence &+= 1
     }
 
-    private func activateVisiblePreview(_ preview: PDFPreview, entry: String, action: PDFPreview.ActivatedAction? = nil) {
+    private func activateVisiblePreview(_ preview: PDFPreview, entry: String, takingReadingFocus: Bool = false,
+                                        action: PDFPreview.ActivatedAction? = nil) {
         guard !state.opening, preview.window === window, !preview.isHiddenOrHasHiddenAncestor,
               previewForEntry(entry) === preview else { return }
+        if takingReadingFocus && focusedAIRevision != nil { preview.focusReading() }
         cancelPendingPreviewActivation()
         if state.building, state.mainPath != entry {
             pendingPreviewActivation = PendingPreviewActivation(preview: preview, entry: entry, projectSession: state.projectSession,
@@ -1717,9 +1719,10 @@ import UniformTypeIdentifiers
             return
         }
         if state.building, let preview = previewForEntry(path), !preview.isHiddenOrHasHiddenAncestor {
-            activateVisiblePreview(preview, entry: path)
+            activateVisiblePreview(preview, entry: path, takingReadingFocus: true)
             return
         }
+        let leavingRevision = focusedAIRevision != nil
         persistView()
         if workspace.additionalDocks.paths.contains(path) {
             selectDockedPreview(path)
@@ -1729,6 +1732,7 @@ import UniformTypeIdentifiers
         }
         state.selectEntry(path, source: false)
         update()
+        if leavingRevision { previewForEntry(path)?.focusReading() }
     }
 
     private func closePreview(_ path: String) {
@@ -2372,8 +2376,12 @@ import UniformTypeIdentifiers
 
     private var pendingMarkdownSave: Task<Void, Never>?
 
+    private var focusedAIRevision: AIRevisionPanel? {
+        AIWorkspaceView.focused(in: window)?.focusedRevisionPanel
+    }
+
     @objc private func save() {
-        if showingAI && ai.isEditingAnswer { ai.commitAnswerIfEditing() }
+        if let panel = focusedAIRevision { panel.onCommit?() }
         else if workspace.hasPendingMarkdownEdit {
             let path = state.activePath
             let session = state.projectSession
@@ -2657,7 +2665,7 @@ import UniformTypeIdentifiers
         case #selector(themeDark): item.state = dark ? .on : .off
         case #selector(themeLight): item.state = dark ? .off : .on
         case #selector(save):
-            if showingAI && ai.isEditingAnswer { item.title = "完成整理"; return true }
+            if focusedAIRevision != nil { item.title = "完成整理"; return true }
             item.title = language == "Markdown" || project?.isMarkdown == true ? "保存" : "保存并编译"
             return state.activePath != nil && !state.opening
         case #selector(sourceMode):

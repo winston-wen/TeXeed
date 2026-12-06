@@ -115,6 +115,15 @@ private enum Probe {
                         "The hidden print hit probe changed the foreground")
             return result
         }
+        if CommandLine.arguments.contains("--scale-choices") {
+            let key = try keyboardEvent(35, .maskCommand)
+            try require(app.mainMenu?.performKeyEquivalent(with: key) == true, "The native Command-P print route failed")
+            let window = try unwrap(reader.attachedSheet, "Missing modal print window")
+            let result = try await auditScaleChoices(window)
+            try await closePrint(window)
+            try require(!app.isActive, "The hidden scale probe became the foreground application")
+            return result
+        }
 
         let viewer = try unwrap(views(in: workspace.preview).compactMap { $0 as? PDFView }.first, "Missing working PDF viewer")
         let expectedMainTitle = baseline ? "打印：main" : "打印：main.pdf"
@@ -630,6 +639,98 @@ private enum Probe {
         try require(window.makeFirstResponder(nil), "Could not leave field")
     }
 
+    private static func auditScaleChoices(_ window: NSWindow) async throws -> [String: Any] {
+        let controller = try unwrap(window.windowController as? AdvancedPrintWindow, "Missing print controller")
+        let controls = views(in: window.contentView)
+        let surface = try unwrap(controls.first { $0.accessibilityLabel() == "打印纸张预览" }, "Missing preview raster")
+        let scale = try unwrap(controls.compactMap { $0 as? NSTextField }.first {
+            $0.accessibilityLabel() == "自定义打印倍率"
+        }, "Missing scale field")
+        let choices: [(String, PDFPrintScale)] = [
+            ("适合可打印区域", .fit), ("实际大小", .actual), ("仅缩小大页", .shrink), ("自定义倍率", .custom)
+        ]
+        let radio = choices.compactMap { title, _ in
+            controls.compactMap { $0 as? NSButton }.first { !($0 is NSPopUpButton) && $0.title == title }
+        }
+        let baseline = CommandLine.arguments.contains("--before-scale-choices")
+        let measuring = CommandLine.arguments.contains("--measure-scale-choices")
+        try require(radio.count == (baseline ? 0 : choices.count), "Incorrect number of direct scale choices")
+        for button in radio { try requireVisibleChoice(button) }
+        if !baseline {
+            let frames = radio.map { $0.convert($0.bounds, to: nil) }
+            try require(abs(frames[0].minX - frames[2].minX) < 0.5 && abs(frames[1].minX - frames[3].minX) < 0.5 &&
+                        frames[0].maxX <= frames[1].minX && frames[2].maxX <= frames[3].minX &&
+                        frames[0].minY > frames[2].maxY, "The two rows of scale choices do not align")
+        }
+        try await wait("initial fit raster") { (value("image", on: surface) as CGImage?) != nil }
+        func validate(_ mode: PDFPrintScale) throws -> [CGFloat] {
+            let plan: [PDFPrintFace] = try unwrap(value("faces", on: controller), "Missing print scale plan")
+            try require(plan.count == 3, "A scale choice changed the number of output faces")
+            let ratios = try plan.map { face in
+                let item = try unwrap(face.items.first, "Missing single-page placement")
+                let fit = min(item.clip.width / item.source.width, item.clip.height / item.source.height)
+                let expected: CGFloat
+                switch mode {
+                case .fit: expected = fit
+                case .actual: expected = 1
+                case .shrink: expected = min(fit, 1)
+                case .custom: expected = 1.5
+                }
+                let actual = item.target.width / item.source.width
+                try require(abs(expected - actual) < 0.0001, "Scale choice produced incorrect paper geometry")
+                return actual
+            }
+            return ratios
+        }
+        try edit(scale, to: "150.00", in: window)
+        try await wait("editing selects custom scale") {
+            let options: PDFPrintOptions? = value("options", on: controller)
+            return options?.scaleMode == .custom && options?.scale == 150 && (value("image", on: surface) as CGImage?) != nil
+        }
+        _ = try validate(.custom)
+        var samples: [String: Any] = [:]
+        for (title, mode) in choices {
+            var before: CGImage? = value("image", on: surface)
+            let heap = liveMallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            if measuring, let button = radio.first(where: { $0.title == title }) {
+                try require(button.sendAction(button.action, to: button.target), "Could not dispatch \(title)")
+            } else {
+                try choose(title, in: window)
+            }
+            let dispatched = DispatchTime.now().uptimeNanoseconds
+            try await wait("rendering \(title)") {
+                let options: PDFPrintOptions? = value("options", on: controller)
+                let image: CGImage? = value("image", on: surface)
+                return options?.scaleMode == mode && image != nil && image !== before
+            }
+            let ready = DispatchTime.now().uptimeNanoseconds
+            before = nil
+            try await Task.sleep(for: .milliseconds(70))
+            window.contentView?.layoutSubtreeIfNeeded()
+            let nativeControls = controls.filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+            try require(scale.stringValue == "150.00" && (baseline || radio.filter({ $0.state == .on }).map(\.title) == [title]),
+                        "Switching scale lost the custom input or selected multiple choices")
+            samples[title] = ["actionMilliseconds": Double(dispatched - start) / 1e6,
+                              "rasterMilliseconds": Double(ready - start) / 1e6,
+                              "netLiveMallocBytes": liveMallocBytes() - heap, "visibleNativeControls": nativeControls.count,
+                              "placementRatios": try validate(mode)]
+        }
+        try choose("每张多页", in: window)
+        try await wait("switching away from single-page layout") {
+            let options: PDFPrintOptions? = value("options", on: controller)
+            return options?.mode == .multiple && scale.isHiddenOrHasHiddenAncestor
+        }
+        try choose("单页", in: window)
+        try await wait("restoring the custom single-page choice") {
+            let options: PDFPrintOptions? = value("options", on: controller)
+            return options?.mode == .single && options?.scaleMode == .custom && options?.scale == 150 &&
+                (value("image", on: surface) as CGImage?) != nil
+        }
+        _ = try validate(.custom)
+        return ["directChoices": radio.map(\.title), "actions": samples, "physicalJobs": 0]
+    }
+
     private static func auditDirectChoices(_ window: NSWindow, controller: AdvancedPrintWindow,
                                            source: PDFPrintSource, surface: NSView) async throws -> [String: Any] {
         let scope = ["全部", "当前页 2", "指定页", "当前视图区域"]
@@ -884,10 +985,9 @@ private enum Probe {
         try await wait("valid face applied on blur") { face.integerValue == 1 }
 
         let fieldScale = try field("自定义打印倍率", in: parent)
-        let scale = try popup("自定义倍率", in: parent)
         try edit(fieldScale, to: "150.00", in: parent)
         try await wait("stored custom scale") { (try? settings().scale) == 150 }
-        try select("适合可打印区域", in: scale)
+        try choose("适合可打印区域", in: parent)
         try await wait("fit mode") { (try? settings().scaleMode) == .fit }
         try require(parent.makeFirstResponder(fieldScale), "Could not focus the scale field")
         try await wait("custom scale activated by focus") { (try? settings().scaleMode) == .custom && (try? settings().scale) == 150 }
