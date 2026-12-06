@@ -190,7 +190,7 @@ import AppKit
             bottom?.isActive = true
             return
         }
-        let rows = NSStackView()
+        let rows = MenuCommandRows()
         rows.orientation = .vertical
         rows.alignment = .leading
         rows.spacing = 2
@@ -237,7 +237,12 @@ import AppKit
         bottom?.isActive = true
         let choice = commands.first(where: { $0.item === previous && $0.button.isEnabled })?.button
             ?? commands.first(where: { $0.button.isEnabled })?.button
-        if let choice { focusCommand(choice) }
+        if let choice {
+            focusCommand(choice)
+        } else if !commands.isEmpty {
+            rows.keepsKeyboardFocus = true
+            window?.makeFirstResponder(rows)
+        }
     }
 
     private func focusCommand(_ button: MenuButton) {
@@ -264,11 +269,12 @@ import AppKit
         return responder ?? NSApp.target(forAction: action, to: nil, from: item)
     }
 
-    private func open(_ item: NSMenuItem, from parent: [NSMenuItem]) {
+    private func open(_ item: NSMenuItem, from parent: [NSMenuItem], requiringRows: Bool = false) {
         guard let menu = item.submenu else { return }
         if let window { rememberFocus(in: window) }
-        path = parent + [item]
         menu.delegate?.menuWillOpen?(menu)
+        if requiringRows && !menu.items.contains(where: { !$0.isHidden && !$0.isAlternate && !$0.isSeparatorItem }) { return }
+        path = parent + [item]
         showCommands()
     }
 
@@ -285,12 +291,12 @@ import AppKit
         guard let window else { return false }
         let headers = titles.map(\.button)
         if key == 53 {
-            if let previous = path.popLast() {
-                showCommands(selecting: previous)
-                if path.isEmpty, let button = titles.first(where: { $0.item === previous })?.button {
-                    window.makeFirstResponder(button)
-                }
-            } else { close() }
+            if path.isEmpty { close() } else { returnToParent() }
+            return true
+        }
+        if key == 123, let rows = commandList?.documentView as? MenuCommandRows,
+           rows.keepsKeyboardFocus, window.firstResponder === rows {
+            returnToParent()
             return true
         }
         let inHeader = headers.contains { $0 === window.firstResponder }
@@ -300,9 +306,14 @@ import AppKit
         case 36, 49, 76:
             items[index].performClick(nil)
         case 123, 124:
-            guard inHeader else { return false }
-            let step = key == 123 ? -1 : 1
-            window.makeFirstResponder(items[(index + step + items.count) % items.count])
+            if inHeader {
+                let step = key == 123 ? -1 : 1
+                window.makeFirstResponder(items[(index + step + items.count) % items.count])
+            } else if key == 123 {
+                returnToParent()
+            } else if let item = commands.first(where: { $0.button === items[index] })?.item {
+                open(item, from: path, requiringRows: true)
+            }
         case 125, 126:
             if inHeader {
                 if key == 125 { items[index].performClick(nil) }
@@ -313,6 +324,19 @@ import AppKit
         default: return false
         }
         return true
+    }
+
+    private func returnToParent() {
+        guard let previous = path.popLast() else { return }
+        showCommands(selecting: previous)
+        if path.isEmpty, let button = titles.first(where: { $0.item === previous })?.button {
+            window?.makeFirstResponder(button)
+        }
+    }
+
+    @MainActor private final class MenuCommandRows: NSStackView {
+        var keepsKeyboardFocus = false
+        override var acceptsFirstResponder: Bool { keepsKeyboardFocus || super.acceptsFirstResponder }
     }
 
     @MainActor private final class TopEdge: NSView {

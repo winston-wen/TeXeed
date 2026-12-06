@@ -308,7 +308,7 @@ import UniformTypeIdentifiers
     private func connect() {
         window.onCancelPointerGesture = { [weak self] in self?.workspace.cancelSidebarReorder() ?? false }
         window.onSecondaryPointer = { [weak self] in self?.cancelPendingPreviewActivation() }
-        window.onTabMiddlePress = { [weak self] path in
+        window.onTabGridPress = { [weak self] path in
             guard let self else { return }
             if let group = workspace.additionalDocks.layoutState?.group(containing: path) {
                 guard group.id != focusedPDFDockID else { return }

@@ -1358,6 +1358,10 @@ Apple M6、macOS 27.2.1，同一份 TeX 项目在附加栏打开三份 1、2、3
 
 在仓库根目录运行 `python3 tests/TeXeed.Mac.Tests/tab_drag_native/run.py --measure-hover`。用 `--sources` 指定构建 5 的 Swift 源码，用 `--app` 固定为同一个带桥接的应用包，可重复两端测量。 [原生复测脚本](../tests/TeXeed.Mac.Tests/tab_drag_native/run.py)
 
+### macOS 标签留白拖动
+
+以构建 101 `6a7975e` 为基线。真实 AppKit 鼠标命中覆盖基础标签的两侧留白和独立 PDF 标签的留白，工作区接收同一拖动来源及载荷。原生窗口及桥接夹具一致，首个标题测量开始前均聚焦同一右栏活动 PDF。七对分别记录起拖同步时间、投放后布局、包含 350 ms 延迟保存的后续布局、净在用堆和可见控件。 [原始样本与复测方式](../tests/performance-baselines/macos-tab-padding-drag-20261206/)
+
 ### macOS 独立会话及历史（2026-12-05）
 
 Apple M6、macOS 27.2.1，1200×720 点窗口打开同一份 ResearchNote，加载 75 条合成历史。构建 5 `3bc6224` 和候选各预热一次，交错测五对独立进程。首开记录菜单触发到输入区可编辑，带草稿时另计草稿实际写入磁盘及两轮各 18 ms 的延迟布局检查。净堆按原生 `malloc` 区的在用字节差计算，包含 AppKit 缓存。 [逐次样本](../tests/performance-baselines/macos-ai-history-20261205/native.json)

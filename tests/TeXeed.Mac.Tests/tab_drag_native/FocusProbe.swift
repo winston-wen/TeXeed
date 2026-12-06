@@ -48,6 +48,9 @@ import PDFKit
         if let mode = arguments.first(where: { $0.hasPrefix("--layout-") }) {
             try await checkPDFOnlyLayout(mode, previous: arguments.contains("--previous"), document: document,
                                          workspace: workspace, window: window, app: app, delegate: delegate)
+        } else if arguments.contains("--tab-grip") {
+            try await checkTabGrip(previous: arguments.contains("--previous"), document: document,
+                                   workspace: workspace, window: window, app: app, delegate: delegate)
         } else if arguments.contains("--middle-focus") {
             try await checkMiddleGridFocus(previous: arguments.contains("--previous"), document: document,
                                            workspace: workspace, window: window, app: app, delegate: delegate)

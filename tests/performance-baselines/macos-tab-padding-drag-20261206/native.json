@@ -1,0 +1,1402 @@
+{
+  "dateLocal": "2026-12-06",
+  "method": {
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "terminalWindowHidden": true,
+    "stabilizationMs": 410,
+    "queuedPersistenceMs": 350,
+    "beforeRevision": "6a7975e",
+    "bridgeRevision": "6a7975e",
+    "runOrder": "Warmup candidate/before, then alternate before/candidate and candidate/before. Replacements retain the original order.",
+    "discardedCondition": "The system foreground app changed during a hidden probe. Each affected entire pair was repeated.",
+    "landings": {
+      "title": "existing PDF title to the workspace bottom edge",
+      "leftPadding": "left padding of the same PDF tab to the bottom edge",
+      "rightPadding": "right padding of the same PDF tab to the bottom edge",
+      "dockPadding": "padding of the existing independent PDF header to the top edge",
+      "sourceIntoExisting": "source tab padding into the right base grid with an existing PDF"
+    },
+    "platform": {
+      "macOS": "27.2.1",
+      "build": "26B7131",
+      "processor": "arm64 (Apple M6)",
+      "swift": "Apple Swift 6.4.2, -O -j6"
+    }
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 1.794625,
+          "netLiveMallocBytes": 1333904,
+          "settledMs": 490.001334,
+          "started": true,
+          "syncThroughDropMs": 52.582959,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.969959,
+          "netLiveMallocBytes": 5021520,
+          "settledMs": 484.487042,
+          "started": true,
+          "syncThroughDropMs": 70.272167,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.237541,
+          "netLiveMallocBytes": 4696368,
+          "settledMs": 490.885875,
+          "started": true,
+          "syncThroughDropMs": 57.428291,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 1.831583,
+          "netLiveMallocBytes": -51744,
+          "settledMs": 456.483,
+          "started": true,
+          "syncThroughDropMs": 21.888833,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.709667,
+          "netLiveMallocBytes": 7435184,
+          "settledMs": 484.813667,
+          "started": true,
+          "syncThroughDropMs": 70.410375,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.047875,
+          "netLiveMallocBytes": 3635712,
+          "settledMs": 416.434708,
+          "started": false,
+          "syncThroughDropMs": 0.048958,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.060625,
+          "netLiveMallocBytes": 782320,
+          "settledMs": 410.372,
+          "started": false,
+          "syncThroughDropMs": 0.062166,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.058208,
+          "netLiveMallocBytes": 800,
+          "settledMs": 437.469291,
+          "started": false,
+          "syncThroughDropMs": 0.05875,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.064667,
+          "netLiveMallocBytes": -173120,
+          "settledMs": 411.204792,
+          "started": false,
+          "syncThroughDropMs": 0.06575,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.7425,
+          "netLiveMallocBytes": 7486752,
+          "settledMs": 513.103542,
+          "started": true,
+          "syncThroughDropMs": 87.489792,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.058042,
+          "netLiveMallocBytes": 3650848,
+          "settledMs": 429.176042,
+          "started": false,
+          "syncThroughDropMs": 0.059209,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.064042,
+          "netLiveMallocBytes": 864864,
+          "settledMs": 424.47675,
+          "started": false,
+          "syncThroughDropMs": 0.065583,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.065084,
+          "netLiveMallocBytes": 6064,
+          "settledMs": 411.451667,
+          "started": false,
+          "syncThroughDropMs": 0.065834,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.047208,
+          "netLiveMallocBytes": -164160,
+          "settledMs": 431.695958,
+          "started": false,
+          "syncThroughDropMs": 0.048,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.874542,
+          "netLiveMallocBytes": 7555792,
+          "settledMs": 508.984958,
+          "started": true,
+          "syncThroughDropMs": 94.235125,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 2.032833,
+          "netLiveMallocBytes": 1325008,
+          "settledMs": 475.948917,
+          "started": true,
+          "syncThroughDropMs": 53.169042,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.125209,
+          "netLiveMallocBytes": 5159120,
+          "settledMs": 495.460417,
+          "started": true,
+          "syncThroughDropMs": 72.001084,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.2395,
+          "netLiveMallocBytes": 4902288,
+          "settledMs": 492.393,
+          "started": true,
+          "syncThroughDropMs": 80.2575,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 2.689416,
+          "netLiveMallocBytes": -29408,
+          "settledMs": 430.709416,
+          "started": true,
+          "syncThroughDropMs": 18.48225,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 7.248167,
+          "netLiveMallocBytes": 7568256,
+          "settledMs": 527.5385,
+          "started": true,
+          "syncThroughDropMs": 93.919834,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 1.048417,
+          "netLiveMallocBytes": 1043984,
+          "settledMs": 476.736375,
+          "started": true,
+          "syncThroughDropMs": 54.619542,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.78375,
+          "netLiveMallocBytes": 4950912,
+          "settledMs": 488.843958,
+          "started": true,
+          "syncThroughDropMs": 74.572208,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.113667,
+          "netLiveMallocBytes": 4662240,
+          "settledMs": 493.340792,
+          "started": true,
+          "syncThroughDropMs": 70.183625,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.885042,
+          "netLiveMallocBytes": -53760,
+          "settledMs": 435.402042,
+          "started": true,
+          "syncThroughDropMs": 17.076625,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.208667,
+          "netLiveMallocBytes": 7464288,
+          "settledMs": 524.294292,
+          "started": true,
+          "syncThroughDropMs": 90.448584,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.062042,
+          "netLiveMallocBytes": 3381680,
+          "settledMs": 424.609375,
+          "started": false,
+          "syncThroughDropMs": 0.063667,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.06325,
+          "netLiveMallocBytes": 577968,
+          "settledMs": 437.48825,
+          "started": false,
+          "syncThroughDropMs": 0.065041,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.074084,
+          "netLiveMallocBytes": 1376,
+          "settledMs": 431.692334,
+          "started": false,
+          "syncThroughDropMs": 0.07475,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.05425,
+          "netLiveMallocBytes": -187232,
+          "settledMs": 430.878542,
+          "started": false,
+          "syncThroughDropMs": 0.055208,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.385958,
+          "netLiveMallocBytes": 7452912,
+          "settledMs": 531.309083,
+          "started": true,
+          "syncThroughDropMs": 97.86425,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.057208,
+          "netLiveMallocBytes": 3406288,
+          "settledMs": 437.314375,
+          "started": false,
+          "syncThroughDropMs": 0.058708,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.062084,
+          "netLiveMallocBytes": 886272,
+          "settledMs": 419.882584,
+          "started": false,
+          "syncThroughDropMs": 0.063625,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.069334,
+          "netLiveMallocBytes": 1632,
+          "settledMs": 419.572375,
+          "started": false,
+          "syncThroughDropMs": 0.069959,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.059167,
+          "netLiveMallocBytes": -167472,
+          "settledMs": 432.930917,
+          "started": false,
+          "syncThroughDropMs": 0.06,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.46025,
+          "netLiveMallocBytes": 7450208,
+          "settledMs": 519.992041,
+          "started": true,
+          "syncThroughDropMs": 92.468166,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 1.827208,
+          "netLiveMallocBytes": 1299568,
+          "settledMs": 499.156958,
+          "started": true,
+          "syncThroughDropMs": 61.738833,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.262583,
+          "netLiveMallocBytes": 5125488,
+          "settledMs": 529.2825,
+          "started": true,
+          "syncThroughDropMs": 92.508708,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.239542,
+          "netLiveMallocBytes": 4897904,
+          "settledMs": 513.019625,
+          "started": true,
+          "syncThroughDropMs": 75.582,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 1.324291,
+          "netLiveMallocBytes": -45152,
+          "settledMs": 456.040166,
+          "started": true,
+          "syncThroughDropMs": 20.763625,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.756333,
+          "netLiveMallocBytes": 7432672,
+          "settledMs": 522.080417,
+          "started": true,
+          "syncThroughDropMs": 90.741625,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 2.750458,
+          "netLiveMallocBytes": 1300752,
+          "settledMs": 489.035417,
+          "started": true,
+          "syncThroughDropMs": 61.810958,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.149416,
+          "netLiveMallocBytes": 5108432,
+          "settledMs": 485.189416,
+          "started": true,
+          "syncThroughDropMs": 63.984625,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.284583,
+          "netLiveMallocBytes": 4917424,
+          "settledMs": 481.65425,
+          "started": true,
+          "syncThroughDropMs": 66.547291,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 1.311334,
+          "netLiveMallocBytes": -55872,
+          "settledMs": 433.000959,
+          "started": true,
+          "syncThroughDropMs": 21.635959,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.112375,
+          "netLiveMallocBytes": 7566912,
+          "settledMs": 509.795083,
+          "started": true,
+          "syncThroughDropMs": 79.507833,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.056542,
+          "netLiveMallocBytes": 3600096,
+          "settledMs": 419.696833,
+          "started": false,
+          "syncThroughDropMs": 0.058125,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.05675,
+          "netLiveMallocBytes": 1052288,
+          "settledMs": 437.481833,
+          "started": false,
+          "syncThroughDropMs": 0.057916,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.074041,
+          "netLiveMallocBytes": 1232,
+          "settledMs": 412.9225,
+          "started": false,
+          "syncThroughDropMs": 0.075208,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.061333,
+          "netLiveMallocBytes": -175664,
+          "settledMs": 424.193542,
+          "started": false,
+          "syncThroughDropMs": 0.062792,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.570083,
+          "netLiveMallocBytes": 7433424,
+          "settledMs": 508.997541,
+          "started": true,
+          "syncThroughDropMs": 93.407458,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.060709,
+          "netLiveMallocBytes": 3729312,
+          "settledMs": 437.490625,
+          "started": false,
+          "syncThroughDropMs": 0.062167,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.070583,
+          "netLiveMallocBytes": 684400,
+          "settledMs": 437.40075,
+          "started": false,
+          "syncThroughDropMs": 0.072125,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.075625,
+          "netLiveMallocBytes": 6656,
+          "settledMs": 411.756083,
+          "started": false,
+          "syncThroughDropMs": 0.076375,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.048,
+          "netLiveMallocBytes": -168784,
+          "settledMs": 417.947125,
+          "started": false,
+          "syncThroughDropMs": 0.049,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.473,
+          "netLiveMallocBytes": 7407168,
+          "settledMs": 505.589333,
+          "started": true,
+          "syncThroughDropMs": 94.986,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 4.12675,
+          "netLiveMallocBytes": 1056432,
+          "settledMs": 481.514042,
+          "started": true,
+          "syncThroughDropMs": 70.640792,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.810667,
+          "netLiveMallocBytes": 4867792,
+          "settledMs": 538.011584,
+          "started": true,
+          "syncThroughDropMs": 100.572209,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.381958,
+          "netLiveMallocBytes": 4680896,
+          "settledMs": 519.422375,
+          "started": true,
+          "syncThroughDropMs": 81.979125,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 1.818167,
+          "netLiveMallocBytes": -59568,
+          "settledMs": 439.018834,
+          "started": true,
+          "syncThroughDropMs": 24.488709,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.625792,
+          "netLiveMallocBytes": 7439856,
+          "settledMs": 608.39,
+          "started": true,
+          "syncThroughDropMs": 179.776959,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 3.281459,
+          "netLiveMallocBytes": 1278048,
+          "settledMs": 484.077084,
+          "started": true,
+          "syncThroughDropMs": 70.275084,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.003833,
+          "netLiveMallocBytes": 5092912,
+          "settledMs": 488.452042,
+          "started": true,
+          "syncThroughDropMs": 76.883833,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.172417,
+          "netLiveMallocBytes": 4937744,
+          "settledMs": 491.884959,
+          "started": true,
+          "syncThroughDropMs": 74.556834,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 2.281208,
+          "netLiveMallocBytes": -52384,
+          "settledMs": 452.028667,
+          "started": true,
+          "syncThroughDropMs": 19.101792,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 3.174708,
+          "netLiveMallocBytes": 7550496,
+          "settledMs": 503.599666,
+          "started": true,
+          "syncThroughDropMs": 92.900166,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.057833,
+          "netLiveMallocBytes": 3626480,
+          "settledMs": 410.62125,
+          "started": false,
+          "syncThroughDropMs": 0.059167,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.061209,
+          "netLiveMallocBytes": 794432,
+          "settledMs": 436.956709,
+          "started": false,
+          "syncThroughDropMs": 0.062834,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.06175,
+          "netLiveMallocBytes": 1632,
+          "settledMs": 416.648375,
+          "started": false,
+          "syncThroughDropMs": 0.0625,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.070541,
+          "netLiveMallocBytes": -178288,
+          "settledMs": 433.985166,
+          "started": false,
+          "syncThroughDropMs": 0.07175,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 3.35,
+          "netLiveMallocBytes": 7439264,
+          "settledMs": 537.569209,
+          "started": true,
+          "syncThroughDropMs": 100.128209,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.052166,
+          "netLiveMallocBytes": 3517984,
+          "settledMs": 423.611666,
+          "started": false,
+          "syncThroughDropMs": 0.0535,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.053583,
+          "netLiveMallocBytes": 621072,
+          "settledMs": 416.898542,
+          "started": false,
+          "syncThroughDropMs": 0.054875,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.063833,
+          "netLiveMallocBytes": -7536,
+          "settledMs": 411.15775,
+          "started": false,
+          "syncThroughDropMs": 0.064375,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.066125,
+          "netLiveMallocBytes": -183680,
+          "settledMs": 433.017458,
+          "started": false,
+          "syncThroughDropMs": 0.067541,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.975875,
+          "netLiveMallocBytes": 7441232,
+          "settledMs": 526.173917,
+          "started": true,
+          "syncThroughDropMs": 114.326792,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 5.443458,
+          "netLiveMallocBytes": 1278832,
+          "settledMs": 479.218375,
+          "started": true,
+          "syncThroughDropMs": 63.637291,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.500542,
+          "netLiveMallocBytes": 5051168,
+          "settledMs": 512.937209,
+          "started": true,
+          "syncThroughDropMs": 75.517625,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.232708,
+          "netLiveMallocBytes": 5075936,
+          "settledMs": 490.483625,
+          "started": true,
+          "syncThroughDropMs": 75.047,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.968584,
+          "netLiveMallocBytes": -59616,
+          "settledMs": 451.402542,
+          "started": true,
+          "syncThroughDropMs": 18.383,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.201375,
+          "netLiveMallocBytes": 7460832,
+          "settledMs": 523.566708,
+          "started": true,
+          "syncThroughDropMs": 86.133458,
+          "visibleControls": 52
+        }
+      }
+    }
+  ],
+  "excludedPairs": {
+    "original-2": {
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 1.462917,
+          "netLiveMallocBytes": 1076592,
+          "settledMs": 494.853417,
+          "started": true,
+          "syncThroughDropMs": 57.434375,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.213875,
+          "netLiveMallocBytes": 4834800,
+          "settledMs": 498.413,
+          "started": true,
+          "syncThroughDropMs": 76.009875,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.118125,
+          "netLiveMallocBytes": 4667232,
+          "settledMs": 504.24625,
+          "started": true,
+          "syncThroughDropMs": 73.911958,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 2.13875,
+          "netLiveMallocBytes": -54320,
+          "settledMs": 435.0105,
+          "started": true,
+          "syncThroughDropMs": 17.931458,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.707042,
+          "netLiveMallocBytes": 7410176,
+          "settledMs": 516.97625,
+          "started": true,
+          "syncThroughDropMs": 94.474417,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.058958,
+          "netLiveMallocBytes": 3629632,
+          "settledMs": 418.987416,
+          "started": false,
+          "syncThroughDropMs": 0.060541,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.062875,
+          "netLiveMallocBytes": 858912,
+          "settledMs": 411.265958,
+          "started": false,
+          "syncThroughDropMs": 0.064333,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.073708,
+          "netLiveMallocBytes": 608,
+          "settledMs": 426.991708,
+          "started": false,
+          "syncThroughDropMs": 0.074417,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.068917,
+          "netLiveMallocBytes": -156400,
+          "settledMs": 414.482625,
+          "started": false,
+          "syncThroughDropMs": 0.070375,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.674625,
+          "netLiveMallocBytes": 7458944,
+          "settledMs": 514.81925,
+          "started": true,
+          "syncThroughDropMs": 96.249875,
+          "visibleControls": 52
+        }
+      }
+    },
+    "original-6": {
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 3.4455,
+          "netLiveMallocBytes": 1047856,
+          "settledMs": 476.052708,
+          "started": true,
+          "syncThroughDropMs": 63.132541,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.621917,
+          "netLiveMallocBytes": 4844464,
+          "settledMs": 492.012167,
+          "started": true,
+          "syncThroughDropMs": 81.061,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.28475,
+          "netLiveMallocBytes": 4654048,
+          "settledMs": 488.111041,
+          "started": true,
+          "syncThroughDropMs": 77.269833,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.986125,
+          "netLiveMallocBytes": -31936,
+          "settledMs": 440.730541,
+          "started": true,
+          "syncThroughDropMs": 29.013583,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.888833,
+          "netLiveMallocBytes": 7535280,
+          "settledMs": 533.979458,
+          "started": true,
+          "syncThroughDropMs": 96.732166,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.067834,
+          "netLiveMallocBytes": 3371488,
+          "settledMs": 423.471375,
+          "started": false,
+          "syncThroughDropMs": 0.069625,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.070875,
+          "netLiveMallocBytes": 853216,
+          "settledMs": 437.487167,
+          "started": false,
+          "syncThroughDropMs": 0.0725,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.065708,
+          "netLiveMallocBytes": 5696,
+          "settledMs": 413.796917,
+          "started": false,
+          "syncThroughDropMs": 0.066417,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.066709,
+          "netLiveMallocBytes": -172816,
+          "settledMs": 427.727375,
+          "started": false,
+          "syncThroughDropMs": 0.068292,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.319791,
+          "netLiveMallocBytes": 7608288,
+          "settledMs": 535.959875,
+          "started": true,
+          "syncThroughDropMs": 100.600041,
+          "visibleControls": 52
+        }
+      }
+    },
+    "original-7": {
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.055917,
+          "netLiveMallocBytes": 3755664,
+          "settledMs": 417.429334,
+          "started": false,
+          "syncThroughDropMs": 0.057417,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.063917,
+          "netLiveMallocBytes": 902800,
+          "settledMs": 437.482458,
+          "started": false,
+          "syncThroughDropMs": 0.065375,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.069834,
+          "netLiveMallocBytes": 1632,
+          "settledMs": 435.383042,
+          "started": false,
+          "syncThroughDropMs": 0.070542,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.076084,
+          "netLiveMallocBytes": -173104,
+          "settledMs": 411.092709,
+          "started": false,
+          "syncThroughDropMs": 0.077792,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.446167,
+          "netLiveMallocBytes": 7448656,
+          "settledMs": 533.243208,
+          "started": true,
+          "syncThroughDropMs": 96.919625,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 1.97075,
+          "netLiveMallocBytes": 1024800,
+          "settledMs": 507.595917,
+          "started": true,
+          "syncThroughDropMs": 70.184667,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.149125,
+          "netLiveMallocBytes": 4848688,
+          "settledMs": 513.406292,
+          "started": true,
+          "syncThroughDropMs": 84.205625,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.312583,
+          "netLiveMallocBytes": 4654400,
+          "settledMs": 516.878958,
+          "started": true,
+          "syncThroughDropMs": 79.458833,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 3.132708,
+          "netLiveMallocBytes": -46144,
+          "settledMs": 459.830416,
+          "started": true,
+          "syncThroughDropMs": 25.224208,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 1.027042,
+          "netLiveMallocBytes": 7577888,
+          "settledMs": 508.912542,
+          "started": true,
+          "syncThroughDropMs": 97.708292,
+          "visibleControls": 52
+        }
+      }
+    },
+    "replacement-7-attempt-1": {
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 0.066541,
+          "netLiveMallocBytes": 3601392,
+          "settledMs": 412.04125,
+          "started": false,
+          "syncThroughDropMs": 0.068083,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.074,
+          "netLiveMallocBytes": 905296,
+          "settledMs": 416.36375,
+          "started": false,
+          "syncThroughDropMs": 0.075666,
+          "visibleControls": 42
+        },
+        "paddingClickFocusedGroup": false,
+        "preservedDraftAndDisk": true,
+        "previous": true,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.067667,
+          "netLiveMallocBytes": 6256,
+          "settledMs": 423.131625,
+          "started": false,
+          "syncThroughDropMs": 0.068292,
+          "visibleControls": 42
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 0.090459,
+          "netLiveMallocBytes": -172720,
+          "settledMs": 422.616459,
+          "started": false,
+          "syncThroughDropMs": 0.092125,
+          "visibleControls": 52
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.444583,
+          "netLiveMallocBytes": 7430480,
+          "settledMs": 501.618541,
+          "started": true,
+          "syncThroughDropMs": 91.138708,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "launchMs": 4.226,
+          "netLiveMallocBytes": 998464,
+          "settledMs": 502.94125,
+          "started": true,
+          "syncThroughDropMs": 85.115958,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.800834,
+          "netLiveMallocBytes": 4823648,
+          "settledMs": 487.516667,
+          "started": true,
+          "syncThroughDropMs": 73.0475,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 2.548583,
+          "netLiveMallocBytes": 4668704,
+          "settledMs": 488.248,
+          "started": true,
+          "syncThroughDropMs": 75.157916,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "launchMs": 1.348916,
+          "netLiveMallocBytes": -49040,
+          "settledMs": 449.217666,
+          "started": true,
+          "syncThroughDropMs": 24.876166,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "launchMs": 0.953042,
+          "netLiveMallocBytes": 7418896,
+          "settledMs": 495.424459,
+          "started": true,
+          "syncThroughDropMs": 84.534459,
+          "visibleControls": 52
+        }
+      }
+    }
+  }
+}

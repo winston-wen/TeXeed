@@ -148,12 +148,24 @@ final class WorkspaceTabChip: NSStackView {
     var workspaceTabKey: String?
     var closeTab: (() -> Void)?
 
+    override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        guard !event.modifierFlags.contains(.control), let window,
+              let tab = arrangedSubviews.first as? PDFDockTab, tab.isEnabled,
+              !arrangedSubviews.contains(where: { !$0.isHidden && $0.frame.contains(point) }) else {
+            super.mouseDown(with: event)
+            return
+        }
+        (window as? TeXeedWindow)?.onTabGridPress?(tab.tabKey)
+        if tab.window === window { tab.trackPress(event, in: window, selectOnClick: false) }
+    }
+
     override func otherMouseDown(with event: NSEvent) {
         guard event.buttonNumber == 2, let window, let closeTab else {
             super.otherMouseDown(with: event)
             return
         }
-        if let workspaceTabKey { (window as? TeXeedWindow)?.onTabMiddlePress?(workspaceTabKey) }
+        if let workspaceTabKey { (window as? TeXeedWindow)?.onTabGridPress?(workspaceTabKey) }
         window.trackEvents(matching: [.otherMouseDragged, .otherMouseUp], timeout: .greatestFiniteMagnitude,
                            mode: .eventTracking) { next, stop in
             guard let next else { stop.pointee = true; return }

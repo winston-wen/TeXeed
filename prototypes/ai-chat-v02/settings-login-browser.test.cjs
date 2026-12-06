@@ -33,6 +33,18 @@ async function snapshot(page, file) {
     const checked = () => page.locator('[role=switch][aria-checked=true]').count();
     const saved = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)),storageKey);
     await page.locator('#composer').fill('保留未发送的草稿');
+    const chatTabId = await page.locator('#workspace-tabs [aria-selected=true]').getAttribute('data-tab');
+    const chatTab = page.locator('#workspace-tabs [data-tab="' + chatTabId + '"]');
+    await settings();
+    await chatTab.click({position:{x:2,y:8}});
+    assert(await page.locator('#settings').isVisible());
+    assert.equal(await chatTab.getAttribute('aria-selected'),'false');
+    await chatTab.locator('.tab-label').click();
+    assert.equal(await page.locator('#composer').inputValue(),'保留未发送的草稿');
+    await settings();
+    await chatTab.press('Enter');
+    assert(await page.locator('#chat').isVisible());
+    assert.equal(await page.locator('#composer').inputValue(),'保留未发送的草稿');
     await settings();
     assert.equal(await toggle('个人账户').getAttribute('aria-checked'),'true');
     assert.equal(await checked(),1);

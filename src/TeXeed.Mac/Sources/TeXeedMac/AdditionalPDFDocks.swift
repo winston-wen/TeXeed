@@ -893,13 +893,17 @@ final class PDFDockTab: NSButton, NSDraggingSource {
 
     override func mouseDown(with event: NSEvent) {
         guard isEnabled, let window else { super.mouseDown(with: event); return }
+        trackPress(event, in: window, selectOnClick: true)
+    }
+
+    func trackPress(_ event: NSEvent, in window: NSWindow, selectOnClick: Bool) {
         let start = event.locationInWindow
         window.trackEvents(matching: [.leftMouseUp, .leftMouseDragged], timeout: .greatestFiniteMagnitude,
                            mode: .eventTracking) { next, stop in
             guard let next else { stop.pointee = true; return }
             if next.type == .leftMouseUp {
                 stop.pointee = true
-                if bounds.contains(convert(next.locationInWindow, from: nil)) { performClick(nil) }
+                if selectOnClick && bounds.contains(convert(next.locationInWindow, from: nil)) { performClick(nil) }
             } else if hypot(next.locationInWindow.x - start.x, next.locationInWindow.y - start.y) >= 5 {
                 stop.pointee = true
                 let pasteboard = NSPasteboardItem()

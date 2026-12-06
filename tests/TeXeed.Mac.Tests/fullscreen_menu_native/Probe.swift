@@ -39,7 +39,7 @@ import Darwin
 #if SETTINGS
         app.setActivationPolicy(.prohibited)
 #else
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(ProcessInfo.processInfo.environment["TEXEED_FULLSCREEN_ARROWS"] == nil ? .accessory : .prohibited)
 #endif
         Task {
             do {
@@ -97,7 +97,7 @@ import Darwin
         let view = menu("视图", "v")
         let typesetting = menu("排版", "b")
         _ = menu("帮助", "h")
-        _ = menu("AI", "a")
+        let ai = menu("AI", "a")
         let original = NSMenuItem(title: "保存稿件", action: #selector(FixtureSource.useOriginalItem(_:)), keyEquivalent: "s")
         original.representedObject = "original command object"
         files.addItem(original)
@@ -181,6 +181,142 @@ import Darwin
             trackingOwner = edgeView()
         }
         defer { controller?.stop() }
+        if let mode = ProcessInfo.processInfo.environment["TEXEED_FULLSCREEN_ARROWS"] {
+            func addGroup(to menu: NSMenu, title: String, first: String? = nil) {
+                let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+                let list = NSMenu(title: title)
+                if let first {
+                    list.addItem(withTitle: first, action: #selector(FixtureSource.useOriginalItem(_:)), keyEquivalent: "")
+                }
+                parent.submenu = list
+                menu.addItem(parent)
+            }
+            choices.insertItem(withTitle: "One Dark Pro Ristretto", action: #selector(FixtureSource.useOriginalItem(_:)),
+                               keyEquivalent: "", at: 0)
+            addGroup(to: view, title: "空子菜单")
+            addGroup(to: view, title: "仅停用子菜单")
+            let disabledLabels = ["第一个停用子项", "第二个停用子项"]
+            for label in disabledLabels {
+                let item = NSMenuItem(title: label, action: #selector(FixtureCommand.disabled), keyEquivalent: "")
+                item.target = disabled
+                view.items.last?.submenu?.addItem(item)
+            }
+            addGroup(to: files, title: "最近打开", first: "main.tex — ResearchNote")
+            addGroup(to: ai, title: "AI 历史", first: "管理 AI 会话历史")
+            func arrow(_ code: UInt16, _ character: Int) {
+                keyboard(.keyDown, code, String(UnicodeScalar(character)!))
+            }
+            func right() { arrow(124, NSRightArrowFunctionKey) }
+            func left() { arrow(123, NSLeftArrowFunctionKey) }
+            func down() { arrow(125, NSDownArrowFunctionKey) }
+            func escape() { keyboard(.keyDown, 53, "\u{1b}") }
+            func openGroup(_ key: UInt16, _ letter: String) {
+                keyboard(.flagsChanged, 58, "", .option)
+                keyboard(.keyDown, key, letter, .option, unmodified: letter)
+                keyboard(.flagsChanged, 58)
+            }
+            let supported = mode != "baseline"
+            option()
+            try require(window.firstResponder === button("文件"), "Option did not focus the File heading")
+            right()
+            try require(window.firstResponder === button("编辑"), "Right did not move between headings")
+            left()
+            try require(window.firstResponder === button("文件"), "Left did not move between headings")
+            escape()
+
+            openGroup(9, "v")
+            try require(window.firstResponder === button("其他视图选项"), "View did not focus the first enabled command")
+            right()
+            try require(source.received == nil && window.firstResponder === button("其他视图选项"), "Right activated a leaf command")
+            down()
+            try require(window.firstResponder === button("主题"), "Down did not reach the Theme group")
+            try await record("right_theme") { right() }
+            try require(supported ? window.firstResponder === button("One Dark Pro Ristretto")
+                                  : window.firstResponder === button("主题") && button("One Dark Pro Ristretto") == nil,
+                        "Unexpected Right behavior in Theme")
+            // Both inputs start on the same nested row for the parent-navigation measurement.
+            if !supported { keyboard(.keyDown, 36, "\r") }
+            try require(window.firstResponder === button("One Dark Pro Ristretto"), "Theme did not enter via its existing Return gesture")
+            try await record("left_theme") { left() }
+            try require(supported ? window.firstResponder === button("主题")
+                                  : window.firstResponder === button("One Dark Pro Ristretto"),
+                        "Unexpected Left behavior in Theme")
+            if !supported { escape() }
+            down()
+            try require(window.firstResponder === button("空子菜单"), "Down did not focus the empty group")
+            right()
+            try require(window.firstResponder === button("空子菜单") && source.received == nil,
+                        "Right entered an empty group or ran a command")
+            down()
+            let disabledGroup = "仅停用子菜单"
+            try require(window.firstResponder === button(disabledGroup), "Down did not reach the disabled command group")
+            try await record("right_disabled") { right() }
+            func checkDisabledRows() throws {
+                content.layoutSubtreeIfNeeded()
+                try require(disabledLabels.allSatisfy { button($0)?.isEnabled == false && (button($0)?.bounds.height ?? 0) > 0 },
+                            "The disabled group did not show both unavailable items")
+            }
+            if mode == "candidate" {
+                try checkDisabledRows()
+                try require(window.firstResponder is NSStackView,
+                            "The disabled list did not keep keyboard focus: \(String(describing: window.firstResponder))")
+            } else {
+                try require(window.firstResponder === button(disabledGroup) && disabledLabels.allSatisfy { button($0) == nil },
+                            "The baseline unexpectedly expanded the disabled group")
+                let parent = button(disabledGroup)
+                parent?.sendAction(parent?.action, to: parent?.target)
+                content.layoutSubtreeIfNeeded()
+                try checkDisabledRows()
+            }
+            try await record("left_disabled") { left() }
+            if mode == "candidate" {
+                try require(window.firstResponder === button(disabledGroup) && disabledLabels.allSatisfy { button($0) == nil },
+                            "Left did not return from the disabled list to its exact parent")
+                right()
+                try checkDisabledRows()
+            } else {
+                try checkDisabledRows()
+            }
+            escape()
+            try require(window.firstResponder === button(disabledGroup) && source.received == nil,
+                        "Escape did not return to the disabled list's parent")
+            escape()
+            try require(window.firstResponder === button("视图"), "Escape did not return to the View heading")
+            escape()
+
+            for (heading, code, key, group, first) in [
+                ("文件", UInt16(3), "f", "最近打开", "main.tex — ResearchNote"),
+                ("AI", UInt16(0), "a", "AI 历史", "管理 AI 会话历史")
+            ] {
+                openGroup(code, key)
+                if heading == "文件" { down() }
+                try require(window.firstResponder === button(group), "Could not focus \(group)")
+                try await record("right_\(key)") { right() }
+                try require(supported ? window.firstResponder === button(first) : window.firstResponder === button(group) && button(first) == nil,
+                            "Unexpected Right behavior in \(group)")
+                if !supported { keyboard(.keyDown, 36, "\r") }
+                escape()
+                try require(window.firstResponder === button(group), "Nested Escape lost the \(group) focus")
+                escape()
+                try require(window.firstResponder === button(heading), "Second Escape did not return to \(heading)")
+                escape()
+                try require(surfaceCount() == 0 && window.firstResponder === source && source.selectedRange() == selection,
+                            "Dismissing \(heading) lost the source focus or selection")
+            }
+            openGroup(9, "v")
+            down()
+            let themeButton = button("主题")
+            try await record("equivalent_open_theme") {
+                if supported { right() } else { themeButton?.sendAction(themeButton?.action, to: themeButton?.target) }
+            }
+            try require(window.firstResponder === button("One Dark Pro Ristretto"), "Matched open did not focus the first theme")
+            try await record("equivalent_return_theme") { if supported { left() } else { escape() } }
+            try require(window.firstResponder === button("主题"), "Matched return did not focus the parent Theme item")
+            try require(source.received == nil, "An arrow converted navigation into an action")
+            print("PASS \(mode): native Left/Right on Theme, recent documents and AI history, plus empty and leaf controls")
+            withExtendedLifetime(disabled) {}
+            return
+        }
 #else
         try await record("fullscreen_install") {}
 #endif
@@ -384,6 +520,62 @@ import Darwin
         try await waitForSheet(open: false)
         try require(window.projectWindowPlacement.fullscreen && window.firstResponder === source && source.selectedRange() == selection,
                     "Cancel changed full-screen placement or the original source selection")
+        if let recent = ProcessInfo.processInfo.environment["TEXEED_FULLSCREEN_PRODUCTION_RECENT"] {
+            func key(_ type: NSEvent.EventType, _ code: UInt16, _ text: String, flags: NSEvent.ModifierFlags = []) {
+                let input = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: 0,
+                                             windowNumber: window.windowNumber, context: nil, characters: text,
+                                             charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)!
+                NSApp.sendEvent(input)
+            }
+            func arrow(_ code: UInt16, _ character: Int) { key(.keyDown, code, String(UnicodeScalar(character)!)) }
+            func focusedName() -> String? { (window.firstResponder as? NSButton)?.accessibilityLabel() }
+            func selectGroup(_ code: UInt16, _ letter: String, _ group: String) throws {
+                key(.flagsChanged, 58, "", flags: .option)
+                key(.keyDown, code, letter, flags: .option)
+                key(.flagsChanged, 58, "")
+                for _ in 0..<12 where focusedName() != group { arrow(125, NSDownArrowFunctionKey) }
+                try require(focusedName() == group, "Could not focus production \(group)")
+            }
+            try selectGroup(0, "a", "AI 历史")
+            arrow(124, NSRightArrowFunctionKey)
+            content.layoutSubtreeIfNeeded()
+            let disabledRows = descendants(content).compactMap { $0 as? NSButton }.filter { !$0.isEnabled && $0.bounds.height > 0 }
+            try require(window.firstResponder is NSStackView &&
+                        ["暂无发送记录", "管理 AI 会话历史"].allSatisfy { name in disabledRows.contains { $0.title == name } },
+                        "The welcome AI history focus or disabled rows changed: \(String(describing: window.firstResponder)), \(disabledRows.map(\.title))")
+            arrow(123, NSLeftArrowFunctionKey)
+            try require(focusedName() == "AI 历史", "Left did not exit disabled production AI history")
+            arrow(124, NSRightArrowFunctionKey)
+            key(.keyDown, 53, "\u{1b}")
+            try require(focusedName() == "AI 历史", "Escape did not exit disabled production AI history")
+            key(.keyDown, 53, "\u{1b}")
+            key(.keyDown, 53, "\u{1b}")
+            try require(window.firstResponder === source && source.selectedRange() == selection,
+                        "The welcome AI history changed the source control")
+
+            delegate.openFullscreenTestProject(recent)
+            for _ in 0..<150 {
+                if delegate.fullscreenTestProjectReady { break }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            try require(delegate.fullscreenTestProjectReady, "Could not open the isolated project through the bridge")
+            for (code, letter, group, first) in [
+                (UInt16(9), "v", "主题", "One Dark Pro Ristretto"),
+                (UInt16(3), "f", "最近打开", "main.tex — ResearchNote"),
+                (UInt16(0), "a", "AI 历史", "管理 AI 会话历史")
+            ] {
+                try selectGroup(code, letter, group)
+                arrow(124, NSRightArrowFunctionKey)
+                try require(focusedName() == first, "Right did not enter production \(group)")
+                arrow(123, NSLeftArrowFunctionKey)
+                try require(focusedName() == group, "Left did not return to production \(group)")
+                key(.keyDown, 53, "\u{1b}")
+                key(.keyDown, 53, "\u{1b}")
+                try require(window.firstResponder === source && source.selectedRange() == selection,
+                            "Production \(group) navigation changed the source")
+            }
+            print("PASS production disabled welcome group and enabled Theme, recent projects and AI history navigation")
+        }
         delegate.windowWillExitFullScreen(event(NSWindow.willExitFullScreenNotification))
         delegate.windowDidExitFullScreen(event(NSWindow.didExitFullScreenNotification))
         edge.mouseEntered(with: entered)
