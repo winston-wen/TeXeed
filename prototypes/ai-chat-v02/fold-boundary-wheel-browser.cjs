@@ -67,11 +67,16 @@ module.exports=async function checkFoldBoundary(page){
   await center();
   await page.evaluate(()=>{
     window.oldNavigation=[];
-    document.addEventListener('dblclick',()=>{
+    const original=window.queueReadingNavigation;
+    window.queueReadingNavigation=function(navigate){
       const raf=window.requestAnimationFrame;
-      window.requestAnimationFrame=callback=>{oldNavigation.push(callback);return 0;};
-      window.addEventListener('dblclick',()=>{window.requestAnimationFrame=raf;},{once:true});
-    },{capture:true,once:true});
+      // Hold the scheduled correction regardless of which pointer event starts the jump.
+      window.queueReadingNavigation=original;
+      try{
+        window.requestAnimationFrame=callback=>{oldNavigation.push(callback);return 0;};
+        return original(navigate);
+      }finally{window.requestAnimationFrame=raf;}
+    };
   });
   await link.dblclick();
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);

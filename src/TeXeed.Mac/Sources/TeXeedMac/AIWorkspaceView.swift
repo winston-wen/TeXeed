@@ -127,7 +127,7 @@ enum AIKeychain {
     var onAIRevise: ((String) -> Void)?
     var onRevisionHistory: ((String) -> Void)?
     private let transcript = AIReadingTextView()
-    private let reading: NSScrollView
+    private let reading: AIWorkspaceReadingScrollView
     private var navigationStartOffset: CGFloat?
     private var autoScrollMonitor: Any?
     private let readerSurface = NSView()
@@ -378,7 +378,7 @@ enum AIKeychain {
 
     init(frame: NSRect, historyOnly: Bool) {
         self.historyOnly = historyOnly
-        self.reading = historyOnly ? AIWorkspaceReadingScrollView() : NSScrollView()
+        self.reading = AIWorkspaceReadingScrollView()
         super.init(frame: frame)
         build()
         formulaAssets.onReady = { [weak self] specs in self?.refreshFormulaAttachments(specs) }
@@ -1348,7 +1348,7 @@ enum AIKeychain {
     func configureRevisionHistoryLayout() {
         preciseHistoryLayout = true
         transcript.textContainerInset = NSSize(width: 5, height: 0)
-        (reading as? AIWorkspaceReadingScrollView)?.historyRail = true
+        reading.historyRail = true
         reading.autohidesScrollers = true
     }
 
@@ -4645,19 +4645,40 @@ private extension NSAttributedString.Key {
 
 @MainActor private final class AIWorkspaceReadingScrollView: NSScrollView {
     var historyRail = false
+    private var lastWheelOrigin: CGFloat?
+    private var wheelRemainder: CGFloat = 0
 
     override func scrollWheel(with event: NSEvent) {
-        guard historyRail, !event.hasPreciseScrollingDeltas,
-              !event.modifierFlags.contains(.shift), event.scrollingDeltaY != 0,
+        guard !event.modifierFlags.contains(.shift), event.scrollingDeltaY != 0,
               abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) else {
+            if event.scrollingDeltaX != 0 || event.phase == .cancelled || event.momentumPhase == .ended {
+                lastWheelOrigin = nil
+            }
             super.scrollWheel(with: event)
             return
         }
+        // Apply this delta now; AppKit can queue wheel input across a reversal
+        // and deliver the last increments after the gesture has already stopped.
+        // Precise devices send their own momentum deltas, which take the same path.
         let center = NotificationCenter.default
         center.post(name: NSScrollView.willStartLiveScrollNotification, object: self)
         let clip = contentView
-        clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: -48 * event.scrollingDeltaY)).origin)
-        reflectScrolledClipView(clip)
+        let origin = clip.bounds.origin
+        let precise = event.hasPreciseScrollingDeltas
+        let keepRemainder = precise && lastWheelOrigin == origin.y && event.phase != .began
+        let distance = event.scrollingDeltaY * (precise ? 1 : 48)
+        let desired = origin.y - distance + (keepRemainder ? wheelRemainder : 0)
+        var proposed = clip.bounds
+        proposed.origin.y = desired
+        let target = clip.constrainBoundsRect(proposed).origin
+        if target != origin {
+            clip.scroll(to: target)
+            reflectScrolledClipView(clip)
+        }
+        let actual = clip.bounds.minY
+        let residual = desired - actual
+        wheelRemainder = precise && abs(residual) < 1 ? residual : 0
+        lastWheelOrigin = actual
         center.post(name: NSScrollView.didLiveScrollNotification, object: self)
         center.post(name: NSScrollView.didEndLiveScrollNotification, object: self)
     }

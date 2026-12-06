@@ -146,6 +146,7 @@ import Darwin
                                                 wheel1: vertical, wheel2: horizontal, wheel3: 0), "Missing actual Quartz wheel")
                 let screen = window.convertPoint(toScreen: reader.convert(point, to: nil))
                 event.location = CGPoint(x: screen.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - screen.y)
+                event.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
                 event.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
                 event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
                 return try require(NSEvent(cgEvent: event), "Missing AppKit wheel")
@@ -242,10 +243,8 @@ import Darwin
             inner.scrollWheel(with: try scrollEvent(scrollBarPoint, horizontal: -80, vertical: 0, phase: 1))
             let afterHorizontal = inner.contentView.bounds.minX
             inner.scrollWheel(with: try scrollEvent(scrollBarPoint, horizontal: 1, vertical: 32, phase: 2))
-            try await until("AppKit applied the vertical change through the scrollbar", interval: .milliseconds(4)) {
-                scroll.contentView.bounds.minY < resting.y - 0.5
-            }
             let afterDiagonalY = scroll.contentView.bounds.minY
+            try check(abs(resting.y - afterDiagonalY - 32) < 0.5, "The formula scrollbar did not immediately forward 32 vertical points")
             inner.scrollWheel(with: try scrollEvent(scrollBarPoint, horizontal: 0, vertical: 0, phase: 4))
             try await Task.sleep(for: .milliseconds(18))
             inner.scrollWheel(with: try scrollEvent(scrollBarPoint, horizontal: 0, vertical: 24, momentum: 1))
@@ -254,8 +253,7 @@ import Darwin
             inner.scrollWheel(with: momentum)
             try await Task.sleep(for: .milliseconds(68))
             let afterMomentumY = scroll.contentView.bounds.minY
-            // Some background AppKit windows reject momentum without a WindowServer gesture session.
-            // Deliver exactly the same event directly to establish what the outer control accepts.
+            // The same momentum delta is accepted whether hit-testing the inner rail or the reader.
             scroll.scrollWheel(with: momentum)
             try await Task.sleep(for: .milliseconds(68))
             let directMomentumY = scroll.contentView.bounds.minY
@@ -264,8 +262,9 @@ import Darwin
             try check(!formulaScroll.scrollFormula(with: momentum), "The inner control claimed a vertical momentum event")
             #endif
             inner.scrollWheel(with: try scrollEvent(scrollBarPoint, horizontal: 0, vertical: 0, momentum: 3))
-            try check(inner.contentView.bounds.minX == afterHorizontal && afterDiagonalY < resting.y &&
-                      (afterMomentumY < afterDiagonalY || directMomentumY == afterMomentumY),
+            try check(inner.contentView.bounds.minX == afterHorizontal &&
+                      abs(afterDiagonalY - afterMomentumY - 54) < 0.5 &&
+                      abs(afterMomentumY - directMomentumY - 30) < 0.5,
                       "The formula scrollbar swallowed the vertical part of a mixed gesture or its momentum")
             scrollNear(current.range)
             func captureInk() throws -> Data {
@@ -323,9 +322,13 @@ import Darwin
             let quote = "$$" + fixture.longTeX + "$$"
             try invoke("批注到当前会话", at: selected.range)
             let popup = try await untilValue("annotation editor") {
-                (Mirror(reflecting: controller).descendant("annotationPopover") as? NSPopover)?.contentViewController?.view
+                window.childWindows?.first {
+                    $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationPopup"
+                }?.contentView
             }
-            let comment = try require(views(popup).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "批注文本" }, "Missing real annotation input")
+            let comment = try require(views(popup).compactMap { $0 as? NSScrollView }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.AnswerAnnotationTextScroll"
+            }?.documentView as? NSTextView, "Missing real annotation input")
             comment.insertText("长行间公式批注", replacementRange: comment.selectedRange())
             try require(views(popup).compactMap { $0 as? NSButton }.first { $0.title == "✓ 完成" }, "Missing annotation save").performClick(nil)
             _ = try await untilValue("saved full formula annotation") {

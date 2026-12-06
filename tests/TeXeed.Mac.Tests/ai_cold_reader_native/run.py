@@ -84,8 +84,11 @@ def main():
     parser.add_argument("--bridge", required=True, type=Path)
     parser.add_argument("--output", default=ROOT / "artifacts/cold/native", type=Path)
     parser.add_argument("--sources", default=ROOT / "src/TeXeed.Mac/Sources/TeXeedMac", type=Path)
+    parser.add_argument("--executable", type=Path, help="Reuse a probe compiled with these fixtures")
     parser.add_argument("--measure", type=int, default=0)
-    parser.add_argument("--baseline-sources", type=Path)
+    baseline = parser.add_mutually_exclusive_group()
+    baseline.add_argument("--baseline-sources", type=Path)
+    baseline.add_argument("--baseline-executable", type=Path)
     parser.add_argument("--with-practice", action="store_true")
     parser.add_argument("--mode", default="all", choices=("all", "motion", "live"))
     args = parser.parse_args()
@@ -100,18 +103,20 @@ def main():
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
     if args.with_practice:
         env["TEXEED_TEST_COLD_PRACTICE"] = "1"
-    probes = [("candidate", build(args.sources, run / "candidate"))]
-    if args.baseline_sources:
+    probes = [("candidate", args.executable.resolve() if args.executable else build(args.sources, run / "candidate"))]
+    if args.baseline_sources or args.baseline_executable:
         if not args.measure:
-            parser.error("--baseline-sources requires --measure")
-        probes.insert(0, ("baseline", build(args.baseline_sources, run / "baseline")))
+            parser.error("the baseline requires --measure")
+        old = args.baseline_executable.resolve() if args.baseline_executable else build(args.baseline_sources, run / "baseline")
+        probes.insert(0, ("baseline", old))
     measurements = []
     for sample in range(args.measure + 1):
         pair = {}
         for name, probe in probes[::(-1 if sample % 2 else 1)]:
             trace = run / f"{name}-frames-{sample}.json"
             result = subprocess.run([probe, project, store, trace, "measure" if args.measure else args.mode],
-                                    env=env, timeout=45, stdout=subprocess.PIPE, text=True)
+                                    env=dict(env, TEXEED_RECORD_COLD_BASELINE="1" if name == "baseline" else "0"),
+                                    timeout=45, stdout=subprocess.PIPE, text=True)
             print(name, sample, result.stdout, sep=" ", flush=True)
             result.check_returncode()
             if args.measure:

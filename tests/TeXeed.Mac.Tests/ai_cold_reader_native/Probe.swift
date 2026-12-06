@@ -35,7 +35,11 @@ private struct ColdReaderProbe {
         let store = URL(fileURLWithPath: args[2])
         let report = URL(fileURLWithPath: args[3])
         let mode = args[4]
-        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 860, height: 1060),
+        let measuringOldBuild = mode == "measure" &&
+            ProcessInfo.processInfo.environment["TEXEED_RECORD_COLD_BASELINE"] == "1"
+        // The original 1060-point request was capped by the test display; size the
+        // fixture explicitly to KUMA's 566.87-DIP reader with current AppKit chrome.
+        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 860, height: 726),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
@@ -103,10 +107,10 @@ private struct ColdReaderProbe {
             samples.append(current)
             return current
         }
-        func wheel(_ vertical: Int32) throws {
-            let quartz = try require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+        func wheel(_ vertical: Int32, precise: Bool = true) throws {
+            let quartz = try require(CGEvent(scrollWheelEvent2Source: nil, units: precise ? .pixel : .line, wheelCount: 1,
                                              wheel1: vertical, wheel2: 0, wheel3: 0), "wheel event")
-            quartz.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+            quartz.setIntegerValueField(.scrollWheelEventIsContinuous, value: precise ? 1 : 0)
             let native = try require(NSEvent(cgEvent: quartz), "native wheel event")
             scroll.scrollWheel(with: native)
         }
@@ -122,8 +126,8 @@ private struct ColdReaderProbe {
         }
         let initial = try sample("cold bottom")
         try check(initial.turn >= 8, "did not start among late turns: \(initial)")
-        try check(abs(container.containerSize.width - 832) <= 1 &&
-                  abs(viewport().height - 566.87) <= 1, "Win/Mac reader text lane or viewport height differs")
+        try check(abs(container.containerSize.width - 832) <= 1 && abs(viewport().height - 566.87) <= 1,
+                  "Win/Mac reader geometry differs: lane \(container.containerSize.width), viewport \(viewport().height)")
         if mode != "live" {
             var previous = initial
             var visited = Set([initial.turn])
@@ -153,7 +157,10 @@ private struct ColdReaderProbe {
             try await Task.sleep(for: .milliseconds(360))
             let fixedLineY = line(at: stop.character).minY - viewport().minY
             let settled = try sample("settled after cold upward wheel")
-            try check(abs(fixedLineY - stop.lineY) <= 2, "visible row drifted \(stop.lineY) to \(fixedLineY) pt after release")
+            if !measuringOldBuild {
+                try check(abs(fixedLineY - stop.lineY) <= 2,
+                          "visible row drifted \(stop.lineY) to \(fixedLineY) pt after release")
+            }
             try check(settled.turn == 1 && visited.contains(6) && !visited.isDisjoint(with: [2, 3, 4, 5, 7]),
                       "did not cross long, short, and folded turns: \(visited.sorted())")
             let readerViews = views(scroll).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
@@ -167,7 +174,7 @@ private struct ColdReaderProbe {
                 "postReleaseDriftPoints": fixedLineY - stop.lineY
             ]
             print(String(decoding: try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys]), as: UTF8.self))
-            print("PASS cold upward motion visited \(visited.sorted()); stayed on \(stop.line.trimmingCharacters(in: .whitespacesAndNewlines)) at \(stop.lineY) → \(fixedLineY) pt")
+            print("\(measuringOldBuild ? "BASELINE" : "PASS") cold upward motion visited \(visited.sorted()); \(stop.line.trimmingCharacters(in: .whitespacesAndNewlines)) at \(stop.lineY) → \(fixedLineY) pt")
             if mode == "measure" { return }
             previous = settled
             for direction in [-1, 1] {
@@ -176,6 +183,8 @@ private struct ColdReaderProbe {
                     try wheel(Int32(48 * direction))
                     let new = try sample("reverse \(direction) \(index)")
                     try requireMotion(previous, new, upwards: direction > 0)
+                    try check(abs(new.offset - previous.offset + CGFloat(48 * direction)) <= 0.5,
+                              "precise wheel did not complete in this event: \(previous.offset) → \(new.offset)")
                     previous = new
                     try await Task.sleep(for: .milliseconds(2))
                 }
@@ -183,10 +192,19 @@ private struct ColdReaderProbe {
                           "reversal did not respond with user motion")
             }
             let stopAgain = previous
-            try await Task.sleep(for: .milliseconds(460))
+            for frame in 1...28 {
+                try await Task.sleep(for: .milliseconds(17))
+                let next = try sample("settling reversal \(frame)")
+                try check(abs(line(at: stopAgain.character).minY - next.offset - stopAgain.lineY) <= 2,
+                          "reader moved after reversing: \(stopAgain) -> \(next)")
+            }
             let afterReversal = try sample("settled after reversal")
             try check(abs(line(at: stopAgain.character).minY - viewport().minY - stopAgain.lineY) <= 2,
                       "reader snapped back after reversing \(stopAgain) -> \(afterReversal)")
+            let beforeNotch = viewport().minY
+            try wheel(-1, precise: false)
+            let afterNotch = try sample("discrete Windows-size notch")
+            try check(abs(afterNotch.offset - beforeNotch - 48) <= 0.5, "one wheel notch did not move exactly 48 points")
             _ = pane.textView(reader, clickedOnLink: "texeed-turn:cold-10", at: 0)
             try await until("explicit turn 10 in viewport") {
                 guard let marker = markers.first(where: { $0.0 == 10 }) else { return false }
