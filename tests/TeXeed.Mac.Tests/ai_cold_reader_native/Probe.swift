@@ -40,7 +40,7 @@ private struct ColdReaderProbe {
             ProcessInfo.processInfo.environment["TEXEED_RECORD_COLD_BASELINE"] == "1"
         // The original 1060-point request was capped by the test display; size the
         // fixture explicitly to KUMA's 566.87-DIP reader with current AppKit chrome.
-        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 876, height: 726),
+        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: 876, height: 727),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane

@@ -575,6 +575,9 @@ import UniformTypeIdentifiers
         controller.onOpenConversation = { [weak self] id, anchor, owner, snapshot in
             self?.openAIConversation(id, revealing: anchor, owner: owner, snapshot: snapshot)
         }
+        controller.onNavigateFromToolbar = { [weak self] id, anchor, owner in
+            self?.openAIConversation(id, revealing: anchor, owner: owner, focusWorkspace: true)
+        }
         controller.onExternalReference = { [weak self] reference in self?.openWorkspaceReference(reference) }
         view.onOpenSourceReference = { [weak self, weak view, weak controller] reference in
             guard let self, let controller, let project = state.entry?.project,
@@ -2309,7 +2312,7 @@ import UniformTypeIdentifiers
     }
 
     private func openAIConversation(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
-                                    snapshot: AINotebook? = nil) {
+                                    snapshot: AINotebook? = nil, focusWorkspace: Bool = false) {
         guard let root = state.entry?.project.root else { return }
         guard retiringConversations[id] == nil else {
             state.updateStatus("该会话正在关闭并保存，请稍后再打开。")
@@ -2321,7 +2324,7 @@ import UniformTypeIdentifiers
         else { rememberConversationFocus(id, root: root) }
         requestBaseSelection(Self.conversationKey(id))
         update()
-        tab.controller.focusConversation(revealing: anchor, owner: owner)
+        tab.controller.focusConversation(revealing: anchor, owner: owner, focusWorkspace: focusWorkspace)
         queueViewPersistence()
     }
 
@@ -2383,13 +2386,14 @@ import UniformTypeIdentifiers
         }
         requestBaseSelection(key)
         update()
+        _ = window.makeFirstResponder(window)
         queueViewPersistence()
     }
 
     private func relationshipGraph(_ key: String, id: String) -> AIConversationGraph {
         if let graph = relationshipTabs[key] { return graph }
         let graph = AIConversationGraph(conversations: relationshipMetadata ?? [], current: id) { [weak self] conversation in
-            self?.openAIConversation(conversation)
+            self?.openAIConversation(conversation, focusWorkspace: true)
         }
         relationshipTabs[key] = graph
         return graph

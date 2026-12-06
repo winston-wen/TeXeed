@@ -1,0 +1,164 @@
+import AppKit
+import CoreText
+
+@MainActor enum AIBranchNavigationTypography {
+    private static let localDirectory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+        .first?.appendingPathComponent("TeXeed/Fonts/WindowsUI", isDirectory: true)
+
+    private static func descriptors(_ file: URL?) -> [NSFontDescriptor] {
+        guard let file, FileManager.default.fileExists(atPath: file.path) else { return [] }
+        return CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [NSFontDescriptor] ?? []
+    }
+
+    private static let segoe: NSFontDescriptor? = {
+        if let transferred = descriptors(localDirectory?.appendingPathComponent("segoeui.ttf")).first { return transferred }
+        if let installed = NSFont(name: "SegoeUI", size: 13) { return installed.fontDescriptor }
+        // Read the installed Windows App's UI face directly, without registering or redistributing it.
+        let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.microsoft.rdc.macos")
+        return descriptors(app.flatMap(Bundle.init(url:))?.url(forResource: "segoeui", withExtension: "ttf")).first
+    }()
+    private static let yaHei = descriptors(localDirectory?.appendingPathComponent("msyh.ttc")).first { descriptor in
+        (descriptor.object(forKey: .family) as? String) == "Microsoft YaHei UI" ||
+        (descriptor.object(forKey: .name) as? String) == "MicrosoftYaHeiUI"
+    }
+
+    static func label(_ text: String, size: CGFloat, ink: NSColor) -> NSAttributedString {
+        let latin = segoe.flatMap { NSFont(descriptor: $0, size: size) } ?? .systemFont(ofSize: size)
+        let label = NSMutableAttributedString(string: text, attributes: [.font: latin, .foregroundColor: ink])
+        if let han = yaHei.flatMap({ NSFont(descriptor: $0, size: size) }) {
+            var offset = 0
+            for character in text {
+                let length = String(character).utf16.count
+                if let code = character.unicodeScalars.first?.value, (0x3400...0x9FFF).contains(code) {
+                    label.addAttribute(.font, value: han, range: NSRange(location: offset, length: length))
+                }
+                offset += length
+            }
+        }
+        return label
+    }
+
+    static func advance(_ title: String, size: CGFloat) -> CGFloat {
+        CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(label(title, size: size, ink: .black)), nil, nil, nil))
+    }
+}
+
+@MainActor final class AIBranchNavigationButton: ActionButton {
+    private var tracking: NSTrackingArea?
+    private var hovering = false
+    private var palette = Palette(dark: true)
+    var horizontalInkOffset: CGFloat = 0.333
+
+    func apply(_ palette: Palette) {
+        self.palette = palette
+        needsDisplay = true
+    }
+
+    override var isEnabled: Bool {
+        didSet {
+            guard oldValue != isEnabled else { return }
+            needsDisplay = true
+            window?.invalidateCursorRects(for: self)
+        }
+    }
+
+    override func highlight(_ flag: Bool) {
+        super.highlight(flag)
+        needsDisplay = true
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard tracking == nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        tracking = area
+        hovering = window.map { bounds.contains(convert($0.mouseLocationOutsideOfEventStream, from: nil)) } ?? false
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovering = true; needsDisplay = true }
+    override func mouseExited(with event: NSEvent) { hovering = false; needsDisplay = true }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        if isEnabled { addCursorRect(bounds, cursor: .pointingHand) }
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard isEnabled,
+              NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).contains(convert(point, from: superview))
+        else { return nil }
+        return super.hitTest(point)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let opacity: CGFloat = !isEnabled ? 0.4 : isHighlighted ? 0.7 : 1
+        let box = bounds.insetBy(dx: 0.5, dy: 0.5)
+        let outline = NSBezierPath(roundedRect: box, xRadius: 3.5, yRadius: 3.5)
+        if hovering && isEnabled {
+            palette.composerChoiceHover.withAlphaComponent(opacity).setFill()
+            outline.fill()
+        }
+        palette.line.withAlphaComponent(opacity).setStroke()
+        outline.lineWidth = 1
+        outline.stroke()
+        let label = AIBranchNavigationTypography.label(title, size: 13, ink: palette.ink.withAlphaComponent(opacity))
+        guard let drawing = NSGraphicsContext.current?.cgContext else { return }
+        let line = CTLineCreateWithAttributedString(label)
+        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        drawing.saveGState()
+        drawing.clip(to: bounds.insetBy(dx: 1, dy: 1))
+        drawing.translateBy(x: bounds.midX + horizontalInkOffset, y: bounds.midY + (isFlipped ? 0.88 : -0.88))
+        if isFlipped { drawing.scaleBy(x: 1, y: -1) }
+        drawing.textMatrix = .identity
+        drawing.textPosition = CGPoint(x: -ink.midX, y: -ink.midY)
+        CTLineDraw(line, drawing)
+        drawing.restoreGState()
+    }
+}
+
+@MainActor final class AIBranchNavigationBar: NSView {
+    static let controlHeight: CGFloat = 25.29
+    static let height: CGFloat = 35.29
+
+    init(map: AIBranchNavigationButton, upstream: AIBranchNavigationButton, downstream: AIBranchNavigationButton) {
+        super.init(frame: .zero)
+        setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
+        let dock = NSView()
+        dock.setAccessibilityIdentifier("TeXeed.AI.BranchNavigationDock")
+        dock.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(dock)
+        map.horizontalInkOffset = -0.18
+        // The logical first element docks to the right; upstream and downstream dock to the left.
+        for (button, id) in [(map, "Relations"), (upstream, "Upstream"), (downstream, "Downstream")] {
+            button.setAccessibilityIdentifier("TeXeed.AI.Branch" + id)
+            button.translatesAutoresizingMaskIntoConstraints = false
+            dock.addSubview(button)
+        }
+        let downstreamWidth = downstream.widthAnchor.constraint(equalToConstant: 79.6967)
+        downstreamWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: Self.height),
+            dock.topAnchor.constraint(equalTo: topAnchor, constant: 7),
+            dock.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
+            dock.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            dock.heightAnchor.constraint(equalToConstant: Self.controlHeight),
+            map.topAnchor.constraint(equalTo: dock.topAnchor),
+            map.bottomAnchor.constraint(equalTo: dock.bottomAnchor),
+            map.trailingAnchor.constraint(equalTo: dock.trailingAnchor, constant: -3),
+            map.widthAnchor.constraint(equalToConstant: 70),
+            upstream.topAnchor.constraint(equalTo: dock.topAnchor),
+            upstream.bottomAnchor.constraint(equalTo: dock.bottomAnchor),
+            upstream.leadingAnchor.constraint(equalTo: dock.leadingAnchor, constant: 3),
+            upstream.widthAnchor.constraint(equalToConstant: 79.6967),
+            downstream.topAnchor.constraint(equalTo: dock.topAnchor),
+            downstream.bottomAnchor.constraint(equalTo: dock.bottomAnchor),
+            downstream.leadingAnchor.constraint(equalTo: upstream.trailingAnchor, constant: 9),
+            downstream.trailingAnchor.constraint(lessThanOrEqualTo: map.leadingAnchor, constant: -9),
+            downstreamWidth
+        ])
+    }
+
+    required init?(coder: NSCoder) { nil }
+}

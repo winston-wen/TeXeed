@@ -1,0 +1,270 @@
+import AppKit
+import CoreText
+import Darwin
+
+@MainActor private final class BranchProbeWindow: TeXeedWindow {
+    override var isKeyWindow: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+@main @MainActor private enum Probe {
+    struct Failure: LocalizedError { let errorDescription: String? }
+    static func main() {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        Task {
+            do {
+                let bytes = try JSONSerialization.data(withJSONObject: await run(), options: [.sortedKeys])
+                print(String(decoding: bytes, as: UTF8.self))
+                exit(0)
+            } catch { fputs(error.localizedDescription + "\n", stderr); exit(1) }
+        }
+        NSApp.run()
+    }
+
+    static func run() async throws -> [String: Any] {
+        let control = CommandLine.arguments.contains("--record")
+        let previous = NSWorkspace.shared.frontmostApplication
+        defer {
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier {
+                _ = previous?.activate(options: [])
+            }
+        }
+        let window = BranchProbeWindow(contentRect: NSRect(x: -4000, y: 90, width: 876, height: 727),
+                                       styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        let start = ContinuousClock.now, before = heap()
+        let pane = AIWorkspaceView(frame: .zero)
+        window.contentView = pane
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        pane.layoutSubtreeIfNeeded()
+        let sync = ms(since: start)
+        let owner = AIWorkspaceController(view: pane, window: window)
+        let root = CommandLine.arguments[1]
+        let reader = try need(views(pane).compactMap { $0 as? AIReadingTextView }.first, "missing reader")
+        let scroll = try need(reader.enclosingScrollView, "missing transcript clip")
+        func button(_ title: String) throws -> NSButton {
+            try need(views(pane).compactMap { $0 as? NSButton }.first { $0.title == title }, "missing " + title)
+        }
+        let up = try button("↑ 上游会话"), down = try button("↓ 下游会话"), map = try button("会话关系")
+        let toolbar = try need(views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AIBranchToolbar" }, "missing toolbar")
+        let dock = views(toolbar).first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchNavigationDock" } ?? toolbar
+        func frame(_ view: NSView) -> [CGFloat] {
+            let rect = view.convert(view.bounds, to: pane)
+            return [rect.minX, pane.isFlipped ? rect.minY : pane.bounds.height - rect.maxY, rect.width, rect.height]
+        }
+        func frame(_ popup: NSWindow) -> [CGFloat] {
+            let rect = pane.convert(window.convertFromScreen(popup.frame), from: nil)
+            return [rect.minX, pane.isFlipped ? rect.minY : pane.bounds.height - rect.maxY, rect.width, rect.height]
+        }
+        func menuWindow() -> NSWindow? {
+            window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChildrenPopup" }
+        }
+        func key(_ code: UInt16, _ chars: String) throws {
+            let event = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                 timestamp: ProcessInfo.processInfo.systemUptime,
+                                                 windowNumber: window.windowNumber, context: nil, characters: chars,
+                                                 charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code), "missing key event")
+            NSApp.postEvent(event, atStart: false)
+        }
+        func click(_ row: NSView, in popup: NSWindow, type: NSEvent.EventType) throws {
+            let point = row.convert(NSPoint(x: row.bounds.midX, y: row.bounds.midY), to: nil)
+            let event = try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: popup.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0),
+                "missing mouse event")
+            NSApp.postEvent(event, atStart: false)
+        }
+        func hit(_ button: NSButton, center: Bool) -> Bool {
+            let box = button.bounds
+            let p = center ? NSPoint(x: box.midX, y: box.midY) : NSPoint(x: box.minX + 0.5, y: box.minY + 0.5)
+            let at = button.convert(p, to: pane)
+            return pane.hitTest(pane.convert(at, to: pane.superview)) === button
+        }
+        func snapshot(_ id: String) -> [String: Any] {
+            ["phase": id, "tab": owner.currentConversationID ?? "", "toolbar": frame(toolbar),
+             "dock": frame(dock), "map": frame(map), "up": frame(up), "down": frame(down),
+             "viewport": frame(scroll.contentView), "enabled": [up.isEnabled, down.isEnabled, map.isEnabled],
+             "centerHits": [hit(up, center: true), hit(down, center: true), hit(map, center: true)],
+             "cornerHits": [hit(up, center: false), hit(down, center: false), hit(map, center: false)],
+             "mainFocus": window.firstResponder === window]
+        }
+        func load(_ id: String, _ title: String) async throws {
+            owner.show(root: root, selecting: id)
+            try await until(title) { owner.currentConversationID == id && reader.string.contains(title + "的独立可定位标记。") }
+            pane.layoutSubtreeIfNeeded()
+        }
+        func near(_ actual: [CGFloat], _ expected: [CGFloat], _ caption: String, tolerance: CGFloat = 0.55) throws {
+            try check(zip(actual, expected).allSatisfy { abs($0 - $1) < tolerance }, "\(caption): \(actual) != \(expected)")
+        }
+        func sourceY(_ text: String) throws -> CGFloat {
+            let glyph = (reader.string as NSString).range(of: text)
+            try check(glyph.location != NSNotFound, "missing real source marker")
+            let manager = try need(reader.layoutManager, "missing layout manager")
+            let container = try need(reader.textContainer, "missing text container")
+            let r = manager.glyphRange(forCharacterRange: glyph, actualCharacterRange: nil)
+            let bounds = manager.boundingRect(forGlyphRange: r, in: container).offsetBy(dx: 0, dy: reader.textContainerOrigin.y)
+            return bounds.midY - scroll.documentVisibleRect.minY
+        }
+        var states: [[String: Any]] = []
+        try await load("isolated", "孤立根")
+        states.append(snapshot("isolated"))
+        try check(!up.isEnabled && !down.isEnabled && map.isEnabled, "wrong isolated controls")
+        try await load("root", "关系根")
+        states.append(snapshot("root"))
+        try check(!up.isEnabled && down.isEnabled && map.isEnabled, "wrong root controls")
+        if !control {
+            try near(frame(dock), [20, 7, 842, 25.29], "navigation dock")
+            try near(frame(up), [23, 7, 79.70, 25.29], "up")
+            try near(frame(down), [111.70, 7, 79.70, 25.29], "down")
+            try near(frame(map), [789, 7, 70, 25.29], "map")
+            try near(frame(scroll.contentView), [8, 39.29, 832, 566.71], "reading clip")
+            try check(hit(down, center: true) && !hit(down, center: false) && !hit(up, center: true),
+                      "rounded or disabled button has the wrong pointer bounds")
+            try check(dock.subviews.compactMap { ($0 as? NSButton)?.title } == ["会话关系", "↑ 上游会话", "↓ 下游会话"],
+                      "logical dock order differs")
+        }
+        let menu = try need(down.menu, "missing downstream action data")
+        try check(menu.items.map(\.title) == ["中间分支", "辅助分支"], "wrong downstream menu")
+        var menus: [[String: Any]] = []
+        if control {
+            _ = window.makeFirstResponder(down)
+            let item = menu.items[0]
+            let selector = try need(item.action, "missing baseline command selector")
+            try check(NSApp.sendAction(selector, to: item.target, from: item), "baseline command did not dispatch")
+        } else {
+            down.performClick(nil)
+            let popup = try need(menuWindow(), "missing owned menu")
+            let menuFrame = frame(popup)
+            try near(menuFrame, [111.5, 32.5, 118, 60.48], "two child menu")
+            let view = try need(popup.contentView, "missing menu contents")
+            let row = try need(views(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChild.middle" },
+                               "missing actual first menu command")
+            let rowRect = view.convert(row.convert(row.bounds, to: view), to: nil)
+            try near([rowRect.minX, popup.frame.height - rowRect.maxY, rowRect.width, rowRect.height],
+                     [5, 5, 108, 25.24], "first child row")
+            menus.append(["outer": menuFrame, "first": [rowRect.minX, popup.frame.height - rowRect.maxY, rowRect.width, rowRect.height]])
+            try check(window.firstResponder === down && !popup.canBecomeKey, "popup stole native activation from its button")
+            try key(53, "\u{001B}")
+            try await Task.sleep(for: .milliseconds(70))
+            try check(menuWindow() === popup && window.firstResponder === down, "resting Esc changed the owner or menu")
+            try key(125, "\u{F701}")
+            try await until("keyboard entered first menu item") { popup.firstResponder === row }
+            try key(53, "\u{001B}")
+            try await until("Esc closed focused menu") { menuWindow() == nil }
+            try check(window.firstResponder === down, "Esc did not restore downstream focus")
+            down.performClick(nil)
+            let reopenedWindow = try need(menuWindow(), "menu did not reopen")
+            let reopened = try need(reopenedWindow.contentView, "menu has no content")
+            let action = try need(views(reopened).first { $0.accessibilityIdentifier() == "TeXeed.AI.BranchChild.middle" },
+                                  "missing reopened command")
+            try click(action, in: reopenedWindow, type: .leftMouseDown)
+            try await until("mouse pressed first menu item") { reopenedWindow.firstResponder === action }
+            try check(window.firstResponder === down && !reopenedWindow.isKeyWindow, "row press activated the popup")
+            try click(action, in: reopenedWindow, type: .leftMouseUp)
+        }
+        try await until("middle after menu command") { owner.currentConversationID == "middle" && reader.string.contains("中间分支的独立可定位标记。") }
+        states.append(snapshot("middle-from-menu"))
+        try check(up.isEnabled && down.isEnabled && map.isEnabled, "wrong intermediate controls")
+        if !control { try check(window.firstResponder === window, "downstream selected conversation did not restore project focus") }
+        if !control {
+            down.performClick(nil)
+            let one = try need(menuWindow(), "missing single child menu")
+            let size = frame(one)
+            // The window server aligns the offscreen panel outer edges to whole points.
+            try near(size, [111.5, 32.5, 118, 35.24], "one child menu", tolerance: 1)
+            menus.append(["outer": size])
+            try key(125, "\u{F701}")
+            try await until("single row keyboard focus") { (one.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.AI.BranchChild.leaf" }
+            try key(53, "\u{001B}")
+            try await until("single row menu closed") { menuWindow() == nil }
+        }
+        up.performClick(nil)
+        try await until("root after upstream click") { owner.currentConversationID == "root" && reader.string.contains("关系根的独立可定位标记。") }
+        let source = try sourceY("关系根的独立可定位标记。")
+        if !control {
+            try check(window.firstResponder === window, "upstream reveal did not restore project focus")
+            try check(abs(source - scroll.documentVisibleRect.height / 2) < 1,
+                      "upstream glyph fell at \(source) instead of the visible center")
+        }
+
+        pane.focusComposer()
+        let beforeSearch = frame(scroll.contentView), beforeToolbar = frame(toolbar)
+        let operation = ContinuousClock.now, deltaHeap = heap()
+        pane.showSearch()
+        pane.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(75))
+        let opened = frame(scroll.contentView)
+        let search = try need(views(pane).compactMap { $0 as? AIMessageSearchBar }.first, "missing search bar")
+        let query = try need(views(search).compactMap { $0 as? NSTextField }.first {
+            $0.accessibilityLabel() == "查找当前 AI 对话"
+        }, "missing search field")
+        if !control {
+            try near(frame(toolbar), beforeToolbar, "search changed the branch toolbar")
+            try check(abs(opened[1] - beforeSearch[1] - 38.25) < 0.55, "search occupied the wrong height")
+            try check(query.currentEditor() === window.firstResponder, "search did not get the actual field editor")
+        }
+        search.onClose?()
+        pane.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(75))
+        if !control {
+            try near(frame(scroll.contentView), beforeSearch, "search close did not restore reading clip")
+            let composer = try need(views(pane).compactMap { $0 as? NSTextView }.first {
+                $0.accessibilityLabel() == "AI 对话输入"
+            }, "missing composer")
+            try check(window.firstResponder === composer, "search did not return first responder to composer")
+        }
+        let allocated = heap()
+        var matchedFaces: [String] = []
+        #if !TEXEED_BRANCH_BASELINE
+        let label = AIBranchNavigationTypography.label("↑ 上游会话", size: 13, ink: .black)
+        let textLine = CTLineCreateWithAttributedString(label)
+        let runs = CTLineGetGlyphRuns(textLine) as? [CTRun] ?? []
+        matchedFaces = runs.map {
+            let values = CTRunGetAttributes($0) as NSDictionary
+            let font = values[kCTFontAttributeName] as! CTFont
+            return CTFontCopyPostScriptName(font) as String
+        }
+        if CommandLine.arguments.contains("--expect-windows-ui-faces") {
+            try check(matchedFaces.contains("SegoeUI") && matchedFaces.contains("MicrosoftYaHeiUI"),
+                      "configured Windows faces were not shaped: \(matchedFaces)")
+        }
+        #endif
+        let report: [String: Any] = ["states": states, "menus": menus, "matchedFaces": matchedFaces,
+            "anchorY": source, "search": [beforeSearch, opened, frame(scroll.contentView)],
+            "measurement": ["mountMs": sync, "mountNetHeap": deltaHeap - before, "searchRoundTripMs": ms(since: operation),
+                            "searchNetHeap": allocated - deltaHeap,
+                            "visibleControls": views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]]
+        if !control {
+            window.setContentSize(NSSize(width: 240, height: 727))
+            pane.layoutSubtreeIfNeeded()
+            let downstream = frame(down), relations = frame(map)
+            try check(downstream[0] + downstream[2] <= relations[0] - 8.5,
+                      "downstream invaded the right-docked relations button")
+        }
+        await owner.finishCleanup()
+        return report
+    }
+
+    static func heap() -> Int {
+        var value = malloc_statistics_t()
+        malloc_zone_statistics(nil, &value)
+        return Int(value.size_in_use)
+    }
+    static func ms(since start: ContinuousClock.Instant) -> Double {
+        let parts = start.duration(to: .now).components
+        return Double(parts.seconds) * 1000 + Double(parts.attoseconds) / 1e15
+    }
+    static func views(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(views) }
+    static func need<T>(_ value: T?, _ message: String) throws -> T {
+        guard let value else { throw Failure(errorDescription: message) }; return value
+    }
+    static func check(_ okay: Bool, _ message: String) throws {
+        if !okay { throw Failure(errorDescription: message) }
+    }
+    static func until(_ message: String, _ test: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(8)
+        while !test() && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(15)) }
+        try check(test(), "timed out: " + message)
+    }
+}

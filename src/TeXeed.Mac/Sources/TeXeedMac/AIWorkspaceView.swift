@@ -120,6 +120,8 @@ enum AIKeychain {
     var onBookmarkAction: ((AIBookmarkAction) -> Void)?
     var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
+    var onBranchUpstream: (() -> Void)?
+    var onBranchDownstream: ((String) -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
     var onOpenSourceReference: ((AIChatSourceReference) -> Void)?
     var onCitationHistory: ((AIReference) -> Void)?
@@ -182,9 +184,9 @@ enum AIKeychain {
     private let attachmentsButton = AIComposerItemButton("附件", fire: {})
     private let referencesButton = AIComposerItemButton("引用", fire: {})
     private lazy var bookmarkShelf = historyOnly ? nil : AIBookmarkShelf()
-    private let relationButton = ActionButton("会话关系", fire: {})
-    private let sourceButton = ActionButton("↑ 上游会话", fire: {})
-    private let downstreamButton = ActionButton("↓ 下游会话", fire: {})
+    private let relationButton = AIBranchNavigationButton("会话关系", fire: {})
+    private let sourceButton = AIBranchNavigationButton("↑ 上游会话", fire: {})
+    private let downstreamButton = AIBranchNavigationButton("↓ 下游会话", fire: {})
     private var downstream: [AIConversationRelation] = []
     private let permissionButton = AIComposerKeyboardButton("只读", fire: {})
     private var visibleReferences: [String: AIReference] = [:]
@@ -527,7 +529,8 @@ enum AIKeychain {
         composerLines.paper = paper
         composerLines.needsDisplay = true
         for label in [status, contextUsage, connectionName] { label.textColor = palette.muted }
-        for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, relationButton, sourceButton, downstreamButton, permissionButton] {
+        for button in [relationButton, sourceButton, downstreamButton] { button.apply(palette) }
+        for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, permissionButton] {
             button.contentTintColor = button === sendButton || button === stopButton ? composerFocus : palette.muted
         }
         for choice in [permissionButton, modelButton, effortButton] { choice.hoverColor = palette.composerChoiceHover }
@@ -834,13 +837,10 @@ enum AIKeychain {
         addPinned(root, to: self)
         readingStack = root
         if !historyOnly {
-            let bar = NSStackView(views: [sourceButton, downstreamButton, NSView(), relationButton])
-            bar.edgeInsets = NSEdgeInsets(top: 7, left: 20, bottom: 3, right: 14)
-            bar.orientation = .horizontal
-            bar.heightAnchor.constraint(equalToConstant: 38).isActive = true
-            bar.alignment = .centerY
-            bar.setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
-            attach(bar, to: root)
+            attach(AIBranchNavigationBar(map: relationButton, upstream: sourceButton, downstream: downstreamButton), to: root)
+            relationButton.nextKeyView = sourceButton
+            sourceButton.nextKeyView = downstreamButton
+            downstreamButton.nextKeyView = transcript
             if let bookmarkShelf { addPinned(bookmarkShelf, to: self) }
         }
 
@@ -897,7 +897,7 @@ enum AIKeychain {
             self?.restoreWidthReadingOrigin()
         }
         transcript.setAccessibilityLabel("AI 回答阅读区")
-        transcript.textContainerInset = NSSize(width: historyOnly ? 14 : 4, height: 14)
+        transcript.textContainerInset = historyOnly ? NSSize(width: 14, height: 14) : NSSize(width: 4, height: 8)
         transcript.textContainer?.lineFragmentPadding = 0
         transcript.textContainer?.widthTracksTextView = true
         transcript.layoutManager?.usesFontLeading = false
@@ -939,13 +939,13 @@ enum AIKeychain {
             reading.fixedVerticalRailWidth = ReadingRegion.rail
             reading.reservesVerticalRail = true
             for (child, parent, insets) in [
-                (region, readerSurface, (ReadingRegion.left, ReadingRegion.right)),
-                (reading as NSView, region, (0, ReadingRegion.historyRight))
+                (region, readerSurface, (ReadingRegion.left, ReadingRegion.right, CGFloat.zero)),
+                (reading as NSView, region, (0, ReadingRegion.historyRight, 4))
             ] {
                 child.translatesAutoresizingMaskIntoConstraints = false
                 parent.addSubview(child)
                 NSLayoutConstraint.activate([
-                    child.topAnchor.constraint(equalTo: parent.topAnchor),
+                    child.topAnchor.constraint(equalTo: parent.topAnchor, constant: insets.2),
                     child.bottomAnchor.constraint(equalTo: parent.bottomAnchor),
                     child.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: insets.0),
                     child.trailingAnchor.constraint(equalTo: parent.trailingAnchor, constant: -insets.1)
@@ -1129,12 +1129,8 @@ enum AIKeychain {
         permissionButton.fire = { [weak self] in if let self { onPermissions?(permissionButton) } }
         permissionButton.moveChoice = { [weak self] step in if let self { onAdjacentPermission?(permissionButton, step) } }
         sourceButton.toolTip = "返回追问出处"
-        sourceButton.fire = { [weak self] in self?.onBranchOrigin?() }
-        downstreamButton.fire = { [weak self] in
-            guard let self else { return }
-            let lowerEdge = downstreamButton.isFlipped ? downstreamButton.bounds.maxY : downstreamButton.bounds.minY
-            downstreamButton.menu?.popUp(positioning: nil, at: NSPoint(x: 0, y: lowerEdge), in: downstreamButton)
-        }
+        sourceButton.fire = { [weak self] in self?.onBranchUpstream?() }
+        downstreamButton.fire = { [weak self] in self?.openBranchChildren() }
         updateBranchNavigation([])
         stopButton.isHidden = true
     }
@@ -3413,7 +3409,8 @@ enum AIKeychain {
         return ranked.first?.0
     }
 
-    func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil, context: (String?, String?)? = nil, bookmark: Bool = false) {
+    func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil, context: (String?, String?)? = nil,
+                bookmark: Bool = false, moveFocus: Bool = true) {
         let segments = current?.turns.first(where: { $0.id == anchor.turnId })?.segments ?? []
         let linked = owner.flatMap { owner in segments.first { $0.linkOffsets?[owner] != nil } }
         let original = segments.first { $0.id == anchor.segmentId && $0.id != linked?.id }
@@ -3437,7 +3434,8 @@ enum AIKeychain {
                         (anchor.quote.hasPrefix("[图片]") && displayed.length == 1 &&
                          target.textStorage?.attribute(.texeedReadingPicture, at: displayed.location, effectiveRange: nil) != nil)
                     if isPicture { target.setSelectedRange(NSRange(location: displayed.location, length: 0)) }
-                    revealReadingRange(displayed, in: target, select: !bookmark && !isPicture, topInset: bookmark ? 24 : nil)
+                    revealReadingRange(displayed, in: target, select: !bookmark && !isPicture,
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus)
                     return
                 }
             }
@@ -3453,16 +3451,17 @@ enum AIKeychain {
                     // A zero-length TextKit range has no horizontal bounds. Reveal the adjacent actual glyph.
                     let near = min(at, NSMaxRange(nested.range) - 1)
                     revealReadingRange(NSRange(location: near, length: 1), in: reader, select: false,
-                                       topInset: bookmark ? 24 : nil)
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus)
                     if !bookmark {
                         reader.setSelectedRange(NSRange(location: at, length: 0))
-                        window?.makeFirstResponder(reader)
+                        if moveFocus { window?.makeFirstResponder(reader) }
                     }
                     return
                 }
                 if let span = bodySpans.last(where: containsSavedPoint) {
                     let at = span.atom ? NSMaxRange(span.range) : span.range.location + sourcePoint - span.source.location
-                    revealReadingRange(NSRange(location: at, length: 0), in: span.reader, select: !bookmark, topInset: bookmark ? 24 : nil)
+                    revealReadingRange(NSRange(location: at, length: 0), in: span.reader, select: !bookmark,
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus)
                     return
                 }
             }
@@ -3501,7 +3500,8 @@ enum AIKeychain {
         return display
     }
 
-    private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true, topInset: CGFloat? = nil) {
+    private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true,
+                                    topInset: CGFloat? = nil, moveFocus: Bool = true) {
         practiceWidthAnchor = nil
         cancelWidthReadingRestore()
         let reader = target ?? transcript
@@ -3523,7 +3523,7 @@ enum AIKeychain {
             reading.contentView.scroll(to: NSPoint(x: 0, y: y))
             reading.reflectScrolledClipView(reading.contentView)
         }
-        if select || topInset != nil { window?.makeFirstResponder(reader) }
+        if moveFocus && (select || topInset != nil) { window?.makeFirstResponder(reader) }
     }
 
     private func readSelection(in reader: AIReadingTextView) -> AIAnswerSelection? {
@@ -4331,7 +4331,8 @@ enum AIKeychain {
     private func updateComposerPreferences() {
         defer { updateComposerContext() }
         let canChoose = current != nil && !isSending && !savingFollowUps
-        if !canChoose && composerChoicesPopup?.isOpen == true && composerChoicesPopup?.isShowingOptions != true {
+        if !canChoose && composerChoicesPopup?.isOpen == true &&
+           composerChoicesPopup?.isShowingOptions != true && composerChoicesPopup?.isShowingBranches != true {
             composerChoicesPopup?.close()
         }
         if preferencesBusy, let list = composerChoicesPopup, list.anchors(to: modelButton) || list.anchors(to: effortButton) {
@@ -4528,7 +4529,23 @@ enum AIKeychain {
     }
 
     @objc private func selectDownstream(_ item: NSMenuItem) {
-        if let id = item.representedObject as? String { onSelect?(id) }
+        if let id = item.representedObject as? String { onBranchDownstream?(id) }
+    }
+
+    private func openBranchChildren() {
+        guard let window, !downstream.isEmpty else { return }
+        let popup = composerChoicesPopup ?? AIComposerChoicesPopup()
+        composerChoicesPopup = popup
+        if popup.anchors(to: downstreamButton) { popup.close(); return }
+        _ = window.makeFirstResponder(downstreamButton)
+        let entries = downstream.map { AIComposerChoice(id: $0.id, label: $0.title, isAvailable: true, help: $0.title) }
+        let width = max(118, ceil(entries.map { AIBranchNavigationTypography.advance($0.label, size: 12) }.max() ?? 0) + 70)
+        let point = window.convertToScreen(downstreamButton.convert(downstreamButton.bounds, to: nil)).origin
+        popup.show(entries, selectedID: nil, anchor: downstreamButton, workspace: self,
+                   openedFromMouse: false, commandPoint: point,
+                   readingLayout: .init(width: width, captionHeight: 15.24, branchNavigation: true)) { [weak self] id in
+            self?.onBranchDownstream?(id)
+        }
     }
 
     func textDidChange(_ notification: Notification) {

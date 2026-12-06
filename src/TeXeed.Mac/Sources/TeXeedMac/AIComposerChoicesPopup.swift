@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 /// AI popups share the owned window and row pool, but not focus or layout policy.
 @MainActor final class AIComposerChoicesPopup {
@@ -8,6 +9,7 @@ import AppKit
         var centered = false
         var childAnchor: NSRect?
         var locked = false
+        var branchNavigation = false
     }
     static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
@@ -42,6 +44,7 @@ import AppKit
     private var historyVersionPicker = false
     private var readingLayout: ReadingLayout?
     private var isReadingMenu: Bool { readingLayout != nil }
+    private var isBranchMenu: Bool { readingLayout?.branchNavigation == true }
     private var isChildMenu: Bool { readingLayout?.childAnchor != nil }
     private var isLockedMenu: Bool { readingLayout?.locked == true }
     private var submenu: AIComposerChoicesPopup?
@@ -57,6 +60,7 @@ import AppKit
 
     var isOpen: Bool { panel?.parent != nil }
     var isShowingOptions: Bool { isOpen && isCommandMenu && !isReadingMenu }
+    var isShowingBranches: Bool { isOpen && isBranchMenu }
     func anchors(to view: NSView) -> Bool { isOpen && anchor === view }
 
     private func build() {
@@ -117,9 +121,10 @@ import AppKit
         isCommandMenu = commandPoint != nil
         self.readingLayout = readingLayout
         self.historyVersionPicker = historyVersionPicker
-        panel.takesKeyboardFocus = !historyVersionPicker
+        panel.takesKeyboardFocus = !historyVersionPicker && !isBranchMenu
         readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
-        panel.setAccessibilityIdentifier(isChildMenu ? "TeXeed.AI.ReadingSubmenuPopup" : isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
+        panel.setAccessibilityIdentifier(isBranchMenu ? "TeXeed.AI.BranchChildrenPopup" :
+            isChildMenu ? "TeXeed.AI.ReadingSubmenuPopup" : isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
             isCommandMenu ? "TeXeed.AI.OptionsPopup" : historyVersionPicker ? "TeXeed.AI.HistoryVersions" : "TeXeed.AI.ChoicesPopup")
         list.setAccessibilityRole(isCommandMenu ? .menu : .list)
         var offset = margin
@@ -150,7 +155,7 @@ import AppKit
         if !isReadingMenu { owner.makeFirstResponder(anchor) }
         owner.addChildWindow(panel, ordered: .above)
         panel.orderFront(nil)
-        if !isChildMenu && !historyVersionPicker && NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
+        if !isChildMenu && !historyVersionPicker && !isShowingBranches && NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
         if let highlighted { focusRow(highlighted, scrollIntoView: true) }
         else { panel.makeFirstResponder(list) }
         if !isChildMenu { monitor(owner: owner, panel: panel) }
@@ -159,7 +164,7 @@ import AppKit
     func updateTheme(dark: Bool) {
         palette = Palette(dark: dark)
         surface.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        surface.layer?.cornerRadius = isLockedMenu || historyVersionPicker ? 0 : 5
+        surface.layer?.cornerRadius = isLockedMenu || historyVersionPicker || isBranchMenu ? 0 : 5
         surface.layer?.backgroundColor = isLockedMenu ? NSColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1).cgColor : palette.editor.cgColor
         surface.layer?.borderColor = isLockedMenu ? NSColor(srgbRed: 0.584, green: 0.584, blue: 0.584, alpha: 1).cgColor
             : (isCommandMenu ? palette.practiceGuide : palette.line).cgColor
@@ -214,6 +219,7 @@ import AppKit
 
     private func position(panel: ChoicesPanel, owner: NSWindow, anchor: NSView) {
         let button = owner.convertToScreen(anchor.convert(anchor.bounds, to: nil))
+        let menuPoint = isBranchMenu ? nil : self.menuPoint
         let hostScreen = menuPoint.flatMap { pointer in NSScreen.screens.first { $0.frame.contains(pointer) } }
             ?? owner.screen ?? NSScreen.screens.first { $0.frame.intersects(button) }
         let available = hostScreen.flatMap { menuPoint != nil || $0.visibleFrame.intersects(button) ? $0.visibleFrame : nil }
@@ -386,7 +392,8 @@ import AppKit
         case .mouseMoved, .leftMouseDragged:
             if let row = pointRow(event) {
                 if isCommandMenu && !entries[row].isAvailable { return pressed != nil }
-                if isCommandMenu && focused != row { focusRow(row, scrollIntoView: false) }
+                if isShowingBranches && event.type == .mouseMoved && focused == nil { highlight(row) }
+                else if isCommandMenu && focused != row { focusRow(row, scrollIntoView: false) }
                 else { highlight(row) }
                 if isReadingMenu, !isChildMenu { queueSubmenu(row) }
             }
@@ -410,7 +417,8 @@ import AppKit
         default: return false
         }
         guard event.window === owner else { close(restoreAnchor: false); return false }
-        if !isReadingMenu, let anchor, anchor.bounds.contains(anchor.convert(event.locationInWindow, from: nil)) {
+        if (!isReadingMenu || isShowingBranches),
+           let anchor, anchor.bounds.contains(anchor.convert(event.locationInWindow, from: nil)) {
             close(swallowing: released)
             return true
         }
@@ -457,9 +465,10 @@ import AppKit
         let flags = event.modifierFlags.intersection([.shift, .command, .control, .option])
         if isCommandMenu {
             switch event.keyCode {
-            case 53: close()
+            case 53:
+                if !isShowingBranches || focused != nil { close() }
             case 36, 76:
-                if !event.isARepeat, let highlighted { accept(highlighted) }
+                if !event.isARepeat, (!isShowingBranches || focused != nil), let highlighted { accept(highlighted) }
             case 49, 123: break
             case 124:
                 if let focused { showSubmenu(focused, fromKeyboard: true) }
@@ -618,7 +627,7 @@ import AppKit
             if rows[index] == nil {
                 let row = recycled.popLast() ?? ChoiceRow()
                 rows[index] = row
-                let prefix = isReadingMenu ? "TeXeed.AI.ReadingCommand." :
+                let prefix = isBranchMenu ? "TeXeed.AI.BranchChild." : isReadingMenu ? "TeXeed.AI.ReadingCommand." :
                     isCommandMenu ? "TeXeed.AI.Option." : "TeXeed.AI.Choice."
                 row.setAccessibilityIdentifier(prefix + entries[index].id)
                 row.activate = { [weak self] in self?.accept(index) }
@@ -646,7 +655,8 @@ import AppKit
         guard entries.indices.contains(row), let view = rows[row] else { return }
         view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette,
                    isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight, isLocked: isLockedMenu,
-                   historyVersion: historyVersionPicker, historyFocus: historyVersionPicker && focused == row)
+                   historyVersion: historyVersionPicker, historyFocus: historyVersionPicker && focused == row,
+                   branchNavigation: isBranchMenu)
     }
 
     private final class ChoiceList: NSView {
@@ -693,6 +703,7 @@ import AppKit
         private var mark: MenuMark?
         private var command = false
         private var historyFocusInk: NSColor? { didSet { needsDisplay = true } }
+        private var branchCaption: NSAttributedString? { didSet { needsDisplay = true } }
         var activate: (() -> Void)?
 
         init() {
@@ -720,7 +731,8 @@ import AppKit
         override var acceptsFirstResponder: Bool { true }
 
         func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
-                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, historyVersion: Bool, historyFocus: Bool) {
+                   isCommand: Bool, readingCaptionHeight: CGFloat?, isLocked: Bool, historyVersion: Bool, historyFocus: Bool,
+                   branchNavigation: Bool) {
             let label = item.label
             if caption.stringValue != label {
                 caption.stringValue = label
@@ -773,6 +785,8 @@ import AppKit
             setAccessibilitySelected(selected || item.checked)
             caption.textColor = isLocked ? lockedInk(item.isAvailable, palette: palette)
                 : selected ? palette.accent : readingCaptionHeight == nil && !historyVersion ? palette.ink : palette.practiceInk
+            caption.isHidden = branchNavigation
+            branchCaption = branchNavigation ? AIBranchNavigationTypography.label(label, size: 12, ink: palette.ink) : nil
             let hover = isLocked ? NSColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1) : palette.composerChoiceHover
             layer?.backgroundColor = highlighted ? hover.cgColor : NSColor.clear.cgColor
             let nextFocusInk = historyFocus ? palette.practiceInk : nil
@@ -780,6 +794,27 @@ import AppKit
         }
 
         override func draw(_ dirtyRect: NSRect) {
+            if let branchCaption, let drawing = NSGraphicsContext.current?.cgContext {
+                let width = max(0, bounds.width - 60)
+                let line = CTLineCreateWithAttributedString(branchCaption)
+                let display: CTLine
+                if CTLineGetTypographicBounds(line, nil, nil, nil) > Double(width),
+                   let ellipsis = branchCaption.length > 0
+                     ? CTLineCreateTruncatedLine(line, Double(width), .end,
+                        CTLineCreateWithAttributedString(NSAttributedString(string: "…", attributes: branchCaption.attributes(at: 0, effectiveRange: nil))))
+                     : nil {
+                    display = ellipsis
+                } else { display = line }
+                let ink = CTLineGetBoundsWithOptions(display, .useGlyphPathBounds)
+                drawing.saveGState()
+                drawing.clip(to: bounds.insetBy(dx: 0.5, dy: 0.5))
+                drawing.translateBy(x: 28, y: bounds.midY + (isFlipped ? 0.372 : -0.372))
+                if isFlipped { drawing.scaleBy(x: 1, y: -1) }
+                drawing.textMatrix = .identity
+                drawing.textPosition = CGPoint(x: 0, y: -ink.midY)
+                CTLineDraw(display, drawing)
+                drawing.restoreGState()
+            }
             guard let ink = historyFocusInk, bounds.width > 2 else { return }
             let stroke = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
             stroke.lineWidth = 1

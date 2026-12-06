@@ -42,7 +42,12 @@ if(REVIEW_PREVIEW&&!state.reviewDemoVersion){const prefix='一次修改可以保
 if(!state.sampleHistoryVersion){for(const c of DATA.sampleConversations)if(!state.conversations.some(existing=>existing.id===c.id))state.conversations.push(clone(c));state.sampleHistoryVersion=1;}
 if(VISUAL_PREVIEW&&!state.visualMediaVersion){for(const c of DATA.visualPreview.conversations.filter(c=>c.id==='visual-media'))if(!state.conversations.some(existing=>existing.id===c.id))state.conversations.push(clone(c));state.visualMediaVersion=1;}
 const requests=new Map(),composerHeights=new Map();
-let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=>['settings','history'].includes(id)||state.conversations.some(c=>c.id===id));
+const {relationId}=TeXeedBranchNavigation;
+const toolTab=id=>id==='settings'||id==='history'||relationId(id)!==null;
+let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=>id==='settings'||id==='history'||
+ state.conversations.some(c=>c.id===(relationId(id)??id)));
+const branchNavigation=TeXeedBranchNavigation.mount({conversations:()=>state.conversations,current,
+ open:openConversation,returnToSource:returnBranchOrigin,openGraph:showView});
 let running=null,editing=null,context=null,searchQuery=null,matchIndex=0,matches=[];
 let composerItems=null;
 let composerChoices=null;
@@ -620,7 +625,7 @@ if(PDF_PIN_PREVIEW){
 }
 let composerDraftConversation;
 function renderConversation(){
- window.refreshBookmarkShelf?.();setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();
+ branchNavigation.refresh();window.refreshBookmarkShelf?.();setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();
  const composer=$('composer'), conversation=current();
  if(composerDraftConversation!==undefined&&composerDraftConversation!==conversation.id) loadComposerDraft(composer,conversation.draft);
  else composer.value=conversation.draft;
@@ -1072,7 +1077,7 @@ function renderTabs(){
  state.openTabs=openTabs;const root=$('workspace-tabs');
  for(const tab of [...root.children])if(!openTabs.includes(tab.dataset.tab))tab.remove();
  openTabs.forEach((id,index)=>{
-  const c=state.conversations.find(c=>c.id===id),title=c?.title||(id==='settings'?'AI 设置':'AI 会话历史');
+  const c=state.conversations.find(c=>c.id===id),title=c?.title||(id==='settings'?'AI 设置':relationId(id)!=null?'会话关系':'AI 会话历史');
   let tab=[...root.children].find(t=>t.dataset.tab===id);
   if(!tab){tab=document.createElement('div');tab.className='app-tab';tab.setAttribute('role','tab');tab.tabIndex=0;tab.dataset.tab=id;tab.innerHTML='<span class="tab-label"></span><button data-close-tab="'+esc(id)+'">'+ICON_CLOSE+'</button>';}
   tab.setAttribute('aria-selected',String(activeView===id));tab.title=title;
@@ -1081,9 +1086,18 @@ function renderTabs(){
   if(root.children[index]!==tab)root.insertBefore(tab,root.children[index]||null);
  });
 }
-function showView(id){stopReaderAutoScroll();if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();activeView=id;if(!openTabs.includes(id))openTabs.push(id);$('chat').hidden=['settings','history'].includes(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';$('closed').hidden=!!openTabs.length;if(id==='history')historyDialog.open();renderTabs();persist();}
+function showView(id){
+ stopReaderAutoScroll();branchNavigation.close();
+ if(activeView==='history')historyDialog.commit();if(activeView===state.active)saveReading();
+ activeView=id;if(!openTabs.includes(id))openTabs.push(id);
+ const graph=relationId(id);
+ $('chat').hidden=toolTab(id);$('settings').hidden=id!=='settings';$('history').hidden=id!=='history';
+ $('relations-view').hidden=graph==null;$('closed').hidden=!!openTabs.length;
+ if(id==='history')historyDialog.open();if(graph!=null)branchNavigation.renderGraph(graph);
+ renderTabs();persist();
+}
 function openConversation(id){if(!state.conversations.some(c=>c.id===id))return;commitAnnotation();saveReading();if(state.active!==id){$('search-input').value='';searchQuery=null;matches=[];matchIndex=0;updateSearchCount();}state.active=id;showView(id);renderConversation();record('open-conversation',{id});}
-function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(['settings','history'].includes(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
+function closeTab(id){if(id===activeView&&id===state.active)saveReading();if(id==='history')historyDialog.commit();stopConversation(id);openTabs=openTabs.filter(x=>x!==id);if(activeView===id){const next=openTabs.at(-1);if(next){if(toolTab(next))showView(next);else openConversation(next);}else{activeView=null;$('chat').hidden=$('history').hidden=$('settings').hidden=$('relations-view').hidden=true;$('closed').hidden=false;}}renderTabs();if(activeView==='history')historyDialog.refresh();persist();}
 function showSettings(){closePopups(true);showView('settings');}
 function showChat(){openConversation(state.active);}
 function showHistory(){closePopups(true);showView('history');}
@@ -1096,7 +1110,7 @@ $('workspace-tabs').onclick=e=>{
  const tab=e.target.closest('[data-tab]');
  if(!tab||(e.target===tab&&e.detail>0))return;
  const id=tab.dataset.tab;
- if(['settings','history'].includes(id))showView(id);else openConversation(id);
+ if(toolTab(id))showView(id);else openConversation(id);
 };
 $('workspace-tabs').onmousedown=e=>{if(e.button===1&&e.target.closest('[data-tab]'))e.preventDefault();};
 $('workspace-tabs').onauxclick=e=>{if(e.button!==1)return;const tab=e.target.closest('[data-tab]');if(tab){e.preventDefault();closeTab(tab.dataset.tab);}};

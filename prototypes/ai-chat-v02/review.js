@@ -36,6 +36,9 @@
  }
  window.mountTurnReview=answer=>{const turn=findTurn(answer.dataset.turn);if(turn)answer.querySelectorAll(':scope > .passage > .passage-body > p').forEach(p=>paragraphFor(p,turn));};
  function mount(){document.querySelectorAll('.answer').forEach(window.mountTurnReview);
+  toolbar.hidden=!REVIEW_PREVIEW&&!current().turns.some(turn=>
+   Object.keys(turn.reviewDraft?.blocks||{}).length||turn.reviewDraft?.comments?.length);
+  if(toolbar.hidden&&!panel.hidden)showPanel(false);
   toolbar.querySelectorAll('[data-review-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.reviewView===view)));
   toolbar.querySelector('.review-caption').textContent=view==='draft'?'只读 · 保留历史修改稿':view==='original'?'只读 · AI 原件保持不变':'显示原文删除与用户新增';
   renderNotes();updateSendToggle();

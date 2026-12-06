@@ -1,0 +1,132 @@
+'use strict';
+window.TeXeedBranchNavigation = (() => {
+ const prefix='relations:';
+ const relationId=tab=>tab?.startsWith(prefix)?tab.slice(prefix.length):null;
+ const relationTab=id=>prefix+id;
+ const parentOf=c=>c?.branchSource?.parentId??null;
+ const svgNS='http://www.w3.org/2000/svg';
+
+ function layout(conversations, current){
+  const nodes=new Map(conversations.map(c=>[c.id,c]));
+  if(!nodes.has(current))return {rows:[],paths:[],width:360,height:100};
+  const edges=conversations.flatMap(c=>nodes.has(parentOf(c))?[[parentOf(c),c.id]]:[]);
+  const neighbors=new Map([...nodes.keys()].map(id=>[id,[]]));
+  for(const [a,b] of edges){neighbors.get(a).push(b);neighbors.get(b).push(a);}
+  function depths(start){
+   const found=new Map([[start,0]]),queue=[start];
+   for(let i=0;i<queue.length;i++)for(const next of neighbors.get(queue[i])){
+    if(found.has(next))continue;found.set(next,found.get(queue[i])+1);queue.push(next);
+   }
+   return found;
+  }
+  const component=depths(current), related=edges.filter(([a,b])=>component.has(a)&&component.has(b));
+  const received=new Set(related.map(([,b])=>b));
+  const root=conversations.find(c=>component.has(c.id)&&!received.has(c.id))?.id??current;
+  const order=[],seen=new Set(),pending=[root],distance=depths(root);
+  while(pending.length){
+   const id=pending.pop();
+   if(seen.has(id))continue;
+   seen.add(id);order.push(id);
+   for(const item of [...neighbors.get(id)].reverse())if(!seen.has(item))pending.push(item);
+  }
+  const counts=new Map(), routes=related.map(([a,b])=>{
+   const pair=JSON.stringify([a,b].sort()),lane=counts.get(pair)??0;
+   counts.set(pair,lane+1);return {a,b,lane};
+  });
+  const left=92+Math.max(0,routes.reduce((max,r)=>Math.max(max,r.lane*8),0)-60);
+  const rows=order.map((id,i)=>({id,title:nodes.get(id).title,x:left+Math.min(distance.get(id),6)*42,y:24+i*78}));
+  const byId=new Map(rows.map(row=>[row.id,row]));
+  const paths=routes.map(({a,b,lane})=>{
+   const from=byId.get(a),to=byId.get(b),x=Math.min(from.x,to.x)-18-lane*8;
+   const offset=Math.max(-19,Math.min(19,!lane?0:(lane%2?1:-1)*Math.ceil(lane/2)*7));
+   const y0=from.y+(a===b?13.5:27+offset),y1=to.y+(a===b?40.5:27+offset);
+   return `M${from.x},${y0}H${x}V${y1}H${to.x} M${to.x-5},${y1-3}L${to.x},${y1}L${to.x-5},${y1+3}`;
+  });
+  return {rows,paths,width:Math.max(...rows.map(row=>row.x))+292,height:rows.at(-1).y+78};
+ }
+
+ function mount({conversations,current,open,returnToSource,openGraph}){
+  const byId=id=>document.getElementById(id);
+  const map=byId('branch-relations'),parent=byId('branch-upstream'),children=byId('branch-downstream');
+  const menu=byId('branch-children'),canvas=byId('relation-canvas');
+  const focusWorkspace=()=>document.querySelector('.app').focus({preventScroll:true});
+  function openFromNavigation(id){open(id);focusWorkspace();}
+  const list=()=>conversations().filter(c=>parentOf(c)===current().id);
+  function close(keepFocus=false){
+   if(menu.hidden)return;
+   menu.hidden=true;children.setAttribute('aria-expanded','false');
+   if(keepFocus&&!children.disabled)children.focus({preventScroll:true});
+  }
+  function refresh(){
+   close();
+   parent.disabled=parentOf(current())==null;
+   children.disabled=list().length===0;
+  }
+  map.onclick=()=>{openGraph(relationTab(current().id));focusWorkspace();};
+  parent.onclick=()=>{returnToSource();focusWorkspace();};
+  children.onclick=()=>{
+   if(!menu.hidden){close(true);return;}
+   menu.replaceChildren(...list().map(c=>{
+    const item=document.createElement('button');
+    item.type='button';item.setAttribute('role','menuitem');item.tabIndex=-1;
+    item.textContent=c.title;item.title=c.title;
+    item.onclick=()=>{close();openFromNavigation(c.id);};return item;
+   }));
+   const anchor=children.getBoundingClientRect();
+   menu.style.left=anchor.left+'px';menu.style.top=anchor.bottom+'px';menu.hidden=false;
+   menu.style.left=Math.max(4,Math.min(anchor.left,innerWidth-menu.offsetWidth-4))+'px';
+   children.setAttribute('aria-expanded','true');children.focus({preventScroll:true});
+  };
+  children.onkeydown=e=>{
+   if(menu.hidden)return;
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();}
+   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();(e.key==='ArrowDown'?menu.firstElementChild:menu.lastElementChild)?.focus({preventScroll:true});
+   }
+  };
+  menu.onkeydown=e=>{
+   const rows=[...menu.children],i=rows.indexOf(document.activeElement);
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return;}
+   if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+   e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?rows.length-1:(i+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length;
+   rows[next]?.focus({preventScroll:true});
+  };
+  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!children.contains(e.target))close();},true);
+  window.addEventListener('resize',()=>close());
+
+  function renderGraph(id){
+   const {rows,paths,width,height}=layout(conversations(),id);
+   const artwork=document.createElementNS(svgNS,'svg');
+   artwork.setAttribute('width',width);artwork.setAttribute('height',height);artwork.setAttribute('aria-hidden','true');
+   for(const path of paths){
+    const edge=document.createElementNS(svgNS,'path');edge.setAttribute('d',path);artwork.append(edge);
+   }
+   const nodes=rows.map((row,i)=>{
+    const node=document.createElement('button');
+    node.type='button';node.tabIndex=-1;node.className='relation-node';
+    node.style.left=row.x+'px';node.style.top=row.y+'px';
+    node.textContent=row.title+(row.id===id?'（当前）':'');node.classList.toggle('current',row.id===id);
+    node.onclick=()=>{select(i);canvas.focus({preventScroll:true});};
+    node.ondblclick=()=>openFromNavigation(row.id);
+    node.id='relation-node-'+i;return node;
+   });
+   canvas.style.width=width+'px';canvas.style.height=height+'px';
+   canvas.replaceChildren(artwork,...nodes);
+   let selected=0;
+   function select(i,reveal=false){
+    if(!nodes.length)return;
+    selected=Math.min(nodes.length-1,Math.max(0,i));
+    nodes.forEach((node,index)=>node.classList.toggle('selected',index===selected));
+    if(reveal)nodes[selected].scrollIntoView({block:'nearest',inline:'nearest'});
+   }
+   select(rows.findIndex(row=>row.id===id));
+   canvas.onkeydown=e=>{
+    if(['ArrowUp','ArrowDown'].includes(e.key)){
+     e.preventDefault();select(selected+(e.key==='ArrowUp'?-1:1),true);
+    }else if(e.key==='Enter'&&rows[selected]){e.preventDefault();openFromNavigation(rows[selected].id);}
+   };
+  }
+  return {refresh,close,renderGraph};
+ }
+ return {relationId,relationTab,mount,layout};
+})();

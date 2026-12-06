@@ -74,6 +74,7 @@ enum ProjectFileRenameConflict: Error {
     var onSettingsRequested: (() -> Void)?
     var onRelationshipRequested: ((AINotebook, String) -> Void)?
     var onOpenConversation: ((String, AIAnswerAnchor?, String?, AINotebook?) -> Void)?
+    var onNavigateFromToolbar: ((String, AIAnswerAnchor?, String?) -> Void)?
     var onNotebookChange: ((AINotebook) -> Void)?
     var currentConversationID: String? { selectedID }
     var projectRoot: String? { root }
@@ -129,7 +130,7 @@ enum ProjectFileRenameConflict: Error {
     }
     var preventsBlankReuse: Bool { sendTask != nil || draftEdit?.text.isEmpty == false || pendingAnnotation != nil
         || inlineReferenceScope.map { inlineDrafts[$0]?.isEmpty == false } == true }
-    private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?)?
+    private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?, focusWorkspace: Bool)?
 
     private struct AnnotationDraft: Equatable {
         let root: String
@@ -252,6 +253,8 @@ enum ProjectFileRenameConflict: Error {
         view.onBookmarkAction = { [weak self] action in self?.updateBookmark(action) }
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
+        view.onBranchUpstream = { [weak self] in self?.openBranchOrigin(fromToolbar: true) }
+        view.onBranchDownstream = { [weak self] in self?.select($0, fromToolbar: true) }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
         view.onCitationHistory = { [weak self] in self?.showCitationHistory($0) }
         view.onEditAnswer = { [weak self] in self?.editRevision($0, location: $1) }
@@ -451,7 +454,7 @@ enum ProjectFileRenameConflict: Error {
         refreshEntries()
         if let queuedReveal {
             self.queuedReveal = nil
-            view.reveal(queuedReveal.anchor, owner: queuedReveal.owner)
+            view.reveal(queuedReveal.anchor, owner: queuedReveal.owner, moveFocus: !queuedReveal.focusWorkspace)
         }
         onNotebookChange?(value)
     }
@@ -505,11 +508,19 @@ enum ProjectFileRenameConflict: Error {
         foldWrite = (token, task)
     }
 
-    func focusConversation(revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil) {
+    func focusConversation(revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil, focusWorkspace: Bool = false) {
         if let anchor {
-            if notebook == nil { queuedReveal = (anchor, owner) }
-            else { view.reveal(anchor, owner: owner) }
-        } else { view.focusComposer() }
+            if notebook == nil { queuedReveal = (anchor, owner, focusWorkspace) }
+            else { view.reveal(anchor, owner: owner, moveFocus: !focusWorkspace) }
+        } else if !focusWorkspace {
+            view.focusComposer()
+        }
+        if focusWorkspace { focusProjectWindow() }
+    }
+
+    private func focusProjectWindow() {
+        guard let window, view.window === window, !view.isHiddenOrHasHiddenAncestor else { return }
+        _ = window.makeFirstResponder(window)
     }
 
     private func draftChanged(_ text: String) {
@@ -878,11 +889,13 @@ enum ProjectFileRenameConflict: Error {
         } ?? false
     }
 
-    private func select(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil) {
+    private func select(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
+                        fromToolbar: Bool = false) {
         if id == selectedID {
-            if let anchor { focusConversation(revealing: anchor, owner: owner) }
+            if anchor != nil || fromToolbar { focusConversation(revealing: anchor, owner: owner, focusWorkspace: fromToolbar) }
             return
         }
+        if fromToolbar, let onNavigateFromToolbar { onNavigateFromToolbar(id, anchor, owner); return }
         if let onOpenConversation { onOpenConversation(id, anchor, owner, nil); return }
         guard sendTask == nil else { return }
         Task { [weak self] in
@@ -899,7 +912,8 @@ enum ProjectFileRenameConflict: Error {
                 let value: AINotebook = try await Bridge.required(request)
                 guard self.root == root else { return }
                 apply(value, selection: id)
-                if let anchor { view.reveal(anchor, owner: owner) }
+                if let anchor { view.reveal(anchor, owner: owner, moveFocus: !fromToolbar) }
+                if fromToolbar { focusProjectWindow() }
             } catch { alert(error) }
         }
     }
@@ -1106,10 +1120,10 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func openBranchOrigin() {
+    private func openBranchOrigin(fromToolbar: Bool = false) {
         guard let conversation, let parent = conversation.parentConversationId,
               let anchor = conversation.branchAnchor else { return }
-        select(parent, revealing: anchor, owner: conversation.id)
+        select(parent, revealing: anchor, owner: conversation.id, fromToolbar: fromToolbar)
     }
 
     private func openReference(_ reference: AIReference) {
