@@ -53,6 +53,7 @@ private struct ComposerProbe {
         try await wait { editor.isEditable }
         let recordOnly = CommandLine.arguments.contains("--record-numeric")
         let captureViewport = CommandLine.arguments.contains("--capture-viewport")
+        let railCheck = CommandLine.arguments.contains("--rail")
         let draft = String(repeating: "123 ", count: 38)
 
         func arrange() {
@@ -105,6 +106,78 @@ private struct ComposerProbe {
         }
         func width() -> CGFloat { container.containerSize.width - container.lineFragmentPadding }
 
+        func railState() throws -> [String: Any] {
+            guard let rail = scroll.verticalScroller else { throw Failure(errorDescription: "Missing vertical rail") }
+            let knob = rail.rect(for: .knob)
+            let slot = rail.rect(for: .knobSlot)
+            let visible = !rail.isHiddenOrHasHiddenAncestor && rail.isEnabled
+            let sample = NSPoint(x: knob.midX, y: knob.midY)
+            var ink: [CGFloat] = []
+            if visible, !knob.isEmpty, let bitmap = rail.bitmapImageRepForCachingDisplay(in: rail.bounds) {
+                rail.cacheDisplay(in: rail.bounds, to: bitmap)
+                let x = Int(sample.x * CGFloat(bitmap.pixelsWide) / rail.bounds.width)
+                let y = Int((rail.isFlipped ? sample.y : rail.bounds.height - sample.y) * CGFloat(bitmap.pixelsHigh) / rail.bounds.height)
+                if let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) {
+                    ink = [color.redComponent, color.greenComponent, color.blueComponent, color.alphaComponent]
+                }
+            }
+            return ["visible": visible, "frame": [rail.frame.minX, rail.frame.minY, rail.frame.width, rail.frame.height],
+                    "slot": [slot.minX, slot.minY, slot.width, slot.height],
+                    "knob": [knob.minX, knob.minY, knob.width, knob.height],
+                    "ink": ink, "part": Int(rail.testPart(rail.convert(sample, to: nil)).rawValue)]
+        }
+
+        func dragRail() throws -> [CGFloat] {
+            guard let rail = scroll.verticalScroller else { throw Failure(errorDescription: "Missing vertical rail") }
+            let thumb = rail.rect(for: .knob)
+            let position = NSPoint(x: thumb.minX + 2, y: thumb.midY)
+            let dragged = NSPoint(x: position.x, y: position.y + (rail.isFlipped ? 12 : -12))
+            func mouse(_ type: NSEvent.EventType, point: NSPoint) throws -> NSEvent {
+                guard let event = NSEvent.mouseEvent(with: type, location: rail.convert(point, to: nil),
+                    modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1)
+                else { throw Failure(errorDescription: "Cannot create the rail interaction event") }
+                return event
+            }
+            let start = scroll.contentView.documentVisibleRect.minY
+            let down = try mouse(.leftMouseDown, point: position)
+            NSApp.postEvent(try mouse(.leftMouseDragged, point: dragged), atStart: false)
+            NSApp.postEvent(try mouse(.leftMouseUp, point: dragged), atStart: false)
+            rail.mouseDown(with: down)
+            arrange()
+            return [start, scroll.contentView.documentVisibleRect.minY]
+        }
+
+        func holdRailTrack() throws -> CGFloat {
+            guard let rail = scroll.verticalScroller else { throw Failure(errorDescription: "Missing vertical rail") }
+            scrollTo(0)
+            let page = rail.rect(for: .incrementPage)
+            guard !page.isEmpty else { throw Failure(errorDescription: "Missing page-down target") }
+            let position = rail.convert(NSPoint(x: page.minX + 2, y: page.midY), to: nil)
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                guard let value = NSEvent.mouseEvent(with: type, location: position, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 2, clickCount: 1, pressure: 1)
+                else { throw Failure(errorDescription: "Cannot create the track interaction event") }
+                return value
+            }
+            let windowNumber = window.windowNumber
+            let duration = max(0.1, NSEvent.keyRepeatDelay) + 2 * max(0.015, NSEvent.keyRepeatInterval) + 0.08
+            let release = Timer(timeInterval: duration, repeats: false) { _ in
+                MainActor.assumeIsolated {
+                    if let up = NSEvent.mouseEvent(with: .leftMouseUp, location: position, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: windowNumber,
+                        context: nil, eventNumber: 2, clickCount: 1, pressure: 0) {
+                        NSApp.postEvent(up, atStart: false)
+                    }
+                }
+            }
+            RunLoop.main.add(release, forMode: .eventTracking)
+            defer { release.invalidate() }
+            rail.mouseDown(with: try event(.leftMouseDown))
+            return scroll.contentView.documentVisibleRect.minY
+        }
+
         var evidence: [String: Any] = [:]
         for dark in [true, false] {
             let theme = dark ? "dark" : "light"
@@ -112,6 +185,7 @@ private struct ComposerProbe {
             resize(to: 320)
             replace("")
             let empty = snapshot()
+            let emptyRail = railCheck ? try railState() : [:]
             replace("123\n123\n123")
             let filled = snapshot()
             replace("123\n123\n")
@@ -122,6 +196,32 @@ private struct ComposerProbe {
             let selected = NSRange(location: 4, length: 21)
             editor.setSelectedRange(selected)
             let narrow = snapshot()
+            var railEvidence: [String: Any] = [:]
+            if railCheck {
+                try await Task.sleep(for: .milliseconds(550))
+                let idle = try railState()
+                scrollTo(25)
+                let moving = try railState()
+                try await Task.sleep(for: .milliseconds(550))
+                let rested = try railState()
+                railEvidence = ["empty": emptyRail, "idle": idle, "moving": moving, "rested": rested]
+                let drag = try dragRail()
+                railEvidence["drag"] = drag
+                if !recordOnly {
+                    try check(emptyRail["visible"] as? Bool == false && idle["visible"] as? Bool == true &&
+                              moving["visible"] as? Bool == true && rested["visible"] as? Bool == true,
+                              "A rail is visible only with content overflow and stays visible after rest")
+                    let slot = (rested["slot"] as? [CGFloat]) ?? []
+                    try check(slot == [0,0,14,60] && (rested["part"] as? Int) == Int(NSScroller.Part.knob.rawValue),
+                              "The full 14 × 60 point rail is an actual mouse target")
+                    try check(drag[0] == 25 && drag[1] > drag[0], "Grabbing the thumb at its left edge did not scroll down: \(drag)")
+                    guard let restingInk = idle["ink"] as? [CGFloat], let movingInk = moving["ink"] as? [CGFloat],
+                          let settledInk = rested["ink"] as? [CGFloat], restingInk.count == 4, movingInk.count == 4,
+                          restingInk != movingInk && restingInk == settledInk else {
+                        throw Failure(errorDescription: "The actual thumb pixels did not return to their idle theme.")
+                    }
+                }
+            }
             scrollTo(25)
             let scrolled = scroll.contentView.documentVisibleRect.minY
             let scrollLabels = ruler.visibleLabels().map(\.number)
@@ -142,7 +242,8 @@ private struct ComposerProbe {
                                "font": editor.font?.fontName ?? "",
                                "cleared": cleared, "scroll": scrolled,
                                "bottom": bottom, "scrollLabels": scrollLabels, "bottomLabels": bottomLabels, "verticalViewport": insets,
-                               "viewportWithTrailingNewline": [threeWithTrailingNewline, fourWithTrailingNewline]]
+                               "viewportWithTrailingNewline": [threeWithTrailingNewline, fourWithTrailingNewline],
+                               "rail": railEvidence]
             guard !recordOnly else { continue }
             let expectedFace = dark ? "Sarasa-Mono-SC-Light" : "Sarasa-Mono-SC-Regular"
             try check(editor.font?.fontName == expectedFace && ruler.labelFont?.fontName == expectedFace,
@@ -201,9 +302,19 @@ private struct ComposerProbe {
         let expand = try await sample(view) { resize(to: 650) }
         let collapse = try await sample(view) { resize(to: 320) }
         try check(editor.string == longDraft + "超", "Long draft changed after wrapping in both widths")
+        // Compare active scrolling and the deferred return to the idle rail
+        // without charging the 500 ms idle interval as synchronous work.
+        let scrollSample = try await sample(view, idle: .milliseconds(520)) {
+            for offset in [0.0, 7, 24, 39, 20, 3, 0, 15, 32, 40] { scrollTo(offset) }
+        }
+        if railCheck {
+            let distance = try holdRailTrack()
+            evidence["heldTrackScroll"] = distance
+            if !recordOnly { try check(distance > 60, "Holding the track did not repeat paging: \(distance)") }
+        }
         let clear = try await sample(view) { replace("") }
         evidence["longDraft"] = ["characters": longDraft.utf16.count, "insert": insert, "edit": edit,
-                                 "expand": expand, "collapse": collapse, "clear": clear]
+                                 "expand": expand, "collapse": collapse, "scroll": scrollSample, "clear": clear]
         let json = try JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys])
         FileHandle.standardOutput.write(json + Data([10]))
         controller.close()
@@ -467,7 +578,7 @@ private struct ComposerProbe {
         await controller.finishCleanup()
     }
 
-    private static func sample(_ view: NSView, action: () throws -> Void) async throws -> [String: Any] {
+    private static func sample(_ view: NSView, idle: Duration? = nil, action: () throws -> Void) async throws -> [String: Any] {
         let initial = heap()
         let start = ContinuousClock.now
         try action()
@@ -475,6 +586,10 @@ private struct ComposerProbe {
         let synchronous = elapsed(start)
         for _ in 0..<2 {
             try await Task.sleep(for: .milliseconds(18))
+            view.layoutSubtreeIfNeeded()
+        }
+        if let idle {
+            try await Task.sleep(for: idle)
             view.layoutSubtreeIfNeeded()
         }
         let settled = elapsed(start)

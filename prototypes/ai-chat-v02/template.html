@@ -304,6 +304,10 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-shell>.code-editor { --composer-face:'TeXeed Sarasa Light','TeXeed Sarasa Regular',var(--editor-font); border:0; border-radius:0; background:transparent; margin:0; width:100%; height:81px; padding-block:12px 9px; grid-template-columns:33px minmax(0,1fr) 35px; grid-template-rows:minmax(0,1fr) }
 .composer-shell>.code-editor textarea { height:100%; min-height:0; max-height:none; padding:0 12px 0 2px; font:15px/20px var(--composer-face) }
 .composer-shell>.code-editor textarea::-webkit-scrollbar { width:14px }
+.composer-shell>.code-editor textarea::-webkit-scrollbar-track { background:#40383840 }
+.composer-shell>.code-editor textarea::-webkit-scrollbar-thumb { background:#f9cc6c59; border:0; border-radius:2px }
+.composer-shell>.code-editor textarea::-webkit-scrollbar-thumb:hover { background:#fcdea08c }
+.composer-shell>.code-editor textarea.scroll-active::-webkit-scrollbar-thumb { background:#f9cc6cbf }
 .composer-shell .line-numbers { width:33px; font:15px/20px var(--composer-face); padding:0 6px 0 0; background:transparent; border:0 }
 .composer-shell .line-numbers>div { top:0; right:6px }
 .composer-shell .line-numbers span { min-height:20px }

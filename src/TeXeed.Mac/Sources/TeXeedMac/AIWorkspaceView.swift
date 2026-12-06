@@ -476,11 +476,14 @@ enum AIKeychain {
         let paper = composerPaper
         composer.backgroundColor = paper
         if let composerPanel { paint(composerPanel, paper) }
-        updateComposerDivider(focused: window?.firstResponder === composer)
+        updateComposerDivider(focused: composerPanelHasFocus)
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
         let font = AIComposerTypography.font(dark: dark)
-        (composer.enclosingScrollView as? AIComposerViewport)?.applyFontMetrics(font)
+        if let viewport = composer.enclosingScrollView as? AIComposerViewport {
+            viewport.applyFontMetrics(font)
+            viewport.applyRailTheme(dark: dark)
+        }
         composer.font = font
         var typing = composer.typingAttributes
         typing[.font] = font
@@ -895,8 +898,9 @@ enum AIKeychain {
         status.lineBreakMode = .byWordWrapping
         status.maximumNumberOfLines = 2
 
-        let panel = NSView()
+        let panel = AIComposerFocusPanel()
         panel.setAccessibilityIdentifier("TeXeed.AI.ComposerPanel")
+        panel.onFocus = { [weak self] focused in self?.updateComposerDivider(focused: focused) }
         attach(panel, to: root)
         composerPanel = panel
         let divider = NSView()
@@ -919,7 +923,10 @@ enum AIKeychain {
             composerContent.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -15),
             composerContent.bottomAnchor.constraint(equalTo: panel.bottomAnchor)
         ])
-        composer.onFocusChanged = { [weak self] focused in self?.updateComposerDivider(focused: focused) }
+        composer.onFocusChanged = { [weak self] focused in
+            guard let self, !(window is TeXeedWindow) else { return }
+            updateComposerDivider(focused: focused)
+        }
 
         let input = AIComposerViewport()
         let editorArea = NSView()
@@ -4170,6 +4177,14 @@ enum AIKeychain {
         palette.dark ? NSColor(srgbRed: 201 / 255, green: 121 / 255, blue: 140 / 255, alpha: 1) : palette.accent
     }
 
+    private var composerPanelHasFocus: Bool {
+        guard let window else { return false }
+        if !(window is TeXeedWindow) { return window.firstResponder === composer }
+        guard window.isKeyWindow, let panel = composerPanel, let view = window.firstResponder as? NSView
+        else { return false }
+        return view.isDescendant(of: panel)
+    }
+
     private func updateComposerDivider(focused: Bool) {
         if let composerDivider { paint(composerDivider, focused ? composerFocus : palette.practiceGuide) }
     }
@@ -4671,6 +4686,12 @@ private extension NSAttributedString.Key {
     @objc func choose(_ item: NSMenuItem) {
         if let id = item.representedObject as? String { select(id) }
     }
+}
+
+@MainActor private final class AIComposerFocusPanel: NSView, TeXeedFocusBoundary {
+    var onFocus: ((Bool) -> Void)?
+
+    func keyboardFocusWithinChanged(_ focused: Bool) { onFocus?(focused) }
 }
 
 @MainActor final class AIComposer: NSTextView {

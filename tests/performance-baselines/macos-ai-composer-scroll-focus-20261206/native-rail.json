@@ -1,0 +1,540 @@
+{
+    "dark": {
+        "bottom": 40,
+        "bottomLabels": [],
+        "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+                1,
+                2,
+                3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "viewport": 638
+        },
+        "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+                1,
+                2,
+                3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "viewport": 308
+        },
+        "filled": {
+            "bodyBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "firstX": [
+                2,
+                9.5,
+                17
+            ],
+            "labels": [
+                1,
+                2,
+                3
+            ],
+            "lineStarts": [
+                0,
+                4,
+                8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "viewport": 308
+        },
+        "font": "Sarasa-Mono-SC-Light",
+        "narrow": {
+            "bodyBaselines": [
+                15.44,
+                35.44,
+                55.44,
+                75.44,
+                95.44
+            ],
+            "firstX": [
+                2,
+                9.5,
+                17
+            ],
+            "labels": [
+                1
+            ],
+            "lineStarts": [
+                0,
+                36,
+                72,
+                108,
+                144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+                15.44
+            ],
+            "viewport": 294
+        },
+        "rail": {
+            "drag": [
+                25,
+                40
+            ],
+            "empty": {
+                "frame": [
+                    -14,
+                    0,
+                    14,
+                    0
+                ],
+                "ink": [],
+                "knob": [
+                    0,
+                    0,
+                    14,
+                    0
+                ],
+                "part": 0,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    0
+                ],
+                "visible": false
+            },
+            "idle": {
+                "frame": [
+                    339,
+                    0,
+                    14,
+                    60
+                ],
+                "ink": [
+                    0.7760570645332336,
+                    0.6771095395088196,
+                    0.47145068645477295,
+                    0.5137254901960784
+                ],
+                "knob": [
+                    0,
+                    0,
+                    14,
+                    36
+                ],
+                "part": 2,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    60
+                ],
+                "visible": true
+            },
+            "moving": {
+                "frame": [
+                    339,
+                    0,
+                    14,
+                    60
+                ],
+                "ink": [
+                    0.9170188307762146,
+                    0.8018662333488464,
+                    0.5363958477973938,
+                    0.8117647058823529
+                ],
+                "knob": [
+                    0,
+                    15,
+                    14,
+                    36
+                ],
+                "part": 2,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    60
+                ],
+                "visible": true
+            },
+            "rested": {
+                "frame": [
+                    339,
+                    0,
+                    14,
+                    60
+                ],
+                "ink": [
+                    0.7760570645332336,
+                    0.6771095395088196,
+                    0.47145068645477295,
+                    0.5137254901960784
+                ],
+                "knob": [
+                    0,
+                    15,
+                    14,
+                    36
+                ],
+                "part": 2,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    60
+                ],
+                "visible": true
+            }
+        },
+        "scroll": 25,
+        "scrollLabels": [],
+        "verticalViewport": [
+            12,
+            60,
+            9
+        ],
+        "viewportWithTrailingNewline": [
+            308,
+            294
+        ],
+        "wide": {
+            "bodyBaselines": [
+                15.44,
+                35.44
+            ],
+            "firstX": [
+                2,
+                9.5,
+                17
+            ],
+            "labels": [
+                1,
+                2
+            ],
+            "lineStarts": [
+                0,
+                84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+                15.44,
+                55.44
+            ],
+            "viewport": 638
+        }
+    },
+    "heldTrackScroll": 240,
+    "light": {
+        "bottom": 40,
+        "bottomLabels": [],
+        "cleared": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+                1,
+                2,
+                3
+            ],
+            "lineStarts": [],
+            "outerWidth": 650,
+            "rulerBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "viewport": 638
+        },
+        "empty": {
+            "bodyBaselines": [],
+            "firstX": [],
+            "labels": [
+                1,
+                2,
+                3
+            ],
+            "lineStarts": [],
+            "outerWidth": 320,
+            "rulerBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "viewport": 308
+        },
+        "filled": {
+            "bodyBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "firstX": [
+                2,
+                9.5,
+                17
+            ],
+            "labels": [
+                1,
+                2,
+                3
+            ],
+            "lineStarts": [
+                0,
+                4,
+                8
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+                15.44,
+                35.44,
+                55.44
+            ],
+            "viewport": 308
+        },
+        "font": "Sarasa-Mono-SC-Regular",
+        "narrow": {
+            "bodyBaselines": [
+                15.44,
+                35.44,
+                55.44,
+                75.44,
+                95.44
+            ],
+            "firstX": [
+                2,
+                9.5,
+                17
+            ],
+            "labels": [
+                1
+            ],
+            "lineStarts": [
+                0,
+                36,
+                72,
+                108,
+                144
+            ],
+            "outerWidth": 320,
+            "rulerBaselines": [
+                15.44
+            ],
+            "viewport": 294
+        },
+        "rail": {
+            "drag": [
+                25,
+                40
+            ],
+            "empty": {
+                "frame": [
+                    669,
+                    0,
+                    14,
+                    60
+                ],
+                "ink": [],
+                "knob": [
+                    0,
+                    24,
+                    14,
+                    36
+                ],
+                "part": 2,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    60
+                ],
+                "visible": false
+            },
+            "idle": {
+                "frame": [
+                    339,
+                    0,
+                    14,
+                    60
+                ],
+                "ink": [
+                    0.27341464161872864,
+                    0.5187909603118896,
+                    0.8617818355560303,
+                    0.8666666666666667
+                ],
+                "knob": [
+                    0,
+                    0,
+                    14,
+                    36
+                ],
+                "part": 2,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    60
+                ],
+                "visible": true
+            },
+            "moving": {
+                "frame": [
+                    339,
+                    0,
+                    14,
+                    60
+                ],
+                "ink": [
+                    0.35175955295562744,
+                    0.5593253374099731,
+                    0.8668839335441589,
+                    0.6862745098039216
+                ],
+                "knob": [
+                    0,
+                    15,
+                    14,
+                    36
+                ],
+                "part": 2,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    60
+                ],
+                "visible": true
+            },
+            "rested": {
+                "frame": [
+                    339,
+                    0,
+                    14,
+                    60
+                ],
+                "ink": [
+                    0.27341464161872864,
+                    0.5187909603118896,
+                    0.8617818355560303,
+                    0.8666666666666667
+                ],
+                "knob": [
+                    0,
+                    15,
+                    14,
+                    36
+                ],
+                "part": 2,
+                "slot": [
+                    0,
+                    0,
+                    14,
+                    60
+                ],
+                "visible": true
+            }
+        },
+        "scroll": 25,
+        "scrollLabels": [],
+        "verticalViewport": [
+            12,
+            60,
+            9
+        ],
+        "viewportWithTrailingNewline": [
+            308,
+            294
+        ],
+        "wide": {
+            "bodyBaselines": [
+                15.44,
+                35.44
+            ],
+            "firstX": [
+                2,
+                9.5,
+                17
+            ],
+            "labels": [
+                1,
+                2
+            ],
+            "lineStarts": [
+                0,
+                84
+            ],
+            "outerWidth": 650,
+            "rulerBaselines": [
+                15.44,
+                55.44
+            ],
+            "viewport": 638
+        }
+    },
+    "longDraft": {
+        "characters": 41600,
+        "clear": {
+            "controls": 27,
+            "netHeapBytes": -772016,
+            "settledMs": 40.025833,
+            "synchronousMs": 1.452208,
+            "views": 73
+        },
+        "collapse": {
+            "controls": 28,
+            "netHeapBytes": 65728,
+            "settledMs": 153.201208,
+            "synchronousMs": 115.139792,
+            "views": 74
+        },
+        "edit": {
+            "controls": 28,
+            "netHeapBytes": 23888,
+            "settledMs": 39.018625,
+            "synchronousMs": 1.421333,
+            "views": 74
+        },
+        "expand": {
+            "controls": 28,
+            "netHeapBytes": -84976,
+            "settledMs": 94.086375,
+            "synchronousMs": 56.5565,
+            "views": 74
+        },
+        "insert": {
+            "controls": 28,
+            "netHeapBytes": 2133264,
+            "settledMs": 113.264209,
+            "synchronousMs": 75.069167,
+            "views": 74
+        },
+        "scroll": {
+            "controls": 28,
+            "netHeapBytes": 316240,
+            "settledMs": 557.600667,
+            "synchronousMs": 0.075333,
+            "views": 74
+        }
+    }
+}

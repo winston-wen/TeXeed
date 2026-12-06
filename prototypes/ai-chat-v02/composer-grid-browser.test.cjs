@@ -99,7 +99,16 @@ async function checkNumericWrap(page) {
   assert.deepEqual(await geometry(), [2, 308, 0, 12, 60, 9, 60]);
   await field.fill(draft);
   assert.deepEqual(await geometry(), [2, 294, 40, 12, 60, 9, 60]);
-  assert.equal(await field.evaluate(node => { node.scrollTop = 1000; return node.scrollTop; }), 40);
+  const rail = await field.evaluate(async node => {
+    const tint = () => getComputedStyle(node, '::-webkit-scrollbar-thumb').backgroundColor;
+    const resting = tint();
+    node.scrollTop = 1000;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const moving = tint();
+    await new Promise(resolve => setTimeout(resolve, 525));
+    return [node.scrollTop, getComputedStyle(node, '::-webkit-scrollbar').width, resting, moving, tint()];
+  });
+  assert.deepEqual(rail, [40, '14px', 'rgba(249, 204, 108, 0.35)', 'rgba(249, 204, 108, 0.75)', 'rgba(249, 204, 108, 0.35)']);
   await size(650);
   assert.deepEqual(await geometry(), [2, 638, 0, 12, 60, 9, 60]);
   assert.equal(await field.inputValue(), draft);

@@ -3,7 +3,8 @@ import AppKit
 @MainActor final class AIComposerViewport: NSScrollView {
     private static let fragmentInset: CGFloat = 2
     private static let rightInset: CGFloat = 12
-    private static let overflowReserve: CGFloat = 14
+    private let rail = AIStableScrollRail()
+    private var lastScrollY: CGFloat = 0
     private static let contextualCharacters: CharacterSet = {
         var plain = CharacterSet(charactersIn: "\t\r\n")
         plain.insert(charactersIn: Unicode.Scalar(0x20)! ... Unicode.Scalar(0x7E)!)
@@ -22,8 +23,21 @@ import AppKit
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        scrollerStyle = .overlay
+        scrollerStyle = .legacy
+        verticalScroller = rail
         hasVerticalScroller = true
+        autohidesScrollers = true
+        rail.onDragTo = { [weak self] fraction in
+            guard let self else { return }
+            let clip = contentView
+            let extent = max(0, clip.documentRect.height - clip.bounds.height)
+            moveRail(to: clip.documentRect.minY + extent * fraction)
+        }
+        rail.onPage = { [weak self] direction in
+            guard let self else { return }
+            let bounds = contentView.bounds
+            moveRail(to: bounds.minY + CGFloat(direction) * bounds.height)
+        }
         drawsBackground = false
         fitLayout.usesFontLeading = false
         fitContainer.lineFragmentPadding = Self.fragmentInset
@@ -51,9 +65,31 @@ import AppKit
         layout.matchedBaseline = AIComposerTypography.baseline(for: font)
     }
 
+    func applyRailTheme(dark: Bool) { rail.applyTheme(dark: dark) }
+
     override func tile() {
         super.tile()
+        // The editor reserves an actual 14-point column, independent of the
+        // system overlay preference and the window's resize-indicator insets.
+        let frame = NSRect(x: bounds.maxX - AIStableScrollRail.width, y: bounds.minY,
+                           width: AIStableScrollRail.width, height: bounds.height)
+        if !rail.isHidden, rail.frame != frame { rail.frame = frame }
         updateTextWidth()
+    }
+
+    override func reflectScrolledClipView(_ clip: NSClipView) {
+        super.reflectScrolledClipView(clip)
+        guard clip === contentView else { return }
+        let y = clip.bounds.minY
+        if lastScrollY != y { lastScrollY = y; rail.noteMovement() }
+    }
+
+    private func moveRail(to y: CGFloat) {
+        let clip = contentView
+        var target = clip.bounds
+        target.origin.y = y
+        clip.scroll(to: clip.constrainBoundsRect(target).origin)
+        reflectScrolledClipView(clip)
     }
 
     private func draftChanged(at firstChanged: Int) {
@@ -77,7 +113,7 @@ import AppKit
         lastFitSize = fitSize
 
         // Measure against the full width before reserving a gutter, even when the editor already overflows.
-        let reserve = overflows(storage, fitting: fitSize) ? Self.overflowReserve : 0
+        let reserve = overflows(storage, fitting: fitSize) ? AIStableScrollRail.width : 0
         let target = max(Self.fragmentInset * 2 + 1, width - reserve)
         let current = container.containerSize
         if current.width != target { container.containerSize = CGSize(width: target, height: current.height) }

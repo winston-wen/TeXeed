@@ -5,6 +5,12 @@ import Darwin
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
+@MainActor private final class FooterFocusWindow: TeXeedWindow {
+    var simulatedKey = false
+    override var isKeyWindow: Bool { simulatedKey }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
 @main @MainActor private enum FooterProbe {
     struct Failure: LocalizedError { let errorDescription: String? }
 
@@ -291,12 +297,52 @@ import Darwin
             }
             try check(editor.string == notebook.conversations[0].draft && window.firstResponder === editor &&
                       editor.selectedRange() == selected, "Queued message panel lost the pending draft or selection")
+            if !baseline { try checkFocusBoundary(notebook) }
         }
         try check(!NSApp.isActive, "The native probe activated itself")
         let output = try JSONSerialization.data(withJSONObject: ["samples": samples, "measurements": measurements, "geometry": geometry,
             "foregroundUnchanged": NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground], options: [.sortedKeys])
         FileHandle.standardOutput.write(output + Data([10]))
         window.close()
+    }
+
+    private static func checkFocusBoundary(_ notebook: AINotebook) throws {
+        // Invoke the native window's key/responder callbacks without taking the user's foreground.
+        let window = FooterFocusWindow(contentRect: CGRect(x: -2700, y: 40, width: 850, height: 510),
+                                       styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let view = AIWorkspaceView(frame: window.contentView!.bounds)
+        window.contentView = view
+        window.alphaValue = 0
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        view.show(notebook)
+        view.layoutSubtreeIfNeeded()
+        let panel = try require(descendants(view).first { $0.accessibilityIdentifier() == "TeXeed.AI.ComposerPanel" },
+                                "Missing composer panel in focus window")
+        let divider = try require(panel.subviews.first { $0.frame.height == 1 }, "Missing focus divider")
+        let editor = try require(descendants(panel).compactMap { $0 as? NSTextView }.first { $0 is AIComposer },
+                                 "Missing native composer")
+        let reader = try require(descendants(view).compactMap { $0 as? AIReadingTextView }.first,
+                                 "Missing keyboard reader")
+        let footerInput = NSTextField(frame: CGRect(x: 1, y: 1, width: 32, height: 20))
+        panel.addSubview(footerInput)
+        let start = divider.layer?.backgroundColor
+        try check(window.makeFirstResponder(editor) && divider.layer?.backgroundColor == start,
+                  "First responder in an inactive window colored the focus divider")
+        window.simulatedKey = true
+        window.becomeKey()
+        let focused = divider.layer?.backgroundColor
+        try check(focused != nil && focused != start, "Key activation did not highlight the composer")
+        try check(window.makeFirstResponder(footerInput) && divider.layer?.backgroundColor == focused,
+                  "Moving to another child turned off focus within its composer")
+        try check(window.makeFirstResponder(reader) && divider.layer?.backgroundColor == start,
+                  "Moving focus to reading did not clear the divider")
+        try check(window.makeFirstResponder(editor) && divider.layer?.backgroundColor == focused,
+                  "Re-entering the composer did not highlight the divider")
+        window.simulatedKey = false
+        window.resignKey()
+        try check(divider.layer?.backgroundColor == start && editor.string == notebook.conversations[0].draft,
+                  "Inactive window kept the focus border or changed its draft")
     }
 
     private static func snapshot(_ view: NSView) throws -> NSBitmapImageRep {

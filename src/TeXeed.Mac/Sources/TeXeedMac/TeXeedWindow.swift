@@ -18,6 +18,10 @@ extension TeXeedWindowContextMenu {
     var workspaceTabKey: String? { get }
 }
 
+@MainActor protocol TeXeedFocusBoundary: AnyObject {
+    func keyboardFocusWithinChanged(_ focused: Bool)
+}
+
 @MainActor
 enum TeXeedTextContextMenu {
     static func editing(_ editor: NSTextView) -> NSMenu {
@@ -79,6 +83,41 @@ class TeXeedWindow: NSWindow {
     var onTabMenuOpening: (() -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
     var onKeyDown: ((NSEvent) -> Bool)?
+
+    private func focusBoundary(for responder: NSResponder?) -> (any TeXeedFocusBoundary)? {
+        var view = responder as? NSView
+        if let editor = responder as? NSTextView, editor.isFieldEditor, let field = editor.delegate as? NSView {
+            view = field
+        }
+        while let current = view {
+            if let focus = current as? any TeXeedFocusBoundary { return focus }
+            view = current.superview
+        }
+        return nil
+    }
+
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        guard isKeyWindow else { return super.makeFirstResponder(responder) }
+        let previous = focusBoundary(for: firstResponder)
+        let accepted = super.makeFirstResponder(responder)
+        let current = focusBoundary(for: firstResponder)
+        if previous !== current {
+            previous?.keyboardFocusWithinChanged(false)
+            current?.keyboardFocusWithinChanged(true)
+        }
+        return accepted
+    }
+
+    override func becomeKey() {
+        super.becomeKey()
+        focusBoundary(for: firstResponder)?.keyboardFocusWithinChanged(true)
+    }
+
+    override func resignKey() {
+        let previous = focusBoundary(for: firstResponder)
+        super.resignKey()
+        previous?.keyboardFocusWithinChanged(false)
+    }
 
     func enableCaptionMenu(maximized: Bool, onMaximizedChange: @escaping (Bool) -> Void) {
         captionMenu = CaptionWindowMenu(window: self, wasMaximized: maximized, onMaximizedChange: onMaximizedChange)
