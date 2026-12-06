@@ -1,0 +1,100 @@
+import Foundation
+
+enum MarkdownCellEditing {
+    case native(MarkdownCellEditor)
+    case bridge
+    case unavailable
+
+    static let load = Task.detached(priority: .userInitiated) {
+        let environment = ProcessInfo.processInfo.environment
+        let library = "TeXeed.Mac.MarkdownEdit.dylib"
+        let bundle = Bundle.main
+        if let override = environment["TEXEED_MAC_MARKDOWN_EDIT"] { return loadLibrary(override) }
+        if let bundled = bundle.resourceURL?.appendingPathComponent("Runtime/\(library)").path,
+           bundle.bundleIdentifier == "TeXeed.Desktop" || FileManager.default.fileExists(atPath: bundled) {
+            return loadLibrary(bundled)
+        }
+        if let bridge = environment["TEXEED_MAC_BRIDGE"] {
+            let adjacent = URL(fileURLWithPath: bridge).deletingLastPathComponent().appendingPathComponent(library).path
+            // External bridge overrides can exercise the older editing protocol.
+            return FileManager.default.fileExists(atPath: adjacent) ? loadLibrary(adjacent) : .bridge
+        }
+        return .unavailable
+    }
+
+    private static func loadLibrary(_ path: String) -> MarkdownCellEditing {
+        guard let editor = MarkdownCellEditor(path: path) else { return .unavailable }
+        return .native(editor)
+    }
+}
+
+struct MarkdownCellEditor {
+    struct Patch: Decodable {
+        struct Replacement: Decodable {
+            let start: Int
+            let length: Int
+            let text: String
+            var range: NSRange { NSRange(location: start, length: length) }
+        }
+
+        let edit: Replacement
+        let cell: MarkdownEditorLayout.Table.Cell
+    }
+
+    private typealias Edit = @convention(c) (UnsafePointer<UInt16>?, Int32, UnsafePointer<UInt16>?, Int32,
+                                              Int32, Int32, Int32, UnsafePointer<UInt16>?, Int32,
+                                              UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
+    private typealias Cells = @convention(c) (UnsafePointer<UInt16>?, Int32, UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
+    private typealias Free = @convention(c) (UnsafeMutableRawPointer) -> Void
+    private let edit: Edit
+    private let cells: Cells
+    private let release: Free
+
+    fileprivate init?(path: String) {
+        guard let library = dlopen(path, RTLD_NOW | RTLD_LOCAL),
+              let edit = dlsym(library, "texeed_markdown_edit_known_cell"),
+              let cells = dlsym(library, "texeed_markdown_table_cells"),
+              let release = dlsym(library, "texeed_markdown_free") else { return nil }
+        // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.edit = unsafeBitCast(edit, to: Edit.self)
+        self.cells = unsafeBitCast(cells, to: Cells.self)
+        self.release = unsafeBitCast(release, to: Free.self)
+    }
+
+    func editCell(_ table: MarkdownEditorLayout.Table, row: Int, column: Int, input: String, previous: String) throws -> Patch? {
+        let original = Array(table.source.utf16)
+        let value = Array(input.utf16)
+        let old = Array(previous.utf16)
+        guard let originalCount = Int32(exactly: original.count), let inputCount = Int32(exactly: value.count),
+              let row = Int32(exactly: row), let column = Int32(exactly: column), let columns = Int32(exactly: table.columns.count),
+              let oldCount = Int32(exactly: old.count) else {
+            throw BridgeError(message: "表格内容超出单元格编辑范围。")
+        }
+        var count: Int32 = 0
+        let result = original.withUnsafeBufferPointer { source in
+            value.withUnsafeBufferPointer { input in
+                old.withUnsafeBufferPointer { previous in
+                    edit(source.baseAddress, originalCount, input.baseAddress, inputCount, row, column,
+                         columns, previous.baseAddress, oldCount, &count)
+                }
+            }
+        }
+        return try decode(result, count: count, as: Patch.self)
+    }
+
+    func tableCells(_ source: String) -> [[MarkdownEditorLayout.Table.Cell]]? {
+        let original = Array(source.utf16)
+        guard let length = Int32(exactly: original.count) else { return nil }
+        var count: Int32 = 0
+        let result = original.withUnsafeBufferPointer { cells($0.baseAddress, length, &count) }
+        return try? decode(result, count: count, as: [[MarkdownEditorLayout.Table.Cell]].self)
+    }
+
+    private func decode<Value: Decodable>(_ result: UnsafeMutableRawPointer?, count: Int32, as: Value.Type) throws -> Value? {
+        if count == -1 { throw BridgeError(message: "本次修改会改变表格结构，请调整单元格内容。") }
+        if count == 0 { return nil }
+        guard let result, count > 0 else { throw BridgeError(message: "Markdown 单元格编辑未完成。") }
+        defer { release(result) }
+        return try JSONDecoder().decode(Value.self, from: Data(bytes: result, count: Int(count)))
+    }
+}

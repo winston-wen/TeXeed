@@ -33,6 +33,9 @@ swift_output="$(swift build --package-path src/TeXeed.Mac --scratch-path "$swift
 cp "$swift_output/TeXeedMac" "$bundle/Contents/MacOS/"
 "$dotnet" publish src/TeXeed.Mac.Bridge/TeXeed.Mac.Bridge.csproj --configuration Release \
     --runtime "$rid" --self-contained --output "$bundle/Contents/Resources/Runtime"
+"$dotnet" publish src/TeXeed.Mac.MarkdownEdit/TeXeed.Mac.MarkdownEdit.csproj --configuration Release \
+    --runtime "$rid" --output "$staging/MarkdownEdit"
+cp "$staging/MarkdownEdit/TeXeed.Mac.MarkdownEdit.dylib" "$bundle/Contents/Resources/Runtime/"
 
 cp src/TeXeed.Mac/Info.plist "$bundle/Contents/Info.plist"
 cp THIRD-PARTY-NOTICES.md licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.txt,Markdig-LICENSE.txt,GitHub-Theme-LICENSE.txt} \
@@ -53,6 +56,7 @@ done
 iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/TeXeed.icns"
 cp "$icon" "$bundle/Contents/Resources/TeXeed.png"
 /usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/libpdfium.dylib"
+/usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/TeXeed.Mac.MarkdownEdit.dylib"
 /usr/bin/codesign --force --sign - "$bundle/Contents/Resources/Runtime/TeXeed.Mac.Bridge"
 /usr/bin/codesign --force --sign - "$bundle"
 /usr/bin/codesign --verify --strict "$bundle"

@@ -1,0 +1,27 @@
+{
+  "instrument": "monotonic phase markers in an isolated copy of the optimized Swift probe before the literal path",
+  "unit": "ms",
+  "appkit": {
+    "wide-200": {
+      "documentTypography": 0.024708337150514126,
+      "documentDecorations": 4.7483749949606135,
+      "inputGeometry": 0.003541674232110381,
+      "nativePatch": 2.1718749922001734,
+      "documentApply": 5.188208335312083
+    },
+    "wide-1000": {
+      "documentTypography": 0.037791673094034195,
+      "documentDecorations": 2.6574166695354506,
+      "inputGeometry": 0.0032083335099741817,
+      "nativePatch": 8.583041664678603,
+      "documentApply": 4.705041661509313
+    }
+  },
+  "cAbi": {
+    "matchingPatches": 6400,
+    "nativeFunctionWideMedianMS": {
+      "fullValidation": 2.5566035037627444,
+      "verifiedLiteralRow": 0.004020999767817557
+    }
+  }
+}

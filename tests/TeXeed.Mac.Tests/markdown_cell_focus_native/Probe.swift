@@ -31,8 +31,13 @@ import Darwin
     private static func run() async throws -> [String: Any] {
         let fixture = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL
         let bytes = try Data(contentsOf: fixture)
-        let original = try need(String(data: bytes, encoding: .utf8), "Fixture must be UTF-8")
+        let bom = Data([0xef, 0xbb, 0xbf])
+        let content = bytes.starts(with: bom) ? bytes.dropFirst(bom.count) : bytes
+        let original = try need(String(data: content, encoding: .utf8), "Fixture must be UTF-8")
 #if MARKDOWN_SOURCE_HISTORY
+        if CommandLine.arguments.contains("--body-order") {
+            return try await checkBodyOrder(fixture, original: original, bytes: bytes)
+        }
         if let mode = ["--source-keyboard", "--source-context"].first(where: CommandLine.arguments.contains) {
             return try await checkPostEscape(fixture, original: original, bytes: bytes, mode: mode)
         }
@@ -340,6 +345,197 @@ import Darwin
         return ["mode": mode, "hadOlderParagraphStep": earlier, "input": diagnostics, "before": before,
                 "during": during, "after": snapshot(focus), "diskUntouched": true]
     }
+
+    private static func checkBodyOrder(_ file: URL, original: String, bytes: Data) async throws -> [String: Any] {
+        let ordered = CommandLine.arguments.contains("--ordered-input")
+        let native = CommandLine.arguments.contains("--native-commit")
+        let wide = CommandLine.arguments.contains("--wide-table")
+        let unavailable = CommandLine.arguments.contains("--missing-compiler")
+        let beforeFront = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let directory = try need(ProcessInfo.processInfo.environment["TEXEED_TABLE_HISTORY_GATE"], "Missing bridge gate")
+        let gate = URL(fileURLWithPath: directory, isDirectory: true)
+        let release = gate.appendingPathComponent("release")
+        defer { try? Data().write(to: release) }
+        let frame = NSRect(x: -30_000, y: -30_000, width: 960, height: 640)
+        let window = HiddenMarkdownWorkspaceWindow(contentRect: frame, styleMask: [.titled, .closable],
+                                                   backing: .buffered, defer: false)
+        let owner = AppDelegate(window: window)
+        owner.configureMenu()
+        let editor = SourceEditor(frame: window.contentView!.bounds)
+        window.contentView = editor
+        let opened = clock()
+        editor.openDocument(path: file.path, text: original)
+        editor.layoutSubtreeIfNeeded()
+        let source = try need(views(editor).compactMap { $0 as? NSTextView }.first { $0.string.utf16.elementsEqual(original.utf16) },
+                              "Missing actual document NSTextView")
+        try expect(window.makeFirstResponder(source), "Cannot focus source")
+        let undo = try need(source.undoManager, "No document history")
+        undo.removeAllActions()
+        let beforeTable = CommandLine.arguments.contains("--body-before-table")
+        let tail = beforeTable ? "Two tables" : "Final paragraph."
+        func readTable(_ marker: String) -> NSTextView? {
+            views(editor).compactMap { ($0 as? AIReadingTable)?.textView }.first { $0.string.contains(marker) }
+        }
+        func openCell(_ marker: String) throws -> NSTextView {
+            let reader = try need(readTable(marker), "Missing drawn table for \(marker)")
+            let range = (reader.string as NSString).range(of: marker)
+            reader.mouseDown(with: try mouse(.leftMouseDown, point: glyphPoint(reader, range: range), window: window))
+            let input = try need(window.firstResponder as? NSTextView, "Missing first responder")
+            try expect(input !== source && input.string == marker && editor.isEditingMarkdownCell, "Cell did not become first responder")
+            return input
+        }
+        try await until("fixture is projected for the actual first click") { readTable("A11") != nil && (wide || readTable("B11") != nil) }
+        let coldFirstTableMS = clock() - opened
+        if unavailable {
+            let reader = try need(readTable("A11"), "Missing readable table after compiler failure")
+            let range = (reader.string as NSString).range(of: "A11")
+            let point = try glyphPoint(reader, range: range)
+            NSApp.postEvent(try mouse(.leftMouseUp, point: point, window: window), atStart: true)
+            reader.mouseDown(with: try mouse(.leftMouseDown, point: point, window: window))
+            try expect(!editor.isEditingMarkdownCell && source.string.utf16.elementsEqual(original.utf16),
+                       "Missing table compiler enabled a table write")
+            editor.toggleMarkdownPresentation()
+            try expect(!editor.isPresentingMarkdown && window.makeFirstResponder(source), "Raw Markdown edit is unavailable")
+            source.setSelectedRange(NSRange(location: 0, length: 0))
+            source.insertText("新", replacementRange: source.selectedRange())
+            try expect(source.string.utf16.elementsEqual(("新" + original).utf16), "Missing compiler blocked raw Markdown input")
+            return ["tableReadOnlyAfterLoadFailure": true, "rawSourceEditable": true]
+        }
+        let input = try openCell("A11")
+        if wide {
+            input.selectAll(nil)
+            input.insertText("前", replacementRange: input.selectedRange())
+            await editor.flushMarkdownCell()
+            try await until("warm table edit completes") { editor.text.contains("| 前 |") }
+            let warmUndo = try need(CGEvent(keyboardEventSource: nil, virtualKey: 6, keyDown: true), "Missing warm history key")
+            warmUndo.flags = .maskCommand
+            try expect(input.performKeyEquivalent(with: try need(NSEvent(cgEvent: warmUndo), "Missing warm AppKit undo")),
+                       "Warm edit undo did not dispatch")
+            try await until("warm Undo restores the same field") { input.string == "A11" && editor.text.utf16.elementsEqual(original.utf16) }
+            await editor.flushMarkdownCell()
+        }
+        let beforeHeap = heap()
+        let cellOnly = original.replacingOccurrences(of: "| A11 |", with: "| 已 |")
+        input.selectAll(nil)
+        let cellEvent = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                 context: nil, characters: "已", charactersIgnoringModifiers: "已",
+                                                 isARepeat: false, keyCode: 0), "Missing actual cell key")
+        let began = clock()
+        window.sendEvent(cellEvent)
+        let tableKeyMS = clock() - began
+        let tableGrouping = undo.groupingLevel
+        try expect(input.string == "已", "Genuine native input did not insert the Chinese character")
+        let started = gate.appendingPathComponent("first-started").path
+        if native {
+            try expect(editor.text.utf16.elementsEqual(cellOnly.utf16) && undo.canUndo && !editor.hasPendingMarkdownCell &&
+                       !FileManager.default.fileExists(atPath: started), "First cell key did not commit before returning")
+        } else {
+            try await until("first table bridge blocked") { FileManager.default.fileExists(atPath: started) }
+        }
+        if wide {
+            if !native { try Data().write(to: release); await editor.flushMarkdownCell() }
+            try expect(editor.text.utf16.elementsEqual(cellOnly.utf16), "Wide table draft did not settle")
+            let commitMS = clock() - began
+            try await Task.sleep(for: .milliseconds(300))
+            try expect(window.firstResponder === input && input.string == "已", "Wide table lost cell focus")
+            return ["coldFirstTableMS": coldFirstTableMS, "tableKeyMS": tableKeyMS, "commitMS": commitMS,
+                    "netLiveHeapAfter300MS": heap() - beforeHeap, "visibleControls": controls(editor)]
+        }
+        // The next physical key arrives through a separate AppKit event.
+        try await Task.sleep(for: .milliseconds(12))
+        let nextEventGrouping = undo.groupingLevel
+        let escape = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                             windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
+                                             charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53), "No Esc event")
+        window.sendEvent(escape)
+        try expect(window.firstResponder === source && !editor.isEditingMarkdownCell, "Esc did not return to the source responder")
+        func snapshot() -> [String: Any] {
+            let parts = ["A": editor.text.contains("| 已 |") ? "已" : "A11",
+                         "B": editor.text.contains("| B11 | Bravo |") ? "B11" : "damaged",
+                         "tail": editor.text.contains(tail+"新") ? tail+"新" : tail]
+            return ["observed": parts, "source": editor.text, "canUndo": undo.canUndo, "canRedo": undo.canRedo,
+                    "pending": editor.hasPendingMarkdownCell, "sourceResponder": window.firstResponder === source,
+                    "caretUTF16": source.selectedRange().location, "undoGroupingLevel": undo.groupingLevel]
+        }
+        let afterEscape = snapshot()
+        if !native {
+            if ordered {
+                try Data().write(to: release)
+                await editor.flushMarkdownCell()
+                try expect(editor.text.utf16.elementsEqual(cellOnly.utf16), "Baseline control did not commit the table first")
+                // The dual-version control measures the same Undo target with a closed table group.
+                source.breakUndoCoalescing()
+                if undo.groupingLevel == 1 { undo.endUndoGrouping() }
+            } else {
+                try expect(editor.hasPendingMarkdownCell && !editor.text.contains("| 已 |"), "The real table edit was not blocked")
+            }
+        }
+        let paragraph = (source.string as NSString).range(of: tail)
+        try expect(paragraph.location != NSNotFound, "Missing later visible paragraph")
+        source.setSelectedRange(NSRange(location: NSMaxRange(paragraph), length: 0))
+        let event = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                            context: nil, characters: "新", charactersIgnoringModifiers: "新",
+                                            isARepeat: false, keyCode: 0), "No actual body key")
+        let bodyStart = clock()
+        window.sendEvent(event)
+        let bodyKeyMS = clock() - bodyStart
+        try expect(source.string.contains(tail+"新"), "Real key did not insert the newer paragraph content")
+        let afterTyping = snapshot()
+        if !ordered && !native {
+            try expect(editor.hasPendingMarkdownCell && !editor.text.contains("| 已 |"),
+                       "The newer paragraph input was not performed while the table bridge stayed blocked")
+            try Data().write(to: release)
+            await editor.flushMarkdownCell()
+        }
+        // AppKit closes the typing event's Undo group at the next run loop turn.
+        try await Task.sleep(for: .milliseconds(30))
+        let settled = snapshot()
+        let bodyOnly = original.replacingOccurrences(of: tail, with: tail+"新")
+        let both = cellOnly.replacingOccurrences(of: tail, with: tail+"新")
+        try expect(editor.text == both, "Settling changed one draft or unrelated source")
+        let menu = try need(NSApp.mainMenu?.item(withTitle: "编辑")?.submenu, "App edit menu missing")
+        func history(redo: Bool = false) throws {
+            let item = try need(menu.item(withTitle: redo ? "重做" : "撤销"), "App history item missing")
+            if NSApp.target(forAction: item.action!, to: item.target, from: item) as AnyObject? !== source { item.target = source }
+            let key = try need(CGEvent(keyboardEventSource: nil, virtualKey: 6, keyDown: true), "No Quartz key")
+            key.flags = redo ? [.maskCommand, .maskShift] : .maskCommand
+            let event = try need(NSEvent(cgEvent: key), "No native history key")
+            menu.update()
+            try expect(item.isEnabled && NSApp.mainMenu?.performKeyEquivalent(with: event) == true, "Source history menu did not dispatch")
+        }
+        let firstExpected = native || ordered ? cellOnly : bodyOnly
+        let undoBegan = clock()
+        try history()
+        try expect(editor.text.utf16.elementsEqual(firstExpected.utf16),
+                   "First Undo produced \(snapshot()) from \(settled), groups after table \(tableGrouping), next event \(nextEventGrouping), after Esc \(afterEscape), body \(afterTyping)")
+        if native && beforeTable {
+            let start = (cellOnly as NSString).range(of: tail)
+            try expect(source.selectedRange() == NSRange(location: NSMaxRange(start), length: 0),
+                       "Body Undo did not restore the caret before the table")
+        }
+        let firstUndoMS = clock() - undoBegan
+        let afterFirst = snapshot()
+        try history()
+        try await until("second undo restores the original") { editor.text.utf16.elementsEqual(original.utf16) }
+        let afterSecond = snapshot()
+        try history(redo: true)
+        try await until("first redo restores the earlier history entry") { editor.text.utf16.elementsEqual(firstExpected.utf16) }
+        try history(redo: true)
+        try await until("second redo restores both changes") { editor.text.utf16.elementsEqual(both.utf16) }
+        try await Task.sleep(for: .milliseconds(300))
+        try expect(window.firstResponder === source, "History moved the original source responder")
+        try expect(try Data(contentsOf: file) == bytes, "Unsaved changes reached disk")
+        try expect(!window.isVisible && !NSApp.isActive && NSWorkspace.shared.frontmostApplication?.processIdentifier == beforeFront,
+                   "Hidden probe changed desktop focus")
+        return ["firstUndo": native || ordered ? "body" : "table", "afterEsc": afterEscape, "afterTyping": afterTyping,
+                "settled": settled, "afterFirstUndo": afterFirst, "afterSecondUndo": afterSecond, "redoRestoredBoth": true,
+                "bodyBeforeTable": beforeTable,
+                "afterTableGrouping": tableGrouping, "nextEventGrouping": nextEventGrouping,
+                "coldFirstTableMS": coldFirstTableMS, "tableKeyMS": tableKeyMS, "bodyKeyMS": bodyKeyMS, "firstUndoMS": firstUndoMS,
+                "netLiveHeapAfter300MS": heap() - beforeHeap, "visibleControls": controls(editor), "diskUntouched": true]
+    }
 #endif
 
     private enum Navigation { case otherTable, paragraph, none }
@@ -465,13 +661,14 @@ import Darwin
         let immediateCaret = source.selectedRange()
         let sourceFocusedImmediately = window.firstResponder === source && !editor.isEditingMarkdownCell
         try expect(sourceFocusedImmediately && immediateCaret.length == 0, "Tab at the last cell did not immediately return to the document")
-        try expect(editor.hasPendingMarkdownCell && editor.text == original, "Not all four Tab events arrived before the table write")
+        let expected = original.replacingOccurrences(of: "| First | Value |", with: "| First | V-new |")
+            .replacingOccurrences(of: "| A11 | Alpha |", with: "| A11-edited | Alpha-done |")
+        let committedImmediately = !editor.hasPendingMarkdownCell
+        try expect(editor.text == (committedImmediately ? expected : original), "Unexpected draft after all four Tab events")
         if let release { try Data().write(to: release) }
         await editor.flushMarkdownCell()
         try await Task.sleep(for: .milliseconds(300))
         editor.layoutSubtreeIfNeeded()
-        let expected = original.replacingOccurrences(of: "| First | Value |", with: "| First | V-new |")
-            .replacingOccurrences(of: "| A11 | Alpha |", with: "| A11-edited | Alpha-done |")
         try expect(editor.text == expected && !editor.hasPendingMarkdownCell, "Continuous Tab lost or moved a cell draft: \(editor.text)")
         let expectedCaret = NSMaxRange((expected as NSString).range(of: "| A11-edited | Alpha-done |\n"))
         let caret = source.selectedRange()
@@ -485,7 +682,7 @@ import Darwin
                    "The Markdown probe changed the desktop focus")
         return ["tabs": stages, "focusedSourceImmediately": sourceFocusedImmediately, "finalCaretUTF16": caret.location,
                 "immediateCaretUTF16": immediateCaret.location, "completeDraft": editor.text, "diskUntouched": true,
-                "bridgeGateUsed": gate != nil, "dispatchMS": dispatch, "settledMS": clock() - began,
+                "bridgeGateUsed": gate != nil, "committedImmediately": committedImmediately, "dispatchMS": dispatch, "settledMS": clock() - began,
                 "liveBytesChanged": heap() - bytesBefore, "visibleControlsBefore": controlsBefore, "visibleControls": controls(editor)]
     }
 

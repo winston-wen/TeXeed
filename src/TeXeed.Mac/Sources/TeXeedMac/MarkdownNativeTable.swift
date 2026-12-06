@@ -7,9 +7,11 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     var onApplyEdit: ((Int, String, NSRange, String, String, MarkdownTableSelection?) -> Bool)?
     var onReturn: ((Int) -> Void)?
     var onDocumentContextMenu: ((NSPoint) -> NSMenu?)?
+    var onHistory: ((Bool) -> Void)?
     var onSizeChanged: (() -> Void)?
     var onError: ((String) -> Void)?
     var loadImage: ((String) -> NSImage?)?
+    var editingMode: MarkdownCellEditing = .unavailable
 
     private(set) var preferredHeight: CGFloat = 0
     var isEditing: Bool { active != nil }
@@ -62,24 +64,30 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let width = max(20, width)
         if verified || previous == nil {
             self.model = model
-        } else if let previous, previous.source == model.source {
+        } else if let previous, previous.source.utf16.elementsEqual(model.source.utf16) {
             self.model = .init(start: model.start, source: previous.source, columns: previous.columns, rows: previous.rows)
         }
         let styleChanged = self.palette.dark != palette.dark || sourceFont != font
-        let shapeChanged = previous?.source != self.model?.source
+        let shapeChanged = self.model.map { current in
+            previous?.source.utf16.elementsEqual(current.source.utf16) != true
+        } ?? false
         let mediaWidthChanged = hasMedia && abs(availableWidth - width) >= 0.5
         self.palette = palette
         sourceFont = font
         availableWidth = width
 
         if let active, let current = cell(at: active) {
-            input.font = active.row == 0 ? NSFont.systemFont(ofSize: font.pointSize, weight: .semibold) : font
-            input.backgroundColor = palette.editor
-            input.insertionPointColor = palette.ink
-            input.textColor = palette.ink
-            input.layer?.borderColor = palette.accent.cgColor
-            if verified, draft(at: active) == nil, retryDrafts[active] == nil, input.string != current.text {
-                setInput(current.text, preservingSelection: true)
+            if !input.isComposing {
+                let cellFont = active.row == 0 ? NSFont.systemFont(ofSize: font.pointSize, weight: .semibold) : font
+                if input.font != cellFont { input.font = cellFont }
+                if input.backgroundColor != palette.editor { input.backgroundColor = palette.editor }
+                if input.insertionPointColor != palette.ink { input.insertionPointColor = palette.ink }
+                if input.textColor != palette.ink { input.textColor = palette.ink }
+                input.layer?.borderColor = palette.accent.cgColor
+                if verified, draft(at: active) == nil, retryDrafts[active] == nil,
+                   !input.string.utf16.elementsEqual(current.text.utf16) {
+                    setInput(current.text, preservingSelection: true)
+                }
             }
         } else if active != nil {
             deactivate(returning: false)
@@ -149,8 +157,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         input.undoSource = { [weak self] redo in
             guard let self else { return }
             stageInput()
-            edits.enqueueHistory(redo: redo)
+            onHistory?(redo)
         }
+        input.committedInput = { [weak self] in self?.stageInput() }
         return input
     }
 
@@ -202,8 +211,13 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     @discardableResult
     private func activate(_ address: Address, selectAll: Bool, pointer: NSPoint? = nil) -> Bool {
-        guard let cell = cell(at: address), address != active else { return false }
+        guard cell(at: address) != nil, address != active else { return false }
+        if case .unavailable = editingMode {
+            onError?("暂时无法编辑表格单元格。你可以切换到 Markdown 源码继续编辑。")
+            return false
+        }
         stageInput()
+        guard let cell = cell(at: address) else { return false }
         active = address
         reservedHeight = 0
         let value = draft(at: address) ?? retryDrafts[address] ?? cell.text
@@ -283,17 +297,33 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     private func stageInput() {
-        guard let active, let existing = cell(at: active), !updatingInput, !input.hasMarkedText() else { return }
+        guard let active, let existing = cell(at: active), !updatingInput, !input.isComposing else { return }
         let value = input.string.replacingOccurrences(of: "\r\n", with: " ")
             .replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ")
             .trimmingCharacters(in: CharacterSet(charactersIn: " \t"))
-        guard value != (draft(at: active) ?? existing.text) else { return }
-        // Each accepted input registers its own document Undo step, even while a previous edit is pending.
-        edits.enqueue(.edit(active, value, captureSourceSelection?()), in: self)
+        guard !value.utf16.elementsEqual((draft(at: active) ?? existing.text).utf16) else { return }
+        let selection = captureSourceSelection?()
+        switch editingMode {
+        case let .native(editor):
+            guard let previous = model else { return }
+            do {
+                guard let patch = try editor.editCell(previous, row: active.row, column: active.column,
+                                                     input: value, previous: existing.text) else { return }
+                let source = (previous.source as NSString).replacingCharacters(in: patch.edit.range, with: patch.edit.text)
+                try applyReplacement(active, previous: previous, source: source, range: patch.edit.range,
+                                     replacement: patch.edit.text, cell: patch.cell, selection: selection)
+            } catch {
+                preserveDraft(value, at: active, error: error)
+            }
+        case .bridge:
+            edits.enqueue(.edit(active, value, selection), in: self)
+        case .unavailable:
+            return
+        }
     }
 
     fileprivate func apply(_ address: Address, value: String, selection: MarkdownTableSelection?) async {
-        guard let previous = model, let original = cell(at: address), value != original.text else { return }
+        guard let previous = model, let original = cell(at: address), !value.utf16.elementsEqual(original.text.utf16) else { return }
         do {
             var request = BridgeRequest("markdownTableCell")
             request.text = previous.source
@@ -302,30 +332,47 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             request.tableValue = value
             let result: CellResult = try await Bridge.required(request)
             guard !Task.isCancelled else { return }
-            guard let current = model, current.source == previous.source else {
+            guard let current = model, current.source.utf16.elementsEqual(previous.source.utf16) else {
                 throw BridgeError(message: "源文档已改变，请在当前表格中重新编辑。")
             }
-            guard result.source != previous.source else { return }
+            guard !result.source.utf16.elementsEqual(previous.source.utf16) else { return }
             let patch = NSRange(location: result.edit.start, length: result.edit.length)
-            var rows = current.rows
+            let cell: MarkdownEditorLayout.Table.Cell
             if let converted = result.liveCell {
-                rows[address.row][address.column] = converted
+                cell = converted
             } else if result.cells.indices.contains(address.row), result.cells[address.row].indices.contains(address.column) {
                 let text = result.cells[address.row][address.column]
-                rows[address.row][address.column] = .init(text: text, markdown: text, inlines: [])
+                cell = .init(text: text, markdown: text, inlines: [])
+            } else {
+                return
             }
-            model = .init(start: current.start, source: result.source, columns: current.columns, rows: rows)
-            guard onApplyEdit?(current.start, current.source, patch, result.edit.text, result.source, selection) == true else {
-                if model?.source == result.source { model = current }
-                throw BridgeError(message: "源文档已改变，单元格输入可重新打开继续。")
-            }
-            retryDrafts[address] = nil
-            render()
+            try applyReplacement(address, previous: current, source: result.source, range: patch,
+                                 replacement: result.edit.text, cell: cell, selection: selection)
         } catch {
             guard !Task.isCancelled else { return }
-            retryDrafts[address] = value
-            onError?(error.localizedDescription)
+            preserveDraft(value, at: address, error: error)
         }
+    }
+
+    private func applyReplacement(_ address: Address, previous: MarkdownEditorLayout.Table, source: String,
+                                  range: NSRange, replacement: String, cell: MarkdownEditorLayout.Table.Cell,
+                                  selection: MarkdownTableSelection?) throws {
+        var rows = previous.rows
+        rows[address.row][address.column] = cell
+        model = .init(start: previous.start, source: source, columns: previous.columns, rows: rows)
+        guard onApplyEdit?(previous.start, previous.source, range, replacement, source, selection) == true else {
+            model = previous
+            throw BridgeError(message: "源文档已改变，单元格输入可重新打开继续。")
+        }
+        retryDrafts[address] = nil
+        // The live field occupies this cell until Tab, Enter, or Escape redraws it.
+        if active == address, case .native = editingMode { return }
+        render()
+    }
+
+    private func preserveDraft(_ value: String, at address: Address, error: Error) {
+        retryDrafts[address] = value
+        onError?(error.localizedDescription)
     }
 
     private func render() {
@@ -390,7 +437,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private func positionInput() -> Bool {
         guard let active, let area = rect(for: active),
               let manager = input.layoutManager, let container = input.textContainer else { return false }
-        input.frame = area.insetBy(dx: 1, dy: 1)
+        let frame = area.insetBy(dx: 1, dy: 1)
+        if input.frame != frame { input.frame = frame }
         manager.ensureLayout(for: container)
         let height = ceil(manager.usedRect(for: container).height)
         let next = height > 23 ? height - 3 : 0
@@ -616,6 +664,31 @@ private final class MarkdownNativeCellInput: NSTextView {
     var navigate: ((Int) -> Void)?
     var leave: (() -> Void)?
     var undoSource: ((Bool) -> Void)?
+    var committedInput: (() -> Void)?
+    private var confirmingComposition = false
+    var isComposing: Bool { hasMarkedText() || confirmingComposition }
+
+    override func insertText(_ value: Any, replacementRange: NSRange) {
+        if hasMarkedText(), !confirmingComposition {
+            confirmingComposition = true
+            super.insertText(value, replacementRange: replacementRange)
+            confirmingComposition = false
+            if !hasMarkedText() { committedInput?() }
+        } else {
+            super.insertText(value, replacementRange: replacementRange)
+        }
+    }
+
+    override func unmarkText() {
+        if hasMarkedText(), !confirmingComposition {
+            confirmingComposition = true
+            super.unmarkText()
+            confirmingComposition = false
+            if !hasMarkedText() { committedInput?() }
+        } else {
+            super.unmarkText()
+        }
+    }
 
     override func keyDown(with event: NSEvent) {
         if !hasMarkedText() {

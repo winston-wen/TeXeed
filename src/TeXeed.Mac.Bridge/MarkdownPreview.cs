@@ -21,9 +21,8 @@ internal static class MarkdownPreview
 
     internal sealed record Result(string Html, IReadOnlyList<Formula> Formulas, IReadOnlyList<EditableTable> Tables);
     internal sealed record EditableTable(string Id, int Start, string Source, string[][] Cells, string Kind = "table");
-    internal sealed record LiveMarkdownCell(string Text, string Markdown, MarkdownInlineDecoration[] Inlines);
     internal sealed record CellResult(MarkdownTableEdit Edit, string Source, string[][] Cells, string Html,
-        IReadOnlyList<Formula> Formulas, LiveMarkdownCell? LiveCell = null);
+        IReadOnlyList<Formula> Formulas, MarkdownLiveCell? LiveCell = null);
 
     internal sealed record Formula(string Id, string Source, bool Display, string? Number, string? Reference, bool Parenthesize)
     {
@@ -89,31 +88,15 @@ internal static class MarkdownPreview
             throw new ArgumentException("找不到所选单元格。");
         if (MarkdownTableLayout.NormalizeInput(value) == table.Rows[r].Cells[c].Text)
             return ResultFor(table, new(0, 0, ""));
-        if (TryCellEdit(table, r, c, value, out var edit, out var next)
-            || TryCellEdit(table, r, c, EscapeCellSyntax(value), out edit, out next)) return ResultFor(next!, edit);
+        if (table.TryReplaceCell(r, c, value, out var edit, out var next)) return ResultFor(next!, edit);
         throw new InvalidDataException("本次修改会改变表格结构，请调整单元格内容。");
 
         CellResult ResultFor(MarkdownTableLayout layout, MarkdownTableEdit changed)
         {
             var position = layout.Rows[r].Cells[c];
             var cell = Render(position.Markdown, editable: false);
-            return new(changed, layout.Source, CellTexts(layout), cell.Html, cell.Formulas, BuildLiveCell(position));
+            return new(changed, layout.Source, CellTexts(layout), cell.Html, cell.Formulas, MarkdownDocumentLayout.BuildLiveCell(position));
         }
-    }
-
-    internal static LiveMarkdownCell BuildLiveCell(MarkdownTableCell cell)
-    {
-        if (cell.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&', '\\']) < 0)
-            return new(cell.Text, cell.Markdown, []);
-        var layout = MarkdownDocumentLayout.Parse(cell.Markdown, renderLiteralEscapes: true);
-        var inlines = layout.Inlines.ToArray();
-        var block = layout.Blocks.FirstOrDefault(item => item.Kind is MarkdownBlockKind.Image or MarkdownBlockKind.Math);
-        if (block.Length > 0)
-        {
-            var kind = block.Kind == MarkdownBlockKind.Image ? MarkdownInlineKind.Image : MarkdownInlineKind.Math;
-            inlines = inlines.Append(new(block.Start, block.Length, kind, block.Value)).OrderBy(item => item.Start).ToArray();
-        }
-        return new(cell.Text, cell.Markdown, inlines);
     }
 
     internal static CellResult EditText(string source, string kind, string value)
@@ -133,33 +116,6 @@ internal static class MarkdownPreview
             html = html[(html.IndexOf('>') + 1)..^4];
         }
         return new(new(0, source.Length, text), text, [[text]], html, content.Formulas);
-    }
-
-    private static bool TryCellEdit(MarkdownTableLayout table, int row, int column, string value,
-        out MarkdownTableEdit edit, out MarkdownTableLayout? next)
-    {
-        next = null;
-        if (!table.TryGetEdit(row, column, value, out edit)) return false;
-        next = MarkdownTableLayout.Parse(string.Concat(table.Source.AsSpan(0, edit.Start), edit.Text, table.Source.AsSpan(edit.Start + edit.Length)));
-        if (next is null || !table.Columns.SequenceEqual(next.Columns) || table.Rows.Count != next.Rows.Count) return false;
-        for (var r = 0; r < table.Rows.Count; r++)
-        {
-            if (table.Rows[r].IsHeader != next.Rows[r].IsHeader) return false;
-            for (var c = 0; c < table.Columns.Count; c++)
-                if ((r != row || c != column) && table.Rows[r].Cells[c].Markdown != next.Rows[r].Cells[c].Markdown) return false;
-        }
-        return true;
-    }
-
-    private static string EscapeCellSyntax(string value)
-    {
-        var escaped = new StringBuilder(value.Length);
-        foreach (var character in value)
-        {
-            if (character is '`' or '[' or ']' or '$' or '\\') escaped.Append('\\');
-            escaped.Append(character);
-        }
-        return escaped.ToString();
     }
 
     private static string[][] CellTexts(MarkdownTableLayout table) => table.Rows.Select(row => row.Cells.Select(cell => cell.Text).ToArray()).ToArray();

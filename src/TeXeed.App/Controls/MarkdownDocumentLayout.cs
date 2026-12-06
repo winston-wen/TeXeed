@@ -28,6 +28,7 @@ internal readonly record struct MarkdownBlockDecoration(int Start, int Length, M
 }
 
 internal readonly record struct MarkdownHeading(int Line, int Level, string Title);
+internal sealed record MarkdownLiveCell(string Text, string Markdown, MarkdownInlineDecoration[] Inlines);
 
 /// <summary>Projects Markdown formatting onto the existing source offsets, without rewriting the document.</summary>
 internal sealed class MarkdownDocumentLayout
@@ -53,6 +54,21 @@ internal sealed class MarkdownDocumentLayout
         foreach (var block in Markdig.Markdown.Parse(source, Pipeline))
             builder.Add(block, topLevel: true);
         return builder.Build();
+    }
+
+    internal static MarkdownLiveCell BuildLiveCell(MarkdownTableCell cell)
+    {
+        if (cell.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&', '\\']) < 0)
+            return new(cell.Text, cell.Markdown, []);
+        var layout = Parse(cell.Markdown, renderLiteralEscapes: true);
+        var inlines = layout.Inlines.ToArray();
+        var block = layout.Blocks.FirstOrDefault(item => item.Kind is MarkdownBlockKind.Image or MarkdownBlockKind.Math);
+        if (block.Length > 0)
+        {
+            var kind = block.Kind == MarkdownBlockKind.Image ? MarkdownInlineKind.Image : MarkdownInlineKind.Math;
+            inlines = inlines.Append(new(block.Start, block.Length, kind, block.Value)).OrderBy(item => item.Start).ToArray();
+        }
+        return new(cell.Text, cell.Markdown, inlines);
     }
 
     internal static IReadOnlyList<MarkdownHeading> ReadHeadings(string source)

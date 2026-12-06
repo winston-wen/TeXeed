@@ -1185,7 +1185,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         let afterHistory = selectionByApplyingMarkdownPatch(range, length: length, to: beforeHistory)
         let updatedSelection = selection == beforeHistory ? afterHistory
             : selectionByApplyingMarkdownPatch(range, length: length, to: selection)
-        return textView.withSeparateUndoGroup {
+        return textView.withSeparateUndoGroup(isolateEvent: true) {
             textView.replaceSourceRange(range, with: replacement, selection: updatedSelection,
                                         historySelections: (beforeHistory, afterHistory), revealSelection: false)
         }
@@ -1812,11 +1812,11 @@ private final class EditorTextView: NSTextView {
     private var canRedoDocumentEdit: Bool { isEditable && (markdownHistory?.pendingTableRedoAvailability ?? documentUndo.canRedo) }
 
     @objc private func undo(_ sender: Any?) {
-        if canUndoDocumentEdit, markdownHistory?.enqueueHistoryIfPending(redo: false) != true { documentUndo.undo() }
+        if canUndoDocumentEdit, markdownHistory?.performHistory(redo: false) != true { documentUndo.undo() }
     }
 
     @objc private func redo(_ sender: Any?) {
-        if canRedoDocumentEdit, markdownHistory?.enqueueHistoryIfPending(redo: true) != true { documentUndo.redo() }
+        if canRedoDocumentEdit, markdownHistory?.performHistory(redo: true) != true { documentUndo.redo() }
     }
 
     @objc private func runContextCommand(_ item: NSMenuItem) {
@@ -1938,15 +1938,22 @@ private final class EditorTextView: NSTextView {
         }
     }
 
-    func withSeparateUndoGroup<T>(_ change: () -> T) -> T {
+    func withSeparateUndoGroup<T>(isolateEvent: Bool = false, _ change: () -> T) -> T {
         breakUndoCoalescing()
         // Close the automatic typing group before registering this independent input.
         let separateUndoGroup = documentUndo.groupsByEvent && documentUndo.groupingLevel <= 1
         if separateUndoGroup {
             if documentUndo.groupingLevel == 1 { documentUndo.endUndoGrouping() }
+            // Table edits finish inside the cell's input event. Seal their group before body typing.
+            if isolateEvent { documentUndo.groupsByEvent = false }
             documentUndo.beginUndoGrouping()
         }
-        defer { if separateUndoGroup { documentUndo.endUndoGrouping() } }
+        defer {
+            if separateUndoGroup {
+                documentUndo.endUndoGrouping()
+                if isolateEvent { documentUndo.groupsByEvent = true }
+            }
+        }
         return change()
     }
 

@@ -120,6 +120,89 @@ internal sealed class MarkdownTableLayout
 
     internal static string NormalizeInput(string value) => value.ReplaceLineEndings(" ").Trim(' ', '\t');
 
+    internal bool TryReplaceCell(int row, int column, string value, out MarkdownTableEdit edit, out MarkdownTableLayout? next)
+    {
+        return TryCellEdit(row, column, value, out edit, out next) ||
+            TryCellEdit(row, column, EscapeCellSyntax(value), out edit, out next);
+    }
+
+    internal static bool TryEditPaddedLiteral(string verifiedSource, int row, int column, int columns,
+        ReadOnlySpan<char> oldValue, string value, out MarkdownTableEdit edit)
+    {
+        edit = default;
+        if (row < 0 || (uint)column >= (uint)columns || !IsLiteral(value) || !IsLiteral(oldValue)) return false;
+        // A verified pipe table maps its header to line 0 and its data rows after the alignment line.
+        var offset = 0;
+        for (var line = 0; row > 0 && line <= row; line++)
+        {
+            var end = LineEnd(verifiedSource, offset);
+            if (end == verifiedSource.Length) return false;
+            offset = end + 1;
+            if (verifiedSource[end] == '\r' && offset < verifiedSource.Length && verifiedSource[offset] == '\n') offset++;
+        }
+        var endOfRow = LineEnd(verifiedSource, offset);
+        while (endOfRow > offset && IsPadding(verifiedSource[endOfRow - 1])) endOfRow--;
+        if (endOfRow - offset < 2 || verifiedSource[offset] != '|' || verifiedSource[endOfRow - 1] != '|') return false;
+
+        var start = offset + 1;
+        var replacement = default(MarkdownTableEdit);
+        for (var index = 0; index < columns; index++)
+        {
+            var width = verifiedSource.AsSpan(start, endOfRow - start).IndexOf('|');
+            if (width < 3) return false;
+            var end = start + width;
+            var first = start;
+            var last = end;
+            while (first < end && IsPadding(verifiedSource[first])) first++;
+            while (last > first && IsPadding(verifiedSource[last - 1])) last--;
+            // Explicit padding and literal cells throughout this row preserve every pipe boundary.
+            var literal = verifiedSource.AsSpan(first, last - first);
+            if (first == start || last == end || !IsLiteral(literal)) return false;
+            if (index == column)
+            {
+                if (!literal.SequenceEqual(oldValue)) return false;
+                replacement = new(first, literal.Length, value);
+            }
+            start = end + 1;
+        }
+        if (start != endOfRow) return false;
+        edit = replacement;
+        return true;
+    }
+
+    private static bool IsLiteral(ReadOnlySpan<char> value)
+    {
+        if (value.IsEmpty) return false;
+        foreach (var unit in value) if (!char.IsLetterOrDigit(unit)) return false;
+        return true;
+    }
+
+    private bool TryCellEdit(int row, int column, string value, out MarkdownTableEdit edit, out MarkdownTableLayout? next)
+    {
+        next = null;
+        if (!TryGetEdit(row, column, value, out edit)) return false;
+        next = Parse(string.Concat(Source.AsSpan(0, edit.Start), edit.Text, Source.AsSpan(edit.Start + edit.Length)));
+        if (next is null || !Columns.SequenceEqual(next.Columns) || Rows.Count != next.Rows.Count) return false;
+        for (var r = 0; r < Rows.Count; r++)
+        {
+            if (Rows[r].IsHeader != next.Rows[r].IsHeader) return false;
+            for (var c = 0; c < Columns.Count; c++)
+                if ((r != row || c != column) && Rows[r].Cells[c].Markdown != next.Rows[r].Cells[c].Markdown) return false;
+        }
+        return true;
+    }
+
+    private static string EscapeCellSyntax(string value)
+    {
+        var escaped = new StringBuilder(value.Length);
+        foreach (var character in value)
+        {
+            if (character is '`' or '[' or ']' or '$' or '\\') escaped.Append('\\');
+            escaped.Append(character);
+        }
+        return escaped.ToString();
+    }
+
     private static MarkdownTableRow ReadRow(string source, int start, int end, TableRow? ast)
     {
         var spans = ast?.OfType<TableCell>().Select(cell => cell.Span)

@@ -1,0 +1,556 @@
+{
+  "fixtureSHA256": "15b5db5502eb54cb629400d38158e6e8aa2d491b14bd4bf88715afc12f99c9d3",
+  "document": "# 边界中文 🧪\r\n\r\n| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe\r\n\r\n正文字节保持。\r\n\r\n| Second | Content |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+  "tableCopies": [
+    "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+    "| Second | Content |\r\n| --- | --- |\r\n| B11 | Bravo |"
+  ],
+  "tail": "Final paragraph.",
+  "cases": {
+    "contract-normal": {
+      "row": 1,
+      "column": 0,
+      "value": "已",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| 已 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "已",
+            "$x^{2}$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 56,
+          "length": 3,
+          "text": "已"
+        },
+        "liveCell": {
+          "text": "已",
+          "markdown": "已",
+          "inlines": []
+        }
+      }
+    },
+    "literal-pipe": {
+      "row": 1,
+      "column": 2,
+      "value": "甲|乙",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 甲\\|乙 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$x^{2}$",
+            "甲|乙"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 72,
+          "length": 4,
+          "text": "甲\\|乙"
+        },
+        "liveCell": {
+          "text": "甲|乙",
+          "markdown": "甲\\|乙",
+          "inlines": [
+            {
+              "start": 1,
+              "length": 1,
+              "kind": "hidden",
+              "value": null,
+              "revealStart": -1,
+              "revealLength": 0
+            }
+          ]
+        }
+      }
+    },
+    "missing-cell": {
+      "row": 2,
+      "column": 2,
+      "value": "补齐",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 | 补齐 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$x^{2}$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            "补齐"
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 92,
+          "length": 0,
+          "text": "| 补齐 "
+        },
+        "liveCell": {
+          "text": "补齐",
+          "markdown": "补齐",
+          "inlines": []
+        }
+      }
+    },
+    "literal-readback": {
+      "row": 3,
+      "column": 2,
+      "value": "左|右",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 左\\|右 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$x^{2}$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "左|右"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 111,
+          "length": 8,
+          "text": "左\\|右"
+        },
+        "liveCell": {
+          "text": "左|右",
+          "markdown": "左\\|右",
+          "inlines": [
+            {
+              "start": 1,
+              "length": 1,
+              "kind": "hidden",
+              "value": null,
+              "revealStart": -1,
+              "revealLength": 0
+            }
+          ]
+        }
+      }
+    },
+    "odd-tail-backslash": {
+      "row": 4,
+      "column": 1,
+      "value": "value\\",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | value\\\\| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$x^{2}$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "value\\\\",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 131,
+          "length": 8,
+          "text": "value\\\\"
+        },
+        "liveCell": {
+          "text": "value\\\\",
+          "markdown": "value\\\\",
+          "inlines": [
+            {
+              "start": 5,
+              "length": 1,
+              "kind": "hidden",
+              "value": null,
+              "revealStart": -1,
+              "revealLength": 0
+            }
+          ]
+        }
+      }
+    },
+    "cleared-final-edge": {
+      "row": 5,
+      "column": 2,
+      "value": "",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge |  |",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$x^{2}$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            ""
+          ]
+        ],
+        "edit": {
+          "start": 168,
+          "length": 7,
+          "text": " |"
+        },
+        "liveCell": {
+          "text": "",
+          "markdown": "",
+          "inlines": []
+        }
+      }
+    },
+    "new-tex": {
+      "row": 1,
+      "column": 1,
+      "value": "$a_{1}+b$",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $a_{1}+b$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$a_{1}+b$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 62,
+          "length": 7,
+          "text": "$a_{1}+b$"
+        },
+        "liveCell": {
+          "text": "$a_{1}+b$",
+          "markdown": "$a_{1}+b$",
+          "inlines": [
+            {
+              "start": 0,
+              "length": 9,
+              "kind": "math",
+              "value": "a_{1}+b",
+              "revealStart": 0,
+              "revealLength": 9
+            }
+          ]
+        }
+      }
+    },
+    "complex-tex": {
+      "row": 1,
+      "column": 1,
+      "value": "$\\left|x\\right|^2$",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $\\left\\|x\\right\\|^2$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$\\left|x\\right|^2$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 62,
+          "length": 7,
+          "text": "$\\left\\|x\\right\\|^2$"
+        },
+        "liveCell": {
+          "text": "$\\left|x\\right|^2$",
+          "markdown": "$\\left\\|x\\right\\|^2$",
+          "inlines": [
+            {
+              "start": 0,
+              "length": 20,
+              "kind": "math",
+              "value": "\\left\\|x\\right\\|^2",
+              "revealStart": 0,
+              "revealLength": 20
+            }
+          ]
+        }
+      }
+    },
+    "whitespace-normalization": {
+      "row": 1,
+      "column": 0,
+      "value": "  A11\t",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| A11 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "A11",
+            "$x^{2}$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 0,
+          "length": 0,
+          "text": ""
+        },
+        "liveCell": {
+          "text": "A11",
+          "markdown": "A11",
+          "inlines": []
+        }
+      }
+    },
+    "ime-commit": {
+      "row": 1,
+      "column": 0,
+      "value": "拼音",
+      "result": {
+        "source": "| Item | Formula | Detail |\r\n| :--- | :---: | ---: |\r\n| 拼音 | $x^{2}$ | 保留末格 |  \r\n| 短行 | 保持 |\r\n| 字面 | `a\\|b` | 原样 \\| 引用 |\r\n| 末斜线 | adjacent| 留白 |\r\nEdgeRow | KeepEdge | ClearMe",
+        "cells": [
+          [
+            "Item",
+            "Formula",
+            "Detail"
+          ],
+          [
+            "拼音",
+            "$x^{2}$",
+            "保留末格"
+          ],
+          [
+            "短行",
+            "保持",
+            ""
+          ],
+          [
+            "字面",
+            "`a|b`",
+            "原样 | 引用"
+          ],
+          [
+            "末斜线",
+            "adjacent",
+            "留白"
+          ],
+          [
+            "EdgeRow",
+            "KeepEdge",
+            "ClearMe"
+          ]
+        ],
+        "edit": {
+          "start": 56,
+          "length": 3,
+          "text": "拼音"
+        },
+        "liveCell": {
+          "text": "拼音",
+          "markdown": "拼音",
+          "inlines": []
+        }
+      }
+    }
+  }
+}

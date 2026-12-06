@@ -1,0 +1,105 @@
+"""Verify native short-edge manual duplex with disposable PDF staging."""
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import statistics
+import subprocess
+import tempfile
+
+
+HERE = Path(__file__).resolve().parent
+TRANSPORT_HARNESS = HERE.parent / "print_submit_shortcut_native" / "run.py"
+SPEC = importlib.util.spec_from_file_location("print_test_transport", TRANSPORT_HARNESS)
+TRANSPORT = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(TRANSPORT)
+METRICS = ("refeedMs", "dispatchMs", "finishedMs", "settledMs", "liveBytes", "visibleControls")
+
+
+def run(binary, fixture, output, action, baseline=False, measure=False):
+    output.mkdir()
+    preferences = output / "preferences"
+    preferences.mkdir()
+    flags = (["--baseline"] if baseline else []) + (["--measure"] if measure else [])
+    env = dict(os.environ, CFFIXED_USER_HOME=str(preferences))
+    result = subprocess.run([binary, fixture, output, action, *flags], env=env,
+                            capture_output=True, text=True, timeout=20)
+    (output / "native.log").write_text(result.stdout + result.stderr)
+    if result.returncode or not result.stdout.strip():
+        raise RuntimeError(f"{output.name}: {result.returncode}\n{result.stderr}")
+    return json.loads(result.stdout)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixture", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=TRANSPORT.ROOT / "artifacts/macos-print-manual-duplex")
+    parser.add_argument("--baseline", metavar="REVISION")
+    parser.add_argument("--reuse-probes", type=Path)
+    parser.add_argument("--pairs", type=int, default=0)
+    options = parser.parse_args()
+    if options.pairs < 0 or (options.pairs and not options.baseline):
+        parser.error("paired measurements require --baseline")
+    fixture = options.fixture.resolve()
+    if hashlib.sha256(fixture.read_bytes()).hexdigest() != TRANSPORT.SHARED_DIGEST:
+        parser.error("expected the shared Windows three-page mixed-size fixture")
+    options.output.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="manual-duplex-", dir=options.output.resolve()))
+    print(f"Evidence: {output}", flush=True)
+    source = output / "source.pdf"
+    shutil.copyfile(fixture, source)
+    binary_root = options.reuse_probes or output
+    candidate = binary_root / "candidate"
+    before = binary_root / "before"
+    if not options.reuse_probes:
+        TRANSPORT.compile_probe(candidate, probe_file=HERE / "Probe.swift")
+        if options.baseline:
+            TRANSPORT.compile_probe(before, options.baseline, probe_file=HERE / "Probe.swift")
+    variants = [("candidate", candidate, False)]
+    if options.baseline:
+        variants.insert(0, ("before", before, True))
+    if options.reuse_probes:
+        prior = json.loads((binary_root / "native.json").read_text())
+        if prior["baseline"] != options.baseline or prior["fixtureSHA256"] != TRANSPORT.SHARED_DIGEST:
+            parser.error("reused probes must have been verified with the same baseline and fixture")
+        functional = prior["functional"]
+    else:
+        functional = {
+            action: {name: run(binary, source, output / f"{action}-{name}", action, baseline=baseline)
+                     for name, binary, baseline in variants}
+            for action in ("confirm", "cancel", "escape")
+        }
+    samples, differences = {}, {}
+    if options.pairs:
+        for action in ("confirm", "cancel"):
+            pairs = []
+            for index in range(options.pairs + 1):
+                order = variants[::(-1 if index % 2 else 1)]
+                pair = {}
+                for name, binary, baseline in order:
+                    result = run(binary, source, output / f"{action}-{index}-{name}", action, baseline, measure=True)
+                    pair[name] = {key: result[key] for key in METRICS}
+                if index:
+                    pairs.append(pair)
+            samples[action] = pairs
+            differences[action] = {
+                key: statistics.median(pair["candidate"][key] - pair["before"][key] for pair in pairs)
+                for key in METRICS
+            }
+    if hashlib.sha256(source.read_bytes()).hexdigest() != TRANSPORT.SHARED_DIGEST:
+        raise RuntimeError("The source PDF was changed")
+    report = {"fixtureSHA256": TRANSPORT.SHARED_DIGEST, "baseline": options.baseline,
+              "macOS": platform.mac_ver()[0], "architecture": platform.machine(), "physicalJobs": 0,
+              "functional": functional, "samples": samples, "pairedMedianChange": differences}
+    (output / "native.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print("PASS native refeed, rendered fronts and backs, button cancellation, and Escape", flush=True)
+    print(json.dumps(differences, ensure_ascii=False), flush=True)
+
+
+if __name__ == "__main__":
+    main()

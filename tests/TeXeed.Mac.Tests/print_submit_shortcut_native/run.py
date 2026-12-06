@@ -29,7 +29,7 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
-def compile_probe(output, revision=None):
+def compile_probe(output, revision=None, probe_file=HERE / "Probe.swift"):
     source_folder = output.parent / f"{output.name}-sources"
     source_folder.mkdir()
     for name in SOURCES:
@@ -65,7 +65,7 @@ def compile_probe(output, revision=None):
 """)
         (source_folder / name).write_text(text)
     subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", "-O", "-j", "6",
-                    *sorted(source_folder.glob("*.swift")), HERE / "Probe.swift", "-o", output],
+                    *sorted(source_folder.glob("*.swift")), probe_file, "-o", output],
                    check=True, timeout=120)
 
 

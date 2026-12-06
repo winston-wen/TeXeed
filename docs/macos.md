@@ -392,6 +392,8 @@ CRLF 夹具的七对源码重做样本中，从重做到完成源码布局的用
 
 同一文稿的不同表格也按实际输入顺序更新草稿。点进第二张表继续输入后，第一次撤销恢复第二张表，再撤销恢复第一张表。编辑仍在处理时可继续输入或按撤销，切换或关闭文稿标签后仍可从草稿继续。另一篇文稿的编辑和撤销可同时完成。 [跨表原生复测](../tests/performance-baselines/macos-markdown-cross-table-undo-20261206/)
 
+单元格输入在本次按键结束前写入文档草稿，公式排版继续异步更新。按 Esc 回到正文再键入时，第一次 ⌘Z 撤销正文输入，第二次撤销单元格输入。⇧⌘Z 依次重做单元格和正文。表前和表后的正文均实测保留光标、原始换行和未保存的磁盘文件，输入法在确认组合文字时写入一次。 [正文与表格的原生复测](../tests/performance-baselines/macos-markdown-body-order-20261206/)
+
 末格的 Tab 和首格的 Shift+Tab 都返回表格后的正文。两端在同一份双表文档中连续输入和跨行选格，正向和反向操作均保留输入、另一张表和原文件。 [双端连续 Tab 记录](../tests/performance-baselines/macos-markdown-cell-tab-20261206/)
 
 单元格读态按 Markdown 解析显示转义后的标点，输入时保留作者写入的转义。引用内的分隔线随引用标记显示为行内横线，光标进入本行后同时显示引用和分隔线源码，离开后恢复排版。两端用同一份无 BOM 的 UTF-8 夹具验证进格、Esc、跳到文首、返回末行及文件字节。[实测与夹具](../tests/performance-baselines/macos-markdown-inline-boundaries-20261206/README.md)
@@ -437,6 +439,8 @@ Mac 的「文件 → 打印与预览」支持阅读当前页、视口裁切、�
 两端用同一三页彩色 PDF，在输入 `3,1` 后立即按 Control+P，光标仍在输入框时已提交第 3 页绿色、第 1 页红色的两张纵向 A4。重复按键事件均未追加任务。Windows 原版生成了本地 XPS，Mac 原生探针将实际排版所得 PDF 暂存为本地文件。 [Windows 原版](../tests/performance-baselines/macos-print-submit-shortcut-20261206/windows-2235abb.json) · [Mac 原生快捷键复测](../tests/TeXeed.Mac.Tests/print_submit_shortcut_native/run.py)
 
 「双面方式」提供单面和两种手动翻面，安装的打印队列报告支持某种翻面方式才会出现相应的自动选项。手动翻面默认逆序输出背面，选择短边时默认将背面旋转 180°。可以在排版窗口及开始打印背面之前调整这两项。未安装打印队列时，仍可预览和保存排版 PDF。
+
+手动双面提示出现后，按 Esc 或点击「取消背面」只取消背面的后续提交。已提交的正面仍可在打印队列中查看。 [正反面及取消复测](../tests/performance-baselines/macos-print-manual-duplex-escape-20261206/)
 
 打印时，每个 TeXeed 排版面对应打印驱动的一页。提交使用设备设置副本并关闭驱动的再次拼版，设备原预设保持原值。用原来的三页彩色 PDF 验证，TeXeed 两页合一生成两面，驱动预设四页合一时，系统仍输出两面。 [票据及本地输出复测](../tests/performance-baselines/macos-print-driver-nup-20261206/)
 

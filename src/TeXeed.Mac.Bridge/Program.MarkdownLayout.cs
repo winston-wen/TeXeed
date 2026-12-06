@@ -30,7 +30,7 @@ internal static partial class Program
                 block.Start,
                 table.Source,
                 table.Columns,
-                Rows = table.Rows.Select(row => row.Cells.Select(MarkdownPreview.BuildLiveCell).ToArray()).ToArray()
+                Rows = table.Rows.Select(row => row.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray()
             });
         }
         return new { layout.Blocks, Inlines = layout.Inlines.ToArray(), Tables = tables, ImageAlternativeText = imageAlternativeText };

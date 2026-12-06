@@ -1,0 +1,499 @@
+{
+  "baselineCommit": "d69fca8",
+  "macOS": "27.2.1",
+  "cpu": "Apple M6",
+  "protocol": "native AppKit events in nonactivating window",
+  "baseline": {
+    "afterEsc": {
+      "canRedo": false,
+      "canUndo": false,
+      "caretUTF16": 67,
+      "observed": {
+        "A": "A11",
+        "B": "B11",
+        "tail": "Final paragraph."
+      },
+      "pending": true,
+      "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| A11 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+      "sourceResponder": true,
+      "undoGroupingLevel": 0
+    },
+    "afterFirstUndo": {
+      "canRedo": true,
+      "canUndo": true,
+      "caretUTF16": 0,
+      "observed": {
+        "A": "A11",
+        "B": "B11",
+        "tail": "Final paragraph.新"
+      },
+      "pending": false,
+      "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| A11 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.新\r\n",
+      "sourceResponder": true,
+      "undoGroupingLevel": 0
+    },
+    "afterSecondUndo": {
+      "canRedo": true,
+      "canUndo": false,
+      "caretUTF16": 162,
+      "observed": {
+        "A": "A11",
+        "B": "B11",
+        "tail": "Final paragraph."
+      },
+      "pending": false,
+      "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| A11 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+      "sourceResponder": true,
+      "undoGroupingLevel": 0
+    },
+    "afterTableGrouping": 0,
+    "afterTyping": {
+      "canRedo": false,
+      "canUndo": true,
+      "caretUTF16": 163,
+      "observed": {
+        "A": "A11",
+        "B": "B11",
+        "tail": "Final paragraph.新"
+      },
+      "pending": true,
+      "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| A11 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.新\r\n",
+      "sourceResponder": true,
+      "undoGroupingLevel": 1
+    },
+    "bodyBeforeTable": false,
+    "bodyKeyMS": 1.3535416573286057,
+    "coldFirstTableMS": 307.1692916750908,
+    "diskUntouched": true,
+    "firstUndo": "table",
+    "firstUndoMS": 10.336291670799255,
+    "netLiveHeapAfter300MS": 2340512,
+    "nextEventGrouping": 0,
+    "redoRestoredBoth": true,
+    "settled": {
+      "canRedo": false,
+      "canUndo": true,
+      "caretUTF16": 161,
+      "observed": {
+        "A": "已",
+        "B": "B11",
+        "tail": "Final paragraph.新"
+      },
+      "pending": false,
+      "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.新\r\n",
+      "sourceResponder": true,
+      "undoGroupingLevel": 0
+    },
+    "tableKeyMS": 2.6057499945163727,
+    "visibleControls": 3
+  },
+  "candidate": {
+    "overlap": {
+      "afterEsc": {
+        "canRedo": false,
+        "canUndo": true,
+        "caretUTF16": 65,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Final paragraph."
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 0
+      },
+      "afterFirstUndo": {
+        "canRedo": true,
+        "canUndo": true,
+        "caretUTF16": 160,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Final paragraph."
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 0
+      },
+      "afterSecondUndo": {
+        "canRedo": true,
+        "canUndo": false,
+        "caretUTF16": 0,
+        "observed": {
+          "A": "A11",
+          "B": "B11",
+          "tail": "Final paragraph."
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| A11 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 0
+      },
+      "afterTableGrouping": 0,
+      "afterTyping": {
+        "canRedo": false,
+        "canUndo": true,
+        "caretUTF16": 161,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Final paragraph.新"
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.新\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 1
+      },
+      "bodyBeforeTable": false,
+      "bodyKeyMS": 1.0502500087022781,
+      "coldFirstTableMS": 298.0505416691303,
+      "diskUntouched": true,
+      "firstUndo": "body",
+      "firstUndoMS": 10.231833323836327,
+      "netLiveHeapAfter300MS": 2834880,
+      "nextEventGrouping": 0,
+      "redoRestoredBoth": true,
+      "settled": {
+        "canRedo": false,
+        "canUndo": true,
+        "caretUTF16": 161,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Final paragraph.新"
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.新\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 1
+      },
+      "tableKeyMS": 3.7471249997615814,
+      "visibleControls": 3
+    },
+    "wide-200": {
+      "coldFirstTableMS": 431.628708332777,
+      "commitMS": 9.496999979019165,
+      "netLiveHeapAfter300MS": -6057056,
+      "tableKeyMS": 9.06270831823349,
+      "visibleControls": 4
+    },
+    "wide-1000": {
+      "coldFirstTableMS": 934.8051249980927,
+      "commitMS": 26.42566667497158,
+      "netLiveHeapAfter300MS": -34120464,
+      "tableKeyMS": 24.901124998927116,
+      "visibleControls": 4
+    },
+    "before-table": {
+      "afterEsc": {
+        "canRedo": false,
+        "canUndo": true,
+        "caretUTF16": 65,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Two tables"
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 0
+      },
+      "afterFirstUndo": {
+        "canRedo": true,
+        "canUndo": true,
+        "caretUTF16": 12,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Two tables"
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 0
+      },
+      "afterSecondUndo": {
+        "canRedo": true,
+        "canUndo": false,
+        "caretUTF16": 0,
+        "observed": {
+          "A": "A11",
+          "B": "B11",
+          "tail": "Two tables"
+        },
+        "pending": false,
+        "source": "# Two tables\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| A11 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 0
+      },
+      "afterTableGrouping": 0,
+      "afterTyping": {
+        "canRedo": false,
+        "canUndo": true,
+        "caretUTF16": 13,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Two tables新"
+        },
+        "pending": false,
+        "source": "# Two tables新\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 1
+      },
+      "bodyBeforeTable": true,
+      "bodyKeyMS": 2.4952499866485596,
+      "coldFirstTableMS": 283.9228750169277,
+      "diskUntouched": true,
+      "firstUndo": "body",
+      "firstUndoMS": 9.949000000953674,
+      "netLiveHeapAfter300MS": 3030592,
+      "nextEventGrouping": 0,
+      "redoRestoredBoth": true,
+      "settled": {
+        "canRedo": false,
+        "canUndo": true,
+        "caretUTF16": 13,
+        "observed": {
+          "A": "已",
+          "B": "B11",
+          "tail": "Two tables新"
+        },
+        "pending": false,
+        "source": "# Two tables新\r\n\r\n| First | Value |\r\n| --- | --- |\r\n| 已 | Alpha |\r\n\r\nBetween the tables.\r\n\r\n| Second | Value |\r\n| --- | --- |\r\n| B11 | Bravo |\r\n\r\nFinal paragraph.\r\n",
+        "sourceResponder": true,
+        "undoGroupingLevel": 1
+      },
+      "tableKeyMS": 3.014416664838791,
+      "visibleControls": 3
+    },
+    "missing-compiler": {
+      "rawSourceEditable": true,
+      "tableReadOnlyAfterLoadFailure": true
+    }
+  },
+  "canonicalCases": {
+    "contract-normal": {
+      "actualCRLFCount": 17,
+      "case": "contract-normal",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 1
+    },
+    "literal-pipe": {
+      "actualCRLFCount": 17,
+      "case": "literal-pipe",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 3
+    },
+    "missing-cell": {
+      "actualCRLFCount": 17,
+      "case": "missing-cell",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 2
+    },
+    "literal-readback": {
+      "actualCRLFCount": 17,
+      "case": "literal-readback",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 3
+    },
+    "odd-tail-backslash": {
+      "actualCRLFCount": 17,
+      "case": "odd-tail-backslash",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 6
+    },
+    "cleared-final-edge": {
+      "actualCRLFCount": 17,
+      "case": "cleared-final-edge",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 0
+    },
+    "new-tex": {
+      "actualCRLFCount": 17,
+      "case": "new-tex",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": true,
+      "secondTableUnchanged": true,
+      "utf16Caret": 9
+    },
+    "complex-tex": {
+      "actualCRLFCount": 17,
+      "case": "complex-tex",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": true,
+      "secondTableUnchanged": true,
+      "utf16Caret": 18
+    },
+    "whitespace-normalization": {
+      "actualCRLFCount": 17,
+      "case": "whitespace-normalization",
+      "changed": false,
+      "diskUntouched": true,
+      "ime": {},
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 6
+    },
+    "ime-commit": {
+      "actualCRLFCount": 17,
+      "case": "ime-commit",
+      "changed": true,
+      "diskUntouched": true,
+      "ime": {
+        "explicitNativeCommit": true,
+        "nativeMarkedText": true,
+        "provisionalSourceUntouched": true
+      },
+      "immediateSource": true,
+      "renderedFormulaCompared": false,
+      "secondTableUnchanged": true,
+      "utf16Caret": 2
+    }
+  },
+  "immediateTabRegressions": {
+    "sequence": {
+      "bridgeGateUsed": false,
+      "committedImmediately": true,
+      "completeDraft": "# Two tables\n\n| First | V-new |\n| --- | --- |\n| A11-edited | Alpha-done |\n\nBetween the tables.\n\n| Second | Value |\n| --- | --- |\n| B11 | Bravo |\n\nFinal paragraph.\n",
+      "diskUntouched": true,
+      "dispatchMS": 27.500375002622604,
+      "finalCaretUTF16": 74,
+      "focusedSourceImmediately": true,
+      "immediateCaretUTF16": 74,
+      "liveBytesChanged": 1268960,
+      "settledMS": 348.07791666686535,
+      "tabs": [
+        {
+          "cell": "Value",
+          "selectionUTF16": [
+            0,
+            5
+          ],
+          "visibleSelectionRect": [
+            428.5,
+            542.5,
+            41.69638633728027,
+            18
+          ]
+        },
+        {
+          "cell": "A11",
+          "selectionUTF16": [
+            0,
+            3
+          ],
+          "visibleSelectionRect": [
+            34.5,
+            507,
+            24.140625,
+            18
+          ]
+        },
+        {
+          "cell": "Alpha",
+          "selectionUTF16": [
+            0,
+            5
+          ],
+          "visibleSelectionRect": [
+            428.5,
+            507,
+            41.2734375,
+            18
+          ]
+        }
+      ],
+      "visibleControls": 3,
+      "visibleControlsBefore": 4
+    },
+    "leading": {
+      "activeCellEditor": false,
+      "caretRect": [
+        25,
+        474,
+        0,
+        18
+      ],
+      "clickedCell": "First",
+      "diskUntouched": true,
+      "draftUntouched": true,
+      "immediateCaretUTF16": 62,
+      "settledCaretUTF16": 62,
+      "sourceFocusedImmediately": true
+    },
+    "round-trip": {
+      "activeCellEditor": true,
+      "backward": {
+        "cell": "Value",
+        "selectionUTF16": [
+          0,
+          5
+        ],
+        "visibleSelectionRect": [
+          428.5,
+          542.5,
+          41.69638633728027,
+          18
+        ]
+      },
+      "clickedCell": "Value",
+      "diskUntouched": true,
+      "draftUntouched": true,
+      "forward": {
+        "cell": "A11",
+        "selectionUTF16": [
+          0,
+          3
+        ],
+        "visibleSelectionRect": [
+          34.5,
+          507,
+          24.140625,
+          18
+        ]
+      },
+      "returnedCellFocusAndSelectionRetained": true
+    }
+  }
+}

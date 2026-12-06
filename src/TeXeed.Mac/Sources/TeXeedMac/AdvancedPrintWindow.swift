@@ -800,7 +800,7 @@ import UniformTypeIdentifiers
         let edge = settings.duplex == .manualShortEdge ? "短边" : "长边"
         alert.informativeText = "\(pages) 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按\(edge)翻转。"
         alert.addButton(withTitle: "打印背面")
-        alert.addButton(withTitle: "取消背面")
+        alert.addButton(withTitle: "取消背面").keyEquivalent = "\u{1b}"
         let reverse = NSButton(checkboxWithTitle: "背面逆序", target: nil, action: nil)
         let rotate = NSButton(checkboxWithTitle: "背面旋转 180°", target: nil, action: nil)
         reverse.state = settings.reverseBacks ? .on : .off
