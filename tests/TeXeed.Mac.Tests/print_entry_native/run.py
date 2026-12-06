@@ -52,7 +52,8 @@ def compile_probe(sources, destination, offscreen=False, owner_sheet=False):
         else:
             shutil.copy2(source, target)
     optimization = ["-O", "-j", "6"] if offscreen else []
-    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *sorted(source_dir.glob("*.swift")),
+    layout = ["-D", "WORKSPACE_TAB_LAYOUT"] if (source_dir / "WorkspaceTabLayout.swift").is_file() else []
+    subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", *optimization, *layout, *sorted(source_dir.glob("*.swift")),
                     HERE / "Probe.swift", "-o", destination], check=True, timeout=180)
 
 

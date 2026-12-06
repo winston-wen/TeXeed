@@ -65,13 +65,29 @@ private enum Probe {
         let workspace = try unwrap(views(in: reader.contentView).compactMap { $0 as? WorkspaceView }.first,
                                    "Missing application workspace")
         workspace.onBuild?()
-        try await wait("building the project and enabling print") { delegate.validateMenuItem(preferred) && workspace.preview.pageCount > 0 }
-        workspace.preview.applyAppearance(dark: false, invert: false, autoCrop: false)
-        workspace.preview.display(pdf)
-        try await wait("displaying the same mixed PDF as Windows") { workspace.preview.pageCount == 3 }
+        #if WORKSPACE_TAB_LAYOUT
+        try await wait("building the project and enabling print") {
+            delegate.validateMenuItem(preferred) && workspace.baseTabLayout.group(owning: tex.path) != nil
+        }
+        let tab = try unwrap(views(in: workspace).compactMap { $0 as? PDFDockTab }.first { $0.tabKey == tex.path },
+                             "Missing preview tab")
+        guard let select = tab.action, app.sendAction(select, to: tab.target, from: tab) else {
+            throw Failure("Could not activate the preview tab")
+        }
+        let group = try unwrap(workspace.baseTabLayout.group(owning: tex.path), "Missing the preview tab's actual grid")
+        let preview = workspace.pdfPreview(in: group)
+        #else
+        let preview = workspace.preview
+        #endif
+        try await wait("displaying the compiled preview in its grid") {
+            delegate.validateMenuItem(preferred) && preview.pageCount > 0
+        }
+        preview.applyAppearance(dark: false, invert: false, autoCrop: false)
+        preview.display(pdf)
+        try await wait("displaying the same mixed PDF as Windows") { preview.pageCount == 3 }
         if CommandLine.arguments.contains("--owner-sheet") {
             let closeTab = try unwrap(fileMenu.item(withTitle: "关闭当前标签"), "Missing workspace close command")
-            return try await auditOwnerSheet(reader: reader, preview: workspace.preview, sourceURL: pdf,
+            return try await auditOwnerSheet(reader: reader, preview: preview, sourceURL: pdf,
                                              ownerCommandsEnabled: { delegate.validateMenuItem(closeTab) }) {
                 fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
             }
@@ -101,9 +117,9 @@ private enum Probe {
                         shiftedZ.charactersIgnoringModifiers == "Z", "Quartz did not produce actual Shift-Z")
         }
         let reference = PDFReadingState(page: 2, zoom: 1.8, fitWidth: false, x: 396, y: 306)
-        workspace.preview.restoreReadingState(reference)
+        preview.restoreReadingState(reference)
         try await wait("selecting page two at 180%") {
-            guard let state = workspace.preview.readingState() else { return false }
+            guard let state = preview.readingState() else { return false }
             return state.page == 2 && abs(state.zoom - 1.8) < 0.01
         }
 
@@ -125,7 +141,7 @@ private enum Probe {
             return result
         }
 
-        let viewer = try unwrap(views(in: workspace.preview).compactMap { $0 as? PDFView }.first, "Missing working PDF viewer")
+        let viewer = try unwrap(views(in: preview).compactMap { $0 as? PDFView }.first, "Missing working PDF viewer")
         let expectedMainTitle = baseline ? "打印：main" : "打印：main.pdf"
         let expectedDetailTitle = baseline ? "打印预览" : "打印预览：main.pdf"
         var samples: [String: Any] = [:]
@@ -248,10 +264,10 @@ private enum Probe {
                 twoPages.removePage(at: 2)
                 try require(twoPages.write(to: other), "Could not write the separate two-page PDF fixture")
             }
-            workspace.preview.display(other)
-            try await wait("displaying the second print fixture") { workspace.preview.pageCount == 2 }
-            workspace.preview.restoreReadingState(PDFReadingState(page: 1, zoom: 1.8, fitWidth: false, x: 250, y: 350))
-            try await wait("choosing page one of the second fixture") { workspace.preview.readingState()?.page == 1 }
+            preview.display(other)
+            try await wait("displaying the second print fixture") { preview.pageCount == 2 }
+            preview.restoreReadingState(PDFReadingState(page: 1, zoom: 1.8, fitWidth: false, x: 250, y: 350))
+            try await wait("choosing page one of the second fixture") { preview.readingState()?.page == 1 }
             fileMenu.performActionForItem(at: fileMenu.index(of: preferred))
             let title = "打印：\(other.lastPathComponent)"
             let changed = try unwrap(app.windows.first { $0.title == title && $0.isVisible }, "Missing print task for the second PDF")
