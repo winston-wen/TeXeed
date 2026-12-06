@@ -276,6 +276,13 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-toolbar .permission { min-width:65px; max-width:122px }
 .composer-toolbar #model { min-width:94px; max-width:190px }
 .composer-toolbar .effort { min-width:48px; max-width:112px; margin-left:-2px }
+.composer-choices { position:fixed; inset:auto; width:max-content; margin:0; padding:0;
+  border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink);
+  overflow-x:hidden; overflow-y:auto; font:13px/17.29px var(--sans) }
+.composer-choice-row { height:27.29px; padding:5px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; outline:none }
+.composer-choice-row[aria-selected=true] { color:var(--accent) }
+.composer-choice-row.choice-hot { background:#4b4242 }
+.composer-choices::-webkit-scrollbar { width:14px }
 #entries-button,#attachments-button { flex:none; color:var(--muted); border:0; white-space:nowrap; padding-inline:5px }
 .composer-shell .icon-button { display:inline-grid; place-items:center; width:var(--control-size); min-width:var(--control-size); height:var(--control-size); padding:0; border:0 }
 .composer-shell .icon-button svg { width:16px; height:16px; stroke-width:1.6 }
@@ -581,6 +588,7 @@ dialog textarea { width:100%; height:220px }
 <script src="ai-revision-intent.js"></script>
 <script src="connection-settings.js"></script>
 <script src="composer-models.js"></script>
+<script src="composer-choices-popup.js"></script>
 <script src="source-pins.js"></script>
 <script src="composer-draft.js"></script>
 <script>/*__APP__*/</script>

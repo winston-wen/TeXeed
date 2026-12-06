@@ -99,8 +99,10 @@ enum AIKeychain {
     var onPracticeAction: ((String, AIPracticePanel.Action) -> Void)?
     var onStop: (() -> Void)?
     var onModel: ((AIComposerChoiceKind, NSView) -> Void)?
+    var onAdjacentModel: ((AIComposerChoiceKind, NSView, Int) -> Void)?
     var onModelCatalogReady: ((AIComposerCatalog) -> Void)?
     var onPermissions: ((NSView) -> Void)?
+    var onAdjacentPermission: ((NSView, Int) -> Void)?
     var onRelationships: (() -> Void)?
     var onAddAttachment: ((String) -> Void)?
     var onPasteAttachments: (([AIAttachmentInput]) -> Void)?
@@ -159,8 +161,9 @@ enum AIKeychain {
     private let connectionName = NSTextField(labelWithString: "未激活连接")
     private var liveContextUsage: AIContextUsage?
     private var composerFooter: AIComposerFooter?
+    private var composerChoicesPopup: AIComposerChoicesPopup?
     private let modelButton = AIComposerKeyboardButton("默认模型", fire: {})
-    private let effortButton = ActionButton("服务端默认", fire: {})
+    private let effortButton = AIComposerKeyboardButton("服务端默认", fire: {})
     private var composerCatalog: AIComposerCatalog?
     private var preferencesBusy = false
     private let sendButton = ActionButton("发送", fire: {})
@@ -382,7 +385,10 @@ enum AIKeychain {
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         stopReadingAutoScroll()
-        if newWindow !== window { onDismissItems?() }
+        if newWindow !== window {
+            onDismissItems?()
+            composerChoicesPopup?.close(restoreAnchor: false)
+        }
         if newWindow == nil { cancelPracticeUnlock() }
         super.viewWillMove(toWindow: newWindow)
     }
@@ -398,6 +404,7 @@ enum AIKeychain {
         cancelPracticeUnlock()
         bookmarkShelf?.dismiss()
         onDismissItems?()
+        composerChoicesPopup?.close(restoreAnchor: false)
     }
 
     override func viewDidUnhide() {
@@ -510,7 +517,9 @@ enum AIKeychain {
         for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, relationButton, sourceButton, downstreamButton, permissionButton] {
             button.contentTintColor = button === sendButton || button === stopButton ? composerFocus : palette.muted
         }
+        for choice in [permissionButton, modelButton, effortButton] { choice.hoverColor = palette.composerChoiceHover }
         onItemsThemeChanged?()
+        if composerChoicesPopup?.isOpen == true { composerChoicesPopup?.updateTheme(dark: dark) }
         renderTranscript(scrollToEnd: false)
     }
 
@@ -542,6 +551,7 @@ enum AIKeychain {
         }
         current = next
         if replacingConversation {
+            composerChoicesPopup?.close(restoreAnchor: false)
             searchQuery = nil
             searchBar?.clear()
         }
@@ -635,8 +645,6 @@ enum AIKeychain {
         bookmarkShelf?.update(current, liveTurn: bookmarkableLiveTurn)
         if !sending { followsLiveReply = false }
         composer.isEditable = current != nil && !savingFollowUps
-        stopButton.isHidden = !sending
-        sendButton.isHidden = sending
         updateComposerPreferences()
         refreshSend()
     }
@@ -1050,6 +1058,8 @@ enum AIKeychain {
         permissionButton.setAccessibilityLabel("会话权限")
         modelButton.fire = { [weak self] in if let self { onModel?(.model, modelButton) } }
         effortButton.fire = { [weak self] in if let self { onModel?(.effort, effortButton) } }
+        modelButton.moveChoice = { [weak self] step in if let self { onAdjacentModel?(.model, modelButton, step) } }
+        effortButton.moveChoice = { [weak self] step in if let self { onAdjacentModel?(.effort, effortButton, step) } }
         stopButton.fire = { [weak self] in self?.onStop?() }
         sendButton.fire = { [weak self] in self?.send() }
         steerButton.fire = { [weak self] in self?.onSteer?() }
@@ -1070,6 +1080,7 @@ enum AIKeychain {
         referencesButton.fire = { [weak self] in if let self { onReferences?(referencesButton) } }
         relationButton.fire = { [weak self] in self?.onRelationships?() }
         permissionButton.fire = { [weak self] in if let self { onPermissions?(permissionButton) } }
+        permissionButton.moveChoice = { [weak self] step in if let self { onAdjacentPermission?(permissionButton, step) } }
         sourceButton.toolTip = "返回追问出处"
         sourceButton.fire = { [weak self] in self?.onBranchOrigin?() }
         downstreamButton.fire = { [weak self] in
@@ -4026,28 +4037,27 @@ enum AIKeychain {
         refreshSend()
     }
 
-    func showComposerMenu(_ options: [AIComposerChoice], selected: String?, anchor: NSView,
+    func showComposerMenu(_ options: [AIComposerChoice], selected: String?, anchor: NSView, openedFromMouse: Bool = false,
                           select: @escaping (String) -> Void) {
         guard !options.isEmpty, anchor.window != nil else { return }
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        let dispatch = AIComposerMenuDispatch(select: select)
-        for option in options {
-            let item = NSMenuItem(title: option.label, action: #selector(AIComposerMenuDispatch.choose(_:)), keyEquivalent: "")
-            item.target = dispatch
-            item.representedObject = option.id
-            item.state = option.id == selected ? .on : .off
-            menu.addItem(item)
-        }
-        let edge = anchor.isFlipped ? anchor.bounds.maxY : anchor.bounds.minY
-        withExtendedLifetime(dispatch) { _ = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: edge), in: anchor) }
+        onDismissItems?()
+        let list = composerChoicesPopup ?? AIComposerChoicesPopup()
+        composerChoicesPopup = list
+        list.show(options, selectedID: selected, anchor: anchor, workspace: self, openedFromMouse: openedFromMouse, select: select)
     }
 
     private func updateComposerPreferences() {
         defer { updateComposerContext() }
-        let canChoose = current != nil && !isSending && !preferencesBusy && !savingFollowUps
-        modelButton.isEnabled = canChoose
-        effortButton.isEnabled = canChoose
+        let canChoose = current != nil && !isSending && !savingFollowUps
+        if !canChoose && composerChoicesPopup?.isOpen == true { composerChoicesPopup?.close() }
+        if preferencesBusy, let list = composerChoicesPopup, list.anchors(to: modelButton) || list.anchors(to: effortButton) {
+            list.close()
+        }
+        if preferencesBusy, let window, window.firstResponder === modelButton || window.firstResponder === effortButton {
+            window.makeFirstResponder(nil)
+        }
+        modelButton.isEnabled = canChoose && !preferencesBusy
+        effortButton.isEnabled = canChoose && !preferencesBusy
         permissionButton.isEnabled = canChoose
         guard let catalog = composerCatalog else {
             modelButton.title = current?.selectedModelId ?? "默认模型"
@@ -4310,12 +4320,13 @@ enum AIKeychain {
     }
 
     private func refreshSend() {
-        let hasText = !composer.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let hasComment = current?.references.contains { $0.selected && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } == true
         steerButton.isEnabled = current != nil && !savingFollowUps && isSending && canSteer
         queueButton.isEnabled = current != nil && !savingFollowUps && isSending
-        sendButton.isEnabled = !preferencesBusy && current != nil && !savingFollowUps &&
-            (hasText || hasComment || current?.turns.contains { $0.form?.canSubmit == true } == true)
+        let ready = !preferencesBusy && current != nil && !savingFollowUps && !isSending
+        sendButton.isEnabled = ready
+        sendButton.isHidden = !ready
+        stopButton.isEnabled = isSending
+        stopButton.isHidden = !isSending
     }
 
     private func send() {
@@ -4688,16 +4699,6 @@ private extension NSAttributedString.Key {
         NSPasteboard.general.setString(output, forType: .string)
     }
 
-}
-
-@MainActor private final class AIComposerMenuDispatch: NSObject {
-    let select: (String) -> Void
-
-    init(select: @escaping (String) -> Void) { self.select = select }
-
-    @objc func choose(_ item: NSMenuItem) {
-        if let id = item.representedObject as? String { select(id) }
-    }
 }
 
 @MainActor private final class AIComposerFocusPanel: NSView, TeXeedFocusBoundary {

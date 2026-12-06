@@ -115,7 +115,7 @@ import AppKit
             window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
         } else {
             readings["modelMenuMs"] = try menu(model, ["模型 A", "模型 B"], checked: "模型 A") - popupStart
-            readings["openedControls"] = Double(controls(stack) + 2)
+            readings["openedControls"] = Double(controls(stack) + lastMenuControls)
         }
         try await Task.sleep(for: .milliseconds(250))
         readings["menuLiveBytes"] = Double(heap() - popupHeap)
@@ -138,6 +138,24 @@ import AppKit
 
         let leftEffort = try require("left effort", left.effort), rightEffort = try require("right effort", right.effort)
         let rightModel = try require("right model", right.model), permission = try require("permission", left.permission)
+        if nativeChoices {
+            // The shared stack above intentionally lets each fixture reach its
+            // minimum width for the model comparison. Use a window-sized pane
+            // for pointer tests, so no arranged view extends outside its host.
+            stack.removeArrangedSubview(left.view)
+            left.view.removeFromSuperview()
+            window.contentView = left.view
+            left.view.layoutSubtreeIfNeeded()
+            let input = try require("left composer", left.input)
+            try verifyChoices(window, permission, input)
+            try verifyBlankSend(window, left)
+            #if TEXEED_MODEL_CANDIDATE
+            try verifyScrollableChoices(window, left, model)
+            #endif
+            window.contentView = stack
+            stack.insertArrangedSubview(left.view, at: 0)
+            stack.layoutSubtreeIfNeeded()
+        }
         _ = try menu(rightEffort, ["默认·中", "中", "低"], checked: "中")
         for control in [model, leftEffort, permission] {
             let event = try require("secondary click event", NSEvent.mouseEvent(with: .rightMouseDown, location: control.convert(.zero, to: nil),
@@ -213,15 +231,34 @@ import AppKit
             await left.controller.finishCleanup()
             left.controller.show(root: project, selecting: "left")
             try await until("measured usage survived reopen") { usage.stringValue == "10.5%" }
-            window.setContentSize(NSSize(width: 760, height: 640))
-            stack.layoutSubtreeIfNeeded()
+            // NSWindow may increase its requested size to fit this NSStackView.
+            // Set the pane bounds explicitly as the workspace divider does.
+            stack.removeArrangedSubview(left.view)
+            left.view.removeFromSuperview()
+            let compact = NSView(frame: stack.bounds)
+            window.contentView = compact
+            compact.addSubview(left.view)
+            left.view.translatesAutoresizingMaskIntoConstraints = false
+            let paneGuides = [
+                left.view.leadingAnchor.constraint(equalTo: compact.leadingAnchor),
+                left.view.topAnchor.constraint(equalTo: compact.topAnchor),
+                left.view.heightAnchor.constraint(equalTo: compact.heightAnchor),
+                left.view.widthAnchor.constraint(equalToConstant: 380)
+            ]
+            NSLayoutConstraint.activate(paneGuides)
+            compact.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(70))
             let rowControls: [NSView] = [model, leftEffort, permission, usage, try require("send at 380 points", button("发送", left.view))]
             try check(rowControls.allSatisfy { left.view.bounds.contains(left.view.convert($0.bounds, from: $0)) && !$0.visibleRect.isEmpty },
                       "380 point footer loses a model, effort, permission, usage or send control")
             let footer = try require("responsive footer", walk(left.view).first { NSStringFromClass(type(of: $0)).hasSuffix("AIComposerFooter") })
-            try check(abs(left.view.bounds.width - 376.0) <= 6 && footer.bounds.height > 32,
+            try check(left.view.bounds.width == 380 && footer.bounds.height >= 65 &&
+                      abs(footer.convert(model.bounds, from: model).midY - footer.convert(permission.bounds, from: permission).midY) >= 26,
                       "380 point pane did not reflow the input controls: pane \(left.view.bounds.width), footer \(footer.bounds.height)")
+            NSLayoutConstraint.deactivate(paneGuides)
+            left.view.removeFromSuperview()
+            window.contentView = stack
+            stack.insertArrangedSubview(left.view, at: 0)
         }
         if checkDefaults {
             try Data().write(to: output.appendingPathComponent("hide-alpha"))
@@ -250,12 +287,176 @@ import AppKit
         return Pane(view: view, controller: controller)
     }
 
+    static var nativeChoices = false
+    static var lastMenuControls = 0
+
+    static func choicesWindow(_ owner: NSWindow?) -> NSWindow? {
+        owner?.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ChoicesPopup" }
+    }
+
+    static func list(in popup: NSWindow) throws -> NSView {
+        try require("choices list", popup.contentView.flatMap {
+            walk($0).first { $0.accessibilityIdentifier() == "TeXeed.AI.ChoicesList" }
+        })
+    }
+
+    static func rows(_ list: NSView) -> [NSView] {
+        list.subviews.sorted { $0.frame.minY < $1.frame.minY }
+    }
+
+    static func key(_ window: NSWindow, _ code: UInt16, _ char: String, _ flags: NSEvent.ModifierFlags = []) throws {
+        let event = try require("key event", NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+            characters: char, charactersIgnoringModifiers: char, isARepeat: false, keyCode: code))
+        NSApp.sendEvent(event)
+    }
+
+    static func click(_ view: NSView) throws {
+        let window = try require("mouse window", view.window)
+        let visible = view is NSTextView ? view.visibleRect : view.bounds
+        let point = view.convert(NSPoint(x: visible.midX, y: visible.midY), to: nil)
+        let root = try require("mouse root", window.contentView)
+        let hit = root.hitTest(root.superview?.convert(point, from: nil) ?? point)
+        if visible.isEmpty || (hit !== view && hit?.isDescendant(of: view) != true) {
+            var chain: [String] = []
+            var item: NSView? = view
+            while let ancestor = item {
+                chain.append("\(type(of: ancestor)): \(ancestor.frame) / \(ancestor.convert(point, from: nil))")
+                item = ancestor.superview
+            }
+            throw Failure(errorDescription: "pointer at \(point) hit \(String(describing:hit)): \(chain.joined(separator: "; "))")
+        }
+        let now = ProcessInfo.processInfo.systemUptime
+        func event(_ type: NSEvent.EventType, _ time: TimeInterval) throws -> NSEvent {
+            try require("mouse event", NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                timestamp: time, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 91, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0))
+        }
+        NSApp.postEvent(try event(.leftMouseUp, now + 0.01), atStart: true)
+        NSApp.sendEvent(try event(.leftMouseDown, now))
+        // If the popup captured the press, deliver the matching release outside the normal loop.
+        if let up = NSApp.nextEvent(matching: .leftMouseUp, until: .distantPast, inMode: .default, dequeue: true) {
+            NSApp.sendEvent(up)
+        }
+    }
+
+    static func verifyChoices(_ window: NSWindow, _ permission: NSButton, _ input: NSTextView) throws {
+        window.makeFirstResponder(permission)
+        try key(window, 36, "\r")
+        try key(window, 49, " ")
+        try check(choicesWindow(window) == nil, "closed Enter/Space opened the dropdown")
+        try key(window, 118, "\u{f707}")
+        let popup = try require("F4 choices popup", choicesWindow(window))
+        let table = try list(in: popup)
+        let visible = rows(table)
+        try check(visible.count == 3, "permission list is not three visible rows")
+        let first = visible[0], second = visible[1], third = visible[2]
+        let frame = window.convertToScreen(permission.convert(permission.bounds, to: nil))
+        try check(!popup.canBecomeMain && popup.parent === window && window.firstResponder === permission,
+                  "selector transferred main window or lost the anchor")
+        try check(abs(popup.frame.minX - frame.minX) <= 1 && abs(popup.frame.height - 83.87) <= 1,
+                  "selector frame does not anchor to the button: \(popup.frame), \(frame)")
+        try check(abs(first.frame.height - 27.29) < 0.05 && first.frame.minY == 0 && popup.firstResponder === first,
+                  "initial row geometry or focus differs: \(first.frame), \(String(describing:popup.firstResponder))")
+        try key(popup, 125, "\u{f701}")
+        let hot = second.layer?.backgroundColor
+        try check(popup.firstResponder === second && first.isAccessibilitySelected() && hot?.alpha == 1
+            && first.layer?.backgroundColor?.alpha == 0, "arrow failed to separate selected row from focus/highlight")
+        try key(popup, 48, "\t")
+        try check(popup.firstResponder === third && second.layer?.backgroundColor == hot && first.isAccessibilitySelected(),
+                  "Tab unexpectedly changed selection or hover")
+        try key(popup, 49, " ")
+        try check(choicesWindow(window) === popup && popup.firstResponder === third, "open Space changed the dropdown")
+        try key(popup, 53, "\u{1b}")
+        try check(choicesWindow(window) == nil && window.firstResponder === permission && permission.title == "完全访问",
+                  "Escape did not close without committing")
+
+        input.setSelectedRange(NSRange(location: 1, length: 0))
+        try key(window, 118, "\u{f707}")
+        try click(input)
+        try check(choicesWindow(window) == nil && window.firstResponder === input && input.selectedRange().location != 1,
+                  "a keyboard-opened popup consumed the editor click")
+
+        input.setSelectedRange(NSRange(location: 1, length: 0))
+        try click(permission)
+        try check(choicesWindow(window) != nil, "pointer could not open selector")
+        try click(input)
+        try check(choicesWindow(window) == nil && window.firstResponder === permission && input.selectedRange().location == 1,
+                  "a pointer-opened popup leaked the first outside click to the editor")
+        try click(input)
+        try check(window.firstResponder === input && input.selectedRange().location != 1,
+                  "a pointer-opened popup swallowed a second click")
+    }
+
+    #if TEXEED_MODEL_CANDIDATE
+    static func verifyScrollableChoices(_ window: NSWindow, _ pane: Pane, _ model: NSButton) throws {
+        let options = (0..<24).map { index in
+            AIComposerChoice(id: "picker-probe-\(index)", label: index == 7
+                ? "GPT-6.2-Astra 企业研究混合版本 Expanded" : "回环模型 \(index)")
+        }
+        var saved: String?
+        pane.view.showComposerMenu(options, selected: options[0].id, anchor: model) { saved = $0 }
+        let popup = try require("24-item popup", choicesWindow(window))
+        let content = try require("24-item surface", popup.contentView)
+        let list = try list(in: popup)
+        let scroll = try require("choice scroll", list.enclosingScrollView)
+        let rail = try require("choice rail", scroll.verticalScroller)
+        try check(abs(popup.frame.height - 320) <= 1 && abs(rail.frame.width - 14) <= 0.5 && scroll.hasVerticalScroller,
+                  "24-item popup geometry \(popup.frame) rail \(rail.frame)")
+        try check(rows(list).count == 12 && list.bounds.height > scroll.contentView.bounds.height,
+                  "the first visible page isn't virtualized")
+        try key(popup, 119, "\u{f72b}")
+        try check(rows(list).count <= 13 && rows(list).last?.accessibilityIdentifier() == "TeXeed.AI.Choice.picker-probe-23" &&
+                  scroll.contentView.bounds.minY > 0 &&
+                  (popup.firstResponder as? NSView)?.accessibilityIdentifier() == "TeXeed.AI.Choice.picker-probe-23",
+                  "End did not scroll to and focus the last model")
+        try key(popup, 48, "\t")
+        try check(saved == nil, "Tab unexpectedly saved the model")
+        try key(popup, 36, "\r")
+        try check(saved == options.last?.id && choicesWindow(window) == nil && !content.bounds.isEmpty,
+                  "Enter after Tab did not commit the highlighted model")
+    }
+    #endif
+
+    static func verifyBlankSend(_ window: NSWindow, _ pane: Pane) throws {
+        let input = try require("composer", pane.input)
+        let send = try require("idle Send", button("发送", pane.view))
+        let original = input.string
+        defer { input.string = original; pane.view.showNotice("") }
+        input.string = ""
+        try check(send.isEnabled && button("停止", pane.view) == nil, "blank Send isn't enabled or Stop is visible")
+        let center = send.convert(NSPoint(x: send.bounds.midX, y: send.bounds.midY), to: nil)
+        let root = try require("composer window content", window.contentView)
+        try check(root.hitTest(root.superview?.convert(center, from: nil) ?? center) === send, "idle Send is not hittable")
+        send.performClick(nil)
+        try check(walk(pane.view).compactMap { $0 as? NSTextField }.contains {
+            $0.stringValue == "请输入问题，或填写并勾选条目。" && !$0.isHiddenOrHasHiddenAncestor
+        } && window.attachedSheet == nil, "empty Send did not validate locally")
+    }
+
     static func menu(_ button: NSButton, _ rows: [String], checked: String, choose: String? = nil) throws -> Double {
         let probe = MenuProbe(choose)
         let center = NotificationCenter.default
         center.addObserver(probe, selector: #selector(MenuProbe.opened(_:)), name: NSMenu.didBeginTrackingNotification, object: nil)
         defer { center.removeObserver(probe) }
         button.performClick(nil)
+        if let popup = choicesWindow(button.window) {
+            let appeared = clock()
+            nativeChoices = true
+            let content = try require("choices content", popup.contentView)
+            let table = try list(in: popup)
+            let views = Self.rows(table)
+            try check(views.map { $0.accessibilityLabel() ?? "" } == rows &&
+                      views.first { $0.isAccessibilitySelected() }?.accessibilityLabel() == checked,
+                "native choices \(button.title) expected \(rows)/\(checked), saw \(views.map { $0.accessibilityLabel() ?? "?" })")
+            lastMenuControls = controls(content)
+            if let choose, let index = rows.firstIndex(of: choose) {
+                try click(views[index])
+            } else { try key(popup, 53, "\u{1b}") }
+            try check(choicesWindow(button.window) == nil, "native choices did not dismiss")
+            return appeared
+        }
+        lastMenuControls = probe.rows?.count ?? 0
         try check(probe.rows == rows && probe.checked == checked && probe.allEnabled,
                   "AppKit popup \(button.title) expected \(rows)/\(checked), saw \(probe.rows ?? [])/\(probe.checked ?? "")/\(probe.allEnabled)")
         return probe.openedAt

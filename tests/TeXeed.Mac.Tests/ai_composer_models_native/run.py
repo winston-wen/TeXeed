@@ -143,15 +143,19 @@ def run(binary, bridge, output, measuring=False, historical=False, check_context
 
 
 def compare(args):
+    composer_catalog = 'src/TeXeed.Mac/Sources/TeXeedMac/AIComposerCatalog.swift'
+    baseline_dialog = subprocess.run(['git', 'cat-file', '-e', f'{args.baseline}:{composer_catalog}'],
+                                     cwd=ROOT, stderr=subprocess.DEVNULL).returncode != 0
     previous = args.output / 'previous-source'
-    previous.mkdir()
-    tar = subprocess.check_output(['git', 'archive', args.baseline, 'src/TeXeed.Mac'], cwd=ROOT)
-    subprocess.run(['tar', '-x', '-C', previous], input=tar, check=True)
-    baseline_dialog = not (previous / 'src/TeXeed.Mac/Sources/TeXeedMac/AIComposerCatalog.swift').is_file()
+    if not args.baseline_binary:
+        previous.mkdir()
+        tar = subprocess.check_output(['git', 'archive', args.baseline, 'src/TeXeed.Mac'], cwd=ROOT)
+        subprocess.run(['tar', '-x', '-C', previous], input=tar, check=True)
     with ThreadPoolExecutor(2) as pool:
-        candidate = pool.submit(build, ROOT, args.output / 'candidate')
-        baseline = pool.submit(build, previous, args.output / 'baseline', baseline_dialog)
-        binaries = dict(candidate=candidate.result(), baseline=baseline.result())
+        candidate = pool.submit(build, ROOT, args.output / 'candidate') if not args.binary else None
+        baseline = (pool.submit(build, previous, args.output / 'baseline', baseline_dialog)
+                    if not args.baseline_binary else None)
+        binaries = dict(candidate=args.binary or candidate.result(), baseline=args.baseline_binary or baseline.result())
     rows = []
     for sample in range(1, args.rounds + 2):
         order = ('candidate', 'baseline') if sample % 2 else ('baseline', 'candidate')
@@ -180,6 +184,7 @@ if __name__ == '__main__':
     parser.add_argument('--check-defaults', action='store_true', help='Start with an empty default and then remove the active default from the catalog')
     parser.add_argument('--baseline')
     parser.add_argument('--baseline-bridge', type=Path)
+    parser.add_argument('--baseline-binary', type=Path, help='Reuse the native probe built against the baseline source')
     parser.add_argument('--rounds', type=int, default=5)
     args = parser.parse_args()
     if bool(args.baseline) != bool(args.baseline_bridge) or args.rounds < 1:

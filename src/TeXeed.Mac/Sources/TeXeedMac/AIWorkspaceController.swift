@@ -219,8 +219,10 @@ enum ProjectFileRenameConflict: Error {
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
         view.onPracticeAction = { [weak self] turn, action in self?.performPractice(turn: turn, action: action) }
         view.onModel = { [weak self] kind, anchor in self?.chooseModel(kind, anchor: anchor) }
+        view.onAdjacentModel = { [weak self] kind, anchor, step in self?.chooseModel(kind, anchor: anchor, step: step) }
         view.onModelCatalogReady = { [weak self] catalog in self?.initializeConversationModel(using: catalog) }
         view.onPermissions = { [weak self] anchor in self?.changePermissions(anchor: anchor) }
+        view.onAdjacentPermission = { [weak self] anchor, step in self?.changePermissions(anchor: anchor, step: step) }
         view.onRelationships = { [weak self] in self?.showRelationships() }
         view.onAddAttachment = { [weak self] in self?.chooseAttachments($0) }
         view.onPasteAttachments = { [weak self] in self?.addAttachments($0) }
@@ -893,6 +895,24 @@ enum ProjectFileRenameConflict: Error {
 
     private func send(_ text: String, retryID: String? = nil, queued: AIFollowUpItem? = nil) {
         guard composerPreferenceWrite == nil, !renamingProjectFile, sendTask == nil, queueTask == nil, let root, let conversation = selectedID else { return }
+        if retryID == nil, queued == nil, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           let session = self.conversation, !session.turns.contains(where: { $0.form?.canSubmit == true }) {
+            let references = session.references.filter(\.selected)
+            let attachments = session.attachments.filter { $0.selected && $0.badgeCount > 0 }
+            if references.isEmpty && attachments.isEmpty {
+                view.showNotice("请输入问题，或填写并勾选条目。")
+                return
+            }
+            let pendingEdits = inlineReferenceScope.flatMap { inlineDrafts[$0] }
+            let referenceIDs = Set(references.map(\.id))
+            if attachments.contains(where: { $0.formOrigin == nil && !referenceIDs.contains($0.id) }) || references.contains(where: {
+                (pendingEdits?[$0.id]?.text ?? $0.text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }) {
+                view.showNotice("请在编辑栏描述要问的问题。")
+                view.focusComposer()
+                return
+            }
+        }
         if retryID == nil, let problem = composerModels.catalog?.problem(for: self.conversation) {
             view.showNotice(problem)
             return
@@ -1501,13 +1521,20 @@ enum ProjectFileRenameConflict: Error {
         return try await Bridge.required(request)
     }
 
-    private func changePermissions(anchor: NSView) {
+    private func changePermissions(anchor: NSView, step: Int? = nil) {
         guard let conversation, sendTask == nil else { return }
         let choices = AIConversationPermission.allCases.map { AIComposerChoice(id: $0.rawValue, label: $0.label) }
-        view.showComposerMenu(choices, selected: conversation.permission.rawValue, anchor: anchor) { [weak self] id in
+        let selected = conversation.permission.rawValue
+        let select: (String) -> Void = { [weak self] id in
             guard let self, selectedID == conversation.id, sendTask == nil,
-                  let permission = AIConversationPermission(rawValue: id), permission != conversation.permission else { return }
+                  let permission = AIConversationPermission(rawValue: id), id != selected else { return }
             changeEntries("aiPermission") { $0.permission = permission }
+        }
+        if let step {
+            if let next = AIComposerChoice.adjacent(in: choices, to: selected, step: step) { select(next.id) }
+        } else {
+            view.showComposerMenu(choices, selected: selected, anchor: anchor,
+                                  openedFromMouse: (anchor as? AIComposerKeyboardButton)?.openedFromMouse == true, select: select)
         }
     }
 
@@ -2009,17 +2036,23 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func chooseModel(_ kind: AIComposerChoiceKind, anchor: NSView) {
+    private func chooseModel(_ kind: AIComposerChoiceKind, anchor: NSView, step: Int? = nil) {
         guard let root, let id = selectedID, sendTask == nil, queueTask == nil, composerPreferenceWrite == nil else { return }
+        let openedFromMouse = (anchor as? AIComposerKeyboardButton)?.openedFromMouse == true
         loadComposerCatalog(refresh: false) { [weak self, weak anchor] catalog in
             guard let self, let anchor, !anchor.isHiddenOrHasHiddenAncestor,
                   self.root == root, selectedID == id, sendTask == nil else { return }
             let options = catalog.choices(kind, for: conversation)
             let selected = catalog.selectedID(kind, for: conversation)
-            view.showComposerMenu(options, selected: selected, anchor: anchor) { [weak self] value in
+            let select: (String) -> Void = { [weak self] value in
                 guard let self, selectedID == id, value != selected,
                       let preference = catalog.preference(kind, id: value, conversation: conversation) else { return }
                 saveModel(preference.model, preference.effort, root: root, conversation: id)
+            }
+            if let step {
+                if let next = AIComposerChoice.adjacent(in: options, to: selected, step: step) { select(next.id) }
+            } else {
+                view.showComposerMenu(options, selected: selected, anchor: anchor, openedFromMouse: openedFromMouse, select: select)
             }
         }
     }

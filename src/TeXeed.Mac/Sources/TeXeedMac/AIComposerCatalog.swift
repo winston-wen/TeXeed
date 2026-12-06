@@ -9,6 +9,13 @@ struct AIComposerChoice {
     let id: String
     let label: String
     var isAvailable = true
+
+    static func adjacent(in options: [Self], to selected: String?, step: Int) -> Self? {
+        let index = options.firstIndex { $0.id == selected } ?? (step > 0 ? -1 : options.count)
+        let next = index + step
+        guard options.indices.contains(next), options[next].isAvailable else { return nil }
+        return options[next]
+    }
 }
 
 struct AIActiveModelCatalog: Decodable {

@@ -45,6 +45,7 @@ const requests=new Map(),composerHeights=new Map();
 let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=>['settings','history'].includes(id)||state.conversations.some(c=>c.id===id));
 let running=null,editing=null,context=null,searchQuery=null,matchIndex=0,matches=[];
 let composerItems=null;
+let composerChoices=null;
 let composerItemsFocusOnly=null;
 const searchAnswers=new WeakMap();
 function current(){return state.conversations.find(c=>c.id===state.active)||state.conversations[0];}
@@ -845,7 +846,7 @@ annotationHeader.addEventListener('pointercancel',()=>{annotationDrag=null;});
 $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 
-function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;closeComposerItems();if(closeEditor)commitAnnotation();}
+function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;closeComposerItems();composerChoices?.close();if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function renderComposerFollowUps(){
  const pending=current().prototypeFollowUps||[];
@@ -857,6 +858,7 @@ function renderComposerFollowUps(){
 }
 function setBusy(value){
  $('send').hidden=value;$('stop').hidden=!value;$('composer-steer').disabled=!value;$('composer-enqueue').disabled=!value;
+ if(value)composerChoices?.close();
  for(const id of ['permission','model','effort'])$(id).disabled=value;
  renderEntries();renderComposerFollowUps();
 }
@@ -893,18 +895,19 @@ function profileForPlayback(turn) {
 const agyRevisionUnsupported='Antigravity CLI (agy) 暂不支持 AI 写回改稿。请切换连接后继续。';
 function send(retryTurn=null,queued=null){
  if(running)return;
- const profile=profileForPlayback(retryTurn);
- if(!profile)return;
- const c=current(), model=retryTurn?.request?.model||conversationModel(c);
- if (!prototypeModels(profile.type).some(([id])=>id===model)) {status('当前会话选择的模型暂不可用，请刷新模型或选择其他模型。');return;}
- const effort=retryTurn?.request?.effort ?? conversationEffort(c);
- if (!prototypeComposerModels.effortOptions(model).some(([value])=>value===effort)) {status('当前会话的推理强度暂不可用，请重新选择。');return;}
+ const c=current();
  const prompt=retryTurn?(retryTurn.prompt??retryTurn.question):queued?.prompt??$('composer').value.trim();
  const selected=retryTurn?clone(retryTurn.request?.annotations||retryTurn.annotations||[]):queued?[]:c.entries.filter(e=>e.selected);
  const attachments=retryTurn?clone(retryTurn.request?.prototypeAttachments||[]):queued?[]:clone((c.prototypeAttachments||[]).filter(file=>file.selected!==false));
  if(editing)commitAnnotation();
- if(!selected.length&&!prompt){status('请输入问题，或填写并勾选条目。');return;}
- if(!prompt&&!selected.some(e=>e.question.trim())){status('请在编辑栏描述要问的问题。');$('composer').focus();return;}
+ if(!selected.length&&!attachments.length&&!prompt){status('请输入问题，或填写并勾选条目。');return;}
+ if(!prompt&&(attachments.length||selected.some(e=>!e.question.trim()))){status('请在编辑栏描述要问的问题。');$('composer').focus();return;}
+ const profile=profileForPlayback(retryTurn);
+ if(!profile)return;
+ const model=retryTurn?.request?.model||conversationModel(c);
+ if (!prototypeModels(profile.type).some(([id])=>id===model)) {status('当前会话选择的模型暂不可用，请刷新模型或选择其他模型。');return;}
+ const effort=retryTurn?.request?.effort ?? conversationEffort(c);
+ if (!prototypeComposerModels.effortOptions(model).some(([value])=>value===effort)) {status('当前会话的推理强度暂不可用，请重新选择。');return;}
  if(selected.length>20){status('每批最多 20 个问题，请分批提交。');return;}
  const notes=retryTurn?[]:annotationRevisionRequests(prompt,selected,c.turns);
  const explicit=!retryTurn&&prototypeRevisionRequest(prompt,c.turns);
@@ -1206,6 +1209,7 @@ function setModelPreference(field){
 }
 $('model').onchange=()=>setModelPreference('model');
 $('effort').onchange=()=>setModelPreference('effort');
+composerChoices=new ComposerChoicesPopup([$('permission'),$('model'),$('effort')],()=>closePopups(true));
 
 function prototypeModels(provider) {
  if(provider === 'agy') return [['agy-demo-model','Antigravity 演示模型']];

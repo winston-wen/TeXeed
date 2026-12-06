@@ -6,7 +6,92 @@ import AppKit
 }
 
 @MainActor final class AIComposerKeyboardButton: ActionButton {
+    private let caption = Caption(labelWithString: "")
+    private var hovered = false
+    private var hoverArea: NSTrackingArea?
+    var hoverColor: NSColor = Palette(dark: true).composerChoiceHover { didSet { if hovered { needsDisplay = true } } }
+    private(set) var openedFromMouse = false
+    var moveChoice: ((Int) -> Void)?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        caption.font = .systemFont(ofSize: 13)
+        caption.maximumNumberOfLines = 1
+        caption.lineBreakMode = .byTruncatingTail
+        caption.setAccessibilityElement(false)
+        caption.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(caption)
+        NSLayoutConstraint.activate([
+            caption.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            caption.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            caption.centerYAnchor.constraint(equalTo: centerYAnchor),
+            caption.heightAnchor.constraint(equalToConstant: 17.29)
+        ])
+    }
+
+    required init?(coder: NSCoder) { nil }
+
     override var acceptsFirstResponder: Bool { isEnabled }
+    override var title: String { didSet { caption.stringValue = title } }
+    override var contentTintColor: NSColor? {
+        didSet { caption.textColor = contentTintColor ?? .labelColor }
+    }
+    override var isEnabled: Bool {
+        didSet { caption.alphaValue = isEnabled ? 1 : 0.45; needsDisplay = true }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard hovered && isEnabled else { return }
+        hoverColor.setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 5, yRadius: 5).fill()
+    }
+
+    override func updateTrackingAreas() {
+        if let hoverArea { removeTrackingArea(hoverArea) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
+                                  owner: self, userInfo: nil)
+        hoverArea = area
+        addTrackingArea(area)
+        super.updateTrackingAreas()
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovered = true; needsDisplay = true }
+    override func mouseExited(with event: NSEvent) { hovered = false; needsDisplay = true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { isEnabled }
+
+    override func mouseDown(with event: NSEvent) {
+        guard isEnabled else { return }
+        openedFromMouse = true
+        defer { openedFromMouse = false }
+        fire?()
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if !openFromKey(event) { super.keyDown(with: event) }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self && openFromKey(event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    private func openFromKey(_ event: NSEvent) -> Bool {
+        guard isEnabled else { return false }
+        let flags = event.modifierFlags.intersection([.shift, .control, .command, .option])
+        if (flags.isEmpty || flags == .control), let moveChoice, [125, 126].contains(event.keyCode) {
+            moveChoice(event.keyCode == 125 ? 1 : -1)
+            return true
+        }
+        if flags.isEmpty && [36, 76, 49].contains(event.keyCode) { return true }
+        guard flags.isEmpty && event.keyCode == 118 ||
+              flags == .option && [125, 126].contains(event.keyCode) else { return false }
+        if !event.isARepeat { fire?() }
+        return true
+    }
+
+    private final class Caption: NSTextField {
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
 }
 
 /// The item list is an owned, nonactivating window, not a modal dialog.
