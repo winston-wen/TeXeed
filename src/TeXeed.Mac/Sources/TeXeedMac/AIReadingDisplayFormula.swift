@@ -44,6 +44,10 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
 @MainActor final class AIReadingFormulaScrollView: NSScrollView {
     let formula: AIReadingDisplayFormulaAttachment
     private var wheel = AIReadingWheelRouting()
+    private lazy var readingRail = AIReadingScrollbar(axis: .horizontal, owner: self)
+    var isAnswerMarking: (() -> Bool)? {
+        didSet { readingRail.isAnswerMarking = isAnswerMarking }
+    }
 
     init(_ formula: AIReadingDisplayFormulaAttachment) {
         self.formula = formula
@@ -52,6 +56,7 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
         borderType = .noBorder
         scrollerStyle = .legacy
         hasHorizontalScroller = true
+        horizontalScroller = readingRail
         horizontalScroller?.controlSize = .small
         horizontalScrollElasticity = .none
         verticalScrollElasticity = .none
@@ -64,6 +69,8 @@ final class AIReadingDisplayFormulaAttachment: NSTextAttachment {
     }
 
     required init?(coder: NSCoder) { nil }
+
+    func refreshReadingPointer() { readingRail.refreshPointer() }
 
     func place(in rect: NSRect) {
         guard frame != rect else { return }

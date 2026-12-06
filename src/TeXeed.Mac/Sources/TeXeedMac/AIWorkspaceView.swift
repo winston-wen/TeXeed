@@ -837,6 +837,15 @@ enum AIKeychain {
         transcript.isRichText = true
         transcript.linkTextAttributes = [:]
         transcript.delegate = self
+        transcript.usesReadingPointer = true
+        transcript.answerPointerScope = { [weak self] offset in
+            guard let self else { return false }
+            return containsReadingOffset(offset, in: answerSpans) { $0.range }
+        }
+        transcript.headingPointerScope = { [weak self] offset in
+            guard let self else { return false }
+            return containsReadingOffset(offset, in: headingControls) { $0.range }
+        }
         transcript.contextMenu = { [weak self] event in
             guard let self else { return nil }
             if historyOnly { return TeXeedTextContextMenu.atPointer(event.locationInWindow, in: transcript) }
@@ -883,6 +892,7 @@ enum AIKeychain {
         transcript.isVerticallyResizable = true
         transcript.autoresizingMask = [.width]
         reading.hasVerticalScroller = true
+        reading.verticalScroller = AIReadingScrollbar(axis: .vertical, owner: reading)
         reading.drawsBackground = false
         reading.contentView.postsBoundsChangedNotifications = true
         reading.contentView.postsFrameChangedNotifications = true
@@ -2254,6 +2264,7 @@ enum AIKeychain {
         reader.layoutManager?.usesFontLeading = false
         reader.linkTextAttributes = [:]
         reader.delegate = self
+        reader.usesReadingPointer = true
         reader.annotationMarking = transcript.annotationMarking
         reader.contextMenu = { [weak self, weak reader] event in
             guard let reader else { return nil }
@@ -2479,7 +2490,11 @@ enum AIKeychain {
             guard formula.overflows(glyph.width) else { formula.horizontalOffset = 0; return }
             guard glyph.intersects(transcript.visibleRect) else { return }
             let key = ObjectIdentifier(formula)
-            let view = formulaScrollers[key] ?? AIReadingFormulaScrollView(formula)
+            let view = formulaScrollers[key] ?? {
+                let scroller = AIReadingFormulaScrollView(formula)
+                scroller.isAnswerMarking = { [weak transcript] in transcript?.annotationMarking == true }
+                return scroller
+            }()
             let height = formula.bounds.height + AIReadingDisplayFormulaAttachment.scrollBarHeight
             let frame = NSRect(x: glyph.minX, y: glyph.midY - height / 2, width: glyph.width, height: height)
             if view.superview == nil { transcript.addSubview(view) }
@@ -3744,8 +3759,7 @@ enum AIKeychain {
     func beginAnnotation() {
         guard current != nil, revisionSurface == nil,
               current?.turns.contains(where: { !$0.segments.isEmpty && canReferenceAnswer($0) }) == true else { return }
-        transcript.annotationMarking = true
-        for table in tableViews.values { (table.textView as? AIReadingTextView)?.annotationMarking = true }
+        setReadingAnnotationPointer(true)
         onAnnotationModeChanged?()
         window?.makeFirstResponder(transcript)
         showNotice("拖动选择回答中的文字，按 Esc 退出批注模式。")
@@ -3753,11 +3767,28 @@ enum AIKeychain {
 
     func cancelAnnotation() {
         guard transcript.annotationMarking else { return }
-        transcript.annotationMarking = false
-        for table in tableViews.values { (table.textView as? AIReadingTextView)?.annotationMarking = false }
+        setReadingAnnotationPointer(false)
         if status.stringValue == "拖动选择回答中的文字，按 Esc 退出批注模式。" {
             showNotice("")
         }
+    }
+
+    private func containsReadingOffset<T>(_ offset: Int, in spans: [T], range: (T) -> NSRange) -> Bool {
+        var low = 0, high = spans.count
+        while low < high {
+            let mid = (low + high) / 2
+            if range(spans[mid]).location <= offset { low = mid + 1 } else { high = mid }
+        }
+        return low > 0 && NSLocationInRange(offset, range(spans[low - 1]))
+    }
+
+    private func setReadingAnnotationPointer(_ marking: Bool) {
+        transcript.annotationMarking = marking
+        for table in tableViews.values {
+            (table.textView as? AIReadingTextView)?.annotationMarking = marking
+            table.refreshReadingPointer()
+        }
+        for formula in formulaScrollers.values { formula.refreshReadingPointer() }
     }
 
     @objc private func stopAnswerAnnotation() { cancelAnnotation() }
@@ -4580,8 +4611,16 @@ private extension NSAttributedString.Key {
         super.layout()
         onLayout?()
     }
+    var usesReadingPointer = false
+    var answerPointerScope: ((Int) -> Bool)?
+    var headingPointerScope: ((Int) -> Bool)?
+    private var readingPointerArea: NSTrackingArea?
     var annotationMarking = false {
-        didSet { window?.invalidateCursorRects(for: self) }
+        didSet {
+            guard annotationMarking != oldValue, let window else { return }
+            window.invalidateCursorRects(for: self)
+            if NSApp.isActive && window.isKeyWindow { applyReadingPointer(at: window.mouseLocationOutsideOfEventStream) }
+        }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
@@ -4634,9 +4673,41 @@ private extension NSAttributedString.Key {
         if onFormulaScroll?(event) != true { super.scrollWheel(with: event) }
     }
 
-    override func resetCursorRects() {
-        super.resetCursorRects()
-        if annotationMarking { addCursorRect(visibleRect, cursor: .crosshair) }
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        guard usesReadingPointer, readingPointerArea == nil else { return }
+        let area = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .activeInKeyWindow, .cursorUpdate, .mouseMoved],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        readingPointerArea = area
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        if !usesReadingPointer || !applyReadingPointer(at: event.locationInWindow) { super.cursorUpdate(with: event) }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        if usesReadingPointer { applyReadingPointer(at: event.locationInWindow) }
+    }
+
+    @discardableResult
+    private func applyReadingPointer(at windowPoint: NSPoint) -> Bool {
+        guard let superview, hitTest(superview.convert(windowPoint, from: nil)) === self else { return false }
+        let cursor = readingPointer(at: convert(windowPoint, from: nil)).cursor
+        if NSCursor.current !== cursor { cursor.set() }
+        return true
+    }
+
+    func readingPointer(at point: NSPoint) -> AIReadingPointer {
+        let hit = characterIndex(at: point)
+        if annotationMarking, answerPointerScope?(hit ?? characterIndexForInsertion(at: point)) ?? true { return .pen }
+        guard let hit, let storage = textStorage else { return .text }
+        if storage.attribute(.link, at: hit, effectiveRange: nil) != nil ||
+            headingPointerScope?(hit) == true { return .link }
+        if storage.attribute(.texeedFormulaSource, at: hit, effectiveRange: nil) != nil ||
+            storage.attribute(.texeedDisplayFormulaNumber, at: hit, effectiveRange: nil) != nil { return .arrow }
+        return .text
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

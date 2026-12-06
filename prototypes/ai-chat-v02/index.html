@@ -19,6 +19,9 @@
  --serif:"Source Han Serif SC","思源宋体","Noto Serif CJK SC","Songti SC","SimSun",serif;
  --editor-font:"Cascadia Code",Consolas,"Microsoft YaHei",monospace;
  --code-font:"TeXeed Cascadia Mono","Cascadia Mono",Consolas,monospace; --inline-code-padding:4.365px;
+ --reading-pen:url("assets/ui-cursors/pen.svg") 0 0, crosshair;
+ --reading-grab:url("assets/ui-cursors/grab.svg") 16 18, grab;
+ --reading-grabbing:url("assets/ui-cursors/grabbing.svg") 16 18, grabbing;
 }
 * { box-sizing:border-box }
 body { margin:0; background:var(--bg); color:var(--ink); font:var(--font)/1.5 var(--sans) }
@@ -124,9 +127,28 @@ details[open]>summary:before { transform:rotate(90deg) }
 .question-text:empty { display:none }
 .question pre { font-family:var(--code-font) }
 .segments { margin:0; padding:0 }
-.answer { margin-top:-1px; padding:0; overflow-wrap:anywhere }
+.answer { margin-top:-1px; padding:0; overflow-wrap:anywhere; cursor:text }
 .answer, .streaming-answer { margin-right:min(39px,max(0px,calc(100% - 80px))) }
-#thread.answer-marking .answer, #thread.answer-marking .answer * { cursor:crosshair }
+.question-text { cursor:text }
+.sent-summary { cursor:pointer }
+.answer :is(.math,.equation-number) { cursor:default }
+.answer :is(h1,h2,h3,h4,h5,h6,.heading-marker,a,.equation-ref) { cursor:pointer }
+#reader::-webkit-scrollbar,#reader .answer :is(.table-wrap,.equation > .math)::-webkit-scrollbar { cursor:default }
+#thread.answer-marking .answer,#thread.answer-marking .answer *,
+#thread.answer-marking .answer :is(.table-wrap,.equation > .math)::-webkit-scrollbar { cursor:var(--reading-pen) }
+:root[data-reading-thumb] { cursor:default }
+:root[data-reading-thumb="grab"] { cursor:var(--reading-grab) }
+:root[data-reading-thumb="grabbing"] { cursor:var(--reading-grabbing) }
+:root[data-reading-thumb="pen"] { cursor:var(--reading-pen) }
+:root[data-reading-thumb] * { cursor:inherit!important }
+#reader::-webkit-scrollbar-thumb { min-height:24px }
+#reader .has-reading-horizontal-rail::-webkit-scrollbar:horizontal { height:0 }
+.reading-horizontal-rail { position:sticky; left:0; display:block; width:100%; height:8px; overflow:hidden;
+  background:#40383840; cursor:default; user-select:none; touch-action:none }
+.reading-horizontal-rail i { display:block; height:100%; border-radius:2px; background:#f9cc6c59 }
+.scroll-active > .reading-horizontal-rail i { background:#f9cc6cbf }
+#thread.answer-marking .answer .reading-horizontal-rail { cursor:var(--reading-pen) }
+.equation > .math.has-reading-horizontal-rail + .equation-number { margin-bottom:8px }
 .turn-time { color:var(--muted); font:var(--meta-font)/var(--expanded-line) var(--sans); font-variant-numeric:tabular-nums; text-align:left }
 .turn-time time { font-variant-numeric:tabular-nums }
 .sent-time { margin:5.5px 0 0 }

@@ -2498,3 +2498,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### macOS AI 原位整理菜单和锁定内容
 
 段落、段落类型子菜单和锁定内容的文本命令各自使用实测的容器、间距和命中规则。子菜单按工作区边缘翻转，按 Left 返回父项；锁定表格和行间公式只允许复制。 [布局、比较口径与性能样本](../tests/performance-baselines/macos-ai-revision-menus-20261207/)
+
+### macOS AI 阅读区指针与滚动块
+
+普通阅读区按文字、标题或链接、公式或公式号分别选择 I 形、手形或箭头；批注模式只覆盖回答区域和它的内层滚动条。普通滚动块静止和刚按下时为箭头，按住 400 ms 后变为张开的手，移动到两点后为握持手，松开恢复。握持图形从 Windows 应用的矢量轮廓绘制；笔形由 TeXeed 自绘，不嵌入 Windows 的系统位图资源。 [KUMA 指针和批注浮窗实测](../tests/performance-baselines/windows-ai-composer-2235abb6/reading-pointer-annotations.md) · [Mac 读区指针复测](../tests/performance-baselines/macos-ai-reading-pointer-20261207/)

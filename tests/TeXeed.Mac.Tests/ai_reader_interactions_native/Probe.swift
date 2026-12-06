@@ -84,6 +84,119 @@ private struct ReaderProbe {
             trace("PASS \(description), max frame displacement \(shift) pt")
         }
 
+        #if !READER_BASELINE
+        if CommandLine.arguments.contains("--pointers") {
+            let table = try await center(2)
+            let cell = try require(table.textView as? AIReadingTextView, "table text pointer target")
+            let external = try require(outer.verticalScroller as? AIReadingScrollbar, "outer reading rail")
+            let internalTable = try require(table.horizontalScroller as? AIReadingScrollbar, "inner table rail")
+            let formula = try require(views(reader).compactMap { $0 as? AIReadingFormulaScrollView }.first, "wide display formula scroller")
+            let internalFormula = try require(formula.horizontalScroller as? AIReadingScrollbar, "inner formula rail")
+            func point(_ range: NSRange, _ target: AIReadingTextView) throws -> NSPoint {
+                let ink = try box(NSRange(location: range.location, length: 1), in: target)
+                return NSPoint(x: ink.midX, y: ink.midY)
+            }
+            func sample(_ value: String, _ target: AIReadingTextView) throws -> NSPoint {
+                try point(find(value, in: target), target)
+            }
+            let body = try sample("第 2 组说明 34：", reader)
+            let heading = try sample("第 2 组\n", reader)
+            let tableText = try sample("第2表文字", cell)
+            let tableLink = try sample("第2表链接", cell)
+            let tableMath = try require(cell.textStorage, "table formula text storage")
+            var mathRange: NSRange?
+            tableMath.enumerateAttribute(.texeedFormulaSource, in: NSRange(location: 0, length: tableMath.length)) { value, range, stop in
+                if value is String { mathRange = range; stop.pointee = true }
+            }
+            let math = try point(require(mathRange, "table inline math"), cell)
+            try check(reader.readingPointer(at: body) == .text && reader.readingPointer(at: heading) == .link,
+                      "body and heading pointer differ from the reading reference")
+            try check(cell.readingPointer(at: tableText) == .text && cell.readingPointer(at: tableLink) == .link &&
+                      cell.readingPointer(at: math) == .arrow, "table cell, link and inline math pointers diverged")
+            try check([external, internalTable, internalFormula].allSatisfy { $0.idlePointer == .arrow },
+                      "resting scrollbar was not an arrow")
+
+            pane.beginAnnotation()
+            try check(reader.readingPointer(at: body) == .pen && reader.readingPointer(at: heading) == .pen &&
+                      cell.readingPointer(at: tableLink) == .pen && cell.readingPointer(at: math) == .pen,
+                      "answer marking did not override every sample in the answer")
+            try check(external.idlePointer == .arrow && internalTable.idlePointer == .pen && internalFormula.idlePointer == .pen,
+                      "answer marking leaked onto the outer rail or missed an inner rail")
+            pane.cancelAnnotation()
+            try check(reader.readingPointer(at: body) == .text && internalFormula.idlePointer == .arrow,
+                      "ending answer marking did not restore regular cursors")
+            let idle = Date()
+            var states = AIReadingThumbPointer(origin: .zero, now: idle)
+            states.update(position: NSPoint(x: 1.9, y: 1.9), now: idle.addingTimeInterval(0.39))
+            try check(states.phase == .arrow, "motion under two points opened a hand before the hold deadline")
+            states.update(position: .zero, now: idle.addingTimeInterval(0.4))
+            try check(states.phase == .grab, "400 ms hold did not open the hand")
+            states.update(position: NSPoint(x: 0, y: 2), now: idle.addingTimeInterval(0.42))
+            try check(states.phase == .grabbing && states.pointer(marking: true) == .pen, "drag or scope override failed")
+            try check(AIReadingPointer.pen.cursor.image.size == NSSize(width: 32, height: 32) &&
+                      AIReadingPointer.pen.cursor.hotSpot == .zero &&
+                      AIReadingPointer.grab.cursor.hotSpot == NSPoint(x: 16, y: 18) &&
+                      AIReadingPointer.grabbing.cursor.hotSpot == NSPoint(x: 16, y: 18), "portable vector asset metrics")
+
+            func track(_ rail: AIReadingScrollbar, offset: () -> CGFloat, movement: NSPoint,
+                       marking: Bool = false) throws -> [String] {
+                let thumb = rail.rect(for: .knob)
+                try check(rail.isEnabled && !thumb.isEmpty, "cannot hit disabled rail thumb")
+                let p = rail.convert(NSPoint(x: thumb.midX, y: thumb.midY), to: nil)
+                let q = NSPoint(x: p.x + movement.x, y: p.y + movement.y)
+                let started = try mouse(.leftMouseDown, at: p, in: window)
+                var transitions: [AIReadingPointer] = []
+                let first = Timer(timeInterval: 0.10, repeats: false) { _ in
+                    MainActor.assumeIsolated { transitions.append(rail.drawingPointer) }
+                }
+                let second = Timer(timeInterval: 0.48, repeats: false) { _ in
+                    MainActor.assumeIsolated {
+                        transitions.append(rail.drawingPointer)
+                        if let event = try? mouse(.leftMouseDragged, at: q, in: window) { NSApp.postEvent(event, atStart: false) }
+                    }
+                }
+                let third = Timer(timeInterval: 0.55, repeats: false) { _ in
+                    MainActor.assumeIsolated {
+                        transitions.append(rail.drawingPointer)
+                        if let event = try? mouse(.leftMouseUp, at: q, in: window) { NSApp.postEvent(event, atStart: false) }
+                    }
+                }
+                for timer in [first, second, third] { RunLoop.main.add(timer, forMode: .eventTracking) }
+                defer { for timer in [first, second, third] { timer.invalidate() } }
+                let start = offset()
+                rail.mouseDown(with: started)
+                transitions.append(rail.drawingPointer)
+                let expected: [AIReadingPointer] = marking ? [.pen, .pen, .pen, .pen] : [.arrow, .grab, .grabbing, .arrow]
+                try check(transitions == expected && abs(offset() - start) > 1,
+                          "native thumb not moved through \(expected): \(transitions), \(start) → \(offset())")
+                return transitions.map { String(describing: $0) }
+            }
+            let vertical = try track(external, offset: { outer.contentView.bounds.minY }, movement: .init(x: 0, y: -4))
+            _ = try await center(2)
+            let horizontal = try track(internalTable, offset: { table.contentView.bounds.minX }, movement: .init(x: 11, y: 0))
+            pane.beginAnnotation()
+            let formulaThumb = try track(internalFormula, offset: { formula.contentView.bounds.minX }, movement: .init(x: 13, y: 0),
+                                         marking: true)
+            let question = try find("后续问题 3", in: reader)
+            reader.scrollRangeToVisible(question)
+            try check(reader.readingPointer(at: point(question, reader)) == .text,
+                      "answer marking changed the question pointer")
+            let citation = try require(reader.textStorage, "received citation text storage")
+            var citeRange: NSRange?
+            citation.enumerateAttribute(.link, in: NSRange(location: 0, length: citation.length)) { value, range, stop in
+                if (value as? String)?.hasPrefix("texeed-reference:short-3") == true { citeRange = range; stop.pointee = true }
+            }
+            try check(reader.readingPointer(at: point(require(citeRange, "received quote"), reader)) == .link,
+                      "answer marking changed the received reference pointer")
+            pane.cancelAnnotation()
+            try check(composer.string.isEmpty, "reading pointer test changed the composer")
+            let numbers = ["outer": vertical, "table": horizontal, "markedFormula": formulaThumb]
+            print(String(decoding: try JSONSerialization.data(withJSONObject: numbers, options: [.sortedKeys]), as: UTF8.self))
+            withExtendedLifetime(controller) {}
+            return
+        }
+        #endif
+
         let interactionStart = ContinuousClock.now
         var synchronousSelection: Double = 0
         for index in [1, 0, 2, 1] {

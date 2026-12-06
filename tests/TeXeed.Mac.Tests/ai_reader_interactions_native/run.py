@@ -35,13 +35,15 @@ class Responses(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def seed(project, core):
+def seed(project, core, *, pointers=False):
     sections = []
+    long_formula = " + ".join(f"x_{{{index}}}" for index in range(1, 37))
     for i in range(1, 4):
         paragraphs = "\n\n".join(f"第 {i} 组说明 {n}：这里是用于定位的普通正文。" for n in range(35))
         heading = f"## 第 {i} 组"
         reference = fr"\eqref{{wide-{i}}}"
-        formula = fr"$$x_1 + x_2 + x_3\label{{wide-{i}}}$$"
+        equation = long_formula if pointers and i == 2 else "x_1 + x_2 + x_3"
+        formula = fr"$${equation}\label{{wide-{i}}}$$"
         extra_columns = 7 if i == 2 else 0
         headers = ["项目", "公式", "链接", "输入", "空白", "引用"] + ["宽表格额外列"] * extra_columns
         link = f"[第{i}表链接](#missing)"
@@ -63,6 +65,11 @@ def seed(project, core):
     later = [turn(f"short-{i}", f"后续问题 {i}", "后续回答。") for i in range(1, 13)]
     for item in later[:2]:
         item["Collapsed"] = True
+    if pointers:
+        quote = "这里是用于定位的普通正文"
+        later[2]["SentAnnotations"] = [{"Id": "pointer-reference", "Number": 1, "Question": "", "Title": "原文",
+                                        "AnswerAnchor": {"TurnId": "table-long", "SegmentId": "answer", "Quote": quote,
+                                                         "Offset": response.index(quote), "Length": len(quote), "Revision": "original"}}]
     conversation = {"Id": "root", "Title": "本地表格阅读夹具", "Draft": "", "Permission": 2,
                     "Turns": [long_turn] + later}
     notebook = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
@@ -73,6 +80,10 @@ def seed(project, core):
     for source, display in [(f"x+{i}", False) for i in range(1, 4)] + [("x_1 + x_2 + x_3", True)]:
         key = sha256(f"latex-svg-v1\n{display}\n{source}".encode()).hexdigest().upper()
         shutil.copy2(ROOT / "tests/TeXeed.AppTests/Fixtures/eqref/single.svg", cache / (key + ".svg"))
+    if pointers:
+        key = sha256(f"latex-svg-v1\nTrue\n{long_formula}".encode()).hexdigest().upper()
+        svg = (ROOT / "tests/TeXeed.AppTests/Fixtures/eqref/single.svg").read_text()
+        (cache / (key + ".svg")).write_text(svg.replace("69.835802", "1120").replace("71.52657", "1120"))
     return notebook
 
 
@@ -86,6 +97,7 @@ def build(sources, run, baseline=False):
     fonts = probe.parent.parent / "Resources/Assets/Fonts"
     fonts.mkdir(parents=True)
     shutil.copy2(ROOT / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
+    shutil.copytree(ROOT / "prototypes/ai-chat-v02/assets/ui-cursors", fonts.parent / "Cursors")
     (probe.parent.parent / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleIdentifier": "org.texeed.AIReaderProbe", "CFBundleExecutable": probe.name,
         "CFBundlePackageType": "APPL",
@@ -101,9 +113,11 @@ def main():
     parser.add_argument("--bridge", required=True, type=Path)
     parser.add_argument("--output", default=ROOT / "artifacts/reader-interactions", type=Path)
     parser.add_argument("--sources", default=ROOT / "src/TeXeed.Mac/Sources/TeXeedMac", type=Path)
+    parser.add_argument("--binary", type=Path, help="Reuse an already compiled candidate probe")
     parser.add_argument("--measure", type=int, default=0)
     parser.add_argument("--baseline-sources", type=Path)
     parser.add_argument("--baseline-bridge", type=Path)
+    parser.add_argument("--pointers", action="store_true")
     args = parser.parse_args()
     if args.measure and not (args.baseline_sources and args.baseline_bridge):
         parser.error("--measure needs both baseline Swift sources and baseline bridge")
@@ -113,10 +127,13 @@ def main():
     project, core, home = (run / name for name in ("Project", "core", "home"))
     project.mkdir()
     home.mkdir()
-    notebook = seed(project, core)
-    probe = build(args.sources, run / "candidate")
+    notebook = seed(project, core, pointers=args.pointers)
+    probe = args.binary or build(args.sources, run / "candidate")
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    if args.pointers:
+        subprocess.run([probe, project, notebook, "--pointers"], env=env, timeout=55, check=True)
+        return
     if args.measure:
         baseline = build(args.baseline_sources, run / "baseline", baseline=True)
         candidates = [("baseline", baseline, args.baseline_bridge.resolve()), ("candidate", probe, bridge)]

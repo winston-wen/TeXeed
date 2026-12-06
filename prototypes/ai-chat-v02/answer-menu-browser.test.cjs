@@ -6,6 +6,10 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1');
  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copied=value}});state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};const c=current();c.draft='原会话未发送草稿';c.entries=[];c.turns=[{id:'menu-origin',question:'原问题',answer:'第一段包含需要选中的文字。\n\n第二段需要单独复制。\n\n公式 $x+y$。\n\n![示例图](assets/flight-comparison.svg)\n\n| 甲 | 乙 |\n|---|---|\n| 一 | 二 |\n\n# 示例标题',segments:[]}];c.bookmarks=[{id:'old-user-bookmark',kind:'user',name:'旧用户标签',turn:'menu-origin',block:'menu-origin-p0',scope:'block',quote:'第一段',offset:0,offsetVersion:3}];renderConversation();});
  await page.waitForTimeout(350);
+ for(const [selector,expected] of [['#menu-origin-p0 p','text'],['#menu-origin-p2 .math','default'],
+  ['#menu-origin-p5 h1','pointer'],['#menu-origin .question-text','text']]){
+  assert.equal(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).cursor),expected,selector);
+ }
  const answerMenu=page.locator('#answer-menu');
  const second=page.locator('#menu-origin-p1 p');
  await second.scrollIntoViewIfNeeded();
@@ -83,7 +87,9 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
  await menu('#menu-origin-p0 p','single');await page.locator('#bookmark-selection').click();await page.locator('#bookmark-name').fill('选择内容标签');await page.locator('#bookmark-save').click();assert.equal(await page.evaluate(()=>current().bookmarks.some(b=>b.name==='选择内容标签')),true);await page.waitForSelector('.user-bookmark-marker');await page.locator('#bookmark-ball').click();assert.equal(await page.locator('#bookmark-list').getByText('选择内容标签').isVisible(),true);assert.equal(await page.locator('#bookmark-list').getByText('旧用户标签').isVisible(),true);assert.equal(await page.locator('#bookmark-list .bookmark-target').count(),2,'标题与公式不能自动生成书签');await page.locator('#bookmark-ball').click();
  await menu('#menu-origin-p0 p','single');await page.locator('#annotate').click();assert.equal(await page.evaluate(()=>current().entries.length),1);assert.equal(await page.locator('#annotation-editor').isVisible(),true);await page.locator('#send-annotation').click();assert.equal(await page.evaluate(()=>current().entries[0].question),'');assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');
  await menu('#menu-origin-p0 p','single');await page.locator('#annotate').click();assert.equal(await page.locator('#annotation-editor').isVisible(),true);await page.locator('#annotation-input').fill('批注草稿');await page.locator('#send-annotation').click();
- await menu('#menu-origin-p0 p');await page.locator('#annotate').click();assert.equal(await page.evaluate(()=>answerMarking),true);assert.equal(await page.locator('#thread').evaluate(el=>getComputedStyle(el.querySelector('.answer p')).cursor),'crosshair');
+ await menu('#menu-origin-p0 p');await page.locator('#annotate').click();assert.equal(await page.evaluate(()=>answerMarking),true);assert.match(await page.locator('#thread').evaluate(el=>getComputedStyle(el.querySelector('.answer p')).cursor),/pen\.svg/);
+ assert.equal(await page.locator('#menu-origin .question-text').evaluate(el=>getComputedStyle(el).cursor),'text');
+ assert.match(await page.locator('#menu-origin-p5 h1').evaluate(el=>getComputedStyle(el).cursor),/pen\.svg/);
  await menu('#menu-origin-p4 td');assert.ok(Math.abs((await answerMenu.boundingBox()).height-358.125)<.3,'table opens with the inherited reading line height');await page.keyboard.press('Escape');
  await menu('#menu-origin-p0 p');assert.ok(Math.abs((await answerMenu.boundingBox()).height-358.125)<.3,'marking menu uses the reading line height');await page.keyboard.press('Escape');
  assert.equal(await page.evaluate(()=>answerMarking),true,'first Escape closes only the popup');

@@ -24,6 +24,11 @@ extension NSAttributedString.Key {
     private var wheel = AIReadingWheelRouting()
     private var requestedHorizontalOffset: CGFloat = 0
     private var reportedViewport: NSRect = .zero
+    private lazy var readingRail: AIReadingScrollbar = {
+        let scroll = AIReadingScrollbar(axis: .horizontal, owner: self)
+        scroll.isAnswerMarking = { [weak self] in (self?.textView as? AIReadingTextView)?.annotationMarking == true }
+        return scroll
+    }()
     var onVisibleColumnsChanged: (() -> Void)?
 
     init(textView: NSTextView, equalColumns: Bool = false) {
@@ -158,9 +163,14 @@ extension NSAttributedString.Key {
 
     private func updateScrollGeometry() {
         hasHorizontalScroller = documentWidth - viewportWidth >= 0.5
+        if hasHorizontalScroller, horizontalScroller !== readingRail { horizontalScroller = readingRail }
         preferredHeight = textView.frame.height + (hasHorizontalScroller ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: scrollerStyle) : 0)
         tile()
         applyHorizontalOffset()
+    }
+
+    func refreshReadingPointer() {
+        if let scroll = horizontalScroller as? AIReadingScrollbar { scroll.refreshPointer() }
     }
 
     private func naturalWidth(in range: NSRange, content: NSAttributedString) -> CGFloat {
