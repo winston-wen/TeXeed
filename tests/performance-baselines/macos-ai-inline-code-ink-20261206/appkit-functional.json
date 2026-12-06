@@ -1,0 +1,1466 @@
+{
+  "baselineDark": {
+    "active": false,
+    "bitmap": [
+      1740,
+      426
+    ],
+    "capture": [
+      0,
+      77,
+      870,
+      213
+    ],
+    "clicked": [
+      "main.tex:29—31",
+      "main.tex",
+      "links/nested/wide_name_for_split.tex:29—31"
+    ],
+    "dark": true,
+    "drawHeapBytes": 13472,
+    "drawSamplesMs": [
+      2.377958
+    ],
+    "formulaBox": [
+      0,
+      -1.1980000539999964,
+      20.36252,
+      17.096458618999996
+    ],
+    "formulaResolved": true,
+    "heapBytes": 2756592,
+    "rows": {
+      "（": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            247.75400000000002,
+            85.625,
+            19.75,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          247.75400000000002,
+          85.625,
+          19.75,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          93.61200000000001,
+          110.208
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "），": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            388.66415625,
+            85.625,
+            36,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          388.66415625,
+          85.625,
+          36,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          93.612,
+          110.892
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "￼": {
+        "ascent": 18.450037389993668,
+        "attributeBackground": [],
+        "baseline": 109.948000054,
+        "descent": -4.950010031461716,
+        "fixedPitch": false,
+        "font": "IBMPlexSans",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            601.048828125,
+            85.625,
+            20.362520000000018,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          601.048828125,
+          85.625,
+          20.362520000000018,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          109.948000054,
+          109.948000054
+        ],
+        "isLink": false,
+        "leading": 0,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "links/nested/wide_name_for_split.tex:29—31": {
+        "ascent": 13.53515625,
+        "attributeBackground": [
+          64,
+          56,
+          56
+        ],
+        "baseline": 221.25,
+        "descent": -2.953125,
+        "fixedPitch": true,
+        "font": ".AppleSystemUIFontMonospaced-Regular",
+        "foreground": [
+          249,
+          204,
+          108
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            277.998,
+            198.125,
+            363.48046875000006,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          277.998,
+          198.125,
+          363.48046875000006,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          210.1005859375,
+          223.751953125
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          198.125,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "main.tex": {
+        "ascent": 13.53515625,
+        "attributeBackground": [
+          64,
+          56,
+          56
+        ],
+        "baseline": 165,
+        "descent": -2.953125,
+        "fixedPitch": true,
+        "font": ".AppleSystemUIFontMonospaced-Regular",
+        "foreground": [
+          249,
+          204,
+          108
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            56,
+            141.875,
+            69.234375,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          56,
+          141.875,
+          69.234375,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          153.8505859375,
+          165.13671875
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          141.875,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "main.tex:29—31": {
+        "ascent": 13.53515625,
+        "attributeBackground": [
+          64,
+          56,
+          56
+        ],
+        "baseline": 108.75,
+        "descent": -2.953125,
+        "fixedPitch": true,
+        "font": ".AppleSystemUIFontMonospaced-Regular",
+        "foreground": [
+          249,
+          204,
+          108
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            267.504,
+            85.625,
+            121.16015625,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          267.504,
+          85.625,
+          121.16015625,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          97.6005859375,
+          108.955078125
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "readme.rs": {
+        "ascent": 13.53515625,
+        "attributeBackground": [
+          64,
+          56,
+          56
+        ],
+        "baseline": 108.75,
+        "descent": -2.953125,
+        "fixedPitch": true,
+        "font": ".AppleSystemUIFontMonospaced-Regular",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            464.91215625,
+            85.625,
+            77.88867187499994,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          464.91215625,
+          85.625,
+          77.88867187499994,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          98.4208984375,
+          108.88671875
+        ],
+        "isLink": false,
+        "leading": 0,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 0
+      },
+      "加粗强调": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 165,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          85,
+          199,
+          238
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            327.482375,
+            141.875,
+            72,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          327.482375,
+          141.875,
+          72,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          150.024,
+          166.35
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          141.875,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "没有剪切的句号": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 280.5,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            56,
+            254.375,
+            126,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          56,
+          254.375,
+          126,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          265.146,
+          281.778
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          254.375,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      }
+    },
+    "settledMs": 746.79875,
+    "synchronousMs": 19.239708,
+    "visibleControls": 26
+  },
+  "candidateDark": {
+    "active": false,
+    "bitmap": [
+      1740,
+      426
+    ],
+    "capture": [
+      0,
+      77,
+      870,
+      213
+    ],
+    "clicked": [
+      "main.tex:29—31",
+      "main.tex",
+      "links/nested/wide_name_for_split.tex:29—31"
+    ],
+    "dark": true,
+    "drawHeapBytes": 29408,
+    "drawSamplesMs": [
+      3.158792
+    ],
+    "formulaBox": [
+      0,
+      -1.1980000539999964,
+      20.36252,
+      17.096458618999996
+    ],
+    "formulaResolved": true,
+    "heapBytes": 3186784,
+    "rows": {
+      "（": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            247.75400000000002,
+            85.625,
+            18,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          247.75400000000002,
+          85.625,
+          18,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          93.61200000000001,
+          110.208
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "），": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            389.32775000000004,
+            85.625,
+            36,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          389.32775000000004,
+          85.625,
+          36,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          93.612,
+          110.892
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "￼": {
+        "ascent": 18.450037389993668,
+        "attributeBackground": [],
+        "baseline": 109.948000054,
+        "descent": -4.950010031461716,
+        "fixedPitch": false,
+        "font": "IBMPlexSans",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            606.381875,
+            85.625,
+            20.362520000000018,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          606.381875,
+          85.625,
+          20.362520000000018,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          109.948000054,
+          109.948000054
+        ],
+        "isLink": false,
+        "leading": 0,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "links/nested/wide_name_for_split.tex:29—31": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 221.25,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          249,
+          204,
+          108
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            280.613,
+            198.125,
+            344.53125000000006,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          280.613,
+          198.125,
+          344.53125000000006,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          210.244140625,
+          224.39453125
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          198.125,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "main.tex": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 165,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          249,
+          204,
+          108
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            60.365,
+            141.875,
+            65.625,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          60.365,
+          141.875,
+          65.625,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          154.58203125,
+          165.13671875
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          141.875,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "main.tex:29—31": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          249,
+          204,
+          108
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            270.119,
+            85.625,
+            114.84375,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          270.119,
+          85.625,
+          114.84375,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          98.33203125,
+          108.88671875
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "readme.rs": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            469.94075000000004,
+            85.625,
+            73.82812499999994,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          469.94075000000004,
+          85.625,
+          73.82812499999994,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          98.49609375,
+          108.88671875
+        ],
+        "isLink": false,
+        "leading": 0,
+        "line": [
+          14,
+          85.625,
+          842,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 0
+      },
+      "加粗强调": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 165,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          85,
+          199,
+          238
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            332.603,
+            141.875,
+            72,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          332.603,
+          141.875,
+          72,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          150.024,
+          166.35
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          141.875,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "没有剪切的句号": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 280.5,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          255,
+          241,
+          243
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            56,
+            254.375,
+            126,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          56,
+          254.375,
+          126,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          265.146,
+          281.778
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          254.375,
+          842,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      }
+    },
+    "settledMs": 760.670833,
+    "synchronousMs": 21.314916,
+    "visibleControls": 25,
+    "pixels": {
+      "main.tex:29—31": {
+        "surface": [
+          26,
+          81
+        ],
+        "allInk": [
+          43,
+          67
+        ],
+        "typographicInk": [
+          43,
+          63
+        ],
+        "underlineRows": [
+          66,
+          67
+        ],
+        "topPt": 8.5,
+        "bottomPt": 7.0
+      },
+      "readme.rs": {
+        "surface": [
+          26,
+          81
+        ],
+        "allInk": [
+          43,
+          63
+        ],
+        "typographicInk": [
+          43,
+          63
+        ],
+        "underlineRows": [],
+        "topPt": 8.5,
+        "bottomPt": 9.0
+      },
+      "main.tex": {
+        "surface": [
+          138,
+          193
+        ],
+        "allInk": [
+          155,
+          179
+        ],
+        "typographicInk": [
+          155,
+          175
+        ],
+        "underlineRows": [
+          178,
+          179
+        ],
+        "topPt": 8.5,
+        "bottomPt": 7.0
+      }
+    }
+  },
+  "candidateLightNarrow": {
+    "active": false,
+    "bitmap": [
+      1166,
+      540
+    ],
+    "capture": [
+      0,
+      77,
+      583,
+      270
+    ],
+    "clicked": [
+      "main.tex:29—31",
+      "main.tex",
+      "links/nested/wide_name_for_split.tex:29—31"
+    ],
+    "dark": false,
+    "drawHeapBytes": -9168,
+    "drawSamplesMs": [
+      1.155417
+    ],
+    "formulaBox": [
+      0,
+      -1.1980000539999964,
+      20.36252,
+      17.096458618999996
+    ],
+    "formulaResolved": true,
+    "heapBytes": 3204384,
+    "rows": {
+      "（": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          36,
+          41,
+          47
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            247.75400000000002,
+            85.625,
+            18,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          247.75400000000002,
+          85.625,
+          18,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          93.61200000000001,
+          110.208
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          85.625,
+          555,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "），": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          36,
+          41,
+          47
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            389.32775000000004,
+            85.625,
+            36,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          389.32775000000004,
+          85.625,
+          36,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          93.612,
+          110.892
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          85.625,
+          555,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "￼": {
+        "ascent": 18.450037389993668,
+        "attributeBackground": [],
+        "baseline": 138.073000054,
+        "descent": -4.950010031461716,
+        "fixedPitch": false,
+        "font": "IBMPlexSans",
+        "foreground": [
+          36,
+          41,
+          47
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            192.441125,
+            113.75,
+            20.36251999999999,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          192.441125,
+          113.75,
+          20.36251999999999,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          138.073000054,
+          138.073000054
+        ],
+        "isLink": false,
+        "leading": 0,
+        "line": [
+          14,
+          113.75,
+          555,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "links/nested/wide_name_for_split.tex:29—31": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 249.375,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          9,
+          105,
+          218
+        ],
+        "fragmentHits": [
+          true,
+          true
+        ],
+        "fragments": [
+          [
+            280.613,
+            226.25,
+            106.640625,
+            28.125
+          ],
+          [
+            56,
+            254.375,
+            237.890625,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          14,
+          226.25,
+          555,
+          56.25
+        ],
+        "hit": true,
+        "inkY": [
+          238.369140625,
+          252.51953125
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          226.25,
+          555,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "main.tex": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 193.125,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          9,
+          105,
+          218
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            60.365,
+            170,
+            65.625,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          60.365,
+          170,
+          65.625,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          182.70703125,
+          193.26171875
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          170,
+          555,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "main.tex:29—31": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 108.75,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          9,
+          105,
+          218
+        ],
+        "fragmentHits": [
+          true
+        ],
+        "fragments": [
+          [
+            270.119,
+            85.625,
+            114.84375,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          270.119,
+          85.625,
+          114.84375,
+          28.125
+        ],
+        "hit": true,
+        "inkY": [
+          98.33203125,
+          108.88671875
+        ],
+        "isLink": true,
+        "leading": 0,
+        "line": [
+          14,
+          85.625,
+          555,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 1
+      },
+      "readme.rs": {
+        "ascent": 12.98828125,
+        "attributeBackground": [],
+        "baseline": 136.875,
+        "descent": -3.28125,
+        "fixedPitch": true,
+        "font": "CascadiaMono-Regular",
+        "foreground": [
+          36,
+          41,
+          47
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            56,
+            113.75,
+            73.828125,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          56,
+          113.75,
+          73.828125,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          126.62109375,
+          137.01171875
+        ],
+        "isLink": false,
+        "leading": 0,
+        "line": [
+          14,
+          113.75,
+          555,
+          28.125
+        ],
+        "pointSize": 14,
+        "underline": 0
+      },
+      "加粗强调": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 193.125,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          0,
+          107,
+          102
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            332.603,
+            170,
+            72,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          332.603,
+          170,
+          72,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          178.149,
+          194.475
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          170,
+          555,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      },
+      "没有剪切的句号": {
+        "ascent": 15.840032100677488,
+        "attributeBackground": [],
+        "baseline": 336.75,
+        "descent": -2.1600043773651123,
+        "fixedPitch": false,
+        "font": "HiraginoSansGB-W3",
+        "foreground": [
+          36,
+          41,
+          47
+        ],
+        "fragmentHits": [
+          false
+        ],
+        "fragments": [
+          [
+            56,
+            310.625,
+            126,
+            28.125
+          ]
+        ],
+        "glyphs": [
+          56,
+          310.625,
+          126,
+          28.125
+        ],
+        "hit": false,
+        "inkY": [
+          321.396,
+          338.028
+        ],
+        "isLink": false,
+        "leading": 9.000018239021301,
+        "line": [
+          14,
+          310.625,
+          555,
+          28.125
+        ],
+        "pointSize": 18,
+        "underline": 0
+      }
+    },
+    "settledMs": 761.61675,
+    "synchronousMs": 22.506375,
+    "visibleControls": 25,
+    "pixels": {
+      "main.tex:29—31": {
+        "surface": [
+          26,
+          81
+        ],
+        "allInk": [
+          43,
+          67
+        ],
+        "typographicInk": [
+          43,
+          63
+        ],
+        "underlineRows": [
+          66,
+          67
+        ],
+        "topPt": 8.5,
+        "bottomPt": 7.0
+      },
+      "readme.rs": {
+        "surface": [
+          82,
+          137
+        ],
+        "allInk": [
+          99,
+          119
+        ],
+        "typographicInk": [
+          99,
+          119
+        ],
+        "underlineRows": [],
+        "topPt": 8.5,
+        "bottomPt": 9.0
+      },
+      "main.tex": {
+        "surface": [
+          195,
+          250
+        ],
+        "allInk": [
+          212,
+          236
+        ],
+        "typographicInk": [
+          212,
+          232
+        ],
+        "underlineRows": [
+          235,
+          236
+        ],
+        "topPt": 8.5,
+        "bottomPt": 7.0
+      }
+    }
+  }
+}

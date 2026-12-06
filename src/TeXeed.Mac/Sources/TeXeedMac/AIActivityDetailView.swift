@@ -10,7 +10,7 @@ import AppKit
     private var detailHeight: NSLayoutConstraint?
     private var longestLine: CGFloat = 0
     private var contentHeight: CGFloat = 0
-    private let font = NSFont(name: "CascadiaMono-Light", size: 13) ?? .monospacedSystemFont(ofSize: 13, weight: .light)
+    private let font = AIReadingTypography.activityCode
 
     override init(frame: NSRect) {
         super.init(frame: frame)

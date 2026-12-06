@@ -32,7 +32,7 @@ python -m http.server 8766 --directory prototypes/ai-chat-v02
 
 编辑历史可在旧稿的跨轮公式引用旁就地预览保存的编号和公式。切换版本后关闭上一版的预览。 [历史公式浏览器复测](revision-history-equation-browser.test.cjs)
 
-`branching.html` 使用预设答复，不运行模型或附件读取工具。加号菜单区分上传和文件、文件夹引用；输入 `@` 可选择固定示例路径。浏览器只保存引用名称的示例，不能保存或持续读取本机绝对路径，也无法引用空文件夹。原生程序可读取所选路径，具体行为见 `docs/ai-workspace.md`。
+主原型按 Windows 的编辑区和底栏排列引用、附件、模型与发送。引导和排队使用预设答复回放；附件列表只记选中文件的演示名称和大小，不读取文件内容。`branching.html` 另演示上传和文件、文件夹引用、以及 `@` 的固定项目路径。浏览器不能持续读取本机绝对路径，也无法引用空文件夹。原生程序可读取所选路径，见 [AI 工作区](../../docs/ai-workspace.md)。
 
 从 `@` 候选把示例项目文件拖到编辑框，普通拖动保存快照，按 Shift 保存路径引用。浏览器从系统接到的普通文件保留快照。 [拖放与分组复测](branching-references-browser.test.cjs)
 

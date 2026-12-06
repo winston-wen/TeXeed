@@ -12,6 +12,13 @@
   font-weight: 400;
 }
 
+@font-face {
+  font-family: 'TeXeed Cascadia Mono';
+  src: url('fonts/CascadiaMono.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200 700;
+}
+
 :root {
   --reading-face: 'TeXeed Plex Sans', 'TeXeed Hiragino W3', 'Microsoft YaHei', sans-serif;
   --reading-font: 18px;

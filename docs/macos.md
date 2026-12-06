@@ -224,7 +224,9 @@ TeX 项目只剩独立 PDF 时，⌘S 仍保存项目并重新编译。新 PDF �
 
 「↑ 上游会话」打开来源轮次并定位所选段落。「↓ 下游会话」列出该会话的追问，即使只有一项也先显示菜单。会话关系图以工作区标签打开，双击节点可进入对应会话。项目重开恢复关系标签所在栏和各栏活动内容，PDF 与关系图同栏切换时只显示活动页面的正文和状态。历史改名后，已打开的关系图显示最新标题。 [原生会话关系复测](../tests/TeXeed.Mac.Tests/ai_relations_native/run.py)
 
-AI 输入区默认预留三行并显示行号。长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。文字和行号共用 15 点等距更纱黑体 SC，深色优先 Light，浅色用 Regular，缺少字体时使用系统等宽字体。行号沿用输入文字的实际基线。深浅主题实测空白、录入一行和三行、末尾换行及清空，行号位置保持，已录入数字的像素上下边缘与行号重合。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
+AI 输入区默认预留三行并显示行号。长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。文字和行号共用 15 点等距更纱黑体 SC，深色优先 Light，浅色用 Regular。字体未被 AppKit 按名称发现时，可直接读取用户已经放在 `~/Library/Fonts/Sarasa-SuperTTC.ttc` 中的对应字形；不会注册或改动字体。缺少 Sarasa 时使用可用的 Cascadia Code、Consolas 或系统等宽字体。行号沿用输入文字的实际基线。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
+
+AI 阅读区的代码与源码链接使用随应用和原型打包的 Cascadia Mono 2407.024，过程详情使用同一字体的 Light 实例。行内代码底色按折行绘制，两侧间距不加入源码链接的点击范围，也不进入复制内容。 [打包字体许可](../prototypes/ai-chat-v02/fonts/LICENSE-Cascadia.txt)
 
 文字从编辑区左缘后 2 点起笔，右侧留 12 点。正文高过视口时再留 14 点给原生滚动条。拉宽到内容能显示完整，或清空草稿，都会释放额外留白。 [数字折行复测，使用 --numeric-wrap](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
 

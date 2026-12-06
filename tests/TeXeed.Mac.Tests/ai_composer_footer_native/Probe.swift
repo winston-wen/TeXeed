@@ -10,7 +10,7 @@ import Darwin
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(.prohibited)
         Task {
             do {
                 try await run()
@@ -24,19 +24,35 @@ import Darwin
     }
 
     static func run() async throws {
+        let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let baseline = CommandLine.arguments.contains("--record-baseline")
         let capture = CommandLine.arguments.contains("--capture")
+        let timing = CommandLine.arguments.contains("--timing-only")
         let openBytes = heap()
         let openStart = ProcessInfo.processInfo.systemUptime
         let window = FooterTestWindow(contentRect: CGRect(x: -3000, y: 50, width: 850, height: 510),
                                       styleMask: [.titled, .resizable], backing: .buffered, defer: false)
-        let view = AIWorkspaceView(frame: window.contentView!.bounds)
-        window.contentView = view
+        let host = window.contentView!
+        let view = AIWorkspaceView(frame: host.bounds)
+        // A split pane has an independently decided width, unlike a window's intrinsic content size.
+        host.addSubview(view)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        let paneWidth = view.widthAnchor.constraint(equalToConstant: 850)
+        NSLayoutConstraint.activate([paneWidth,
+            view.heightAnchor.constraint(equalToConstant: 510),
+            view.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            view.topAnchor.constraint(equalTo: host.topAnchor)])
+        func resizePane(_ width: CGFloat) {
+            paneWidth.constant = width
+            host.layoutSubtreeIfNeeded()
+        }
+        window.alphaValue = 0
         window.orderBack(nil)
-        let notebook = try JSONDecoder().decode(AINotebook.self, from: Data("""
-          {"activeConversationId":"fixture","conversations":[{"id":"fixture","title":"标签 A","draft":"保留草稿 A-23","turns":[],"selectedModelId":"fixture-a","selectedReasoningEffort":"low","contextUsage":{"model":"fixture-a","display":"10.5%","description":"105 tokens, context 1000"},"permission":"askBeforeShell","references":[],"attachments":[],"children":[]}]}
-          """.utf8))
+        let fixture = Data("""
+          {"activeConversationId":"fixture","conversations":[{"id":"fixture","title":"标签 A","draft":"保留草稿 A-23","turns":[],"selectedModelId":"fixture-a","selectedReasoningEffort":"low","contextUsage":{"model":"fixture-a","display":"10.5%","description":"105 tokens, context 1000"},"permission":"askBeforeShell","references":[{"id":"ref1","title":"引文 A","text":"保留批注","selected":true,"protected":false,"selectionLocked":false,"sources":[],"pdfBlocks":[],"imageCount":0}],"attachments":[{"id":"att1","name":"记录.txt","kind":"reference","selected":true,"fileCount":1,"isFolder":false}],"children":[]}]}
+          """.utf8)
+        let notebook = try JSONDecoder().decode(AINotebook.self, from: fixture)
         let profile = AIProfile(id: "fixture", name: "本地双模型长连接名称用于核对底栏提示", baseUrl: "",
                                 model: "fixture-a", reasoningEffort: "low", kind: "responses")
         let choices = try JSONDecoder().decode([AIModelChoice].self, from: Data("""
@@ -49,10 +65,18 @@ import Darwin
         let editor = try require(descendants(view).compactMap { $0 as? NSTextView }.first { $0.accessibilityLabel() == "AI 对话输入" },
                                  "Missing composer")
         let items: [(id: String, label: String, value: String?)] = [
-            ("add", "添加附件", nil), ("permission", "会话权限", "执行前询问"), ("usage", "上下文使用百分比", "10.5%"),
+            ("add", "添加圈点与对话操作", nil), ("permission", "会话权限", "执行前询问"), ("usage", "上下文使用百分比", "10.5%"),
             ("connection", "当前工作区", profile.name), ("model", "AI 对话模型", "模型 A"), ("effort", "AI 推理强度", "低"),
             ("send", "发送", nil)
         ]
+        func named(_ id: String) -> NSView? {
+            descendants(view).first { $0.accessibilityIdentifier() == id && !$0.isHiddenOrHasHiddenAncestor }
+        }
+        func citeButton(_ prefix: String) throws -> NSButton {
+            try require(descendants(view).compactMap { $0 as? NSButton }.first {
+                !$0.isHiddenOrHasHiddenAncestor && $0.title.hasPrefix(prefix)
+            }, "Missing \(prefix) button")
+        }
         func arrange() {
             view.layoutSubtreeIfNeeded()
             footer.layoutSubtreeIfNeeded()
@@ -72,13 +96,17 @@ import Darwin
         arrange()
         let openSettled = (ProcessInfo.processInfo.systemUptime - openStart) * 1000
         let openControls = descendants(footer).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
+        func visibleCount(_ root: NSView) -> Double {
+            Double(descendants(root).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count)
+        }
         var measurements = ["open": ["layoutMs": openLayout, "settledMs": openSettled,
-                                     "liveBytes": Double(heap() - openBytes), "controls": Double(openControls.count)]]
+                                     "liveBytes": Double(heap() - openBytes), "controls": Double(openControls.count),
+                                     "paneControls": visibleCount(view)]]
         var samples: [[String: Any]] = []
-        for dark in [true, false] {
+        for dark in timing ? [] : [true, false] {
             view.applyTheme(dark: dark)
             for width: CGFloat in [850, 380] {
-                window.setContentSize(NSSize(width: width, height: 510))
+                resizePane(width)
                 arrange()
                 arrange()
                 let image = try snapshot(footer)
@@ -88,7 +116,7 @@ import Darwin
                 for (id, label, expectedValue) in items {
                     let control = try locate(label)
                     let frame = rasterFrame(control, in: footer)
-                    let painted = try require(ink(in: frame, image: image, scale: scale), "No painted pixels for \(label)")
+                    let painted = try require(ink(in: frame, image: image, scale: scale), "No painted pixels for \(label) at \(width) \(frame) in \(footer.bounds), \(control.visibleRect): \(control.stringValue)")
                     let row = frame.midY
                     centers[row, default: []].append(painted.midY)
                     let value = (control as? NSTextField)?.stringValue ?? (control as? NSButton)?.title ?? ""
@@ -116,8 +144,8 @@ import Darwin
                 let spreads = centers.keys.sorted().compactMap { row in centers[row].flatMap { values in
                     (values.max() ?? 0) - (values.min() ?? 0)
                 } }
-                try check(spreads.count == (width == 850 ? 1 : 2), "Footer rows differ")
-                let add = rasterFrame(try locate("添加附件"), in: footer)
+                try check(spreads.count == (width == 850 ? 1 : 2), "Footer rows differ at \(width), actual panel \(view.bounds) footer \(footer.bounds), row centers \(centers.keys.sorted())")
+                let add = rasterFrame(try locate("添加圈点与对话操作"), in: footer)
                 let permission = rasterFrame(try locate("会话权限"), in: footer)
                 let send = rasterFrame(try locate("发送"), in: footer)
                 let model = rasterFrame(try locate("AI 对话模型"), in: footer)
@@ -137,7 +165,7 @@ import Darwin
         for (phase, width) in [("widen", 850.0), ("narrow", 380.0)] {
             let bytes = heap()
             let start = ProcessInfo.processInfo.systemUptime
-            window.setContentSize(NSSize(width: width, height: 510))
+            resizePane(width)
             arrange()
             let layout = (ProcessInfo.processInfo.systemUptime - start) * 1000
             try await Task.sleep(for: .milliseconds(36))
@@ -145,33 +173,128 @@ import Darwin
             let settled = (ProcessInfo.processInfo.systemUptime - start) * 1000
             let delta = heap() - bytes
             let visible = descendants(footer).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }
-            measurements[phase] = ["layoutMs": layout, "settledMs": settled, "liveBytes": Double(delta), "controls": Double(visible.count)]
+            measurements[phase] = ["layoutMs": layout, "settledMs": settled, "liveBytes": Double(delta),
+                                   "controls": Double(visible.count), "paneControls": visibleCount(view)]
         }
-        var sent: String?
-        view.onSend = { sent = $0 }
-        try require(try locate("发送") as? NSButton, "Missing send button").performClick(nil)
-        try check(sent == editor.string, "Send did not deliver the selected draft")
-        var modelAnchor: NSView?
-        view.onModel = { _, anchor in modelAnchor = anchor }
-        let model = try require(try locate("AI 对话模型") as? NSButton, "Missing model button")
-        model.performClick(nil)
-        try check(modelAnchor === model, "Model menu lost its native anchor")
-        var stopped = false
-        view.onStop = { stopped = true }
-        view.setActivity("正在生成", sending: true)
-        arrange()
-        let stop = try require(try locate("停止") as? NSButton, "Missing stop button")
-        if !baseline {
-            let image = try snapshot(footer)
-            let scale = CGFloat(image.pixelsWide) / footer.bounds.width
-            let frame = rasterFrame(stop, in: footer)
-            let glyph = try require(cutout(in: frame, image: image, scale: scale), "Missing stop square")
-            try check(frame.size == CGSize(width: 24, height: 24) && abs(glyph.height - 9) <= 0.5 &&
-                      abs(glyph.midY - frame.midY) < 0.5, "Stop glyph or hit target differs")
+        var geometry: [[String: Any]] = []
+        for width: CGFloat in timing ? [] : [850, 540, 380, 260] {
+            resizePane(width)
+            arrange(); arrange()
+            let reference = try citeButton("引用")
+            let attachment = try citeButton("附件")
+            let guide = try require(named("TeXeed.AI.Steer"), "Missing guide")
+            let queue = try require(named("TeXeed.AI.Enqueue"), "Missing queue")
+            let lines = try require(named("TeXeed.AIComposerLineNumbers"), "Missing ruler")
+            let editorBox = named("TeXeed.AI.ComposerEditor")
+            let editorFrame = rasterFrame(editorBox ?? editor.enclosingScrollView!, in: view)
+            let guideFrame = rasterFrame(guide, in: view)
+            let queueFrame = rasterFrame(queue, in: view)
+            let refFrame = rasterFrame(reference, in: view)
+            let attachmentFrame = rasterFrame(attachment, in: view)
+            let footerFrame = rasterFrame(footer, in: view)
+            let rulerFrame = rasterFrame(lines, in: view)
+            let modelFrame = rasterFrame(try locate("AI 对话模型"), in: view)
+            let sendFrame = rasterFrame(try locate("发送"), in: view)
+            let addFrame = rasterFrame(try locate("添加圈点与对话操作"), in: view)
+            let panel = named("TeXeed.AI.ComposerPanel")
+            if !baseline {
+                try check(panel != nil && footer.isDescendant(of: panel!) && editor.isDescendant(of: panel!) &&
+                          reference.isDescendant(of: footer) && attachment.isDescendant(of: footer) &&
+                          refFrame.minY >= editorFrame.maxY && refFrame.minX < attachmentFrame.minX,
+                          "References/attachments are not in the footer after the editor")
+                try check(addFrame.minX == 32 && abs(guideFrame.maxX - (width - 26)) <= 0.25 &&
+                          guideFrame.size == CGSize(width: 24, height: 24) &&
+                          queueFrame.size == CGSize(width: 24, height: 24) &&
+                          guideFrame.midX == queueFrame.midX && guideFrame.minY - editorFrame.minY == 8 &&
+                          queueFrame.minY - guideFrame.maxY == 7 &&
+                          abs(rulerFrame.minX - 21) <= 0.25 && rulerFrame.width == 33 &&
+                          abs(footerFrame.maxY - view.bounds.height) <= 0.25,
+                          "Composer shell axes do not match Windows source: add \(addFrame), editor \(editorFrame), guide \(guideFrame), queue \(queueFrame), rule \(rulerFrame), footer \(footerFrame)")
+                if width < 420 {
+                    try check(modelFrame.minY > refFrame.minY && modelFrame.midY == sendFrame.midY, "Narrow compact model/send did not move below references")
+                } else {
+                    try check(modelFrame.midY == refFrame.midY && modelFrame.midY == sendFrame.midY, "Normal compact threshold moved model unexpectedly at \(width)")
+                }
+                try check(abs(view.bounds.width - width) < 0.1 && abs(footerFrame.width - (width - 36)) < 0.1,
+                          "Composer controls expanded the pane beyond requested width")
+            }
+            try check(reference.title == "引用 · 1" && attachment.title == "附件 · 1", "Lost reference or attachment count")
+            geometry.append(["width": width, "editor": dimensions(editorFrame), "ruler": dimensions(rulerFrame),
+                             "references": dimensions(refFrame), "attachments": dimensions(attachmentFrame),
+                             "footer": dimensions(footerFrame), "guide": dimensions(guideFrame), "queue": dimensions(queueFrame),
+                             "add": dimensions(addFrame), "send": dimensions(sendFrame), "model": dimensions(modelFrame),
+                             "inFooter": reference.isDescendant(of: footer)])
         }
-        stop.performClick(nil)
-        try check(stopped && editor.string == notebook.conversations[0].draft, "Stopping changed the draft or missed the action")
-        let output = try JSONSerialization.data(withJSONObject: ["samples": samples, "measurements": measurements], options: [.sortedKeys])
+        if !timing {
+            var referenceAnchor: NSView?
+            var attachmentAnchor: NSView?
+            view.onReferences = { referenceAnchor = $0 }
+            view.onAttachments = { attachmentAnchor = $0 }
+            let reference = try citeButton("引用")
+            let attachment = try citeButton("附件")
+            reference.performClick(nil)
+            attachment.performClick(nil)
+            try check(referenceAnchor === reference && attachmentAnchor === attachment, "Moved buttons lost their popover anchors")
+            let footerBeforeNotice = rasterFrame(footer, in: view)
+            view.showNotice("活动状态不应插入底部工具栏")
+            arrange(); arrange()
+            if !baseline {
+                let notice = try require(named("TeXeed.AI.ComposerNotice"), "Nonempty notice row is missing")
+                let panel = try require(named("TeXeed.AI.ComposerPanel"), "Composer panel is missing")
+                try check(rasterFrame(notice, in: view).maxY <= rasterFrame(panel, in: view).minY &&
+                          rasterFrame(footer, in: view) == footerBeforeNotice, "Notice changed footer geometry or overlaps the composer")
+            }
+            view.showNotice("")
+            arrange()
+            if !baseline { try check(named("TeXeed.AI.ComposerNotice") == nil, "Empty status row kept space") }
+            try check(window.firstResponder === editor && editor.selectedRange() == selected, "Reference, attachment, or status UI lost editor focus/selection")
+            var sent: String?
+            view.onSend = { sent = $0 }
+            try require(try locate("发送") as? NSButton, "Missing send button").performClick(nil)
+            try check(sent == editor.string, "Send did not deliver the selected draft")
+            var modelAnchor: NSView?
+            view.onModel = { _, anchor in modelAnchor = anchor }
+            let model = try require(try locate("AI 对话模型") as? NSButton, "Missing model button")
+            model.performClick(nil)
+            try check(modelAnchor === model, "Model menu lost its native anchor")
+            var stopped = false
+            view.onStop = { stopped = true }
+            view.setActivity("正在生成", sending: true)
+            arrange()
+            let stop = try require(try locate("停止") as? NSButton, "Missing stop button")
+            if !baseline {
+                let image = try snapshot(footer)
+                let scale = CGFloat(image.pixelsWide) / footer.bounds.width
+                let frame = rasterFrame(stop, in: footer)
+                let glyph = try require(cutout(in: frame, image: image, scale: scale), "Missing stop square")
+                try check(frame.size == CGSize(width: 24, height: 24) && abs(glyph.height - 9) <= 0.5 &&
+                          abs(glyph.midY - frame.midY) < 0.5, "Stop glyph or hit target differs")
+            }
+            stop.performClick(nil)
+            try check(stopped && editor.string == notebook.conversations[0].draft, "Stopping changed the draft or missed the action")
+            view.setActivity("", sending: false)
+            var backed = try require(JSONSerialization.jsonObject(with: fixture) as? [String: Any], "Malformed fixture")
+            var conversations = try require(backed["conversations"] as? [[String: Any]], "Missing fixture conversations")
+            conversations[0]["followUps"] = ["paused": false, "canDispatch": true, "items": [
+                ["id":"queued", "kind":"queue", "prompt":"下一条草稿", "state":"pending", "entryCount":0]
+            ]]
+            backed["conversations"] = conversations
+            let queuedNotebook = try JSONDecoder().decode(AINotebook.self, from: JSONSerialization.data(withJSONObject: backed))
+            view.show(queuedNotebook, replaceDraft: false)
+            arrange(); arrange()
+            let queuePanel = try require(named("TeXeed.AI.FollowUps"), "Missing pending queue panel")
+            if !baseline {
+                let editorBox = try require(named("TeXeed.AI.ComposerEditor"), "Missing editor box")
+                let panel = try require(named("TeXeed.AI.ComposerPanel"), "Missing composer box")
+                try check(queuePanel.isDescendant(of: panel) && rasterFrame(queuePanel, in: view).maxY <= rasterFrame(editorBox, in: view).minY,
+                          "Queued message dock is not the first part of the shared composer")
+            }
+            try check(editor.string == notebook.conversations[0].draft && window.firstResponder === editor &&
+                      editor.selectedRange() == selected, "Queued message panel lost the pending draft or selection")
+        }
+        try check(!NSApp.isActive, "The native probe activated itself")
+        let output = try JSONSerialization.data(withJSONObject: ["samples": samples, "measurements": measurements, "geometry": geometry,
+            "foregroundUnchanged": NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground], options: [.sortedKeys])
         FileHandle.standardOutput.write(output + Data([10]))
         window.close()
     }

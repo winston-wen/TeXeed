@@ -37,11 +37,18 @@ import AppKit
         guard let container = editor.textContainer else { return }
         let layout = AIComposerLayoutManager()
         layout.usesFontLeading = false
+        layout.delegate = layout
         container.replaceLayoutManager(layout)
         container.lineFragmentPadding = Self.fragmentInset
         container.widthTracksTextView = false
         layout.onEdit = { [weak self] firstChanged in self?.draftChanged(at: firstChanged) }
         documentView = editor
+    }
+
+    func applyFontMetrics(_ font: NSFont) {
+        guard let editor = documentView as? NSTextView,
+              let layout = editor.layoutManager as? AIComposerLayoutManager else { return }
+        layout.matchedBaseline = AIComposerTypography.baseline(for: font)
     }
 
     override func tile() {
@@ -119,8 +126,17 @@ import AppKit
     }
 }
 
-@MainActor private final class AIComposerLayoutManager: NSLayoutManager {
+@MainActor private final class AIComposerLayoutManager: NSLayoutManager, @preconcurrency NSLayoutManagerDelegate {
     var onEdit: ((Int) -> Void)?
+    var matchedBaseline: CGFloat?
+
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
+                       lineFragmentUsedRect used: UnsafeMutablePointer<NSRect>, baselineOffset offset: UnsafeMutablePointer<CGFloat>,
+                       in textContainer: NSTextContainer, forGlyphRange range: NSRange) -> Bool {
+        guard let matchedBaseline, abs(fragment.pointee.height - AIComposerLineNumbers.lineHeight) < 0.01 else { return false }
+        offset.pointee = matchedBaseline
+        return true
+    }
 
     override func processEditing(for textStorage: NSTextStorage, edited editMask: NSTextStorageEditActions,
                                  range newCharRange: NSRange, changeInLength delta: Int, invalidatedRange invalidatedCharRange: NSRange) {

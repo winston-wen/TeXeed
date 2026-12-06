@@ -136,7 +136,8 @@ enum AIKeychain {
     private var revisionResize: Task<Void, Never>?
     private let composer = AIComposer()
     private let composerLines = AIComposerLineNumbers(scrollView: nil, orientation: .verticalRuler)
-    private weak var composerEditorArea: NSView?
+    private weak var composerPanel: NSView?
+    private weak var composerDivider: NSView?
     private var composerHeight: NSLayoutConstraint?
     private var requestedComposerHeight = AIComposerLineNumbers.defaultEditorHeight
     private var followUps: AIFollowUpQueueView?
@@ -438,6 +439,7 @@ enum AIKeychain {
 
     override func setFrameSize(_ newSize: NSSize) {
         if newSize.width != bounds.width {
+            composerFooter?.refreshSize(panelWidth: newSize.width)
             if practiceWidthAnchor == nil, let editor = window?.firstResponder as? NSTextView,
                let field = editor.enclosingScrollView?.superview as? AIPracticeMultiline,
                field.isDescendant(of: self), let anchor = practiceReadingAnchor() {
@@ -471,13 +473,14 @@ enum AIKeychain {
         }
         revisionSurface?.applyTheme(palette)
         bookmarkShelf?.applyTheme(palette)
-        composer.backgroundColor = palette.sidebar
-        if let composerEditorArea { paint(composerEditorArea, palette.sidebar) }
+        let paper = composerPaper
+        composer.backgroundColor = paper
+        if let composerPanel { paint(composerPanel, paper) }
+        updateComposerDivider(focused: window?.firstResponder === composer)
         composer.textColor = palette.ink
         composer.insertionPointColor = palette.ink
-        let regular = NSFont(name: "Sarasa Mono SC", size: 15)
-        let font = (dark ? NSFont(name: "Sarasa Mono SC Light", size: 15) : nil)
-            ?? regular ?? .monospacedSystemFont(ofSize: 15, weight: .regular)
+        let font = AIComposerTypography.font(dark: dark)
+        (composer.enclosingScrollView as? AIComposerViewport)?.applyFontMetrics(font)
         composer.font = font
         var typing = composer.typingAttributes
         typing[.font] = font
@@ -486,11 +489,11 @@ enum AIKeychain {
         composer.typingAttributes = typing
         composerLines.labelFont = font
         composerLines.ink = palette.muted
-        composerLines.paper = palette.sidebar
+        composerLines.paper = paper
         composerLines.needsDisplay = true
         for label in [status, contextUsage, connectionName] { label.textColor = palette.muted }
         for button in [modelButton, effortButton, sendButton, steerButton, queueButton, stopButton, addAttachment, attachmentsButton, referencesButton, relationButton, sourceButton, downstreamButton, permissionButton] {
-            button.contentTintColor = button === sendButton || button === stopButton ? palette.accent : palette.muted
+            button.contentTintColor = button === sendButton || button === stopButton ? composerFocus : palette.muted
         }
         renderTranscript(scrollToEnd: false)
     }
@@ -555,9 +558,9 @@ enum AIKeychain {
         }
         if replacingConversation { composer.resetDraftUndo() }
         composer.isEditable = next != nil && !savingFollowUps
-        referencesButton.title = "引用" + (next?.references.isEmpty == false ? " · \(next!.references.count)" : "")
+        referencesButton.title = "引用 · \(next?.references.count ?? 0)"
         let attachmentCount = next?.attachments.reduce(0) { $0 + $1.badgeCount } ?? 0
-        attachmentsButton.title = attachmentCount == 0 ? "附件" : "附件 · \(attachmentCount)"
+        attachmentsButton.title = "附件 · \(attachmentCount)"
         bookmarkShelf?.update(next, liveTurn: bookmarkableLiveTurn)
         permissionButton.title = next?.permission.label ?? "只读"
         permissionButton.toolTip = next?.permission.description
@@ -580,7 +583,7 @@ enum AIKeychain {
     func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil,
                      continuingPractice: Bool = false) {
         practiceProgress = sending && continuingPractice ? text : nil
-        status.stringValue = practiceProgress == nil ? text : ""
+        showNotice(practiceProgress == nil ? text : "")
         let previousSending = isSending
         if sending && !previousSending {
             cancelPracticeUnlock()
@@ -637,7 +640,7 @@ enum AIKeychain {
                 practiceProgress = phase
                 practicePanels[turn]?.setReplyProgress(phase, palette: palette)
             } else {
-                status.stringValue = progress.text ?? ""
+                showNotice(progress.text ?? "")
             }
         case "delta", "activity":
             guard let id = progress.id else { return }
@@ -883,16 +886,43 @@ enum AIKeychain {
         readerSurface.addSubview(foldOverlay)
         if historyOnly { return }
 
-        let references = NSStackView(views: [referencesButton, attachmentsButton, NSView()])
-        references.orientation = .horizontal
-        references.spacing = 12
-        references.edgeInsets = NSEdgeInsets(top: 3, left: 10, bottom: 2, right: 8)
-        references.alignment = .centerY
-        attach(references, to: root)
+        let notice = NSStackView(views: [status])
+        notice.orientation = .horizontal
+        notice.edgeInsets = NSEdgeInsets(top: 4, left: 26, bottom: 0, right: 22)
+        notice.setAccessibilityIdentifier("TeXeed.AI.ComposerNotice")
+        notice.isHidden = true
+        attach(notice, to: root)
+        status.lineBreakMode = .byWordWrapping
+        status.maximumNumberOfLines = 2
+
+        let panel = NSView()
+        panel.setAccessibilityIdentifier("TeXeed.AI.ComposerPanel")
+        attach(panel, to: root)
+        composerPanel = panel
+        let divider = NSView()
+        composerDivider = divider
+        let composerContent = NSStackView()
+        composerContent.orientation = .vertical
+        composerContent.alignment = .leading
+        composerContent.spacing = 0
+        for view in [divider, composerContent] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            panel.addSubview(view)
+        }
+        NSLayoutConstraint.activate([
+            divider.topAnchor.constraint(equalTo: panel.topAnchor),
+            divider.leadingAnchor.constraint(equalTo: panel.leadingAnchor),
+            divider.trailingAnchor.constraint(equalTo: panel.trailingAnchor),
+            divider.heightAnchor.constraint(equalToConstant: 1),
+            composerContent.topAnchor.constraint(equalTo: divider.bottomAnchor),
+            composerContent.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 21),
+            composerContent.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -15),
+            composerContent.bottomAnchor.constraint(equalTo: panel.bottomAnchor)
+        ])
+        composer.onFocusChanged = { [weak self] focused in self?.updateComposerDivider(focused: focused) }
 
         let input = AIComposerViewport()
         let editorArea = NSView()
-        composerEditorArea = editorArea
         input.translatesAutoresizingMaskIntoConstraints = false
         editorArea.addSubview(input)
         NSLayoutConstraint.activate([
@@ -915,18 +945,32 @@ enum AIKeychain {
         composer.setAccessibilityLabel("AI 对话输入")
         input.attach(composer)
         composerLines.attach(to: composer, in: input)
-        let followUpButtons = NSStackView(views: [steerButton, queueButton, NSView()])
-        followUpButtons.orientation = .vertical
-        followUpButtons.alignment = .centerX
-        followUpButtons.edgeInsets = NSEdgeInsets(top: 8, left: 0, bottom: 0, right: 8)
-        followUpButtons.widthAnchor.constraint(equalToConstant: 37).isActive = true
+        AIComposerFooterIcon.install(AIComposerFooterIcon.steer, on: steerButton)
+        AIComposerFooterIcon.install(AIComposerFooterIcon.enqueue, on: queueButton)
+        let followUpButtons = NSView()
+        followUpButtons.setAccessibilityIdentifier("TeXeed.AI.ComposerActions")
+        for button in [steerButton, queueButton] {
+            button.translatesAutoresizingMaskIntoConstraints = false
+            followUpButtons.addSubview(button)
+        }
+        NSLayoutConstraint.activate([
+            followUpButtons.widthAnchor.constraint(equalToConstant: 35),
+            steerButton.trailingAnchor.constraint(equalTo: followUpButtons.trailingAnchor, constant: -11),
+            steerButton.topAnchor.constraint(equalTo: followUpButtons.topAnchor, constant: 8),
+            queueButton.trailingAnchor.constraint(equalTo: steerButton.trailingAnchor),
+            queueButton.topAnchor.constraint(equalTo: steerButton.bottomAnchor, constant: 7),
+            queueButton.bottomAnchor.constraint(lessThanOrEqualTo: followUpButtons.bottomAnchor)
+        ])
         let editor = NSStackView(views: [editorArea, followUpButtons])
         editor.alignment = .top
         editor.spacing = 0
-        attach(editor, to: root)
-        composerStack = root
+        editor.setAccessibilityIdentifier("TeXeed.AI.ComposerEditor")
+        attach(editor, to: composerContent)
+        composerStack = composerContent
         composerRow = editor
-        followUpButtons.heightAnchor.constraint(equalTo: editorArea.heightAnchor).isActive = true
+        let actionHeight = followUpButtons.heightAnchor.constraint(equalTo: editorArea.heightAnchor)
+        actionHeight.priority = .defaultHigh
+        actionHeight.isActive = true
         mentions.attach(to: self, above: editorArea)
         mentions.onChoose = { [weak self] in self?.insertMention($0) }
         composer.mentionKey = { [weak self] in self?.mentions.handle($0) ?? false }
@@ -940,9 +984,9 @@ enum AIKeychain {
         resize.translatesAutoresizingMaskIntoConstraints = false
         addSubview(resize, positioned: .above, relativeTo: root)
         NSLayoutConstraint.activate([
-            resize.topAnchor.constraint(equalTo: editorArea.topAnchor),
-            resize.leadingAnchor.constraint(equalTo: editorArea.leadingAnchor),
-            resize.trailingAnchor.constraint(equalTo: editorArea.trailingAnchor),
+            resize.topAnchor.constraint(equalTo: editor.topAnchor),
+            resize.leadingAnchor.constraint(equalTo: editor.leadingAnchor),
+            resize.trailingAnchor.constraint(equalTo: editor.trailingAnchor),
             resize.heightAnchor.constraint(equalToConstant: 4)
         ])
         resize.onDrag = { [weak self] delta in
@@ -952,23 +996,29 @@ enum AIKeychain {
             requestedComposerHeight = composerHeight.constant
         }
 
-        for label in [status, contextUsage, connectionName] {
-            label.font = .systemFont(ofSize: 11)
-            label.lineBreakMode = .byTruncatingTail
-        }
+        status.font = .systemFont(ofSize: 11)
+        contextUsage.font = .systemFont(ofSize: 11)
+        connectionName.lineBreakMode = .byTruncatingTail
         connectionName.font = .systemFont(ofSize: 13)
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        connectionName.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        connectionName.widthAnchor.constraint(lessThanOrEqualToConstant: 118).isActive = true
+        connectionName.setContentCompressionResistancePriority(.init(249), for: .horizontal)
         contextUsage.setAccessibilityLabel("上下文使用百分比")
         connectionName.setAccessibilityLabel("当前工作区")
         AIComposerFooterIcon.install(AIComposerFooterIcon.add, on: addAttachment)
         AIComposerFooterIcon.install(AIComposerFooterIcon.send, on: sendButton)
         AIComposerFooterIcon.install(AIComposerFooterIcon.stop, on: stopButton)
-        let footer = AIComposerFooter(left: [addAttachment, permissionButton], status: status,
-                                      right: [contextUsage, connectionName, modelButton, effortButton, stopButton, sendButton])
+        for button in [referencesButton, attachmentsButton] {
+            button.font = .systemFont(ofSize: 13)
+            button.heightAnchor.constraint(equalToConstant: 24).isActive = true
+        }
+        referencesButton.setAccessibilityIdentifier("TeXeed.AI.References")
+        attachmentsButton.setAccessibilityIdentifier("TeXeed.AI.Attachments")
+        let footer = AIComposerFooter(left: [addAttachment, permissionButton, referencesButton, attachmentsButton],
+                                      right: [contextUsage, connectionName, modelButton, effortButton, stopButton, sendButton],
+                                      connection: connectionName, permission: permissionButton, model: modelButton, effort: effortButton)
         composerFooter = footer
-        attach(footer, to: root)
+        attach(footer, to: composerContent)
+        footer.refreshSize(panelWidth: bounds.width)
         bookmarkShelf?.onOpen = { [weak self] bookmark in self?.openBookmark(bookmark) }
         bookmarkShelf?.onEdit = { [weak self] action in self?.onBookmarkAction?(action) }
         modelButton.setAccessibilityLabel("AI 对话模型")
@@ -978,13 +1028,6 @@ enum AIKeychain {
             button.font = .systemFont(ofSize: 13)
             button.cell?.lineBreakMode = .byTruncatingTail
             button.heightAnchor.constraint(equalToConstant: 24).isActive = true
-        }
-        for (button, minimum, maximum) in [(modelButton, 94.0, 190.0), (effortButton, 48.0, 112.0), (permissionButton, 65.0, 122.0)] {
-            let width = button.widthAnchor.constraint(greaterThanOrEqualToConstant: minimum)
-            width.priority = .defaultLow
-            width.isActive = true
-            button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            button.widthAnchor.constraint(lessThanOrEqualToConstant: maximum).isActive = true
         }
         modelButton.fire = { [weak self] in if let self { onModel?(.model, modelButton) } }
         effortButton.fire = { [weak self] in if let self { onModel?(.effort, effortButton) } }
@@ -1290,6 +1333,7 @@ enum AIKeychain {
         clearDisplayFormulaScrollers()
         formulaWidthAnchor = nil
         transcript.hasAnswerCodeBlocks = false
+        transcript.hasAnswerInlineCode = false
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
         let savedSelection = transcript.selectedRange()
@@ -2471,6 +2515,16 @@ enum AIKeychain {
             output.append(text)
         }
 
+        func appendCodePadding(_ color: NSColor, _ style: [NSAttributedString.Key: Any]) {
+            var padding: [NSAttributedString.Key: Any] = [
+                .font: AIReadingTypography.inlineCodePaddingFont,
+                .texeedAnswerInlineCode: color,
+                .texeedAnswerCodePadding: true
+            ]
+            padding[.paragraphStyle] = style[.paragraphStyle]
+            output.append(NSAttributedString(string: "\u{2002}", attributes: padding))
+        }
+
         func appendText(_ raw: NSRange, _ style: [NSAttributedString.Key: Any]) {
             guard !markdownStyles.isEmpty else { appendTextRun(raw, style); return }
             var first = 0
@@ -2490,6 +2544,9 @@ enum AIKeychain {
                 let upper = min(end, item.end)
                 if !item.kind.contains(.hidden) {
                     var rendered = readingMarkupStyle(item.kind, from: style)
+                    if item.kind.contains(.code), !item.kind.contains(.codeBlock) {
+                        (nested ?? transcript).hasAnswerInlineCode = true
+                    }
                     if item.kind.contains(.code), rendered[.link] == nil, onOpenSourceReference != nil,
                        item.start >= 0, item.end <= source.length,
                        let reference = AIChatSourceReference(source.substring(with: NSRange(location: item.start, length: item.length))) {
@@ -2497,7 +2554,10 @@ enum AIKeychain {
                         rendered[.foregroundColor] = palette.accent
                         rendered[.underlineStyle] = NSUnderlineStyle.single.rawValue
                     }
+                    let codePaper = rendered[.texeedAnswerInlineCode] as? NSColor
+                    if start == item.start, let codePaper { appendCodePadding(codePaper, rendered) }
                     appendTextRun(NSRange(location: start, length: upper - start), rendered)
+                    if upper == item.end, let codePaper { appendCodePadding(codePaper, rendered) }
                 }
                 cursor = upper
             }
@@ -2732,6 +2792,7 @@ enum AIKeychain {
                 let buffer = NSMutableAttributedString()
                 output = buffer
                 nested = view.textView as? AIReadingTextView
+                nested?.hasAnswerInlineCode = false
                 let cellParagraph = NSMutableParagraphStyle()
                 cellParagraph.minimumLineHeight = AIReadingTypography.lineHeight
                 var cellRanges: [[AIReadingTable.Cell]] = []
@@ -2842,7 +2903,7 @@ enum AIKeychain {
                 paragraph.tailIndent = min(0, paragraph.tailIndent) - 14
                 style[.paragraphStyle] = paragraph
             } else {
-                style[.backgroundColor] = palette.panel
+                style[.texeedAnswerInlineCode] = palette.panel
             }
         } else if kind.contains(.italic), let font = base[.font] as? NSFont {
             style[.font] = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask)
@@ -4093,7 +4154,25 @@ enum AIKeychain {
         reading.reflectScrolledClipView(clip)
     }
 
-    func showNotice(_ message: String) { status.stringValue = message }
+    func showNotice(_ message: String) {
+        guard status.stringValue != message else { return }
+        status.stringValue = message
+        status.toolTip = message.isEmpty ? nil : message
+        status.superview?.isHidden = message.isEmpty
+    }
+
+    private var composerPaper: NSColor {
+        palette.dark ? NSColor(srgbRed: 51 / 255, green: 44 / 255, blue: 44 / 255, alpha: 1)
+            : NSColor(srgbRed: 240 / 255, green: 242 / 255, blue: 245 / 255, alpha: 1)
+    }
+
+    private var composerFocus: NSColor {
+        palette.dark ? NSColor(srgbRed: 201 / 255, green: 121 / 255, blue: 140 / 255, alpha: 1) : palette.accent
+    }
+
+    private func updateComposerDivider(focused: Bool) {
+        if let composerDivider { paint(composerDivider, focused ? composerFocus : palette.practiceGuide) }
+    }
     func focusComposer() { window?.makeFirstResponder(composer) }
 
     func updateBranchNavigation(_ conversations: [AIConversationRelation]) {
@@ -4228,6 +4307,8 @@ private extension NSAttributedString.Key {
 
 private extension NSAttributedString.Key {
     static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
+    static let texeedAnswerInlineCode = Self("TeXeed.AIAnswerInlineCode")
+    static let texeedAnswerCodePadding = Self("TeXeed.AIAnswerCodePadding")
 }
 
 @MainActor final class AIReadingTextView: NSTextView {
@@ -4247,15 +4328,21 @@ private extension NSAttributedString.Key {
     var onRevisionLockedInsert: ((Bool) -> Bool)?
 
     var hasAnswerCodeBlocks = false
+    var hasAnswerInlineCode = false
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
-        guard hasAnswerCodeBlocks, let layoutManager, let textContainer, let textStorage else { return }
+        guard hasAnswerInlineCode || hasAnswerCodeBlocks,
+              let layoutManager, let textContainer, let textStorage else { return }
         let origin = textContainerOrigin
         let local = rect.offsetBy(dx: -origin.x, dy: -origin.y)
         let drawn = layoutManager.glyphRange(forBoundingRectWithoutAdditionalLayout: local, in: textContainer)
         guard drawn.length > 0 else { return }
         let visible = layoutManager.characterRange(forGlyphRange: drawn, actualGlyphRange: nil)
+        if hasAnswerInlineCode {
+            drawInlineCodeSurfaces(in: visible, using: layoutManager, container: textContainer, storage: textStorage)
+        }
+        guard hasAnswerCodeBlocks else { return }
         textStorage.enumerateAttribute(.texeedAnswerCodeBlock, in: visible) { attribute, range, _ in
             guard let paper = attribute as? NSColor,
                   let style = textStorage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle
@@ -4269,6 +4356,30 @@ private extension NSAttributedString.Key {
             let surface = NSRect(x: left, y: first.minY + origin.y, width: max(0, right - left), height: last.maxY - first.minY)
             paper.setFill()
             NSBezierPath(roundedRect: surface, xRadius: 8, yRadius: 8).fill()
+        }
+    }
+
+    private func drawInlineCodeSurfaces(in visible: NSRange, using layout: NSLayoutManager,
+                                        container: NSTextContainer, storage: NSTextStorage) {
+        let origin = textContainerOrigin
+        let font = AIReadingTypography.code
+        let aboveBaseline = (font.ascender + font.descender) / 2
+        let halfHeight = AIReadingTypography.lineHeight / 2
+        storage.enumerateAttribute(.texeedAnswerInlineCode, in: visible) { value, range, _ in
+            guard let paper = value as? NSColor else { return }
+            let code = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            paper.setFill()
+            layout.enumerateLineFragments(forGlyphRange: code) { fragment, _, _, line, _ in
+                let glyphs = NSIntersectionRange(line, code)
+                guard glyphs.length > 0 else { return }
+                let sides = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                let baseline = fragment.minY + layout.location(forGlyphAt: glyphs.location).y
+                // Center on the code face's typographic box, not on TextKit's
+                // taller body run. The rounded surface does not change hit ranges.
+                let background = NSRect(x: sides.minX + origin.x, y: baseline - aboveBaseline - halfHeight + origin.y,
+                                        width: sides.width, height: 2 * halfHeight)
+                NSBezierPath(roundedRect: background, xRadius: 4, yRadius: 4).fill()
+            }
         }
     }
 
@@ -4484,7 +4595,7 @@ private extension NSAttributedString.Key {
             } else if let control = values[.texeedTableControlSource] as? String {
                 customized = true
                 output.appendText(control)
-            } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil {
+            } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil || values[.texeedAnswerCodePadding] != nil {
                 customized = true
             } else if let copy = values[.texeedReferenceCopy] as? String, let link = values[.link] as? String,
                       values[.texeedSentCitation] == nil || coversSentCitation(selection, at: selection.location + range.location, in: storage) {
@@ -4569,6 +4680,7 @@ private extension NSAttributedString.Key {
     var attachmentProject: ExplorerPreferences?
     var mentionKey: ((NSEvent) -> Bool)?
     var endMentions: (() -> Void)?
+    var onFocusChanged: ((Bool) -> Void)?
     private let draftUndo = UndoManager()
 
     override var undoManager: UndoManager? { draftUndo }
@@ -4601,9 +4713,17 @@ private extension NSAttributedString.Key {
         super.keyDown(with: event)
     }
 
+    override func becomeFirstResponder() -> Bool {
+        let accepts = super.becomeFirstResponder()
+        if accepts { onFocusChanged?(true) }
+        return accepts
+    }
+
     override func resignFirstResponder() -> Bool {
         endMentions?()
-        return super.resignFirstResponder()
+        let resigns = super.resignFirstResponder()
+        if resigns { onFocusChanged?(false) }
+        return resigns
     }
 
     override func paste(_ sender: Any?) {

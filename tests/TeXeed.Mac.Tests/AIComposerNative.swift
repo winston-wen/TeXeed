@@ -60,8 +60,8 @@ private struct ComposerProbe {
             layout.ensureLayout(for: container)
         }
         func resize(to width: CGFloat) {
-            // The line ruler and adjacent steering column are outside the measured text viewport.
-            window.setContentSize(NSSize(width: width + ruler.ruleThickness + 37, height: 510))
+            // The panel margins, line ruler and steering column are outside the measured text viewport.
+            window.setContentSize(NSSize(width: width + ruler.ruleThickness + 21 + 15 + 35, height: 510))
             arrange()
         }
         func replace(_ text: String) {
@@ -139,17 +139,26 @@ private struct ComposerProbe {
             replace("")
             let cleared = snapshot()
             evidence[theme] = ["empty": empty, "filled": filled, "narrow": narrow, "wide": wide,
+                               "font": editor.font?.fontName ?? "",
                                "cleared": cleared, "scroll": scrolled,
                                "bottom": bottom, "scrollLabels": scrollLabels, "bottomLabels": bottomLabels, "verticalViewport": insets,
                                "viewportWithTrailingNewline": [threeWithTrailingNewline, fourWithTrailingNewline]]
             guard !recordOnly else { continue }
-            try check(editor.font?.fontName.hasPrefix("Sarasa-Mono-SC") == true, "This Windows comparison requires Sarasa Mono SC")
+            let expectedFace = dark ? "Sarasa-Mono-SC-Light" : "Sarasa-Mono-SC-Regular"
+            try check(editor.font?.fontName == expectedFace && ruler.labelFont?.fontName == expectedFace,
+                      "This Windows comparison requires the same Sarasa Mono SC face for the text and gutter")
             try check(empty["viewport"] as? CGFloat == 308 && filled["viewport"] as? CGFloat == 308 &&
                       threeWithTrailingNewline == 308 && fourWithTrailingNewline == 294,
                       "Overflow did not use only the rows needed, including a trailing insertion row")
             try check(filled["firstX"] as? [CGFloat] == [2, 9.5, 17] &&
                       filled["bodyBaselines"] as? [CGFloat] == filled["rulerBaselines"] as? [CGFloat],
                       "Numeric glyph leading or the shared text and gutter baseline changed")
+            let expectedBaselines = [15.44, 35.44, 55.44]
+            for measured in [empty["rulerBaselines"], filled["bodyBaselines"], cleared["rulerBaselines"]] {
+                let actual = (measured as? [CGFloat]) ?? []
+                try check(actual.count == 3 && zip(actual, expectedBaselines).allSatisfy { abs($0 - $1) <= 0.01 },
+                          "Text or reserved line numbers do not match the native Windows baseline")
+            }
             try check(narrow["viewport"] as? CGFloat == 294 && narrow["lineStarts"] as? [Int] == [0, 36, 72, 108, 144] &&
                       narrow["labels"] as? [Int] == [1] && scrolled == 25,
                       "Narrow numeric wrap, logical numbering or scrolling differs")

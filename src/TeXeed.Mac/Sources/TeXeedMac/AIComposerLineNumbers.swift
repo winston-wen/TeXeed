@@ -83,7 +83,8 @@ import CoreText
         let trailingLogicalLine = lineStarts[last] == storage.length
         if trailingLogicalLine && tail.height > 0 {
             // TextKit lays out the insertion row even when there is no glyph to supply its baseline.
-            let baseline = layout.defaultBaselineOffset(for: font) + max(0, tail.height - layout.defaultLineHeight(for: font))
+            let baseline = (abs(tail.height - Self.lineHeight) < 0.01 ? AIComposerTypography.baseline(for: font) : nil)
+                ?? (layout.defaultBaselineOffset(for: font) + max(0, tail.height - layout.defaultLineHeight(for: font)))
             append(last, at: tail, baseline: baseline)
             finalVisibleLine = (tail, baseline)
         }

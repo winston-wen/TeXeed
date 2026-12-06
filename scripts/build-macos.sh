@@ -42,6 +42,7 @@ cp THIRD-PARTY-NOTICES.md licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.
     "$bundle/Contents/Resources/Licenses/"
 cp -R licenses/PDFium licenses/pdfium-binaries-LICENSE.txt "$bundle/Contents/Resources/Licenses/"
 cp src/TeXeed.App/Assets/Fonts/{IBMPlexSans-Regular.otf,LICENSE-IBM-Plex.txt} "$bundle/Contents/Resources/Assets/Fonts/"
+cp prototypes/ai-chat-v02/fonts/{CascadiaMono.ttf,LICENSE-Cascadia.txt} "$bundle/Contents/Resources/Assets/Fonts/"
 cp -R examples/ResearchNote prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
 find "$bundle/Contents/Resources/ResearchNote" -name .texeed -type d -prune -exec rm -rf {} +
 

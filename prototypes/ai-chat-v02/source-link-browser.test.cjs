@@ -28,6 +28,11 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     const row = page.locator('#source-lines .source-line.selected');
     const visibleLinks = page.locator('.answer .file-link');
     assert.deepEqual(await visibleLinks.allTextContents(), ['main.tex','main.tex:17','sections\\intro.md:17—20']);
+    assert.deepEqual(await visibleLinks.first().evaluate(async node => {
+      const faces = await document.fonts.load('14px "TeXeed Cascadia Mono"', node.textContent);
+      return [getComputedStyle(node).fontFamily.includes('TeXeed Cascadia Mono'),
+        faces.some(face => face.status === 'loaded'), getComputedStyle(node).paddingLeft];
+    }), [true, true, '0px']);
     await visibleLinks.first().click();
     assert.equal(await opened.isVisible(), true);
     assert.equal(await row.count(), 0, 'Opening without a line must not select a line.');

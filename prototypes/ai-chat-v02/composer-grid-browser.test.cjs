@@ -111,7 +111,7 @@ async function checkNumericWrap(page) {
 }
 
 async function checkFooterIcons(page) {
-  for (const [id, size] of [['options-button', 16], ['send', 14]]) {
+  for (const [id, size] of [['options-button', 16], ['composer-steer', 16], ['composer-enqueue', 16], ['send', 14]]) {
     const [button, glyph, stroke] = await page.locator('#' + id).evaluate(control => {
       const icon = control.querySelector('svg');
       return [control.getBoundingClientRect().toJSON(), icon.getBoundingClientRect().toJSON(),
@@ -120,6 +120,66 @@ async function checkFooterIcons(page) {
     assert.deepEqual([button.width, button.height, glyph.width, glyph.height, stroke], [24, 24, size, size, 1.6]);
     assert(Math.abs(button.top + button.height / 2 - glyph.top - glyph.height / 2) < 0.25);
   }
+}
+
+async function checkPanelGuides(page, width) {
+  const geometry = await page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const panel = rect('.composer-shell'), editor = rect('.composer-shell > .code-editor');
+    const gutter = rect('.composer-shell .line-numbers'), first = rect('#composer-steer');
+    const second = rect('#composer-enqueue'), footer = rect('.composer-toolbar');
+    const primary = rect('.composer-primary'), secondary = rect('.composer-secondary');
+    const send = rect('#send');
+    return {
+      margins: [editor.left - panel.left, panel.right - editor.right],
+      gutter: [gutter.width, gutter.right - rect('#composer').left],
+      actions: [first.top - editor.top, second.top - first.bottom, first.right - send.right, second.right - send.right],
+      footer: [footer.height, primary.top - footer.top, primary.left - editor.left, editor.right - send.right],
+      rows: [primary.top, secondary.top],
+      controls: [...document.querySelectorAll('.composer-primary > *,.models > *,.composer-output > *')]
+        .filter(el => el.getClientRects().length).map(el => el.id)
+    };
+  });
+  assert.deepEqual(geometry.margins, [21, 15]);
+  assert.deepEqual(geometry.gutter, [33, 0]);
+  assert.deepEqual(geometry.actions, [8, 7, 0, 0]);
+  const compact = width < 440;
+  assert.deepEqual(geometry.footer, [compact ? 65 : 39, 4, 11, 11]);
+  assert.equal(geometry.rows[1] - geometry.rows[0], compact ? 26 : 0);
+  assert.deepEqual(geometry.controls, ['options-button', 'permission', 'entries-button', 'attachments-button',
+    'context-usage', 'composer-workspace', 'model', 'effort', 'send']);
+  await page.locator('#attachments-button').click();
+  await page.locator('#prototype-attachments').setInputFiles({ name: 'draft.txt', mimeType: 'text/plain', buffer: Buffer.from('sample') });
+  assert.equal(await page.locator('#attachments-button').textContent(), '附件 · 1');
+  assert.match(await page.locator('#attachments-list').textContent(), /draft\.txt/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#attachments-dialog').evaluate(dialog => dialog.open), false);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'attachments-button');
+}
+
+async function checkBusyControls(page) {
+  const field = page.locator('#composer');
+  await page.clock.install();
+  await field.fill('发送第一轮');
+  await page.locator('#send').click();
+  await page.locator('#stop').waitFor({state: 'visible'});
+  assert.equal(await page.locator('#model').isDisabled(), true);
+  assert.equal(await page.locator('#permission').isDisabled(), true);
+  assert.equal(await page.locator('#options-button').isEnabled(), true);
+  await field.fill('补充做法');
+  await page.locator('#composer-steer').click();
+  assert.equal(await field.inputValue(), '');
+  assert.match(await page.locator('#thread').textContent(), /已引导当前任务：补充做法/);
+  await field.fill('排在下一轮');
+  await page.locator('#composer-enqueue').click();
+  assert.match(await page.locator('#composer-queue-items').textContent(), /排在下一轮/);
+  await field.fill('不应该清空这份未发送草稿');
+  await page.clock.runFor(1800);
+  await page.waitForFunction(() => current().turns.at(-1)?.prompt === '排在下一轮');
+  assert.equal(await page.locator('#composer-follow-ups').isHidden(), true);
+  assert.equal(await field.inputValue(), '不应该清空这份未发送草稿');
+  await page.locator('#stop').click();
+  assert.equal(await page.locator('#composer-enqueue').isDisabled(), true);
 }
 
 (async () => {
@@ -137,23 +197,23 @@ async function checkFooterIcons(page) {
       if (width === 1200) await checkNumericWrap(page);
       await page.locator('#composer').fill('保留这份草稿');
       await checkFooterIcons(page);
+      await checkPanelGuides(page, width);
       await page.reload();
       assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
+      assert.equal(await page.locator('#attachments-button').textContent(), '附件 · 1');
       const coords = await page.evaluate(() => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         const composer = rect('.composer-shell');
-        const text = document.querySelector('.question-text');
-        const range = document.createRange();
-        range.selectNodeContents(text);
         return { left: composer.left, right: composer.right, bottom: composer.bottom, chatBottom: rect('#chat').bottom,
-          readBottom: rect('#reader').bottom, top: composer.top, inputLeft: rect('#composer').left,
-          firstLeft: range.getClientRects()[0].left, radius: getComputedStyle(document.querySelector('.composer-shell')).borderRadius };
+          readBottom: rect('#reader').bottom, top: composer.top,
+          inputLeft: rect('#composer').left + parseFloat(getComputedStyle(document.querySelector('#composer')).paddingLeft),
+          radius: getComputedStyle(document.querySelector('.composer-shell')).borderRadius };
       });
       assert.equal(coords.left, 0);
       assert.equal(coords.right, width);
       assert.equal(coords.bottom, coords.chatBottom);
       assert(coords.readBottom <= coords.top + 1);
-      assert(Math.abs(coords.inputLeft - coords.firstLeft) < 2, JSON.stringify(coords));
+      assert.equal(coords.inputLeft - coords.left, 21 + 33 + 2);
       assert.equal(coords.radius, '0px');
       await page.locator('.composer-resize').focus();
       await page.keyboard.press('ArrowUp');
@@ -164,6 +224,7 @@ async function checkFooterIcons(page) {
       assert.equal(await page.locator('#composer').evaluate(field => field.clientHeight), 60);
       assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
       assert.deepEqual(errors, []);
+      if (width === 1200) await checkBusyControls(page);
       await page.close();
     }
     console.log('PASS composer grid, painted line numbers, resize and persistent drafts');

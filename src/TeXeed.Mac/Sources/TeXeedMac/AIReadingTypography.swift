@@ -6,7 +6,27 @@ enum AIReadingTypography {
     static let bodySize: CGFloat = 18
     static let chatBubble = "💬"
     static let lineHeight: CGFloat = 28.125
-    static let code = NSFont(name: "CascadiaMono", size: 14) ?? .monospacedSystemFont(ofSize: 14, weight: .regular)
+    static let code = codeFont(size: 14)
+    static let activityCode = codeFont(size: 13, light: true)
+    static let inlineCodeSidePadding: CGFloat = 4.365
+    static let inlineCodePaddingFont = NSFont(name: "ArialMT", size: 2 * inlineCodeSidePadding)
+        ?? .systemFont(ofSize: 2 * inlineCodeSidePadding)
+
+    private static let codeFaces: [NSFontDescriptor] = {
+        guard let file = Bundle.main.url(forResource: "CascadiaMono", withExtension: "ttf", subdirectory: "Assets/Fonts")
+        else { return [] }
+        return CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [NSFontDescriptor] ?? []
+    }()
+
+    private static func codeFont(size: CGFloat, light: Bool = false) -> NSFont {
+        let name = light ? "CascadiaMono-Regular_Light" : "CascadiaMono-Regular"
+        if let descriptor = codeFaces.first(where: { $0.object(forKey: .name) as? String == name }) {
+            let font = CTFontCreateWithFontDescriptor(descriptor as CTFontDescriptor, size, nil) as NSFont
+            if font.fontName == name { return font }
+        }
+        return NSFont(name: light ? "CascadiaMono-Light" : name, size: size)
+            ?? .monospacedSystemFont(ofSize: size, weight: light ? .light : .regular)
+    }
     static func emphasisColor(dark: Bool) -> NSColor {
         let rgb = dark ? (85.0, 199.0, 238.0) : (0.0, 107.0, 102.0)
         return NSColor(srgbRed: rgb.0 / 255, green: rgb.1 / 255, blue: rgb.2 / 255, alpha: 1)
