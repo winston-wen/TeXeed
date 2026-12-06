@@ -436,7 +436,7 @@ internal static partial class Program
         {
             if (BelongsToBlockingForm(conversation, entry)) continue;
             var reference = entry.HasReference && entry.ReferenceSelected &&
-                (AiSessionExcerptReferences.IsPendingReference(conversation, entry) || entry.ReferenceSelection == true);
+                AiSessionExcerptReferences.IsPendingReference(conversation, entry);
             var attachment = attachments.TryGetValue(entry.Id, out var prepared);
             if (!reference && !attachment) continue;
             if (entry.HasUnresolvedAttachmentMetadata)
@@ -482,12 +482,15 @@ internal static partial class Program
         {
             conversation.Id, conversation.Title, conversation.Draft, conversation.SelectedModelId, conversation.SelectedReasoningEffort,
             conversation.ModelPreferenceExplicit, conversation.Permission, conversation.ParentConversationId, conversation.BranchAnchor, conversation.LastSentAt,
+            BranchTablePreview = conversation.Id == (renderedConversationId ?? book.ActiveConversationId) ||
+                conversation.Id == branchConversationId ? DraftBranchTablePreview(conversation) : null,
             conversation.Bookmarks, conversation.BookmarkSort, conversation.BookmarkBallX, conversation.BookmarkBallY,
             ContextUsage = conversation.ContextUsage is { } usage ? ContextUsageSnapshot(usage) : null,
             PendingRevision = PendingRevisionClarification(conversation),
             Children = BranchLinks(book, conversation),
             References = conversation.Entries.Select((entry, index) => (entry, number: index + 1))
-                .Where(item => item.entry.HasReference).Select(item => ReferenceSnapshot(book, conversation, item.entry,
+                .Where(item => item.entry.HasReference && AiSessionExcerptReferences.IsPendingReference(conversation, item.entry))
+                .Select(item => ReferenceSnapshot(book, conversation, item.entry,
                     readingNumber: (item.entry.AnswerAnchor is not null || item.entry.PdfBlocks.Count > 0 || item.entry.Sources.Count > 0) &&
                         item.entry.State is not ("已完成" or "提交中") ? item.number : null)),
             Attachments = AttachmentSnapshot(conversation),

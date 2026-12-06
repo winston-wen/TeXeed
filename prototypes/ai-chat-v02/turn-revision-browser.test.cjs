@@ -407,7 +407,7 @@ async function checkCaretBlink(page,editor,dir){
   if(dir)await versions.screenshot({path:path.join(dir,'history.png')});
   await versions.getByRole('button',{name:'关闭'}).click();await versions.waitFor({state:'detached'});
   await page.locator('#thread [data-open-child="'+child+'"]').click();await page.locator('#composer').fill('请继续这处追问');await page.locator('#send').click();
-  await page.waitForSelector('[data-back-origin]');await page.locator('[data-back-origin]').click();
+  await page.locator('#branch-upstream').click();
   assert.match(await page.locator('#up .answer').innerText(),/核对提示后恢复密钥/);
   assert.deepEqual(await page.evaluate(()=>state.conversations.find(c=>c.branchSource).inheritedContext),baseSnapshot);
   await page.evaluate(()=>{

@@ -2,22 +2,8 @@ import AppKit
 import Darwin
 
 @MainActor private final class ProbeWindow: TeXeedWindow {
-    private var sheetRequest: (window: NSWindow, completion: ((NSApplication.ModalResponse) -> Void)?)?
-    override var attachedSheet: NSWindow? { sheetRequest?.window }
-
-    override func beginSheet(_ sheetWindow: NSWindow, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil) {
-        // Exercise preview construction and its local controls while keeping both windows hidden.
-        sheetRequest = (sheetWindow, handler)
-    }
-
     override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {}
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
-
-    func completeCapturedSheet() {
-        let completion = sheetRequest?.completion
-        sheetRequest = nil
-        completion?(.cancel)
-    }
 }
 
 @main @MainActor private enum Probe {
@@ -184,9 +170,14 @@ import Darwin
         var sizes: [String: [String: [Double]]] = [:]
         var geometry: [String: [String: [Double]]] = [:]
         func horizontal(_ rect: NSRect) -> [Double] { [rect.minX, rect.maxX, rect.width] }
-        for width in [620, 430, 513, 323] {
-            window.setContentSize(NSSize(width: width, height: 810))
+        func resizePane(_ width: Int) {
+            // A narrow grid is smaller than AppKit permits a titled window to be.
+            pane.autoresizingMask = []
+            pane.setFrameSize(NSSize(width: width, height: 810))
             host.layoutSubtreeIfNeeded()
+        }
+        for width in [620, 430, 513, 323] {
+            resizePane(width)
             try await Task.sleep(for: .milliseconds(120))
             var measurements: [String: [Double]] = [:]
             var positions = ["pane": horizontal(pane.convert(pane.bounds, to: nil)),
@@ -205,14 +196,13 @@ import Darwin
                     let expected = min(CGFloat(sample.width), CGFloat(width - 135))
                     try check(abs(box.minX - pane.convert(pane.bounds, to: nil).minX - 56) < 0.5 &&
                               abs(size.width - expected) < 0.5 && abs(box.width - expected) < 0.5,
-                              "Picture did not stay in the Windows-aligned answer lane at \(width): \(box)")
+                              "Picture did not stay in the Windows-aligned answer lane at \(width): \(box); expected \(expected), viewport \(positions), window \(window.frame), text container \(String(describing: reader.textContainer?.size))")
                 }
             }
             sizes[String(width)] = measurements
             geometry[String(width)] = positions
         }
-        window.setContentSize(NSSize(width: 430, height: 810))
-        host.layoutSubtreeIfNeeded()
+        resizePane(430)
         try await Task.sleep(for: .milliseconds(120))
         for sample in [localWithAlt, localWithoutAlt] {
             let wide = try require(sizes["620"]?[sample.kind]?.first, "Missing 620 size")
@@ -256,17 +246,29 @@ import Darwin
         let picture = try require(locate(localWithAlt), "Missing image for single-click preview")
         try center(picture.range, reader: reader, scroll: scroll)
         reader.setSelectedRange(NSRange(location: 0, length: 0))
-        window.makeFirstResponder(reader)
+        _ = window.makeFirstResponder(reader)
         let picturePoint = try centerPoint(picture.range, reader: reader)
         NSApp.postEvent(try mouse(at: picturePoint, in: window, type: .leftMouseUp), atStart: true)
+        var result: Result<[Double], Error>?
+        let timer = Timer(timeInterval: 0.08, repeats: false) { _ in
+            MainActor.assumeIsolated {
+                guard let modal = NSApp.modalWindow else { return }
+                result = Result {
+                    try check(modal.parent === window && modal.sheetParent == nil && !window.isKeyWindow &&
+                              modal.title == localWithAlt.alternative, "Preview must be the owned active dialog")
+                    return try verifyPreview(modal, size: NSSize(width: localWithAlt.width, height: localWithAlt.height))
+                }
+                do { try key("\u{1b}", code: 53, in: modal) }
+                catch { NSApp.stopModal(); result = .failure(error) }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .modalPanel)
         reader.mouseDown(with: try mouse(at: picturePoint, in: window, type: .leftMouseDown))
-        try await until("native image preview sheet") { window.attachedSheet?.title == localWithAlt.alternative }
-        let sheet = try require(window.attachedSheet, "Missing preview sheet")
-        try check(!sheet.isVisible, "The preview escaped its hidden host")
-        let previewScales = try await verifyPreview(sheet, size: NSSize(width: localWithAlt.width, height: localWithAlt.height))
-        window.completeCapturedSheet()
+        timer.invalidate()
+        let previewScales = try require(result, "Missing preview dialog").get()
         try await until("preview closure and restored reading focus") {
-            window.attachedSheet == nil && window.firstResponder === reader
+            NSApp.modalWindow == nil && window.firstResponder === reader &&
+                reader.selectedRange() == NSRange(location: picture.range.location, length: 0)
         }
 
         func invoke(_ name: String, for sample: Fixture.Picture) throws {
@@ -326,9 +328,8 @@ import Darwin
         let sourceBox = try glyphBox(returned.range, reader: reader)
         let viewport = scroll.documentVisibleRect
         try check(reader.selectedRange().length == 0, "Returning to an image unexpectedly selected it")
-        try check(!window.isVisible && NSApp.activationPolicy() == .prohibited &&
-                  NSWorkspace.shared.frontmostApplication?.processIdentifier != ProcessInfo.processInfo.processIdentifier,
-                  "Offscreen fixture became visible or active")
+        try check(NSApp.modalWindow == nil && window.childWindows?.contains(where: { $0.title == localWithAlt.alternative }) != true,
+                  "The preview remained active or owned after dismissal")
         let report: [String: Any] = ["pixels": pictureColors, "sizesAtWindowWidth": sizes, "geometry": geometry,
                                      "dataFallback": inline.quote,
                                      "menu": expectedMenu, "previewWidths": previewScales, "clipboards":
@@ -340,18 +341,19 @@ import Darwin
         withExtendedLifetime(setup.controller) {}
     }
 
-    private static func verifyPreview(_ sheet: NSWindow, size: NSSize) async throws -> [Double] {
-        let content = try require(sheet.contentView, "Missing preview contents")
+    private static func verifyPreview(_ modal: NSWindow, size: NSSize) throws -> [Double] {
+        let content = try require(modal.contentView, "Missing preview contents")
         content.layoutSubtreeIfNeeded()
         let stack = try require(content.subviews.compactMap { $0 as? NSStackView }.first, "Missing preview toolbar")
         let scale = try require(stack.arrangedSubviews.compactMap { $0 as? NSTextField }.first, "Missing preview scale")
-        let labels = stack.arrangedSubviews.map { ($0 as? NSButton)?.title ?? ($0 === scale ? "scale" : "") }
+        let labels = stack.arrangedSubviews.map { slot in
+            slot === scale ? "scale" : views(slot).compactMap { $0 as? NSButton }.first?.title ?? ""
+        }
         try check(labels == ["−", "scale", "+", "适应", "100%", "关闭"], "Wrong image preview toolbar: \(labels)")
+        try check((modal.firstResponder as? NSButton)?.title == "关闭", "The modal did not focus 关闭 first")
         let scroll = try require(content.subviews.compactMap { $0 as? NSScrollView }.first, "Missing preview zoom viewport")
         let image = try require(scroll.documentView?.subviews.compactMap { $0 as? NSImageView }.first, "Missing preview PNG")
-        try await until("initial preview fit") {
-            image.frame.width > 0 && image.frame.width < size.width && !scale.stringValue.isEmpty
-        }
+        try check(image.frame.width > 0 && image.frame.width < size.width && !scale.stringValue.isEmpty, "Missing initial preview fit")
         let fitted = image.frame.width
         func press(_ title: String) throws {
             let button = try require(views(content).compactMap { $0 as? NSButton }.first { $0.title == title },
@@ -361,6 +363,7 @@ import Darwin
         }
         try press("100%")
         try check(image.frame.size == size && scroll.hasHorizontalScroller && scroll.hasVerticalScroller &&
+                  scroll.horizontalScroller is AIReadingScrollbar && scroll.verticalScroller is AIReadingScrollbar &&
                   image.frame.width > scroll.contentSize.width && image.frame.height > scroll.contentSize.height,
                   "Actual-size image did not overflow independently in both axes")
         let clip = scroll.contentView
@@ -370,9 +373,9 @@ import Darwin
         try press("−")
         let down = image.frame.width
         try check(down == size.width / 1.25, "Preview minus step differs")
-        try key("+", code: 69, in: sheet)
+        try key("+", code: 69, in: modal)
         try check(image.frame.width == size.width, "Preview keyboard plus step differs")
-        try key("-", code: 78, in: sheet)
+        try key("-", code: 78, in: modal)
         try check(image.frame.width == down, "Preview keyboard minus step differs")
         for _ in 0..<20 { try press("+") }
         let maximum = image.frame.width

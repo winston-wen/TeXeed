@@ -289,6 +289,7 @@ enum AIKeychain {
         var offset: Int
         let key: TableIdentity
         let view: AIReadingTable
+        var draftOrigin = false
     }
 
     private struct PracticePlacement {
@@ -555,7 +556,7 @@ enum AIKeychain {
         let replacingConversation = next?.id != current?.id
         let transcriptChanged = replacingConversation || next?.turns != current?.turns ||
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
-            next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
+            next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
             cancelWidthReadingRestore()
             ReadingAutoScroll.stop(in: reading)
@@ -1643,8 +1644,7 @@ enum AIKeychain {
             slot.maximumLineHeight = slot.minimumLineHeight
             append("\n", [.font: bodyFont, .paragraphStyle: slot, .texeedBranchMarker: true])
             let paragraph = NSMutableParagraphStyle()
-            let isDisplay = anchor.previewKind == "formula" &&
-                (anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\["))
+            let isDisplay = anchor.previewKind == "formula" && anchor.previewSource?.isEmpty == false
             paragraph.minimumLineHeight = AIReadingTypography.lineHeight
             paragraph.firstLineHeadIndent = isDisplay ? 97 : 20
             paragraph.headIndent = paragraph.firstLineHeadIndent
@@ -1652,7 +1652,13 @@ enum AIKeychain {
             paragraph.paragraphSpacing = 30
             var source = body
             source[.paragraphStyle] = paragraph
-            appendQuotedPreview(anchor, to: result, attributes: source, scrollDisplay: true)
+            if let table = current?.branchTablePreview {
+                var numbering = [Int](repeating: 0, count: 6)
+                appendAnswer(turn: "@draft-origin", turnNumber: 0, headingNumbers: &numbering, segment: table, links: [],
+                             fields: [], practice: nil, revision: nil, to: result, attributes: source, draftOrigin: true)
+            } else {
+                appendQuotedPreview(anchor, to: result, attributes: source, scrollDisplay: true)
+            }
         } else if let anchor = current?.branchAnchor, current?.turns.isEmpty == true, pendingQuestion == nil {
             // Older stores can contain a sent timestamp and the retained snapshot
             // without an associated first-turn record.
@@ -2478,12 +2484,13 @@ enum AIKeychain {
     }
 
     private var tableViewportWidth: CGFloat { readingLanes.answerWidth }
+    private var draftTableViewportWidth: CGFloat { max(80, reading.contentSize.width - 46) }
 
     private var metadataViewportWidth: CGFloat {
         max(10, readingLanes.footerWidth - 1)
     }
 
-    private func readingTable(key: TableIdentity) -> AIReadingTable {
+    private func readingTable(key: TableIdentity, draftOrigin: Bool = false) -> AIReadingTable {
         if let existing = tableViews[key] { return existing }
         let reader = AIReadingTextView()
         reader.layoutManager?.usesFontLeading = false
@@ -2505,7 +2512,8 @@ enum AIKeychain {
             self?.annotateAnswer()
         }
         reader.annotationCancelled = { [weak self] in self?.cancelAnnotation() }
-        let table = AIReadingTable(textView: reader)
+        let table = AIReadingTable(textView: reader, draftOrigin: draftOrigin)
+        if draftOrigin { table.setAccessibilityIdentifier("TeXeed.AI.DraftOrigin.Table") }
         table.onVisibleColumnsChanged = { [weak self] in self?.updateVisibleFormulas() }
         tableViews[key] = table
         return table
@@ -2657,8 +2665,9 @@ enum AIKeychain {
             }
         }
         for placement in tablePlacements {
-            placement.view.resize(to: width)
-            refreshTableSpacer(placement, width: width)
+            let tableWidth = placement.draftOrigin ? draftTableViewportWidth : width
+            placement.view.resize(to: tableWidth)
+            refreshTableSpacer(placement, width: tableWidth)
         }
         let outer = visibleCharacters(of: transcript)
         if hasDisplayFormulaRows { placeDisplayFormulaScrollers(in: outer) }
@@ -2672,7 +2681,7 @@ enum AIKeychain {
             }
             if let glyph = placementRectangle(placement.offset, in: transcript) {
                 let frame = NSRect(x: glyph.minX, y: glyph.midY - table.preferredHeight / 2,
-                                   width: width, height: table.preferredHeight)
+                                   width: placement.draftOrigin ? draftTableViewportWidth : width, height: table.preferredHeight)
                 if table.superview !== transcript {
                     transcript.addSubview(table)
                     needsFormulaAssets = true
@@ -2763,7 +2772,7 @@ enum AIKeychain {
     private func appendAnswer(turn: String, turnNumber: Int, headingNumbers: inout [Int], collapsedSections: [String: Bool]? = nil,
                               segment: AIAnswerSegment, links: [(Int, AIBranchLink)],
                               fields: [AIPracticeField], practice: AIPracticePanel?, revision: AIRevisionPanel?,
-                              to result: NSMutableAttributedString, attributes: [NSAttributedString.Key: Any]) {
+                              to result: NSMutableAttributedString, attributes: [NSAttributedString.Key: Any], draftOrigin: Bool = false) {
         let source = segment.text as NSString
         var output = result
         var nested: AIReadingTextView?
@@ -3103,7 +3112,8 @@ enum AIKeychain {
                 appendInline(NSRange(location: cursor, length: prefixEnd - cursor), attributes)
 
                 let key = TableIdentity(conversation: current?.id ?? "", turn: turn, segment: segment.id, sourceOffset: table.start)
-                let view = readingTable(key: key)
+                let view = readingTable(key: key, draftOrigin: draftOrigin)
+                let tableWidth = draftOrigin ? draftTableViewportWidth : tableViewportWidth
                 let buffer = NSMutableAttributedString()
                 output = buffer
                 nested = view.textView as? AIReadingTextView
@@ -3117,7 +3127,7 @@ enum AIKeychain {
                         let start = buffer.length
                         var cellAttributes = attributes
                         cellAttributes[.paragraphStyle] = cellParagraph
-                        if row == 0 { cellAttributes[.font] = NSFont.systemFont(ofSize: 18, weight: .semibold) }
+                        if row == 0, !draftOrigin { cellAttributes[.font] = NSFont.systemFont(ofSize: 18, weight: .semibold) }
                         if cell.start >= table.start, NSMaxRange(cell.range) <= NSMaxRange(table.range) {
                             appendInline(cell.range, cellAttributes, inTable: true)
                         }
@@ -3130,13 +3140,13 @@ enum AIKeychain {
                 output = result
                 nested = nil
                 let original = source.substring(with: table.range)
-                view.install(content: buffer, rows: cellRanges, originalSource: original, viewportWidth: tableViewportWidth, palette: palette)
+                view.install(content: buffer, rows: cellRanges, originalSource: original, viewportWidth: tableWidth, palette: palette)
 
                 if result.length > 0, ![10, 13].contains((result.string as NSString).character(at: result.length - 1)) {
                     result.append(NSAttributedString(string: "\n", attributes: attributes))
                 }
                 let placeholder = NSMutableAttributedString(attributedString: NSAttributedString(attachment: spacer(
-                    NSSize(width: tableViewportWidth, height: view.preferredHeight))))
+                    NSSize(width: tableWidth, height: view.preferredHeight))))
                 var tableAttributes = attributes
                 let paragraph = (attributes[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
                     ?? NSMutableParagraphStyle()
@@ -3147,7 +3157,7 @@ enum AIKeychain {
                 placeholder.addAttribute(.texeedEmbeddedTable, value: view.textView, range: NSRange(location: 0, length: placeholder.length))
                 tableAttributes[.texeedTableBoundary] = true
                 placeholder.append(NSAttributedString(string: "\n", attributes: tableAttributes))
-                tablePlacements.append(.init(offset: result.length, key: key, view: view))
+                tablePlacements.append(.init(offset: result.length, key: key, view: view, draftOrigin: draftOrigin))
                 bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: result.length, length: 1),
                                        source: table.range, atom: true))
                 result.append(placeholder)
@@ -3239,11 +3249,13 @@ enum AIKeychain {
                                      attributes: [NSAttributedString.Key: Any], scrollDisplay: Bool = false) {
         if anchor.previewKind == "image",
            let url = AIReadingPicture.url(for: anchor.previewImageUri, in: projectRoot) {
-            appendPicture(AIReadingPicture(url: url, alternative: anchor.previewSource ?? ""), to: result, attributes: attributes)
+            appendPicture(AIReadingPicture(url: url, alternative: anchor.previewSource ?? "",
+                                           maximumWidth: scrollDisplay ? 700 : nil),
+                          to: result, attributes: attributes)
             return
         }
         if anchor.previewKind == "formula", let tex = anchor.previewSource, !tex.isEmpty {
-            let display = anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\[")
+            let display = scrollDisplay || anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\[")
             let scrolls = scrollDisplay && display
             var numberAttributes = attributes
             if scrolls {
@@ -3251,7 +3263,8 @@ enum AIKeychain {
                 numberAttributes[.texeedBranchMarker] = true
                 hasDisplayFormulaRows = true
             }
-            let number = anchor.previewNumber.map { NSAttributedString(string: " (" + $0 + ")", attributes: numberAttributes) }
+            let number = (anchor.previewNumber ?? (scrollDisplay ? "1" : nil))
+                .map { NSAttributedString(string: " (" + $0 + ")", attributes: numberAttributes) }
             let row: AIFormulaGroup.DisplayRow? = scrolls ? .init(numberWidth: number?.size().width, linkWidth: 0) : nil
             appendFormula(.init(source: tex, display: display), copy: anchor.quote, to: result, attributes: attributes, displayRow: row)
             if let number { result.append(number) }
@@ -5161,7 +5174,9 @@ private extension NSAttributedString.Key {
               let picture = storage.attribute(.texeedReadingPicture, at: index, effectiveRange: nil) as? AIReadingPicture,
               let attachment = storage.attribute(.attachment, at: index, effectiveRange: nil) as? AIReadingPictureAttachment,
               let image = attachment.image else { return false }
-        AIImagePreview.present(image: image, alternative: picture.alternative, from: self)
+        setSelectedRange(NSRange(location: index, length: 0))
+        AIImagePreview.present(image: image, alternative: picture.alternative, from: self,
+                               dark: (delegate as? AIWorkspaceView)?.darkReadingTheme ?? true)
         return true
     }
 

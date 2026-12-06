@@ -73,7 +73,8 @@ const fixture = require('../../tests/performance-fixtures/ai-display-formula-lay
       assert.equal(await formula.count(), 1);
       await page.locator('#send').click();
       assert.equal(await preview.count(), 0, await page.locator('#status').textContent());
-      assert.equal(await page.locator('[data-back-origin]').count(), 1);
+      assert.equal(await page.locator('[data-back-origin]').count(), 0);
+      assert.equal(await page.locator('#branch-upstream').isEnabled(), true);
     }
     if (process.env.TEXEED_ORIGIN_EVIDENCE) {
       fs.writeFileSync(process.env.TEXEED_ORIGIN_EVIDENCE, JSON.stringify({ records, draft, sourceNumber: 19 }, null, 2) + '\n');

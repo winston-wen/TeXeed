@@ -34,6 +34,8 @@ import AppKit
     private var detailGeneration = UUID()
     private var appearanceDark: Bool?
     private var contextPreviews: [NSTextField] = []
+    private weak var originFormulaFallback: NSTextField?
+    private weak var originState: NSTextField?
     private var thumbnails = [NSImageView]()
     var onGeometryChange: (() -> Void)?
 
@@ -172,6 +174,7 @@ import AppKit
         detailLoad?.cancel()
         detailLoad = nil
         contextLoaded = false
+        originFormulaFallback?.isHidden = false
         for item in context.arrangedSubviews where item is NSImageView {
             context.removeArrangedSubview(item)
             item.removeFromSuperview()
@@ -194,6 +197,7 @@ import AppKit
         textScroll.layer?.borderColor = palette.practiceGuide.cgColor
         rule.layer?.backgroundColor = palette.line.cgColor
         for label in contextPreviews { formatContextText(label, color: palette.ink) }
+        originState?.textColor = palette.muted
     }
 
     override func layout() {
@@ -223,14 +227,30 @@ import AppKit
         detailsButton.expanded = !context.isHidden
         if !context.isHidden, context.arrangedSubviews.isEmpty, let model {
             let ref = model.reference
-            if ref.sources.isEmpty && !ref.summary.isEmpty { addContextText(ref.summary) }
+            if ref.sources.isEmpty && !ref.summary.isEmpty {
+                if ref.protected, let anchor = ref.answerAnchor, anchor.previewKind == "formula" {
+                    let around = [anchor.previewBefore, anchor.previewAfter].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                        .filter { !$0.isEmpty }.joined(separator: " … ")
+                    let fallback = anchor.previewNumber.map { "公式 (" + $0 + ")" } ?? (around.isEmpty ? anchor.quote : around)
+                    originFormulaFallback = addContextText(fallback)
+                } else {
+                    addContextText(ref.summary)
+                }
+            }
             for source in ref.sources {
                 addContextText(source.file)
                 addContextText(source.text)
             }
             for region in ref.pdfBlocks { addContextText("PDF 第 \(region.page) 页") }
-            let open = ActionButton("回到出处", fire: model.openSource)
-            context.addArrangedSubview(open)
+            if ref.protected {
+                let state = NSTextField(labelWithString: ref.state ?? "待提交")
+                state.font = .systemFont(ofSize: 13)
+                state.textColor = Palette(dark: appearanceDark ?? true).muted
+                context.addArrangedSubview(state)
+                originState = state
+            } else {
+                context.addArrangedSubview(ActionButton("回到出处", fire: model.openSource))
+            }
         }
         if !context.isHidden {
             if !contextLoaded { requestDetails() }
@@ -247,7 +267,12 @@ import AppKit
             guard let self, showing, presentationGeneration == generation else { return }
             formulaLoading = false
             formulaVisible = true
-            addContextImage(image, label: "所选公式")
+            if model?.reference.protected == true {
+                originFormulaFallback?.isHidden = true
+                addContextImage(image, label: "所选公式", first: true)
+            } else {
+                addContextImage(image, label: "所选公式")
+            }
         }
     }
 
@@ -284,7 +309,8 @@ import AppKit
         }
     }
 
-    private func addContextText(_ text: String) {
+    @discardableResult
+    private func addContextText(_ text: String) -> NSTextField {
         let label = NSTextField(wrappingLabelWithString: text)
         label.font = .systemFont(ofSize: 13)
         label.isSelectable = true
@@ -293,6 +319,7 @@ import AppKit
         contextPreviews.append(label)
         context.addArrangedSubview(label)
         label.widthAnchor.constraint(equalTo: context.widthAnchor).isActive = true
+        return label
     }
 
     private func formatContextText(_ label: NSTextField, color: NSColor) {
@@ -300,11 +327,12 @@ import AppKit
         label.attributedStringValue = AIReadingTypography.chatText(label.stringValue, attributes: attributes, emojiRole: .preview)
     }
 
-    private func addContextImage(_ image: NSImage, label: String) {
+    private func addContextImage(_ image: NSImage, label: String, first: Bool = false) {
         let control = NSImageView(image: image)
         control.imageScaling = .scaleProportionallyDown
         control.setAccessibilityLabel(label)
-        context.addArrangedSubview(control)
+        if first { context.insertArrangedSubview(control, at: 0) }
+        else { context.addArrangedSubview(control) }
         control.heightAnchor.constraint(equalToConstant: min(140, max(1, image.size.height))).isActive = true
         control.widthAnchor.constraint(equalTo: context.widthAnchor).isActive = true
         onGeometryChange?()

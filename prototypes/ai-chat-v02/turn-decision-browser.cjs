@@ -67,7 +67,7 @@ module.exports=async function checkTurnDecision(page){
       return [style.backgroundColor,style.borderTopColor,style.opacity];
     });
   });
-  const solid=['rgb(168, 188, 156)','rgb(168, 188, 156)','1'],hollow=['rgba(0, 0, 0, 0)',solid[0],'1'];
+  const solid=['rgb(128, 198, 147)','rgb(128, 198, 147)','1'],hollow=['rgba(0, 0, 0, 0)',solid[0],'1'];
   assert.deepEqual(blink,[solid,solid,hollow,hollow,solid]);
   await page.evaluate(()=>renderTurns());assert.equal(await lamp.count(),1);
   await lamp.waitFor({state:'detached'});await page.emulateMedia({reducedMotion:'no-preference'});await page.reload();

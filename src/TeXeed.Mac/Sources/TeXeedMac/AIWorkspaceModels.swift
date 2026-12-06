@@ -306,6 +306,7 @@ struct AIAttachment: Decodable, Equatable {
 struct AIReference: Decodable, Equatable {
     let id: String
     let title: String
+    var state: String? = nil
     let text: String
     let selected: Bool
     let protected: Bool
@@ -432,6 +433,7 @@ struct AIConversation: Decodable {
     let permission: AIConversationPermission
     let parentConversationId: String?
     let branchAnchor: AIAnswerAnchor?
+    var branchTablePreview: AIAnswerSegment? = nil
     let lastSentAt: String?
     let references: [AIReference]
     let attachments: [AIAttachment]

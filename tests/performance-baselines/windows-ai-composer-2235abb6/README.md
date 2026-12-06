@@ -4,6 +4,8 @@
 
 [输入轨道与字体校验](../macos-ai-composer-full-rail-20261206/windows-kuma.json) · [实际弹窗及焦点记录](windows-popup-focus.json) · [有内容的引用和附件浮窗](items-popup-rows.md) · [底栏宽度和计数字形](toolbar-widths.md) · [底栏下拉和空发送](composer-selectors.md) · [加号菜单和附件选取器](add-menu-and-pickers.md) · [阅读区 emoji 绘制与复制](reading-emoji.md)。
 
+[追问出处的表格、公式与图片](branch-origin-media.md)。
+
 ## 在 KUMA 复测
 
 解压或使用仓库中的 `fixture/`，在有 .NET SDK 10、TeX Live 和参照字体的 KUMA 上用 PowerShell 运行：

@@ -266,6 +266,12 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .branch-origin-header button { order:2; flex:none; width:66px; height:22.9px; margin:0 3px 0 0;
   padding:0; border:1px solid var(--line); border-radius:4px; font:inherit; color:var(--ink) }
 .branch-origin-view .equation { margin:0; padding:6px 0 6px min(77px,20%); gap:12px }
+.branch-origin-view .draft-origin-table { width:calc(100% - 10px); margin:6px 0 16px }
+.draft-origin-table table { table-layout:fixed; width:100%; white-space:normal; font:var(--reading-font)/var(--reading-line) var(--reading-face); font-synthesis:none }
+.draft-origin-table :is(th,td) { padding:6px 9px; border-bottom:1px solid var(--guide); overflow-wrap:anywhere; color:var(--ink); font-weight:400 }
+.draft-origin-table th { background:var(--panel) }
+.branch-origin-view .zoomable-image { cursor:pointer }
+.branch-origin-view > .rich-text > img { max-width:min(100%,700px) }
 .passage blockquote,.rich-text blockquote { border-left:2px solid var(--accent); padding:2px 0 2px 14px; margin:12px 0 16px; color:#d7cabe }
 .passage hr { height:0; border:0; border-top:1px solid var(--line); margin:18px 0 }
 .rich-text { line-height:var(--reading-line) }
@@ -491,6 +497,8 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .entry-context-preview[aria-expanded=true]::before { transform:rotate(45deg) }
 .entry-context-body { padding:0 3px 4px; white-space:pre-wrap; overflow:auto; max-height:180px }
 .entry-context-body img { max-width:100%; max-height:140px; object-fit:contain }
+.branch-reference-excerpt { max-height:140px; overflow:auto; white-space:pre-wrap }
+.branch-reference-state { color:var(--muted) }
 .entry-question { width:100%; min-height:30.25px; max-height:140px; field-sizing:content; padding:5px 5px; display:block; font:13px/18px var(--sans) }
 .entry-images { display:flex; flex-wrap:wrap; gap:4px }
 .entry-images img { width:36px; height:36px; object-fit:contain }
@@ -571,15 +579,19 @@ dialog h2 { font-size:18px; font-weight:500; margin:0 }
 dialog p,dialog label { font-size:13px; line-height:1.6 }
 dialog pre { white-space:pre-wrap; background:var(--sidebar); font:13px/1.6 var(--code-font); padding:12px; max-height:36vh; overflow:auto }
 dialog textarea { width:100%; height:220px }
-#image-viewer { width:min(1120px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100vh - 32px); padding:0; border-radius:12px; overflow:hidden }
-#image-viewer::backdrop { background:#100e0dd9 }
-.image-viewer-header { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line) }
-#image-title { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font:14px/20px var(--sans) }
-.image-viewer-tools { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid var(--line); font:13px/20px var(--sans) }
-.image-viewer-tools button { min-height:28px; padding:3px 8px }
-#image-scale { min-width:4ch; text-align:center; color:var(--muted); font-variant-numeric:tabular-nums }
-#image-viewport { display:flex; height:min(65vh,720px); overflow:auto; background:#211c1b; overscroll-behavior:contain }
-#image-preview { display:block; flex:none; max-width:none; max-height:none; margin:auto }
+#image-viewer { box-sizing:border-box; width:min(1000px,calc(100vw - 32px)); height:min(720px,calc(100vh - 32px)); max-width:none; max-height:none;
+  margin:auto; padding:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--bg) }
+#image-viewer[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr) }
+#image-viewer::backdrop { background:#100e0d75 }
+.image-viewer-header { display:flex; justify-content:center; align-items:center; min-height:29px; border-bottom:1px solid var(--line) }
+.image-viewer-header h2 { font:13px/18px var(--sans); font-weight:400; margin:0; color:var(--ink) }
+.image-viewer-tools { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0; margin:12px; font:13px/17.29px var(--sans) }
+.image-viewer-tools button { margin:0 3px; min-height:27.29px; padding:4px 10px; border:1px solid var(--line); background:transparent; border-radius:4px; cursor:pointer }
+.image-viewer-tools button:hover { background:var(--hover) }
+.image-viewer-tools button:active { opacity:.7 }
+#image-scale { display:inline-block; min-width:50px; text-align:center; font-variant-numeric:tabular-nums }
+#image-viewport { display:grid; align-content:safe center; justify-content:safe center; min-height:0; margin:16px; overflow:auto; overscroll-behavior:contain }
+#image-preview { display:block; max-width:none; max-height:none }
 .lab-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 }
 #rename-dialog { width:360px; max-width:calc(100vw - 40px) }
 #rename-title { width:100%; box-sizing:border-box }
@@ -716,7 +728,7 @@ dialog textarea { width:100%; height:220px }
 
 <section id="entries-dialog" class="composer-items" popover="manual" role="dialog" aria-label="本次圈点编辑"><div class="items-done"><button id="close-entries">完成</button></div><details id="entries-disclosure" open hidden><summary id="entries-heading">引用与批注</summary><div class="entries-scroll" id="entries"></div></details></section>
 <dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p class="muted">收集的只读源码快照 · 文件内容不会随项目改动而更新</p><div id="source-lines" tabindex="0"></div></dialog>
-<dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2><button id="image-close" class="icon-button" aria-label="关闭图片预览"><svg class="icon" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15"/></svg></button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit">适应窗口</button><button id="image-actual">原尺寸</button></div></dialog>
+<dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit" aria-label="适应窗口">适应</button><button id="image-actual" aria-label="原尺寸">100%</button><button id="image-close" aria-label="关闭图片预览">关闭</button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div></dialog>
 <dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">等待方向选择</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
 <section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list"></ol></section>
 <input id="prototype-attachments" type="file" multiple hidden>

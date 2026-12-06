@@ -331,8 +331,11 @@ internal static partial class Program
         }
         if (rawEnd - rawStart > MaximumQuoteLength) throw new ArgumentException("含完整公式的引文超过长度限制，请缩小选区。");
         var semanticOffset = ends.FindIndex(end => end > rawStart);
+        var selectedTable = ReadingTables(part.Text, tokens)
+            .FirstOrDefault(item => rawStart >= item.Start && rawEnd <= item.Start + item.Length);
         string Visible(int start, int end)
         {
+            if (selectedTable is not null) return TableExcerpt(part.Text, selectedTable, start, end);
             var first = ends.FindIndex(at => at > start);
             if (first < 0) return part.Text[start..end];
             var last = starts.FindIndex(at => at >= end);
@@ -349,9 +352,8 @@ internal static partial class Program
         if (string.IsNullOrWhiteSpace(quote)) quote = part.Text[rawStart..rawEnd];
         var before = part.Text[Math.Max(0, rawStart - 48)..rawStart];
         var after = part.Text[rawEnd..Math.Min(part.Text.Length, rawEnd + 48)];
-        var table = soleFormula is null
-            ? ReadingTables(part.Text, tokens).FirstOrDefault(item => IsWholeTableSelection(item, rawStart, rawEnd))
-            : null;
+        var table = soleFormula is null && selectedTable is not null && IsWholeTableSelection(selectedTable, rawStart, rawEnd)
+            ? selectedTable : null;
         var tableMarkup = table is null ? null : part.Text.Substring(table.Start, table.Length);
         List<AiSelectionPart>? preview = null;
         if (table is null && soleFormula is null && formulas.Length > 0)
@@ -379,6 +381,42 @@ internal static partial class Program
             PreviewTableMarkdown = tableMarkup, PreviewParts = preview
         };
         return (turn, anchor, before, after);
+    }
+
+    // Map the selected raw ranges to the cells before parsing their local inline
+    // text. Markdig table literals can use their own temporary text buffers.
+    private static string TableExcerpt(string source, MacReadingTable table, int start, int end)
+    {
+        var cells = table.Rows.SelectMany(row => row);
+        var fragments = new List<string>();
+        foreach (var cell in cells)
+        {
+            var low = Math.Max(start, cell.Start);
+            var high = Math.Min(end, cell.Start + cell.Length);
+            if (high <= low) continue;
+            var fragment = source[low..high];
+            var body = fragment.Trim();
+            if (body.Length == 0) { fragments.Add(fragment); continue; }
+            var leading = fragment.Length - fragment.TrimStart().Length;
+            var trailing = fragment.Length - fragment.TrimEnd().Length;
+            var picture = body.StartsWith("![", StringComparison.Ordinal)
+                ? ReadingLinks(body, Markdig.Markdown.Parse(body, ChatMarkdown.ReadingPipeline))?
+                    .FirstOrDefault(link => link.Start == 0 && link.Length == body.Length && link.ImageAlternative is not null)
+                : null;
+            var visible = picture is not null ? ("[图片] " + picture.ImageAlternative).Trim()
+                : AiRevisionText.SelectionText(body).Text;
+            fragments.Add(fragment[..leading] + (visible.Length > 0 ? visible : body) + fragment[(fragment.Length - trailing)..]);
+        }
+        return fragments.Count > 0 ? string.Join("\r\n", fragments) : source[start..end];
+    }
+
+    private static MacAnswerSegment? DraftBranchTablePreview(AiConversation conversation)
+    {
+        if (conversation.Turns.Count != 0 || conversation.LastSentAt is not null || conversation.ParentConversationId is null ||
+            conversation.BranchAnchor is not { PreviewTableMarkdown: { Length: > 0 } markdown } anchor ||
+            markdown.Length > MaximumQuoteLength) return null;
+        var segment = ReadingSegments([new MacAnswerSegment("@draft-origin-table", markdown, anchor.Revision)])[0];
+        return segment.Presentation?.Tables.Length > 0 ? segment : null;
     }
 
     private static bool IsWholeTableSelection(MacReadingTable table, int start, int end)
@@ -446,7 +484,8 @@ internal static partial class Program
             stored.ValueKind == System.Text.Json.JsonValueKind.String ? stored.GetString() : null;
         return new
         {
-            entry.Id, entry.Title, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin, OwnerId = ownerId, ReadingNumber = readingNumber,
+            entry.Id, entry.Title, entry.State, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin,
+            OwnerId = ownerId, ReadingNumber = readingNumber,
             SelectionLocked = false, SourceConversationId = source?.Id,
             entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,
             PdfRevision = entry.PdfBlocks.Count > 0 ? entry.PdfRevision : null,

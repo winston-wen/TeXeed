@@ -9,13 +9,15 @@ extension NSAttributedString.Key {
 @MainActor final class AIReadingPicture: NSObject {
     let url: URL
     let alternative: String
+    let maximumWidth: CGFloat?
     var resolved = false
 
     var copyText: String { "[图片] " + alternative }
 
-    init(url: URL, alternative: String) {
+    init(url: URL, alternative: String, maximumWidth: CGFloat? = nil) {
         self.url = url
         self.alternative = alternative
+        self.maximumWidth = maximumWidth
     }
 
     static func url(for destination: String?, in root: String?) -> URL? {
@@ -83,7 +85,7 @@ extension NSAttributedString.Key {
                     resolved: Asset? = nil) -> NSTextAttachment {
         let asset = resolved ?? cache.object(forKey: picture.url as NSURL)
         picture.resolved = asset != nil
-        if let image = asset?.image { return AIReadingPictureAttachment(image) }
+        if let image = asset?.image { return AIReadingPictureAttachment(image, maximumWidth: picture.maximumWidth) }
         let status = asset == nil ? "正在读取图片" : "无法读取此图片格式或地址"
         let label = NSAttributedString(string: picture.copyText.trimmingCharacters(in: .whitespacesAndNewlines) + " · " + status, attributes: attributes)
         let size = NSSize(width: ceil(label.size().width), height: ceil(label.size().height))
@@ -99,10 +101,12 @@ extension NSAttributedString.Key {
 }
 
 final class AIReadingPictureAttachment: NSTextAttachment {
-    init(_ image: NSImage) {
+    init(_ image: NSImage, maximumWidth: CGFloat? = nil) {
         super.init(data: nil, ofType: nil)
         self.image = image
-        bounds = NSRect(origin: .zero, size: image.size)
+        let width = image.size.width
+        let factor = width > 0 ? min(1, (maximumWidth ?? width) / width) : 1
+        bounds = NSRect(x: 0, y: 0, width: width * factor, height: image.size.height * factor)
     }
 
     required init?(coder: NSCoder) { nil }

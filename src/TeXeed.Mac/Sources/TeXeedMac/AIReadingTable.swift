@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 extension NSAttributedString.Key {
     static let texeedEmbeddedTable = Self("TeXeed.EmbeddedTable")
@@ -14,6 +15,7 @@ extension NSAttributedString.Key {
 
     let textView: NSTextView
     private let equalColumns: Bool
+    private let draftOrigin: Bool
     private(set) var documentWidth: CGFloat = 0
     private(set) var originalSource = ""
     private(set) var preferredHeight: CGFloat = 0
@@ -32,9 +34,10 @@ extension NSAttributedString.Key {
     }()
     var onVisibleColumnsChanged: (() -> Void)?
 
-    init(textView: NSTextView, equalColumns: Bool = false) {
+    init(textView: NSTextView, equalColumns: Bool = false, draftOrigin: Bool = false) {
         self.textView = textView
         self.equalColumns = equalColumns
+        self.draftOrigin = draftOrigin
         super.init(frame: .zero)
         drawsBackground = false
         scrollerStyle = .legacy
@@ -113,7 +116,19 @@ extension NSAttributedString.Key {
         for cells in rows {
             for (column, cell) in cells.enumerated() where NSMaxRange(cell.range) <= content.length {
                 // TextKit rounds cell widths down to points before laying out the text.
-                columnWidths[column] = max(columnWidths[column], min(360, ceil(naturalWidth(in: cell.range, content: content)) + 18))
+                let measured: CGFloat
+                if draftOrigin {
+                    // TextRange writes one space per embedded object. Its ink
+                    // is laid out separately, but the space counts between runs.
+                    let caption = (content.string as NSString).substring(with: cell.range)
+                        .replacingOccurrences(of: "\u{fffc}", with: " ")
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                    let line = CTLineCreateWithAttributedString(AIConversationIntroText.label(caption, size: 18, color: .black))
+                    measured = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+                } else {
+                    measured = ceil(naturalWidth(in: cell.range, content: content))
+                }
+                columnWidths[column] = max(columnWidths[column], min(360, measured + 18))
             }
         }
     }
@@ -137,9 +152,9 @@ extension NSAttributedString.Key {
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .minX)
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .maxX)
                 block.setWidth(1, type: .absoluteValueType, for: .border, edge: .maxY)
-                block.setBorderColor(palette.line)
+                block.setBorderColor(draftOrigin ? palette.practiceGuide : palette.line)
                 block.setValue(columnWidths[column] * scale - 18, type: .absoluteValueType, for: .width)
-                if row == 0 { block.backgroundColor = palette.sidebar }
+                if row == 0 { block.backgroundColor = draftOrigin ? palette.panel : palette.sidebar }
                 let inherited = content.attribute(.paragraphStyle, at: cell.range.location, effectiveRange: nil)
                 let style = (inherited as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
                 style.textBlocks = [block]
