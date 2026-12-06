@@ -59,13 +59,13 @@ import QuartzCore
     override func mouseDown(with event: NSEvent) { onStampClick?(event) }
 }
 
-@MainActor private final class AIPracticeLamp: NSView {
+@MainActor final class AIPracticeLamp: NSView {
     static let diameter: CGFloat = 13
     private var tint: CGColor = NSColor.clear.cgColor
 
-    override init(frame: NSRect) {
+    init(frame: NSRect, identifier: String = "AIPracticeContinuationIndicator") {
         super.init(frame: frame)
-        identifier = NSUserInterfaceItemIdentifier("AIPracticeContinuationIndicator")
+        self.identifier = NSUserInterfaceItemIdentifier(identifier)
         setAccessibilityElement(false)
         wantsLayer = true
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(updateAnimation),
@@ -76,6 +76,8 @@ import QuartzCore
 
     override func makeBackingLayer() -> CALayer { CAShapeLayer() }
     override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); updateAnimation() }
+    override func viewDidHide() { super.viewDidHide(); updateAnimation() }
+    override func viewDidUnhide() { super.viewDidUnhide(); updateAnimation() }
 
     func display(active: Bool, color: NSColor) {
         let changed = isHidden == active || tint != color.cgColor
@@ -87,7 +89,7 @@ import QuartzCore
     @objc private func updateAnimation() {
         guard let shape = layer as? CAShapeLayer else { return }
         shape.removeAllAnimations()
-        guard window != nil, !isHidden else { return }
+        guard window != nil, !isHiddenOrHasHiddenAncestor else { return }
         let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         let size = Self.diameter
         let inset: CGFloat = reduced ? 0.75 : 0

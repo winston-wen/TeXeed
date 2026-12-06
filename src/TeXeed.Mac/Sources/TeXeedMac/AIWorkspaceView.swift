@@ -348,6 +348,9 @@ enum AIKeychain {
     private var acceptedQuestion: AIQuestionCheckpoint?
     private var retryingTurn: String?
     private var practiceProgress: String?
+    private var liveReplyText: String?
+    private var liveReplyStatus: AILiveReplyStatus?
+    private var liveSentStamp: AILiveSentStamp?
     private var continuingPractice = false
     private var isSending = false
     private var followsLiveReply = false
@@ -629,8 +632,12 @@ enum AIKeychain {
 
     func setActivity(_ text: String, sending: Bool, pending: String? = nil, retrying: String? = nil,
                      continuingPractice: Bool = false) {
+        let hadLiveStatus = liveReplyText != nil
         practiceProgress = sending && continuingPractice ? text : nil
-        showNotice(practiceProgress == nil ? text : "")
+        let inline = sending && !continuingPractice && (pending != nil || retrying != nil || acceptedTurnID != nil)
+        let phase = inline ? (text.isEmpty ? "等待 AI 响应" : text) : nil
+        updateLiveReplyStatus(phase)
+        showNotice(practiceProgress == nil && !inline ? text : "")
         let previousSending = isSending
         if sending && !previousSending {
             cancelPracticeUnlock()
@@ -660,11 +667,15 @@ enum AIKeychain {
             pendingRedraw?.cancel()
             pendingRedraw = nil
             renderTranscript(scrollToEnd: followsLiveReply)
-        } else if previousSending != sending, current?.turns.last?.canRetry == true {
+        } else if hadLiveStatus != inline || previousSending != sending && current?.turns.last?.canRetry == true {
             renderTranscript(scrollToEnd: followsLiveReply)
         }
         bookmarkShelf?.update(current, liveTurn: bookmarkableLiveTurn)
-        if !sending { followsLiveReply = false }
+        if !sending {
+            followsLiveReply = false
+            liveReplyStatus = nil
+            liveSentStamp = nil
+        }
         composer.isEditable = current != nil && !savingFollowUps
         updateComposerPreferences()
         refreshSend()
@@ -684,6 +695,8 @@ enum AIKeychain {
                 guard let phase = progress.text, !phase.isEmpty, practiceProgress != phase else { return }
                 practiceProgress = phase
                 practicePanels[turn]?.setReplyProgress(phase, palette: palette)
+            } else if liveReplyText != nil, isSending {
+                if let phase = progress.text, !phase.isEmpty { updateLiveReplyStatus(phase) }
             } else {
                 showNotice(progress.text ?? "")
             }
@@ -719,6 +732,22 @@ enum AIKeychain {
             }
         default: break
         }
+    }
+
+    private func updateLiveReplyStatus(_ value: String?) {
+        guard value != liveReplyText else { return }
+        liveReplyText = value
+        guard let value, let status = liveReplyStatus else { return }
+        let width = readingLanes.footerWidth
+        let height = status.fit(value, width: width, palette: palette)
+        guard let index = practicePlacements.firstIndex(where: { $0.view === status }),
+              abs(practicePlacements[index].size.height - height) >= 0.25,
+              let storage = transcript.textStorage else { return }
+        let anchor = followsLiveReply ? nil : practiceReadingAnchor()
+        updateReadingPlacement(index, width: width, height: height, storage: storage)
+        if followsLiveReply { scrollToReadingTail() }
+        else if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
+        schedulePracticeLayout()
     }
 
     var draft: String { composer.string }
@@ -768,6 +797,7 @@ enum AIKeychain {
         guard isSending, id != acceptedTurnID else { return }
         acceptedTurnID = id
         acceptedQuestion = question
+        liveSentStamp?.display(question?.sentTime, palette: palette)
         if current?.turns.contains(where: { $0.id == id }) == true ||
             (current?.showsUnsentBranchOrigin == true && hasDisplayFormulaRows) {
             renderTranscript(scrollToEnd: followsLiveReply)
@@ -783,8 +813,10 @@ enum AIKeychain {
 
     private func insertLiveCitations(_ sent: AISentQuestion, for checkpoint: AIQuestionCheckpoint, turn: String) -> Bool {
         guard let pendingQuestion, pendingOrder.isEmpty, let storage = transcript.textStorage,
-              let ordinal = turnOrdinals.last, NSMaxRange(ordinal.sample) == storage.length,
-              ordinal.sample.length == pendingQuestion.utf16.count + 2 else { return false }
+              let ordinal = turnOrdinals.last,
+              ordinal.sample.length == pendingQuestion.utf16.count + 1 else { return false }
+        let end = practicePlacements.first(where: { $0.view === liveSentStamp })?.offset ?? storage.length
+        guard NSMaxRange(ordinal.sample) == end else { return false }
         let textStart = ordinal.sample.location
         let keepPrompt = checkpoint.text == pendingQuestion && !pendingQuestion.isEmpty
         let insertAt = keepPrompt ? textStart + pendingQuestion.utf16.count + 1 : textStart
@@ -797,14 +829,17 @@ enum AIKeychain {
         appendSentQuestion(sent, turnID: turn, references: checkpoint.references ?? [],
                            attributes: attributes, metadata: [:], to: citations, at: insertAt)
         let extent = NSRange(location: textStart, length: insertAt + citations.length - textStart)
-        citations.append(AIReadingTypography.chatText("\n", attributes: attributes))
         if questionSpans.last?.live == true { questionSpans.removeLast() }
         questionSpans.append((turn, extent, true))
-        turnOrdinals[turnOrdinals.count - 1].sample.length = extent.length + 1
+        turnOrdinals[turnOrdinals.count - 1].sample.length = extent.length
         // The checkpoint precedes reply text, so only the pending question's tail needs new layout.
         let clip = reading.contentView
         let origin = clip.bounds.origin
-        storage.replaceCharacters(in: NSRange(location: insertAt, length: storage.length - insertAt), with: citations)
+        let delta = insertAt + citations.length - end
+        for index in practicePlacements.indices where practicePlacements[index].offset >= end {
+            practicePlacements[index].offset += delta
+        }
+        storage.replaceCharacters(in: NSRange(location: insertAt, length: end - insertAt), with: citations)
         if followsLiveReply {
             scrollToReadingTail()
         } else if clip.bounds.origin != origin {
@@ -1567,6 +1602,14 @@ enum AIKeychain {
                 }
             }
         }
+        func appendLiveReplyStatus() {
+            guard let phase = liveReplyText else { return }
+            let status = liveReplyStatus ?? AILiveReplyStatus()
+            liveReplyStatus = status
+            let height = status.fit(phase, width: lanes.footerWidth, palette: palette)
+            appendReadingSpacer(status, size: NSSize(width: lanes.footerWidth, height: height),
+                                to: result, attributes: footerMetadata)
+        }
         let dividerStyle = lanes.paragraph(lineHeight: 17, track: .footer)
         dividerStyle.maximumLineHeight = 17
         let dividerAttachment = spacer(NSSize(width: 1, height: 17))
@@ -1711,7 +1754,7 @@ enum AIKeychain {
             if accepted || turn.id == retryingTurn && !continuingPractice {
                 renderedAcceptedTurn = renderedAcceptedTurn || accepted
                 appendPending(turn: turn.id)
-                append("\n", body)
+                appendLiveReplyStatus()
                 continue
             }
             let practice = turn.form.map { practicePanel(turn: turn.id, state: $0) }
@@ -1769,6 +1812,10 @@ enum AIKeychain {
             }
         }
         if let pendingQuestion, retryingTurn == nil, !renderedAcceptedTurn {
+            let topGap = NSMutableParagraphStyle()
+            topGap.minimumLineHeight = 8
+            topGap.maximumLineHeight = 8
+            append("\n", [.font: bodyFont, .paragraphStyle: topGap, .texeedBranchMarker: true])
             let ordinal = "[\(turns.count + 1)]"
             let sample = appendOrdinal(ordinal)
             let turnID = acceptedTurnID ?? "@pending"
@@ -1777,15 +1824,21 @@ enum AIKeychain {
                 appendSentQuestion(sentQuestion, turnID: turnID, references: checkpoint.references ?? [],
                                    attributes: citationBody, metadata: legacyCitation, to: result)
                 questionSpans.append((turnID, NSRange(location: sample, length: result.length - sample), true))
-                append("\n", citationBody)
             } else {
                 if !pendingQuestion.isEmpty {
                     questionSpans.append((turnID, NSRange(location: sample, length: pendingQuestion.utf16.count), true))
                 }
-                append(pendingQuestion + "\n\n", citationBody)
+                append(pendingQuestion + "\n", citationBody)
             }
             turnOrdinals.append(.init(label: ordinal, sample: NSRange(location: sample, length: result.length - sample)))
+            let stamp = liveSentStamp ?? AILiveSentStamp()
+            liveSentStamp = stamp
+            stamp.display(acceptedQuestion?.sentTime, palette: palette)
+            appendReadingSpacer(stamp, size: NSSize(width: lanes.footerWidth, height: AILiveReplyStatus.lineHeight),
+                                to: result, attributes: footerMetadata)
+            append("\n", footerMetadata)
             appendPending(turn: turnID)
+            appendLiveReplyStatus()
         }
         transcript.textStorage?.setAttributedString(result)
         let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
@@ -2551,6 +2604,17 @@ enum AIKeychain {
             for index in practicePlacements.indices where practicePlacements[index].view is AIPracticePanel &&
                 abs(practicePlacements[index].size.width - footerWidth) >= 0.5 {
                 updateReadingPlacement(index, width: footerWidth, height: practicePlacements[index].size.height, storage: storage)
+            }
+            if let phase = liveReplyText, let status = liveReplyStatus,
+               let index = practicePlacements.firstIndex(where: { $0.view === status }) {
+                let height = status.fit(phase, width: footerWidth, palette: palette)
+                if practicePlacements[index].size != NSSize(width: footerWidth, height: height) {
+                    updateReadingPlacement(index, width: footerWidth, height: height, storage: storage)
+                }
+            }
+            if let stamp = liveSentStamp, let index = practicePlacements.firstIndex(where: { $0.view === stamp }),
+               abs(practicePlacements[index].size.width - footerWidth) >= 0.5 {
+                updateReadingPlacement(index, width: footerWidth, height: AILiveReplyStatus.lineHeight, storage: storage)
             }
         }
         for placement in tablePlacements {

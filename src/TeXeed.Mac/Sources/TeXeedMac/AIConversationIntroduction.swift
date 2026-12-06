@@ -84,7 +84,7 @@ import CoreText
     }
 }
 
-@MainActor private final class AIConversationIntroText: NSView {
+@MainActor final class AIConversationIntroText: NSView {
     private let value: String
     private let fontSize: CGFloat
     private let emphasizedChinese: Bool
@@ -124,8 +124,8 @@ import CoreText
             offset += length
         }
         if emphasizedChinese, text == "AI 对话" {
-            // WPF widens this mixed-script title's inter-run space by 1.041 DIP.
-            attributed.addAttribute(.kern, value: 1.041, range: NSRange(location: 2, length: 1))
+            // WPF BoldSimulation adds .02 em to the two Latin advances.
+            attributed.addAttribute(.kern, value: size * 0.02, range: NSRange(location: 0, length: 2))
         }
         return attributed
     }
@@ -161,8 +161,24 @@ import CoreText
         context.clip(to: bounds)
         context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
         for (index, line) in lines.enumerated() {
-            context.textPosition = CGPoint(x: 0, y: fontSize * 1.025 + CGFloat(index) * lineHeight)
-            CTLineDraw(line, context)
+            let baseline = fontSize * 1.025 + CGFloat(index) * lineHeight
+            if emphasizedChinese, value == "AI 对话", let runs = CTLineGetGlyphRuns(line) as? [CTRun] {
+                for run in runs {
+                    let simulated = CTRunGetStringRange(run).location < 2
+                    context.saveGState()
+                    context.textPosition = CGPoint(x: simulated ? fontSize * 0.01 : 0, y: baseline)
+                    if simulated {
+                        context.setTextDrawingMode(.fillStroke)
+                        context.setLineWidth(fontSize * 0.02)
+                        context.setStrokeColor((color ?? .labelColor).cgColor)
+                    }
+                    CTRunDraw(run, context, CFRange(location: 0, length: 0))
+                    context.restoreGState()
+                }
+            } else {
+                context.textPosition = CGPoint(x: 0, y: baseline)
+                CTLineDraw(line, context)
+            }
         }
         context.restoreGState()
     }

@@ -227,6 +227,7 @@ struct AIQuestionCheckpoint: Decodable {
     let containsReferences: Bool
     let sentQuestion: AISentQuestion?
     let references: [AIReference]?
+    let sentTime: String?
 }
 
 struct BridgeProgress: Decodable {

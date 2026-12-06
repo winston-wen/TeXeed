@@ -240,7 +240,7 @@ function turnHtml(t,index=0,turns=[t]){
  const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
  const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
- return '<article class="turn" id="'+t.id+'"><div class="question" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
+ return '<article class="turn'+(thinking?' turn-live':'')+'" id="'+t.id+'"><div class="question" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
 }
 function transcriptRows(turns){
  const rows=[];
@@ -283,7 +283,7 @@ function renderTurns(){
  const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
  const turns=current().turns;
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
- $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
+ $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2><span class="empty-title-latin">AI</span> <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
  if(searchQuery)refreshSearchMatches();
 }
@@ -399,13 +399,15 @@ function enhanceAnswers(scope=document){
 }
 function isConnectionStatus(segment){return /^(request-state-|network-retry$)/.test(segment.id||'')||/^(已连接 AI|正在连接 AI|正在准备请求)(?:$| ·)/.test(segment.text||'');}
 function setPendingStatus(job,text){job.pendingStatus=text;if(running===job){const label=$(job.turn.id+'-divider')?.querySelector('.pending-label-text');if(label){label.textContent=text;alignPendingIndicator();}}}
+let pendingIndicatorContext;
 function alignPendingIndicator(){
  for(const status of document.querySelectorAll('.thinking-label')){
   const label=status.querySelector('.pending-label-text'),dot=status.querySelector('.thinking-dot');if(!label?.firstChild||!dot)continue;
-  const style=getComputedStyle(label),ctx=document.createElement('canvas').getContext('2d');ctx.font=style.font||[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');const metrics=ctx.measureText(label.textContent);
-  const range=document.createRange();range.selectNodeContents(label);const text=range.getBoundingClientRect(),box=dot.getBoundingClientRect(),transform=getComputedStyle(dot).transform;
+  const style=getComputedStyle(label),ctx=pendingIndicatorContext??=document.createElement('canvas').getContext('2d');ctx.font=style.font||[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');const metrics=ctx.measureText(label.textContent);
+  const row=status.closest('.answer-time')?.getBoundingClientRect()||status.getBoundingClientRect(),box=dot.getBoundingClientRect(),transform=getComputedStyle(dot).transform;
   const previous=transform==='none'?0:new DOMMatrixReadOnly(transform).m42;
-  dot.style.transform='translateY('+(previous+text.top+metrics.fontBoundingBoxAscent+(metrics.actualBoundingBoxDescent-metrics.actualBoundingBoxAscent)/2-box.top-box.height/2)+'px)';
+  const baseline=row.top+Math.max(0,row.height-26.5)+20.893;
+  dot.style.transform='translateY('+(previous+baseline+(metrics.actualBoundingBoxDescent-metrics.actualBoundingBoxAscent)/2-box.top-box.height/2)+'px)';
  }
 }
 function alignReadingInk(headingsChanged=true,scope=document){

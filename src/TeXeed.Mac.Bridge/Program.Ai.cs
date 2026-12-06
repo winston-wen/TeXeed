@@ -364,7 +364,7 @@ internal static partial class Program
                 var references = sentQuestion is null ? null : pending.SentAnnotations
                     .Select((entry, index) => (entry, index)).Where(item => item.entry.HasReference)
                     .Select(item => ReferenceSnapshot(book, conversation, item.entry, $"turn:{pending.Id}:{item.index}")).ToArray();
-                questionCheckpoint = new(QuestionText(pending), sentQuestion is not null, sentQuestion, references);
+                questionCheckpoint = new(QuestionText(pending), sentQuestion is not null, sentQuestion, references, pending.SentTime);
             }
         }
 

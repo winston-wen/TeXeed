@@ -30,6 +30,7 @@ import AppKit
         let initialHeap = heap()
         let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 780, height: 620), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
+        if ProcessInfo.processInfo.environment["TEXEED_QUEUE_OFFSCREEN"] == "1" { window.alphaValue = 0 }
         let view = AIWorkspaceView(frame: window.contentLayoutRect)
         view.applyTheme(dark: true)
         let controller = AIWorkspaceController(view: view, window: window)

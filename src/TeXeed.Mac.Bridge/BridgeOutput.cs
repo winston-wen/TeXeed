@@ -57,7 +57,8 @@ internal sealed class BridgeOutput
 
     internal sealed record QuestionCheckpoint(string Text, bool ContainsReferences,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? SentQuestion = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object[]? References = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object[]? References = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SentTime = null);
 
     internal sealed record ProgressFrame(string Event, string Text,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Id = null,
