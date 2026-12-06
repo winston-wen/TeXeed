@@ -1,0 +1,162 @@
+{
+  "baselineRevision": "5444fd2",
+  "macOS": "27.2.1",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "check": {
+        "expandedOnRight": true,
+        "rightDispatchMs": 1.548584,
+        "downDispatchMs": 6.739458,
+        "rightLiveHeapAfter60Ms": 181680,
+        "rightVisibleControls": 49
+      },
+      "before": {
+        "expandedOnRight": false,
+        "rightDispatchMs": 1.290916,
+        "downDispatchMs": 2.165833,
+        "rightLiveHeapAfter60Ms": 59584,
+        "rightVisibleControls": 45
+      }
+    },
+    {
+      "before": {
+        "expandedOnRight": false,
+        "rightDispatchMs": 1.27925,
+        "downDispatchMs": 2.161625,
+        "rightLiveHeapAfter60Ms": 37616,
+        "rightVisibleControls": 45
+      },
+      "check": {
+        "expandedOnRight": true,
+        "rightDispatchMs": 1.756875,
+        "downDispatchMs": 6.61525,
+        "rightLiveHeapAfter60Ms": 196176,
+        "rightVisibleControls": 49
+      }
+    },
+    {
+      "check": {
+        "expandedOnRight": true,
+        "rightDispatchMs": 1.657584,
+        "downDispatchMs": 6.738708,
+        "rightLiveHeapAfter60Ms": 194432,
+        "rightVisibleControls": 49
+      },
+      "before": {
+        "expandedOnRight": false,
+        "rightDispatchMs": 1.251375,
+        "downDispatchMs": 2.190791,
+        "rightLiveHeapAfter60Ms": 38368,
+        "rightVisibleControls": 45
+      }
+    },
+    {
+      "before": {
+        "expandedOnRight": false,
+        "rightDispatchMs": 1.417375,
+        "downDispatchMs": 2.233125,
+        "rightLiveHeapAfter60Ms": 29552,
+        "rightVisibleControls": 45
+      },
+      "check": {
+        "expandedOnRight": true,
+        "rightDispatchMs": 1.653209,
+        "downDispatchMs": 6.945042,
+        "rightLiveHeapAfter60Ms": 202000,
+        "rightVisibleControls": 49
+      }
+    },
+    {
+      "check": {
+        "expandedOnRight": true,
+        "rightDispatchMs": 1.757791,
+        "downDispatchMs": 6.846167,
+        "rightLiveHeapAfter60Ms": 205904,
+        "rightVisibleControls": 49
+      },
+      "before": {
+        "expandedOnRight": false,
+        "rightDispatchMs": 1.5795,
+        "downDispatchMs": 1.686541,
+        "rightLiveHeapAfter60Ms": 27200,
+        "rightVisibleControls": 45
+      }
+    },
+    {
+      "before": {
+        "expandedOnRight": false,
+        "rightDispatchMs": 1.159833,
+        "downDispatchMs": 1.965209,
+        "rightLiveHeapAfter60Ms": 36480,
+        "rightVisibleControls": 45
+      },
+      "check": {
+        "expandedOnRight": true,
+        "rightDispatchMs": 1.514833,
+        "downDispatchMs": 6.654625,
+        "rightLiveHeapAfter60Ms": 204480,
+        "rightVisibleControls": 49
+      }
+    },
+    {
+      "check": {
+        "expandedOnRight": true,
+        "rightDispatchMs": 1.627459,
+        "downDispatchMs": 6.964333,
+        "rightLiveHeapAfter60Ms": 197568,
+        "rightVisibleControls": 49
+      },
+      "before": {
+        "expandedOnRight": false,
+        "rightDispatchMs": 1.325166,
+        "downDispatchMs": 2.166459,
+        "rightLiveHeapAfter60Ms": 27120,
+        "rightVisibleControls": 45
+      }
+    }
+  ],
+  "summary": {
+    "rightDispatchMs": {
+      "before": 1.290916,
+      "candidate": 1.653209,
+      "pairedDelta": 0.3022929999999999,
+      "pairedRange": [
+        0.1782910000000002,
+        0.47762499999999997
+      ]
+    },
+    "downDispatchMs": {
+      "before": 2.165833,
+      "candidate": 6.739458,
+      "pairedDelta": 4.6894160000000005,
+      "pairedRange": [
+        4.453625,
+        5.159626
+      ]
+    },
+    "rightLiveHeapAfter60Ms": {
+      "before": 36480,
+      "candidate": 197568,
+      "pairedDelta": 168000,
+      "pairedRange": [
+        122096,
+        178704
+      ]
+    },
+    "rightVisibleControls": {
+      "before": 45,
+      "candidate": 49,
+      "pairedDelta": 4,
+      "pairedRange": [
+        4,
+        4
+      ]
+    }
+  },
+  "fixtureSha256": {
+    "main.tex": "22634410c517a628fd1acb6f4c22520ae32a8ce181d79a366a40ae14c0869dd3",
+    "sections/introduction.tex": "033a4f1b38d6f628a08fc3110106f4797aaa38b34d937fd32b53cf2f9b7e8432",
+    "sections/method.tex": "7d7981e968bcd5b0162d9fe992ccf407cc59875105ce5015f4b2a96ccbec08d6"
+  }
+}

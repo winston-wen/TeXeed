@@ -45,7 +45,11 @@ import PDFKit
         let docks = workspace.additionalDocks
         let settings = "texeed://ai-settings"
 
-        if arguments.contains("--reopen") {
+        if arguments.contains(where: { $0.contains("sole-") }) {
+            try await checkSingleTab(path, fromDock: arguments.contains(where: { $0.hasSuffix("sole-dock") }),
+                                     previous: arguments.contains(where: { $0.hasPrefix("--previous") }),
+                                     workspace: workspace, window: window, app: app, delegate: delegate)
+        } else if arguments.contains("--reopen") {
             try await until("persisted settings and independent PDF") {
                 workspace.activeBaseTab(in: .right) == settings && docks.preview(for: path)?.pageCount == 1
             }

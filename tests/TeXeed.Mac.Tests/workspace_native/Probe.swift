@@ -18,7 +18,9 @@ struct WorkspaceMenuProbe {
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
         let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
         let sidebarFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"]
-        app.setActivationPolicy(fileFilter == nil && filenameOrdinal == nil && fileOrder == nil && sidebarFocus == nil ? .accessory : .prohibited)
+        let fileTreeKeyboard = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_TREE_KEYBOARD"]
+        let offscreen = [fileFilter, filenameOrdinal, fileOrder, sidebarFocus, fileTreeKeyboard].contains { $0 != nil }
+        app.setActivationPolicy(offscreen ? .prohibited : .accessory)
         Task { @MainActor in
             do {
                 try await run(app)
@@ -41,25 +43,31 @@ struct WorkspaceMenuProbe {
         let filenameOrdinal = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILENAME_ORDINAL"]
         let fileOrder = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_ORDER"]
         let sidebarFocus = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"]
+        let fileTreeKeyboard = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_FILE_TREE_KEYBOARD"]
         let projectCatalogue = catalogueMode != nil || fileFilter != nil || filenameOrdinal != nil || fileOrder != nil
+        let sidebarKeyboard = sidebarFocus != nil || fileTreeKeyboard != nil
         let historyTarget = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"]
-        if renameOnly || projectCatalogue || historyTarget != nil || sidebarFocus != nil { UserDefaults.standard.set(false, forKey: "live") }
+        if renameOnly || projectCatalogue || historyTarget != nil || sidebarKeyboard { UserDefaults.standard.set(false, forKey: "live") }
         let workspaceWindow = WorkspaceTestWindow(contentRect: NSRect(x: -2500, y: 60, width: 1260, height: 767),
                                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         let delegate = AppDelegate(window: workspaceWindow)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try require(app.windows.first { $0.title == "TeXeed" }, "Welcome window missing")
-        if !renameOnly && !projectCatalogue && historyTarget == nil && sidebarFocus == nil {
+        if !renameOnly && !projectCatalogue && historyTarget == nil && !sidebarKeyboard {
             try await layoutSettings(window)
             try await aiSettings(window, workspace: nil)
         }
         guard let configuredFile = ProcessInfo.processInfo.environment["TEXEED_WORKSPACE_PROBE"] else { return }
-        let file = projectCatalogue || sidebarFocus != nil ? URL(fileURLWithPath: configuredFile).standardizedFileURL.path : configuredFile
+        let file = projectCatalogue || sidebarKeyboard ? URL(fileURLWithPath: configuredFile).standardizedFileURL.path : configuredFile
         delegate.application(app, open: [URL(fileURLWithPath: file)])
         try await until("Workspace fixture did not open") { window.representedURL?.path == file }
         let workspace = try require(views(window.contentView).compactMap { $0 as? WorkspaceView }.first, "No workspace view")
         if let sidebarFocus {
             try await sidebarFocusWorkflow(window, workspace: workspace, baseline: sidebarFocus == "before")
+            return
+        }
+        if let fileTreeKeyboard {
+            try await fileTreeKeyboardWorkflow(window, workspace: workspace, main: file, baseline: fileTreeKeyboard == "before")
             return
         }
         if let historyTarget {
@@ -202,6 +210,85 @@ struct WorkspaceMenuProbe {
             }
         }
         try check(!window.isVisible && !NSApp.isActive, "Sidebar probe activated the desktop")
+    }
+
+    static func fileTreeKeyboardWorkflow(_ window: NSWindow, workspace: WorkspaceView, main: String, baseline: Bool) async throws {
+        let panel = try identified("TeXeed.SidebarPanel", in: workspace)
+        let table = try require(views(panel).compactMap { $0 as? NSTableView }.first, "Project tree missing")
+        let original = try Data(contentsOf: URL(fileURLWithPath: main))
+        let originalText = String(decoding: original, as: UTF8.self)
+        try await until("The original source was not editable") {
+            workspace.editor.documentPath == main && workspace.editor.text == originalText && workspace.editor.isEditable
+        }
+        let draft = "% 键盘导航草稿\n"
+        workspace.editor.replaceText(draft + originalText)
+        try check(workspace.editor.text == draft + originalText, "Could not seed an unsaved draft")
+        workspace.changeMode(.files)
+        func rows() -> [SidebarRow] {
+            Mirror(reflecting: workspace).children.first { $0.label == "rows" }?.value as? [SidebarRow] ?? []
+        }
+        func index(_ title: String) throws -> Int {
+            try require(rows().firstIndex(where: { $0.title == title }), "Missing file tree row \(title)")
+        }
+        func selectedTitle() -> String? {
+            let current = rows()
+            return current.indices.contains(table.selectedRow) ? current[table.selectedRow].title : nil
+        }
+        func press(_ code: UInt16, _ character: Unicode.Scalar) throws -> Double {
+            let text = String(character)
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                    context: nil, characters: text, charactersIgnoringModifiers: text,
+                                                    isARepeat: false, keyCode: code), "Missing project keyboard event")
+            let started = DispatchTime.now().uptimeNanoseconds
+            window.sendEvent(event)
+            workspace.layoutSubtreeIfNeeded()
+            return Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
+        }
+        func heap() -> Int {
+            var statistics = malloc_statistics_t()
+            malloc_zone_statistics(nil, &statistics)
+            return statistics.size_in_use
+        }
+        try await until("Project files did not load the sections folder") { rows().contains { $0.title == "sections" } }
+        try check(window.makeFirstResponder(table), "Could not give the project list keyboard focus")
+        table.selectRowIndexes(IndexSet(integer: try index("sections")), byExtendingSelection: false)
+        let beforeHeap = heap()
+        let rightMS = try press(124, "\u{F703}")
+        let expanded = rows().contains { $0.title == "introduction.tex" }
+        try check(expanded != baseline && selectedTitle() == "sections", "Right changed neither the expected folder state nor focus")
+        try await Task.sleep(for: .milliseconds(60))
+        let rightHeap = heap() - beforeHeap
+        let rightControls = views(workspace).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor }.count
+        if baseline {
+            workspace.onRow?(rows()[try index("sections")])
+            table.selectRowIndexes(IndexSet(integer: try index("sections")), byExtendingSelection: false)
+        }
+        let downMS = try press(125, "\u{F701}")
+        try check(selectedTitle() == "introduction.tex", "The native Down key did not select the first file")
+        if baseline {
+            try check(workspace.editor.documentPath == main, "Old project selection already opened the file")
+        } else {
+            try await until("Down moved the row but did not open its file") { workspace.editor.documentPath?.hasSuffix("/sections/introduction.tex") == true }
+            _ = try press(125, "\u{F701}")
+            try await until("The next Down did not open method.tex") { workspace.editor.documentPath?.hasSuffix("/sections/method.tex") == true }
+            _ = try press(123, "\u{F702}")
+            try check(selectedTitle() == "sections" && workspace.editor.documentPath?.hasSuffix("/sections/method.tex") == true,
+                      "Left on the child did not select its parent folder or changed the document")
+            _ = try press(124, "\u{F703}")
+            try await until("Right on the expanded directory did not open the first child") {
+                selectedTitle() == "introduction.tex" && workspace.editor.documentPath?.hasSuffix("/sections/introduction.tex") == true
+            }
+            _ = try press(123, "\u{F702}")
+            _ = try press(123, "\u{F702}")
+            try check(selectedTitle() == "sections" && !rows().contains { $0.title == "introduction.tex" },
+                      "Left did not collapse the parent after returning to it")
+        }
+        print("FILE_TREE_KEYBOARD \(expanded) \(rightMS) \(downMS) \(rightHeap) \(rightControls)")
+        workspace.onRow?(rows()[try index("main.tex · 主文件")])
+        try await until("The original unsaved source draft did not return") { workspace.editor.text == draft + originalText }
+        try check(try Data(contentsOf: URL(fileURLWithPath: main)) == original, "Keyboard navigation implicitly saved the source")
+        try check(!window.isVisible && !NSApp.isActive, "Project tree probe activated the desktop")
     }
 
     static func dividerHistory(_ app: NSApplication, delegate: AppDelegate, window: NSWindow,

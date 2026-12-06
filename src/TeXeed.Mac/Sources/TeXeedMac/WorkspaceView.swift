@@ -316,7 +316,8 @@ struct Palette {
 
 @MainActor private final class SidebarTable: NSTableView {
     var revealsClippedTitles = true
-    var handleOutlineKey: ((NSEvent) -> Bool)?
+    var handleTreeKey: ((NSEvent) -> Bool)?
+    var onKeyboardSelection: ((Int) -> Void)?
     var projectFileMenu: ((Int) -> NSMenu?)? {
         didSet { updateProjectContextMonitor() }
     }
@@ -346,7 +347,10 @@ struct Palette {
                 return
             }
         }
-        if handleOutlineKey?(event) != true { super.keyDown(with: event) }
+        if handleTreeKey?(event) == true { return }
+        let previous = selectedRow
+        super.keyDown(with: event)
+        if selectedRow != previous { onKeyboardSelection?(selectedRow) }
     }
 
     override func rightMouseUp(with event: NSEvent) {
@@ -1463,7 +1467,8 @@ enum SidebarMode: Int, CaseIterable {
         table.target = self
         table.action = #selector(chooseRow)
         table.doubleAction = #selector(openRow)
-        table.handleOutlineKey = { [weak self] event in self?.handleOutlineKey(event) == true }
+        table.handleTreeKey = { [weak self] event in self?.handleTreeKey(event) == true }
+        table.onKeyboardSelection = { [weak self] index in self?.openKeyboardFile(at: index) }
         table.setDraggingSourceOperationMask(.link, forLocal: true)
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
@@ -1828,14 +1833,20 @@ enum SidebarMode: Int, CaseIterable {
         onRow?(target)
     }
 
-    private func handleOutlineKey(_ event: NSEvent) -> Bool {
+    private func openKeyboardFile(at index: Int) {
+        guard mode == .files, rows.indices.contains(index), rows[index].path != nil else { return }
+        onRow?(rows[index])
+    }
+
+    private func handleTreeKey(_ event: NSEvent) -> Bool {
         let selected = table.selectedRow
-        guard mode == .outline, rows.indices.contains(selected),
+        guard mode == .outline || mode == .files, rows.indices.contains(selected),
               event.modifierFlags.intersection([.shift, .control, .option, .command]).isEmpty else { return false }
         outlineMouseClick = nil
         let row = rows[selected]
         switch event.keyCode {
         case 36, 76:
+            guard mode == .outline else { return false }
             navigateSidebarRow(row)
         case 123, 124:
             let expand = event.keyCode == 124
@@ -1855,6 +1866,7 @@ enum SidebarMode: Int, CaseIterable {
                 if let target {
                     table.selectRowIndexes(IndexSet(integer: target), byExtendingSelection: false)
                     table.scrollRowToVisible(target)
+                    openKeyboardFile(at: target)
                 }
             }
         default:

@@ -1,0 +1,1060 @@
+{
+  "sole-base": {
+    "pairs": [
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 43.468042,
+          "dropSettledMs": 444.732292,
+          "fromDock": false,
+          "hoverMs": 0.779583,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 4491808,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 28.754708,
+          "twoTabHeapChange": 3864640,
+          "twoTabSettledMs": 410.175708,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 0,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.027833,
+          "dropSettledMs": 405.437041,
+          "fromDock": false,
+          "hoverMs": 0.743708,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 19264,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 45.081875,
+          "twoTabHeapChange": 4315024,
+          "twoTabSettledMs": 450.544667,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "candidate": {
+          "afterDockGroups": 0,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.028,
+          "dropSettledMs": 382.524708,
+          "fromDock": false,
+          "hoverMs": 0.698916,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 30016,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 46.730083,
+          "twoTabHeapChange": 4348352,
+          "twoTabSettledMs": 447.889542,
+          "zoomBefore": 0.93
+        },
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 30.699042,
+          "dropSettledMs": 436.098084,
+          "fromDock": false,
+          "hoverMs": 0.603875,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 4491520,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 41.430708,
+          "twoTabHeapChange": 3878560,
+          "twoTabSettledMs": 446.90125,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 43.322083,
+          "dropSettledMs": 444.97125,
+          "fromDock": false,
+          "hoverMs": 0.751958,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 4483808,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 41.9575,
+          "twoTabHeapChange": 3886368,
+          "twoTabSettledMs": 429.203333,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 0,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.048375,
+          "dropSettledMs": 405.450292,
+          "fromDock": false,
+          "hoverMs": 0.964042,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 14592,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 34.455875,
+          "twoTabHeapChange": 4318976,
+          "twoTabSettledMs": 439.865583,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "candidate": {
+          "afterDockGroups": 0,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.033625,
+          "dropSettledMs": 405.516958,
+          "fromDock": false,
+          "hoverMs": 0.796125,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 29440,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 45.728583,
+          "twoTabHeapChange": 4332928,
+          "twoTabSettledMs": 432.645792,
+          "zoomBefore": 0.93
+        },
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 41.282458,
+          "dropSettledMs": 446.753667,
+          "fromDock": false,
+          "hoverMs": 0.717333,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 4471952,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 39.272083,
+          "twoTabHeapChange": 3868624,
+          "twoTabSettledMs": 427.537458,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 46.214416,
+          "dropSettledMs": 451.630875,
+          "fromDock": false,
+          "hoverMs": 0.645833,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 4479248,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 46.615042,
+          "twoTabHeapChange": 3886784,
+          "twoTabSettledMs": 430.845292,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 0,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.035833,
+          "dropSettledMs": 380.363333,
+          "fromDock": false,
+          "hoverMs": 0.726833,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 29440,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 44.199,
+          "twoTabHeapChange": 4353472,
+          "twoTabSettledMs": 428.419291,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "candidate": {
+          "afterDockGroups": 0,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.027333,
+          "dropSettledMs": 405.423083,
+          "fromDock": false,
+          "hoverMs": 0.76325,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 35136,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 35.627167,
+          "twoTabHeapChange": 4481168,
+          "twoTabSettledMs": 421.171167,
+          "zoomBefore": 0.93
+        },
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 44.517542,
+          "dropSettledMs": 449.975583,
+          "fromDock": false,
+          "hoverMs": 0.777375,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 4472096,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 41.486334,
+          "twoTabHeapChange": 3876832,
+          "twoTabSettledMs": 446.961584,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 44.520291,
+          "dropSettledMs": 449.920291,
+          "fromDock": false,
+          "hoverMs": 0.767125,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 4477520,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 43.513458,
+          "twoTabHeapChange": 4020064,
+          "twoTabSettledMs": 424.379083,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 0,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 1,
+          "beforeDockGroups": 0,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.026083,
+          "dropSettledMs": 395.503458,
+          "fromDock": false,
+          "hoverMs": 0.623084,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 34816,
+          "previewPointsBefore": [
+            1204,
+            891
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 44.823792,
+          "twoTabHeapChange": 4336368,
+          "twoTabSettledMs": 450.290667,
+          "zoomBefore": 0.93
+        }
+      }
+    ],
+    "medians": {
+      "hoverMs": {
+        "previous": 0.751958,
+        "candidate": 0.743708
+      },
+      "dropMs": {
+        "previous": 43.468042,
+        "candidate": 0.028
+      },
+      "dropSettledMs": {
+        "previous": 446.753667,
+        "candidate": 405.423083
+      },
+      "postDropHeapChange": {
+        "previous": 4479248,
+        "candidate": 29440
+      },
+      "controlsBefore": {
+        "previous": 26,
+        "candidate": 26
+      },
+      "controlsAfter": {
+        "previous": 26,
+        "candidate": 26
+      },
+      "twoTabDropMs": {
+        "previous": 41.486334,
+        "candidate": 44.823792
+      },
+      "twoTabSettledMs": {
+        "previous": 429.203333,
+        "candidate": 439.865583
+      },
+      "twoTabHeapChange": {
+        "previous": 3878560,
+        "candidate": 4336368
+      },
+      "twoTabControls": {
+        "previous": 34,
+        "candidate": 34
+      }
+    }
+  },
+  "sole-dock": {
+    "pairs": [
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 30.408958,
+          "dropSettledMs": 425.872083,
+          "fromDock": true,
+          "hoverMs": 0.08075,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 79504,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 28.948375,
+          "twoTabHeapChange": 33520,
+          "twoTabSettledMs": 434.354208,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.029625,
+          "dropSettledMs": 380.588667,
+          "fromDock": true,
+          "hoverMs": 0.10675,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 21504,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 22.998167,
+          "twoTabHeapChange": 200064,
+          "twoTabSettledMs": 403.62525,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "candidate": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.019292,
+          "dropSettledMs": 386.968667,
+          "fromDock": true,
+          "hoverMs": 0.071792,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 26816,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 26.981584,
+          "twoTabHeapChange": 56736,
+          "twoTabSettledMs": 432.3975,
+          "zoomBefore": 0.93
+        },
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 27.62925,
+          "dropSettledMs": 411.629417,
+          "fromDock": true,
+          "hoverMs": 0.079,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 78832,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 27.858917,
+          "twoTabHeapChange": 196752,
+          "twoTabSettledMs": 412.809,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 22.765042,
+          "dropSettledMs": 403.6025,
+          "fromDock": true,
+          "hoverMs": 0.078583,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 103936,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 21.88775,
+          "twoTabHeapChange": 42240,
+          "twoTabSettledMs": 427.294291,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.025541,
+          "dropSettledMs": 380.796916,
+          "fromDock": true,
+          "hoverMs": 0.086667,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 28096,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 29.337125,
+          "twoTabHeapChange": 178320,
+          "twoTabSettledMs": 434.81425,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "candidate": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.0345,
+          "dropSettledMs": 392.644375,
+          "fromDock": true,
+          "hoverMs": 0.097125,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 27264,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 24.060458,
+          "twoTabHeapChange": 203744,
+          "twoTabSettledMs": 413.454708,
+          "zoomBefore": 0.93
+        },
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 22.843667,
+          "dropSettledMs": 416.538709,
+          "fromDock": true,
+          "hoverMs": 0.072041,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 229792,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 30.792791,
+          "twoTabHeapChange": 47632,
+          "twoTabSettledMs": 412.374708,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 28.114583,
+          "dropSettledMs": 408.730917,
+          "fromDock": true,
+          "hoverMs": 0.084292,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 96784,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 26.995625,
+          "twoTabHeapChange": 32512,
+          "twoTabSettledMs": 411.726584,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.019292,
+          "dropSettledMs": 382.037875,
+          "fromDock": true,
+          "hoverMs": 0.079084,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 26816,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 22.522958,
+          "twoTabHeapChange": 40080,
+          "twoTabSettledMs": 405.419792,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "candidate": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.042875,
+          "dropSettledMs": 405.541459,
+          "fromDock": true,
+          "hoverMs": 0.157083,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 10880,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 27.212208,
+          "twoTabHeapChange": 41472,
+          "twoTabSettledMs": 432.765875,
+          "zoomBefore": 0.93
+        },
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 29.038209,
+          "dropSettledMs": 434.443667,
+          "fromDock": true,
+          "hoverMs": 0.095666,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 90160,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 22.346959,
+          "twoTabHeapChange": 189152,
+          "twoTabSettledMs": 423.7815,
+          "zoomBefore": 0.93
+        }
+      },
+      {
+        "previous": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 24.300417,
+          "dropSettledMs": 428.919083,
+          "fromDock": true,
+          "hoverMs": 0.080792,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 84848,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": true,
+          "sameGroup": false,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 30.804958,
+          "twoTabHeapChange": 38480,
+          "twoTabSettledMs": 436.214083,
+          "zoomBefore": 0.93
+        },
+        "candidate": {
+          "afterDockGroups": 1,
+          "beforeBaseLeft": 0,
+          "beforeBaseRight": 0,
+          "beforeDockGroups": 1,
+          "controlsAfter": 26,
+          "controlsBefore": 26,
+          "dropMs": 0.024875,
+          "dropSettledMs": 383.642292,
+          "fromDock": true,
+          "hoverMs": 0.07925,
+          "hoverWasVisible": true,
+          "pageBefore": 1,
+          "postDropHeapChange": 25728,
+          "previewPointsBefore": [
+            1500,
+            436
+          ],
+          "releaseAccepted": false,
+          "sameGroup": true,
+          "secondTabAllowed": true,
+          "topCuePoints": [
+            3,
+            483,
+            1494,
+            474
+          ],
+          "twoTabControls": 34,
+          "twoTabDropMs": 30.752666,
+          "twoTabHeapChange": 37584,
+          "twoTabSettledMs": 416.288708,
+          "zoomBefore": 0.93
+        }
+      }
+    ],
+    "medians": {
+      "hoverMs": {
+        "previous": 0.08075,
+        "candidate": 0.086667
+      },
+      "dropMs": {
+        "previous": 27.62925,
+        "candidate": 0.025541
+      },
+      "dropSettledMs": {
+        "previous": 416.538709,
+        "candidate": 383.642292
+      },
+      "postDropHeapChange": {
+        "previous": 90160,
+        "candidate": 26816
+      },
+      "controlsBefore": {
+        "previous": 26,
+        "candidate": 26
+      },
+      "controlsAfter": {
+        "previous": 26,
+        "candidate": 26
+      },
+      "twoTabDropMs": {
+        "previous": 27.858917,
+        "candidate": 26.981584
+      },
+      "twoTabSettledMs": {
+        "previous": 423.7815,
+        "candidate": 416.288708
+      },
+      "twoTabHeapChange": {
+        "previous": 42240,
+        "candidate": 56736
+      },
+      "twoTabControls": {
+        "previous": 34,
+        "candidate": 34
+      }
+    }
+  },
+  "previousCommit": "5444fd27b63de0d7b21646881a5063133a8d44d0",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "conditions": {
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "macOS": "27.2.1 (26B7131)",
+    "presentation": "AppKit hidden window",
+    "swiftOptimization": "-O",
+    "warmupsDiscardedPerMode": 1,
+    "pairsRetainedPerMode": 7,
+    "asyncObservationMilliseconds": 380
+  }
+}

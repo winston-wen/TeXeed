@@ -31,7 +31,7 @@ def build(out, revision):
     code = (code[:start] + code[end:]).replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
     delegate.write_text(code)
     subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library",
-                    *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift", "-o", binary],
+                    *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift", HERE / "DockEdgeProbe.swift", "-o", binary],
                    check=True)
     return binary
 
@@ -68,6 +68,31 @@ def compare(rows):
                      for version in rows[0]} for metric in metrics}
 
 
+def single_tab(out, previous, candidate, bridge, rounds):
+    variants = [(name, binary, flag) for name, binary, flag in
+                (("previous", previous, "--previous-"), ("candidate", candidate, "--")) if binary]
+    if not variants:
+        raise ValueError("No compiled probe for the single-tab test")
+    all_modes = {}
+    for mode in ("sole-base", "sole-dock"):
+        pairs = []
+        for index in range(rounds + 1):
+            data = {}
+            for name, binary, flag in (variants if index % 2 else reversed(variants)):
+                source = fixture(out / f"{mode}-{index:02}-{name}")
+                probe(binary, source, bridge, flag + mode)
+                data[name] = json.loads((source.parent / "edge.json").read_text())
+            if index or not rounds:
+                pairs.append(data)
+        metrics = ("hoverMs", "dropMs", "dropSettledMs", "postDropHeapChange", "controlsBefore", "controlsAfter",
+                   "twoTabDropMs", "twoTabSettledMs", "twoTabHeapChange", "twoTabControls")
+        medians = {metric: {name: statistics.median(pair[name][metric] for pair in pairs)
+                            for name in pairs[0]} for metric in metrics}
+        all_modes[mode] = {"pairs": pairs, "medians": medians}
+    (out / "single-tab.json").write_text(json.dumps(all_modes, indent=2) + "\n")
+    print(json.dumps({mode: result["medians"] for mode, result in all_modes.items()}, indent=2), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
@@ -77,9 +102,15 @@ def main():
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--previous-probe", type=Path)
     parser.add_argument("--basic", action="store_true")
+    parser.add_argument("--single-tab", action="store_true", help="Check edge drop with a single base or docked PDF tab")
+    parser.add_argument("--only-baseline", action="store_true")
+    parser.add_argument("--previous-closes-pdf", action="store_true",
+                        help="Use PDF as the expected close target in both versions of an ordinary dock creation run")
     parser.add_argument("--same-target", action="store_true",
                         help="Compare both versions' dock close button and the candidate's Command-W on the same PDF")
     args = parser.parse_args()
+    if args.only_baseline and not (args.single_tab and (args.previous or args.previous_probe)):
+        parser.error("--only-baseline requires a previous version and --single-tab")
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not bridge.is_file():
         parser.error(f"Compiled Mac bridge is missing at {bridge}")
@@ -88,8 +119,11 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix="run-", dir=args.output.resolve()))
     print(out, flush=True)
-    candidate = args.candidate_probe or build(out / "new-binary", None)
+    candidate = None if args.only_baseline else (args.candidate_probe or build(out / "new-binary", None))
     previous = args.previous_probe or (build(out / "old-binary", args.previous) if args.previous else None)
+    if args.single_tab:
+        single_tab(out, previous, candidate, bridge, args.rounds)
+        return
     if args.rounds:
         rows = []
         for index in range(args.rounds + 1):
@@ -99,7 +133,8 @@ def main():
                 offset = index % len(cases)
                 cases = cases[offset:] + cases[:offset]
             else:
-                cases = [("previous", previous, "--previous"), ("candidate", candidate, "")]
+                previous_flag = "" if args.previous_closes_pdf else "--previous"
+                cases = [("previous", previous, previous_flag), ("candidate", candidate, "")]
                 if index % 2 == 0:
                     cases.reverse()
             timings = {}
@@ -113,7 +148,7 @@ def main():
         print(json.dumps(compare(rows), indent=2), flush=True)
         return
     if previous:
-        probe(previous, fixture(out / "previous"), bridge, "--previous")
+        probe(previous, fixture(out / "previous"), bridge, "" if args.previous_closes_pdf else "--previous")
     probe(candidate, fixture(out / "new"), bridge)
     if not args.basic:
         probe(candidate, fixture(out / "flows"), bridge, "--flows")

@@ -1150,9 +1150,15 @@ import UniformTypeIdentifiers
     }
 
     private func dockPreview(_ path: String, to destination: AdditionalPDFDocks.Destination) -> Bool {
+        let dockedPaths = workspace.additionalDocks.paths
+        let isDocked = dockedPaths.contains(path)
+        if case .edge = destination {
+            let tabs = workspace.baseTabLayout
+            guard tabs.left.tabs.count + tabs.right.tabs.count + dockedPaths.count > 1,
+                  isDocked || tabs.group(owning: path) != nil else { return false }
+        }
         if waitForMarkdownEdit({ _ = $0.dockPreview(path, to: destination) }) { return true }
         let isPDF = state.entries[path]?.project.isMarkdown == false
-        let isDocked = workspace.additionalDocks.paths.contains(path)
         switch destination {
         case let .edge(edge):
             guard isPDF else { return false }
