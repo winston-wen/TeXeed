@@ -123,6 +123,7 @@ internal static partial class Program
                 {
                     await ExerciseWorkspaceChromeAsync(window, output);
                     await CheckWorkspaceTabInputAsync(output);
+                    await CheckSourceGutterContextInputAsync(output);
                     await CloseAndObserveAsync(window, "workspace chrome"); result = 0; return;
                 }
                 if (args.Contains("--tab-padding-drag-native"))
