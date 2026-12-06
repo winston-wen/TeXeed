@@ -1,8 +1,37 @@
 import AppKit
 
 /// Pointer and accessibility activation must be able to leave focus on the anchor.
-@MainActor final class AIComposerItemButton: ActionButton {
+@MainActor class AIComposerItemButton: ActionButton {
     override var acceptsFirstResponder: Bool { isEnabled }
+}
+
+@MainActor final class AIComposerOptionsButton: AIComposerItemButton {
+    var openContext: ((NSEvent?) -> Void)?
+
+    override func rightMouseDown(with event: NSEvent) { if isEnabled { openContext?(event) } }
+
+    override func keyDown(with event: NSEvent) {
+        if !openFromKey(event) { super.keyDown(with: event) }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self && openFromKey(event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    private func openFromKey(_ event: NSEvent) -> Bool {
+        guard isEnabled else { return false }
+        let flags = event.modifierFlags.intersection([.shift, .control, .command, .option])
+        if flags.isEmpty && [36, 49, 76].contains(event.keyCode) {
+            if !event.isARepeat { fire?() }
+            return true
+        }
+        if flags == .shift && event.keyCode == 109 { // F10
+            if !event.isARepeat { openContext?(nil) }
+            return true
+        }
+        return false
+    }
 }
 
 @MainActor final class AIComposerKeyboardButton: ActionButton {
@@ -210,6 +239,8 @@ import AppKit
             guard let self, generation == showingGeneration, let panel, let owner = panel.parent else { return }
             // Key may be moving from the owning window into a clicked item, or back.
             guard NSApp.keyWindow !== owner, NSApp.keyWindow !== panel else { return }
+            if let active = NSApp.keyWindow, active.parent === owner,
+               active.accessibilityIdentifier() == "TeXeed.AI.OptionsPopup" { return }
             close()
         }
     }
@@ -294,6 +325,9 @@ import AppKit
                 }
                 hit = target.superview
             }
+        }
+        if event.window === owner, let workspace, workspace.composerOptionsAnchor(at: event.locationInWindow) {
+            return false
         }
         close()
         if event.type == .leftMouseDown, event.window === owner, let content = owner.contentView {

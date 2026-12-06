@@ -46,6 +46,7 @@ let activeView=state.active,openTabs=(state.openTabs||[state.active]).filter(id=
 let running=null,editing=null,context=null,searchQuery=null,matchIndex=0,matches=[];
 let composerItems=null;
 let composerChoices=null;
+let composerOptions=null;
 let composerItemsFocusOnly=null;
 const searchAnswers=new WeakMap();
 function current(){return state.conversations.find(c=>c.id===state.active)||state.conversations[0];}
@@ -846,7 +847,7 @@ annotationHeader.addEventListener('pointercancel',()=>{annotationDrag=null;});
 $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 
-function closePopups(closeEditor=false){for(const id of ['options','answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;closeComposerItems();composerChoices?.close();if(closeEditor)commitAnnotation();}
+function closePopups(closeEditor=false){for(const id of ['answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;composerOptions?.close(false);closeComposerItems();composerChoices?.close();if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function renderComposerFollowUps(){
  const pending=current().prototypeFollowUps||[];
@@ -1190,10 +1191,29 @@ $('send').onclick=()=>send();$('stop').onclick=()=>stopConversation();
 $('composer-steer').onclick=()=>submitComposerFollowUp('steer');
 $('composer-enqueue').onclick=()=>submitComposerFollowUp('queue');
 $('resume-composer-queue').onclick=dispatchComposerQueue;
-function toggleOptions(){const was=$('options').hidden;closePopups();if(was)placePopup('options',$('options-button'),true);}
-$('options-button').onclick=toggleOptions;
-$('options-button').addEventListener('contextmenu',e=>{e.preventDefault();toggleOptions();});
-$('options').onclick=e=>{const op=e.target.dataset.option;if(!op)return;closePopups();if(op==='upload'){$('prototype-attachments').click();return;}if(op==='add'){const c=current();c.entries.push({id:'e'+Date.now(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});renderEntries();record('add-entry');openComposerItems('entries-dialog','entries-button');refreshEditors();}if(op==='all'){current().entries.forEach(e=>e.selected=true);renderEntries();record('select-all');}if(op==='clear'){current().entries=current().entries.filter(e=>e.state!=='已完成');renderEntries();record('clear-done');}if(op==='settings')showSettings();if(op==='refresh')status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');};
+function composerOption(op){
+ if(['upload','reference','directory'].includes(op)){choosePrototypeAttachment(op);return;}
+ if(op==='add'){
+  const c=current();
+  c.entries.push({id:crypto.randomUUID(),number:c.next++,title:'问题',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:''});
+  renderEntries();record('add-entry');$('composer').focus({preventScroll:true});
+ }
+ if(op==='all'){
+  current().entries.forEach(e=>e.selected=true);
+  for(const entry of current().prototypeAttachments||[])entry.selected=true;
+  renderEntries();record('select-all');
+ }
+ if(op==='clear'){
+  current().entries=current().entries.filter(e=>e.state!=='已完成'||protectedAnnotation(e));
+  renderEntries();record('clear-done');
+ }
+ if(op==='settings')showSettings();
+ if(op==='refresh'&&!running)status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');
+}
+composerOptions=new ComposerOptionsPopup($('options-button'),$('options'),()=>{
+ for(const id of ['answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;
+ composerChoices?.close();
+},composerOption);
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
 function setModelPreference(field){
  const c=current(),previous={model:c.model,effort:c.effort,modelPreferenceExplicit:c.modelPreferenceExplicit};
@@ -1235,7 +1255,7 @@ const historyDialog=createHistoryManager({getConversations:()=>state.conversatio
 });
 $('reopen').onclick=showChat;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ai-menu,#ai-history-menu,#ai-menu-button'))hideAiMenu();});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#options-button'))$('options').hidden=true;if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(!e.target.closest('#reply-footer-menu'))$('reply-footer-menu').hidden=true;if(!e.target.closest('#question-citation-menu'))$('question-citation-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(!e.target.closest('#reply-footer-menu'))$('reply-footer-menu').hidden=true;if(!e.target.closest('#question-citation-menu'))$('question-citation-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
 document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if(e.ctrlKey&&e.altKey&&key==='t'){e.preventDefault();openLab();}
@@ -1339,7 +1359,7 @@ document.addEventListener('pointerdown',event=>{
   return;
  }
  if(event.button===0&&composerItems.anchor.contains(hit))return;
- const itemButton=hit.closest('.composer-badges > button');
+ const itemButton=hit.closest('.composer-badges > button,#options-button');
  if(event.button===0&&itemButton&&composerItems.openingCapture){
   composerItems.openingCapture=false;
   composerItemsFocusOnly=itemButton;
@@ -1347,6 +1367,7 @@ document.addEventListener('pointerdown',event=>{
   event.preventDefault();
   return;
  }
+ if(hit.closest('#options-button'))return;
  closeComposerItems();
 },true);
 document.addEventListener('click',event=>{
@@ -1367,12 +1388,65 @@ function renderAttachments(){
 }
 $('attachments-button').onclick=()=>{renderAttachments();openComposerItems('attachments-dialog','attachments-button');};
 $('close-attachments').onclick=()=>closeComposerItems('attachments-dialog',true);
+const prototypeAttachmentInputs={upload:'prototype-attachments',reference:'prototype-attachment-references',directory:'prototype-directory-reference'};
+const attachmentDestinations=new WeakMap();
+function choosePrototypeAttachment(kind){
+ const c=current();
+ $('options-button').focus({preventScroll:true});
+ if(kind==='directory'&&typeof window.showDirectoryPicker==='function'){
+  window.showDirectoryPicker().then(handle=>{
+   if(c===current())storePrototypeAttachmentPaths(c,[{name:handle.name+'/',size:0,kind:'directory'}]);
+  }).catch(error=>{
+   if(c!==current())return;
+   $('options-button').focus({preventScroll:true});
+   if(error.name!=='AbortError')status('浏览器未提供所选目录。');
+  });
+  return;
+ }
+ const input=$(prototypeAttachmentInputs[kind]);
+ attachmentDestinations.set(input,c);
+ input.click();
+}
+function prototypeAttachmentDestination(input){
+ const c=attachmentDestinations.get(input)||current();
+ attachmentDestinations.delete(input);
+ return c===current()?c:null;
+}
+function storePrototypeAttachmentPaths(c,paths){
+ if(!paths.length)return;
+ const previous=c.prototypeAttachments;
+ c.prototypeAttachments=[...(previous||[]),...paths];
+ if(!persist()){c.prototypeAttachments=previous;return;}
+ renderAttachments();
+ status(paths[0]?.kind==='reference'?'文件路径已添加到附件列表。':'附件已添加到附件列表。');
+ $('composer').focus({preventScroll:true});
+}
+for(const [kind,id] of Object.entries(prototypeAttachmentInputs)){
+ const input=$(id);
+ input.addEventListener('cancel',()=>{
+  if(prototypeAttachmentDestination(input))$('options-button').focus({preventScroll:true});
+ });
+ if(kind==='upload')continue;
+ input.onchange=()=>{
+  const c=prototypeAttachmentDestination(input),files=[...input.files];
+  input.value='';
+  if(!c)return;
+  if(kind==='directory'){
+   const name=files[0]?.webkitRelativePath.split('/')[0];
+   if(name)storePrototypeAttachmentPaths(c,[{name:name+'/',size:0,kind}]);
+  }else storePrototypeAttachmentPaths(c,files.map(file=>({name:file.name,size:file.size,kind})));
+ };
+}
 $('prototype-attachments').onchange=({target})=>{
- const c=current(), previous=c.prototypeAttachments;
+ const fromMenu=attachmentDestinations.has(target);
+ const c=prototypeAttachmentDestination(target);
+ if(!c){target.value='';return;}
+ const previous=c.prototypeAttachments;
  const uploads=Array.from(target.files,file=>({file,item:{name:file.name,size:file.size}}));
  c.prototypeAttachments=[...(previous||[]),...uploads.map(upload=>upload.item)];
  if(!persist())c.prototypeAttachments=previous;
  target.value='';renderAttachments();
+ if(fromMenu&&uploads.length&&c.prototypeAttachments!==previous){status('附件已添加到附件列表。');$('composer').focus({preventScroll:true});}
  for(const {file,item} of uploads)if(/^image\/(?:png|jpeg|webp|gif)$/i.test(file.type)&&file.size<=8_000_000){
   createImageBitmap(file).then(image=>{
    if(!c.prototypeAttachments?.includes(item)){image.close();return;}

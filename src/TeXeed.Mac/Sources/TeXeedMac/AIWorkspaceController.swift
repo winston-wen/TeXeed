@@ -1110,27 +1110,42 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func chooseAttachments(_ kind: String) {
-        guard let root, let window else { return }
-        let panel = NSOpenPanel()
-        panel.title = kind == "upload" ? "上传文件" : kind == "directory" ? "引用文件夹" : "引用文件"
-        panel.allowsMultipleSelection = true
-        panel.canChooseFiles = kind != "directory"
-        panel.canChooseDirectories = kind == "directory"
-        panel.directoryURL = URL(fileURLWithPath: root, isDirectory: true)
+        guard let kind = AIComposerAttachmentPicker(rawValue: kind), let root, let id = selectedID,
+              let window, window.attachedSheet == nil else { return }
+        let panel = kind.makePanel(projectRoot: root)
+        view.focusComposerOptions()
         panel.beginSheetModal(for: window) { [weak self] answer in
-            guard answer == .OK else { return }
-            self?.attachSelectedFiles(panel.urls, kind: kind)
+            guard let self, self.root == root, selectedID == id else { return }
+            view.focusComposerOptions()
+            guard answer == .OK, !panel.urls.isEmpty else { return }
+            let before = Set(conversation?.attachments.map(\.id) ?? [])
+            if kind != .reference { view.showNotice("正在读取附件…") }
+            attachSelectedFiles(panel.urls, kind: kind.rawValue) { [weak self] result in
+                guard let self, self.root == root, selectedID == id else { return }
+                switch result {
+                case .failure(let error):
+                    let prefix = kind == .reference ? "无法引用文件：" : "无法添加附件："
+                    view.showNotice(prefix + error.localizedDescription)
+                case .success:
+                    guard conversation?.attachments.contains(where: { !before.contains($0.id) }) == true else { return }
+                    if kind != .upload {
+                        view.showNotice(kind == .reference ? "文件路径已添加到附件列表。" : "附件已添加到附件列表。")
+                    }
+                    view.focusComposer()
+                }
+            }
         }
     }
 
-    func attachSelectedFiles(_ urls: [URL], kind: String) {
+    func attachSelectedFiles(_ urls: [URL], kind: String, completion: ((Result<Void, Error>) -> Void)? = nil) {
         let upload = kind == "upload"
-        addAttachments(urls.map { .init(kind: upload ? "upload" : "reference", path: $0.path) }, skipInvalidFiles: upload)
+        addAttachments(urls.map { .init(kind: upload ? "upload" : "reference", path: $0.path) },
+                       skipInvalidFiles: upload, completion: completion)
     }
 
-    func addAttachments(_ inputs: [AIAttachmentInput], skipInvalidFiles: Bool = true) {
+    func addAttachments(_ inputs: [AIAttachmentInput], skipInvalidFiles: Bool = true, completion: ((Result<Void, Error>) -> Void)? = nil) {
         guard !inputs.isEmpty else { return }
-        changeEntries("aiAttachmentAdd") { request in
+        changeEntries("aiAttachmentAdd", completion: completion) { request in
             request.attachments = inputs
             request.combineFileAttachments = true
             if skipInvalidFiles { request.skipInvalidAttachmentFiles = true }
@@ -1292,7 +1307,8 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func changeEntries(_ command: String, configure: @escaping (inout BridgeRequest) -> Void) {
+    private func changeEntries(_ command: String, completion: ((Result<Void, Error>) -> Void)? = nil,
+                               configure: @escaping (inout BridgeRequest) -> Void) {
         guard let root, let id = selectedID else { return }
         let attachment = command == "aiAttachmentAdd" ? UUID() : nil
         if let attachment { pendingAttachmentReads.insert(attachment) }
@@ -1301,11 +1317,12 @@ enum ProjectFileRenameConflict: Error {
         request.conversationId = id
         request.preserveActiveConversation = onOpenConversation != nil
         configure(&request)
-        let serialized = command.hasPrefix("aiAttachment") || command == "aiAnnotationUpdate" || command == "aiAnnotationRemove"
+        let serialized = command.hasPrefix("aiAttachment") || command.hasPrefix("aiAnnotation") || command.hasPrefix("aiEntries")
         let writing = serialized ? writeComposer(request) { [weak self] result in
             guard let self, self.root == root, selectedID == id else { return }
             apply(result, selection: id, replaceDraft: false)
             if let notice = result.attachmentNotice { view.showNotice(notice) }
+            completion?(.success(()))
         } : nil
         Task { [weak self] in
             guard let self else { return }
@@ -1315,16 +1332,24 @@ enum ProjectFileRenameConflict: Error {
                 let result: AINotebook = try await Bridge.required(request)
                 guard self.root == root, selectedID == id else { return }
                 apply(result, selection: id, replaceDraft: false)
-            } catch { alert(error) }
+                completion?(.success(()))
+            } catch {
+                if let completion { completion(.failure(error)) }
+                else { alert(error) }
+            }
         }
     }
 
     private func composerCommand(_ command: String) {
         switch command {
         case "note":
-            if let root {
-                createAnnotation(.init(kind: "note"), root: root, anchor: view,
-                                 position: NSRect(x: 20, y: view.bounds.maxY - 32, width: 14, height: 14))
+            changeEntries("aiAnnotationAdd", completion: { [weak self] result in
+                switch result {
+                case .success: self?.view.focusComposer()
+                case .failure(let error): self?.view.showNotice(error.localizedDescription)
+                }
+            }) {
+                $0.annotation = .init(kind: "note")
             }
         case "aiEntriesSelectAll", "aiEntriesClearDone": changeEntries(command) { _ in }
         case "refresh": refreshComposerModels()
@@ -1334,6 +1359,7 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func refreshComposerModels() {
+        guard sendTask == nil, queueTask == nil else { return }
         loadComposerCatalog(refresh: true) { [weak self] catalog in
             self?.view.showNotice(catalog.models.isEmpty ? "连接未提供模型列表。" : "已刷新模型列表。")
         }

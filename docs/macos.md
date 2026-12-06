@@ -248,6 +248,12 @@ F4、Option+↑ 或 Option+↓ 可从已聚焦的控件打开列表。列表独�
 
 会话已加载且空闲时，发送箭头即使在空草稿中也可点。没有可提交的消息、条目或练习答案时，只显示输入提示，不建立轮次、不启动请求。
 
+### 加号与附件选取
+
+「+」以独立命令列表显示三个附件入口、三项圈点操作、刷新模型和 AI 设置。菜单行保留 20 点图标列及两条分隔线。Shift+F10、主键或副键可打开；移入一行后，方向键和 Tab 移动高亮，Enter 执行、Esc 回到「+」。点编辑栏可直接放置插入点；从「+」切换到相邻列表时，先点一次转移焦点，再点一次打开。 [KUMA 事件和逐行尺寸](../tests/performance-baselines/windows-ai-composer-2235abb6/add-menu-and-pickers.md)
+
+上传文件添加内容快照，引用文件和文件夹只保存路径。文件可多选，目录只选一个，空目录也有效。使用原生 AppKit 的所属窗口选取器；取消回到「+」，保留草稿，成功添加后选中附件并聚焦编辑栏。浏览器原型仅模拟路径项，不能获得操作系统绝对路径或持久化本机文件授权。 [Mac 选取器复测](../tests/TeXeed.Mac.Tests/ai_composer_attachment_picker_native/Probe.swift) · [原型复测](../prototypes/ai-chat-v02/composer-attachment-options-browser.test.cjs)
+
 ### 排队发送与轮次收纳
 
 回答进行中，可把当前编辑内容「排队作为下一轮」。排队项支持排序、编辑和删除。消息进入正文后即从队列消失。中止后，剩余队列在原会话等待「继续排队」。两端均验证了调整顺序、停止后恢复和保留独立草稿。Mac 另用进程中断夹具核对落盘交接、旧队列的关联恢复，以及处理结果未知时的显式重试。 [原生队列复测](../tests/TeXeed.Mac.Tests/ai_queue_native/run.py)

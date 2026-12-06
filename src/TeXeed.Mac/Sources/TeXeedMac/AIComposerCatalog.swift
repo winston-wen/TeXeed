@@ -9,6 +9,8 @@ struct AIComposerChoice {
     let id: String
     let label: String
     var isAvailable = true
+    var help: String? = nil
+    var startsGroup = false
 
     static func adjacent(in options: [Self], to selected: String?, step: Int) -> Self? {
         let index = options.firstIndex { $0.id == selected } ?? (step > 0 ? -1 : options.count)

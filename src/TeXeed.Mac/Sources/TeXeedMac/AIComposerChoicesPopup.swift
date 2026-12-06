@@ -1,6 +1,6 @@
 import AppKit
 
-/// Bottom-bar selectors use a separate list window, not a menu command loop.
+/// Bottom-bar lists share the owned window and row pool, but not focus or layout policy.
 @MainActor final class AIComposerChoicesPopup {
     static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
@@ -30,8 +30,15 @@ import AppKit
     private var idealWidth: CGFloat = 0
     private var lastScroll: CGFloat?
     private var openedFromMouse = false
+    private var isCommandMenu = false
+    private var menuPoint: NSPoint?
+    private var rowOffsets: [CGFloat] = []
+    private var documentHeight: CGFloat = 0
+    private var rowHeight: CGFloat { isCommandMenu ? 25.24 : Self.rowHeight }
+    private var margin: CGFloat { isCommandMenu ? 4 : 0 }
 
     var isOpen: Bool { panel?.parent != nil }
+    var isShowingOptions: Bool { isOpen && isCommandMenu }
     func anchors(to view: NSView) -> Bool { isOpen && anchor === view }
 
     private func build() {
@@ -76,7 +83,8 @@ import AppKit
     }
 
     func show(_ choices: [AIComposerChoice], selectedID: String?, anchor: NSView,
-              workspace: AIWorkspaceView, openedFromMouse: Bool, select: @escaping (String) -> Void) {
+              workspace: AIWorkspaceView, openedFromMouse: Bool, commandPoint: NSPoint? = nil,
+              select: @escaping (String) -> Void) {
         guard !choices.isEmpty, let owner = anchor.window, owner.isVisible, !anchor.isHiddenOrHasHiddenAncestor else { return }
         if isOpen && self.anchor === anchor { close(); return }
         close()
@@ -86,11 +94,25 @@ import AppKit
         self.anchor = anchor
         self.workspace = workspace
         self.openedFromMouse = openedFromMouse
+        menuPoint = commandPoint
+        isCommandMenu = commandPoint != nil
+        panel.setAccessibilityIdentifier(isCommandMenu ? "TeXeed.AI.OptionsPopup" : "TeXeed.AI.ChoicesPopup")
+        list.setAccessibilityRole(isCommandMenu ? .menu : .list)
+        var offset = margin
+        rowOffsets = choices.enumerated().map { index, option in
+            if isCommandMenu && index > 0 && option.startsGroup { offset += 5 }
+            defer { offset += rowHeight }
+            return offset
+        }
+        documentHeight = offset + margin
+        list.separators = choices.indices.compactMap { index in
+            isCommandMenu && index > 0 && choices[index].startsGroup ? rowOffsets[index] - 3 : nil
+        }
         commit = select
         selected = choices.firstIndex { $0.id == selectedID }
-        highlighted = selected ?? 0
+        highlighted = isCommandMenu ? nil : selected ?? 0
         generation = UUID()
-        idealWidth = choices.reduce(CGFloat.zero) { widest, item in
+        idealWidth = isCommandMenu ? 154 : choices.reduce(CGFloat.zero) { widest, item in
             max(widest, (item.label as NSString).size(withAttributes: [.font: font]).width)
         } + 18
         panel.alphaValue = owner.alphaValue
@@ -101,7 +123,8 @@ import AppKit
         owner.addChildWindow(panel, ordered: .above)
         panel.orderFront(nil)
         if NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
-        focusRow(highlighted ?? 0, scrollIntoView: true)
+        if let highlighted { focusRow(highlighted, scrollIntoView: true) }
+        else { panel.makeFirstResponder(list) }
         monitor(owner: owner, panel: panel)
     }
 
@@ -109,7 +132,7 @@ import AppKit
         palette = Palette(dark: dark)
         surface.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         surface.layer?.backgroundColor = palette.editor.cgColor
-        surface.layer?.borderColor = palette.line.cgColor
+        surface.layer?.borderColor = (isCommandMenu ? palette.practiceGuide : palette.line).cgColor
         rail.applyTheme(dark: dark)
         for row in rows.keys {
             updateRow(row)
@@ -145,6 +168,7 @@ import AppKit
         visibleRows = 0..<0
         list.setAccessibilityChildren([])
         entries.removeAll(keepingCapacity: true)
+        rowOffsets.removeAll(keepingCapacity: true)
         commit = nil
         rail.isEnabled = false
         lastScroll = nil
@@ -152,23 +176,26 @@ import AppKit
 
     private func position(panel: ChoicesPanel, owner: NSWindow, anchor: NSView) {
         let button = owner.convertToScreen(anchor.convert(anchor.bounds, to: nil))
-        let hostScreen = owner.screen ?? NSScreen.screens.first { $0.frame.intersects(button) }
-        let available = hostScreen.flatMap { $0.visibleFrame.intersects(button) ? $0.visibleFrame : nil }
-        let idealHeight = min(Self.maxHeight, 2 + CGFloat(entries.count) * Self.rowHeight)
-        let below = available.map { max(0, button.minY - $0.minY) } ?? idealHeight
-        let above = available.map { max(0, $0.maxY - button.maxY) } ?? idealHeight
+        let hostScreen = menuPoint.flatMap { pointer in NSScreen.screens.first { $0.frame.contains(pointer) } }
+            ?? owner.screen ?? NSScreen.screens.first { $0.frame.intersects(button) }
+        let available = hostScreen.flatMap { menuPoint != nil || $0.visibleFrame.intersects(button) ? $0.visibleFrame : nil }
+        let idealHeight = min(Self.maxHeight, 2 + documentHeight)
+        let lowerEdge = menuPoint?.y ?? button.minY, upperEdge = menuPoint?.y ?? button.maxY
+        let leading = menuPoint?.x ?? button.minX
+        let below = available.map { max(0, lowerEdge - $0.minY) } ?? idealHeight
+        let above = available.map { max(0, $0.maxY - upperEdge) } ?? idealHeight
         let opensBelow = below >= idealHeight || below >= above
-        let height = min(idealHeight, max(Self.rowHeight + 2, opensBelow ? below : above))
-        let overflows = 2 + CGFloat(entries.count) * Self.rowHeight > height
-        let desiredWidth = max(button.width, idealWidth + (overflows ? AIStableScrollRail.width : 0))
+        let height = min(idealHeight, max(rowHeight + 2, opensBelow ? below : above))
+        let overflows = 2 + documentHeight > height
+        let desiredWidth = max(isCommandMenu ? 0 : button.width, idealWidth + (overflows ? AIStableScrollRail.width : 0))
         let width = min(desiredWidth, available?.width ?? desiredWidth)
-        let x = available.map { max($0.minX, min(button.minX, $0.maxX - width)) } ?? button.minX
-        let top = opensBelow ? button.minY - height : button.maxY
+        let x = available.map { max($0.minX, min(leading, $0.maxX - width)) } ?? leading
+        let top = opensBelow ? lowerEdge - height : upperEdge
         let frame = NSRect(x: x, y: top, width: width, height: height)
         scroll.hasVerticalScroller = overflows
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         surface.layoutSubtreeIfNeeded()
-        list.frame = NSRect(x: 0, y: 0, width: scroll.contentView.bounds.width, height: CGFloat(entries.count) * Self.rowHeight)
+        list.frame = NSRect(x: 0, y: 0, width: scroll.contentView.bounds.width, height: documentHeight)
         layoutRows()
     }
 
@@ -242,6 +269,7 @@ import AppKit
     private func pointRow(_ event: NSEvent) -> Int? {
         let point = list.convert(event.locationInWindow, from: nil)
         guard scroll.contentView.bounds.contains(point), list.bounds.contains(point) else { return nil }
+        if isCommandMenu { return entries.indices.first { rowFrame($0).contains(point) } }
         let item = Int(point.y / Self.rowHeight)
         return entries.indices.contains(item) ? item : nil
     }
@@ -261,21 +289,14 @@ import AppKit
             return true
         }
         if event.window !== panel {
+            if isCommandMenu { return routeOutsideCommandMenu(event, owner: owner) }
             let hitsAnchor = event.window === owner && anchor.map {
                 $0.bounds.contains($0.convert(event.locationInWindow, from: nil))
             } == true
             if !openedFromMouse, !hitsAnchor, event.window === owner,
                [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
                 close()
-                if event.type == .leftMouseDown, let root = owner.contentView {
-                    let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
-                    var hit = root.hitTest(point)
-                    while let node = hit {
-                        if let text = node as? NSTextView, text.isSelectable { owner.makeFirstResponder(text); break }
-                        if node is NSControl { break }
-                        hit = node.superview
-                    }
-                }
+                if event.type == .leftMouseDown { focusTextUnderPointer(event, owner: owner) }
                 return false
             }
             switch event.type {
@@ -288,7 +309,10 @@ import AppKit
         }
         switch event.type {
         case .mouseMoved, .leftMouseDragged:
-            if let row = pointRow(event) { highlight(row) }
+            if let row = pointRow(event) {
+                if isCommandMenu && focused != row { focusRow(row, scrollIntoView: false) }
+                else { highlight(row) }
+            }
             return pressed != nil
         case .leftMouseDown:
             guard let row = pointRow(event) else { return false } // Allow the scroll rail to handle input.
@@ -299,8 +323,56 @@ import AppKit
         }
     }
 
+    private func routeOutsideCommandMenu(_ event: NSEvent, owner: NSWindow) -> Bool {
+        let released: NSEvent.EventType
+        switch event.type {
+        case .leftMouseDown: released = .leftMouseUp
+        case .rightMouseDown: released = .rightMouseUp
+        case .otherMouseDown: released = .otherMouseUp
+        default: return false
+        }
+        guard event.window === owner else { close(restoreAnchor: false); return false }
+        if let anchor, anchor.bounds.contains(anchor.convert(event.locationInWindow, from: nil)) {
+            close(swallowing: released)
+            return true
+        }
+        if event.type == .leftMouseDown, let button = workspace?.composerItemsAnchor(at: event.locationInWindow) {
+            close(restoreAnchor: false, swallowing: released)
+            owner.makeFirstResponder(button)
+            return true
+        }
+        close()
+        if event.type == .leftMouseDown { focusTextUnderPointer(event, owner: owner) }
+        return false
+    }
+
+    private func focusTextUnderPointer(_ event: NSEvent, owner: NSWindow) {
+        guard let root = owner.contentView else { return }
+        let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+        var hit = root.hitTest(point)
+        while let node = hit {
+            if let text = node as? NSTextView, text.isSelectable { owner.makeFirstResponder(text); return }
+            if node is NSControl { return }
+            hit = node.superview
+        }
+    }
+
     private func routeKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection([.shift, .command, .control, .option])
+        if isCommandMenu {
+            switch event.keyCode {
+            case 53: close()
+            case 36, 76:
+                if !event.isARepeat, let highlighted { accept(highlighted) }
+            case 49, 123, 124: break
+            case 48, 125, 126:
+                let step = event.keyCode == 126 || event.keyCode == 48 && flags.contains(.shift) ? -1 : 1
+                let current = focused ?? (step > 0 ? -1 : 0)
+                focusRow((current + step + entries.count) % entries.count, scrollIntoView: true)
+            default: return false
+            }
+            return true
+        }
         let item = highlighted ?? 0
         let current = focused ?? item
         switch event.keyCode {
@@ -364,14 +436,16 @@ import AppKit
     }
 
     private func rowFrame(_ index: Int) -> NSRect {
-        NSRect(x: 0, y: CGFloat(index) * Self.rowHeight, width: list.bounds.width, height: Self.rowHeight)
+        NSRect(x: margin, y: rowOffsets[index], width: max(0, list.bounds.width - 2 * margin), height: rowHeight)
     }
 
     private func layoutRows() {
         guard !entries.isEmpty else { return }
         let view = scroll.contentView.bounds
-        let first = min(entries.count, max(0, Int(floor(view.minY / Self.rowHeight))))
-        let end = min(entries.count, max(first, Int(ceil(view.maxY / Self.rowHeight))))
+        let first = isCommandMenu ? entries.indices.first { rowFrame($0).maxY > view.minY } ?? entries.count
+            : min(entries.count, max(0, Int(floor(view.minY / Self.rowHeight))))
+        let end = isCommandMenu ? entries.indices.first { rowFrame($0).minY >= view.maxY } ?? entries.count
+            : min(entries.count, max(first, Int(ceil(view.maxY / Self.rowHeight))))
         let range = first..<end
         // An offscreen focus row stays mounted while the pointer scrolls the list.
         for index in Array(rows.keys) where !range.contains(index) && index != focused {
@@ -381,7 +455,7 @@ import AppKit
             if rows[index] == nil {
                 let row = recycled.popLast() ?? ChoiceRow()
                 rows[index] = row
-                row.setAccessibilityIdentifier("TeXeed.AI.Choice." + entries[index].id)
+                row.setAccessibilityIdentifier((isCommandMenu ? "TeXeed.AI.Option." : "TeXeed.AI.Choice.") + entries[index].id)
                 row.activate = { [weak self] in self?.accept(index) }
                 updateRow(index)
                 list.addSubview(row)
@@ -405,11 +479,21 @@ import AppKit
 
     private func updateRow(_ row: Int) {
         guard entries.indices.contains(row), let view = rows[row] else { return }
-        view.apply(entries[row].label, selected: selected == row, highlighted: highlighted == row, palette: palette)
+        view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette, isCommand: isCommandMenu)
     }
 
     private final class ChoiceList: NSView {
+        var separators: [CGFloat] = [] { didSet { if oldValue != separators { needsDisplay = true } } }
         override var isFlipped: Bool { true }
+        override var acceptsFirstResponder: Bool { true }
+        override func draw(_ dirtyRect: NSRect) {
+            guard !separators.isEmpty else { return }
+            NSColor(srgbRed: 215 / 255, green: 215 / 255, blue: 215 / 255, alpha: 1).setFill()
+            for y in separators {
+                let line = NSRect(x: 34, y: y, width: max(0, bounds.width - 38), height: 1)
+                if line.intersects(dirtyRect) { line.fill() }
+            }
+        }
     }
 
     private final class ChoicesPanel: NSPanel {
@@ -431,6 +515,9 @@ import AppKit
 
     private final class ChoiceRow: NSView {
         private let caption = NSTextField(labelWithString: "")
+        private var leading: NSLayoutConstraint!
+        private var height: NSLayoutConstraint!
+        private var command = false
         var activate: (() -> Void)?
 
         init() {
@@ -442,11 +529,13 @@ import AppKit
             caption.setAccessibilityElement(false)
             caption.translatesAutoresizingMaskIntoConstraints = false
             addSubview(caption)
+            leading = caption.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8)
+            height = caption.heightAnchor.constraint(equalToConstant: 17.29)
             NSLayoutConstraint.activate([
-                caption.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+                leading,
                 caption.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
                 caption.centerYAnchor.constraint(equalTo: centerYAnchor),
-                caption.heightAnchor.constraint(equalToConstant: 17.29)
+                height
             ])
             setAccessibilityElement(true)
             setAccessibilityRole(.row)
@@ -455,12 +544,20 @@ import AppKit
         required init?(coder: NSCoder) { nil }
         override var acceptsFirstResponder: Bool { true }
 
-        func apply(_ label: String, selected: Bool, highlighted: Bool, palette: Palette) {
+        func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette, isCommand: Bool) {
+            let label = item.label
             if caption.stringValue != label {
                 caption.stringValue = label
-                toolTip = label
                 setAccessibilityLabel(label)
             }
+            if command != isCommand {
+                command = isCommand
+                leading.constant = isCommand ? 28 : 8
+                height.constant = isCommand ? 15.24 : 17.29
+                caption.font = .systemFont(ofSize: isCommand ? 12 : 13)
+                setAccessibilityRole(isCommand ? .menuItem : .row)
+            }
+            toolTip = isCommand ? item.help : label
             setAccessibilitySelected(selected)
             caption.textColor = selected ? palette.accent : palette.ink
             layer?.backgroundColor = highlighted ? palette.composerChoiceHover.cgColor : NSColor.clear.cgColor

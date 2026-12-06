@@ -170,7 +170,7 @@ enum AIKeychain {
     private let steerButton = ActionButton("引导当前任务", symbol: "arrow.turn.right.up", fire: {})
     private let queueButton = ActionButton("排队作为下一轮", symbol: "text.badge.plus", fire: {})
     private let stopButton = ActionButton("停止", fire: {})
-    private let addAttachment = ActionButton("添加附件", fire: {})
+    private let addAttachment = AIComposerOptionsButton("添加附件", fire: {})
     private let attachmentsButton = AIComposerItemButton("附件", fire: {})
     private let referencesButton = AIComposerItemButton("引用", fire: {})
     private lazy var bookmarkShelf = historyOnly ? nil : AIBookmarkShelf()
@@ -1072,10 +1072,10 @@ enum AIKeychain {
         queueButton.setAccessibilityIdentifier("TeXeed.AI.Enqueue")
         composer.submit = { [weak self] in self?.send() }
         composer.addAttachments = { [weak self] in self?.onPasteAttachments?($0) }
-        addAttachment.fire = { [weak self] in self?.showAttachmentMenu() }
+        addAttachment.fire = { [weak self] in self?.showAttachmentMenu(event: NSApp.currentEvent, fromContext: false) }
+        addAttachment.openContext = { [weak self] in self?.showAttachmentMenu(event: $0, fromContext: true) }
         addAttachment.toolTip = "添加圈点与对话操作"
         addAttachment.setAccessibilityLabel("添加圈点与对话操作")
-        addAttachment.menu = composerOptionsMenu()
         attachmentsButton.fire = { [weak self] in if let self { onAttachments?(attachmentsButton) } }
         referencesButton.fire = { [weak self] in if let self { onReferences?(referencesButton) } }
         relationButton.fire = { [weak self] in self?.onRelationships?() }
@@ -3822,36 +3822,37 @@ enum AIKeychain {
         if let id = sender.representedObject as? String { onRevisionHistory?(id) }
     }
 
-    private func showAttachmentMenu() {
-        addAttachment.menu?.popUp(positioning: nil, at: .zero, in: addAttachment)
+    private func showAttachmentMenu(event: NSEvent?, fromContext: Bool) {
+        guard let window else { return }
+        let anchor = window.convertToScreen(addAttachment.convert(addAttachment.bounds, to: nil))
+        let center = NSPoint(x: anchor.midX, y: anchor.midY)
+        let pointer: NSPoint
+        if let event, event.window === window, [.leftMouseDown, .leftMouseUp, .rightMouseDown].contains(event.type) {
+            pointer = window.convertPoint(toScreen: event.locationInWindow)
+        } else if fromContext || event?.type != .keyDown {
+            pointer = center
+        } else {
+            pointer = NSEvent.mouseLocation
+        }
+        let list = composerChoicesPopup ?? AIComposerChoicesPopup()
+        composerChoicesPopup = list
+        list.show(Self.composerCommands, selectedID: nil, anchor: addAttachment, workspace: self,
+                  openedFromMouse: false, commandPoint: pointer) { [weak self] action in
+            if AIComposerAttachmentPicker(rawValue: action) != nil { self?.onAddAttachment?(action) }
+            else { self?.onComposerCommand?(action) }
+        }
     }
 
-    private func composerOptionsMenu() -> NSMenu {
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        addMenuItem(menu, "上传文件", #selector(chooseAttachment(_:)), target: self, value: "upload")
-            .toolTip = "保存文本、图片或 PDF 的内容快照。"
-        addMenuItem(menu, "引用文件", #selector(chooseAttachment(_:)), target: self, value: "reference")
-            .toolTip = "引用文件路径，按需读取当前内容。"
-        addMenuItem(menu, "引用文件夹", #selector(chooseAttachment(_:)), target: self, value: "directory")
-            .toolTip = "引用文件夹路径，按需查看目录和读取当前文件。"
-        menu.addItem(.separator())
-        addMenuItem(menu, "添加圈点说明", #selector(runComposerCommand(_:)), target: self, value: "note")
-        addMenuItem(menu, "全选圈点", #selector(runComposerCommand(_:)), target: self, value: "aiEntriesSelectAll")
-        addMenuItem(menu, "清理已完成圈点", #selector(runComposerCommand(_:)), target: self, value: "aiEntriesClearDone")
-        menu.addItem(.separator())
-        addMenuItem(menu, "刷新模型", #selector(runComposerCommand(_:)), target: self, value: "refresh")
-        addMenuItem(menu, "AI 设置", #selector(runComposerCommand(_:)), target: self, value: "settings")
-        return menu
-    }
-
-    @objc private func chooseAttachment(_ sender: NSMenuItem) {
-        if let action = sender.representedObject as? String { onAddAttachment?(action) }
-    }
-
-    @objc private func runComposerCommand(_ sender: NSMenuItem) {
-        if let action = sender.representedObject as? String { onComposerCommand?(action) }
-    }
+    private static let composerCommands: [AIComposerChoice] = [
+        .init(id: "upload", label: "上传文件", help: "保存文本、图片或 PDF 的内容快照。"),
+        .init(id: "reference", label: "引用文件", help: "引用文件路径，按需读取当前内容。"),
+        .init(id: "directory", label: "引用文件夹", help: "引用文件夹路径，按需查看目录和读取当前文件。"),
+        .init(id: "note", label: "添加圈点说明", startsGroup: true),
+        .init(id: "aiEntriesSelectAll", label: "全选圈点"),
+        .init(id: "aiEntriesClearDone", label: "清理已完成圈点"),
+        .init(id: "refresh", label: "刷新模型", startsGroup: true),
+        .init(id: "settings", label: "AI 设置")
+    ]
 
     func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
         guard let reader = textView as? AIReadingTextView, let key = link as? String else { return false }
@@ -4049,7 +4050,9 @@ enum AIKeychain {
     private func updateComposerPreferences() {
         defer { updateComposerContext() }
         let canChoose = current != nil && !isSending && !savingFollowUps
-        if !canChoose && composerChoicesPopup?.isOpen == true { composerChoicesPopup?.close() }
+        if !canChoose && composerChoicesPopup?.isOpen == true && composerChoicesPopup?.isShowingOptions != true {
+            composerChoicesPopup?.close()
+        }
         if preferencesBusy, let list = composerChoicesPopup, list.anchors(to: modelButton) || list.anchors(to: effortButton) {
             list.close()
         }
@@ -4211,6 +4214,18 @@ enum AIKeychain {
         if let composerDivider { paint(composerDivider, focused ? composerFocus : palette.practiceGuide) }
     }
     func focusComposer() { window?.makeFirstResponder(composer) }
+
+    func focusComposerOptions() { window?.makeFirstResponder(addAttachment) }
+
+    func composerOptionsAnchor(at point: NSPoint) -> Bool {
+        !addAttachment.isHiddenOrHasHiddenAncestor && addAttachment.bounds.contains(addAttachment.convert(point, from: nil))
+    }
+
+    func composerItemsAnchor(at point: NSPoint) -> NSButton? {
+        [referencesButton, attachmentsButton].first {
+            !$0.isHiddenOrHasHiddenAncestor && $0.bounds.contains($0.convert(point, from: nil))
+        }
+    }
 
     func updateBranchNavigation(_ conversations: [AIConversationRelation]) {
         let active = current.flatMap { active in conversations.first { $0.id == active.id } }

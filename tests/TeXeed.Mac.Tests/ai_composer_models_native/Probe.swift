@@ -120,6 +120,7 @@ import AppKit
         try await Task.sleep(for: .milliseconds(250))
         readings["menuLiveBytes"] = Double(heap() - popupHeap)
         if measuring {
+            try await measureComposerOptions(window, left.view, readings: &readings)
             let resizeStart = clock(), resizeHeap = heap()
             window.setContentSize(NSSize(width: 760, height: 640))
             stack.layoutSubtreeIfNeeded()
@@ -149,8 +150,12 @@ import AppKit
             let input = try require("left composer", left.input)
             try verifyChoices(window, permission, input)
             try verifyBlankSend(window, left)
+            try check(input.string == leftDraft, "Empty-send probe did not restore the fixture draft")
             #if TEXEED_MODEL_CANDIDATE
             try verifyScrollableChoices(window, left, model)
+            if button("添加圈点与对话操作", left.view)?.menu == nil {
+                try await verifyOptions(window, left, input)
+            }
             #endif
             window.contentView = stack
             stack.insertArrangedSubview(left.view, at: 0)
@@ -170,7 +175,8 @@ import AppKit
         _ = try menu(model, ["模型 A", "模型 B"], checked: "模型 A", choose: "模型 B")
         try await until("unsupported high becomes Beta server default") { leftEffort.title == "默认·中" && model.title == "模型 B" && model.isEnabled }
         try check(leftEffort.toolTip == "不发送 reasoning.effort，由服务端决定。模型目录默认值：中", "server default tooltip differs")
-        try check(left.input?.string == leftDraft && right.input?.string == rightDraft && rightEffort.title == "中", "model switch replaced a draft or the other pane's effort")
+        try check(left.input?.string == leftDraft && right.input?.string == rightDraft && rightEffort.title == "中",
+                  "model switch replaced a draft or the other pane's effort: left=\(left.input?.string ?? "missing"), right=\(right.input?.string ?? "missing"), effort=\(rightEffort.title)")
 
         let send = try require("send", button("发送", left.view))
         send.performClick(nil)
@@ -311,10 +317,10 @@ import AppKit
         NSApp.sendEvent(event)
     }
 
-    static func click(_ view: NSView) throws {
+    static func click(_ view: NSView, at location: NSPoint? = nil) throws {
         let window = try require("mouse window", view.window)
         let visible = view is NSTextView ? view.visibleRect : view.bounds
-        let point = view.convert(NSPoint(x: visible.midX, y: visible.midY), to: nil)
+        let point = view.convert(location ?? NSPoint(x: visible.midX, y: visible.midY), to: nil)
         let root = try require("mouse root", window.contentView)
         let hit = root.hitTest(root.superview?.convert(point, from: nil) ?? point)
         if visible.isEmpty || (hit !== view && hit?.isDescendant(of: view) != true) {
@@ -416,12 +422,105 @@ import AppKit
         try check(saved == options.last?.id && choicesWindow(window) == nil && !content.bounds.isEmpty,
                   "Enter after Tab did not commit the highlighted model")
     }
+
+    static func verifyOptions(_ window: NSWindow, _ pane: Pane, _ input: NSTextView) async throws {
+        let add = try require("composer options anchor", button("添加圈点与对话操作", pane.view))
+        let expected = ["上传文件", "引用文件", "引用文件夹", "添加圈点说明", "全选圈点", "清理已完成圈点", "刷新模型", "AI 设置"]
+        func opened() -> NSWindow? { optionsWindow(window) }
+        window.makeFirstResponder(add)
+        try key(window, 109, "\u{f70d}", .shift)
+        let popup = try require("options popup", opened())
+        let entries = rows(try list(in: popup))
+        let anchor = window.convertToScreen(add.convert(add.bounds, to: nil))
+        try check(popup.parent === window && !popup.canBecomeMain && abs(popup.frame.width - 154) <= 0.5 &&
+                  abs(popup.frame.height - 221.92) <= 0.5 && abs(popup.frame.minX - anchor.midX) < 1,
+                  "Options window does not match the 154 × 221.92 frame: \(popup.frame) for \(anchor)")
+        try check(entries.map { $0.accessibilityLabel() ?? "" } == expected, "wrong command sequence")
+        let y: [CGFloat] = [5, 30.24, 55.48, 85.72, 110.96, 136.20, 166.44, 191.68]
+        for (index, item) in entries.enumerated() {
+            let frame = item.frame
+            try check(abs(frame.minY + 1 - y[index]) < 0.05 && abs(frame.width - 144) < 0.5 &&
+                      abs(frame.minX + 1 - 5) < 0.05 && abs(frame.height - 25.24) < 0.05 &&
+                      item.layer?.backgroundColor?.alpha == 0, "wrong option row geometry or initial highlight: \(frame)")
+        }
+        try key(popup, 125, "\u{f701}")
+        try check(popup.firstResponder === entries[0], "Down did not focus the first command")
+        try key(popup, 48, "\t")
+        try check(popup.firstResponder === entries[1] && entries[1].layer?.backgroundColor?.alpha == 1,
+                  "Tab did not move both highlight and command focus")
+        try key(popup, 49, " ")
+        try key(popup, 124, "\u{f703}")
+        try check(opened() === popup && popup.firstResponder === entries[1], "Space or Right changed the command")
+        try key(popup, 53, "\u{1b}")
+        try check(opened() == nil && window.firstResponder === add, "Esc did not restore plus focus")
+
+        try click(add)
+        try check(opened() != nil, "click did not open plus")
+        input.setSelectedRange(NSRange(location: 1, length: 0))
+        try click(input)
+        try check(opened() == nil && window.firstResponder === input && input.selectedRange().location != 1,
+                  "first outside click did not put caret in the composer")
+
+        let attachment = try require("attachment button", button("附件 · 0", pane.view))
+        func items() -> NSWindow? {
+            window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ItemsPopup" }
+        }
+        try click(add)
+        let openingMenu = try require("menu before hit on attachment anchor", opened())
+        let attachmentPoint = try require("exposed attachment anchor", [2.0, attachment.bounds.height - 2].compactMap { y -> NSPoint? in
+            let candidate = NSPoint(x: attachment.bounds.midX, y: y)
+            let screen = window.convertPoint(toScreen: attachment.convert(candidate, to: nil))
+            return openingMenu.frame.contains(screen) ? nil : candidate
+        }.first)
+        try click(attachment, at: attachmentPoint)
+        try check(opened() == nil && items() == nil && window.firstResponder === attachment,
+                  "first exposed attachment click did not go to focus-only")
+        try click(attachment, at: attachmentPoint)
+        let old = try require("second click opens attachment popup", items())
+        try click(add)
+        try check(opened() == nil && items() === old && window.firstResponder === add,
+                  "first reverse click changed the existing popup")
+        try click(add)
+        let both = try require("second reverse click opens plus", opened())
+        try check(items() === old, "opening plus discarded the existing popup")
+        try key(both, 53, "\u{1b}")
+        try check(items() === old, "Escape removed both popups")
+        let itemsContent = try require("attachment content", old.contentView)
+        try click(try require("attachment Done", button("完成", itemsContent)))
+
+        let unsent = String(decoding: Array(input.string.utf8), as: UTF8.self)
+        input.setSelectedRange(NSRange(location: 1, length: 0))
+        for (command, title) in [("上传文件", "选择附件"), ("引用文件", "选择要引用的文件"), ("引用文件夹", "选择附件文件夹")] {
+            try menuCommand(command, pane.view)
+            try await until("native owned picker: \(title)") { window.attachedSheet is NSOpenPanel }
+            let picker = try require(title, window.attachedSheet as? NSOpenPanel)
+            try check(picker.title == title && picker.sheetParent === window && opened() == nil,
+                      "command did not transfer from the menu to the project window's own picker")
+            picker.cancel(nil)
+            try await until("cancelled picker restores options focus") {
+                window.attachedSheet == nil && window.firstResponder === add
+            }
+            try check(input.string == unsent && input.selectedRange().location == 1 &&
+                      button("附件 · 0", pane.view) != nil, "cancelled picker changed the draft, caret, or attachments")
+        }
+
+        window.makeFirstResponder(add)
+        try key(window, 109, "\u{f70d}", .shift)
+        let commandList = try require("options reopened", opened())
+        for _ in 0..<4 { try key(commandList, 125, "\u{f701}") }
+        let draft = input.string
+        try key(commandList, 36, "\r")
+        try await until("note added with focus on composer") {
+            button("引用 · 1", pane.view) != nil && window.firstResponder === input
+        }
+        try check(opened() == nil && input.string == draft, "Add note replaced the composer draft")
+    }
     #endif
 
     static func verifyBlankSend(_ window: NSWindow, _ pane: Pane) throws {
         let input = try require("composer", pane.input)
         let send = try require("idle Send", button("发送", pane.view))
-        let original = input.string
+        let original = String(decoding: Array(input.string.utf8), as: UTF8.self)
         defer { input.string = original; pane.view.showNotice("") }
         input.string = ""
         try check(send.isEnabled && button("停止", pane.view) == nil, "blank Send isn't enabled or Stop is visible")
@@ -462,9 +561,41 @@ import AppKit
         return probe.openedAt
     }
 
+    static func optionsWindow(_ owner: NSWindow?) -> NSWindow? {
+        owner?.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.OptionsPopup" }
+    }
+
+    static func measureComposerOptions(_ window: NSWindow, _ view: NSView, readings: inout [String: Double]) async throws {
+        guard let add = button("添加圈点与对话操作", view) else { return } // Earlier archived versions lacked this control.
+        let probe = MenuProbe(nil)
+        let center = NotificationCenter.default
+        center.addObserver(probe, selector: #selector(MenuProbe.opened(_:)), name: NSMenu.didBeginTrackingNotification, object: nil)
+        defer { center.removeObserver(probe) }
+        let start = clock(), bytes = heap()
+        add.performClick(nil)
+        if let popup = optionsWindow(window) {
+            readings["plusOpenMs"] = clock() - start
+            readings["plusRows"] = Double(rows(try list(in: popup)).count)
+            try key(popup, 53, "\u{1b}")
+        } else if let commands = probe.rows {
+            readings["plusOpenMs"] = probe.openedAt - start
+            readings["plusRows"] = Double(commands.filter { !$0.isEmpty }.count)
+        } else { return }
+        try await Task.sleep(for: .milliseconds(250))
+        readings["plusLiveBytes"] = Double(heap() - bytes)
+    }
+
     static func menuCommand(_ title: String, _ view: NSView) throws {
-        let item = try require(title, walk(view).compactMap { ($0 as? NSButton)?.menu?.item(withTitle: title) }.first)
-        try check(NSApp.sendAction(try require("menu action", item.action), to: item.target, from: item), "menu action not delivered")
+        if let item = walk(view).compactMap({ ($0 as? NSButton)?.menu?.item(withTitle: title) }).first {
+            try check(NSApp.sendAction(try require("menu action", item.action), to: item.target, from: item), "menu action not delivered")
+            return
+        }
+        let add = try require("composer options", button("添加圈点与对话操作", view))
+        add.performClick(nil)
+        let popup = try require("options popup for \(title)", optionsWindow(view.window))
+        let row = try require(title, rows(try list(in: popup)).first { $0.accessibilityLabel() == title })
+        try click(row)
+        try check(optionsWindow(view.window) == nil, "selecting \(title) did not close the command menu")
     }
 
     static func until(_ label: String, _ condition: () -> Bool) async throws {
