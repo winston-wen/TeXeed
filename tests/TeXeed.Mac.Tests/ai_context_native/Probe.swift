@@ -54,6 +54,8 @@ import Darwin
         let numberPerformance = CommandLine.arguments.contains("--number-performance")
         let keyboardContext = CommandLine.arguments.contains("--keyboard-context")
         let keyboardActions = CommandLine.arguments.contains("--keyboard-actions")
+        let richTableCopy = CommandLine.arguments.contains("--rich-table-copy")
+        let tableCopy = richTableCopy || CommandLine.arguments.contains("--table-copy")
         let workspace = NSWorkspace.shared
         let process = ProcessInfo.processInfo.processIdentifier
         let probeStartedFrontmost = workspace.frontmostApplication?.processIdentifier == process
@@ -163,12 +165,102 @@ import Darwin
             results[name] = ["titles": hit?.titles ?? [], "enabled": hit?.enabled ?? [],
                              "location": [reader.selectedRange().location, reader.selectedRange().length],
                              "openMs": Double((hit?.start ?? finished) - start) / 1e6, "netHeapBytes": heap() - before,
-                             "visibleViews": visibleViews().count, "viewportY": [y, viewport.bounds.minY]]
+                             "visibleViews": visibleViews().count, "visibleControls": visibleViews().filter { $0 is NSControl }.count,
+                             "viewportY": [y, viewport.bounds.minY]]
             try check(abs(y - viewport.bounds.minY) < 0.5, "Opening \(name) moved the reading viewport")
             return hit
         }
         func click(_ name: String, _ location: NSPoint, secondary: Bool = true) throws -> Tracked {
             try require(measure(name, location, secondary: secondary), "Missing native menu for \(name)")
+        }
+
+        if tableCopy {
+            let expectedSource = richTableCopy
+                ? "| A | B | C | D |\n|---|---|---|---|\n| 甲 | $x+2$ | | {{text:fieldCopy}} |\n| 乙 | | | {{checkbox:fieldCheck:勾选确认}} |\n| 丙 | | | |"
+                : "| A | B |\n|---|---|\n| 甲 | 乙 |"
+            let expectedText = richTableCopy
+                ? "A\nB\nC\nD\n甲\n $x+2$ \n{{text:fieldCopy}}\n乙\n{{checkbox:fieldCheck:勾选确认}}\n丙\n" : "A\nB\n甲\n乙\n"
+            let earlier = source.range(of: "表前句。")
+            let later = source.range(of: "表后句。")
+            try check(earlier.location != NSNotFound && later.location != NSNotFound, "Missing adjacent table prose")
+            reader.scrollRangeToVisible(earlier)
+            let table = try await awaitValue("mounted table for right click") {
+                views(pane).compactMap { $0 as? AIReadingTextView }
+                    .first { $0 !== reader && $0.string.contains("甲") && $0.string.contains("乙") }
+            }
+            let practiceField: NSTextField?
+            let practiceCheckbox: NSButton?
+            if richTableCopy {
+                practiceField = try await awaitValue("mounted practice field") {
+                    views(pane).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "fieldCopy" }
+                }
+                practiceCheckbox = try await awaitValue("mounted practice checkbox") {
+                    views(pane).compactMap { $0 as? NSButton }.first { $0.title == "勾选确认" }
+                }
+                try check(practiceField?.stringValue == "留在练习里的答案" && practiceCheckbox?.state == .on,
+                          "Practice drafts did not load into the text field and checkbox")
+            } else {
+                practiceField = nil
+                practiceCheckbox = nil
+            }
+            let visible = table.string as NSString
+            let cell = visible.range(of: "甲")
+            let y = viewport.bounds.minY
+            var followUp: AIAnswerSelection?
+            pane.onFollowUp = { followUp = $0 }
+            for (name, control) in [("rightClickTable", false), ("controlClickTable", true)] {
+                table.setSelectedRange(NSRange(location: cell.location, length: 0))
+                let location = point(cell, in: table)
+                let menu: NSMenu
+                if control {
+                    let event = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: location, modifierFlags: .control,
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                        eventNumber: 0, clickCount: 1, pressure: 1), "Missing Control-click event")
+                    menu = try require(table.menu(for: event), "Missing Control-click view menu")
+                } else {
+                    menu = try click(name, location).menu
+                }
+                let copy = try require(menu.item(withTitle: "复制所选"), "Missing whole selection copy")
+                let paragraph = try require(menu.item(withTitle: "复制所在段落"), "Missing cell copy")
+                let cellRange = try require((paragraph.representedObject as? NSValue)?.rangeValue, "Missing cell range")
+                try check(copy.isEnabled && copy.target === table && copy.action == #selector(NSText.copy(_:)) &&
+                          paragraph.isEnabled && paragraph.target === table && visible.substring(with: cellRange) == "甲",
+                          "The table menu did not target actual whole-table and cell commands")
+                try check(table.selectedRange() == NSRange(location: 0, length: visible.length), "Right click did not select the full table")
+                // Read the exact native command's projection without touching the desktop pasteboard.
+                let heapBefore = heap()
+                let started = DispatchTime.now().uptimeNanoseconds
+                let unicode = try require(table.formattedSelectionForClipboard(), "No table clipboard text")
+                let copyMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
+                let copyHeapBytes = heap() - heapBefore
+                try check(unicode == (baseline ? expectedSource : expectedText), "Unexpected Unicode clipboard: \(unicode.debugDescription)")
+                let branch = try require(menu.item(withTitle: "开辟新会话"), "Missing full-table follow-up")
+                menu.performActionForItem(at: menu.index(of: branch))
+                try check(followUp?.quote == expectedSource && followUp?.turnId == "keyboard-table",
+                          "The ordinary clipboard result affected the raw follow-up source")
+                results[name + "Output"] = ["unicode": unicode, "utf16": Array(unicode.utf16), "copyMs": copyMs,
+                                            "copyHeapBytes": copyHeapBytes, "cell": visible.substring(with: cellRange),
+                                            "selected": [0, visible.length], "followUp": followUp?.quote ?? "",
+                                            "delivery": control ? "view menu callback" : "native menu tracking"]
+            }
+            reader.setSelectedRange(NSUnionRange(earlier, later))
+            let across = try require(reader.formattedSelectionForClipboard(), "No prose and table clipboard text")
+            let expectedAcross = "表前句。\n" + (baseline ? expectedSource + "\n" : expectedText) + "表后句。"
+            try check(across == expectedAcross, "Across-table copy: \(across.debugDescription)")
+            try check(abs(viewport.bounds.minY - y) < 0.5 && composer.string == draft,
+                      "Copy or source command changed the reading position or main draft")
+            if let practiceField, let practiceCheckbox {
+                try check(practiceField.stringValue == "留在练习里的答案" && !across.contains(practiceField.stringValue) &&
+                          practiceCheckbox.state == .on,
+                          "Copy touched the practice draft")
+                results["practiceDraftPreserved"] = true
+                results["checkboxDraftPreserved"] = true
+            }
+            results["outerCopy"] = across
+            results["focus"] = focusObservation()
+            try check(!focusObservation().values.contains(true), "The offscreen test activated")
+            print(String(decoding: try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys]), as: UTF8.self))
+            return
         }
 
         if keyboardContext {

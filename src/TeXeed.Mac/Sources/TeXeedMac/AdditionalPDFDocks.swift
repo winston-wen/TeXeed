@@ -202,6 +202,7 @@ final class AdditionalPDFDocks: NSView {
     private var panes: [String: AdditionalPDFPane] = [:]
     private var previews: [String: PDFPreview] = [:]
     private var base: NSView?
+    private var baseHasTabs = false
     private var rootView: NSView?
     private let cue = DockDropCue()
     private enum Strip: Equatable {
@@ -242,6 +243,21 @@ final class AdditionalPDFDocks: NSView {
     func setBaseWorkspace(_ view: NSView) {
         base = view
         replaceLayout(layoutState ?? .workspace)
+    }
+
+    func setBaseHasTabs(_ hasTabs: Bool) {
+        guard baseHasTabs != hasTabs else { return }
+        baseHasTabs = hasTabs
+        updateBaseSplit()
+    }
+
+    private func updateBaseSplit() {
+        guard let base else { return }
+        if let split = base.superview as? PDFDockSplit {
+            split.setBaseCollapsed(base, collapsed: !baseHasTabs)
+        } else {
+            base.isHidden = false
+        }
     }
 
     func add(_ path: String, at edge: Edge = .right) {
@@ -538,6 +554,7 @@ final class AdditionalPDFDocks: NSView {
         let content = makeView(layout, frame: initial, route: [])
         addSubview(content, positioned: .below, relativeTo: cue)
         rootView = content
+        updateBaseSplit()
     }
 
     private func makeView(_ layout: Layout, frame: NSRect, route: [Bool]) -> NSView {
@@ -614,6 +631,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     var line: NSColor
     private var ratio: Double
     private var resizing = false
+    private weak var collapsedBase: NSView?
 
     override var isFlipped: Bool { true }
     override var dividerThickness: CGFloat { 4 }
@@ -633,7 +651,22 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     private var available: CGFloat { max(0, (isVertical ? bounds.width : bounds.height) - dividerThickness) }
     private var minimum: CGFloat { available * 0.1 }
 
+    func setBaseCollapsed(_ base: NSView, collapsed: Bool) {
+        let next = collapsed ? base : nil
+        guard collapsedBase !== next || base.isHidden != collapsed else { return }
+        // Keep the preview in the same window while the neighboring base pane is empty.
+        resizing = true
+        collapsedBase = next
+        base.isHidden = collapsed
+        resizing = false
+        reflow()
+        needsDisplay = true
+    }
+
     func paneFrames() -> (CGRect, CGRect) {
+        if let collapsedBase {
+            return arrangedSubviews.first === collapsedBase ? (.zero, bounds) : (bounds, .zero)
+        }
         let first = min(available - minimum, max(minimum, (available * ratio).rounded()))
         if isVertical {
             return (CGRect(x: 0, y: 0, width: first, height: bounds.height),
@@ -655,7 +688,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
     func splitView(_ splitView: NSSplitView, resizeSubviewsWithOldSize oldSize: NSSize) { reflow() }
 
     func splitViewDidResizeSubviews(_ notification: Notification) {
-        guard !resizing, available > 0, let first = arrangedSubviews.first else { return }
+        guard !resizing, collapsedBase == nil, available > 0, let first = arrangedSubviews.first else { return }
         let expectedFrame = paneFrames().0
         let actualExtent = isVertical ? first.frame.width : first.frame.height
         let expectedExtent = isVertical ? expectedFrame.width : expectedFrame.height
@@ -666,6 +699,15 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
             ratio = actual
             onMove?(actual)
         }
+    }
+
+    func splitView(_ splitView: NSSplitView, shouldHideDividerAt dividerIndex: Int) -> Bool {
+        collapsedBase != nil
+    }
+
+    func splitView(_ splitView: NSSplitView, effectiveRect proposedEffectiveRect: NSRect, forDrawnRect drawnRect: NSRect,
+                   ofDividerAt dividerIndex: Int) -> NSRect {
+        collapsedBase == nil ? proposedEffectiveRect : .zero
     }
 
     func splitView(_ splitView: NSSplitView, constrainMinCoordinate proposed: CGFloat, ofSubviewAt index: Int) -> CGFloat {

@@ -29,8 +29,8 @@ struct AIReadingClipboard {
         followsDisplayMath = display
     }
 
-    mutating func appendTableBoundary(_ value: String) {
-        text += value
+    mutating func endParagraph() {
+        if !text.isEmpty && text.last != "\n" { text += "\n" }
         followsInlineMath = false
         followsDisplayMath = false
     }

@@ -558,7 +558,11 @@ function serializeReadingClipboard(root, rootBreak = true) {
   if (text) { output += text; afterInline = false; }
  }
  function visit(node, addBreak) {
-  if (node.nodeType === Node.TEXT_NODE) { appendText(node.nodeValue); return; }
+  if (node.nodeType === Node.TEXT_NODE) {
+   if (!node.nodeValue.trim() && node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup')) return;
+   appendText(node.nodeValue);
+   return;
+  }
   if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
   if (node.nodeType === Node.ELEMENT_NODE) {
    if (node.matches('.margin-notes,.equation-number,.heading-marker,.same-turn-link,svg')) return;
@@ -577,7 +581,7 @@ function serializeReadingClipboard(root, rootBreak = true) {
    }
   }
   for (const child of node.childNodes) visit(child, true);
-  if (addBreak && node.nodeType === Node.ELEMENT_NODE && node.matches('p,li,h1,h2,h3,h4,h5,h6,blockquote,.equation,.passage') &&
+  if (addBreak && node.nodeType === Node.ELEMENT_NODE && node.matches('p,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,.equation,.passage') &&
       output && !output.endsWith('\n')) {
    output += '\n';
    afterInline = false;

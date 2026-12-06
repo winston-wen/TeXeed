@@ -1196,7 +1196,19 @@
   $('child-sessions').addEventListener('click', () => showDownstream($('child-menu').hidden));
   document.addEventListener('pointerdown', event => { if (!event.target.closest('#child-menu, #child-sessions')) showDownstream(false); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('child-menu').hidden) { showDownstream(false); $('child-sessions').focus(); } });
-  const selectedCopy=()=>currentSelection?.kind==='math'&&currentSelection.math?'$$\n'+currentSelection.math+'\n$$':currentSelection?.quote||'';
+  function selectedCopy() {
+    if (currentSelection?.kind === 'math' && currentSelection.math) return '$$\n' + currentSelection.math + '\n$$';
+    if (currentSelection?.kind === 'table') {
+      const table = transcript.querySelector('[data-block-id="' + CSS.escape(currentSelection.blockId) + '"] table');
+      const cells = Array.from(table?.rows || []).flatMap(row => Array.from(row.cells, cell => {
+        const reading = cell.cloneNode(true);
+        reading.querySelectorAll('input,textarea,select,.exercise-verdict').forEach(control => control.remove());
+        return textWithoutLinks(reading).trim();
+      })).filter(Boolean);
+      return cells.length ? cells.join('\n') + '\n' : '';
+    }
+    return currentSelection?.quote || '';
+  }
   $('selection-tools').addEventListener('pointerdown', e => e.preventDefault()); $('selection-annotate').addEventListener('click',()=>setPending('annotate'));$('selection-branch').addEventListener('click', () => setPending('branch')); $('selection-bookmark').addEventListener('click', () => openBookmark(currentSelection));$('selection-copy').addEventListener('click',()=>copyContextText(selectedCopy()));$('selection-copy-paragraph').addEventListener('click',()=>copyContextText(contextParagraphText(currentParagraph)));
   $('context-menu').addEventListener('pointerdown', e => e.preventDefault()); $('context-annotate').addEventListener('click',()=>setPending('annotate'));$('context-stop-marking').addEventListener('click',()=>{ $('context-menu').hidden = true; setAnswerMarking(false); });$('context-branch').addEventListener('click', () => { $('context-menu').hidden = true; setPending('branch'); }); $('context-bookmark').addEventListener('click', () => { $('context-menu').hidden = true; openBookmark(currentSelection); });$('context-copy').addEventListener('click',()=>copyContextText(selectedCopy()));$('context-copy-paragraph').addEventListener('click',()=>copyContextText(contextParagraphText(currentParagraph)));
   reader.addEventListener('contextmenu', e => { const el = e.target.closest('[data-block-id]'); if (!el) return; const sel=window.getSelection();if(sel?.rangeCount&&!sel.isCollapsed&&!Array.from(sel.getRangeAt(0).getClientRects()).some(rect=>e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom))sel.removeAllRanges();const selection = selectionInfo(); currentParagraph=blockContext(el);const cell=e.target.closest('td,th');if(cell&&currentParagraph)currentParagraph.paragraph=cell.querySelector('input,textarea,select')?.value??textWithoutLinks(cell).trim();const selected=!!selection&&(selection.blockId===el.dataset.blockId||selection.endBlockId===el.dataset.blockId);currentSelection=selected?{...selection,selected:true}:currentParagraph&&{...currentParagraph,selected:currentParagraph.kind!=='text'}; if (!currentSelection) return; e.preventDefault(); $('selection-tools').hidden = true; const menu = $('context-menu');$('context-stop-marking').hidden=!answerMarking;$('context-copy').disabled=!currentSelection.selected;menu.hidden = false; requestAnimationFrame(() => { menu.style.left = Math.max(6, Math.min(innerWidth - menu.offsetWidth - 6, e.clientX)) + 'px'; menu.style.top = Math.max(55, Math.min(innerHeight - menu.offsetHeight - 6, e.clientY)) + 'px'; }); });

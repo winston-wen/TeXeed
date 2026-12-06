@@ -1134,6 +1134,7 @@ enum SidebarMode: Int, CaseIterable {
             showsPreview = hasRight
             updateBaseSplitWidth()
         }
+        additionalDocks.setBaseHasTabs(!baseTabLayout.left.tabs.isEmpty || !baseTabLayout.right.tabs.isEmpty)
     }
 
     func showSourceTab(in group: WorkspaceTabGroup, path: String, text: String, wrap: Bool, editable: Bool) {

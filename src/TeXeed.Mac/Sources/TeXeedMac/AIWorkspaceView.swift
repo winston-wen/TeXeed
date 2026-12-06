@@ -2572,6 +2572,10 @@ enum AIKeychain {
                     let height = control.preferredHeight(forWidth: width)
                     appendReadingSpacer(control, size: NSSize(width: width, height: height), to: output, attributes: style,
                                         reader: nested, followsReadingWidth: followsReadingWidth)
+                    if inTable {
+                        output.addAttribute(.texeedTableControlSource, value: candidate.field.token,
+                                            range: NSRange(location: start, length: 1))
+                    }
                     bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: start, length: 1),
                                            source: candidate.range, atom: true, reader: nested))
                     cursor = NSMaxRange(candidate.range)
@@ -2686,7 +2690,7 @@ enum AIKeychain {
                 var cellRanges: [[AIReadingTable.Cell]] = []
                 for (row, cells) in table.rows.enumerated() {
                     var rowRanges: [AIReadingTable.Cell] = []
-                    for (column, cell) in cells.enumerated() {
+                    for cell in cells {
                         let start = buffer.length
                         var cellAttributes = attributes
                         cellAttributes[.paragraphStyle] = cellParagraph
@@ -2694,7 +2698,7 @@ enum AIKeychain {
                         if cell.start >= table.start, NSMaxRange(cell.range) <= NSMaxRange(table.range) {
                             appendInline(cell.range, cellAttributes, inTable: true)
                         }
-                        cellAttributes[.texeedTableBoundary] = column + 1 == cells.count ? "\n" : "\t"
+                        cellAttributes[.texeedTableBoundary] = true
                         buffer.append(NSAttributedString(string: "\n", attributes: cellAttributes))
                         rowRanges.append(.init(range: NSRange(location: start, length: buffer.length - start), alignment: cell.alignment))
                     }
@@ -2717,7 +2721,8 @@ enum AIKeychain {
                 paragraph.paragraphSpacing = 16
                 tableAttributes[.paragraphStyle] = paragraph
                 placeholder.addAttributes(tableAttributes, range: NSRange(location: 0, length: placeholder.length))
-                placeholder.addAttribute(.texeedTableSource, value: original, range: NSRange(location: 0, length: placeholder.length))
+                placeholder.addAttribute(.texeedEmbeddedTable, value: view.textView, range: NSRange(location: 0, length: placeholder.length))
+                tableAttributes[.texeedTableBoundary] = true
                 placeholder.append(NSAttributedString(string: "\n", attributes: tableAttributes))
                 tablePlacements.append(.init(offset: result.length, key: key, view: view))
                 bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: result.length, length: 1),
@@ -4353,10 +4358,6 @@ private extension NSAttributedString.Key {
     private func formattedTextForClipboard(in range: NSRange) -> String? {
         guard let storage = textStorage, range.length > 0, NSMaxRange(range) <= storage.length else { return nil }
         let selection = atomicSelection(range)
-        if let table = enclosingScrollView as? AIReadingTable,
-           selection.location == 0, NSMaxRange(selection) >= storage.length - 1 {
-            return table.originalSource
-        }
         let source = storage.attributedSubstring(from: selection)
         var output = AIReadingClipboard()
         var customized = false
@@ -4364,12 +4365,16 @@ private extension NSAttributedString.Key {
         var copiedReferences: Set<String> = []
         let characters = source.string as NSString
         source.enumerateAttributes(in: NSRange(location: 0, length: source.length)) { values, range, _ in
-            if let table = values[.texeedTableSource] as? String {
+            if let table = values[.texeedEmbeddedTable] as? AIReadingTextView {
                 customized = true
-                output.appendText(table)
-            } else if let delimiter = values[.texeedTableBoundary] as? String {
+                let all = NSRange(location: 0, length: table.textStorage?.length ?? 0)
+                if let contents = table.formattedTextForClipboard(in: all) { output.appendText(contents) }
+            } else if values[.texeedTableBoundary] != nil {
                 customized = true
-                output.appendTableBoundary(delimiter)
+                output.endParagraph()
+            } else if let control = values[.texeedTableControlSource] as? String {
+                customized = true
+                output.appendText(control)
             } else if values[.texeedBranchMarker] != nil || values[.texeedFoldSpacer] != nil {
                 customized = true
             } else if let copy = values[.texeedReferenceCopy] as? String, let link = values[.link] as? String,

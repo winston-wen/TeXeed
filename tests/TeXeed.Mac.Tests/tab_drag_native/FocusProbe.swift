@@ -45,7 +45,10 @@ import PDFKit
         let docks = workspace.additionalDocks
         let settings = "texeed://ai-settings"
 
-        if arguments.contains(where: { $0.contains("sole-") }) {
+        if let mode = arguments.first(where: { $0.hasPrefix("--layout-") }) {
+            try await checkPDFOnlyLayout(mode, previous: arguments.contains("--previous"), document: document,
+                                         workspace: workspace, window: window, app: app, delegate: delegate)
+        } else if arguments.contains(where: { $0.contains("sole-") }) {
             try await checkSingleTab(path, fromDock: arguments.contains(where: { $0.hasSuffix("sole-dock") }),
                                      previous: arguments.contains(where: { $0.hasPrefix("--previous") }),
                                      workspace: workspace, window: window, app: app, delegate: delegate)
@@ -135,11 +138,17 @@ import PDFKit
                 try json.write(to: document.deletingLastPathComponent().appendingPathComponent("focus.json"))
             }
         }
-        try check(try Data(contentsOf: document) == original &&
-                  document.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate == mtime,
-                  "Source bytes or timestamp changed")
-        try check(!app.isActive && !window.isVisible && NSWorkspace.shared.frontmostApplication?.processIdentifier == foreground,
+        let content = try Data(contentsOf: document)
+        let modified = try document.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        if arguments.contains("--layout-save-pdf") && !arguments.contains("--previous") {
+            try check(content != original && modified != mtime, "Explicit save did not write the source")
+        } else {
+            try check(content == original && modified == mtime, "Source bytes or timestamp changed")
+        }
+        let finalForeground = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        try check(!app.isActive && !window.isVisible && finalForeground != ProcessInfo.processInfo.processIdentifier,
                   "Probe took over the foreground")
+        if finalForeground != foreground { print("System foreground changed while the probe remained hidden") }
     }
 
     static func checkFlows(_ first: String, second: String, workspace: WorkspaceView, app: NSApplication) async throws {

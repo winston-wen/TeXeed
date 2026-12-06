@@ -2072,11 +2072,18 @@ import UniformTypeIdentifiers
             waitForSourceGesture = true
             workspace.preview.restoreReadingState(found)
         }
+        var restoresEmptyBase = false
         if let data = view["dockLayout"] as? Data,
-           let layout = try? JSONDecoder().decode(AdditionalPDFDocks.Layout.self, from: data), let preferences = explorerPreferences {
-            let valid = layout.paths.prefix(16).filter { preferences.readableFile(URL(fileURLWithPath: $0)) != nil }
-            var filtered: AdditionalPDFDocks.Layout? = layout
-            for path in layout.paths where !valid.contains(path) { filtered = filtered?.removing(path) }
+           let savedDocks = try? JSONDecoder().decode(AdditionalPDFDocks.Layout.self, from: data), let preferences = explorerPreferences {
+            let valid = savedDocks.paths.prefix(16).filter { preferences.readableFile(URL(fileURLWithPath: $0)) != nil }
+            var filtered: AdditionalPDFDocks.Layout? = savedDocks
+            for path in savedDocks.paths where !valid.contains(path) { filtered = filtered?.removing(path) }
+            restoresEmptyBase = !project.isMarkdown && !valid.isEmpty && (view["tabs"] as? [String])?.isEmpty == true &&
+                layout.map { $0.left.tabs.isEmpty && $0.right.tabs.isEmpty } == true
+            if restoresEmptyBase {
+                // Opening a project initially selects its main source before the saved tabs are restored.
+                state.closeSources([project.mainPath])
+            }
             switch view["dockEdge"] as? String {
             case "left": dockEdge = .left
             case "top": dockEdge = .top
@@ -2097,7 +2104,7 @@ import UniformTypeIdentifiers
         }
         let tabs = (view["tabs"] as? [String] ?? []).filter { state.files[$0]?.isEditable == true }
         for path in tabs { state.selectSource(path) }
-        if let path = view["active"] as? String, state.files[path]?.isEditable == true {
+        if !restoresEmptyBase, let path = view["active"] as? String, state.files[path]?.isEditable == true {
             let savedFocus = layout.flatMap { $0[$0.focused].active }
             if !relationshipOrder.isEmpty, let savedFocus, WorkspaceView.sourcePath(forTabKey: savedFocus) == nil {
                 state.selectSource(path)
@@ -2667,7 +2674,7 @@ import UniformTypeIdentifiers
         case #selector(save):
             if focusedAIRevision != nil { item.title = "完成整理"; return true }
             item.title = language == "Markdown" || project?.isMarkdown == true ? "保存" : "保存并编译"
-            return state.activePath != nil && !state.opening
+            return !state.opening && (state.activePath != nil || project?.isMarkdown == false)
         case #selector(sourceMode):
             item.title = language == "Markdown" ? workspace.editor.markdownModeActionTitle : "切换注释"
             return state.activePath != nil

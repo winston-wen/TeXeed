@@ -1,8 +1,9 @@
 import AppKit
 
 extension NSAttributedString.Key {
-    static let texeedTableSource = Self("TeXeed.TableSource")
+    static let texeedEmbeddedTable = Self("TeXeed.EmbeddedTable")
     static let texeedTableBoundary = Self("TeXeed.TableBoundary")
+    static let texeedTableControlSource = Self("TeXeed.TableControlSource")
 }
 
 @MainActor final class AIReadingTable: NSScrollView {

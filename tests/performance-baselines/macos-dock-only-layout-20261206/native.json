@@ -1,0 +1,794 @@
+{
+  "bottom": {
+    "pairs": [
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "clipWithSource": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "closeHeap": -95104,
+          "closeMs": 9.582625,
+          "closeSettledMs": 417.665125,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 328.5,
+          "pdfHeightWithSource": 328.5,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": 73872,
+          "reopenMs": 5.664791,
+          "reopenSettledMs": 400.806166
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1612.9032258064399,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            1612.9032258064399,
+            320.4301075268598
+          ],
+          "closeHeap": -138240,
+          "closeMs": 12.684041,
+          "closeSettledMs": 404.269,
+          "controlsPDFOnly": 13,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 0,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 328,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": -57120,
+          "reopenMs": 14.006209,
+          "reopenSettledMs": 406.198292
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "clipWithSource": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "closeHeap": -91360,
+          "closeMs": 8.970709,
+          "closeSettledMs": 407.505917,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 328.5,
+          "pdfHeightWithSource": 328.5,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": 73872,
+          "reopenMs": 5.950125,
+          "reopenSettledMs": 407.750583
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1612.9032258064399,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            1612.9032258064399,
+            320.4301075268598
+          ],
+          "closeHeap": -117056,
+          "closeMs": 11.651792,
+          "closeSettledMs": 412.190333,
+          "controlsPDFOnly": 13,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 0,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 328,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": -49664,
+          "reopenMs": 11.584625,
+          "reopenSettledMs": 427.371083
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "clipWithSource": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "closeHeap": -92896,
+          "closeMs": 9.014583,
+          "closeSettledMs": 400.348666,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 328.5,
+          "pdfHeightWithSource": 328.5,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": 73248,
+          "reopenMs": 5.994375,
+          "reopenSettledMs": 422.333042
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1612.9032258064399,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            1612.9032258064399,
+            320.4301075268598
+          ],
+          "closeHeap": -139760,
+          "closeMs": 9.537667,
+          "closeSettledMs": 424.650042,
+          "controlsPDFOnly": 13,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 0,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 328,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": -58992,
+          "reopenMs": 11.54575,
+          "reopenSettledMs": 402.827333
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "clipWithSource": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "closeHeap": -91552,
+          "closeMs": 9.090542,
+          "closeSettledMs": 417.691292,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 328.5,
+          "pdfHeightWithSource": 328.5,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": 73296,
+          "reopenMs": 5.923584,
+          "reopenSettledMs": 415.285542
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1612.9032258064399,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            1612.9032258064399,
+            320.4301075268598
+          ],
+          "closeHeap": -148560,
+          "closeMs": 13.62275,
+          "closeSettledMs": 429.771875,
+          "controlsPDFOnly": 13,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 0,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 328,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": -45280,
+          "reopenMs": 9.018666,
+          "reopenSettledMs": 425.319708
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "clipWithSource": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "closeHeap": -95792,
+          "closeMs": 10.8945,
+          "closeSettledMs": 403.807292,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 328.5,
+          "pdfHeightWithSource": 328.5,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": 74192,
+          "reopenMs": 4.460541,
+          "reopenSettledMs": 397.2005
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1612.9032258064399,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            1612.9032258064399,
+            320.4301075268598
+          ],
+          "closeHeap": -121488,
+          "closeMs": 9.658333,
+          "closeSettledMs": 425.724458,
+          "controlsPDFOnly": 13,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 0,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 328,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": -52288,
+          "reopenMs": 13.821209,
+          "reopenSettledMs": 430.05275
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "clipWithSource": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "closeHeap": -105680,
+          "closeMs": 9.745083,
+          "closeSettledMs": 413.477167,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 328.5,
+          "pdfHeightWithSource": 328.5,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": 77792,
+          "reopenMs": 6.050958,
+          "reopenSettledMs": 422.327166
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1612.9032258064399,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            1612.9032258064399,
+            320.4301075268598
+          ],
+          "closeHeap": -141280,
+          "closeMs": 12.242,
+          "closeSettledMs": 428.302625,
+          "controlsPDFOnly": 13,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 0,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 328,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": -55216,
+          "reopenMs": 8.77425,
+          "reopenSettledMs": 404.03575
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "clipWithSource": [
+            1612.9032258064394,
+            320.96774193550107
+          ],
+          "closeHeap": -97104,
+          "closeMs": 7.198125,
+          "closeSettledMs": 419.244625,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 328.5,
+          "pdfHeightWithSource": 328.5,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": 79184,
+          "reopenMs": 4.584167,
+          "reopenSettledMs": 398.619834
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1612.9032258064399,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            1612.9032258064399,
+            320.4301075268598
+          ],
+          "closeHeap": -137952,
+          "closeMs": 12.04825,
+          "closeSettledMs": 402.852167,
+          "controlsPDFOnly": 13,
+          "controlsWithSource": 34,
+          "expectedDividerCountPDFOnly": 0,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 328,
+          "pdfWidthPDFOnly": 1500,
+          "pdfWidthWithSource": 1500,
+          "reopenHeap": -61120,
+          "reopenMs": 13.999458,
+          "reopenSettledMs": 430.248291
+        }
+      }
+    ],
+    "medians": {
+      "closeMs": {
+        "previous": 9.090542,
+        "candidate": 12.04825
+      },
+      "closeSettledMs": {
+        "previous": 413.477167,
+        "candidate": 424.650042
+      },
+      "closeHeap": {
+        "previous": -95104,
+        "candidate": -138240
+      },
+      "controlsPDFOnly": {
+        "previous": 26,
+        "candidate": 13
+      },
+      "reopenMs": {
+        "previous": 5.923584,
+        "candidate": 11.584625
+      },
+      "reopenSettledMs": {
+        "previous": 407.750583,
+        "candidate": 425.319708
+      },
+      "reopenHeap": {
+        "previous": 73872,
+        "candidate": -55216
+      },
+      "controlsWithSource": {
+        "previous": 34,
+        "candidate": 34
+      }
+    }
+  },
+  "mixed": {
+    "pairs": [
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            312.90322580646847
+          ],
+          "clipWithSource": [
+            898.924731182844,
+            312.9032258064302
+          ],
+          "closeHeap": -5344,
+          "closeMs": 3.767833,
+          "closeSettledMs": 394.836333,
+          "controlsPDFOnly": 39,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 2,
+          "pdfHeightPDFOnly": 321,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 152768,
+          "reopenMs": 38.343042,
+          "reopenSettledMs": 432.587083
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            898.9247311827339,
+            312.9032258064301
+          ],
+          "closeHeap": -89264,
+          "closeMs": 10.369,
+          "closeSettledMs": 408.535041,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 102480,
+          "reopenMs": 55.452834,
+          "reopenSettledMs": 471.808959
+        }
+      },
+      {
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            898.9247311827339,
+            312.9032258064301
+          ],
+          "closeHeap": -88304,
+          "closeMs": 7.57075,
+          "closeSettledMs": 399.270458,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 100240,
+          "reopenMs": 59.201708,
+          "reopenSettledMs": 459.999833
+        },
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            312.90322580646847
+          ],
+          "clipWithSource": [
+            898.924731182844,
+            312.9032258064302
+          ],
+          "closeHeap": -560,
+          "closeMs": 3.831291,
+          "closeSettledMs": 419.983208,
+          "controlsPDFOnly": 39,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 2,
+          "pdfHeightPDFOnly": 321,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 153920,
+          "reopenMs": 54.66975,
+          "reopenSettledMs": 468.260542
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            312.90322580646847
+          ],
+          "clipWithSource": [
+            898.924731182844,
+            312.9032258064302
+          ],
+          "closeHeap": 1712,
+          "closeMs": 3.820708,
+          "closeSettledMs": 419.108667,
+          "controlsPDFOnly": 39,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 2,
+          "pdfHeightPDFOnly": 321,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 153824,
+          "reopenMs": 54.13825,
+          "reopenSettledMs": 457.592042
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            898.9247311827339,
+            312.9032258064301
+          ],
+          "closeHeap": -78400,
+          "closeMs": 25.757041,
+          "closeSettledMs": 419.171666,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 106112,
+          "reopenMs": 69.81525,
+          "reopenSettledMs": 460.887458
+        }
+      },
+      {
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            898.9247311827339,
+            312.9032258064301
+          ],
+          "closeHeap": -105184,
+          "closeMs": 7.440083,
+          "closeSettledMs": 403.634875,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 106016,
+          "reopenMs": 38.885625,
+          "reopenSettledMs": 434.754375
+        },
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            312.90322580646847
+          ],
+          "clipWithSource": [
+            898.924731182844,
+            312.9032258064302
+          ],
+          "closeHeap": -6944,
+          "closeMs": 4.319292,
+          "closeSettledMs": 396.796834,
+          "controlsPDFOnly": 39,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 2,
+          "pdfHeightPDFOnly": 321,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 153184,
+          "reopenMs": 64.010375,
+          "reopenSettledMs": 470.285708
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            312.90322580646847
+          ],
+          "clipWithSource": [
+            898.924731182844,
+            312.9032258064302
+          ],
+          "closeHeap": -14944,
+          "closeMs": 3.85925,
+          "closeSettledMs": 411.568125,
+          "controlsPDFOnly": 39,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 2,
+          "pdfHeightPDFOnly": 321,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 138496,
+          "reopenMs": 63.386292,
+          "reopenSettledMs": 472.131459
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            898.9247311827339,
+            312.9032258064301
+          ],
+          "closeHeap": -83024,
+          "closeMs": 11.316708,
+          "closeSettledMs": 411.971417,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 110608,
+          "reopenMs": 61.490375,
+          "reopenSettledMs": 453.680416
+        }
+      },
+      {
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            898.9247311827339,
+            312.9032258064301
+          ],
+          "closeHeap": -78096,
+          "closeMs": 11.118375,
+          "closeSettledMs": 401.682875,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 97408,
+          "reopenMs": 48.752333,
+          "reopenSettledMs": 446.108333
+        },
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            312.90322580646847
+          ],
+          "clipWithSource": [
+            898.924731182844,
+            312.9032258064302
+          ],
+          "closeHeap": -18160,
+          "closeMs": 5.066666,
+          "closeSettledMs": 416.881625,
+          "controlsPDFOnly": 39,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 2,
+          "pdfHeightPDFOnly": 321,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 138704,
+          "reopenMs": 87.437958,
+          "reopenSettledMs": 497.988583
+        }
+      },
+      {
+        "previous": {
+          "baseMountedPDFOnly": true,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            312.90322580646847
+          ],
+          "clipWithSource": [
+            898.924731182844,
+            312.9032258064302
+          ],
+          "closeHeap": -8800,
+          "closeMs": 3.71075,
+          "closeSettledMs": 410.866875,
+          "controlsPDFOnly": 39,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 2,
+          "pdfHeightPDFOnly": 321,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 140432,
+          "reopenMs": 51.841625,
+          "reopenSettledMs": 466.921375
+        },
+        "candidate": {
+          "baseMountedPDFOnly": false,
+          "clipPDFOnly": [
+            1029.0322580644456,
+            954.8387096774123
+          ],
+          "clipWithSource": [
+            898.9247311827339,
+            312.9032258064301
+          ],
+          "closeHeap": -86512,
+          "closeMs": 12.15325,
+          "closeSettledMs": 411.380875,
+          "controlsPDFOnly": 26,
+          "controlsWithSource": 47,
+          "expectedDividerCountPDFOnly": 1,
+          "pdfHeightPDFOnly": 918,
+          "pdfHeightWithSource": 321,
+          "pdfWidthPDFOnly": 957,
+          "pdfWidthWithSource": 836,
+          "reopenHeap": 115856,
+          "reopenMs": 58.999,
+          "reopenSettledMs": 473.092625
+        }
+      }
+    ],
+    "medians": {
+      "closeMs": {
+        "previous": 3.831291,
+        "candidate": 11.118375
+      },
+      "closeSettledMs": {
+        "previous": 411.568125,
+        "candidate": 408.535041
+      },
+      "closeHeap": {
+        "previous": -6944,
+        "candidate": -86512
+      },
+      "controlsPDFOnly": {
+        "previous": 39,
+        "candidate": 26
+      },
+      "reopenMs": {
+        "previous": 54.66975,
+        "candidate": 58.999
+      },
+      "reopenSettledMs": {
+        "previous": 468.260542,
+        "candidate": 459.999833
+      },
+      "reopenHeap": {
+        "previous": 152768,
+        "candidate": 106016
+      },
+      "controlsWithSource": {
+        "previous": 47,
+        "candidate": 47
+      }
+    }
+  },
+  "previousCommit": "68797b9a3e6a9a32338b40b9a2a8ac3850be6298",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "conditions": {
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "macOS": "27.2.1 (26B7131)",
+    "presentation": "AppKit hidden window",
+    "optimization": "-O",
+    "warmupPairsPerMode": 1,
+    "retainedPairsPerMode": 7,
+    "observationMillisecondsPerOperation": 390,
+    "bottomRun": "run-n736i5j6",
+    "mixedRun": "run-gml7cq54"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "save-pdf": {
+    "pairs": [
+      {
+        "previous": {
+          "commandMs": 0.196709,
+          "dispatched": false,
+          "menuEnabled": false,
+          "netLiveHeap": -85376,
+          "outcomeMs": 392.484625,
+          "visibleControls": 26
+        },
+        "candidate": {
+          "commandMs": 1.001791,
+          "dispatched": true,
+          "menuEnabled": true,
+          "netLiveHeap": 859408,
+          "outcomeMs": 631.227458,
+          "visibleControls": 13
+        }
+      },
+      {
+        "candidate": {
+          "commandMs": 1.415917,
+          "dispatched": true,
+          "menuEnabled": true,
+          "netLiveHeap": 830656,
+          "outcomeMs": 807.889333,
+          "visibleControls": 13
+        },
+        "previous": {
+          "commandMs": 0.198583,
+          "dispatched": false,
+          "menuEnabled": false,
+          "netLiveHeap": -81280,
+          "outcomeMs": 392.391875,
+          "visibleControls": 26
+        }
+      },
+      {
+        "previous": {
+          "commandMs": 0.169333,
+          "dispatched": false,
+          "menuEnabled": false,
+          "netLiveHeap": -85376,
+          "outcomeMs": 405.141958,
+          "visibleControls": 26
+        },
+        "candidate": {
+          "commandMs": 1.028333,
+          "dispatched": true,
+          "menuEnabled": true,
+          "netLiveHeap": 835936,
+          "outcomeMs": 765.891583,
+          "visibleControls": 13
+        }
+      },
+      {
+        "candidate": {
+          "commandMs": 0.962584,
+          "dispatched": true,
+          "menuEnabled": true,
+          "netLiveHeap": 849344,
+          "outcomeMs": 812.709625,
+          "visibleControls": 13
+        },
+        "previous": {
+          "commandMs": 0.172041,
+          "dispatched": false,
+          "menuEnabled": false,
+          "netLiveHeap": -85376,
+          "outcomeMs": 410.264166,
+          "visibleControls": 26
+        }
+      },
+      {
+        "previous": {
+          "commandMs": 0.196625,
+          "dispatched": false,
+          "menuEnabled": false,
+          "netLiveHeap": -85376,
+          "outcomeMs": 416.43875,
+          "visibleControls": 26
+        },
+        "candidate": {
+          "commandMs": 1.440417,
+          "dispatched": true,
+          "menuEnabled": true,
+          "netLiveHeap": 861664,
+          "outcomeMs": 737.862375,
+          "visibleControls": 13
+        }
+      },
+      {
+        "candidate": {
+          "commandMs": 0.84425,
+          "dispatched": true,
+          "menuEnabled": true,
+          "netLiveHeap": 842928,
+          "outcomeMs": 776.267583,
+          "visibleControls": 13
+        },
+        "previous": {
+          "commandMs": 0.19925,
+          "dispatched": false,
+          "menuEnabled": false,
+          "netLiveHeap": -85248,
+          "outcomeMs": 416.383042,
+          "visibleControls": 26
+        }
+      },
+      {
+        "previous": {
+          "commandMs": 0.162916,
+          "dispatched": false,
+          "menuEnabled": false,
+          "netLiveHeap": -85376,
+          "outcomeMs": 416.303875,
+          "visibleControls": 26
+        },
+        "candidate": {
+          "commandMs": 1.07525,
+          "dispatched": true,
+          "menuEnabled": true,
+          "netLiveHeap": 834544,
+          "outcomeMs": 776.36025,
+          "visibleControls": 13
+        }
+      }
+    ],
+    "medians": {
+      "commandMs": {
+        "previous": 0.196625,
+        "candidate": 1.028333
+      },
+      "netLiveHeap": {
+        "previous": -85376,
+        "candidate": 842928
+      },
+      "visibleControls": {
+        "previous": 26,
+        "candidate": 13
+      }
+    }
+  }
+}

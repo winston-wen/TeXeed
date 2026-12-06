@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import tempfile
 
@@ -18,7 +19,7 @@ BUILD.__globals__["HERE"] = HERE
 SOURCES = "src/TeXeed.Mac/Sources/TeXeedMac"
 
 
-def seed(directory, actions, keyboard_context=False):
+def seed(directory, actions, keyboard_context=False, table_copy=False, rich_table_copy=False):
     project = directory / "Project"
     project.mkdir(parents=True)
     home = directory / "core"
@@ -48,6 +49,21 @@ def seed(directory, actions, keyboard_context=False):
                                            Revision=sha256(waiting.encode()).hexdigest().upper()))
         conversation["Turns"].insert(2, turn("keyboard-table", "键盘表格夹具", "| 标题 | 右栏 |\n| --- | --- |\n| 左栏文字 | 右栏词句 |",
                                              AnsweredAt=stamp, EndedAt=stamp, SentAnnotations=[reference]))
+    if table_copy or rich_table_copy:
+        fields = {}
+        if rich_table_copy:
+            markdown = ("| A | B | C | D |\n|---|---|---|---|\n| 甲 | $x+2$ | | {{text:fieldCopy}} |\n"
+                        "| 乙 | | | {{checkbox:fieldCheck:勾选确认}} |\n| 丙 | | | |")
+            fields = dict(texeedFormProtocolVersion=1, texeedFormDraftV1={
+                "text:fieldCopy": "留在练习里的答案", "checkbox:fieldCheck": "true"})
+            cache = home / "ai/math-svg"
+            cache.mkdir()
+            key = sha256(b"latex-svg-v1\nFalse\nx+2").hexdigest().upper()
+            shutil.copyfile(ROOT / "tests/TeXeed.AppTests/Fixtures/eqref/single.svg", cache / (key + ".svg"))
+        else:
+            markdown = "| A | B |\n|---|---|\n| 甲 | 乙 |"
+        table = "表前句。\n\n" + markdown + "\n\n表后句。"
+        conversation["Turns"].insert(2, turn("keyboard-table", "表格复制夹具", table, AnsweredAt=stamp, EndedAt=stamp, **fields))
     name = sha256(str(project).upper().encode()).hexdigest().upper() + ".json"
     (projects / name).write_text(json.dumps(dict(ActiveConversationId=conversation["Id"], Conversations=[conversation]),
                                             ensure_ascii=False))
@@ -55,8 +71,8 @@ def seed(directory, actions, keyboard_context=False):
 
 
 def run(executable, work, bridge, baseline, actions, baseline_glyph, number_performance=False, keyboard_context=False,
-        keyboard_actions=False):
-    project, home = seed(work, actions, keyboard_context)
+        keyboard_actions=False, table_copy=False, rich_table_copy=False):
+    project, home = seed(work, actions, keyboard_context, table_copy, rich_table_copy)
     environment = dict(os.environ, TEXEED_HOME=str(home), TEXEED_MAC_BRIDGE=str(bridge))
     flags = ["--baseline"] if baseline else []
     if baseline and baseline_glyph:
@@ -69,6 +85,10 @@ def run(executable, work, bridge, baseline, actions, baseline_glyph, number_perf
         flags.append("--keyboard-context")
     if keyboard_actions:
         flags.append("--keyboard-actions")
+    if table_copy:
+        flags.append("--table-copy")
+    if rich_table_copy:
+        flags.append("--rich-table-copy")
     replay = subprocess.run([executable.resolve(), project, *flags], env=environment, text=True, capture_output=True, timeout=25)
     (work / "native.log").write_text(replay.stdout + replay.stderr)
     if replay.returncode:
@@ -124,6 +144,10 @@ def main():
     parser.add_argument("--number-performance", action="store_true")
     parser.add_argument("--keyboard-context", action="store_true")
     parser.add_argument("--keyboard-actions", action="store_true")
+    tables = parser.add_mutually_exclusive_group()
+    tables.add_argument("--table-copy", action="store_true")
+    tables.add_argument("--rich-table-copy", action="store_true")
+    parser.add_argument("--build-only", action="store_true")
     parser.add_argument("--pairs", type=int, default=1)
     parser.add_argument("--existing", type=Path)
     parser.add_argument("--actions", action="store_true", help="Save a waiting-turn annotation, bookmark and follow-up")
@@ -149,16 +173,19 @@ def main():
             subprocess.run(["tar", "-x", "-C", previous], input=source, check=True)
             snapshots["baseline"] = previous
         with ThreadPoolExecutor(len(snapshots)) as pool:
-            builds = {key: pool.submit(BUILD, snapshot, work / ("build-" + key), "Probe.swift", foreground=False)
+            flags = ("-O",) if args.table_copy else ()
+            builds = {key: pool.submit(BUILD, snapshot, work / ("build-" + key), "Probe.swift", flags, foreground=False)
                       for key, snapshot in snapshots.items()}
             binaries = {key: future.result() for key, future in builds.items()}
+    if args.build_only:
+        return
     pairs = []
     for index in range(args.pairs + (1 if args.before else 0)):
         order = list(binaries) if index % 2 else list(reversed(binaries))
         pairs.append({key: run(binaries[key], work / f"{index:02}-{key}",
                                (args.before_bridge if key == "baseline" and args.before_bridge else args.bridge).resolve(),
                                key == "baseline", args.actions, args.baseline_glyph, args.number_performance,
-                               args.keyboard_context, args.keyboard_actions)
+                               args.keyboard_context, args.keyboard_actions, args.table_copy, args.rich_table_copy)
                       for key in order})
         print(f"PASS AppKit context menus, pair {index + 1}", flush=True)
     if args.actions:

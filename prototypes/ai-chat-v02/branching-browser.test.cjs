@@ -284,6 +284,25 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
     await page.locator('#references-toggle').click();
     assert.ok((await page.locator('#references-list').innerText()).includes('追问来源'));
     assert.deepEqual(errors, []);
+    const tablePage = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+    await tablePage.goto(pathToFileURL(path.join(__dirname, 'branching.html')).href);
+    await tablePage.waitForFunction(() => !!window.branchDemo);
+    await tablePage.evaluate(() => Object.defineProperty(navigator, 'clipboard',
+      { configurable: true, value: { writeText: async value => window.copied = value } }));
+    await tablePage.locator('#demo-forms').click();
+    const tableCell = tablePage.locator('.exercise tbody td').first();
+    const practiceAnswer = tablePage.getByRole('textbox', { name: 'A 的 a', exact: true });
+    await practiceAnswer.fill('留在练习里的答案');
+    await tableCell.click({ button: 'right' });
+    await tablePage.locator('#context-copy').click();
+    assert.equal(await tablePage.evaluate(() => window.copied), '题号\n输入 y\na\nb\n输出 c\nA\n83\nB\n84\n');
+    await tableCell.click({ button: 'right' });
+    await tablePage.locator('#context-copy-paragraph').click();
+    assert.equal(await tablePage.evaluate(() => window.copied), 'A');
+    assert.equal(await practiceAnswer.inputValue(), '留在练习里的答案');
+    await tablePage.reload();
+    assert.equal(await practiceAnswer.inputValue(), '留在练习里的答案');
+    await tablePage.close();
     console.log('PASS branching, continuation, nesting, map, bookmarks, source positions, reload, quotes, formula and narrow layout');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

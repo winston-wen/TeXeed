@@ -31,7 +31,7 @@ def build(out, revision):
     code = (code[:start] + code[end:]).replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
     delegate.write_text(code)
     subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library",
-                    *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift", HERE / "DockEdgeProbe.swift", "-o", binary],
+                    *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift", HERE / "DockEdgeProbe.swift", HERE / "DockLayoutProbe.swift", "-o", binary],
                    check=True)
     return binary
 
@@ -54,7 +54,7 @@ def probe(binary, source, bridge, flag="", logfile="run.log"):
     home.mkdir(exist_ok=True)
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(folder / "core"),
                TEXEED_MAC_BRIDGE=str(bridge.resolve()))
-    result = subprocess.run([binary, "--probe", source, *([flag] if flag else [])], env=env, timeout=55,
+    result = subprocess.run([binary, "--probe", source, *(flag.split() if isinstance(flag, str) else flag)], env=env, timeout=55,
                             capture_output=True, text=True)
     log = result.stdout + result.stderr
     (folder / logfile).write_text(log)
@@ -93,6 +93,48 @@ def single_tab(out, previous, candidate, bridge, rounds):
     print(json.dumps({mode: result["medians"] for mode, result in all_modes.items()}, indent=2), flush=True)
 
 
+def dock_layout(out, previous, candidate, bridge, rounds, quick, selected_mode):
+    variants = [("previous", previous, ["--previous"]), ("candidate", candidate, [])]
+    variants = [case for case in variants if case[1]]
+    if rounds:
+        all_modes = {}
+        for name in ((selected_mode,) if selected_mode else ("bottom", "mixed")):
+            report = "save-from-pdf.json" if name == "save-pdf" else "dock-layout.json"
+            pairs = []
+            for index in range(rounds + 1):
+                values = {}
+                for version, binary, flags in (variants if index % 2 else reversed(variants)):
+                    source = fixture(out / f"{name}-{index:02}-{version}")
+                    probe(binary, source, bridge, [f"--layout-{name}", *flags])
+                    values[version] = json.loads((source.parent / report).read_text())
+                if index:
+                    pairs.append(values)
+            measures = ("closeMs", "closeSettledMs", "closeHeap", "controlsPDFOnly",
+                        "reopenMs", "reopenSettledMs", "reopenHeap", "controlsWithSource")
+            if name == "save-pdf":
+                measures = ("commandMs", "netLiveHeap", "visibleControls")
+            medians = {metric: {version: statistics.median(pair[version][metric] for pair in pairs)
+                                for version in pairs[0]} for metric in measures}
+            all_modes[name] = {"pairs": pairs, "medians": medians}
+        (out / "dock-layout.json").write_text(json.dumps(all_modes, indent=2) + "\n")
+        print(json.dumps({mode: data["medians"] for mode, data in all_modes.items()}, indent=2), flush=True)
+        return
+    for version, binary, flags in variants:
+        if selected_mode:
+            modes = (selected_mode,)
+        elif quick or version == "previous":
+            modes = ("bottom", "mixed", "save-pdf")
+        else:
+            modes = ("bottom", "top", "left", "right", "mixed", "native-mixed", "grouped", "marking", "inverse", "save-pdf")
+        for name in modes:
+            probe(binary, fixture(out / f"{version}-{name}"), bridge, [f"--layout-{name}", *flags])
+        if selected_mode:
+            continue
+        reopened = fixture(out / f"{version}-cold")
+        probe(binary, reopened, bridge, ["--layout-save", *flags], "seed.log")
+        probe(binary, reopened, bridge, ["--layout-cold", *flags], "cold.log")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
@@ -102,6 +144,10 @@ def main():
     parser.add_argument("--candidate-probe", type=Path)
     parser.add_argument("--previous-probe", type=Path)
     parser.add_argument("--basic", action="store_true")
+    parser.add_argument("--dock-layout", action="store_true", help="Check workspace geometry with only extra PDF panes")
+    parser.add_argument("--layout-quick", action="store_true")
+    parser.add_argument("--layout-case", choices=("bottom", "mixed", "save-pdf"),
+                        help="Run one geometry or PDF-only save case")
     parser.add_argument("--single-tab", action="store_true", help="Check edge drop with a single base or docked PDF tab")
     parser.add_argument("--only-baseline", action="store_true")
     parser.add_argument("--previous-closes-pdf", action="store_true",
@@ -121,6 +167,9 @@ def main():
     print(out, flush=True)
     candidate = None if args.only_baseline else (args.candidate_probe or build(out / "new-binary", None))
     previous = args.previous_probe or (build(out / "old-binary", args.previous) if args.previous else None)
+    if args.dock_layout:
+        dock_layout(out, previous, candidate, bridge, args.rounds, args.layout_quick, args.layout_case)
+        return
     if args.single_tab:
         single_tab(out, previous, candidate, bridge, args.rounds)
         return

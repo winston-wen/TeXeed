@@ -1,0 +1,2178 @@
+[
+  {
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.001875,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3936864,
+        "openMs": 16.468959,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -14352,
+        "copyMs": 0.002709,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    },
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1408,
+        "copyMs": 0.022833,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3949344,
+        "openMs": 16.652833,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -3216,
+        "copyMs": 0.026167,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1408,
+        "copyMs": 0.023875,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3950048,
+        "openMs": 16.844125,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -9968,
+        "copyMs": 0.024792,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    },
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.001875,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3949680,
+        "openMs": 16.697875,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1680,
+        "copyMs": 0.003167,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    }
+  },
+  {
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.001959,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3964560,
+        "openMs": 16.809334,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 12704,
+        "copyMs": 0.002959,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    },
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -7744,
+        "copyMs": 0.021167,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3944096,
+        "openMs": 17.040292,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.027917,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1408,
+        "copyMs": 0.021708,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3940720,
+        "openMs": 17.7445,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.029708,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    },
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.001958,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3940768,
+        "openMs": 16.466333,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -10016,
+        "copyMs": 0.002667,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    }
+  },
+  {
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 320,
+        "copyMs": 0.001792,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3951744,
+        "openMs": 16.647375,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 2080,
+        "copyMs": 0.0025,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    },
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1408,
+        "copyMs": 0.022917,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3946768,
+        "openMs": 16.299,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 13200,
+        "copyMs": 0.025792,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1408,
+        "copyMs": 0.019375,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3943536,
+        "openMs": 16.6385,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 13872,
+        "copyMs": 0.026042,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    },
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.00175,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3947376,
+        "openMs": 16.77225,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -6080,
+        "copyMs": 0.002584,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    }
+  },
+  {
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.001958,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3954336,
+        "openMs": 16.480792,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 12304,
+        "copyMs": 0.002625,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    },
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1408,
+        "copyMs": 0.023375,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3940064,
+        "openMs": 16.610875,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -15600,
+        "copyMs": 0.02525,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    }
+  },
+  {
+    "candidate": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 1408,
+        "copyMs": 0.02275,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\nA\nB\n甲\n乙\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3946096,
+        "openMs": 16.606834,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 12560,
+        "copyMs": 0.028083,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "A\nB\n甲\n乙\n",
+        "utf16": [
+          65,
+          10,
+          66,
+          10,
+          30002,
+          10,
+          20057,
+          10
+        ]
+      }
+    },
+    "baseline": {
+      "controlClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": 256,
+        "copyMs": 0.001916,
+        "delivery": "view menu callback",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      },
+      "focus": {
+        "activationObserved": false,
+        "endedFrontmost": false,
+        "startedFrontmost": false
+      },
+      "initialViews": {
+        "_NSBannerDecorationView": 1,
+        "_NSRulerContentView": 1,
+        "ActionButton": 12,
+        "AIBookmarkBall": 1,
+        "AIBookmarkShelf": 1,
+        "AIComposer": 1,
+        "AIComposerFooter": 1,
+        "AIComposerLineNumbers": 1,
+        "AIComposerResizeHandle": 1,
+        "AIComposerViewport": 1,
+        "AIPracticeControl": 1,
+        "AIReadingTable": 1,
+        "AIReadingTextView": 2,
+        "AITurnFoldOverlay": 1,
+        "AIWorkspaceView": 1,
+        "NSBannerView": 1,
+        "NSButtonImageView": 5,
+        "NSButtonTextField": 8,
+        "NSClipView": 3,
+        "NSHardPocketView": 1,
+        "NSScroller": 2,
+        "NSScrollView": 1,
+        "NSStackView": 8,
+        "NSTextField": 3,
+        "NSTextFieldSimpleLabel": 11,
+        "NSView": 5
+      },
+      "outerCopy": "表前句。\n| A | B |\n|---|---|\n| 甲 | 乙 |\n表后句。",
+      "rightClickTable": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "location": [
+          0,
+          0
+        ],
+        "netHeapBytes": 3959312,
+        "openMs": 16.53025,
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落",
+          "整理这一段",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "viewportY": [
+          0,
+          0
+        ],
+        "visibleControls": 26,
+        "visibleViews": 75
+      },
+      "rightClickTableOutput": {
+        "cell": "甲",
+        "copyHeapBytes": -3472,
+        "copyMs": 0.002583,
+        "delivery": "native menu tracking",
+        "followUp": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "selected": [
+          0,
+          8
+        ],
+        "unicode": "| A | B |\n|---|---|\n| 甲 | 乙 |",
+        "utf16": [
+          124,
+          32,
+          65,
+          32,
+          124,
+          32,
+          66,
+          32,
+          124,
+          10,
+          124,
+          45,
+          45,
+          45,
+          124,
+          45,
+          45,
+          45,
+          124,
+          10,
+          124,
+          32,
+          30002,
+          32,
+          124,
+          32,
+          20057,
+          32,
+          124
+        ]
+      }
+    }
+  }
+]

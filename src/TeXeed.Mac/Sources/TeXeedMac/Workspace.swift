@@ -628,8 +628,7 @@ import AppKit
     }
 
     func save() {
-        guard let path = activePath else { return }
-        if entry?.project.isMarkdown == true || activeFile?.kind == "markdown" {
+        if let path = activePath, entry?.project.isMarkdown == true || activeFile?.kind == "markdown" {
             runBuild(compile: false, markdown: [path])
         } else {
             build()
