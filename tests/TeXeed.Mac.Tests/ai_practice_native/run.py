@@ -81,7 +81,7 @@ def build_probe(sandbox, mac):
     shutil.copy2(repository / "src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf", fonts)
     (binary.parent.parent / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "org.texeed.AIPracticeProbe",
         "CFBundlePackageType": "APPL", "CFBundleExecutable": binary.name}))
-    subprocess.run(["swiftc", "-O", "-swift-version", "5", "-parse-as-library", *map(str, frozen),
+    subprocess.run(["swiftc", "-j", "6", "-O", "-swift-version", "5", "-parse-as-library", *map(str, frozen),
                     str(test), "-o", str(binary)], cwd=repository, check=True)
     return binary
 
@@ -171,11 +171,11 @@ def main():
             baseline = build_probe(sandbox / "baseline", args.baseline_sources.resolve())
             variants = [("baseline", baseline), ("current", current)]
             pairs = []
-            for index in range(6):
+            for index in range(9):
                 pair = {}
                 for name, binary in variants[::(-1 if index % 2 else 1)]:
                     pair[name] = check(bridge, sandbox / f"measurement-{index}-{name}", binary, measure=True)
-                if index:
+                if index >= 2:
                     pairs.append(pair)
             args.measure_output.parent.mkdir(parents=True, exist_ok=True)
             args.measure_output.write_text(json.dumps(pairs, indent=2) + "\n")

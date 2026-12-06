@@ -3,6 +3,25 @@
 // A question remains attached to the turn that asked it. Confirmation consumes
 // only that question's draft and keeps the conversation composer independent.
 window.turnDecision=(()=>{
+  let completedPointer;
+  function consumeActionClick(event,turn){
+    if(event.detail>0)completedPointer={turn:turn.id,x:event.clientX,y:event.clientY,time:event.timeStamp};
+  }
+  function isRemainder(event){
+    const click=completedPointer;
+    return click&&event.target.closest('.turn')?.id===click.turn&&
+      event.timeStamp-click.time<=800&&Math.hypot(event.clientX-click.x,event.clientY-click.y)<=4;
+  }
+  // The command can disappear between two presses. Don't redirect the
+  // remainder of that click sequence to the now-exposed fold surface.
+  document.addEventListener('mousedown',event=>{
+    if(event.detail>1&&isRemainder(event))event.preventDefault();
+  },true);
+  document.addEventListener('dblclick',event=>{
+    if(!isRemainder(event))return;
+    document.querySelector('.app')?.focus({preventScroll:true});
+    completedPointer=null;event.preventDefault();event.stopImmediatePropagation();
+  },true);
   function recordHtml(item){
     return '<div class="decision-record"><p>'+esc(item.question)+'</p><p>'+esc(item.cancelled?'已结束本轮':'你的回答　'+item.answer)+'</p></div>';
   }
@@ -15,9 +34,15 @@ window.turnDecision=(()=>{
     const fields=question.options?question.options.map(option=>
       '<label><input type="radio" name="'+id+'" data-decision-input value="'+esc(option)+'"'+(option===value?' checked':'')+locked+'> '+esc(option)+'</label>').join(''):
       '<textarea rows="3" data-decision-input aria-labelledby="question-'+id+'"'+locked+'>'+esc(value)+'</textarea>';
-    return history+'<section class="decision-question" aria-labelledby="question-'+id+'" data-decision="'+id+'"><p id="question-'+id+'">'+esc(question.question)+'</p>'+
-      fields+'<div class="decision-actions"'+(locked?' aria-hidden="true"':'')+'><button type="button" data-decision-action="confirm"'+(locked||!value.trim()?' disabled':'')+
-      '>确认并继续</button><button type="button" data-decision-action="cancel"'+locked+'>结束本轮</button></div></section>';
+    return history+'<section class="decision-question" aria-labelledby="question-'+id+'" data-decision="'+id+'"><p id="question-'+id+'">'+esc(question.question)+'</p>'+fields+'</section>';
+  }
+  function footerHtml(turn){
+    const question=turn.decision;
+    if(!question||question.confirmed)return '';
+    const ready=!!question.draft?.trim(),tip=ready?'提交这道题的答案，在本轮继续':'请先填写或选择答案';
+    return '<span role="status">等待你确认答案</span><div class="decision-actions" data-decision="'+esc(question.id)+'">'+
+      '<button type="button" data-decision-action="confirm" title="'+tip+'"'+(ready?'':' disabled')+'>确认并继续</button>'+
+      '<button type="button" data-decision-action="cancel">结束本轮</button></div>';
   }
   function showWait(turn){
     const article=document.getElementById(turn.id);
@@ -27,8 +52,9 @@ window.turnDecision=(()=>{
     const answer=segments.querySelector(':scope > .answer-start-divider');
     if(answer)answer.insertAdjacentHTML('beforebegin',html(turn));
     else segments.insertAdjacentHTML('beforeend',html(turn));
+    footer.classList.toggle('awaiting-decision',!turn.decision?.confirmed);
     if(running?.turn===turn){footer.innerHTML=pendingStatusHtml(running);alignPendingIndicator();}
-    else footer.innerHTML='<span role="status">等待你确认答案</span>';
+    else footer.innerHTML=footerHtml(turn);
   }
   function finish(turn,cancelled=false){
     const question=turn.decision;
@@ -49,7 +75,7 @@ window.turnDecision=(()=>{
     return false;
   }
   function decisionFor(element){
-    const form=element.closest('.decision-question');
+    const form=element.closest('[data-decision]');
     const turn=form&&current().turns.find(t=>t.id===form.closest('.turn')?.id);
     return turn?.decision?.id===form?.dataset.decision&&turn?.decision?turn:null;
   }
@@ -92,7 +118,11 @@ window.turnDecision=(()=>{
     const turn=decisionFor(event.target);
     if(!turn||turn.decision.confirmed)return;
     turn.decision.draft=event.target.value;persist();
-    event.target.closest('.decision-question').querySelector('[data-decision-action=confirm]').disabled=!event.target.value.trim();
+    const confirm=event.target.closest('.turn').querySelector('[data-decision-action=confirm]');
+    if(confirm){
+      confirm.disabled=!event.target.value.trim();
+      confirm.title=confirm.disabled?'请先填写或选择答案':'提交这道题的答案，在本轮继续';
+    }
   });
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-decision-action]');
@@ -106,12 +136,16 @@ window.turnDecision=(()=>{
       if(!profileForPlayback(turn))return;
       question.confirmed=true;
       if(!persist()){delete question.confirmed;return;}
+      consumeActionClick(event,turn);
+      document.querySelector('.app')?.focus({preventScroll:true});
       running=resume(current(),turn);setBusy(true);showWait(turn);
       return;
     }
     const undo=finish(turn,true);
     if(!persist()){undo();return;}
+    consumeActionClick(event,turn);
+    document.querySelector('.app')?.focus({preventScroll:true});
     renderTurns();
   });
-  return {html,finish,wait,showWait,restore};
+  return {html,footerHtml,finish,wait,showWait,restore};
 })();

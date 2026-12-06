@@ -95,7 +95,7 @@ module.exports=async function checkFoldBoundary(page){
   await page.locator('#send').click();
   const question=page.locator('.decision-question');
   await question.locator('textarea').fill('推导的第 10 段，核对计算用到的条件。');
-  await question.getByRole('button',{name:'确认并继续'}).click();
+  await question.locator('xpath=ancestor::article[1]').getByRole('button',{name:'确认并继续',exact:true}).click();
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await runWheel([-240,-240,-240,-240]);
   const where=await reader.evaluate(el=>el.scrollTop);

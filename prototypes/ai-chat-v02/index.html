@@ -1113,10 +1113,11 @@ function turnHtml(t,index=0,turns=[t]){
  const process=before.map(item=>item.s.kind==='text'?'<div class="streaming-answer">'+esc(item.s.text)+'</div>':
   item.s.kind==='activity'?'<div class="process-log" aria-label="过程记录">'+renderActivity(item)+'</div>':'').join('');
  const sent='<div class="turn-time sent-time"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" title="双击收起本轮"':'')+'>'+(t.sentAt?'<time datetime="'+esc(t.sentAt)+'">'+esc(time(t.sentAt))+'</time>':'未记录')+' 发送</div>';
- const answerTime=thinking?pendingStatusHtml(running):t.decision?'<span role="status">等待你确认答案</span>':'<span class="reply-stamp">'+(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' '+end.action+'</span>';
+ const waiting=!thinking&&t.decision&&!t.decision.confirmed;
+ const answerTime=thinking?pendingStatusHtml(running):waiting?turnDecision.footerHtml(t):'<span class="reply-stamp">'+(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' '+end.action+'</span>';
  const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
- const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
+ const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time'+(waiting?' awaiting-decision':'')+'">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
  return '<article class="turn'+(thinking?' turn-live':'')+'" id="'+t.id+'"><div class="question" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
 }
 function transcriptRows(turns){

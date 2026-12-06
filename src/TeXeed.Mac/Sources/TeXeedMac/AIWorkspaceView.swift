@@ -1808,8 +1808,9 @@ enum AIKeychain {
             let replyFooterStart = result.length
             var footerOwnsRule = false
             if let practice, practice.needsFooter {
-                let size = NSSize(width: lanes.footerWidth, height: 34)
+                let size = NSSize(width: lanes.footerWidth, height: practice.fitFooter(width: lanes.footerWidth))
                 if practice.replacesAnswerTime {
+                    footerOwnsRule = true
                     foldControls.append(.init(id: turn.id, target: NSRange(location: result.length, length: 1), label: nil, hint: nil))
                 }
                 appendReadingSpacer(practice, size: size, to: result, attributes: footerMetadata)
@@ -2641,9 +2642,12 @@ enum AIKeychain {
                 }
             }
             let footerWidth = readingLanes.footerWidth
-            for index in practicePlacements.indices where practicePlacements[index].view is AIPracticePanel &&
-                abs(practicePlacements[index].size.width - footerWidth) >= 0.5 {
-                updateReadingPlacement(index, width: footerWidth, height: practicePlacements[index].size.height, storage: storage)
+            for index in practicePlacements.indices {
+                guard let practice = practicePlacements[index].view as? AIPracticePanel else { continue }
+                let height = practice.fitFooter(width: footerWidth)
+                if practicePlacements[index].size != NSSize(width: footerWidth, height: height) {
+                    updateReadingPlacement(index, width: footerWidth, height: height, storage: storage)
+                }
             }
             if let phase = liveReplyText, let status = liveReplyStatus,
                let index = practicePlacements.firstIndex(where: { $0.view === status }) {

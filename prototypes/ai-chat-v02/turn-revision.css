@@ -53,10 +53,13 @@
 .decision-question p,.decision-record p{margin:0 0 .4em}
 .decision-question>label{display:block;line-height:1.6;cursor:pointer}
 .decision-question textarea{display:block;width:min(38em,100%);box-sizing:border-box;resize:vertical}
-.decision-actions{display:flex;align-items:center;gap:.7em;margin-top:.65em}
-.decision-actions[aria-hidden=true]{visibility:hidden}
-.decision-actions [data-decision-action=confirm]:enabled{border-color:var(--focus);color:var(--ink)}
-.decision-actions [data-decision-action=cancel]{background:transparent;color:var(--muted);border-color:transparent}
+.answer-time.awaiting-decision{display:flex;align-items:center;flex-wrap:wrap;gap:0;min-height:28px}
+.decision-actions{display:contents}
+.decision-actions button{box-sizing:border-box;margin:0 0 0 8px;padding:2px 9px;min-height:28px;white-space:nowrap;border-radius:4px;font:15px/20px var(--sans)}
+.decision-actions [data-decision-action=confirm]{border:1px solid var(--accent);background:transparent;color:var(--accent)}
+.decision-actions [data-decision-action=confirm]:disabled{opacity:.45}
+.decision-actions [data-decision-action=cancel]{border:0;background:transparent;color:var(--muted)}
+.decision-actions button:hover:not(:disabled){background:var(--hover)}
 .decision-record{border-left:2px solid var(--line);padding-left:.8em;color:var(--muted)}
 
 /* The history frame is modeless; its client has one selector above one scrolling document. */

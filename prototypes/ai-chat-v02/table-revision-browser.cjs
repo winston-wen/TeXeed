@@ -90,10 +90,10 @@ module.exports=async function checkTableRevision(page){
   await setup(page,'完全访问',oldTable.replace('原列甲','{{text:answer}}'));
   dialog=await openWriter(page);await submit(dialog,'把「{{text:answer}}」改为「其他」');
   assert.match(await decision.innerText(),/表单/);assert.deepEqual(await getRevisions(page),[]);
-  await decision.getByRole('button',{name:'结束本轮'}).click();
+  await decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'结束本轮',exact:true}).click();
   await setup(page);dialog=await openWriter(page);await submit(dialog,'把「原列甲」改为「见公式 \\eqref{eq:missing}」');
   assert.match(await decision.innerText(),/找不到目标/);
-  await decision.locator('textarea').fill('见公式 \\eqref{eq:sample}');await decision.getByRole('button',{name:'确认并继续'}).click();
+  await decision.locator('textarea').fill('见公式 \\eqref{eq:sample}');await decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'确认并继续',exact:true}).click();
   await table.locator('.equation-ref').click();assert.match(await page.locator('#equation-preview .math').getAttribute('data-tex'),/b=As/);
   await page.keyboard.press('Escape');
   await setup(page);
@@ -116,7 +116,7 @@ module.exports=async function checkTableRevision(page){
   await setup(page);
   dialog=await openWriter(page);await submit(dialog,'把「'+oldTable+'」改为「| 表头 |\n| 没有分隔行 |」');
   assert.match(await decision.innerText(),/管道表格/);assert.deepEqual(await getRevisions(page),[]);
-  await decision.getByRole('button',{name:'结束本轮'}).click();
+  await decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'结束本轮',exact:true}).click();
   await setup(page);dialog=await openWriter(page);
   await submit(dialog,'把「判定型 | 原列乙」改为「判定型 | 原列乙 | 第三个值」');await dialog.waitFor({state:'hidden'});
   await page.reload();

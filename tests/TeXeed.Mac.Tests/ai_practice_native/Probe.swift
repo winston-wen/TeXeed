@@ -16,7 +16,7 @@ import CoreText
 
     @MainActor static func run() async throws {
         trace("start native form host")
-        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: 840, height: 720),
+        let window = NSWindow(contentRect: NSRect(x: -2200, y: -1000, width: 876, height: 727),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let path = CommandLine.arguments[1]
@@ -73,9 +73,30 @@ import CoreText
         let outer = reader.enclosingScrollView!.contentView
         let before = outer.bounds.origin.y
         let waiting = reader.string.components(separatedBy: "等待你确认答案").count - 1 + labels("等待你确认答案", in: reader).count
-        let waitingY = labels("等待你确认答案", in: reader).first.map { $0.convert($0.bounds, to: outer).midY }
         let oldConfirm = button("确认并继续", in: resumed)!
         let measuring = CommandLine.arguments.contains("--measure")
+        let modern = views(reader).contains { $0.accessibilityIdentifier() == "TeXeed.AI.PracticeReplyFooter" }
+        func frame(_ name: String) -> [Double]? {
+            views(reader).first { $0.accessibilityIdentifier() == name && !$0.isHiddenOrHasHiddenAncestor }.map { target in
+                let rect = target.convert(target.bounds, to: resumed)
+                return [rect.minX, resumed.bounds.height - rect.maxY, rect.width, rect.height]
+            }
+        }
+        if !measuring {
+            resumed.layoutSubtreeIfNeeded()
+            let rect = oldConfirm.convert(oldConfirm.bounds, to: resumed)
+            let end = button("结束本轮", in: resumed).map { $0.convert($0.bounds, to: resumed) }
+            let row = frame("TeXeed.AI.PracticeReplyRow"), rule = frame("TeXeed.AI.PracticeReplyRule")
+            guard modern, let row, let rule, let end,
+                  abs(row[0] - 56) < 0.35 && abs(row[2] - 780) < 0.35 && row[3] == 28,
+                  abs(rect.minX - 155) < 0.35 && abs(rect.width - 95) < 0.35 && rect.height == 28,
+                  abs(end.minX - 258) < 0.35 && abs(end.width - 78) < 0.35 && end.height == 28,
+                  abs(rule[1] - row[1] - 44) < 0.35 && rule[3] == 1,
+                  oldConfirm.toolTip == "提交这道题的答案，在本轮继续"
+            else { throw BridgeError(message:"KUMA waiting footer mismatch: \(String(describing: row)), \(String(describing: rule)), \(rect), \(String(describing: end))") }
+            trace("waiting footer row=\(row), rule=\(rule), primary x/w/h=\([rect.minX,rect.width,rect.height]), end x/w/h=\([end.minX,end.width,end.height])")
+        }
+        _ = window.makeFirstResponder(oldConfirm)
         let initialBytes = heapBytes()
         let start = ProcessInfo.processInfo.systemUptime
         click(oldConfirm)
@@ -114,22 +135,22 @@ import CoreText
         }
         guard waiting == 1, pending.count == 1, outside.isEmpty, dots.count == 1, abs(drift) < 0.5,
               button("确认并继续", in: resumed) == nil, button("结束本轮", in: resumed) == nil,
-              pending[0].font?.pointSize == 13, dots[0].bounds.size == NSSize(width: 13, height: 13),
-              dots[0].layer?.animationKeys()?.isEmpty == false,
-              let waitingY, abs(pending[0].convert(pending[0].bounds, to: outer).midY - waitingY) < 0.5 else {
+              dots[0].bounds.size == NSSize(width: 13, height: 13),
+              dots[0].layer?.animationKeys()?.isEmpty == false, window.firstResponder === window,
+              let activeRow = frame("TeXeed.AI.PracticeReplyRow"), let rule = frame("TeXeed.AI.PracticeReplyRule"),
+              activeRow[3] == 26.5, abs(rule[1] - activeRow[1] - 42.5) < 0.35 else {
             throw BridgeError(message: "The original turn lost its single, stable continuation status.")
         }
         let stamp = pending[0]
-        let mark = CTLineCreateWithAttributedString(stamp.attributedStringValue)
+        let mark = CTLineCreateWithAttributedString(AIConversationIntroText.label("等待 AI 响应", size: 13, color: .white))
         let ink = CTLineGetBoundsWithOptions(mark, .useGlyphPathBounds)
-        let axisFromBottom = stamp.lastBaselineOffsetFromBottom + ink.midY
-        let stampY = stamp.isFlipped ? stamp.bounds.maxY - axisFromBottom : stamp.bounds.minY + axisFromBottom
+        let stampY = AILiveReplyStatus.baseline - ink.midY
         let visibleInkAxis = stamp.convert(NSPoint(x: 0, y: stampY), to: reader).y
         let lightAxis = dots[0].convert(NSPoint(x: dots[0].bounds.midX, y: dots[0].bounds.midY), to: reader).y
         guard abs(visibleInkAxis - lightAxis) < 0.6 else {
             throw BridgeError(message: "Continuation light axis \(lightAxis) misses visible ink axis \(visibleInkAxis).")
         }
-        let statusView = stamp.superview!
+        let statusView = stamp
         doubleClick(statusView, at: NSPoint(x: statusView.bounds.midX, y: statusView.bounds.midY))
         try await until("folding the owner detaches and stops its status light") {
             labels("等待 AI 响应", in: reader).isEmpty && dots[0].layer?.animationKeys() == nil
@@ -216,8 +237,11 @@ import CoreText
         views(view).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == name && !$0.isHiddenOrHasHiddenAncestor }
     }
 
-    @MainActor static func labels(_ text: String, in view: NSView) -> [NSTextField] {
-        views(view).compactMap { $0 as? NSTextField }.filter { $0.stringValue == text && !$0.isHiddenOrHasHiddenAncestor }
+    @MainActor static func labels(_ text: String, in view: NSView) -> [NSView] {
+        views(view).filter { item in
+            !item.isHiddenOrHasHiddenAncestor && ((item as? NSTextField)?.stringValue == text ||
+                (item.accessibilityIdentifier() == "TeXeed.AI.PracticeReplyStamp" && item.accessibilityLabel() == text))
+        }
     }
 
     static func snapshot(_ path: String) async -> AINotebook? {

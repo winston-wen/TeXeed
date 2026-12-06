@@ -55,10 +55,10 @@ struct AIPracticeState: Decodable, Equatable {
     }
 
     private let stack = NSStackView()
-    private let footer = NSStackView()
-    private let notice = AIPracticeFooterStatus(frame: .zero)
-    private let confirmButton = ActionButton("确认并继续", fire: {})
-    private let secondaryButton = ActionButton("结束本轮", fire: {})
+    private let footer = AIPracticeDecisionBar(frame: .zero)
+    private var notice: AIPracticeFooterStatus { footer.notice }
+    private var confirmButton: AIPracticeActionButton { footer.confirm }
+    private var secondaryButton: AIPracticeActionButton { footer.end }
     private let inline: Bool
     private var rows: [Position: AIPracticeControl] = [:]
     private var order: [Position] = []
@@ -84,27 +84,19 @@ struct AIPracticeState: Decodable, Equatable {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
-        stack.edgeInsets = NSEdgeInsets(top: 2, left: 0, bottom: 4, right: 4)
+        stack.edgeInsets = inline ? NSEdgeInsets() : NSEdgeInsets(top: 2, left: 0, bottom: 4, right: 4)
         addPinned(stack, to: self)
-        footer.orientation = .horizontal
-        footer.alignment = .centerY
-        footer.spacing = 8
-        notice.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        notice.setContentHuggingPriority(.required, for: .horizontal)
         notice.onStampClick = { [weak self] in self?.onStampClick?($0) }
-        footer.addArrangedSubview(notice)
-        footer.addArrangedSubview(confirmButton)
-        footer.addArrangedSubview(secondaryButton)
         stack.addArrangedSubview(footer)
-        footer.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -8).isActive = true
+        footer.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: inline ? 0 : -8).isActive = true
         confirmButton.fire = { [weak self] in
             guard let self, let state, !busy else { return }
-            if state.state == .retry { onAction?(.retry) }
-            else if state.state == .waiting && state.canConfirm { onAction?(.confirm) }
+            if state.state == .retry { activateReplyAction(.retry) }
+            else if state.state == .waiting && state.canConfirm { activateReplyAction(.confirm) }
         }
         secondaryButton.fire = { [weak self] in
             guard let self, let state, !busy else { return }
-            if state.state == .waiting { onAction?(.cancel) }
+            if state.state == .waiting { activateReplyAction(.cancel) }
             else if state.canUnlock { requestUnlock(from: secondaryButton) }
         }
     }
@@ -113,6 +105,20 @@ struct AIPracticeState: Decodable, Equatable {
 
     var needsFooter: Bool { !footer.isHidden }
     var replacesAnswerTime: Bool { phase != nil || state?.state == .waiting }
+
+    private func activateReplyAction(_ action: Action) {
+        if let window { _ = window.makeFirstResponder(window) }
+        onAction?(action)
+    }
+
+    func fitFooter(width: CGFloat) -> CGFloat {
+        let extra: CGFloat = replacesAnswerTime ? 0 : 6
+        if inline {
+            let insets = NSEdgeInsets(top: extra / 2, left: 0, bottom: extra / 2, right: 0)
+            if stack.edgeInsets.top != insets.top { stack.edgeInsets = insets }
+        }
+        return footer.fit(width: width) + extra
+    }
 
     func setReplyProgress(_ phase: String?, palette: Palette) {
         self.phase = phase
@@ -204,8 +210,10 @@ struct AIPracticeState: Decodable, Equatable {
         confirmButton.isEnabled = !busy && (retry || state.canConfirm)
         confirmButton.toolTip = waiting ? (state.canConfirm ? "提交这道题的答案，在本轮继续" : "请先填写或选择答案") : "重试继续"
         secondaryButton.title = waiting ? "结束本轮" : "解锁后重新填写"
+        secondaryButton.toolTip = nil
         secondaryButton.isHidden = continuing || (!waiting && !state.canUnlock)
         secondaryButton.isEnabled = !busy
+        footer.style(palette, showsRule: replacesAnswerTime)
     }
 
     private func requestUnlock(from anchor: NSView) {

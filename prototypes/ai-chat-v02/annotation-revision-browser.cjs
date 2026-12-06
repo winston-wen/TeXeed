@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 
 module.exports=async function checkAnnotationRevision(page){
  const dialog=page.getByRole('dialog',{name:'AI 改稿 · 原型模拟'});
- const decision=page.locator('.decision-question'),confirm=decision.getByRole('button',{name:'确认并继续'});
+ const decision=page.locator('.decision-question'),confirm=decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'确认并继续',exact:true});
  const old='d=b-a',label='eq:gap',note='改公式6，加入我设立的 $\\delta_0$。检查一下前后文，自动修改不一致的符号。';
  async function setup(permission='完全访问'){
    await page.evaluate(({permission,old,label})=>{

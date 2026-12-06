@@ -385,7 +385,7 @@ async function checkCaretBlink(page,editor,dir){
   const dialog=page.getByRole('dialog',{name:'AI 改稿 · 原型模拟'});
   await dialog.locator('textarea').fill('帮我把结论写具体');await dialog.getByRole('button',{name:'提交'}).click();
   const decision=page.locator('.decision-question');
-  const confirm=decision.getByRole('button',{name:'确认并继续'});
+  const confirm=decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'确认并继续',exact:true});
   assert.match(await decision.textContent(),/原句/);
   await decision.locator('textarea').fill('按提示恢复。');await confirm.click();
   await page.locator('.thinking-dot').waitFor();

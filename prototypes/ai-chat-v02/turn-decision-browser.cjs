@@ -12,12 +12,21 @@ module.exports=async function checkTurnDecision(page){
   await page.locator('#close-lab').click();
   await page.locator('#composer').fill('解释你将怎样计算正方形的周长。');await page.locator('#send').click();
   const turn=page.locator('#thread article.turn').first(),form=turn.locator('.decision-question');
-  const confirm=form.getByRole('button',{name:'确认并继续'});
+  const confirm=turn.locator('.answer-time').getByRole('button',{name:'确认并继续',exact:true});
   const lamp=turn.locator('.answer-time .thinking-dot');
   await lamp.waitFor();
   assert.equal(await lamp.evaluate(el=>getComputedStyle(el).animationName),'thinking-breathe');
   await form.waitFor();assert(await confirm.isDisabled());
-  assert.equal(await turn.locator('.answer-time').innerText(),'等待你确认答案');
+  const waitingFooter=turn.locator('.answer-time');
+  assert.equal(await waitingFooter.getByRole('status').innerText(),'等待你确认答案');
+  assert.equal(await form.getByRole('button',{name:'确认并继续',exact:true}).count(),0);
+  const row=await waitingFooter.boundingBox(),primary=await confirm.boundingBox();
+  const secondary=await waitingFooter.getByRole('button',{name:'结束本轮',exact:true}).boundingBox();
+  const rule=await turn.locator('.turn-footer .answer-divider').boundingBox();
+  const near=(a,b)=>assert(Math.abs(a-b)<0.4,`${a} differs from ${b}`);
+  near(row.height,28);near(primary.x-row.x,99);near(primary.width,95);
+  near(secondary.x-row.x,202);near(secondary.width,78);near(rule.y-row.y,44);
+  assert.equal(await confirm.getAttribute('title'),'请先填写或选择答案');
   assert.equal(await lamp.count(),0);
   const id=await turn.getAttribute('id');
   await form.getByLabel('一步步推导').check();await form.getByLabel('先看例子').check();
@@ -45,8 +54,10 @@ module.exports=async function checkTurnDecision(page){
   const reader=page.locator('#reader'),origin=await reader.evaluate(el=>el.scrollTop);
   await confirm.dblclick();await lamp.waitFor();
   assert.equal(await turn.locator('[role=status]').innerText(),'等待 AI 响应');
+  assert(await page.locator('.app').evaluate(element=>element===document.activeElement));
+  near((await turn.locator('.answer-time').boundingBox()).height,26.5);
   assert.equal(await page.locator('#thread .thinking-dot').count(),1);
-  assert.equal(await page.getByRole('button',{name:'确认并继续'}).count(),0);
+  assert.equal(await page.getByRole('button',{name:'确认并继续',exact:true}).count(),0);
   assert(await form.getByLabel('先看例子').isChecked());assert(await form.getByLabel('先看例子').isDisabled());
   assert.equal(await reader.evaluate(el=>el.scrollTop),origin);
   const light=await lamp.evaluate(el=>{
