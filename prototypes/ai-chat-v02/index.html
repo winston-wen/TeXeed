@@ -1356,6 +1356,7 @@ function revealHeadingAncestors(turn,target){
  return false;
 }
 let annotationPosition=null,annotationDrag=null,annotationCanDrag=false,annotationDeleteArmed=false;
+let annotationReadingOffset=null;
 function resetAnnotationDelete(){annotationDeleteArmed=false;$('annotation-delete-hint').hidden=true;}
 function updateAnnotationDeleteHint(){const e=current().entries.find(entry=>entry.id===editing),button=$('delete-annotation');if(!e)return;button.disabled=protectedAnnotation(e);button.title=button.disabled?'受保护的来源不能删除':annotationCanDrag?'删除批注':'双击删除此条批注';button.setAttribute('aria-label',button.title);}
 function openEditor(id){
@@ -1368,6 +1369,7 @@ function openEditor(id){
  input.value=e.question;popup.hidden=false;resetAnnotationDelete();updateAnnotationDeleteHint();refreshEditors();positionEditor();
  input.focus({preventScroll:true});
  input.setSelectionRange(input.value.length,input.value.length);
+ annotationReadingOffset=$('reader').scrollTop;
 }
 function commitAnnotation(){if(!editing)return;const e=current().entries.find(e=>e.id===editing);if(e)e.question=$('annotation-input').value;record('commit-annotation',{id:editing});editing=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}
 function confirmAnnotation(id){
@@ -1671,9 +1673,12 @@ $('reader').addEventListener('wheel',event=>{
 $('reader').addEventListener('pointerdown',event=>{if(event.isTrusted&&event.button!==1)cancelReadingRestore();},{passive:true});
 $('reader').addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelReadingRestore();});
 $('reader').onscroll=()=>{
+ const offset=$('reader').scrollTop;
  const correction=chromeScrollOffset;chromeScrollOffset=null;
- if(correction===$('reader').scrollTop)return;
- commitAnnotation();$('answer-menu').hidden=true;$('reply-footer-menu').hidden=true;$('question-citation-menu').hidden=true;
+ if(correction===offset)return;
+ // A click may scroll before opening the editor and receive the scroll event afterward.
+ if(offset!==annotationReadingOffset)commitAnnotation();
+ $('answer-menu').hidden=true;$('reply-footer-menu').hidden=true;$('question-citation-menu').hidden=true;
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,160);}
 };
 window.addEventListener('pagehide',saveReading);

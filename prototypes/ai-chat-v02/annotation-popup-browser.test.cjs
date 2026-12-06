@@ -73,6 +73,21 @@ async function checkOpeningFocus(page) {
   assert.deepEqual(await page.evaluate(()=>current().entries.map(entry=>[entry.id,entry.question])),
     [[oldID,'第一条批注，补充说明'],['second-pin','另一段的批注丙']]);
   assert.equal(await page.locator('#composer').inputValue(),'继续写主草稿');
+
+  const queuedScroll=await adjacent.evaluate(pin=>{
+    const reader=document.getElementById('reader');
+    const before=reader.scrollTop;
+    reader.scrollTop+=1;
+    pin.click();
+    return reader.scrollTop>before;
+  });
+  assert(queuedScroll,'The fixture must queue a scroll before opening the annotation');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.deepEqual(await caret(),[true,7,7],'A queued scroll at the opening position must not close the annotation');
+  const reader=await page.locator('#reader').boundingBox();
+  await page.mouse.move(reader.x+10,reader.y+10);
+  await page.mouse.wheel(0,80);
+  await page.locator('#annotation-editor').waitFor({state:'hidden'});
 }
 
 (async () => {

@@ -1,0 +1,839 @@
+{
+  "baseline": "51cb560",
+  "engine": "Chromium 159.0.8154.6",
+  "headless": true,
+  "browserProcessPerTrial": true,
+  "viewport": {
+    "width": 1000,
+    "height": 820
+  },
+  "measurement": {
+    "timing": "performance.now() from trusted button click capture to document bubble and next two requestAnimationFrame callbacks",
+    "heap": "CDP Runtime.getHeapUsage before click and after second-frame observation; current renderer V8 and embedder heap plus backing storage",
+    "warmupPairsDiscarded": 1
+  },
+  "inputs": {
+    "baseline": {
+      "indexSHA256": "08d73a5aa6ea6ca9c7b41da566823e52ffcffe95ed6e044106f8931b3184edfb",
+      "appSHA256": "c4f68eb6c04f9f7f1d0156ee9b89c1ac34d616f12e1e756322aceda3c0a70190"
+    },
+    "candidate": {
+      "indexSHA256": "f524330286552c9a35fc3c681818d953ba70af8797e6ec8d1854372fde3bbfc2",
+      "appSHA256": "435d8fab9a0e7c6c221eba50cfaf32db61230341bc8b0dd045682a08d35f7538"
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7999999970197678,
+        "nextFrameMs": 29.799999997019768,
+        "secondFrameMs": 30.200000002980232,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5929188,
+            "totalSize": 10125312,
+            "embedderHeapUsedSize": 8394664,
+            "backingStorageSize": 1436079
+          },
+          "after": {
+            "usedSize": 6084876,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8500512,
+            "backingStorageSize": 1436927
+          },
+          "delta": {
+            "usedSize": 155688,
+            "totalSize": 524288,
+            "embedderHeapUsedSize": 105848,
+            "backingStorageSize": 848
+          }
+        }
+      },
+      "baseline": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7000000029802322,
+        "nextFrameMs": 27.400000005960464,
+        "secondFrameMs": 31.700000002980232,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "afterSecondFrame": {
+          "focused": false,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5967352,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8395600,
+            "backingStorageSize": 1435829
+          },
+          "after": {
+            "usedSize": 6151224,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8481376,
+            "backingStorageSize": 1436677
+          },
+          "delta": {
+            "usedSize": 183872,
+            "totalSize": 262144,
+            "embedderHeapUsedSize": 85776,
+            "backingStorageSize": 848
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.6000000089406967,
+        "nextFrameMs": 30.100000008940697,
+        "secondFrameMs": 48.5,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "afterSecondFrame": {
+          "focused": false,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5880484,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8438144,
+            "backingStorageSize": 1435829
+          },
+          "after": {
+            "usedSize": 6064700,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8523344,
+            "backingStorageSize": 1436677
+          },
+          "delta": {
+            "usedSize": 184216,
+            "totalSize": 262144,
+            "embedderHeapUsedSize": 85200,
+            "backingStorageSize": 848
+          }
+        }
+      },
+      "candidate": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7000000029802322,
+        "nextFrameMs": 30.600000008940697,
+        "secondFrameMs": 30.900000005960464,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5955132,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8437344,
+            "backingStorageSize": 1436079
+          },
+          "after": {
+            "usedSize": 6110824,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8542616,
+            "backingStorageSize": 1436927
+          },
+          "delta": {
+            "usedSize": 155692,
+            "totalSize": 262144,
+            "embedderHeapUsedSize": 105272,
+            "backingStorageSize": 848
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.800000011920929,
+        "nextFrameMs": 30.30000001192093,
+        "secondFrameMs": 30.700000002980232,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5983496,
+            "totalSize": 10125312,
+            "embedderHeapUsedSize": 8360576,
+            "backingStorageSize": 1436079
+          },
+          "after": {
+            "usedSize": 6139176,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8536736,
+            "backingStorageSize": 1436927
+          },
+          "delta": {
+            "usedSize": 155680,
+            "totalSize": 524288,
+            "embedderHeapUsedSize": 176160,
+            "backingStorageSize": 848
+          }
+        }
+      },
+      "baseline": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7000000029802322,
+        "nextFrameMs": 30.200000002980232,
+        "secondFrameMs": 30.5,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5977844,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8361856,
+            "backingStorageSize": 1435829
+          },
+          "after": {
+            "usedSize": 6162240,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8522992,
+            "backingStorageSize": 1436677
+          },
+          "delta": {
+            "usedSize": 184396,
+            "totalSize": 262144,
+            "embedderHeapUsedSize": 161136,
+            "backingStorageSize": 848
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7999999970197678,
+        "nextFrameMs": 31.099999994039536,
+        "secondFrameMs": 31.5,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "heap": {
+          "before": {
+            "usedSize": 6012936,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8360840,
+            "backingStorageSize": 1435829
+          },
+          "after": {
+            "usedSize": 6196820,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8521976,
+            "backingStorageSize": 1436677
+          },
+          "delta": {
+            "usedSize": 183884,
+            "totalSize": 262144,
+            "embedderHeapUsedSize": 161136,
+            "backingStorageSize": 848
+          }
+        }
+      },
+      "candidate": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.800000011920929,
+        "nextFrameMs": 30.5,
+        "secondFrameMs": 30.80000001192093,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5990952,
+            "totalSize": 10125312,
+            "embedderHeapUsedSize": 8424712,
+            "backingStorageSize": 1436079
+          },
+          "after": {
+            "usedSize": 6146620,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8534968,
+            "backingStorageSize": 1436927
+          },
+          "delta": {
+            "usedSize": 155668,
+            "totalSize": 524288,
+            "embedderHeapUsedSize": 110256,
+            "backingStorageSize": 848
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7999999970197678,
+        "nextFrameMs": 29.899999991059303,
+        "secondFrameMs": 30.299999997019768,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5975792,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8438808,
+            "backingStorageSize": 1436079
+          },
+          "after": {
+            "usedSize": 6131468,
+            "totalSize": 10911744,
+            "embedderHeapUsedSize": 8534832,
+            "backingStorageSize": 1436927
+          },
+          "delta": {
+            "usedSize": 155676,
+            "totalSize": 524288,
+            "embedderHeapUsedSize": 96024,
+            "backingStorageSize": 848
+          }
+        }
+      },
+      "baseline": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.699999988079071,
+        "nextFrameMs": 29,
+        "secondFrameMs": 29.899999991059303,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "afterSecondFrame": {
+          "focused": false,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5951816,
+            "totalSize": 10125312,
+            "embedderHeapUsedSize": 8395416,
+            "backingStorageSize": 1435829
+          },
+          "after": {
+            "usedSize": 6135728,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8481192,
+            "backingStorageSize": 1436677
+          },
+          "delta": {
+            "usedSize": 183912,
+            "totalSize": 524288,
+            "embedderHeapUsedSize": 85776,
+            "backingStorageSize": 848
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7999999970197678,
+        "nextFrameMs": 30.399999991059303,
+        "secondFrameMs": 33.69999998807907,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "afterSecondFrame": {
+          "focused": false,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5864012,
+            "totalSize": 10125312,
+            "embedderHeapUsedSize": 8360040,
+            "backingStorageSize": 1435829
+          },
+          "after": {
+            "usedSize": 6048252,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8516016,
+            "backingStorageSize": 1436677
+          },
+          "delta": {
+            "usedSize": 184240,
+            "totalSize": 524288,
+            "embedderHeapUsedSize": 155976,
+            "backingStorageSize": 848
+          }
+        }
+      },
+      "candidate": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.9000000059604645,
+        "nextFrameMs": 30.700000002980232,
+        "secondFrameMs": 31.100000008940697,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "heap": {
+          "before": {
+            "usedSize": 6003272,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8361272,
+            "backingStorageSize": 1436079
+          },
+          "after": {
+            "usedSize": 6158952,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8537320,
+            "backingStorageSize": 1436927
+          },
+          "delta": {
+            "usedSize": 155680,
+            "totalSize": 262144,
+            "embedderHeapUsedSize": 176048,
+            "backingStorageSize": 848
+          }
+        }
+      }
+    },
+    {
+      "candidate": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7999999970197678,
+        "nextFrameMs": 29.400000005960464,
+        "secondFrameMs": 31,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5963944,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8360024,
+            "backingStorageSize": 1436079
+          },
+          "after": {
+            "usedSize": 6119632,
+            "totalSize": 10911744,
+            "embedderHeapUsedSize": 8536072,
+            "backingStorageSize": 1436927
+          },
+          "delta": {
+            "usedSize": 155688,
+            "totalSize": 524288,
+            "embedderHeapUsedSize": 176048,
+            "backingStorageSize": 848
+          }
+        }
+      },
+      "baseline": {
+        "eventTrust": true,
+        "originalOffset": 866,
+        "synchronousMs": 0.7000000029802322,
+        "nextFrameMs": 30.5,
+        "secondFrameMs": 30.900000005960464,
+        "synchronous": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": false,
+          "scrollTop": 867,
+          "visibleControls": 3
+        },
+        "afterFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "afterSecondFrame": {
+          "focused": true,
+          "caret": [
+            5,
+            5
+          ],
+          "hidden": true,
+          "scrollTop": 867,
+          "visibleControls": 0
+        },
+        "heap": {
+          "before": {
+            "usedSize": 5993200,
+            "totalSize": 10387456,
+            "embedderHeapUsedSize": 8360952,
+            "backingStorageSize": 1435829
+          },
+          "after": {
+            "usedSize": 6177084,
+            "totalSize": 10649600,
+            "embedderHeapUsedSize": 8522088,
+            "backingStorageSize": 1436677
+          },
+          "delta": {
+            "usedSize": 183884,
+            "totalSize": 262144,
+            "embedderHeapUsedSize": 161136,
+            "backingStorageSize": 848
+          }
+        }
+      }
+    }
+  ]
+}

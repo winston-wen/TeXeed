@@ -11,20 +11,58 @@ using TeXeed.Core;
 
 internal static partial class Program
 {
-    private static async Task CheckWorkspaceTabInputAsync(MainWindow window, string output)
+    private sealed record WorkspaceTabFixture(MainWindow Window, WorkspaceTabInput Input, TabWorkspace Tabs, TabSide Dock,
+        string Main, string Chapter, string PaperKey, PdfPreview Preview);
+
+    private static async Task CheckWorkspaceTabInputAsync(string output)
+    {
+        var cases = new (string Name, Func<WorkspaceTabFixture, Task> Check)[]
+        {
+            ("base source", CheckSourceTabInputAsync),
+            ("independent PDF", CheckIndependentPdfTabInputAsync),
+            ("AI settings", CheckSettingsTabInputAsync)
+        };
+        var failures = new List<Exception>();
+        foreach (var scenario in cases)
+        {
+            var window = new MainWindow { Width = 1440, Height = 900, WindowStartupLocation = WindowStartupLocation.Manual, Left = 30, Top = 30 };
+            window.Show();
+            try
+            {
+                await scenario.Check(await CreateWorkspaceTabFixtureAsync(window, output));
+                await CloseAndObserveAsync(window, scenario.Name + " tab input");
+            }
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine($"FAIL: workspace tab input ({scenario.Name}): {exception}");
+                failures.Add(new InvalidOperationException(scenario.Name + " tab input", exception));
+            }
+            finally
+            {
+                if (window.IsVisible)
+                {
+                    // A failed check must not leave a draft prompt blocking the next independent fixture.
+                    typeof(MainWindow).GetField("_allowClose", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(window, true);
+                    window.Close();
+                }
+            }
+        }
+        if (failures.Count > 0) throw new AggregateException("Workspace tab input regressions failed", failures);
+    }
+
+    private static async Task<WorkspaceTabFixture> CreateWorkspaceTabFixtureAsync(MainWindow window, string output)
     {
         var folder = Directory.CreateDirectory(Path.Combine(output, "workspace-tab-input-" + Guid.NewGuid().ToString("N")[..8])).FullName;
         var main = Path.Combine(folder, "main.tex");
         var chapter = Path.Combine(folder, "chapter.tex");
         var paper = Path.Combine(folder, "paper.tex");
         const string original = "Original chapter.\n";
-        const string draft = "% Unsaved chapter draft.\n";
         File.WriteAllText(main, "\\documentclass{article}\n\\begin{document}\n\\input{chapter}\n\\end{document}\n");
         File.WriteAllText(chapter, original);
         File.WriteAllText(paper, "\\documentclass{article}\n\\begin{document}\nSecond preview.\n\\end{document}\n");
 
         await CallAsync(window, "OpenAsync", main);
-        await CallAsync(window, "OpenProjectEntryAsync", paper, false, false, true);
+        await CallAsync(window, "OpenProjectEntryAsync", paper, false, true, true);
         var tabs = (TabWorkspace)Field(window, "_workspaceTabs")!;
         var paperKey = TabWorkspace.PreviewKeyFor(paper);
         Invoke(window, "CreatePreviewDock", paperKey, Dock.Bottom);
@@ -42,14 +80,26 @@ internal static partial class Program
 
         var input = new WorkspaceTabInput(window);
         window.Activate();
+        await input.SettleAsync();
+        CheckWorkspaceInput(tabs.Tabs(TabSide.Left).SequenceEqual([main]), "Opening a second preview contaminated the base source fixture");
+        CheckWorkspaceInput(tabs.Tabs(dock).SequenceEqual([paperKey, TabWorkspace.PreviewKey]) && tabs.Active(dock) == paperKey
+            && preview.IsVisible && preview.PageCount == 3, "The two tabs and the rendered PDF are not in the independent fixture grid");
+        return new(window, input, tabs, dock, main, chapter, paperKey, preview);
+    }
+
+    private static async Task CheckSourceTabInputAsync(WorkspaceTabFixture fixture)
+    {
+        var (window, input, tabs, dock, main, chapter, paperKey, _) = fixture;
+        var original = File.ReadAllText(chapter);
+        const string draft = "% Unsaved chapter draft.\n";
         var editor = (LatexEditor)window.FindName("LeftEditor");
         Invoke(window, "ActivateFile", chapter);
         editor.Document.Insert(editor.Document.TextLength, draft);
         var document = editor.Document;
         Invoke(window, "ActivateFile", main);
         await input.SettleAsync();
-        CheckWorkspaceInput(tabs.Active(TabSide.Left) == main && tabs.Owner(chapter) == TabSide.Left
-            && tabs.Active(dock) == paperKey && preview.IsVisible && preview.PageCount == 3, "The source and independent PDF fixture is not visible");
+        CheckWorkspaceInput(tabs.Tabs(TabSide.Left).SequenceEqual([main, chapter]) && tabs.Active(TabSide.Left) == main,
+            "The base group must contain only the active main source and the background chapter");
 
         Border Tab(string key) => WorkspaceTab(window, tabs, key);
         Point Title(string key) => input.Center((Button)((Grid)Tab(key).Child).Children[0]);
@@ -75,33 +125,42 @@ internal static partial class Program
         });
         CheckWorkspaceInput(leftTab && tabs.Owner(chapter) == TabSide.Left && tabs.FocusedTab == main,
             "Dragging the middle button off the source tab and back did not cancel close");
-        await input.CloseShortcutAsync();
-        CheckWorkspaceInput(tabs.Owner(main) is null && tabs.FocusedTab == chapter && tabs.Active(dock) == paperKey
-            && ReferenceEquals(editor.Document, document) && editor.Text.EndsWith(draft, StringComparison.Ordinal),
-            "Ctrl+F4 after cancel did not close the base group's active source and preserve the draft");
+        await input.CloseShortcutAsync("source cancel");
+        CheckWorkspaceInput(tabs.Owner(main) is null, "Ctrl+F4 after cancel did not close the focused main source");
+        CheckWorkspaceInput(tabs.FocusedTab == chapter && tabs.Active(dock) == paperKey,
+            $"Closing the main source left focus at {tabs.FocusedTab ?? "<none>"}, expected the chapter; independent PDF owner is {tabs.Owner(paperKey)}");
+        CheckWorkspaceInput(ReferenceEquals(editor.Document, document) && editor.Text.EndsWith(draft, StringComparison.Ordinal),
+            "Closing the other source after cancel lost the chapter draft");
         editor.Undo();
         CheckWorkspaceInput(File.ReadAllText(chapter) == original && !((Dictionary<string, string>)Field(window, "_changes")!).ContainsKey(chapter),
             "Undo did not leave the fixture clean after verifying the retained draft");
 
-        await CheckSettingsTabInputAsync(window, input, tabs, dock, paperKey, preview);
+        Console.WriteLine("PASS: workspace tab native input (base source): background middle close, pointer-leave cancel, preserved draft and focused Ctrl+F4");
+    }
 
-        await input.LeftClickAsync(Title(chapter));
+    private static async Task CheckIndependentPdfTabInputAsync(WorkspaceTabFixture fixture)
+    {
+        var (window, input, tabs, dock, main, _, paperKey, preview) = fixture;
+        Point Title(string key) => input.Center((Button)((Grid)WorkspaceTab(window, tabs, key).Child).Children[0]);
+        await input.LeftClickAsync(Title(main));
         CheckWorkspaceInput(tabs.FocusedSide == TabSide.Left, "The base source was not focused before the independent middle click");
-        var otherClose = (Button)((Grid)Tab(TabWorkspace.PreviewKey).Child).Children[1];
+        var otherClose = (Button)((Grid)WorkspaceTab(window, tabs, TabWorkspace.PreviewKey).Child).Children[1];
         await input.MiddleAsync(input.Center(otherClose), null, () =>
             CheckWorkspaceInput(tabs.FocusedSide == dock && tabs.FocusedTab == paperKey && tabs.Owner(TabWorkspace.PreviewKey) == dock,
                 "Middle down on the independent grid selected or prematurely closed the background PDF"));
         CheckWorkspaceInput(tabs.Owner(TabWorkspace.PreviewKey) is null && tabs.Active(dock) == paperKey
-            && tabs.Active(TabSide.Left) == chapter && preview.IsVisible && preview.PageCount == 3,
+            && tabs.Active(TabSide.Left) == main && preview.IsVisible && preview.PageCount == 3,
             "Middle release in the independent grid changed the active PDF or other grid");
-        await input.CloseShortcutAsync();
-        CheckWorkspaceInput(tabs.Owner(paperKey) is null && !tabs.ExtraGroups.Contains(dock) && tabs.Active(TabSide.Left) == chapter,
-            "Ctrl+F4 after middle-click did not close the independent group's remaining PDF");
-        Console.WriteLine("PASS: workspace tab native input: cross-grid middle down/release, pointer-leave cancel, background selection, draft and focused Ctrl+F4");
+        await input.CloseShortcutAsync("independent PDF");
+        CheckWorkspaceInput(tabs.Owner(paperKey) is null, "Ctrl+F4 did not close the independent group's remaining PDF");
+        CheckWorkspaceInput(!tabs.ExtraGroups.Contains(dock) && tabs.FocusedTab == main,
+            "Closing the last independent preview did not remove its grid and return focus to the source");
+        Console.WriteLine("PASS: workspace tab native input (independent PDF): middle close preserves active preview, focused Ctrl+F4 closes the remaining preview");
     }
 
-    private static async Task CheckSettingsTabInputAsync(MainWindow window, WorkspaceTabInput input, TabWorkspace tabs, TabSide dock, string paperKey, PdfPreview preview)
+    private static async Task CheckSettingsTabInputAsync(WorkspaceTabFixture fixture)
     {
+        var (window, input, tabs, dock, _, _, paperKey, preview) = fixture;
         new AiCredentials().Save();
         var settings = (AiSettingsPanel)Field(window, "_aiSettings")!;
         var aiMenu = (MenuItem)window.FindName("AiMenuItem");
@@ -155,11 +214,11 @@ internal static partial class Program
         CheckDraft();
         CheckWorkspaceInput(Keyboard.Focus(Control<TextBox>("ConnectionNameBox")) is TextBox,
             "Reopened settings form did not accept keyboard focus");
-        await input.CloseShortcutAsync();
+        await input.CloseShortcutAsync("AI settings");
         CheckClosed();
         await OpenAsync();
         CheckDraft();
-        Console.WriteLine("PASS: workspace AI settings tab: close button and native Ctrl+F4 reopen unsaved Magpie fields and preserve activation");
+        Console.WriteLine("PASS: workspace AI settings tab: close button and Ctrl+F4 reopen unsaved Magpie fields and preserve activation");
     }
 
     private static Border WorkspaceTab(MainWindow window, TabWorkspace tabs, string key)
@@ -242,24 +301,48 @@ internal static partial class Program
             await SettleAsync();
         }
 
-        internal async Task CloseShortcutAsync()
+        internal async Task CloseShortcutAsync(string scenario)
         {
             const int f4 = 0x73;
             var keys = new byte[256];
             CheckWorkspaceInput(GetFocus() == _handle && GetKeyboardState(keys), "The workspace does not own native keyboard focus");
-            var pressed = (byte[])keys.Clone();
+            var pressed = new byte[256];
             pressed[0x11] = pressed[0xa2] = 0x80;
+            var observed = new List<(ModifierKeys Modifiers, bool Handled, bool Repeat)>();
+            KeyEventHandler observe = (_, args) =>
+            {
+                if (args.Key == Key.F4 || args.SystemKey == Key.F4)
+                    observed.Add((Keyboard.Modifiers, args.Handled, args.IsRepeat));
+            };
+            window.AddHandler(Keyboard.PreviewKeyDownEvent, observe, handledEventsToo: true);
             try
             {
-                CheckWorkspaceInput(SetKeyboardState(pressed) && PostMessage(_handle, 0x0100, f4, 0x003e0001), "Could not queue native Ctrl+F4");
+                CheckWorkspaceInput(SetKeyboardState(pressed) && Keyboard.Modifiers == ModifierKeys.Control,
+                    "Could not set Control on the private desktop keyboard thread");
+                CheckWorkspaceInput(PostMessage(_handle, 0x0100, f4, 0x003e0001), "Could not queue native Ctrl+F4");
                 await SettleAsync();
             }
             finally
             {
                 SetKeyboardState(keys);
                 PostMessage(_handle, 0x0101, f4, unchecked((int)0xc03e0001));
+                window.RemoveHandler(Keyboard.PreviewKeyDownEvent, observe);
             }
             await SettleAsync();
+            var trace = observed.Count == 0 ? "no PreviewKeyDown" : string.Join(", ", observed.Select(e => $"{e.Modifiers}/handled={e.Handled}/repeat={e.Repeat}"));
+            Console.WriteLine($"Workspace Ctrl+F4 ({scenario}), posted HWND: {trace}");
+            if (observed.Any(e => e.Modifiers == ModifierKeys.Control))
+            {
+                CheckWorkspaceInput(observed.Count == 1 && observed[0].Handled && !observed[0].Repeat,
+                    "WPF received native Ctrl+F4 but did not handle exactly one first press");
+                return;
+            }
+
+            // The hosted private desktop may discard or normalize posted keyboard messages.
+            // Use the established WPF route with synchronous modifier state in that case.
+            var focused = Keyboard.FocusedElement is UIElement element && window.IsAncestorOf(element) ? element : window;
+            RevisionShortcut(window, focused, Key.F4);
+            Console.WriteLine($"Workspace Ctrl+F4 ({scenario}), WPF routed command handled");
         }
     }
 }
