@@ -216,6 +216,8 @@ enum AIKeychain {
     private var replyFooters: [(id: String, range: NSRange)] = []
     private var viewportByConversation: [String: NSPoint] = [:]
     private var turnMenuAnchor = 0
+    private struct AnswerMenuOwner: Hashable { let turn: String; let segment: String }
+    private var answerMenusWithReadingLineHeight: Set<AnswerMenuOwner> = []
     private var questionSpans: [(turn: String, range: NSRange, live: Bool)] = []
     private struct CitationSpan {
         struct Piece {
@@ -552,6 +554,7 @@ enum AIKeychain {
         current = next
         if replacingConversation {
             composerChoicesPopup?.close(restoreAnchor: false)
+            answerMenusWithReadingLineHeight.removeAll(keepingCapacity: true)
             searchQuery = nil
             searchBar?.clear()
         }
@@ -3449,7 +3452,24 @@ enum AIKeychain {
         }
         menuReader = reader
         turnMenuAnchor = offset
-        let menu = NSMenu()
+        let table = tablePlacements.first { $0.view.textView === reader }
+        let owner: AnswerMenuOwner?
+        if let table { owner = AnswerMenuOwner(turn: table.key.turn, segment: table.key.segment) }
+        else if let span = bodySpans.first(where: { $0.turn == turnId && $0.reader == nil && NSLocationInRange(offset, $0.range) }) {
+            owner = AnswerMenuOwner(turn: span.turn, segment: span.segment.id)
+        } else {
+            let segment = turn.segments.last?.id
+            owner = segment.map { AnswerMenuOwner(turn: turnId, segment: $0) }
+        }
+        let menu = AIReadingCommandMenu(.answer)
+        // WPF reuses the parent answer's ContextMenu when opening from a table.
+        // Its inherited line box remains with that menu on the next prose open.
+        let fromTable = table != nil
+        menu.inheritsReadingLineHeight = { [weak self] in
+            guard let self, let owner else { return false }
+            if fromTable { answerMenusWithReadingLineHeight.insert(owner) }
+            return answerMenusWithReadingLineHeight.contains(owner)
+        }
         menu.autoenablesItems = false
         let canReference = canReferenceAnswer(turn)
         addMenuItem(menu, "批注到当前会话", #selector(contextAnnotateAnswer), target: self, enabled: canReference)
@@ -3459,7 +3479,7 @@ enum AIKeychain {
         addMenuItem(menu, "开辟新会话", #selector(followUpAnswer), target: self,
                     enabled: canReference && !isSending && selection != nil)
         addMenuItem(menu, "添加标签", #selector(bookmarkAnswer), target: self,
-                    enabled: canReference && selection != nil)
+                    enabled: canReference && selection != nil).toolTip = canReference ? nil : "回答生成结束后可添加标签。"
         let copy = addMenuItem(menu, "复制所选", #selector(NSText.copy(_:)), target: reader, enabled: reader.selectedRange().length > 0)
         copy.keyEquivalent = "c"
         copy.keyEquivalentModifierMask = .control
@@ -3528,7 +3548,7 @@ enum AIKeychain {
             }
         } else { return nil }
         let selection = NSIntersectionRange(visible, scope)
-        let menu = NSMenu()
+        let menu = AIReadingCommandMenu(.question)
         menu.autoenablesItems = false
         let addLabel = addMenuItem(menu, "为所选内容添加标签", #selector(bookmarkQuestion(_:)), target: self, enabled: bookmark != nil)
         addLabel.representedObject = bookmark
@@ -3536,9 +3556,11 @@ enum AIKeychain {
         let copy = addMenuItem(menu, "复制", #selector(AIReadingTextView.copyContextRange(_:)),
                                target: transcript, enabled: selection.length > 0)
         copy.keyEquivalent = "c"
+        copy.keyEquivalentModifierMask = .control
         copy.representedObject = NSValue(range: selection)
         let select = addMenuItem(menu, "全选", #selector(AIReadingTextView.selectContextRange(_:)), target: transcript)
         select.keyEquivalent = "a"
+        select.keyEquivalentModifierMask = .control
         select.representedObject = NSValue(range: scope)
         return menu
     }
@@ -3582,7 +3604,7 @@ enum AIKeychain {
     }
 
     private func makeReplyFooterMenu(_ id: String) -> NSMenu {
-        let menu = NSMenu()
+        let menu = AIReadingCommandMenu(.replyTime)
         menu.autoenablesItems = false
         addRevisionItems(to: menu, turn: id, paragraph: false)
         return menu
@@ -3613,7 +3635,23 @@ enum AIKeychain {
             menu = answerBodyMenu(in: reader, at: offset)
         }
         guard let menu else { return false }
-        menu.popUp(positioning: nil, at: NSPoint(x: visible.minX, y: reader.isFlipped ? visible.maxY : visible.minY), in: reader)
+        if let commands = menu as? AIReadingCommandMenu {
+            let scope = commands.kind == .question ? questionRange(at: offset) : bodySpans.first {
+                ($0.reader ?? transcript) === reader && NSLocationInRange(offset, $0.range)
+            }?.range
+            var region = visible
+            if reader !== transcript {
+                region = reader.visibleRect
+            } else if let scope, scope.length > 0,
+                      let first = foldTextRect(NSRange(location: scope.location, length: 1), line: true),
+                      let last = foldTextRect(NSRange(location: NSMaxRange(scope) - 1, length: 1), line: true) {
+                region = first.union(last)
+                region.origin.x = readingLanes.textLeading
+                region.size.width = readingLanes.answerWidth
+            }
+            return showReadingMenu(commands, at: NSPoint(x: region.midX, y: region.midY), in: reader, centered: true)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: visible.minX, y: visible.maxY), in: reader)
         return true
     }
 
@@ -3624,7 +3662,35 @@ enum AIKeychain {
               let turn = current?.turns.first(where: { $0.id == footer.id }), canReviseAnswer(turn),
               let rect = foldTextRect(NSRange(location: footer.range.location, length: 1), line: true),
               rect.intersects(transcript.visibleRect) else { return false }
-        makeReplyFooterMenu(footer.id).popUp(positioning: nil, at: NSPoint(x: readingLanes.textLeading, y: rect.maxY), in: transcript)
+        return showReadingMenu(makeReplyFooterMenu(footer.id), at: NSPoint(x: readingLanes.textLeading, y: rect.maxY), in: transcript)
+    }
+
+    fileprivate func showReadingMenu(_ menu: NSMenu, at point: NSPoint, in reader: AIReadingTextView,
+                                     centered: Bool = false) -> Bool {
+        guard let menu = menu as? AIReadingCommandMenu, let window = reader.window,
+              !reader.isHiddenOrHasHiddenAncestor else { return false }
+        var commands: [AIComposerChoice] = []
+        var group = false
+        for (index, item) in menu.items.enumerated() where !item.isHidden {
+            if item.isSeparatorItem { group = !commands.isEmpty; continue }
+            // Keep Cocoa's actual action and argument, without inheriting its
+            // popup geometry or letting it enter a native menu tracking loop.
+            let shortcut = item.keyEquivalent.isEmpty ? nil : "Ctrl+" + item.keyEquivalent.uppercased()
+            commands.append(.init(id: String(index), label: item.title, isAvailable: item.isEnabled,
+                                  help: item.toolTip, startsGroup: group, shortcut: shortcut))
+            group = false
+        }
+        guard !commands.isEmpty else { return false }
+        let list = composerChoicesPopup ?? AIComposerChoicesPopup()
+        composerChoicesPopup = list
+        let screenPoint = window.convertPoint(toScreen: reader.convert(point, to: nil))
+        let lineHeight: CGFloat = menu.inheritsReadingLineHeight?() == true ? 28.125 : 15.24
+        list.show(commands, selectedID: nil, anchor: reader, workspace: self, openedFromMouse: false,
+                  commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width, captionHeight: lineHeight, centered: centered)) { index in
+            guard let value = Int(index), menu.items.indices.contains(value) else { return }
+            let item = menu.items[value]
+            if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
+        }
         return true
     }
 
@@ -4372,7 +4438,31 @@ private extension NSAttributedString.Key {
     static let texeedAnswerCodePadding = Self("TeXeed.AIAnswerCodePadding")
 }
 
-@MainActor final class AIReadingTextView: NSTextView {
+// The three flat reading menus use the WPF shared grid: 70 pt of chrome and
+// the largest measured title plus gesture on a single row.
+@MainActor private final class AIReadingCommandMenu: NSMenu {
+    enum Kind {
+        case answer, question, replyTime
+        var width: CGFloat {
+            switch self {
+            case .answer: 70 + 85.2
+            case .question: 70 + 108
+            case .replyTime: 70 + 79.07
+            }
+        }
+    }
+    let kind: Kind
+    var inheritsReadingLineHeight: (() -> Bool)?
+
+    init(_ kind: Kind) {
+        self.kind = kind
+        super.init(title: "")
+    }
+
+    required init(coder: NSCoder) { fatalError("Reading menus are built from live selections") }
+}
+
+@MainActor final class AIReadingTextView: NSTextView, TeXeedPointerContextMenu {
     var onVerticalNavigation: ((Bool) -> Void)?
     var onFormulaScroll: ((NSEvent) -> Bool)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
@@ -4390,6 +4480,7 @@ private extension NSAttributedString.Key {
 
     var hasAnswerCodeBlocks = false
     var hasAnswerInlineCode = false
+    private var pendingPointerMenu: (menu: NSMenu?, release: NSEvent.EventType, origin: NSPoint)?
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
@@ -4453,6 +4544,50 @@ private extension NSAttributedString.Key {
     }
 
     override func menu(for event: NSEvent) -> NSMenu? { contextMenu?(event) }
+
+    override func rightMouseDown(with event: NSEvent) {
+        guard contextMenu != nil else { super.rightMouseDown(with: event); return }
+        preparePointerContextMenu(event)
+    }
+
+    override func rightMouseUp(with event: NSEvent) {
+        if !presentPointerMenu(event) && contextMenu == nil { super.rightMouseUp(with: event) }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if !presentPointerMenu(event) { super.mouseUp(with: event) }
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow !== window { pendingPointerMenu = nil }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    var ownsPointerContextMenu: Bool { contextMenu != nil }
+
+    func preparePointerContextMenu(_ event: NSEvent) {
+        stagePointerMenu(event, release: event.type == .leftMouseDown ? .leftMouseUp : .rightMouseUp)
+    }
+
+    func presentPointerContextMenu(_ event: NSEvent) { _ = presentPointerMenu(event) }
+
+    private func stagePointerMenu(_ event: NSEvent, release: NSEvent.EventType) {
+        // The press decides what was hit and prepares the text selection.
+        // Tracking starts on release, after the selection is already visible.
+        pendingPointerMenu = (contextMenu?(event), release, convert(event.locationInWindow, from: nil))
+    }
+
+    private func presentPointerMenu(_ event: NSEvent) -> Bool {
+        guard let pending = pendingPointerMenu, pending.release == event.type else { return false }
+        pendingPointerMenu = nil
+        let point = convert(event.locationInWindow, from: nil)
+        guard event.window === window, visibleRect.contains(point), visibleRect.contains(pending.origin),
+              let menu = pending.menu else { return true }
+        if (delegate as? AIWorkspaceView)?.showReadingMenu(menu, at: point, in: self) != true {
+            menu.popUp(positioning: nil, at: point, in: self)
+        }
+        return true
+    }
 
     override func scrollWheel(with event: NSEvent) {
         if onFormulaScroll?(event) != true { super.scrollWheel(with: event) }
@@ -4597,6 +4732,11 @@ private extension NSAttributedString.Key {
     }
 
     override func mouseDown(with event: NSEvent) {
+        pendingPointerMenu = nil
+        if contextMenu != nil, event.modifierFlags.intersection([.control, .shift, .command, .option]) == .control {
+            preparePointerContextMenu(event)
+            return
+        }
         if !annotationMarking, foldClick?(event) == true { return }
         let point = convert(event.locationInWindow, from: nil)
         if !annotationMarking, event.clickCount == 2,

@@ -97,7 +97,7 @@ async function exercise(browser, permission, deny) {
     } else {
       assert.match(await page.locator('#status').innerText(), /已复核第 4 轮/);
       await click(page.locator('#related .turn-footer'), 'right');
-      await click(page.getByRole('button', { name: '编辑历史', exact: true }));
+      await click(page.getByRole('menuitem', { name: '编辑历史', exact: true }));
       const history = page.getByRole('dialog', { name: '本轮版本历史' });
       await history.getByLabel('选择本轮版本').selectOption('0');
       await click(history.locator('.history-equation-ref'));

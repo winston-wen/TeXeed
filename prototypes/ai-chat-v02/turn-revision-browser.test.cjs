@@ -7,7 +7,7 @@ async function editFromFooter(page, id){
   const footer=page.locator('#'+id+' .turn-footer');
   await footer.scrollIntoViewIfNeeded();
   await footer.click({button:'right'});
-  await page.getByRole('button',{name:'整理这一轮',exact:true}).click();
+  await page.getByRole('menuitem',{name:'整理这一轮',exact:true}).click();
 }
 
 async function checkEditedStrong(page){
@@ -253,7 +253,7 @@ async function checkCaretBlink(page,editor,dir){
   async function editAt(target){
     await target.scrollIntoViewIfNeeded();await page.waitForFunction(()=>!restoring);
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-    await target.click({button:'right'});await page.getByRole('button',{name:'整理这一段',exact:true}).click();
+    await target.click({button:'right'});await page.getByRole('menuitem',{name:'整理这一段',exact:true}).click();
   }
   const row=id=>page.locator('.revision-row[data-id="'+id+'"] .words');
   const save=()=>page.keyboard.press('Control+s');

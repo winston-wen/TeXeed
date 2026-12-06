@@ -13,6 +13,14 @@ extension TeXeedWindowContextMenu {
     func prepareWindowContextMenu(for event: NSEvent) {}
 }
 
+/// A feature whose pointer menu owns its popup and must see the actual press
+/// and release event types before AppKit translates Control-click.
+@MainActor protocol TeXeedPointerContextMenu: TeXeedContextMenuProvider {
+    var ownsPointerContextMenu: Bool { get }
+    func preparePointerContextMenu(_ event: NSEvent)
+    func presentPointerContextMenu(_ event: NSEvent)
+}
+
 /// A workspace tab whose menu uses the grid and the tab under the pointer.
 @MainActor protocol TeXeedWorkspaceTabContext: AnyObject {
     var workspaceTabKey: String? { get }
@@ -295,6 +303,7 @@ extension NSAlert {
 private final class TeXeedTextContextRouter {
     @MainActor private enum TextContext {
         case feature(NSView & TeXeedWindowContextMenu)
+        case pointer(NSView & TeXeedPointerContextMenu)
         case workspaceTab(NSView & TeXeedWorkspaceTabContext)
         case editor(NSTextView)
         case field(NSTextField)
@@ -316,7 +325,7 @@ private final class TeXeedTextContextRouter {
                 if field.currentEditor() == nil { window.makeFirstResponder(field) }
                 guard let editor = field.currentEditor() as? NSTextView else { return nil }
                 return TeXeedTextContextMenu.atPointer(point, in: editor)
-            case .passive:
+            case .passive, .pointer:
                 return nil
             }
         }
@@ -334,6 +343,10 @@ private final class TeXeedTextContextRouter {
             switch target {
             case let .feature(view):
                 view.prepareWindowContextMenu(for: event)
+            case let .pointer(view):
+                if event.type == .leftMouseDown,
+                   event.modifierFlags.intersection([.control, .shift, .command, .option]) != .control { return false }
+                view.preparePointerContextMenu(event)
             case let .workspaceTab(tab):
                 if let key = tab.workspaceTabKey { (window as? TeXeedWindow)?.onTabGridPress?(key) }
             default:
@@ -347,6 +360,10 @@ private final class TeXeedTextContextRouter {
             let downType: NSEvent.EventType = event.type == .rightMouseUp ? .rightMouseDown : .leftMouseDown
             guard let press = textContextPress, press.type == downType else { return false }
             textContextPress = nil
+            if case let .pointer(view) = press.target {
+                if view.window === window, !view.isHiddenOrHasHiddenAncestor { view.presentPointerContextMenu(event) }
+                return true
+            }
             var point = press.location
             if case let .workspaceTab(tab) = press.target {
                 point = event.locationInWindow
@@ -372,6 +389,7 @@ private final class TeXeedTextContextRouter {
         guard let hit = hitView(at: location, in: window) else { return nil }
         var ancestor: NSView? = hit
         while let view = ancestor {
+            if let pointer = view as? (NSView & TeXeedPointerContextMenu), pointer.ownsPointerContextMenu { return .pointer(pointer) }
             if let feature = view as? (NSView & TeXeedWindowContextMenu) { return .feature(feature) }
             if let tab = (view as? (NSView & TeXeedWorkspaceTabContext))
                 ?? (view.superview as? (NSView & TeXeedWorkspaceTabContext)), tab.menu != nil {

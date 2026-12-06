@@ -68,7 +68,7 @@ const fixture = require('../../tests/TeXeed.Mac.Tests/ai_footer_context_native/f
       await page.keyboard.press('Escape');
     }
     await footer.locator('time').click({button: 'right'});
-    await popup.getByRole('button', {name: '整理这一轮'}).click();
+    await popup.getByRole('menuitem', {name: '整理这一轮'}).click();
     await page.locator('#context-citing .revision-editor').waitFor();
     assert.equal(await page.locator('#composer').inputValue(), '保留原稿');
     console.log('PASS reply footer native-style hit scope, keyboard, separate revision menu and unchanged draft');

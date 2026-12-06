@@ -1,7 +1,12 @@
 import AppKit
 
-/// Bottom-bar lists share the owned window and row pool, but not focus or layout policy.
+/// AI popups share the owned window and row pool, but not focus or layout policy.
 @MainActor final class AIComposerChoicesPopup {
+    struct ReadingLayout {
+        let width: CGFloat
+        let captionHeight: CGFloat
+        let centered: Bool
+    }
     static let rowHeight: CGFloat = 27.29
     private static let maxHeight: CGFloat = 320
     private let font = NSFont.systemFont(ofSize: 13)
@@ -11,6 +16,7 @@ import AppKit
     private let rail = AIStableScrollRail()
     private var panel: ChoicesPanel?
     private weak var anchor: NSView?
+    private weak var readingReturnFocus: NSResponder?
     private weak var workspace: AIWorkspaceView?
     private var entries: [AIComposerChoice] = []
     private var rows: [Int: ChoiceRow] = [:]
@@ -31,14 +37,16 @@ import AppKit
     private var lastScroll: CGFloat?
     private var openedFromMouse = false
     private var isCommandMenu = false
+    private var readingLayout: ReadingLayout?
+    private var isReadingMenu: Bool { readingLayout != nil }
     private var menuPoint: NSPoint?
     private var rowOffsets: [CGFloat] = []
     private var documentHeight: CGFloat = 0
-    private var rowHeight: CGFloat { isCommandMenu ? 25.24 : Self.rowHeight }
+    private var rowHeight: CGFloat { readingLayout.map { $0.captionHeight + 10 } ?? (isCommandMenu ? 25.24 : Self.rowHeight) }
     private var margin: CGFloat { isCommandMenu ? 4 : 0 }
 
     var isOpen: Bool { panel?.parent != nil }
-    var isShowingOptions: Bool { isOpen && isCommandMenu }
+    var isShowingOptions: Bool { isOpen && isCommandMenu && !isReadingMenu }
     func anchors(to view: NSView) -> Bool { isOpen && anchor === view }
 
     private func build() {
@@ -84,9 +92,10 @@ import AppKit
 
     func show(_ choices: [AIComposerChoice], selectedID: String?, anchor: NSView,
               workspace: AIWorkspaceView, openedFromMouse: Bool, commandPoint: NSPoint? = nil,
+              readingLayout: ReadingLayout? = nil,
               select: @escaping (String) -> Void) {
         guard !choices.isEmpty, let owner = anchor.window, owner.isVisible, !anchor.isHiddenOrHasHiddenAncestor else { return }
-        if isOpen && self.anchor === anchor { close(); return }
+        if readingLayout == nil && isOpen && self.anchor === anchor { close(); return }
         close()
         build()
         guard let panel else { return }
@@ -96,7 +105,10 @@ import AppKit
         self.openedFromMouse = openedFromMouse
         menuPoint = commandPoint
         isCommandMenu = commandPoint != nil
-        panel.setAccessibilityIdentifier(isCommandMenu ? "TeXeed.AI.OptionsPopup" : "TeXeed.AI.ChoicesPopup")
+        self.readingLayout = readingLayout
+        readingReturnFocus = isReadingMenu ? owner.firstResponder : nil
+        panel.setAccessibilityIdentifier(isReadingMenu ? "TeXeed.AI.ReadingMenuPopup" :
+            isCommandMenu ? "TeXeed.AI.OptionsPopup" : "TeXeed.AI.ChoicesPopup")
         list.setAccessibilityRole(isCommandMenu ? .menu : .list)
         var offset = margin
         rowOffsets = choices.enumerated().map { index, option in
@@ -112,14 +124,18 @@ import AppKit
         selected = choices.firstIndex { $0.id == selectedID }
         highlighted = isCommandMenu ? nil : selected ?? 0
         generation = UUID()
-        idealWidth = isCommandMenu ? 154 : choices.reduce(CGFloat.zero) { widest, item in
-            max(widest, (item.label as NSString).size(withAttributes: [.font: font]).width)
-        } + 18
+        if let readingLayout {
+            idealWidth = readingLayout.width
+        } else {
+            idealWidth = isCommandMenu ? 154 : choices.reduce(CGFloat.zero) { widest, item in
+                max(widest, (item.label as NSString).size(withAttributes: [.font: font]).width)
+            } + 18
+        }
         panel.alphaValue = owner.alphaValue
         updateTheme(dark: workspace.darkReadingTheme)
         position(panel: panel, owner: owner, anchor: anchor)
         scrollTo(0)
-        owner.makeFirstResponder(anchor)
+        if !isReadingMenu { owner.makeFirstResponder(anchor) }
         owner.addChildWindow(panel, ordered: .above)
         panel.orderFront(nil)
         if NSApp.isActive && owner.isKeyWindow { panel.makeKey() }
@@ -146,6 +162,7 @@ import AppKit
         }
         let returnKey = panel.isKeyWindow && NSApp.isActive
         let button = anchor
+        let returnFocus = readingReturnFocus
         for token in notifications { NotificationCenter.default.removeObserver(token) }
         notifications.removeAll(keepingCapacity: true)
         swallowsRelease = swallowing
@@ -154,10 +171,15 @@ import AppKit
         panel.orderOut(nil)
         panel.makeFirstResponder(nil)
         if returnKey { owner.makeKey() }
-        if restoreAnchor, let button, button.window === owner, !button.isHiddenOrHasHiddenAncestor {
-            owner.makeFirstResponder(button)
+        if restoreAnchor {
+            if let view = returnFocus as? NSView, view.window === owner, !view.isHiddenOrHasHiddenAncestor {
+                owner.makeFirstResponder(view)
+            } else if let button, button.window === owner, !button.isHiddenOrHasHiddenAncestor {
+                owner.makeFirstResponder(button)
+            }
         }
         anchor = nil
+        readingReturnFocus = nil
         workspace = nil
         pressed = nil
         selected = nil
@@ -179,19 +201,33 @@ import AppKit
         let hostScreen = menuPoint.flatMap { pointer in NSScreen.screens.first { $0.frame.contains(pointer) } }
             ?? owner.screen ?? NSScreen.screens.first { $0.frame.intersects(button) }
         let available = hostScreen.flatMap { menuPoint != nil || $0.visibleFrame.intersects(button) ? $0.visibleFrame : nil }
-        let idealHeight = min(Self.maxHeight, 2 + documentHeight)
+        let idealHeight = min(isCommandMenu ? 570 : Self.maxHeight, 2 + documentHeight)
         let lowerEdge = menuPoint?.y ?? button.minY, upperEdge = menuPoint?.y ?? button.maxY
         let leading = menuPoint?.x ?? button.minX
         let below = available.map { max(0, lowerEdge - $0.minY) } ?? idealHeight
         let above = available.map { max(0, $0.maxY - upperEdge) } ?? idealHeight
         let opensBelow = below >= idealHeight || below >= above
-        let height = min(idealHeight, max(rowHeight + 2, opensBelow ? below : above))
+        let height = isReadingMenu ? min(idealHeight, available?.height ?? idealHeight)
+            : min(idealHeight, max(rowHeight + 2, opensBelow ? below : above))
         let overflows = 2 + documentHeight > height
         let desiredWidth = max(isCommandMenu ? 0 : button.width, idealWidth + (overflows ? AIStableScrollRail.width : 0))
         let width = min(desiredWidth, available?.width ?? desiredWidth)
-        let x = available.map { max($0.minX, min(leading, $0.maxX - width)) } ?? leading
-        let top = opensBelow ? lowerEdge - height : upperEdge
-        let frame = NSRect(x: x, y: top, width: width, height: height)
+        var x = leading
+        var bottom = opensBelow ? lowerEdge - height : upperEdge
+        if let readingLayout {
+            if readingLayout.centered {
+                x -= width / 2
+                bottom = lowerEdge - height / 2
+            } else {
+                if let available, leading + width > available.maxX { x -= width }
+                bottom = below >= height ? lowerEdge - height : upperEdge
+            }
+        }
+        if let available {
+            x = max(available.minX, min(x, available.maxX - width))
+            if isReadingMenu { bottom = max(available.minY, min(bottom, available.maxY - height)) }
+        }
+        let frame = NSRect(x: x, y: bottom, width: width, height: height)
         scroll.hasVerticalScroller = overflows
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         surface.layoutSubtreeIfNeeded()
@@ -310,12 +346,14 @@ import AppKit
         switch event.type {
         case .mouseMoved, .leftMouseDragged:
             if let row = pointRow(event) {
+                if isCommandMenu && !entries[row].isAvailable { return pressed != nil }
                 if isCommandMenu && focused != row { focusRow(row, scrollIntoView: false) }
                 else { highlight(row) }
             }
             return pressed != nil
         case .leftMouseDown:
             guard let row = pointRow(event) else { return false } // Allow the scroll rail to handle input.
+            if isCommandMenu && !entries[row].isAvailable { return true }
             pressed = row
             focusRow(row, scrollIntoView: false)
             return true
@@ -332,13 +370,18 @@ import AppKit
         default: return false
         }
         guard event.window === owner else { close(restoreAnchor: false); return false }
-        if let anchor, anchor.bounds.contains(anchor.convert(event.locationInWindow, from: nil)) {
+        if !isReadingMenu, let anchor, anchor.bounds.contains(anchor.convert(event.locationInWindow, from: nil)) {
             close(swallowing: released)
             return true
         }
-        if event.type == .leftMouseDown, let button = workspace?.composerItemsAnchor(at: event.locationInWindow) {
+        if !isReadingMenu, event.type == .leftMouseDown, let button = workspace?.composerItemsAnchor(at: event.locationInWindow) {
             close(restoreAnchor: false, swallowing: released)
             owner.makeFirstResponder(button)
+            return true
+        }
+        if isReadingMenu, event.type == .leftMouseDown, let control = controlUnderPointer(event, owner: owner) {
+            close(restoreAnchor: false, swallowing: released)
+            owner.makeFirstResponder(control)
             return true
         }
         close()
@@ -357,6 +400,19 @@ import AppKit
         }
     }
 
+    private func controlUnderPointer(_ event: NSEvent, owner: NSWindow) -> NSControl? {
+        guard let root = owner.contentView else { return nil }
+        let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+        var hit = root.hitTest(point)
+        while let node = hit {
+            if let control = node as? NSControl, control.isEnabled, control is NSButton || control is NSPopUpButton {
+                return control
+            }
+            hit = node.superview
+        }
+        return nil
+    }
+
     private func routeKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection([.shift, .command, .control, .option])
         if isCommandMenu {
@@ -368,7 +424,15 @@ import AppKit
             case 48, 125, 126:
                 let step = event.keyCode == 126 || event.keyCode == 48 && flags.contains(.shift) ? -1 : 1
                 let current = focused ?? (step > 0 ? -1 : 0)
-                focusRow((current + step + entries.count) % entries.count, scrollIntoView: true)
+                for distance in 1...entries.count {
+                    let index = (current + step * distance + entries.count) % entries.count
+                    if entries[index].isAvailable { focusRow(index, scrollIntoView: true); break }
+                }
+            case 0...127 where flags == .control || flags == .command:
+                let key = event.charactersIgnoringModifiers?.uppercased() ?? ""
+                if let index = entries.firstIndex(where: { $0.shortcut == "Ctrl+" + key && $0.isAvailable }) {
+                    accept(index)
+                } else { return false }
             default: return false
             }
             return true
@@ -455,7 +519,9 @@ import AppKit
             if rows[index] == nil {
                 let row = recycled.popLast() ?? ChoiceRow()
                 rows[index] = row
-                row.setAccessibilityIdentifier((isCommandMenu ? "TeXeed.AI.Option." : "TeXeed.AI.Choice.") + entries[index].id)
+                let prefix = isReadingMenu ? "TeXeed.AI.ReadingCommand." :
+                    isCommandMenu ? "TeXeed.AI.Option." : "TeXeed.AI.Choice."
+                row.setAccessibilityIdentifier(prefix + entries[index].id)
                 row.activate = { [weak self] in self?.accept(index) }
                 updateRow(index)
                 list.addSubview(row)
@@ -479,7 +545,8 @@ import AppKit
 
     private func updateRow(_ row: Int) {
         guard entries.indices.contains(row), let view = rows[row] else { return }
-        view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette, isCommand: isCommandMenu)
+        view.apply(entries[row], selected: selected == row, highlighted: highlighted == row, palette: palette,
+                   isCommand: isCommandMenu, readingCaptionHeight: readingLayout?.captionHeight)
     }
 
     private final class ChoiceList: NSView {
@@ -517,6 +584,10 @@ import AppKit
         private let caption = NSTextField(labelWithString: "")
         private var leading: NSLayoutConstraint!
         private var height: NSLayoutConstraint!
+        private var trailing: NSLayoutConstraint!
+        private var gesture: NSTextField?
+        private var gestureWidth: NSLayoutConstraint?
+        private var gestureHeight: NSLayoutConstraint?
         private var command = false
         var activate: (() -> Void)?
 
@@ -531,9 +602,9 @@ import AppKit
             addSubview(caption)
             leading = caption.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8)
             height = caption.heightAnchor.constraint(equalToConstant: 17.29)
+            trailing = caption.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8)
             NSLayoutConstraint.activate([
-                leading,
-                caption.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+                leading, trailing,
                 caption.centerYAnchor.constraint(equalTo: centerYAnchor),
                 height
             ])
@@ -544,7 +615,8 @@ import AppKit
         required init?(coder: NSCoder) { nil }
         override var acceptsFirstResponder: Bool { true }
 
-        func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette, isCommand: Bool) {
+        func apply(_ item: AIComposerChoice, selected: Bool, highlighted: Bool, palette: Palette,
+                   isCommand: Bool, readingCaptionHeight: CGFloat?) {
             let label = item.label
             if caption.stringValue != label {
                 caption.stringValue = label
@@ -553,14 +625,58 @@ import AppKit
             if command != isCommand {
                 command = isCommand
                 leading.constant = isCommand ? 28 : 8
-                height.constant = isCommand ? 15.24 : 17.29
                 caption.font = .systemFont(ofSize: isCommand ? 12 : 13)
                 setAccessibilityRole(isCommand ? .menuItem : .row)
             }
+            height.constant = readingCaptionHeight ?? (isCommand ? 15.24 : 17.29)
             toolTip = isCommand ? item.help : label
+            if isCommand {
+                let key = item.shortcut ?? ""
+                if !key.isEmpty {
+                    let hint = gesture ?? makeGesture()
+                    if hint.stringValue != key { hint.stringValue = key }
+                    hint.textColor = readingCaptionHeight == nil ? palette.muted : palette.practiceMuted
+                    hint.isHidden = false
+                    let width: CGFloat = key == "Ctrl+A" ? 37.6167 : 37.2
+                    gestureWidth?.constant = width
+                    gestureHeight?.constant = readingCaptionHeight ?? 15.24
+                    if trailing.constant != -32 - width { trailing.constant = -32 - width }
+                } else {
+                    gesture?.isHidden = true
+                    if trailing.constant != -32 { trailing.constant = -32 }
+                }
+                setAccessibilityEnabled(item.isAvailable)
+                alphaValue = item.isAvailable ? 1 : 0.4
+            } else {
+                gesture?.isHidden = true
+                if trailing.constant != -8 { trailing.constant = -8 }
+                setAccessibilityEnabled(true)
+                alphaValue = 1
+            }
             setAccessibilitySelected(selected)
-            caption.textColor = selected ? palette.accent : palette.ink
+            caption.textColor = selected ? palette.accent : readingCaptionHeight == nil ? palette.ink : palette.practiceInk
             layer?.backgroundColor = highlighted ? palette.composerChoiceHover.cgColor : NSColor.clear.cgColor
+        }
+
+        private func makeGesture() -> NSTextField {
+            let label = NSTextField(labelWithString: "")
+            label.font = .systemFont(ofSize: 12)
+            label.maximumNumberOfLines = 1
+            label.setAccessibilityElement(false)
+            label.setAccessibilityIdentifier("TeXeed.AI.MenuShortcut")
+            label.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(label)
+            let width = label.widthAnchor.constraint(equalToConstant: 37.2)
+            let height = label.heightAnchor.constraint(equalToConstant: 15.24)
+            gestureWidth = width
+            gestureHeight = height
+            NSLayoutConstraint.activate([
+                label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+                label.centerYAnchor.constraint(equalTo: centerYAnchor),
+                width, height
+            ])
+            gesture = label
+            return label
         }
 
         override func accessibilityPerformPress() -> Bool { activate?(); return true }

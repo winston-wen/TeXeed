@@ -25,7 +25,7 @@ const fixture = require('../../tests/performance-fixtures/ai-history-equation/eq
     }, fixture);
     const footer = page.locator('#origin .turn-footer');
     await footer.click({ button: 'right' });
-    await page.getByRole('button', { name: '整理这一轮', exact: true }).click();
+    await page.getByRole('menuitem', { name: '整理这一轮', exact: true }).click();
     const draft = page.locator('#origin .words[contenteditable=true]');
     await draft.evaluate(node => {
       node.focus();
@@ -49,7 +49,7 @@ const fixture = require('../../tests/performance-fixtures/ai-history-equation/eq
     });
     await page.reload();
     await footer.click({ button: 'right' });
-    await page.getByRole('button', { name: '编辑历史', exact: true }).click();
+    await page.getByRole('menuitem', { name: '编辑历史', exact: true }).click();
     const history = page.getByRole('dialog', { name: '本轮版本历史' });
     const chooser = history.getByLabel('选择本轮版本');
     assert.equal(await chooser.inputValue(), '1');

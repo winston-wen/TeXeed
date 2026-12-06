@@ -404,6 +404,20 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .menu-note { display:block; color:var(--quiet); font:12px/1.5 var(--sans); padding:3px 12px 7px; max-width:260px }
 .menu-note[hidden] { display:none }
 .menu hr { border:0; border-top:1px solid var(--line); margin:4px }
+.reading-command-menu { --menu-line:15.24px; --menu-bg:#2c2525; --menu-ink:#fff1f3; --menu-edge:#5b5353; --menu-hot:#4b4242;
+  min-width:0; max-width:100vw; max-height:min(570px,100vh); overflow:auto; margin:0; padding:4px; border-radius:5px;
+  color:var(--menu-ink); background:var(--menu-bg); border-color:var(--menu-edge); box-shadow:none }
+#answer-menu.reading-command-menu { width:155.2px }
+#answer-menu.reading-command-menu.reading-line-box { --menu-line:28.125px }
+#reply-footer-menu.reading-command-menu { width:149.07px }
+#question-citation-menu.reading-command-menu { width:178px }
+.reading-command-menu button:not([hidden]) { display:flex; align-items:center; justify-content:space-between;
+  height:calc(var(--menu-line) + 10px); padding:5px 8px 5px 28px; gap:24px; white-space:nowrap;
+  color:inherit; font:12px/var(--menu-line) var(--sans); border:0; border-radius:0; background:transparent; outline:none }
+.reading-command-menu button[data-gesture]::after { content:attr(data-gesture); flex:none }
+.reading-command-menu button:disabled { opacity:.4 }
+.reading-command-menu button:enabled:is(:hover,:focus) { background:var(--menu-hot) }
+.reading-command-menu hr { height:1px; margin:2px 0 2px 30px; border:0; background:#d7d7d7 }
 #options { inset:auto; margin:0; width:154px; min-width:0; max-width:100vw; padding:4px; border-radius:5px;
   background:#2c2525; border-color:#5b5353; box-shadow:none; overflow:auto; max-height:100vh }
 #options button { height:25.24px; padding:5px 8px 5px 28px; font:12px/15.24px var(--sans);
@@ -568,9 +582,9 @@ dialog textarea { width:100%; height:220px }
 </dialog>
 <div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
 <div class="menu" id="options" role="menu" aria-label="添加圈点与对话操作" popover="manual" tabindex="-1" hidden><button data-option="upload" title="保存文本、图片或 PDF 的内容快照。">上传文件</button><button data-option="reference" title="引用文件路径，按需读取当前内容。">引用文件</button><button data-option="directory" title="引用文件夹路径，按需查看目录和读取当前文件。">引用文件夹</button><hr><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
-<div class="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><span id="bookmark-unavailable" class="menu-note" hidden></span><button id="copy-selection">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
-<div class="menu" id="reply-footer-menu" hidden><button id="reply-footer-edit">整理这一轮</button><button id="reply-footer-ai">请 AI 改这一轮</button><button id="reply-footer-history">编辑历史</button></div>
-<div class="menu" id="question-citation-menu" hidden><button id="bookmark-citation">为所选内容添加标签</button><button id="copy-citation">复制</button><button id="select-citations">全选</button></div>
+<div class="menu reading-command-menu" role="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><button id="copy-selection" data-gesture="Ctrl+C">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
+<div class="menu reading-command-menu" role="menu" id="reply-footer-menu" hidden><button id="reply-footer-edit">整理这一轮</button><button id="reply-footer-ai">请 AI 改这一轮</button><button id="reply-footer-history">编辑历史</button></div>
+<div class="menu reading-command-menu" role="menu" id="question-citation-menu" hidden><button id="bookmark-citation">为所选内容添加标签</button><button id="copy-citation" data-gesture="Ctrl+C">复制</button><button id="select-citations" data-gesture="Ctrl+A">全选</button></div>
 <dialog id="bookmark-dialog" aria-label="添加标签"><form id="bookmark-form"><label for="bookmark-name">标签名称</label><input id="bookmark-name" maxlength="120" autocomplete="off"><div class="row"><button type="button" id="bookmark-cancel">取消</button><button type="submit" id="bookmark-save">添加</button></div></form></dialog>
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea></section>
 
@@ -1573,7 +1587,15 @@ annotationHeader.addEventListener('pointercancel',()=>{annotationDrag=null;});
 $('annotation-editor').addEventListener('pointerleave',resetAnnotationDelete);
 $('annotation-editor').addEventListener('focusout',()=>queueMicrotask(()=>{if(!$('annotation-editor').contains(document.activeElement))resetAnnotationDelete();}));
 
-function closePopups(closeEditor=false){for(const id of ['answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;composerOptions?.close(false);closeComposerItems();composerChoices?.close();if(closeEditor)commitAnnotation();}
+function hideReadingMenus(restore=true){
+ const menu=document.querySelector('.reading-command-menu:not([hidden])');
+ if(!menu)return false;
+ const focus=menu.contains(document.activeElement);
+ menu.hidden=true;
+ if(restore&&focus)(menu.returnFocus?.isConnected?menu.returnFocus:$('reader')).focus({preventScroll:true});
+ return true;
+}
+function closePopups(closeEditor=false){hideReadingMenus();composerOptions?.close(false);closeComposerItems();composerChoices?.close();if(closeEditor)commitAnnotation();}
 function placePopup(id,anchor,above=false){const el=$(id);el.hidden=false;const r=anchor.getBoundingClientRect();el.style.left=Math.max(6,Math.min(r.left,innerWidth-el.offsetWidth-8))+'px';el.style.top=Math.max(6,Math.min(above?r.top-el.offsetHeight:r.bottom+4,innerHeight-el.offsetHeight-8))+'px';}
 function renderComposerFollowUps(){
  const pending=current().prototypeFollowUps||[];
@@ -1802,34 +1824,39 @@ function canReferenceTurn(turn){
 function canReviseTurn(turn){
  return !!turn&&!turn.incomplete&&turn.endReason!=='input'&&!turn.decision&&running?.turn.id!==turn.id;
 }
-function showContextAt(menu,x,y,flip=false){
- menu.hidden=false;menu.style.left=Math.min(x,innerWidth-menu.offsetWidth-6)+'px';
- menu.style.top=(flip&&y+menu.offsetHeight>innerHeight?Math.max(0,y-menu.offsetHeight):Math.min(y,innerHeight-menu.offsetHeight-6))+'px';
+function showContextAt(menu,x,y,centered=false){
+ menu.returnFocus=document.activeElement===$('reader')||document.activeElement.closest('.turn-footer')?document.activeElement:$('reader');
+ menu.readingOffset=$('reader').scrollTop;
+ menu.hidden=false;
+ const {width,height}=menu.getBoundingClientRect();
+ const left=centered?x-width/2:x+width<=innerWidth?x:x-width;
+ const top=centered?y-height/2:y+height<=innerHeight?y:y-height;
+ menu.style.left=Math.max(0,Math.min(left,innerWidth-width))+'px';
+ menu.style.top=Math.max(0,Math.min(top,innerHeight-height))+'px';
 }
-function showAnswerMenu(ctx,x,y){
+const answersWithReadingMenuLineHeight=new WeakSet();
+function showAnswerMenu(ctx,x,y,centered,target){
  const turn=current().turns.find(turn=>turn.id===ctx.turn);
  closePopups();context=ctx;
  $('stop-answer-marking').hidden=!answerMarking;
+ const answer=target.closest('.answer');
+ if(target.closest('table')&&answer)answersWithReadingMenuLineHeight.add(answer);
+ $('answer-menu').classList.toggle('reading-line-box',answersWithReadingMenuLineHeight.has(answer));
  const revisable=canReviseTurn(turn);
  for(const id of ['revision-menu-divider','revise-here','revision-ai','revision-history'])$(id).hidden=!revisable;
  const canReference=canReferenceTurn(turn);
  $('annotate').disabled=!canReference;
  $('branch-conversation').disabled=!canReference||!ctx.selected||!!running;
  $('copy-selection').disabled=!ctx.selected;
- showContextAt($('answer-menu'),x,y);
+ showContextAt($('answer-menu'),x,y,centered);
 }
 function showReplyFooterMenu(footer,x,y){
  const id=footer.closest('.turn')?.id,turn=current().turns.find(turn=>turn.id===id);
  if(!canReviseTurn(turn))return;
- closePopups();context={turn:id};showContextAt($('reply-footer-menu'),x,y,true);
+ closePopups();context={turn:id};showContextAt($('reply-footer-menu'),x,y);
 }
 class ReadingKeyboardContextEvent extends MouseEvent {}
-$('thread').addEventListener('mousedown',event=>{
- if(event.button===2&&event.target.closest('.turn-footer,[data-question-citation],.answer img'))event.preventDefault();
-});
-$('thread').addEventListener('contextmenu',e=>{
- const footer=e.target.closest('.turn-footer:not(.folded)');
- if(footer){e.preventDefault();showReplyFooterMenu(footer,e.clientX,e.clientY);return;}
+function prepareAnswerContext(e){
  const keyboard=e instanceof ReadingKeyboardContextEvent;
  const equation=!keyboard&&e.target.closest('.equation-number,.math[data-display="true"]')
   ?.closest('.answer .equation')?.querySelector(':scope > .math');
@@ -1840,10 +1867,55 @@ $('thread').addEventListener('contextmenu',e=>{
   range.selectNode(atom);selection?.removeAllRanges();selection?.addRange(range);
  }
  const ctx=targetContext(atom||e.target,atom||keyboard?null:e,!keyboard);
+ if(!ctx)return null;
+ if(ctx.tableObject){
+  const range=document.createRange(),table=e.target.closest('table'),selection=getSelection();
+  range.selectNode(table);selection?.removeAllRanges();selection?.addRange(range);
+ }else if(!keyboard&&ctx.preview?.kind==='formula')showWholeFormulaSelection(equation||e.target,true);
+ return ctx;
+}
+let pointerReadingContext, translatedControlContext;
+function readingContextTarget(target){
+ return target.closest('.answer .passage,.turn-footer:not(.folded),[data-question-citation],.question-text');
+}
+$('thread').addEventListener('mousedown',event=>{
+ if((event.button!==2&&!(event.button===0&&event.ctrlKey&&!event.shiftKey&&!event.altKey&&!event.metaKey))||!readingContextTarget(event.target))return;
+ event.preventDefault();
+ pointerReadingContext={target:event.target, button:event.button, ctx:prepareAnswerContext(event), released:false, deferred:null};
+});
+// Some browsers generate contextmenu on the press; the selection belongs to the
+// press, but opening the owned menu belongs to release.
+$('thread').addEventListener('contextmenu',event=>{
+ if(event.isTrusted&&translatedControlContext===readingContextTarget(event.target)){
+  event.preventDefault();event.stopImmediatePropagation();return;
+ }
+ const pending=pointerReadingContext;
+ if(!event.isTrusted||!pending||!readingContextTarget(event.target))return;
+ event.preventDefault();
+ if(pending.released)return;
+ pending.deferred=event;
+ event.stopImmediatePropagation();
+},true);
+document.addEventListener('mouseup',event=>{
+ const pending=pointerReadingContext;
+ if(!pending||event.button!==pending.button)return;
+ pending.released=true;
+ if(!readingContextTarget(event.target)||!pending.target.isConnected) {pointerReadingContext=null;return;}
+ if(pending.deferred||event.button===0){
+  if(event.button===0&&!pending.deferred)translatedControlContext=readingContextTarget(pending.target);
+  pending.target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:event.clientX,clientY:event.clientY}));
+ }
+ if(pointerReadingContext===pending){setTimeout(()=>{if(pointerReadingContext===pending)pointerReadingContext=null;},0);}
+});
+$('thread').addEventListener('contextmenu',e=>{
+ const staged=pointerReadingContext;
+ pointerReadingContext=null;
+ const footer=e.target.closest('.turn-footer:not(.folded)');
+ if(footer){e.preventDefault();showReplyFooterMenu(footer,e.clientX,e.clientY);return;}
+ const ctx=staged?.ctx??prepareAnswerContext(e);
  if(!ctx){if(e.target.closest('.branch-origin-view img'))e.preventDefault();return;}
- e.preventDefault();context=ctx;
- if(!keyboard&&ctx.preview?.kind==='formula')showWholeFormulaSelection(equation||e.target,true);
- showAnswerMenu(ctx,e.clientX,e.clientY);
+ e.preventDefault();
+ showAnswerMenu(ctx,e.clientX,e.clientY,e instanceof ReadingKeyboardContextEvent,e.target);
 });
 $('reader').addEventListener('keydown',event=>{
  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||
@@ -1861,14 +1933,15 @@ $('reader').addEventListener('keydown',event=>{
  const viewport=$('reader').getBoundingClientRect();
  if(rect.bottom<=viewport.top||rect.top>=viewport.bottom||rect.right<viewport.left||rect.left>=viewport.right)return;
  event.preventDefault();
+ const region=target.closest('[data-question-citation],.question-text,.answer').getBoundingClientRect();
  target.dispatchEvent(new ReadingKeyboardContextEvent('contextmenu',{bubbles:true,cancelable:true,
-  clientX:Math.max(rect.left,viewport.left),clientY:Math.min(rect.bottom,viewport.bottom)}));
+  clientX:(region.left+region.right)/2,clientY:(region.top+region.bottom)/2}));
 });
 $('thread').addEventListener('click',e=>{const b=e.target.closest('[data-bubble]');if(b)openEditor(b.dataset.bubble);});
 $('annotate').onclick=()=>{const ctx=context;closePopups();if(ctx?.selected)addAnnotation(ctx);else setAnswerMarking(true);};
 $('stop-answer-marking').onclick=()=>{closePopups();setAnswerMarking(false);};
 $('thread').addEventListener('pointerup',e=>{
- if(e.button!==0)return;
+ if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
  const image=e.target.closest('.answer img');
  if(image&&answerMarking){
   const selection=window.getSelection(),range=document.createRange();
@@ -1901,7 +1974,8 @@ $('reader').onscroll=()=>{
  if(correction===offset)return;
  // A click may scroll before opening the editor and receive the scroll event afterward.
  if(offset!==annotationReadingOffset)commitAnnotation();
- $('answer-menu').hidden=true;$('reply-footer-menu').hidden=true;$('question-citation-menu').hidden=true;
+ const menu=document.querySelector('.reading-command-menu:not([hidden])');
+ if(menu&&menu.readingOffset!==offset)hideReadingMenus();
  if(!restoring){clearTimeout(scrollTimer);scrollTimer=setTimeout(saveReading,160);}
 };
 window.addEventListener('pagehide',saveReading);
@@ -1937,7 +2011,7 @@ function composerOption(op){
  if(op==='refresh'&&!running)status('原型未连接账号；可用演示模型：GPT-6.1-Sol。');
 }
 composerOptions=new ComposerOptionsPopup($('options-button'),$('options'),()=>{
- for(const id of ['answer-menu','reply-footer-menu','question-citation-menu'])$(id).hidden=true;
+ hideReadingMenus(false);
  composerChoices?.close();
 },composerOption);
 $('permission').onchange=()=>{current().permission=$('permission').value;record('permission',{value:current().permission});};
@@ -1981,7 +2055,46 @@ const historyDialog=createHistoryManager({getConversations:()=>state.conversatio
 });
 $('reopen').onclick=showChat;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ai-menu,#ai-history-menu,#ai-menu-button'))hideAiMenu();});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#answer-menu'))$('answer-menu').hidden=true;if(!e.target.closest('#reply-footer-menu'))$('reply-footer-menu').hidden=true;if(!e.target.closest('#question-citation-menu'))$('question-citation-menu').hidden=true;if(answerMarking&&!e.target.closest('#reader,#answer-menu,#annotation-editor'))setAnswerMarking(false);});
+let dismissedMenuButton;
+document.addEventListener('pointerdown',e=>{
+ pointerReadingContext=null;translatedControlContext=undefined;dismissedMenuButton=null;
+ if(!e.target.closest('.reading-command-menu')&&hideReadingMenus(false)&&e.button===0){
+  const button=e.target.closest('button:enabled,[role="button"]:not([aria-disabled="true"])');
+  if(button&&!button.closest('#reader')){dismissedMenuButton=button;e.preventDefault();button.focus({preventScroll:true});}
+ }
+ if(answerMarking&&!e.target.closest('#reader,.reading-command-menu,#annotation-editor'))setAnswerMarking(false);
+});
+document.addEventListener('click',e=>{
+ const button=dismissedMenuButton;dismissedMenuButton=null;
+ if(button?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+for(const menu of document.querySelectorAll('.reading-command-menu')){
+ for(const button of menu.querySelectorAll('button')){
+  button.tabIndex=-1;button.setAttribute('role','menuitem');
+  if(button.dataset.gesture)button.setAttribute('aria-label',button.textContent);
+ }
+ menu.addEventListener('mousedown',e=>e.preventDefault());
+}
+document.addEventListener('keydown',e=>{
+ const menu=document.querySelector('.reading-command-menu:not([hidden])');
+ if(!menu)return;
+ const rows=[...menu.querySelectorAll('button:not([hidden]):enabled')],index=rows.indexOf(document.activeElement);
+ const handled=()=>{e.preventDefault();e.stopImmediatePropagation();};
+ if(e.key==='Escape'){handled();hideReadingMenus();return;}
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){
+  const row=rows.find(row=>row.dataset.gesture==='Ctrl+'+e.key.toUpperCase());
+  if(row){handled();if(!e.repeat)row.click();}
+  return;
+ }
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Enter'){handled();if(!e.repeat&&index>=0)rows[index].click();return;}
+ if([' ','ArrowLeft','ArrowRight'].includes(e.key)){handled();return;}
+ if(rows.length&&['Tab','ArrowUp','ArrowDown'].includes(e.key)){
+  handled();const step=e.key==='ArrowUp'||e.key==='Tab'&&e.shiftKey?-1:1;
+  const next=index<0?(step>0?0:rows.length-1):(index+step+rows.length)%rows.length;
+  rows[next].focus({preventScroll:true});rows[next].scrollIntoView({block:'nearest'});
+ }
+},true);
 document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if(e.ctrlKey&&e.altKey&&key==='t'){e.preventDefault();openLab();}

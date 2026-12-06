@@ -87,8 +87,28 @@ import Darwin
         defer { NotificationCenter.default.removeObserver(observer) }
 
         let labels = ["整理这一轮", "请 AI 改这一轮", "编辑历史"]
+        func ownedMenu() -> NSWindow? {
+            window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ReadingMenuPopup" }
+        }
+        func menuRows(_ panel: NSWindow) -> [NSView] {
+            guard let surface = panel.contentView else { return [] }
+            return views(surface).filter { $0.accessibilityRole() == .menuItem }
+                .sorted { $0.frame.minY < $1.frame.minY }
+        }
+        func key(_ code: UInt16, _ char: String = "", flags: NSEvent.ModifierFlags = [], in target: NSWindow) throws {
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: 0, windowNumber: target.windowNumber, context: nil, characters: char,
+                charactersIgnoringModifiers: char, isARepeat: false, keyCode: code), "Missing key event")
+            NSApp.sendEvent(event)
+        }
+        func pointer(_ type: NSEvent.EventType, _ p: NSPoint, flags: NSEvent.ModifierFlags = []) throws {
+            let position = reader.convert(p, to: nil)
+            let event = try require(NSEvent.mouseEvent(with: type, location: position, modifierFlags: flags,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 1, pressure: 1), "Missing mouse event")
+            NSApp.sendEvent(event)
+        }
         var captures: [String: Any] = [:]
-        var finalPopup: NSMenu?
         for width in [620, 430] {
             window.setContentSize(NSSize(width: width, height: 850))
             content.layoutSubtreeIfNeeded()
@@ -104,63 +124,120 @@ import Darwin
             let row = rect(line, entireLine: true)
             let ink = rect(stamp, entireLine: false)
             let separator = rect(NSRange(location: NSMaxRange(line), length: 1), entireLine: true)
+            let paragraph = reader.textStorage?.attribute(.paragraphStyle, at: stamp.location, effectiveRange: nil) as? NSParagraphStyle
+            let leading = reader.textContainerOrigin.x + (paragraph?.firstLineHeadIndent ?? 0)
             let local: [(String, NSPoint, Bool)] = [
                 ("glyph", .init(x: ink.midX, y: ink.midY), true),
                 ("tail", .init(x: row.minX + row.width * 0.73, y: row.midY), true),
-                ("under", .init(x: row.minX + 40, y: separator.minY + separator.height * 0.48), true),
+                ("under", .init(x: leading + 12, y: separator.minY + separator.height * 0.48), true),
                 ("line", .init(x: row.minX + row.width * 0.60, y: separator.maxY - 1), true),
-                ("left", .init(x: row.minX - 14, y: row.midY), false),
+                ("left", .init(x: leading - 8, y: row.midY), false),
                 ("below", .init(x: row.minX + 60, y: separator.maxY + 9), false)
             ]
             var samples: [String: Any] = ["rect": [row.minX, row.minY, row.width, separator.maxY - row.minY]]
+            _ = window.makeFirstResponder(reader)
             reader.setSelectedRange(selection)
             for (name, point, shouldOpen) in local {
-                let position = reader.convert(point, to: nil)
                 let before = popups.count
                 let viewportY = viewport.contentView.bounds.minY
                 let memory = heap()
                 let start = DispatchTime.now().uptimeNanoseconds
+                var openedOnPress = false
                 for kind in [NSEvent.EventType.rightMouseDown, .rightMouseUp] {
-                    let event = try require(NSEvent.mouseEvent(with: kind, location: position, modifierFlags: [],
-                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-                        eventNumber: 0, clickCount: 1, pressure: 1), "Missing mouse event")
-                    NSApp.sendEvent(event)
+                    try pointer(kind, point)
+                    if kind == .rightMouseDown { openedOnPress = popups.count > before || ownedMenu() != nil }
                 }
                 let menu = popups.count > before ? popups[before] : nil
+                let panel = ownedMenu()
+                let rows = panel.map(menuRows) ?? []
+                let displayed = panel != nil ? rows.compactMap { $0.accessibilityLabel() } : menu?.labels ?? []
+                let opened = panel.map { _ in DispatchTime.now().uptimeNanoseconds } ?? menu?.time
                 if !baseline {
-                    try check((menu != nil) == shouldOpen, "Wrong \(width) \(name) popup: \(menu?.labels ?? [])")
-                    if let menu {
-                        finalPopup = menu.menu
-                        try check(menu.labels == labels && menu.enabled.allSatisfy { $0 } && reader.selectedRange() == selection,
+                    try check(!openedOnPress, "Menu opened on press at \(name)")
+                    try check((panel != nil) == shouldOpen, "Wrong \(width) \(name) popup: \(displayed), at \(point), reader \(reader.visibleRect)")
+                    if let panel {
+                        try check(displayed == labels && rows.allSatisfy { $0.isAccessibilityEnabled() } && reader.selectedRange() == selection,
                                   "Footer menu or answer selection changed at \(name)")
+                        try check(abs(panel.frame.width - 149.07) < 1 && abs(panel.frame.height - 85.72) < 1,
+                                  "Footer menu frame \(panel.frame) differs from WPF")
+                        try key(53, "\u{1b}", in: panel)
+                        try check(ownedMenu() == nil && window.firstResponder === reader, "Escape did not return focus to reader")
                     }
                 }
                 try check(abs(viewport.contentView.bounds.minY - viewportY) < 0.5, "Reading shifted at \(name)")
-                samples[name] = ["labels": menu?.labels ?? [], "openMs": menu.map { Double($0.time - start) / 1e6 as Any } ?? NSNull(),
+                try await Task.sleep(for: .milliseconds(50))
+                samples[name] = ["labels": displayed, "openMs": opened.map { Double($0 - start) / 1e6 as Any } ?? NSNull(),
                                  "netHeapBytes": heap() - memory, "selection": reader.selectedRange().length,
+                                 "openedOnPress": openedOnPress, "rowHeights": rows.map { $0.frame.height },
+                                 "popupViews": panel?.contentView.map { views($0).count } ?? 0,
                                  "visibleViews": views(pane).filter { !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count]
                 reader.setSelectedRange(selection)
             }
             if !baseline {
-                window.makeFirstResponder(reader)
+                _ = window.makeFirstResponder(reader)
                 reader.setSelectedRange(NSRange(location: line.location, length: 0))
-                let before = popups.count
-                let key = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .shift,
-                    timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\u{F70D}",
-                    charactersIgnoringModifiers: "\u{F70D}", isARepeat: false, keyCode: 109), "Missing Shift+F10")
-                NSApp.sendEvent(key)
-                try check(popups.count == before + 1 && popups.last?.labels == labels, "Focused footer did not open from keyboard")
+                try key(109, "\u{F70D}", flags: .shift, in: window)
+                let panel = try require(ownedMenu(), "Focused footer did not open from keyboard")
+                try check(menuRows(panel).compactMap { $0.accessibilityLabel() } == labels, "Wrong focused footer commands")
+                try key(53, "\u{1b}", in: panel)
             }
             captures[String(width)] = samples
         }
         if !baseline {
+            func readingPoint(_ value: String) throws -> NSPoint {
+                let range = text.range(of: value)
+                try check(range.location != NSNotFound, "Missing fixture \(value)")
+                reader.scrollRangeToVisible(range)
+                content.layoutSubtreeIfNeeded()
+                let glyphs = lm.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let rect = lm.boundingRect(forGlyphRange: glyphs, in: container)
+                return NSPoint(x: rect.midX + reader.textContainerOrigin.x, y: rect.midY + reader.textContainerOrigin.y)
+            }
+            let body = try readingPoint("正文")
+            reader.setSelectedRange(selection)
+            try pointer(.rightMouseDown, body)
+            try check(reader.selectedRange().length == 0 && ownedMenu() == nil, "Answer selection did not change on the press alone")
+            try pointer(.rightMouseUp, body)
+            let answerPanel = try require(ownedMenu(), "Body menu missing on release")
+            let answerRows = menuRows(answerPanel)
+            try check(answerRows.compactMap { $0.accessibilityLabel() } == [
+                "批注到当前会话", "开辟新会话", "添加标签", "复制所选", "复制所在段落", "整理这一段", "请 AI 改这一轮", "编辑历史"
+            ], "Wrong body commands")
+            try check(answerRows.map { $0.isAccessibilityEnabled() } == [true, false, false, false, true, true, true, true],
+                      "Wrong body menu enabled states")
+            try check(abs(answerPanel.frame.width - 155.20) < 1 && abs(answerPanel.frame.height - 216.92) < 1, "Wrong cold body frame")
+            try key(125, "\u{F701}", in: answerPanel)
+            try key(125, "\u{F701}", in: answerPanel)
+            try check(answerPanel.firstResponder === answerRows[4], "Down did not skip disabled rows")
+            try key(48, "\t", in: answerPanel)
+            try check(answerPanel.firstResponder === answerRows[5], "Tab did not cross the separator")
+            try key(53, "\u{1b}", in: answerPanel)
+            let question = try readingPoint("这段引文")
+            try pointer(.leftMouseDown, question, flags: .control)
+            try check(ownedMenu() == nil, "Control-click opened before release")
+            try pointer(.leftMouseUp, question, flags: .control)
+            let questionPanel = try require(ownedMenu(), "Control-click question menu missing")
+            let questionRows = menuRows(questionPanel)
+            try check(questionRows.compactMap { $0.accessibilityLabel() } == ["为所选内容添加标签", "复制", "全选"],
+                      "Wrong question commands")
+            try check(questionRows.map { $0.isAccessibilityEnabled() } == [false, false, true], "Wrong question menu enabled states")
+            try check(abs(questionPanel.frame.width - 178) < 1 && abs(questionPanel.frame.height - 85.72) < 1, "Wrong question frame")
+            try key(125, "\u{F701}", in: questionPanel)
+            try key(36, "\r", in: questionPanel)
+            try check(ownedMenu() == nil && text.substring(with: reader.selectedRange()) == "请复核这段引文。", "Enter did not select only the question")
+            reader.scrollRangeToVisible(stamp)
+            reader.setSelectedRange(NSRange(location: stamp.location, length: 0))
+            _ = window.makeFirstResponder(reader)
             var target: String?
             let edit = pane.onEditAnswer
             pane.onEditAnswer = { id, location in
                 if location == nil { target = id }
                 edit?(id, location)
             }
-            try require(finalPopup, "Missing native command menu").performActionForItem(at: 0)
+            try key(109, "\u{F70D}", flags: .shift, in: window)
+            let panel = try require(ownedMenu(), "Missing native command menu")
+            try key(125, "\u{F701}", in: panel)
+            try key(36, "\r", in: panel)
             try check(target == "context-citing", "Footer did not invoke whole-turn editing")
             func openedEditor() -> Bool {
                 views(pane).compactMap { $0 as? AIRevisionPanel }.contains { $0.revision.turnId == "context-citing" }

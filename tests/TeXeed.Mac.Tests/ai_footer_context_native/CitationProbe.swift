@@ -72,7 +72,8 @@ import Darwin
         _ = try await awaitValue("Missing stored citation") { composer.string == "保留原稿" && reader.string.contains(phrase) ? true : nil }
 
         @MainActor struct Popup {
-            let menu: NSMenu
+            let menu: NSMenu?
+            let rows: [NSView]
             let labels: [String]
             let enabled: [Bool]
             let time: UInt64
@@ -82,7 +83,7 @@ import Darwin
                                                                object: nil, queue: nil) { note in
             MainActor.assumeIsolated {
                 guard let menu = note.object as? NSMenu else { return }
-                popups.append(.init(menu: menu, labels: menu.items.map(\.title), enabled: menu.items.map(\.isEnabled),
+                popups.append(.init(menu: menu, rows: [], labels: menu.items.map(\.title), enabled: menu.items.map(\.isEnabled),
                                     time: DispatchTime.now().uptimeNanoseconds))
                 let timer = Timer(timeInterval: 0.025, repeats: false) { _ in
                     MainActor.assumeIsolated { menu.cancelTrackingWithoutAnimation() }
@@ -114,9 +115,14 @@ import Darwin
             return found
         }
         func invoke(_ title: String, in popup: Popup) throws {
-            let item = try require(popup.menu.item(withTitle: title), "Missing \(title)")
-            try check(item.isEnabled, "\(title) disabled")
-            popup.menu.performActionForItem(at: popup.menu.index(of: item))
+            if let menu = popup.menu {
+                let item = try require(menu.item(withTitle: title), "Missing \(title)")
+                try check(item.isEnabled, "\(title) disabled")
+                menu.performActionForItem(at: menu.index(of: item))
+            } else {
+                let row = try require(popup.rows.first { $0.accessibilityLabel() == title }, "Missing \(title)")
+                try check(row.isAccessibilityEnabled() && row.accessibilityPerformPress(), "\(title) did not activate")
+            }
         }
         var record: [String: Any] = [:]
         func click(_ stage: String, at point: NSPoint, expected: [Bool]?) throws -> Popup? {
@@ -124,13 +130,26 @@ import Darwin
             let bytes = heap()
             let time = DispatchTime.now().uptimeNanoseconds
             let y = scroll.contentView.bounds.minY
+            func ownedMenu() -> NSWindow? {
+                window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ReadingMenuPopup" }
+            }
             for kind in [NSEvent.EventType.rightMouseDown, .rightMouseUp] {
                 let event = try require(NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [],
                     timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0,
                     clickCount: 1, pressure: 1), "Missing context pointer event")
                 NSApp.sendEvent(event)
+                if !baseline && kind == .rightMouseDown {
+                    try check(ownedMenu() == nil, "Citation popup opened before release")
+                }
             }
-            let popup = popups.count > before ? popups[before] : nil
+            let popup: Popup?
+            if let panel = ownedMenu(), let view = panel.contentView {
+                let rows = views(view).filter { $0.accessibilityRole() == .menuItem }.sorted { $0.frame.minY < $1.frame.minY }
+                popup = .init(menu: nil, rows: rows, labels: rows.compactMap { $0.accessibilityLabel() },
+                              enabled: rows.map { $0.isAccessibilityEnabled() }, time: DispatchTime.now().uptimeNanoseconds)
+            } else {
+                popup = popups.count > before ? popups[before] : nil
+            }
             if !baseline, let expected {
                 try check(popup?.labels == ["为所选内容添加标签", "复制", "全选"] && popup?.enabled == expected,
                           "Unexpected \(stage) menu \(popup?.labels ?? []) \(popup?.enabled ?? [])")
@@ -146,14 +165,26 @@ import Darwin
         if reopened {
             window.setContentSize(NSSize(width: 430, height: 850))
             content.layoutSubtreeIfNeeded()
-            let bookmark = try require(views(pane).compactMap { $0 as? NSButton }.first { $0.toolTip == "标签" },
+            let bookmark = try require(views(pane).compactMap { $0 as? NSButton }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AIBookmarkBall"
+            },
                                        "Missing bookmarks button")
+            func openBookmark(_ label: String) throws {
+                bookmark.performClick(nil)
+                let panel = try require(views(pane).compactMap { $0 as? AIBookmarkPanel }.first, "Missing bookmark shelf")
+                let search = try require(views(panel).compactMap { $0 as? NSTextField }.first {
+                    $0.accessibilityIdentifier() == "TeXeed.AIBookmarkSearch"
+                }, "Missing bookmark search")
+                let editor = try require(search.currentEditor() as? NSTextView, "Missing bookmark search focus")
+                search.stringValue = label
+                panel.controlTextDidChange(.init(name: NSControl.textDidChangeNotification, object: search))
+                try check(panel.control(search, textView: editor, doCommandBy: #selector(NSResponder.insertNewline(_:))),
+                          "Unable to open bookmark \(label)")
+            }
             for (turn, label) in [("context-citing", "带提问的引文标签"), ("context-citing-only", "仅引文标签")] {
                 scroll.contentView.scroll(to: .zero)
                 reader.setSelectedRange(NSRange(location: 0, length: 0))
-                bookmark.performClick(nil)
-                let popup = try require(popups.last, "Missing bookmark menu")
-                try invoke(label, in: popup)
+                try openBookmark(label)
                 let row = try range(turn)
                 let target = (reader.string as NSString).range(of: phrase, options: [], range: row)
                 let box = reader.firstRect(forCharacterRange: target, actualRange: nil)
@@ -162,10 +193,11 @@ import Darwin
                           "Bookmark \(label) did not reveal its own citation or changed selection")
                 record[turn] = ["visible": true, "selection": reader.selectedRange().length, "scroll": scroll.contentView.bounds.minY]
             }
-            bookmark.performClick(nil)
-            try invoke("已有提问标签", in: require(popups.last, "Missing legacy bookmark menu"))
-            try check((reader.string as NSString).substring(with: reader.selectedRange()) == "复核这段",
-                      "Legacy Mac prompt bookmark no longer selects its original range")
+            try openBookmark("已有提问标签")
+            let legacy = (reader.string as NSString).range(of: "复核这段")
+            let legacyPoint = reader.convert(point(legacy), from: nil)
+            try check(reader.visibleRect.contains(legacyPoint) && reader.selectedRange().length == 0,
+                      "Legacy Mac prompt bookmark did not reveal its original range")
         } else {
             for width in [620, 430] {
                 window.setContentSize(NSSize(width: width, height: 850))

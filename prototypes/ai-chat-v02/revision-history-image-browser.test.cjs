@@ -31,7 +31,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await page.reload();
     const footer = page.locator('#history-picture .turn-footer');
     await footer.click({ button: 'right' });
-    await page.getByRole('button', { name: '编辑历史', exact: true }).click();
+    await page.getByRole('menuitem', { name: '编辑历史', exact: true }).click();
     const history = page.getByRole('dialog', { name: '本轮版本历史' });
     const select = history.getByLabel('选择本轮版本');
     assert.equal(await select.inputValue(), '2');

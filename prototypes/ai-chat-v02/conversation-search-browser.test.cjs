@@ -48,7 +48,7 @@ const fixture = require('../../tests/performance-fixtures/ai-conversation-search
   await input.fill('撤稿旧词');
   const paragraph = page.locator('#a4 .answer .passage-body').first();
   await paragraph.click({ button: 'right' });
-  await page.getByRole('button', { name: '整理这一段', exact: true }).click();
+  await page.getByRole('menuitem', { name: '整理这一段', exact: true }).click();
   const editable = page.locator('#a4 .words[contenteditable=true]');
   await editable.fill(fixture.turns[3].answer.replace('撤稿旧词', fixture.revisedTerm));
   await page.keyboard.press('Control+s');

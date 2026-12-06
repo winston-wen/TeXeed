@@ -177,21 +177,20 @@
   $('copy-citation').disabled=!range;
   $('bookmark-citation').disabled=!pending;
   $('bookmark-citation').title=reason;
-  showContextAt($('question-citation-menu'),event.clientX,event.clientY,true);
+  showContextAt($('question-citation-menu'),event.clientX,event.clientY,event instanceof ReadingKeyboardContextEvent);
  }
  $('thread').addEventListener('contextmenu',event=>{
   const scope=event.target.closest('[data-question-citation],.question-text');
   if(scope)showQuestionMenu(event,scope);
  });
- $('question-citation-menu').addEventListener('mousedown',event=>event.preventDefault());
  $('select-citations').onclick=()=>{
   if(!citationScope?.isConnected)return;
   const selection=getSelection();
   selection.removeAllRanges();selection.addRange(questionMenuExtent(citationScope));
   closePopups();
  };
- $('copy-citation').onclick=()=>{if(citationScope?.isConnected)copyCitation(citationScope);};
- $('thread').addEventListener('contextmenu',event=>{if(event.target.closest('.turn-footer,[data-question-citation],.question-text'))return;const quote=window.getSelection()?.toString().trim(),inside=event.target.closest('.turn'),turn=current().turns.find(item=>item.id===inside?.id);const reason=unavailable()||(event.target.closest('.answer')&&!canReferenceTurn(turn)?'回答保存后可添加标签。':'');pending=reason?null:currentSelection(event);const button=$('bookmark-selection'),note=$('bookmark-unavailable');button.disabled=!pending?.quote;note.hidden=!reason;note.textContent=reason;if(!event.target.closest('.answer')&&inside&&quote){event.preventDefault();context={quote,selected:true};closePopups();const menu=$('answer-menu');menu.hidden=false;menu.style.left=Math.min(event.clientX,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(event.clientY,innerHeight-menu.offsetHeight-6)+'px';$('annotate').disabled=true;$('copy-selection').disabled=false;$('copy-answer').disabled=true;}else{$('copy-answer').disabled=false;}});
+ $('copy-citation').onclick=()=>{if(citationScope?.isConnected)copyCitation(citationScope);closePopups();};
+ $('thread').addEventListener('contextmenu',event=>{if(event.target.closest('.turn-footer,[data-question-citation],.question-text'))return;const quote=window.getSelection()?.toString().trim(),inside=event.target.closest('.turn'),turn=current().turns.find(item=>item.id===inside?.id);const reason=unavailable()||(event.target.closest('.answer')&&!canReferenceTurn(turn)?'回答生成结束后可添加标签。':'');pending=reason?null:currentSelection(event);const button=$('bookmark-selection');button.disabled=!pending?.quote;button.title=reason;if(!event.target.closest('.answer')&&inside&&quote){event.preventDefault();context={quote,selected:true};closePopups();showContextAt($('answer-menu'),event.clientX,event.clientY);$('annotate').disabled=true;$('copy-selection').disabled=false;$('copy-answer').disabled=true;}else{$('copy-answer').disabled=false;}});
  function nameBookmark(){if(!pending?.quote)return;closePopups();name.value=[...pending.quote.replace(/\s+/g,' ')].slice(0,120).join('');dialog.showModal();name.focus();name.select();}
  $('bookmark-selection').onclick=nameBookmark;
  $('bookmark-citation').onclick=nameBookmark;

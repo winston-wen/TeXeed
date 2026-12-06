@@ -7,7 +7,7 @@ async function editFromFooter(page, id){
   const footer=page.locator('#'+id+' .turn-footer');
   await footer.scrollIntoViewIfNeeded();
   await footer.click({button:'right'});
-  await page.getByRole('button',{name:'整理这一轮',exact:true}).click();
+  await page.getByRole('menuitem',{name:'整理这一轮',exact:true}).click();
 }
 
 const oldTable='| 问题 | 要求攻击者输出什么 |\n| :--- | :--- |\n| 搜索型 | 原列甲 |\n| 判定型 | 原列乙 |';
