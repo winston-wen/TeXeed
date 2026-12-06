@@ -177,11 +177,13 @@ import UniformTypeIdentifiers
         persistView()
         guard state.closeProject(afterSaving: { sender.terminate(nil) }) else { return .terminateCancel }
         window.discardPendingProjectPlacement()
+        let settingsCleanup = aiSettingsPane.close()
         let cleanup = aiControllers.filter(\.hasCleanup)
         let retiring = Array(conversationCleanup.values)
         let focusWrites = conversationFocusWrites.values.map(\.task)
-        if !cleanup.isEmpty || !retiring.isEmpty || !focusWrites.isEmpty {
+        if settingsCleanup != nil || !cleanup.isEmpty || !retiring.isEmpty || !focusWrites.isEmpty {
             Task {
+                await settingsCleanup?.value
                 for task in focusWrites { await task.value }
                 for task in retiring { await task.value }
                 for controller in cleanup { await controller.finishCleanup() }
@@ -306,6 +308,17 @@ import UniformTypeIdentifiers
     private func connect() {
         window.onCancelPointerGesture = { [weak self] in self?.workspace.cancelSidebarReorder() ?? false }
         window.onSecondaryPointer = { [weak self] in self?.cancelPendingPreviewActivation() }
+        window.onTabMiddlePress = { [weak self] path in
+            guard let self else { return }
+            if let group = workspace.additionalDocks.layoutState?.group(containing: path) {
+                guard group.id != focusedPDFDockID else { return }
+                selectDockedPreview(group.active)
+            } else if let group = workspace.baseTabLayout.group(owning: path), let active = workspace.activeBaseTab(in: group) {
+                guard active != focusedWorkspaceTab else { return }
+                requestBaseSelection(active)
+            } else { return }
+            queueViewPersistence()
+        }
         window.onPrimaryPointer = { [weak self] point in
             guard let self else { return }
             cancelPendingPreviewActivation()
@@ -1763,10 +1776,8 @@ import UniformTypeIdentifiers
         if pendingBaseSelection.map(keys.contains) == true { pendingBaseSelection = nil }
         if keys.contains(Self.aiTab) { aiTabOpen = false; implicitAI.close() }
         if keys.contains(Self.aiSettingsTab) {
-            let returningToWelcome = state.entry == nil && welcomeAISettingsOpen
             aiSettingsTabOpen = false
             welcomeAISettingsOpen = false
-            if !returningToWelcome { aiSettingsPane.close() }
         }
         if keys.contains(Self.aiHistoryTab) { aiHistoryOpen = false }
         for id in tabs.compactMap(Self.conversationID(for:)) { closeAIConversation(id) }

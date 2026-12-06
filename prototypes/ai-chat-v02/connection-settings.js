@@ -271,5 +271,5 @@ function setupConnectionSettings(storagePrefix, composerLabel, modelsChanged, le
     try { data = read(); renderList(); } catch { status.textContent = '无法读取连接更改。'; }
   });
   renderList();
-  return { active, reset:leave };
+  return { active };
 }

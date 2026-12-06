@@ -1730,7 +1730,10 @@ enum SidebarMode: Int, CaseIterable {
     private func renderTabs(_ tabs: [TabDefinition], in stack: NSStackView, selection: @escaping (String) -> Void, close: @escaping (String) -> Void, show: ((String) -> Void)?) {
         for view in stack.arrangedSubviews { stack.removeArrangedSubview(view); view.removeFromSuperview() }
         for (position, item) in tabs.enumerated() {
-            let chip = NSStackView()
+            let closeTab = { close(item.key) }
+            let chip = WorkspaceTabChip()
+            chip.workspaceTabKey = item.key
+            chip.closeTab = closeTab
             chip.orientation = .horizontal
             chip.alignment = .centerY
             chip.spacing = 1
@@ -1750,7 +1753,7 @@ enum SidebarMode: Int, CaseIterable {
                 showButton.widthAnchor.constraint(equalToConstant: 21).isActive = true
                 chip.addArrangedSubview(showButton)
             }
-            let closeButton = ActionButton("关闭 \(item.title)", symbol: "xmark") { close(item.key) }
+            let closeButton = ActionButton("关闭 \(item.title)", symbol: "xmark", fire: closeTab)
             closeButton.imageScaling = .scaleProportionallyDown
             closeButton.contentTintColor = palette.muted
             closeButton.widthAnchor.constraint(equalToConstant: 20).isActive = true

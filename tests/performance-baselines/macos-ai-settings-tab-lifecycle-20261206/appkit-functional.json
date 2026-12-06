@@ -1,0 +1,192 @@
+{
+  "baseline": "c86c878",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "baselineObservations": {
+    "auth-callback": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 2.722792,
+      "draftRetained": false,
+      "fullMs": 125.119167,
+      "mode": "auth-callback",
+      "netHeapBytes": 681872,
+      "reopenMs": 1.286917,
+      "visibleControls": 35
+    },
+    "auth-pending": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 6.370291,
+      "draftRetained": false,
+      "fullMs": 128.622625,
+      "mode": "auth-pending",
+      "netHeapBytes": 461664,
+      "reopenMs": 1.386375,
+      "visibleControls": 35
+    },
+    "file": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 1.80975,
+      "draftRetained": false,
+      "fullMs": 106.11075,
+      "mode": "file",
+      "netHeapBytes": 306304,
+      "reopenMs": 0.847917,
+      "visibleControls": 35
+    },
+    "key": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 11.608042,
+      "draftRetained": false,
+      "fullMs": 123.782542,
+      "mode": "key",
+      "netHeapBytes": 745264,
+      "reopenMs": 1.513292,
+      "visibleControls": 35
+    },
+    "quit-auth": {
+      "awaitedSettingsCleanup": false,
+      "mode": "quit-auth"
+    },
+    "split": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 2.896583,
+      "draftRetained": false,
+      "fullMs": 110.6185,
+      "mode": "split",
+      "netHeapBytes": -3712,
+      "reopenMs": 1.375708,
+      "visibleControls": 35
+    },
+    "welcome-auth": {
+      "authorizationStillPendingOnReturn": true,
+      "callbackPreserved": true,
+      "closeMs": 106.314334,
+      "draftRetained": true,
+      "fullMs": 274.614584,
+      "mode": "welcome-auth",
+      "netHeapBytes": 3430080,
+      "reopenMs": 2.257083,
+      "visibleControls": 35
+    },
+    "welcome-project": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 130.640041,
+      "draftRetained": true,
+      "fullMs": 243.681875,
+      "mode": "welcome-project",
+      "netHeapBytes": 3643568,
+      "reopenMs": 2.93275,
+      "visibleControls": 38
+    },
+    "x": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 3.714416,
+      "draftRetained": false,
+      "fullMs": 106.965,
+      "mode": "x",
+      "netHeapBytes": 359072,
+      "reopenMs": 0.827792,
+      "visibleControls": 35
+    }
+  },
+  "candidateObservations": {
+    "auth-callback": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": true,
+      "closeMs": 1.081125,
+      "draftRetained": true,
+      "fullMs": 149.315083,
+      "mode": "auth-callback",
+      "netHeapBytes": 458672,
+      "reopenMs": 1.679125,
+      "visibleControls": 35
+    },
+    "auth-pending": {
+      "authorizationStillPendingOnReturn": true,
+      "callbackPreserved": false,
+      "closeMs": 4.027375,
+      "draftRetained": true,
+      "fullMs": 121.961125,
+      "mode": "auth-pending",
+      "netHeapBytes": 88736,
+      "reopenMs": 1.702875,
+      "visibleControls": 35
+    },
+    "file": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 1.342458,
+      "draftRetained": true,
+      "fullMs": 105.012125,
+      "mode": "file",
+      "netHeapBytes": 502080,
+      "reopenMs": 0.869583,
+      "visibleControls": 38
+    },
+    "key": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 10.594625,
+      "draftRetained": true,
+      "fullMs": 122.253084,
+      "mode": "key",
+      "netHeapBytes": 614896,
+      "reopenMs": 1.549541,
+      "visibleControls": 38
+    },
+    "quit-auth": {
+      "awaitedSettingsCleanup": true,
+      "mode": "quit-auth"
+    },
+    "split": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 2.511458,
+      "draftRetained": true,
+      "fullMs": 109.09,
+      "mode": "split",
+      "netHeapBytes": 231152,
+      "reopenMs": 1.594584,
+      "visibleControls": 38
+    },
+    "welcome-auth": {
+      "authorizationStillPendingOnReturn": true,
+      "callbackPreserved": true,
+      "closeMs": 138.133625,
+      "draftRetained": true,
+      "fullMs": 292.398208,
+      "mode": "welcome-auth",
+      "netHeapBytes": 3634992,
+      "reopenMs": 2.350209,
+      "visibleControls": 35
+    },
+    "welcome-project": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 171.291125,
+      "draftRetained": true,
+      "fullMs": 281.278458,
+      "mode": "welcome-project",
+      "netHeapBytes": 3760672,
+      "reopenMs": 2.713291,
+      "visibleControls": 38
+    },
+    "x": {
+      "authorizationStillPendingOnReturn": false,
+      "callbackPreserved": false,
+      "closeMs": 2.551125,
+      "draftRetained": true,
+      "fullMs": 116.045333,
+      "mode": "x",
+      "netHeapBytes": 592240,
+      "reopenMs": 0.910166,
+      "visibleControls": 38
+    }
+  }
+}

@@ -48,6 +48,12 @@ import PDFKit
         if let mode = arguments.first(where: { $0.hasPrefix("--layout-") }) {
             try await checkPDFOnlyLayout(mode, previous: arguments.contains("--previous"), document: document,
                                          workspace: workspace, window: window, app: app, delegate: delegate)
+        } else if arguments.contains("--middle-focus") {
+            try await checkMiddleGridFocus(previous: arguments.contains("--previous"), document: document,
+                                           workspace: workspace, window: window, app: app, delegate: delegate)
+        } else if arguments.contains("--middle-close") {
+            try await checkMiddleClose(previous: arguments.contains("--previous"), document: document,
+                                       workspace: workspace, window: window, app: app, delegate: delegate)
         } else if arguments.contains(where: { $0.contains("sole-") }) {
             try await checkSingleTab(path, fromDock: arguments.contains(where: { $0.hasSuffix("sole-dock") }),
                                      previous: arguments.contains(where: { $0.hasPrefix("--previous") }),

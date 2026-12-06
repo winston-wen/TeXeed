@@ -96,10 +96,12 @@ import AppKit
         }
     }
 
-    func close() {
+    @discardableResult
+    func close() -> Task<Void, Never>? {
         cancelOperation()
         modelPresentation?.cancel()
         showConnections()
+        return retiringOperation
     }
 
     private func startPage(_ next: Page, title: String) {

@@ -1,0 +1,516 @@
+{
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "baseline": "c86c878",
+  "results": {
+    "x": [
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.468542,
+          "draftRetained": true,
+          "fullMs": 110.688208,
+          "mode": "x",
+          "netHeapBytes": 564448,
+          "reopenMs": 0.94175,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.815208,
+          "draftRetained": false,
+          "fullMs": 105.653041,
+          "mode": "x",
+          "netHeapBytes": 334960,
+          "reopenMs": 0.8045,
+          "visibleControls": 35
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.983333,
+          "draftRetained": false,
+          "fullMs": 106.910041,
+          "mode": "x",
+          "netHeapBytes": 339728,
+          "reopenMs": 0.806958,
+          "visibleControls": 35
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.435209,
+          "draftRetained": true,
+          "fullMs": 109.320792,
+          "mode": "x",
+          "netHeapBytes": 614656,
+          "reopenMs": 0.898,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.388208,
+          "draftRetained": true,
+          "fullMs": 108.924958,
+          "mode": "x",
+          "netHeapBytes": 918832,
+          "reopenMs": 0.875125,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.789791,
+          "draftRetained": false,
+          "fullMs": 104.854291,
+          "mode": "x",
+          "netHeapBytes": 324912,
+          "reopenMs": 0.809875,
+          "visibleControls": 35
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.804125,
+          "draftRetained": false,
+          "fullMs": 110.446208,
+          "mode": "x",
+          "netHeapBytes": 426224,
+          "reopenMs": 0.808417,
+          "visibleControls": 35
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.46725,
+          "draftRetained": true,
+          "fullMs": 109.024625,
+          "mode": "x",
+          "netHeapBytes": 518960,
+          "reopenMs": 0.903208,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.339,
+          "draftRetained": true,
+          "fullMs": 105.366375,
+          "mode": "x",
+          "netHeapBytes": 544384,
+          "reopenMs": 0.859417,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.842709,
+          "draftRetained": false,
+          "fullMs": 108.146584,
+          "mode": "x",
+          "netHeapBytes": 325568,
+          "reopenMs": 0.813958,
+          "visibleControls": 35
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.914875,
+          "draftRetained": false,
+          "fullMs": 112.5895,
+          "mode": "x",
+          "netHeapBytes": 390272,
+          "reopenMs": 0.813125,
+          "visibleControls": 35
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.348,
+          "draftRetained": true,
+          "fullMs": 106.213209,
+          "mode": "x",
+          "netHeapBytes": 526224,
+          "reopenMs": 0.864333,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.458375,
+          "draftRetained": true,
+          "fullMs": 109.865334,
+          "mode": "x",
+          "netHeapBytes": 553808,
+          "reopenMs": 0.895125,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 2.831792,
+          "draftRetained": false,
+          "fullMs": 107.239625,
+          "mode": "x",
+          "netHeapBytes": 364992,
+          "reopenMs": 0.815542,
+          "visibleControls": 35
+        }
+      }
+    ],
+    "key": [
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.400959,
+          "draftRetained": true,
+          "fullMs": 118.636834,
+          "mode": "key",
+          "netHeapBytes": 627344,
+          "reopenMs": 2.134042,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.423833,
+          "draftRetained": false,
+          "fullMs": 114.158917,
+          "mode": "key",
+          "netHeapBytes": 620720,
+          "reopenMs": 1.485959,
+          "visibleControls": 35
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.765583,
+          "draftRetained": false,
+          "fullMs": 123.0245,
+          "mode": "key",
+          "netHeapBytes": 749024,
+          "reopenMs": 1.529542,
+          "visibleControls": 35
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 10.876417,
+          "draftRetained": true,
+          "fullMs": 119.314,
+          "mode": "key",
+          "netHeapBytes": 633024,
+          "reopenMs": 1.986417,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 10.763375,
+          "draftRetained": true,
+          "fullMs": 122.573166,
+          "mode": "key",
+          "netHeapBytes": 586368,
+          "reopenMs": 1.701709,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.640958,
+          "draftRetained": false,
+          "fullMs": 120.19175,
+          "mode": "key",
+          "netHeapBytes": 642448,
+          "reopenMs": 1.493833,
+          "visibleControls": 35
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.856958,
+          "draftRetained": false,
+          "fullMs": 122.790958,
+          "mode": "key",
+          "netHeapBytes": 767376,
+          "reopenMs": 1.5685,
+          "visibleControls": 35
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.5035,
+          "draftRetained": true,
+          "fullMs": 119.336458,
+          "mode": "key",
+          "netHeapBytes": 641936,
+          "reopenMs": 1.873834,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.236042,
+          "draftRetained": true,
+          "fullMs": 120.190375,
+          "mode": "key",
+          "netHeapBytes": 662256,
+          "reopenMs": 1.959709,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.480458,
+          "draftRetained": false,
+          "fullMs": 114.684542,
+          "mode": "key",
+          "netHeapBytes": 635264,
+          "reopenMs": 1.694792,
+          "visibleControls": 35
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.332041,
+          "draftRetained": false,
+          "fullMs": 118.91325,
+          "mode": "key",
+          "netHeapBytes": 640832,
+          "reopenMs": 1.484375,
+          "visibleControls": 35
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 13.394166,
+          "draftRetained": true,
+          "fullMs": 117.904833,
+          "mode": "key",
+          "netHeapBytes": 468608,
+          "reopenMs": 2.027791,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 10.778084,
+          "draftRetained": true,
+          "fullMs": 114.915209,
+          "mode": "key",
+          "netHeapBytes": 489744,
+          "reopenMs": 1.868167,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 11.525,
+          "draftRetained": false,
+          "fullMs": 114.682041,
+          "mode": "key",
+          "netHeapBytes": 1232400,
+          "reopenMs": 1.490958,
+          "visibleControls": 35
+        }
+      }
+    ],
+    "welcome-project": [
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 167.069042,
+          "draftRetained": true,
+          "fullMs": 279.238125,
+          "mode": "welcome-project",
+          "netHeapBytes": 3729328,
+          "reopenMs": 4.109917,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 141.451875,
+          "draftRetained": true,
+          "fullMs": 248.845583,
+          "mode": "welcome-project",
+          "netHeapBytes": 3588784,
+          "reopenMs": 2.592833,
+          "visibleControls": 38
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 149.903708,
+          "draftRetained": true,
+          "fullMs": 262.992083,
+          "mode": "welcome-project",
+          "netHeapBytes": 3723472,
+          "reopenMs": 2.968417,
+          "visibleControls": 38
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 152.042791,
+          "draftRetained": true,
+          "fullMs": 265.089208,
+          "mode": "welcome-project",
+          "netHeapBytes": 3721248,
+          "reopenMs": 2.917792,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 167.139666,
+          "draftRetained": true,
+          "fullMs": 280.994083,
+          "mode": "welcome-project",
+          "netHeapBytes": 3677120,
+          "reopenMs": 3.7315,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 152.068292,
+          "draftRetained": true,
+          "fullMs": 258.82,
+          "mode": "welcome-project",
+          "netHeapBytes": 3775744,
+          "reopenMs": 3.325834,
+          "visibleControls": 38
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 180.433167,
+          "draftRetained": true,
+          "fullMs": 286.241375,
+          "mode": "welcome-project",
+          "netHeapBytes": 3750144,
+          "reopenMs": 4.311042,
+          "visibleControls": 38
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 167.742458,
+          "draftRetained": true,
+          "fullMs": 278.016583,
+          "mode": "welcome-project",
+          "netHeapBytes": 3802768,
+          "reopenMs": 2.694708,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 150.848958,
+          "draftRetained": true,
+          "fullMs": 264.327167,
+          "mode": "welcome-project",
+          "netHeapBytes": 3717584,
+          "reopenMs": 3.35625,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 140.885,
+          "draftRetained": true,
+          "fullMs": 249.434875,
+          "mode": "welcome-project",
+          "netHeapBytes": 3649120,
+          "reopenMs": 3.039417,
+          "visibleControls": 38
+        }
+      },
+      {
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 167.396959,
+          "draftRetained": true,
+          "fullMs": 276.03225,
+          "mode": "welcome-project",
+          "netHeapBytes": 3755504,
+          "reopenMs": 2.669834,
+          "visibleControls": 38
+        },
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 152.437042,
+          "draftRetained": true,
+          "fullMs": 265.542167,
+          "mode": "welcome-project",
+          "netHeapBytes": 3713632,
+          "reopenMs": 2.974334,
+          "visibleControls": 38
+        }
+      },
+      {
+        "candidate": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 137.934,
+          "draftRetained": true,
+          "fullMs": 250.955417,
+          "mode": "welcome-project",
+          "netHeapBytes": 3643920,
+          "reopenMs": 2.91375,
+          "visibleControls": 38
+        },
+        "baseline": {
+          "authorizationStillPendingOnReturn": false,
+          "callbackPreserved": false,
+          "closeMs": 170.597167,
+          "draftRetained": true,
+          "fullMs": 278.765792,
+          "mode": "welcome-project",
+          "netHeapBytes": 3769232,
+          "reopenMs": 2.934625,
+          "visibleControls": 38
+        }
+      }
+    ]
+  }
+}

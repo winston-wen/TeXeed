@@ -1,0 +1,282 @@
+{
+  "pairs": [
+    {
+      "previous": {
+        "canceledMs": 0.083666,
+        "draftRetained": true,
+        "extraMs": 0.050291,
+        "middleControls": 41,
+        "middleHeapChange": -371120,
+        "middleMs": 0.034917,
+        "middleSettledMs": 405.44125,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 56000,
+        "ordinaryMs": 1.413792,
+        "ordinarySettledMs": 393.244708,
+        "peerPDFRetained": true,
+        "previous": true
+      },
+      "candidate": {
+        "canceledMs": 0.472292,
+        "draftRetained": true,
+        "extraMs": 4.462666,
+        "middleControls": 37,
+        "middleHeapChange": -489504,
+        "middleMs": 3.59475,
+        "middleSettledMs": 387.409042,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 31232,
+        "ordinaryMs": 2.251917,
+        "ordinarySettledMs": 384.067417,
+        "peerPDFRetained": true,
+        "previous": false
+      }
+    },
+    {
+      "candidate": {
+        "canceledMs": 0.523334,
+        "draftRetained": true,
+        "extraMs": 3.301667,
+        "middleControls": 37,
+        "middleHeapChange": -476208,
+        "middleMs": 1.405375,
+        "middleSettledMs": 390.477333,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 20768,
+        "ordinaryMs": 1.971375,
+        "ordinarySettledMs": 384.844708,
+        "peerPDFRetained": true,
+        "previous": false
+      },
+      "previous": {
+        "canceledMs": 0.106083,
+        "draftRetained": true,
+        "extraMs": 0.059708,
+        "middleControls": 41,
+        "middleHeapChange": -369840,
+        "middleMs": 0.040334,
+        "middleSettledMs": 392.498125,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 68368,
+        "ordinaryMs": 1.943917,
+        "ordinarySettledMs": 391.539,
+        "peerPDFRetained": true,
+        "previous": true
+      }
+    },
+    {
+      "previous": {
+        "canceledMs": 0.114959,
+        "draftRetained": true,
+        "extraMs": 0.049958,
+        "middleControls": 41,
+        "middleHeapChange": -375056,
+        "middleMs": 0.044875,
+        "middleSettledMs": 405.527542,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 55744,
+        "ordinaryMs": 1.993084,
+        "ordinarySettledMs": 407.4765,
+        "peerPDFRetained": true,
+        "previous": true
+      },
+      "candidate": {
+        "canceledMs": 0.5255,
+        "draftRetained": true,
+        "extraMs": 4.516166,
+        "middleControls": 37,
+        "middleHeapChange": -480464,
+        "middleMs": 2.104375,
+        "middleSettledMs": 388.944375,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 57376,
+        "ordinaryMs": 2.225542,
+        "ordinarySettledMs": 383.723834,
+        "peerPDFRetained": true,
+        "previous": false
+      }
+    },
+    {
+      "candidate": {
+        "canceledMs": 0.457792,
+        "draftRetained": true,
+        "extraMs": 3.115833,
+        "middleControls": 37,
+        "middleHeapChange": -480736,
+        "middleMs": 2.000167,
+        "middleSettledMs": 407.523875,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 24352,
+        "ordinaryMs": 1.994167,
+        "ordinarySettledMs": 404.671417,
+        "peerPDFRetained": true,
+        "previous": false
+      },
+      "previous": {
+        "canceledMs": 0.110875,
+        "draftRetained": true,
+        "extraMs": 0.066791,
+        "middleControls": 41,
+        "middleHeapChange": -371712,
+        "middleMs": 0.036167,
+        "middleSettledMs": 405.499417,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 219168,
+        "ordinaryMs": 2.188042,
+        "ordinarySettledMs": 390.583959,
+        "peerPDFRetained": true,
+        "previous": true
+      }
+    },
+    {
+      "previous": {
+        "canceledMs": 0.100666,
+        "draftRetained": true,
+        "extraMs": 0.067792,
+        "middleControls": 41,
+        "middleHeapChange": -375456,
+        "middleMs": 0.038,
+        "middleSettledMs": 405.51725,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 66992,
+        "ordinaryMs": 1.916917,
+        "ordinarySettledMs": 407.30725,
+        "peerPDFRetained": true,
+        "previous": true
+      },
+      "candidate": {
+        "canceledMs": 0.389542,
+        "draftRetained": true,
+        "extraMs": 7.443333,
+        "middleControls": 37,
+        "middleHeapChange": -481264,
+        "middleMs": 1.382833,
+        "middleSettledMs": 385.728083,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 33616,
+        "ordinaryMs": 1.733833,
+        "ordinarySettledMs": 402.191375,
+        "peerPDFRetained": true,
+        "previous": false
+      }
+    },
+    {
+      "candidate": {
+        "canceledMs": 0.441209,
+        "draftRetained": true,
+        "extraMs": 4.764625,
+        "middleControls": 37,
+        "middleHeapChange": -485120,
+        "middleMs": 2.149875,
+        "middleSettledMs": 407.626042,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 56896,
+        "ordinaryMs": 2.284042,
+        "ordinarySettledMs": 407.689459,
+        "peerPDFRetained": true,
+        "previous": false
+      },
+      "previous": {
+        "canceledMs": 0.08325,
+        "draftRetained": true,
+        "extraMs": 0.08225,
+        "middleControls": 41,
+        "middleHeapChange": -390464,
+        "middleMs": 0.037833,
+        "middleSettledMs": 392.083875,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 84752,
+        "ordinaryMs": 1.827084,
+        "ordinarySettledMs": 407.172292,
+        "peerPDFRetained": true,
+        "previous": true
+      }
+    },
+    {
+      "previous": {
+        "canceledMs": 0.108709,
+        "draftRetained": true,
+        "extraMs": 0.07075,
+        "middleControls": 41,
+        "middleHeapChange": -370432,
+        "middleMs": 0.040916,
+        "middleSettledMs": 405.435375,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 63136,
+        "ordinaryMs": 2.143209,
+        "ordinarySettledMs": 407.546584,
+        "peerPDFRetained": true,
+        "previous": true
+      },
+      "candidate": {
+        "canceledMs": 0.395375,
+        "draftRetained": true,
+        "extraMs": 3.551375,
+        "middleControls": 37,
+        "middleHeapChange": -475808,
+        "middleMs": 1.395959,
+        "middleSettledMs": 387.78975,
+        "ordinaryControls": 37,
+        "ordinaryHeapChange": 168480,
+        "ordinaryMs": 1.737709,
+        "ordinarySettledMs": 391.167667,
+        "peerPDFRetained": true,
+        "previous": false
+      }
+    }
+  ],
+  "medians": {
+    "middleMs": {
+      "previous": 0.038,
+      "candidate": 2.000167
+    },
+    "middleSettledMs": {
+      "previous": 405.44125,
+      "candidate": 388.944375
+    },
+    "middleHeapChange": {
+      "previous": -371712,
+      "candidate": -480736
+    },
+    "middleControls": {
+      "previous": 41,
+      "candidate": 37
+    },
+    "ordinaryMs": {
+      "previous": 1.943917,
+      "candidate": 1.994167
+    },
+    "ordinarySettledMs": {
+      "previous": 407.172292,
+      "candidate": 391.167667
+    },
+    "ordinaryHeapChange": {
+      "previous": 66992,
+      "candidate": 33616
+    },
+    "ordinaryControls": {
+      "previous": 37,
+      "candidate": 37
+    },
+    "canceledMs": {
+      "previous": 0.106083,
+      "candidate": 0.457792
+    }
+  },
+  "previousCommit": "c86c878f307964fad332f65855fed021e6326c44",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "conditions": {
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "macOS": "27.2.1 (26B7131)",
+    "presentation": "AppKit hidden window",
+    "optimization": "-O",
+    "warmupPairs": 1,
+    "retainedPairs": 7,
+    "observationMillisecondsPerOperation": 380,
+    "start": "2026-12-06T11:23:19+08:00",
+    "end": "2026-12-06T11:24:09+08:00"
+  }
+}

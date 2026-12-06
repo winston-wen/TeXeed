@@ -790,9 +790,12 @@ private final class AdditionalPDFPane: NSView {
         for (position, path) in tabs.enumerated() {
             let tab = PDFDockTab(path: path)
             tab.activate = { [weak self] in self?.onSelect?(path) }
-            let close = ActionButton("关闭预览", symbol: "xmark") { [weak self] in self?.onClose?([path]) }
+            let closeTab: () -> Void = { [weak self] in self?.onClose?([path]) }
+            let close = ActionButton("关闭预览", symbol: "xmark", fire: closeTab)
             close.widthAnchor.constraint(equalToConstant: 20).isActive = true
-            let chip = NSStackView(views: [tab, close])
+            let chip = WorkspaceTabChip(views: [tab, close])
+            chip.workspaceTabKey = path
+            chip.closeTab = closeTab
             chip.orientation = .horizontal
             chip.spacing = 1
             chip.alignment = .centerY

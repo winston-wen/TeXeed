@@ -31,7 +31,9 @@ def build(out, revision):
     code = (code[:start] + code[end:]).replace("        NSApp.activate(ignoringOtherApps: true)\n", "", 1)
     delegate.write_text(code)
     subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library",
-                    *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift", HERE / "DockEdgeProbe.swift", HERE / "DockLayoutProbe.swift", "-o", binary],
+                    *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift",
+                    HERE / "DockEdgeProbe.swift", HERE / "DockLayoutProbe.swift", HERE / "MiddleClickProbe.swift",
+                    "-o", binary],
                    check=True)
     return binary
 
@@ -135,6 +137,29 @@ def dock_layout(out, previous, candidate, bridge, rounds, quick, selected_mode):
         probe(binary, reopened, bridge, ["--layout-cold", *flags], "cold.log")
 
 
+def middle_close(out, previous, candidate, bridge, rounds):
+    variants = [(name, binary, options) for name, binary, options in
+                (("previous", previous, ["--previous"]), ("candidate", candidate, [])) if binary]
+    samples = []
+    for index in range(rounds + 1):
+        data = {}
+        for name, binary, options in (variants if index % 2 else reversed(variants)):
+            source = fixture(out / f"{index:02}-{name}")
+            probe(binary, source, bridge, ["--middle-close", *options])
+            data[name] = json.loads((source.parent / "middle-close.json").read_text())
+            if not rounds:
+                cross = fixture(out / f"{index:02}-{name}-focus")
+                probe(binary, cross, bridge, ["--middle-focus", *options])
+        if index or not rounds:
+            samples.append(data)
+    metrics = ("middleMs", "middleSettledMs", "middleHeapChange", "middleControls",
+               "ordinaryMs", "ordinarySettledMs", "ordinaryHeapChange", "ordinaryControls", "canceledMs")
+    medians = {metric: {version: statistics.median(sample[version][metric] for sample in samples)
+                        for version in samples[0]} for metric in metrics}
+    (out / "middle-close.json").write_text(json.dumps({"pairs": samples, "medians": medians}, indent=2) + "\n")
+    print(json.dumps(medians, indent=2), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
@@ -148,6 +173,7 @@ def main():
     parser.add_argument("--layout-quick", action="store_true")
     parser.add_argument("--layout-case", choices=("bottom", "mixed", "save-pdf"),
                         help="Run one geometry or PDF-only save case")
+    parser.add_argument("--middle-close", action="store_true", help="Check tab middle-click closure and drag-out")
     parser.add_argument("--single-tab", action="store_true", help="Check edge drop with a single base or docked PDF tab")
     parser.add_argument("--only-baseline", action="store_true")
     parser.add_argument("--previous-closes-pdf", action="store_true",
@@ -169,6 +195,9 @@ def main():
     previous = args.previous_probe or (build(out / "old-binary", args.previous) if args.previous else None)
     if args.dock_layout:
         dock_layout(out, previous, candidate, bridge, args.rounds, args.layout_quick, args.layout_case)
+        return
+    if args.middle_close:
+        middle_close(out, previous, candidate, bridge, args.rounds)
         return
     if args.single_tab:
         single_tab(out, previous, candidate, bridge, args.rounds)

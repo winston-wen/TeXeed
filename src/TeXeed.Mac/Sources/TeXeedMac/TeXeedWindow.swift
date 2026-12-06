@@ -61,6 +61,7 @@ class TeXeedWindow: NSWindow {
     private var pendingPlacement: ProjectWindowPlacement?
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onSecondaryPointer: (() -> Void)?
+    var onTabMiddlePress: ((String) -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
     var onKeyDown: ((NSEvent) -> Bool)?
 

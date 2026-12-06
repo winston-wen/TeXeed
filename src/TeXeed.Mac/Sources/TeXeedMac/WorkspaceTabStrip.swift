@@ -142,3 +142,31 @@ final class WorkspaceTabStrip: NSScrollView {
         button.contentTintColor = palette.ink
     }
 }
+
+@MainActor
+final class WorkspaceTabChip: NSStackView {
+    var workspaceTabKey: String?
+    var closeTab: (() -> Void)?
+
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2, let window, let closeTab else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        if let workspaceTabKey { (window as? TeXeedWindow)?.onTabMiddlePress?(workspaceTabKey) }
+        window.trackEvents(matching: [.otherMouseDragged, .otherMouseUp], timeout: .greatestFiniteMagnitude,
+                           mode: .eventTracking) { next, stop in
+            guard let next else { stop.pointee = true; return }
+            guard next.buttonNumber == 2 else { return }
+            guard self.window === window, next.window === window, let content = window.contentView else {
+                stop.pointee = true
+                return
+            }
+            let point = content.superview?.convert(next.locationInWindow, from: nil) ?? next.locationInWindow
+            let hit = content.hitTest(point)
+            let inside = hit === self || hit?.isDescendant(of: self) == true
+            if !inside || next.type == .otherMouseUp { stop.pointee = true }
+            if inside && next.type == .otherMouseUp { closeTab() }
+        }
+    }
+}
