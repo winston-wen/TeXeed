@@ -13,6 +13,13 @@
 }
 
 @font-face {
+  font-family: 'TeXeed Hiragino W6';
+  src: local('Hiragino Sans GB W6'), local('HiraginoSansGB-W6');
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
   font-family: 'TeXeed Cascadia Mono';
   src: url('fonts/CascadiaMono.ttf') format('truetype');
   font-style: normal;

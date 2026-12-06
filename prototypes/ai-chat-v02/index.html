@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="turn-revision.css">
 <link rel="stylesheet" href="review.css">
 <link rel="stylesheet" href="review-search.css">
+<link rel="preload" href="fonts/IBMPlexSans-Regular.otf" as="font" type="font/otf" crossorigin>
 <style>
 @font-face { font-family:'TeXeed Sarasa Light'; src:local('Sarasa Mono SC Light'),local('Sarasa-Mono-SC-Light') }
 @font-face { font-family:'TeXeed Sarasa Regular'; src:local('Sarasa Mono SC'),local('Sarasa-Mono-SC-Regular') }
@@ -24,7 +25,7 @@
  --reading-grabbing:url("assets/ui-cursors/grabbing.svg") 16 18, grabbing;
 }
 * { box-sizing:border-box }
-body { margin:0; background:var(--bg); color:var(--ink); font:var(--font)/1.5 var(--sans) }
+body { margin:0; overflow:hidden; background:var(--bg); color:var(--ink); font:var(--font)/1.5 var(--sans) }
 .pdf-pin-demo .app { margin-left:42%; width:58% }
 .source-pin-demo .app { margin-left:42%; width:58% }
 #source-pin-preview { position:fixed; inset:0 auto 0 0; width:42%; display:grid; grid-template-rows:auto minmax(0,1fr); border-right:1px solid var(--guide) }
@@ -143,8 +144,8 @@ details[open]>summary:before { transform:rotate(90deg) }
 .autoscroll-indicator svg { display:block; width:100%; height:100%; fill:#333; stroke:#333; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round }
 .autoscroll-indicator path { fill:none }
 .thread { --extra-ordinals:0px; margin:0; padding:8px max(0px,calc(26px + 100% - 100cqw)) 22px min(calc(48px + var(--extra-ordinals)),max(0px,calc(100% - 80px))) }
-.thread:has(>.branch-origin-view) { padding-left:24px; padding-right:max(0px,calc(12px + 100% - 100cqw)) }
-.thread:has(>.empty) { padding-inline:20px }
+.thread:has(>.branch-origin-view) { padding:12px 12px 30px 24px }
+.thread:has(>.empty) { padding:45px 12px 35px 24px }
 .turn { margin:0 0 24px }
 .turn:last-child { margin-bottom:0 }
 .question,.answer,.snapshot-scroll { font:var(--reading-font)/var(--reading-line) var(--serif); font-weight:400; font-synthesis:none }
@@ -170,11 +171,11 @@ details[open]>summary:before { transform:rotate(90deg) }
 :root[data-reading-thumb="grabbing"] { cursor:var(--reading-grabbing) }
 :root[data-reading-thumb="pen"] { cursor:var(--reading-pen) }
 :root[data-reading-thumb] * { cursor:inherit!important }
-:is(#reader,#equation-preview .equation-preview-body,.reading-horizontal-rail) {
+:is(#reader,#equation-preview .equation-preview-body,.reading-horizontal-rail,.reading-vertical-rail) {
   --reader-rail:rgba(64,56,56,.25);
   --reader-grip:rgba(249,204,108,.35); --reader-grip-hover:rgba(252,222,160,.55); --reader-grip-active:rgba(249,204,108,.75)
 }
-:root[data-theme="light"] :is(#reader,#equation-preview .equation-preview-body,.reading-horizontal-rail) {
+:root[data-theme="light"] :is(#reader,#equation-preview .equation-preview-body,.reading-horizontal-rail,.reading-vertical-rail) {
   --reader-rail:rgba(216,222,228,.25);
   --reader-grip:rgba(9,105,218,.82); --reader-grip-hover:rgba(5,80,174,.70); --reader-grip-active:rgba(9,105,218,.58)
 }
@@ -185,6 +186,14 @@ details[open]>summary:before { transform:rotate(90deg) }
 :is(#reader,#equation-preview .equation-preview-body)::-webkit-scrollbar-thumb:hover { background:var(--reader-grip-hover) }
 #reader.scroll-active::-webkit-scrollbar-thumb,
 #equation-preview .equation-preview-body.scroll-active::-webkit-scrollbar-thumb { background:var(--reader-grip-active) }
+#reader[data-custom-vertical]::-webkit-scrollbar-track,
+#reader[data-custom-vertical]::-webkit-scrollbar-thumb { visibility:hidden }
+.reading-vertical-rail { position:absolute; right:8px; width:14px; cursor:default; user-select:none;
+  background:var(--reader-rail); touch-action:none; z-index:1 }
+.reading-vertical-rail i { display:block; width:100%; border-radius:2px; background:var(--reader-grip) }
+.reading-vertical-rail i:hover { background:var(--reader-grip-hover) }
+#reader.scroll-active + .reading-vertical-rail i { background:var(--reader-grip-active) }
+.reading-vertical-rail[aria-disabled="true"] i { display:none }
 #reader .has-reading-horizontal-rail::-webkit-scrollbar:horizontal { height:0 }
 .reading-horizontal-rail { position:sticky; left:0; display:block; width:100%; height:12px; overflow:hidden;
   background:var(--reader-rail); cursor:default; user-select:none; touch-action:none }
@@ -216,10 +225,11 @@ details[open]>summary:before { transform:rotate(90deg) }
 .thinking-label { display:inline-flex; align-items:center; gap:7px }
 .thinking-dot { display:inline-block; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid #a8bc9c; border-radius:50%; background:#a8bc9c; animation:thinking-breathe 1.6s ease-in-out infinite }
 @keyframes thinking-breathe { 0%,100%{opacity:.4} 50%{opacity:1} }
-.empty { margin:45px auto 35px; max-width:360px; text-align:center }
-.empty h2 { margin:0 0 12px; font-size:26px; font-weight:600 }
-.empty p { margin:0 0 12px; color:var(--muted); line-height:1.7 }
-.empty p:last-child { text-align:left }
+.empty { text-align:center; font:13px/16.9px var(--reading-face); font-synthesis:none }
+.empty h2 { margin:0; font:26px/33.8px var(--reading-face); font-weight:400 }
+.empty h2 strong { margin-left:1.041px; font-family:'TeXeed Hiragino W6',var(--reading-face); font-weight:400 }
+.empty p { margin:12px 0; color:var(--muted); line-height:16.9px }
+.empty p:last-child { width:min(360px,100%); margin:0 auto; text-align:left }
 .status { grid-row:4; font-size:12px; color:var(--muted); max-height:44px; overflow:auto; margin:6px 0 0; padding:0 var(--text-inset) }
 
 /* Answer typography, formulas and source references. */
@@ -243,9 +253,11 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .same-turn-link { display:inline; margin:0 .2em; padding:0; border:0; border-radius:0; background:none; color:var(--accent); font:inherit; user-select:none }
 .same-turn-link:hover { background:none; text-decoration:underline }
 .branch-origin-view { margin:0; font:var(--reading-font)/var(--reading-line) var(--serif); color:var(--ink) }
-.branch-origin-view button { display:block; margin:0 0 12px; padding:0; color:var(--accent); font:inherit }
-.branch-origin-view button:hover { background:none; text-decoration:underline }
-.branch-origin-view .equation { margin:0; padding:0 }
+.branch-origin-header { display:flex; align-items:center; justify-content:space-between; height:22.9px;
+  margin-bottom:10px; font:13px/16.9px var(--reading-face); color:var(--muted) }
+.branch-origin-header button { order:2; flex:none; width:66px; height:22.9px; margin:0 3px 0 0;
+  padding:0; border:1px solid var(--line); border-radius:4px; font:inherit; color:var(--ink) }
+.branch-origin-view .equation { margin:0; padding:6px 0 6px min(77px,20%); gap:12px }
 .passage blockquote,.rich-text blockquote { border-left:2px solid var(--accent); padding:2px 0 2px 14px; margin:12px 0 16px; color:#d7cabe }
 .passage hr { height:0; border:0; border-top:1px solid var(--line); margin:18px 0 }
 .rich-text { line-height:var(--reading-line) }
@@ -585,7 +597,7 @@ dialog textarea { width:100%; height:220px }
   </nav>
   <div class="branch-children" role="menu" aria-label="下游会话" id="branch-children" hidden></div>
   <div class="search" id="search" hidden><input id="search-input" aria-label="查找当前 AI 对话" placeholder="查找问题和回答"><span id="search-count">0</span><button id="search-prev" aria-label="上一个匹配" disabled>↑</button><button id="search-next" aria-label="下一个匹配" disabled>↓</button></div>
-  <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div></div>
+  <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div><span class="reading-vertical-rail" role="scrollbar" aria-label="纵向阅读滚动条" aria-controls="reader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-disabled="true"><i></i></span></div>
   <div id="status" class="status" role="status" hidden></div>
   <div class="composer-shell">
    <section class="composer-follow-ups" id="composer-follow-ups" aria-label="排队消息" hidden>
@@ -1114,7 +1126,7 @@ function renderTurns(){
  const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
  const turns=current().turns;
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
- $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
+ $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
  if(searchQuery)refreshSearchMatches();
 }
@@ -1373,7 +1385,8 @@ function renderEntries(){
  renderAttachments();
  $('entries').innerHTML=current().entries.map(e=>{
   const id=esc(e.id),protect=running||protectedAnnotation(e);
-  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running||e.sourceLocked?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+id+'" aria-label="移除此引用" '+(protect?'disabled':'')+'>×</button></div>'+
+  const removeLabel=e.sourceLocked||e.isBranchOrigin?'追问出处暂不可删除':'移除此引用';
+  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+id+'" aria-label="'+removeLabel+'" title="'+removeLabel+'" '+(protect?'disabled':'')+'>×</button></div>'+
    '<button class="entry-context-preview" data-preview="'+id+'" aria-expanded="'+!!e.contextExpanded+'">查看上下文</button><div class="entry-context-body" '+(e.contextExpanded?'data-rendered="true">'+snapshotHtml(e):'hidden>')+'</div>'+
    '<textarea class="entry-question" rows="1" data-inline-reference data-question="'+id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea>'+
    '<div class="entry-images">'+inlineCommentImages(e)+'</div></section>';
@@ -1586,7 +1599,7 @@ function branchOriginHtml(source){
  else if(preview?.kind==='image'&&/^(?:https?:|data:image\/(?:png|jpeg|gif|webp);|[^a-zA-Z][^:]*|[a-zA-Z0-9_.-]+\/)/i.test(preview.src))body='<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" src="'+esc(preview.src)+'" alt="'+esc(preview.alt)+'">';
  else if(preview?.kind==='table'&&Array.isArray(preview.rows))body='<div class="table-wrap"><table>'+preview.rows.map((row,i)=>'<tr>'+row.map(cell=>'<'+(i?'td':'th')+'>'+esc(cell)+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>';
  else body=renderRichText(source.quote||'');
- return '<section class="branch-origin-view"><button type="button" id="branch-origin-return">返回原文</button><div class="rich-text">'+body+'</div></section>';
+ return '<section class="branch-origin-view"><header class="branch-origin-header"><button type="button" id="branch-origin-return">返回原文</button><span>追问出处</span></header><div class="rich-text">'+body+'</div></section>';
 }
 function openBranchFrom(ctx){
  if(running||!ctx?.quote.trim())return;const parent=current(),index=parent.turns.findIndex(turn=>turn.id===ctx.turn);if(!canReferenceTurn(parent.turns[index]))return;
@@ -1595,7 +1608,7 @@ function openBranchFrom(ctx){
  const inherited=[...(parent.inheritedContext||[]),...parent.turns.slice(0,index+1).map(turn=>({question:turn.question,answer:window.turnRevision?.snapshot(turn)??turn.answer,annotations:turn.annotations||[],...(turn.decisions?.length?{decisions:turn.decisions}:{})}))];
  const entry={id:crypto.randomUUID(),number:1,title:'追问来源',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,block:null,sourceLocked:true};
  const child={id:crypto.randomUUID(),title:shortTitle(ctx.quote),updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
- state.conversations.push(child);if(!persist()){state.conversations.pop();return;}openConversation(child.id);record('open-branch',{parent:parent.id,source:ctx.block});
+ state.conversations.push(child);if(!persist()){state.conversations.pop();return;}openConversation(child.id);document.querySelector('.app').focus({preventScroll:true});record('open-branch',{parent:parent.id,source:ctx.block});
 }
 function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}
@@ -1603,7 +1616,7 @@ function returnBranchOrigin(){
  if(revealHeadingAncestors(turn,owner()))renderTurns();
  if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner()))
   scrollToReadingTarget(marker()||owner(),'center');
- saveReading();
+ saveReading();document.querySelector('.app').focus({preventScroll:true});
 }
 function revealHeadingAncestors(turn,target){
  const passage=target?.closest('.passage'),answer=passage?.closest('.answer');

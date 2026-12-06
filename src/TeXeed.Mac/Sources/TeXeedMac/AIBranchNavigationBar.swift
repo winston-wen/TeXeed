@@ -48,6 +48,7 @@ import CoreText
     private var hovering = false
     private var palette = Palette(dark: true)
     var horizontalInkOffset: CGFloat = 0.333
+    var attributedLabel: ((NSColor) -> NSAttributedString)?
 
     func apply(_ palette: Palette) {
         self.palette = palette
@@ -103,7 +104,8 @@ import CoreText
         palette.line.withAlphaComponent(opacity).setStroke()
         outline.lineWidth = 1
         outline.stroke()
-        let label = AIBranchNavigationTypography.label(title, size: 13, ink: palette.ink.withAlphaComponent(opacity))
+        let foreground = palette.ink.withAlphaComponent(opacity)
+        let label = attributedLabel?(foreground) ?? AIBranchNavigationTypography.label(title, size: 13, ink: foreground)
         guard let drawing = NSGraphicsContext.current?.cgContext else { return }
         let line = CTLineCreateWithAttributedString(label)
         let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)

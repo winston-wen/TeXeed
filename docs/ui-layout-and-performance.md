@@ -2530,3 +2530,5 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 构建 126 的 AI 会话导航按右停靠「会话关系」、左停靠「上游」「下游」的逻辑顺序布置。搜索开合不搬动导航；上游居中显示来源，下游用依附主窗口的弹层，关系图沿用工作区标签。 [KUMA 导航、焦点与弹层](../tests/performance-baselines/windows-ai-composer-2235abb6/branch-navigation.md) · [Mac、原型和配对样本](../tests/performance-baselines/macos-ai-branch-navigation-20261207/README.md)
 
 构建 127 的 AI 阅读滚动轨在保留外竖槽和内横槽的同时分别依据实际轴向位移高亮。采用全槽圆角滑块和可按住重复翻页的空轨，公式浮窗不接管正文滚轮。 [KUMA 原版与颜色](../tests/performance-baselines/windows-ai-composer-2235abb6/scroll-rails.md) · [Mac、原型和配对样本](../tests/performance-baselines/macos-ai-reading-rails-20261207/README.md)
+
+构建 128 中，空白提示与首轮追问来源布置在阅读文档内，追问标题行独立右停靠返回按钮；来源引用不可删除但可切换是否附带。原型主阅读轨单独接受分页输入，避免平台滚动条同时翻页。 [KUMA 实测](../tests/performance-baselines/windows-ai-composer-2235abb6/conversation-intro.md) · [Mac、原型和配对数据](../tests/performance-baselines/macos-ai-conversation-intro-20261207/README.md)

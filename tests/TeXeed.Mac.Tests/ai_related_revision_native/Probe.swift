@@ -77,8 +77,13 @@ import AppKit
             try await until("persisted parent rendered") { reader.string.contains("独立结论保持原样") }
             try await checkBook()
             try followLink("texeed-branch:")
-            try await until("original formula preview and branch draft reopened") { reader.string.contains("追问出处") && composer.string == "保留子会话草稿" }
-            try followLink("texeed-origin")
+            func returnButton() -> NSButton? {
+                views(pane).compactMap { $0 as? NSButton }.first {
+                    $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
+                }
+            }
+            try await until("original formula preview and branch draft reopened") { returnButton() != nil && composer.string == "保留子会话草稿" }
+            try require(returnButton(), "No real return-to-source button").performClick(nil)
             try await until("branch returns to current primary with actual selection") {
                 guard controller.currentConversationID == "root", reader.string.contains("独立结论保持原样"), reader.selectedRange().length > 0,
                       let storage = reader.textStorage, reader.selectedRange().location < storage.length else { return false }

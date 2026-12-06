@@ -73,6 +73,7 @@ async function main() {
             persist();
         },{child,legacy});
         await page.reload();
+        await page.evaluate(()=>document.fonts.ready);
         assert.equal(await page.locator('#composer').inputValue(),'下游未提交草稿');
         const saved=await page.evaluate(()=>structuredClone(current().branchSource));
         assert.equal(saved.quote,origin.quote);
@@ -109,7 +110,15 @@ async function main() {
                     offset:selection.anchorOffset,visibleColumn:caret.left>=content.left-1&&caret.left<=content.right+1,
                     visibleRow:caret.top>=area.top&&caret.bottom<=area.bottom};
         },quote.length);
+        const early=await observe();
+        // The tab initially instantiates KaTeX and emoji faces. Check the
+        // selected cell immediately and use settled glyph ink for the drift check.
+        await page.evaluate(()=>document.fonts.ready);
         const returned=await observe();
+        assert.equal(early.localX,returned.localX);
+        assert.equal(early.endpoint[1],returned.endpoint[1]);
+        assert.equal(early.owner,true);
+        assert.equal(early.offset,returned.offset);
         if(measure){
             await page.waitForFunction(()=>!!window.tableReturnSample);
             console.log(JSON.stringify({legacy,leftCase,returned,sample:await page.evaluate(()=>window.tableReturnSample)}));

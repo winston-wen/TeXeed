@@ -1,0 +1,70 @@
+{
+  "actions" : [
+    "saved full annotation",
+    "branched from number",
+    "returned to selected original formula"
+  ],
+  "gesture" : {
+    "directMomentumY" : 2208,
+    "maximumX" : 1561.7229882000001,
+    "momentumY" : 2238,
+    "outerY" : 2324,
+    "verticalY" : 2292
+  },
+  "wide" : [
+    {
+      "afterX" : 150,
+      "artworkHeight" : 17.469758373162499,
+      "artworkWidth" : 2268.7229882000001,
+      "beforeX" : 0,
+      "dispatchMs" : 0.071458999999999995,
+      "labelX" : 839.341796875,
+      "netLiveBytes" : 2416,
+      "outerY" : 2324,
+      "paneFormulaLeft" : 128,
+      "paneLabelRight" : 869,
+      "rightGap" : 65,
+      "sameLine" : true,
+      "viewportWidth" : 707,
+      "visibleControls" : 25,
+      "width" : 970,
+      "withWaitMs" : 34.938749999999999
+    },
+    {
+      "afterX" : 300,
+      "artworkHeight" : 17.469758373162499,
+      "artworkWidth" : 2268.7229882000001,
+      "beforeX" : 150,
+      "dispatchMs" : 0.011416000000000001,
+      "labelX" : 489.341796875,
+      "netLiveBytes" : -9008,
+      "outerY" : 2324,
+      "paneFormulaLeft" : 128,
+      "paneLabelRight" : 519,
+      "rightGap" : 65,
+      "sameLine" : true,
+      "viewportWidth" : 357,
+      "visibleControls" : 25,
+      "width" : 620,
+      "withWaitMs" : 37.121416000000004
+    },
+    {
+      "afterX" : 450,
+      "artworkHeight" : 17.469758373162499,
+      "artworkWidth" : 2268.7229882000001,
+      "beforeX" : 300,
+      "dispatchMs" : 0.015625,
+      "labelX" : 839.341796875,
+      "netLiveBytes" : 8032,
+      "outerY" : 2324,
+      "paneFormulaLeft" : 128,
+      "paneLabelRight" : 869,
+      "rightGap" : 65,
+      "sameLine" : true,
+      "viewportWidth" : 707,
+      "visibleControls" : 25,
+      "width" : 970,
+      "withWaitMs" : 33.762791999999997
+    }
+  ]
+}

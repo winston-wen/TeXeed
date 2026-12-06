@@ -254,8 +254,8 @@ private struct AIResizeProbe {
             if model.activeConversationId == parentID { return false }
             try verifyChild(in: model, parent: parentID)
             let child = try conversation(model, id: model.activeConversationId)
-            return child.references.contains { $0.protected && $0.selectionLocked && $0.answerAnchor?.quote == sum }
-                && reader.string.contains("追问出处")
+            return child.references.contains { $0.protected && $0.selected && $0.answerAnchor?.quote == sum }
+                && walk(pane).contains { $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Header" && !$0.isHiddenOrHasHiddenAncestor }
         }
         try await send(childPrompt, composer: composer, window: window, pane: pane)
         try await until("Native branch response was not rendered") { reader.string.contains(childAnswer) }

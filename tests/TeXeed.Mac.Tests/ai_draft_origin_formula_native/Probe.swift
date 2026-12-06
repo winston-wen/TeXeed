@@ -60,6 +60,12 @@ import Darwin
         let container = try require(reader.textContainer, "Missing reading container")
         let quote = "$$" + fixture.longTeX + "$$"
         let childDraft = "这条长公式的首轮草稿"
+        func sourceButton() -> NSButton? {
+            views(pane).compactMap { $0 as? NSButton }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
+            }
+        }
+        func draftOriginVisible() -> Bool { sourceButton() != nil || reader.string.contains("追问出处") }
 
         func formula() -> Formula? {
             var item: Formula?
@@ -113,7 +119,7 @@ import Darwin
         try check(child.branchAnchor?.quote == quote && child.references.contains { $0.protected && $0.answerAnchor?.quote == quote },
                   "The branch source snapshot or protected entry changed")
         _ = try await until("actual child preview") {
-            controller.currentConversationID == child.id && reader.string.contains("追问出处") ? formula().flatMap {
+            controller.currentConversationID == child.id && draftOriginVisible() ? formula().flatMap {
                 $0.group.isResolved ? $0 : nil
             } : nil
         }
@@ -166,8 +172,11 @@ import Darwin
         }
         var result: [String: Any] = ["geometry": geometries]
         if measure { return result }
-        let origin = (reader.string as NSString).range(of: "追问出处")
-        try check(pane.textView(reader, clickedOnLink: "texeed-origin", at: origin.location), "Source link did not dispatch")
+        if let sourceButton = sourceButton() { sourceButton.performClick(nil) }
+        else {
+            let origin = (reader.string as NSString).range(of: "追问出处")
+            try check(pane.textView(reader, clickedOnLink: "texeed-origin", at: origin.location), "Source link did not dispatch")
+        }
         _ = try await until("returned to actual full formula selection") {
             guard controller.currentConversationID == parentID, let source = formula() else { return nil as Bool? }
             return reader.selectedRange() == source.range && composer.string == fixture.draft ? true : nil
@@ -175,7 +184,7 @@ import Darwin
         let reopened = try await model()
         controller.show(root: root, selecting: child.id, snapshot: reopened)
         _ = try await until("reopened first draft and its source") {
-            controller.currentConversationID == child.id && composer.string == childDraft && reader.string.contains("追问出处") ? true : nil
+            controller.currentConversationID == child.id && composer.string == childDraft && draftOriginVisible() ? true : nil
         }
         if !baseline { _ = try await until("reopened formula viewport is usable") { inners().first } }
         let persisted = try require(try await model().conversations.first { $0.id == child.id }, "Lost branch after returning")

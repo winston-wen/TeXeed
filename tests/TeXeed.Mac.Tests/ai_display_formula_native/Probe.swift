@@ -344,11 +344,12 @@ import Darwin
             let child = try await untilValue("persisted branch") { try await notebook().conversations.first { $0.parentConversationId == "formula-width" } }
             try check(child.branchAnchor?.quote == quote && child.references.contains { $0.protected && $0.answerAnchor?.quote == quote },
                       "New conversation lost its full immutable formula source")
-            let origin = try await untilValue("branch return link") {
-                let range = (reader.string as NSString).range(of: "追问出处")
-                return range.location == NSNotFound ? nil : range
+            let returnButton = try await untilValue("branch return link") {
+                views(pane).compactMap { $0 as? NSButton }.first {
+                    $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
+                }
             }
-            try check(pane.textView(reader, clickedOnLink: "texeed-origin", at: origin.location), "Could not return from the formula branch")
+            returnButton.performClick(nil)
             try await until("actual formula selection and viewport after return") {
                 guard let recaptured = formula("wide-display"), let tag = try? number(recaptured.group) else { return false }
                 return reader.selectedRange() == recaptured.range && composer.string == fixture.draft &&

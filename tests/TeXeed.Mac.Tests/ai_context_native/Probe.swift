@@ -567,11 +567,12 @@ import Darwin
                       original.turns.last?.form?.blocks.first { $0.segmentId == "waiting-form" }?
                         .fields.first { $0.id == "clarification" }?.value == "未确认答案",
                       "Follow-up changed the waiting parent, form draft, or source anchor")
-            let origin = try await awaitValue("follow-up source link") {
-                let range = (reader.string as NSString).range(of: "追问出处")
-                return range.location == NSNotFound ? nil : range
+            let returnButton = try await awaitValue("follow-up source link") {
+                views(pane).compactMap { $0 as? NSButton }.first {
+                    $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
+                }
             }
-            try check(pane.textView(reader, clickedOnLink: "texeed-origin", at: origin.location), "Source link did not route")
+            returnButton.performClick(nil)
             _ = try await awaitValue("returned to waiting text") {
                 let range = reader.selectedRange()
                 let content = reader.string as NSString

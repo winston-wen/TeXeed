@@ -1,0 +1,100 @@
+[
+  {
+    "baseline": {
+      "emptyLoadMs": 250.28175,
+      "emptyNetHeap": 5431552,
+      "resizeQueueMs": 15.940292,
+      "visibleControls": 21
+    },
+    "candidate": {
+      "emptyLoadMs": 255.839041,
+      "emptyNetHeap": 5258992,
+      "resizeQueueMs": 15.565916000000016,
+      "visibleControls": 22
+    }
+  },
+  {
+    "candidate": {
+      "emptyLoadMs": 253.424125,
+      "emptyNetHeap": 5254480,
+      "resizeQueueMs": 7.088041999999973,
+      "visibleControls": 22
+    },
+    "baseline": {
+      "emptyLoadMs": 245.814625,
+      "emptyNetHeap": 5426320,
+      "resizeQueueMs": 17.166541999999993,
+      "visibleControls": 21
+    }
+  },
+  {
+    "baseline": {
+      "emptyLoadMs": 267.219666,
+      "emptyNetHeap": 5438096,
+      "resizeQueueMs": 16.173999999999978,
+      "visibleControls": 21
+    },
+    "candidate": {
+      "emptyLoadMs": 275.810083,
+      "emptyNetHeap": 5283888,
+      "resizeQueueMs": 16.162082999999996,
+      "visibleControls": 22
+    }
+  },
+  {
+    "candidate": {
+      "emptyLoadMs": 269.002125,
+      "emptyNetHeap": 5276416,
+      "resizeQueueMs": 14.533209,
+      "visibleControls": 22
+    },
+    "baseline": {
+      "emptyLoadMs": 250.130791,
+      "emptyNetHeap": 5424208,
+      "resizeQueueMs": 23.800250000000005,
+      "visibleControls": 21
+    }
+  },
+  {
+    "baseline": {
+      "emptyLoadMs": 254.165541,
+      "emptyNetHeap": 5423040,
+      "resizeQueueMs": 19.081957999999986,
+      "visibleControls": 21
+    },
+    "candidate": {
+      "emptyLoadMs": 253.009875,
+      "emptyNetHeap": 5258304,
+      "resizeQueueMs": 19.12824999999998,
+      "visibleControls": 22
+    }
+  },
+  {
+    "candidate": {
+      "emptyLoadMs": 251.149125,
+      "emptyNetHeap": 5269952,
+      "resizeQueueMs": 14.198624999999993,
+      "visibleControls": 22
+    },
+    "baseline": {
+      "emptyLoadMs": 247.009334,
+      "emptyNetHeap": 5425440,
+      "resizeQueueMs": 18.76400000000001,
+      "visibleControls": 21
+    }
+  },
+  {
+    "baseline": {
+      "emptyLoadMs": 249.339708,
+      "emptyNetHeap": 5436176,
+      "resizeQueueMs": 23.51925,
+      "visibleControls": 21
+    },
+    "candidate": {
+      "emptyLoadMs": 247.9975,
+      "emptyNetHeap": 5268608,
+      "resizeQueueMs": 14.53449999999998,
+      "visibleControls": 22
+    }
+  }
+]

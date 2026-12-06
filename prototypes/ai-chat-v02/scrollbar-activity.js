@@ -20,12 +20,42 @@
 // reading thumb so its cursor and two-point motion threshold are deterministic.
 (() => {
   const root=document.documentElement,horizontal='.table-wrap,.equation > .math';
-  const rails='#reader,#reader .table-wrap,#reader .equation > .math,#equation-preview .equation-preview-body';
+  const rails='#reader,#reader .table-wrap,#reader .equation > .math,#equation-preview .equation-preview-body,.reading-vertical-rail';
+  const reader=document.getElementById('reader'),verticalRail=reader?.nextElementSibling?.matches('.reading-vertical-rail')?reader.nextElementSibling:null;
   let active=null;
   const inner=new WeakMap();
+  function reflectVertical(){
+    const track=reader.clientHeight,extent=reader.scrollHeight,limit=Math.max(0,extent-track);
+    verticalRail.style.top=reader.offsetTop+'px';verticalRail.style.height=track+'px';
+    const thumb=verticalRail.firstElementChild;
+    if(limit>0&&track){
+      const length=Math.min(track,Math.max(24,track*track/extent));
+      thumb.style.height=length+'px';
+      thumb.style.transform='translateY('+Math.max(0,reader.scrollTop)*(track-length)/limit+'px)';
+    }
+    verticalRail.setAttribute('aria-disabled',String(limit===0));
+    verticalRail.setAttribute('aria-valuemax',String(limit));
+    verticalRail.setAttribute('aria-valuenow',String(Math.round(reader.scrollTop)));
+  }
+  if(verticalRail){
+    // Keep Chrome's scroll gutter for sizing, but do not let its platform
+    // scrollbar repeat a page in parallel with the reader's own page step.
+    reader.dataset.customVertical='';
+    const measure=new ResizeObserver(reflectVertical);
+    measure.observe(reader);
+    const thread=document.getElementById('thread');
+    if(thread)measure.observe(thread);
+    reader.addEventListener('scroll',reflectVertical,{passive:true});
+    reflectVertical();
+  }
   document.addEventListener('wheel',event=>{
     const target=event.target;
     if(target.closest?.('#equation-preview')) { event.preventDefault(); return; }
+    if(verticalRail?.contains(target)) {
+      const step=event.deltaMode===WheelEvent.DOM_DELTA_LINE?48:event.deltaMode===WheelEvent.DOM_DELTA_PAGE?reader.clientHeight:1;
+      if(!event.shiftKey&&event.deltaY){window.cancelReadingRestore?.();reader.scrollTop+=step*event.deltaY;}
+      event.preventDefault();return;
+    }
     const node=target.closest?.(horizontal);
     const dx=event.shiftKey&&!event.deltaX?event.deltaY:event.deltaX;
     if(node&&inner.has(node)&&event.deltaMode===WheelEvent.DOM_DELTA_LINE&&dx&&Math.abs(dx)>=(event.shiftKey?0:Math.abs(event.deltaY))){
@@ -82,6 +112,7 @@
   document.addEventListener('scroll',event=>{if(inner.has(event.target))updateRail(event.target);},true);
   function thumb(node,event) {
     const outer=node.id==='reader';
+    if(outer&&verticalRail&&!verticalRail.contains(event.target))return null;
     if(node.matches(horizontal)){
       const rail=inner.get(node);
       if(!rail||!rail.contains(event.target))return null;
@@ -119,7 +150,7 @@
   }
   document.addEventListener('pointerdown',event=>{
     if(event.button!==0||event.pointerType!=='mouse'||!(event.target instanceof Element))return;
-    const node=event.target.closest(rails),hit=node&&thumb(node,event);
+    const control=event.target.closest(rails),node=control===verticalRail?reader:control,hit=node&&thumb(node,event);
     if(!hit)return;
     reset();
     const marking=!hit.outer&&!!node.closest('#thread.answer-marking .answer');

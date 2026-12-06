@@ -215,11 +215,12 @@ import Darwin
         }
         try check(child.branchAnchor?.quote == quote && child.branchAnchor?.turnId == stopped.id &&
                   child.branchAnchor?.segmentId == selected.segmentId && child.draft.isEmpty, "Follow-up lost its anchor")
-        let origin = try await until("branch return link") {
-            let range = (reader.string as NSString).range(of: "追问出处")
-            return range.location == NSNotFound ? nil : range
+        let returnButton = try await until("branch return link") {
+            views(pane).compactMap { $0 as? NSButton }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
+            }
         }
-        try check(pane.textView(reader, clickedOnLink: "texeed-origin", at: origin.location), "Branch source did not dispatch")
+        returnButton.performClick(nil)
         _ = try await until("branch returned to the original saved selection") {
             let range = reader.selectedRange()
             let content = reader.string as NSString

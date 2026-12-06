@@ -74,6 +74,7 @@ enum ProjectFileRenameConflict: Error {
     var onSettingsRequested: (() -> Void)?
     var onRelationshipRequested: ((AINotebook, String) -> Void)?
     var onOpenConversation: ((String, AIAnswerAnchor?, String?, AINotebook?) -> Void)?
+    var onOpenBranchConversation: ((String, AINotebook) -> Void)?
     var onNavigateFromToolbar: ((String, AIAnswerAnchor?, String?) -> Void)?
     var onNotebookChange: ((AINotebook) -> Void)?
     var currentConversationID: String? { selectedID }
@@ -253,6 +254,7 @@ enum ProjectFileRenameConflict: Error {
         view.onBookmarkAction = { [weak self] action in self?.updateBookmark(action) }
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
         view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
+        view.onBranchPreviewReturn = { [weak self] in self?.openBranchOrigin(fromToolbar: true) }
         view.onBranchUpstream = { [weak self] in self?.openBranchOrigin(fromToolbar: true) }
         view.onBranchDownstream = { [weak self] in self?.select($0, fromToolbar: true) }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
@@ -1050,10 +1052,11 @@ enum ProjectFileRenameConflict: Error {
                 if let onOpenConversation {
                     guard let child = result.branchConversationId else { throw BridgeError(message: "找不到新开的追问会话。") }
                     apply(result, selection: id, replaceDraft: false)
-                    onOpenConversation(child, nil, nil, result)
+                    if let onOpenBranchConversation { onOpenBranchConversation(child, result) }
+                    else { onOpenConversation(child, nil, nil, result) }
                 } else {
                     apply(result)
-                    view.focusComposer()
+                    focusProjectWindow()
                 }
             } catch { alert(error) }
         }

@@ -190,12 +190,12 @@ private struct NativeAIRichProbe {
             let state = try await notebook(root)
             let child = try conversation(state, state.activeConversationId)
             return child.parentConversationId == parentID && child.branchAnchor?.quote.contains(#"\frac{a}{b}=c"#) == true
-                && reader.string.contains("追问出处")
+                && walk(pane).contains { $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Header" && !$0.isHiddenOrHasHiddenAncestor }
         }
         let created = try await notebook(root)
         let childID = created.activeConversationId
         let child = try conversation(created, childID)
-        try check(child.references.contains(where: { $0.protected && $0.selectionLocked }),
+        try check(child.references.contains(where: { $0.protected && $0.selected }),
                   "The first native branch prompt can lose the selected formula")
         if requireRichSource {
             try await until("pre-send origin is a native rendered formula") {

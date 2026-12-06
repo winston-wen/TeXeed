@@ -575,6 +575,9 @@ import UniformTypeIdentifiers
         controller.onOpenConversation = { [weak self] id, anchor, owner, snapshot in
             self?.openAIConversation(id, revealing: anchor, owner: owner, snapshot: snapshot)
         }
+        controller.onOpenBranchConversation = { [weak self] id, snapshot in
+            self?.openAIConversation(id, snapshot: snapshot, focusWorkspace: true)
+        }
         controller.onNavigateFromToolbar = { [weak self] id, anchor, owner in
             self?.openAIConversation(id, revealing: anchor, owner: owner, focusWorkspace: true)
         }

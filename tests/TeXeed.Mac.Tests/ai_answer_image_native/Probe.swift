@@ -309,15 +309,15 @@ import Darwin
             try await notebook().conversations.first { $0.parentConversationId == "root" }
         }
         try checkAnchor(branch.branchAnchor, against: localWithoutAlt)
-        try check(branch.turns.isEmpty && branch.references.contains { $0.protected && $0.selectionLocked },
+        try check(branch.turns.isEmpty && branch.references.contains { $0.protected && $0.selected },
                   "The new branch can discard its unsent image source")
-        let origin = try await awaitValue("branch origin plus native image") {
-            let range = (reader.string as NSString).range(of: "追问出处")
-            return range.location != NSNotFound && locate(localWithoutAlt) != nil ? range : nil
+        let back = try await awaitValue("branch return button plus native image") {
+            guard locate(localWithoutAlt) != nil else { return nil as NSButton? }
+            return views(pane).compactMap { $0 as? NSButton }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.DraftOrigin.Return" && !$0.isHiddenOrHasHiddenAncestor
+            }
         }
-        try center(origin, reader: reader, scroll: scroll)
-        try check(pane.textView(reader, clickedOnLink: "texeed-origin", at: origin.location),
-                  "The native branch source link did not reach the conversation controller")
+        back.performClick(nil)
         try await until("back at original source image in the viewport") {
             guard let original = locate(localWithoutAlt), let box = try? glyphBox(original.range, reader: reader) else { return false }
             return composer.string == fixture.draft && scroll.documentVisibleRect.contains(NSPoint(x: box.midX, y: box.midY))

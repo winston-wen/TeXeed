@@ -120,6 +120,7 @@ enum AIKeychain {
     var onBookmarkAction: ((AIBookmarkAction) -> Void)?
     var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
+    var onBranchPreviewReturn: (() -> Void)?
     var onBranchUpstream: (() -> Void)?
     var onBranchDownstream: ((String) -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
@@ -144,7 +145,8 @@ enum AIKeychain {
     private var searchQuery: WindowsOrdinalQuery?
     private var searchMatches: [String] = []
     private var searchIndex = 0
-    private var emptyIntro: NSStackView?
+    private var emptyIntro: AIEmptyConversationPrompt?
+    private var draftOriginHeader: AIConversationOriginHeader?
     private let foldOverlay = AITurnFoldOverlay()
     private weak var revisionSurface: AIRevisionPanel?
     private var revisionResize: Task<Void, Never>?
@@ -1269,6 +1271,7 @@ enum AIKeychain {
     @objc private func readingSizeChanged() {
         if historyRevealPending { revealHistoryRow() }
         if let revisionSurface { scheduleRevisionResize(revisionSurface) }
+        layoutConversationIntroduction()
         scheduleReadingLaneRefresh()
         if hasDisplayFormulaRows { schedulePracticeLayout() }
         guard followsLiveReply, readingResize == nil else { return }
@@ -1575,13 +1578,32 @@ enum AIKeychain {
             answerDividers.append((NSRange(location: start, length: 1), footer))
             append("\n", [.paragraphStyle: dividerStyle, .texeedBranchMarker: true])
         }
-        if let anchor = current?.branchAnchor {
+        if let anchor = current?.branchAnchor, showingDraftOrigin {
+            // TextKit discards spacing before its very first paragraph. Give the
+            // separately mounted header one empty visual line, omitted by copy.
+            let slot = NSMutableParagraphStyle()
+            slot.minimumLineHeight = AIConversationOriginHeader.contentTop - transcript.textContainerOrigin.y
+            slot.maximumLineHeight = slot.minimumLineHeight
+            append("\n", [.font: bodyFont, .paragraphStyle: slot, .texeedBranchMarker: true])
+            let paragraph = NSMutableParagraphStyle()
+            let isDisplay = anchor.previewKind == "formula" &&
+                (anchor.previewNumber != nil || anchor.quote.hasPrefix("$$") || anchor.quote.hasPrefix("\\["))
+            paragraph.minimumLineHeight = AIReadingTypography.lineHeight
+            paragraph.firstLineHeadIndent = isDisplay ? 97 : 20
+            paragraph.headIndent = paragraph.firstLineHeadIndent
+            paragraph.tailIndent = -8
+            paragraph.paragraphSpacing = 30
+            var source = body
+            source[.paragraphStyle] = paragraph
+            appendQuotedPreview(anchor, to: result, attributes: source, scrollDisplay: true)
+        } else if let anchor = current?.branchAnchor, current?.turns.isEmpty == true, pendingQuestion == nil {
+            // Older stores can contain a sent timestamp and the retained snapshot
+            // without an associated first-turn record.
             var link = metadata
             link[.link] = "texeed-origin"
             link[.foregroundColor] = palette.accent
             append("追问出处  →\n", link)
-            appendQuotedPreview(anchor, to: result, attributes: body,
-                                scrollDisplay: current?.showsUnsentBranchOrigin == true && acceptedTurnID == nil)
+            appendQuotedPreview(anchor, to: result, attributes: body)
             append("\n\n", body)
         }
         var renderedAcceptedTurn = false
@@ -1851,34 +1873,42 @@ enum AIKeychain {
         storage.addAttribute(.attachment, value: spacer(size), range: range)
     }
 
+    private var showingDraftOrigin: Bool {
+        current?.showsUnsentBranchOrigin == true && current?.branchAnchor != nil &&
+            acceptedTurnID == nil && pendingQuestion == nil
+    }
+
     private func updateEmptyIntro() {
-        let visible = current?.turns.isEmpty == true && current?.branchAnchor == nil && pendingQuestion == nil && retryingTurn == nil
-        guard visible else { emptyIntro?.isHidden = true; return }
-        if emptyIntro == nil {
-            let headline = NSTextField(labelWithString: "AI 对话")
-            headline.font = .systemFont(ofSize: 26, weight: .semibold)
-            let caption = NSTextField(labelWithString: "从一个问题，或一处圈点开始。")
-            let hint = NSTextField(wrappingLabelWithString: "在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。")
-            hint.maximumNumberOfLines = 0
-            let intro = NSStackView(views: [headline, caption, hint])
-            intro.orientation = .vertical
-            intro.alignment = .centerX
-            intro.spacing = 12
-            intro.translatesAutoresizingMaskIntoConstraints = false
-            readerSurface.addSubview(intro, positioned: .above, relativeTo: reading)
-            NSLayoutConstraint.activate([
-                intro.centerXAnchor.constraint(equalTo: readerSurface.centerXAnchor, constant: 6),
-                intro.topAnchor.constraint(equalTo: readerSurface.topAnchor, constant: 45),
-                intro.widthAnchor.constraint(lessThanOrEqualTo: readerSurface.widthAnchor, constant: -36),
-                intro.widthAnchor.constraint(lessThanOrEqualToConstant: 360),
-                hint.widthAnchor.constraint(lessThanOrEqualTo: intro.widthAnchor)
-            ])
+        let visible = current?.turns.isEmpty == true && current?.branchAnchor == nil &&
+            pendingQuestion == nil && retryingTurn == nil
+        if visible, emptyIntro == nil {
+            let intro = AIEmptyConversationPrompt()
+            transcript.addSubview(intro)
             emptyIntro = intro
         }
-        emptyIntro?.isHidden = false
-        for (index, field) in (emptyIntro?.arrangedSubviews ?? []).enumerated() {
-            (field as? NSTextField)?.textColor = index == 0 ? palette.ink : palette.muted
+        if showingDraftOrigin, draftOriginHeader == nil {
+            let header = AIConversationOriginHeader { [weak self] in self?.onBranchPreviewReturn?() }
+            transcript.addSubview(header)
+            draftOriginHeader = header
         }
+        emptyIntro?.isHidden = !visible
+        draftOriginHeader?.isHidden = !showingDraftOrigin
+        layoutConversationIntroduction()
+    }
+
+    private func layoutConversationIntroduction() {
+        guard !historyOnly, emptyIntro != nil || draftOriginHeader != nil else { return }
+        let width = reading.contentSize.width
+        guard width > 0 else { return }
+        if let emptyIntro, !emptyIntro.isHidden {
+            emptyIntro.fit(width: width, palette: palette)
+            if transcript.minSize.height != emptyIntro.frame.height {
+                transcript.minSize.height = emptyIntro.frame.height
+            }
+        } else if transcript.minSize.height != 0 {
+            transcript.minSize.height = 0
+        }
+        if let draftOriginHeader, !draftOriginHeader.isHidden { draftOriginHeader.fit(width: width, palette: palette) }
     }
 
     private func foldTextRect(_ range: NSRange, line: Bool = false) -> NSRect? {

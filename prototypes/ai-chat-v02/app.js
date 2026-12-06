@@ -283,7 +283,7 @@ function renderTurns(){
  const pos=$('reader').scrollTop,revisionFocus=window.turnRevision?.focusState();
  const turns=current().turns;
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
- $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI 对话</h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
+ $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2>AI <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
  enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
  if(searchQuery)refreshSearchMatches();
 }
@@ -542,7 +542,8 @@ function renderEntries(){
  renderAttachments();
  $('entries').innerHTML=current().entries.map(e=>{
   const id=esc(e.id),protect=running||protectedAnnotation(e);
-  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running||e.sourceLocked?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+id+'" aria-label="移除此引用" '+(protect?'disabled':'')+'>×</button></div>'+
+  const removeLabel=e.sourceLocked||e.isBranchOrigin?'追问出处暂不可删除':'移除此引用';
+  return '<section class="entry" data-entry="'+id+'"><div class="entry-head"><input type="checkbox" aria-label="选择圈点 '+e.number+'" data-select="'+id+'" '+(e.selected?'checked':'')+(running?' disabled':'')+'><span class="entry-title" title="'+esc(e.title)+'">#'+e.number+' · '+esc(e.title)+'</span><button class="entry-remove" data-remove="'+id+'" aria-label="'+removeLabel+'" title="'+removeLabel+'" '+(protect?'disabled':'')+'>×</button></div>'+
    '<button class="entry-context-preview" data-preview="'+id+'" aria-expanded="'+!!e.contextExpanded+'">查看上下文</button><div class="entry-context-body" '+(e.contextExpanded?'data-rendered="true">'+snapshotHtml(e):'hidden>')+'</div>'+
    '<textarea class="entry-question" rows="1" data-inline-reference data-question="'+id+'" aria-label="圈点 '+e.number+' 的单独说明" '+(running?'disabled':'')+'>'+esc(e.question)+'</textarea>'+
    '<div class="entry-images">'+inlineCommentImages(e)+'</div></section>';
@@ -755,7 +756,7 @@ function branchOriginHtml(source){
  else if(preview?.kind==='image'&&/^(?:https?:|data:image\/(?:png|jpeg|gif|webp);|[^a-zA-Z][^:]*|[a-zA-Z0-9_.-]+\/)/i.test(preview.src))body='<img class="zoomable-image" tabindex="0" role="button" aria-haspopup="dialog" src="'+esc(preview.src)+'" alt="'+esc(preview.alt)+'">';
  else if(preview?.kind==='table'&&Array.isArray(preview.rows))body='<div class="table-wrap"><table>'+preview.rows.map((row,i)=>'<tr>'+row.map(cell=>'<'+(i?'td':'th')+'>'+esc(cell)+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>';
  else body=renderRichText(source.quote||'');
- return '<section class="branch-origin-view"><button type="button" id="branch-origin-return">返回原文</button><div class="rich-text">'+body+'</div></section>';
+ return '<section class="branch-origin-view"><header class="branch-origin-header"><button type="button" id="branch-origin-return">返回原文</button><span>追问出处</span></header><div class="rich-text">'+body+'</div></section>';
 }
 function openBranchFrom(ctx){
  if(running||!ctx?.quote.trim())return;const parent=current(),index=parent.turns.findIndex(turn=>turn.id===ctx.turn);if(!canReferenceTurn(parent.turns[index]))return;
@@ -764,7 +765,7 @@ function openBranchFrom(ctx){
  const inherited=[...(parent.inheritedContext||[]),...parent.turns.slice(0,index+1).map(turn=>({question:turn.question,answer:window.turnRevision?.snapshot(turn)??turn.answer,annotations:turn.annotations||[],...(turn.decisions?.length?{decisions:turn.decisions}:{})}))];
  const entry={id:crypto.randomUUID(),number:1,title:'追问来源',question:'',selected:true,state:'待提交',sources:[],pdf:[],quote:ctx.quote,preview:ctx.preview?.kind==='image'?ctx.preview:undefined,block:null,sourceLocked:true};
  const child={id:crypto.randomUUID(),title:shortTitle(ctx.quote),updatedAt:new Date().toISOString(),turns:[],entries:[entry],next:2,draft:'',permission:parent.permission||'完全访问',model:conversationModel(parent),effort:conversationEffort(parent),branchSource:source,inheritedContext:clone(inherited)};
- state.conversations.push(child);if(!persist()){state.conversations.pop();return;}openConversation(child.id);record('open-branch',{parent:parent.id,source:ctx.block});
+ state.conversations.push(child);if(!persist()){state.conversations.pop();return;}openConversation(child.id);document.querySelector('.app').focus({preventScroll:true});record('open-branch',{parent:parent.id,source:ctx.block});
 }
 function returnBranchOrigin(){
  const child=current(),source=child.branchSource,parent=source&&state.conversations.find(c=>c.id===source.parentId),turn=parent?.turns.find(t=>t.id===source.turn);if(!parent||!turn){status('原会话或来源已不存在。');return;}
@@ -772,7 +773,7 @@ function returnBranchOrigin(){
  if(revealHeadingAncestors(turn,owner()))renderTurns();
  if(!revealRevisedTableEndpoint(turn,source,marker()?.closest('.passage')||$(source.endBlock)||owner()))
   scrollToReadingTarget(marker()||owner(),'center');
- saveReading();
+ saveReading();document.querySelector('.app').focus({preventScroll:true});
 }
 function revealHeadingAncestors(turn,target){
  const passage=target?.closest('.passage'),answer=passage?.closest('.answer');

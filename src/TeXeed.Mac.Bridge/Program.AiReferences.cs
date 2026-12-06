@@ -93,8 +93,6 @@ internal static partial class Program
                     var edits = drafts.Select(draft =>
                     {
                         var target = FindReferenceEntry(conversation, draft.Id);
-                        if (draft.Selected == false && AiSessionExcerptReferences.IsBranchOrigin(conversation, target) && conversation.Turns.Count == 0)
-                            throw new InvalidOperationException("来源随追问首轮保留。");
                         AiPastedImage[]? images = null;
                         if (draft.AddedImages is { Length: > 0 } added)
                         {
@@ -112,9 +110,6 @@ internal static partial class Program
                     break;
                 }
                 var entry = FindReferenceEntry(conversation, request.ReferenceId);
-                if (AiSessionExcerptReferences.IsBranchOrigin(conversation, entry) &&
-                    conversation.Turns.Count == 0 && request.ReferenceSelected == false)
-                    throw new InvalidOperationException("来源随追问首轮保留。");
                 if (request.Text is { } text) entry.Question = ValidateDraft(text);
                 if (request.ReferenceSelected is { } selected) entry.ReferenceSelected = selected;
                 if (request.Annotation?.Images is { } images)
@@ -452,7 +447,7 @@ internal static partial class Program
         return new
         {
             entry.Id, entry.Title, Text = entry.Question, Selected = entry.ReferenceSelected, Protected = origin, OwnerId = ownerId, ReadingNumber = readingNumber,
-            SelectionLocked = origin && conversation.Turns.Count == 0, SourceConversationId = source?.Id,
+            SelectionLocked = false, SourceConversationId = source?.Id,
             entry.AnswerAnchor, CitationHistory = citationHistory, entry.Sources, PdfPath = pdfPath,
             PdfRevision = entry.PdfBlocks.Count > 0 ? entry.PdfRevision : null,
             PdfBlocks = entry.PdfBlocks.Select(block => new { block.Page, block.X, block.Y, block.Width, block.Height, block.PointX, block.PointY }),
