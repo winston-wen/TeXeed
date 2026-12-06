@@ -4,10 +4,22 @@ import AppKit
 @MainActor enum TabGripCapture {
     static var source: PDFDockTab?
     static var payload: String?
+    static var bitmapCount = 0
+    static var imageCount = 0
+    static var componentCount = 0
+    static var dragFrame: NSRect?
+    static var dragLocation: NSPoint?
 
-    static func begin(_ tab: PDFDockTab, pasteboard: NSPasteboardItem) {
+    static func begin(_ tab: PDFDockTab, item: NSDraggingItem, event: NSEvent) {
         source = tab
-        payload = pasteboard.string(forType: AdditionalPDFDocks.dragType)
+        payload = (item.item as? NSPasteboardItem)?.string(forType: AdditionalPDFDocks.dragType)
+        dragFrame = item.draggingFrame
+        dragLocation = event.locationInWindow
+        let components = item.imageComponents ?? []
+        let images = components.compactMap { $0.contents as? NSImage }
+        imageCount = images.count
+        componentCount = components.count
+        bitmapCount = images.flatMap(\.representations).filter { $0 is NSBitmapImageRep }.count
     }
 }
 
@@ -21,6 +33,8 @@ extension DockFocusProbe {
         let firstSource = WorkspaceView.sourceTabKey(firstPDF)
         let secondSource = WorkspaceView.sourceTabKey(secondPDF)
         let docks = workspace.additionalDocks
+        let expectBitmap = CommandLine.arguments.contains("--expect-tab-bitmap")
+        let expectNoImage = CommandLine.arguments.contains("--expect-no-tab-image")
         try await compile(firstPDF, pages: 1, workspace: workspace, app: app, delegate: delegate)
         workspace.onOpenAsEntry?(secondPDF)
         try await compile(secondPDF, pages: 2, workspace: workspace, app: app, delegate: delegate)
@@ -74,6 +88,11 @@ extension DockFocusProbe {
                       "Mouse at \(start) hit \(type(of: actual)) \(actual.frame); expected \(type(of: source)) \(source.frame)")
             TabGripCapture.source = nil
             TabGripCapture.payload = nil
+            TabGripCapture.bitmapCount = 0
+            TabGripCapture.imageCount = 0
+            TabGripCapture.componentCount = 0
+            TabGripCapture.dragFrame = nil
+            TabGripCapture.dragLocation = nil
             let release = try pointer(.leftMouseUp, landing ?? start)
             app.postEvent(release, atStart: true)
             if let landing { app.postEvent(try pointer(.leftMouseDragged, landing), atStart: true) }
@@ -83,6 +102,13 @@ extension DockFocusProbe {
             app.discardEvents(matching: [.leftMouseDragged, .leftMouseUp], before: nil)
             if let tab = TabGripCapture.source {
                 try check(TabGripCapture.payload == tab.tabKey, "Wrong workspace tab in the drag pasteboard")
+                if expectBitmap || expectNoImage {
+                    try check(TabGripCapture.dragFrame == tab.bounds && TabGripCapture.dragLocation == landing,
+                              "Changing drag imagery changed its frame or pointer")
+                    try check(expectNoImage ? TabGripCapture.componentCount == 0 :
+                              TabGripCapture.imageCount == 1 && TabGripCapture.bitmapCount == 1,
+                              "The AppKit item did not carry the expected bitmap/no-image state")
+                }
             }
             return TabGripCapture.source
         }
@@ -113,7 +139,8 @@ extension DockFocusProbe {
             let immediateMs = milliseconds(since: start)
             try await Task.sleep(for: .milliseconds(410))
             workspace.layoutSubtreeIfNeeded()
-            return ["started": started != nil, "launchMs": launchMs, "syncThroughDropMs": immediateMs,
+            return ["started": started != nil, "dragBitmapCount": TabGripCapture.bitmapCount,
+                    "dragComponentCount": TabGripCapture.componentCount, "launchMs": launchMs, "syncThroughDropMs": immediateMs,
                     "settledMs": milliseconds(since: start), "netLiveMallocBytes": heapInUse() - beforeBytes,
                     "baseFocusBefore": focusedBefore, "controlsBefore": beforeControls, "visibleControls": visibleControls()]
         }

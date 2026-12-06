@@ -1,0 +1,95 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "source": "Windows 隔离桌面真机 WPF 探针；从 Windows Codex 已完成的结果整理，未复制远端原始 JSON。",
+  "chatTurn": "01a24bb5-0843-73c2-a0f5-f4cc21305837",
+  "windowWidthHeightDIP": [
+    1150,
+    700
+  ],
+  "controls": {
+    "leftSourceTab": [
+      299,
+      44.5,
+      118.31,
+      32
+    ],
+    "rightSourceTab": [
+      737.923,
+      44.5,
+      117.083,
+      32
+    ],
+    "leftStatus": [
+      296,
+      672,
+      436.923,
+      28
+    ],
+    "rightStatus": [
+      734.923,
+      672,
+      415.077,
+      28
+    ],
+    "leftLog": [
+      296,
+      466,
+      436.923,
+      206
+    ],
+    "rightLog": [
+      734.923,
+      466,
+      415.077,
+      206
+    ],
+    "leftFullLogTab": [
+      346,
+      467,
+      76,
+      29.29
+    ],
+    "rightFullLogTab": [
+      784.923,
+      467,
+      76,
+      29.29
+    ],
+    "leftFirstLogLine": [
+      308,
+      507,
+      341.38,
+      12.88
+    ],
+    "rightFirstLogLine": [
+      746.923,
+      507,
+      341.38,
+      12.88
+    ],
+    "rightStatusToggle": [
+      744.923,
+      673,
+      290.05,
+      27
+    ]
+  },
+  "clickSourceWhileExpanded": [
+    "LeftSourceView",
+    "RightSourceView",
+    "LeftSourceView"
+  ],
+  "clickRightStatus": [
+    {
+      "owner": "RightSourceView",
+      "expanded": false
+    },
+    {
+      "owner": "RightSourceView",
+      "expanded": true
+    }
+  ],
+  "rightStatusKeyboardFocus": "ToggleButton",
+  "rightStatus": "编译成功 · main.tex · xelatex · 2.5s"
+}

@@ -20,7 +20,7 @@ final class PDFPreview: NSView {
     var onInverse: ((Int, Double, Double) -> Void)?
     var onUserScroll: (() -> Void)?
     var onUserInteraction: (() -> Void)?
-    var onKeyboardNavigationRequested: (() -> Void)?
+    var onReadingNavigationRequested: (() -> Void)?
     var onHorizontalKeyboardScroll: (() -> Void)?
     struct ActiveInput {
         let isCurrent: () -> Bool
@@ -98,6 +98,7 @@ final class PDFPreview: NSView {
     private var adjustingViewport = false
     private var settingPreviewScale = false
     private weak var paddedScroll: NSScrollView?
+    private let scrollerCorner = PDFOverlayScrollerCorner()
     private var ordinaryInsets = NSEdgeInsets()
     private var ordinaryScrollerInsets = NSEdgeInsets()
     private var automaticInsets = true
@@ -382,7 +383,7 @@ final class PDFPreview: NSView {
             pendingReadingState = nil
             presentingInitialCrop = false
             onUserInteraction?()
-            onKeyboardNavigationRequested?()
+            onReadingNavigationRequested?()
         }
         viewer.didScrollFromKeyboard = { [weak self] claimsReading in
             guard let self else { return }
@@ -872,6 +873,7 @@ final class PDFPreview: NSView {
     }
 
     private func releaseViewportPadding() {
+        scrollerCorner.detach()
         if let scroll = paddedScroll {
             scroll.contentInsets = ordinaryInsets
             scroll.scrollerInsets = ordinaryScrollerInsets
@@ -963,6 +965,7 @@ final class PDFPreview: NSView {
         if !NSEdgeInsetsEqual(scroll.scrollerInsets, scrollerInsets) {
             scroll.scrollerInsets = scrollerInsets
         }
+        scrollerCorner.update(in: scroll)
     }
 
     private func restoreViewportAnchor(_ anchor: ViewportAnchor, followViewportCenter: Bool = false) {
@@ -1084,6 +1087,7 @@ final class PDFPreview: NSView {
             secondaryMenu?.cancel()
             secondaryPress = nil
             if event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
+                onReadingNavigationRequested?()
                 discardAnnotationSelection(outside: windowPoint)
                 let press = SecondaryPress(event: event, document: viewer.document, location: sourceLocation(at: windowPoint))
                 secondaryPress = press

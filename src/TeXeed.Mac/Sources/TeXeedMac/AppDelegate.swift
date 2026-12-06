@@ -1004,7 +1004,7 @@ import UniformTypeIdentifiers
     private func wirePDFAnnotations(_ preview: PDFPreview, for mainPath: String?) {
         preview.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
         preview.onEditPendingAnnotation = { [weak self] id, pin in self?.openPDFAnnotationPin(id, at: pin) }
-        preview.onKeyboardNavigationRequested = { [weak self] in
+        preview.onReadingNavigationRequested = { [weak self] in
             guard let self, let mainPath, state.mainPath == mainPath else { return }
             syncTask?.cancel()
         }

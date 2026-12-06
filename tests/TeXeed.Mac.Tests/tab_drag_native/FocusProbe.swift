@@ -37,7 +37,11 @@ import PDFKit
         let window = HiddenDockWindow(contentRect: CGRect(x: -30000, y: -30000, width: 1500, height: 960),
                                       styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         UserDefaults.standard.set(false, forKey: "live")
+#if NATIVE_TAB_IMAGE_FIXTURE
+        let delegate = AppDelegate(window: window, displayPrefersCurrentGrid: { _ in false })
+#else
         let delegate = AppDelegate(window: window)
+#endif
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         window.setContentSize(NSSize(width: 1500, height: 960))
         let document = URL(fileURLWithPath: CommandLine.arguments[2]).standardizedFileURL.resolvingSymlinksInPath()

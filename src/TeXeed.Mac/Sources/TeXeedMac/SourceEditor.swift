@@ -1014,6 +1014,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     let textView: EditorTextView
     let scrollView: EditorScrollView
     let ruler: SourceLineRuler
+    private lazy var sourceCanvas = SourceScrollCanvas(frame: textView.frame)
     var viewportChanged: (() -> Void)?
     private(set) var lineStarts = [0]
     private(set) var isLoading = false
@@ -1077,7 +1078,11 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.setAccessibilityLabel("源码编辑器")
 
         scrollView.contentView = SourceNavigationClipView(frame: scrollView.contentView.frame)
-        scrollView.documentView = textView
+        showScrollDocument(live: false)
+        layoutManager.onSourceLayoutComplete = { [weak scrollView] in
+            guard scrollView?.documentView is SourceScrollCanvas else { return }
+            scrollView?.needsLayout = true
+        }
         scrollView.userInteraction = { [weak textView] in textView?.userInteraction?(nil) }
         NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.willStartLiveScrollNotification, object: scrollView)
         NotificationCenter.default.addObserver(self, selector: #selector(userDidScroll), name: NSScrollView.didLiveScrollNotification, object: scrollView)
@@ -1151,6 +1156,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         let previous = previouslyPresentedMarkdown
         previouslyPresentedMarkdown = nil
         scrollView.rulersVisible = !enabled
+        showScrollDocument(live: enabled)
         updateMarkdownInset(live: enabled)
         if enabled {
             layoutManager.clear(in: storage)
@@ -1232,13 +1238,28 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.window?.makeFirstResponder(textView)
     }
 
+    private func showScrollDocument(live: Bool) {
+        let canvas = !live && !path.isEmpty
+        let previous = textView.window
+        let focused = previous?.firstResponder === textView
+        textView.removeFromSuperview()
+        if canvas {
+            sourceCanvas.source = textView
+            sourceCanvas.addSubview(textView)
+            textView.setFrameOrigin(.zero)
+        }
+        scrollView.documentView = canvas ? sourceCanvas : textView
+        if focused { previous?.makeFirstResponder(textView) }
+    }
+
     func setWrap(_ enabled: Bool) {
         preferredWrap = enabled
         let wrapped = enabled || isPresentingMarkdown
+        textView.autoresizingMask = wrapped && (isPresentingMarkdown || path.isEmpty) ? [.width] : []
+        (scrollView.documentView as? SourceScrollCanvas)?.wraps = wrapped
         guard wrapsLines != wrapped else { return }
         wrapsLines = wrapped
         textView.isHorizontallyResizable = !wrapped
-        textView.autoresizingMask = wrapped ? [.width] : []
         container.widthTracksTextView = wrapped
         container.containerSize = NSSize(width: wrapped ? max(scrollView.contentSize.width, 1) : CGFloat.greatestFiniteMagnitude,
                                          height: CGFloat.greatestFiniteMagnitude)
@@ -1420,6 +1441,9 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     }
 
     @objc private func viewportDidChange(_ notification: Notification) {
+        if let canvas = scrollView.documentView as? SourceScrollCanvas, canvas.viewportSize != scrollView.contentView.bounds.size {
+            scrollView.needsLayout = true
+        }
         if isPresentingMarkdown { updateMarkdownInset(live: true) }
         markdownPresentation?.viewportChanged()
         viewportChanged?()
@@ -1540,8 +1564,54 @@ private final class SourceNavigationClipView: NSClipView {
 }
 
 @MainActor
+private final class SourceScrollCanvas: NSView, TeXeedWindowContextMenu {
+    weak var source: EditorTextView?
+    var wraps = true
+    private(set) var viewportSize: NSSize = .zero
+    override var isFlipped: Bool { true }
+
+    func updateExtent(in scroll: NSScrollView) {
+        guard let source, let manager = source.layoutManager, let container = source.textContainer,
+              let count = source.textStorage?.length else { return }
+        let viewport = scroll.contentView.bounds.size
+        viewportSize = viewport
+        let gutter = scroll.rulersVisible ? (scroll.verticalRulerView?.ruleThickness ?? 0) : 0
+        let width = max(1, viewport.width - gutter)
+        if wraps, abs(source.frame.width - width) > 0.5 {
+            source.setFrameSize(NSSize(width: width, height: source.frame.height))
+        }
+        var height = source.frame.height
+        // Only use finished TextKit fragments; never force end-to-end layout to compute a scrollbar.
+        if count > 0, manager.firstUnlaidCharacterIndex() >= count {
+            let last: NSRect
+            if manager.extraLineFragmentTextContainer === container, manager.extraLineFragmentRect.height > 0 {
+                last = manager.extraLineFragmentRect
+            } else if manager.firstUnlaidGlyphIndex() > 0 {
+                last = manager.lineFragmentRect(forGlyphAt: manager.firstUnlaidGlyphIndex() - 1,
+                                                effectiveRange: nil, withoutAdditionalLayout: true)
+            } else {
+                last = .zero
+            }
+            if last.minY > 0 { height = max(height, last.minY + viewport.height) }
+        }
+        let extent = NSSize(width: wraps ? width : max(width, source.frame.width), height: height)
+        if frame.size != extent { setFrameSize(extent) }
+    }
+
+    override func mouseDown(with event: NSEvent) { source?.mouseDown(with: event) }
+    override func menu(for event: NSEvent) -> NSMenu? { source?.menu(for: event) }
+    func prepareWindowContextMenu(for event: NSEvent) { source?.prepareWindowContextMenu(for: event) }
+    func windowContextMenu(at point: NSPoint) -> NSMenu? { source?.windowContextMenu(at: point) }
+}
+
+@MainActor
 private final class EditorScrollView: NSScrollView {
     var userInteraction: (() -> Void)?
+
+    override func layout() {
+        super.layout()
+        (documentView as? SourceScrollCanvas)?.updateExtent(in: self)
+    }
 
     override func scrollWheel(with event: NSEvent) {
         userInteraction?()
@@ -1758,6 +1828,18 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         userInteraction?(event)
         if usesTeXCompletion, event.buttonNumber == 2 { beginCaretGesture(event, additive: false) }
         else { super.otherMouseDown(with: event) }
+    }
+
+    override func scrollToEndOfDocument(_ sender: Any?) {
+        guard let scroll = enclosingScrollView, scroll.documentView is SourceScrollCanvas else {
+            super.scrollToEndOfDocument(sender)
+            return
+        }
+        let clip = scroll.contentView
+        let visible = clip.bounds
+        let end = NSRect(origin: NSPoint(x: visible.minX, y: clip.documentRect.maxY), size: visible.size)
+        clip.scroll(to: clip.constrainBoundsRect(end).origin)
+        scroll.reflectScrolledClipView(clip)
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

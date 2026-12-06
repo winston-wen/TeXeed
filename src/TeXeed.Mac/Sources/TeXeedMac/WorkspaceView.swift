@@ -659,6 +659,7 @@ enum WorkspaceTabLocation: Hashable {
     private let previewPane = NSView(frame: NSRect(x: 783, y: 0, width: 477, height: 767))
     private let editorBody = NSView()
     private let previewBody = NSView()
+    private let rightSourceBody = NSView()
     private let aiSettingsHost = NSView()
     private weak var previewFooter: NSView?
     private weak var sourceFooter: NSView?
@@ -668,6 +669,7 @@ enum WorkspaceTabLocation: Hashable {
     private let status = NSTextField(labelWithString: "就绪")
     private let cursor = NSTextField(labelWithString: "")
     private let outputButton = ActionButton("展开输出", fire: {})
+    private let rightOutputButton = ActionButton("就绪", fire: {})
     private let markdownButton = ActionButton("就地编辑", fire: {})
     private let rightMarkdownButton = ActionButton("就地编辑", fire: {})
     private let stopButton = ActionButton("停止编译", symbol: "stop.fill", fire: {})
@@ -675,7 +677,18 @@ enum WorkspaceTabLocation: Hashable {
     private let previewStatus = NSTextField(labelWithString: "等待首次编译")
     private let leftPreviewStatus = NSTextField(labelWithString: "等待首次编译")
     private let rightCursor = NSTextField(labelWithString: "")
+    private let outputHost = NSView()
     private let logs = NSTabView()
+    private var outputExpanded = false
+    private var outputAvailable = false
+    private var logGroup: WorkspaceTabGroup = .left
+    private var sourceStacks: [WorkspaceTabGroup: NSStackView] = [:]
+    private var logMountConstraints: [NSLayoutConstraint] = []
+    private var logHeight: NSLayoutConstraint?
+    private var visibleSourceGroups: Set<WorkspaceTabGroup> = []
+    private static let baseTabHeight: CGFloat = 42
+    private static let paneStatusHeight: CGFloat = 28
+    private static let compileOutputHeight: CGFloat = 206
     private let logText = NSTextView()
     private let diagnosticStack = NSStackView(frame: NSRect(x: 0, y: 0, width: 390, height: 150))
     private var markdown: WKWebView?
@@ -849,7 +862,7 @@ enum WorkspaceTabLocation: Hashable {
         paint(editorPane, palette.editor)
         paint(previewBody, palette.preview)
         for label in [status, cursor, rightCursor, noTab, previewStatus, leftPreviewStatus, emptyRows, sidebarTitle, priorityHeading, priorityHint] { label.textColor = palette.muted }
-        for button in [outputButton, markdownButton, stopButton, compileButton] { button.contentTintColor = palette.muted }
+        for button in [outputButton, rightOutputButton, markdownButton, stopButton, compileButton] { button.contentTintColor = palette.muted }
         table.backgroundColor = palette.sidebar
         logText.backgroundColor = palette.editor
         logText.textColor = palette.muted
@@ -1021,6 +1034,7 @@ enum WorkspaceTabLocation: Hashable {
         if let active = saved[saved.focused].active, Self.sourcePath(forTabKey: active) != nil {
             lastSourceGroup = saved.focused
             lastSourceDockID = nil
+            moveOutput(to: saved.focused)
         }
         renderBaseTabHeaders()
     }
@@ -1054,7 +1068,7 @@ enum WorkspaceTabLocation: Hashable {
 
     func activeTab(atWindowPoint point: NSPoint) -> String? {
         if let dock = additionalDocks.activeTab(atWindowPoint: point) { return dock }
-        for (group, body) in [(WorkspaceTabGroup.left, editorBody), (.right, previewBody)]
+        for (group, body) in [(WorkspaceTabGroup.left, editorBody), (.right, rightSourceBody), (.right, previewBody)]
         where !body.isHiddenOrHasHiddenAncestor && body.bounds.contains(body.convert(point, from: nil)) {
             return activeBaseTab(in: group)
         }
@@ -1067,6 +1081,7 @@ enum WorkspaceTabLocation: Hashable {
         if Self.sourcePath(forTabKey: path) != nil {
             lastSourceGroup = group
             lastSourceDockID = nil
+            moveOutput(to: group)
         }
         renderBaseTabHeaders()
         return group
@@ -1091,6 +1106,7 @@ enum WorkspaceTabLocation: Hashable {
         if Self.sourcePath(forTabKey: path) != nil {
             lastSourceGroup = group
             lastSourceDockID = nil
+            moveOutput(to: group)
         }
         renderBaseTabHeaders()
     }
@@ -1173,8 +1189,11 @@ enum WorkspaceTabLocation: Hashable {
     func pdfPreview(in group: WorkspaceTabGroup) -> PDFPreview { group == .left ? leftPreview : preview }
 
     func showBaseTab(in group: WorkspaceTabGroup, view: NSView?) {
-        let host = group == .left ? editorBody : previewBody
-        for child in host.subviews where child !== view && child !== noTab { child.isHidden = true }
+        let host = group == .left ? editorBody : (view is SourceEditor ? rightSourceBody : previewBody)
+        for child in host.subviews where child !== view && child !== noTab &&
+            !(group == .right && child is PDFPreview) {
+            child.isHidden = true
+        }
         if let view {
             if view.superview !== host {
                 view.removeFromSuperview()
@@ -1183,12 +1202,20 @@ enum WorkspaceTabLocation: Hashable {
             view.isHidden = false
         }
         let source = view is SourceEditor
+        if group == .right {
+            // A non-active PDF keeps its last layout while the source owns this row.
+            for child in previewBody.subviews where child is PDFPreview { child.isHidden = child !== view }
+            previewBody.isHidden = source
+            rightSourceBody.isHidden = !source
+        }
+        if source { visibleSourceGroups.insert(group) }
+        else { visibleSourceGroups.remove(group) }
+        updateOutputVisibility()
         let pdf = view is PDFPreview
         if group == .left {
             noTab.isHidden = view != nil
             sourceFooter?.isHidden = !source
             leftPreviewFooter?.isHidden = !pdf
-            if !source { logs.isHidden = true }
         } else {
             previewFooter?.isHidden = !pdf && view !== markdown
             rightSourceFooter?.isHidden = !source
@@ -1366,10 +1393,16 @@ enum WorkspaceTabLocation: Hashable {
 
     func setStatus(_ text: String, building: Bool, available: Bool) {
         status.stringValue = text
+        if rightOutputButton.title != text {
+            rightOutputButton.title = text
+            rightOutputButton.setAccessibilityLabel(text)
+        }
         stopButton.isHidden = !building
         compileButton.isHidden = !available || building
+        outputAvailable = available
         outputButton.isHidden = !available
-        if !available && !logs.isHidden { setOutputVisible(false) }
+        rightOutputButton.isHidden = !available
+        if !available && outputExpanded { setOutputVisible(false) }
     }
 
     func setLogs(_ compilation: Compilation?) {
@@ -1450,13 +1483,52 @@ enum WorkspaceTabLocation: Hashable {
     }
 
     func toggleOutput() {
-        guard !outputButton.isHidden else { return }
-        setOutputVisible(logs.isHidden)
+        toggleOutput(in: nil)
+    }
+
+    private func toggleOutput(in group: WorkspaceTabGroup?) {
+        guard outputAvailable else { return }
+        if let group { moveOutput(to: group) }
+        setOutputVisible(!outputExpanded)
     }
 
     private func setOutputVisible(_ visible: Bool) {
-        logs.isHidden = !visible
-        outputButton.title = visible ? "收起输出" : "展开输出"
+        outputExpanded = visible
+        updateOutputVisibility()
+    }
+
+    private func moveOutput(to group: WorkspaceTabGroup) {
+        guard let stack = sourceStacks[group] else { return }
+        if outputHost.superview !== stack {
+            NSLayoutConstraint.deactivate(logMountConstraints)
+            logHeight?.isActive = false
+            if let previous = outputHost.superview as? NSStackView { previous.removeArrangedSubview(outputHost) }
+            outputHost.removeFromSuperview()
+            // One compiler-output view follows the source; selected page and scroll state move with it.
+            outputHost.isHidden = true
+            let body = group == .left ? editorBody : rightSourceBody
+            guard let position = stack.arrangedSubviews.firstIndex(where: { $0 === body }) else { return }
+            stack.insertArrangedSubview(outputHost, at: position + 1)
+            logMountConstraints = [outputHost.widthAnchor.constraint(equalTo: stack.widthAnchor)]
+            logHeight = outputHost.heightAnchor.constraint(equalToConstant: Self.compileOutputHeight)
+            NSLayoutConstraint.activate(logMountConstraints)
+        }
+        logGroup = group
+        updateOutputVisibility()
+    }
+
+    private func updateOutputVisibility() {
+        let hidden = !outputExpanded || !visibleSourceGroups.contains(logGroup)
+        if hidden {
+            logHeight?.isActive = false
+            if !outputHost.isHidden { outputHost.isHidden = true }
+        } else {
+            if outputHost.isHidden { outputHost.isHidden = false }
+            if logHeight?.isActive == false { logHeight?.isActive = true }
+        }
+        let title = outputExpanded ? "收起输出" : "展开输出"
+        if outputButton.title != title { outputButton.title = title }
+        rightOutputButton.setAccessibilityExpanded(outputExpanded)
     }
 
     func changeMode(_ next: SidebarMode, notify: Bool = true) {
@@ -1703,6 +1775,7 @@ enum WorkspaceTabLocation: Hashable {
 
     private func buildEditor() {
         let stack = paneStack(in: editorPane)
+        sourceStacks[.left] = stack
         appendTabBar(leftTabsScroll, tabs: leftTabs, to: stack)
         append(editorBody, to: stack)
         editorBody.setContentHuggingPriority(.defaultLow, for: .vertical)
@@ -1710,11 +1783,10 @@ enum WorkspaceTabLocation: Hashable {
         noTab.translatesAutoresizingMaskIntoConstraints = false
         editorBody.addSubview(noTab)
         NSLayoutConstraint.activate([noTab.centerXAnchor.constraint(equalTo: editorBody.centerXAnchor), noTab.centerYAnchor.constraint(equalTo: editorBody.centerYAnchor)])
-        append(logs, to: stack, height: 185)
         configureLogs()
-        logs.isHidden = true
+        moveOutput(to: .left)
 
-        let footer = bar(in: stack, height: 29)
+        let footer = bar(in: stack, height: Self.paneStatusHeight)
         sourceFooter = footer
         footer.addArrangedSubview(status)
         footer.addArrangedSubview(outputButton)
@@ -1727,13 +1799,13 @@ enum WorkspaceTabLocation: Hashable {
         status.lineBreakMode = .byTruncatingTail
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         cursor.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        outputButton.fire = { [weak self] in self?.toggleOutput() }
+        outputButton.fire = { [weak self] in self?.toggleOutput(in: .left) }
         markdownButton.fire = { [weak self] in self?.toggleSourceMarkdown(in: .left) }
         stopButton.fire = { [weak self] in self?.onStop?() }
         compileButton.fire = { [weak self] in self?.onBuild?() }
         compileButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
         stopButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
-        let pdfFooter = bar(in: stack, height: 29)
+        let pdfFooter = bar(in: stack, height: Self.paneStatusHeight)
         leftPreviewFooter = pdfFooter
         pdfFooter.addArrangedSubview(leftPreviewStatus)
         pdfFooter.addArrangedSubview(NSView())
@@ -1744,22 +1816,37 @@ enum WorkspaceTabLocation: Hashable {
     private func buildPreview() {
         addPinned(primaryPreviewPane, to: previewPane)
         let stack = paneStack(in: primaryPreviewPane)
+        sourceStacks[.right] = stack
         appendTabBar(rightTabsScroll, tabs: rightTabs, to: stack)
         append(previewBody, to: stack)
         previewBody.setContentHuggingPriority(.defaultLow, for: .vertical)
         addPinned(preview, to: previewBody)
         addPinned(aiPane, to: previewBody)
         addPinned(aiSettingsHost, to: previewBody)
+        rightSourceBody.setContentHuggingPriority(.defaultLow, for: .vertical)
+        rightSourceBody.isHidden = true
+        append(rightSourceBody, to: stack)
         aiPane.isHidden = true
         aiSettingsHost.isHidden = true
-        let footer = bar(in: stack, height: 29)
+        let footer = bar(in: stack, height: Self.paneStatusHeight)
         previewFooter = footer
         footer.addArrangedSubview(previewStatus)
         footer.addArrangedSubview(NSView())
         previewStatus.font = .systemFont(ofSize: 11)
-        let source = bar(in: stack, height: 29)
+        let source = bar(in: stack, height: Self.paneStatusHeight)
         rightSourceFooter = source
-        source.addArrangedSubview(NSView())
+        source.distribution = .fill
+        rightOutputButton.font = .systemFont(ofSize: 11)
+        rightOutputButton.alignment = .left
+        rightOutputButton.lineBreakMode = .byTruncatingTail
+        rightOutputButton.usesSingleLineMode = true
+        rightOutputButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        rightOutputButton.setContentHuggingPriority(.init(NSLayoutConstraint.Priority.defaultLow.rawValue - 1), for: .horizontal)
+        rightOutputButton.toolTip = "编译输出"
+        rightOutputButton.setAccessibilityIdentifier("TeXeed.RightCompileOutput")
+        rightOutputButton.setAccessibilityLabel(status.stringValue)
+        rightOutputButton.fire = { [weak self] in self?.toggleOutput(in: .right) }
+        source.addArrangedSubview(rightOutputButton)
         source.addArrangedSubview(rightMarkdownButton)
         source.addArrangedSubview(rightCursor)
         rightMarkdownButton.fire = { [weak self] in self?.toggleSourceMarkdown(in: .right) }
@@ -1769,6 +1856,16 @@ enum WorkspaceTabLocation: Hashable {
 
     private func configureLogs() {
         logs.tabViewType = .topTabsBezelBorder
+        outputHost.clipsToBounds = true
+        outputHost.setAccessibilityIdentifier("TeXeed.CompileOutput")
+        outputHost.addSubview(logs)
+        logs.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            logs.leadingAnchor.constraint(equalTo: outputHost.leadingAnchor),
+            logs.trailingAnchor.constraint(equalTo: outputHost.trailingAnchor),
+            logs.topAnchor.constraint(equalTo: outputHost.topAnchor, constant: -1),
+            logs.bottomAnchor.constraint(equalTo: outputHost.bottomAnchor)
+        ])
         let issues = NSTabViewItem(identifier: "issues")
         issues.label = "问题"
         let issuesScroll = NSScrollView()
@@ -1817,7 +1914,8 @@ enum WorkspaceTabLocation: Hashable {
         bar.spacing = 7
         bar.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 9)
         bars.append(bar)
-        append(bar, to: stack, height: height)
+        append(bar, to: stack)
+        bar.heightAnchor.constraint(equalToConstant: height).priorityActivate(.init(999))
         return bar
     }
 
@@ -1845,7 +1943,8 @@ enum WorkspaceTabLocation: Hashable {
             document.topAnchor.constraint(equalTo: scroll.contentView.topAnchor)
         ])
         bars.append(scroll)
-        append(scroll, to: stack, height: 40)
+        append(scroll, to: stack)
+        scroll.heightAnchor.constraint(equalToConstant: Self.baseTabHeight).isActive = true
     }
 
     private func renderTabs(_ tabs: [TabDefinition], in stack: NSStackView, selection: @escaping (String) -> Void, close: @escaping (String) -> Void, show: ((String) -> Void)?) {

@@ -1036,12 +1036,9 @@ final class PDFDockTab: NSButton, NSDraggingSource {
                 let pasteboard = NSPasteboardItem()
                 pasteboard.setString(tabKey, forType: AdditionalPDFDocks.dragType)
                 let item = NSDraggingItem(pasteboardWriter: pasteboard)
-                let image = NSImage(size: bounds.size)
-                if let bitmap = bitmapImageRepForCachingDisplay(in: bounds) {
-                    cacheDisplay(in: bounds, to: bitmap)
-                    image.addRepresentation(bitmap)
-                }
-                item.setDraggingFrame(bounds, contents: image)
+                // The destination cue shows the drop area; the dragged tab has no image.
+                item.draggingFrame = bounds
+                item.imageComponentsProvider = nil
                 beginDraggingSession(with: [item], event: next, source: self)
             }
         }

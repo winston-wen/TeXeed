@@ -1,0 +1,91 @@
+{
+  "blank" : {
+    "afterHeldSync" : [
+      -211.23096774198865,
+      882.14435483900616
+    ],
+    "before" : [
+      -211.23096774198865,
+      882.14435483900616
+    ],
+    "dispatchMS" : 0.063375000000000001,
+    "enabled" : [
+      false,
+      true
+    ],
+    "followSettledMS" : 0.123959,
+    "menu" : [
+      "跳转到源码",
+      "AI 圈点"
+    ],
+    "menuAnchor" : [
+      700.29999999999995,
+      167.5999999999998
+    ],
+    "menuLiveBytes" : 336,
+    "menuLocationPage" : null,
+    "menuReadyMS" : 118.621084,
+    "onPaperPage" : null,
+    "pageOnDown" : 3,
+    "pageWhileHeld" : 3,
+    "remainingHighlights" : 0,
+    "settledLiveBytes" : -2416,
+    "settledMS" : 2196.1804590000002,
+    "sourceFirstResponder" : true,
+    "sourceSelection" : [
+      122,
+      0
+    ],
+    "syncCancelledOnDown" : true,
+    "syncTarget" : 1,
+    "type" : "Control+click",
+    "visibleControls" : 36,
+    "whitespace" : true,
+    "zoom" : 0.62
+  },
+  "paper" : {
+    "afterHeldSync" : [
+      -211.29032258068236,
+      882.25806451628432
+    ],
+    "before" : [
+      -211.29032258068236,
+      882.25806451628432
+    ],
+    "dispatchMS" : 0.090290999999999996,
+    "enabled" : [
+      true,
+      true
+    ],
+    "followSettledMS" : 0.156166,
+    "menu" : [
+      "跳转到源码",
+      "AI 圈点"
+    ],
+    "menuAnchor" : [
+      826.90000000001078,
+      167.60000000000002
+    ],
+    "menuLiveBytes" : -118640,
+    "menuLocationPage" : 3,
+    "menuReadyMS" : 115.826083,
+    "onPaperPage" : 3,
+    "pageOnDown" : 3,
+    "pageWhileHeld" : 3,
+    "remainingHighlights" : 0,
+    "settledLiveBytes" : -911920,
+    "settledMS" : 2303.037875,
+    "sourceFirstResponder" : true,
+    "sourceSelection" : [
+      122,
+      0
+    ],
+    "syncCancelledOnDown" : true,
+    "syncTarget" : 1,
+    "type" : "secondary button",
+    "visibleControls" : 36,
+    "whitespace" : false,
+    "zoom" : 0.62
+  },
+  "platform" : "isolated NSEvent and native NSMenu; display seam only"
+}

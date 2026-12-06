@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Measure source/PDF pane chrome and the actual compiler-output host."""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SOURCE = "src/TeXeed.Mac/Sources/TeXeedMac"
+
+
+def run():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--project", type=Path, default=ROOT / "examples/ResearchNote")
+    p.add_argument("--output", type=Path, default=ROOT / "artifacts/workspace-source-chrome")
+    p.add_argument("--baseline", default="5900b9fc")
+    p.add_argument("--pairs", type=int, default=7)
+    p.add_argument("--before-binary", type=Path)
+    p.add_argument("--candidate-binary", type=Path)
+    p.add_argument("--reference-pdf", type=Path, help="Provide a compiled ResearchNote PDF instead of running latexmk")
+    p.add_argument("--bridge", type=Path, help="Also assert actual source clicks using this TeXeed bridge")
+    args = p.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    out = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="run-"))
+    print("Evidence:", out, flush=True)
+    project = out / "ResearchNote"
+    shutil.copytree(args.project, project)
+    if args.reference_pdf:
+        shutil.copy2(args.reference_pdf.resolve(), project / "fixture.pdf")
+    else:
+        with (out / "latexmk.log").open("w") as log:
+            subprocess.run(["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode", "main.tex"],
+                           cwd=project, stdout=log, stderr=subprocess.STDOUT, check=True)
+        shutil.copy2(project / "main.pdf", project / "fixture.pdf")
+    build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
+    build.__globals__["HERE"] = HERE
+    flags = ("-O", "-j", "4", "-module-cache-path", str(out / "swiftcache"))
+    binaries = {"baseline": args.before_binary, "candidate": args.candidate_binary}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {}
+        if not binaries["baseline"]:
+            base = out / "previous"
+            base.mkdir()
+            archive = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=ROOT)
+            subprocess.run(["tar", "-xf", "-", "-C", base], input=archive, check=True)
+            tasks["baseline"] = pool.submit(build, base, out / "baseline", "Probe.swift", flags, foreground=False)
+        if not binaries["candidate"]:
+            tasks["candidate"] = pool.submit(build, ROOT, out / "candidate", "Probe.swift", flags, foreground=False)
+        for variant, task in tasks.items():
+            binaries[variant] = task.result()
+    main = project / "main.tex"
+    pdf = project / "fixture.pdf"
+    digest = {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in (main, pdf)}
+    pairs = []
+    for i in range(args.pairs + 1):
+        order = ("baseline", "candidate") if i % 2 == 0 else ("candidate", "baseline")
+        data = {}
+        for name in order:
+            home = out / f"{i:02}-{name}-home"
+            home.mkdir()
+            env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(home / "state"))
+            flags = ["--baseline"] if name == "baseline" else []
+            if i == 0 and args.bridge:
+                env["TEXEED_MAC_BRIDGE"] = str(args.bridge.resolve(strict=True))
+                flags.append("--native-chrome-focus")
+            result = subprocess.run([binaries[name].resolve(), "--probe", project, *flags], text=True, env=env,
+                                    timeout=15, capture_output=True)
+            if result.returncode:
+                raise RuntimeError(f"{name}: {result.stderr}")
+            data[name] = json.loads(result.stdout)
+            assert data[name]["frontUnchanged"] and digest[main.name] == hashlib.sha256(main.read_bytes()).hexdigest()
+        if i == 0:
+            (out / "functional.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+        else:
+            pairs.append(data)
+    summary = {
+        "baseline": args.baseline, "fixtureSHA256": digest, "warmupPairs": 1,
+        "hardware": subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip(),
+        "os": subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip(),
+        "pairs": pairs,
+    }
+    (out / "appkit.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    run()

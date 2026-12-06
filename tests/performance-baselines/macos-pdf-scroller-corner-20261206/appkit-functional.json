@@ -1,0 +1,1883 @@
+{
+  "fixtureSHA256": [
+    "58ec2d87aa28ad7c0e83dc737114041f87b8f3b3787d6584feac8d9868029337",
+    "ccdbfcb8a9c083e25a25e02e9ac8437523986aa6a348044cd6c8470ecbf8cd46"
+  ],
+  "candidate": {
+    "legacy-cropped": {
+      "crop": true,
+      "fixture": "body-footer-60.pdf",
+      "foregroundPreserved": true,
+      "independent": {
+        "primaryUnchanged": true,
+        "secondHorizontal": [
+          0,
+          283,
+          293,
+          17
+        ],
+        "secondVertical": [
+          293,
+          0,
+          17,
+          283
+        ]
+      },
+      "nativeDrags": [
+        {
+          "axis": "vertical",
+          "draggedOffset": [
+            0.2499999999999996,
+            0.7495045767673879
+          ],
+          "knobTravel": [
+            [
+              0,
+              0,
+              13
+            ],
+            [
+              0.25,
+              0.24999999999991288,
+              139.5
+            ],
+            [
+              0.5,
+              0.4999999999999966,
+              266.5
+            ],
+            [
+              0.75,
+              0.7499999999999383,
+              393
+            ],
+            [
+              1,
+              0.9999999999995318,
+              520
+            ]
+          ]
+        },
+        {
+          "axis": "horizontal",
+          "draggedOffset": [
+            0.7500000000165563,
+            0.25000000000024114
+          ],
+          "knobTravel": [
+            [
+              0,
+              1.6556837876022424e-11,
+              258.5
+            ],
+            [
+              0.25,
+              0.250000000008277,
+              275
+            ],
+            [
+              0.5,
+              0.4999999999999969,
+              291.5
+            ],
+            [
+              0.75,
+              0.749999999991717,
+              308
+            ],
+            [
+              1,
+              0.9999999999834428,
+              324.5
+            ]
+          ]
+        }
+      ],
+      "style": "legacy",
+      "phases": {
+        "fit": {
+          "actualViewport": [
+            0,
+            1.1368683772161603e-13,
+            503,
+            639.9999999999999
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            640
+          ],
+          "horizontalFrame": [
+            -100,
+            -100,
+            478,
+            17
+          ],
+          "hidden": [
+            false,
+            true
+          ],
+          "enabled": [
+            true,
+            false
+          ],
+          "viewerRange": [
+            0,
+            15980.363636370508
+          ],
+          "viewerOffset": [
+            5.644409384331084e-10,
+            308.0000000024412
+          ],
+          "state": {
+            "page": 2,
+            "x": 99.99999391928706,
+            "y": 266.38611713665944,
+            "zoom": 3.492424242424242
+          },
+          "endpoints": {}
+        },
+        "manual": {
+          "actualViewport": [
+            -7.105427357601002e-15,
+            17,
+            503,
+            623
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            623
+          ],
+          "horizontalFrame": [
+            0,
+            623,
+            503,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            155.00000000124177,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            77.50002837541874,
+            7012.999999995843
+          ],
+          "state": {
+            "page": 20,
+            "x": 100,
+            "y": 14,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999998822,
+              1
+            ],
+            "corner": [
+              511.5,
+              631.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              120.5,
+              626,
+              379.5,
+              11
+            ],
+            "horizontalSlot": [
+              3,
+              626,
+              497,
+              11
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              506,
+              600,
+              11,
+              20
+            ],
+            "verticalSlot": [
+              506,
+              3,
+              11,
+              617
+            ]
+          }
+        },
+        "refit": {
+          "actualViewport": [
+            0,
+            0,
+            583,
+            550
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            550
+          ],
+          "horizontalFrame": [
+            -100,
+            -100,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            true
+          ],
+          "enabled": [
+            true,
+            false
+          ],
+          "viewerRange": [
+            0,
+            18671.272727271502
+          ],
+          "viewerOffset": [
+            1.1147669454203424e-09,
+            6169.272727280083
+          ],
+          "state": {
+            "page": 20,
+            "x": 99.99999391928705,
+            "y": 16.073937152348208,
+            "zoom": 4.098484848484849
+          },
+          "endpoints": {}
+        },
+        "resized": {
+          "actualViewport": [
+            0,
+            16.99999999999909,
+            583,
+            533.0000000000009
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            74.99999999751648,
+            21193.999999997515
+          ],
+          "viewerOffset": [
+            37.50002837541804,
+            7013.000000010786
+          ],
+          "state": {
+            "page": 20,
+            "x": 99.99999999999986,
+            "y": 13.999999997861778,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999996482,
+              0.9999999999834428
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              69,
+              536,
+              511,
+              11
+            ],
+            "horizontalSlot": [
+              3,
+              536,
+              577,
+              11
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              586,
+              510,
+              11,
+              20
+            ],
+            "verticalSlot": [
+              586,
+              3,
+              11,
+              527
+            ]
+          }
+        },
+        "styleRestored": {
+          "actualViewport": [
+            0,
+            16.99999999999909,
+            583.0000000000001,
+            533.0000000000009
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            74.99999999751648,
+            21193.999999997515
+          ],
+          "viewerOffset": [
+            37.50002837541872,
+            7013.000000000805
+          ],
+          "state": {
+            "page": 20,
+            "x": 100.00000000000001,
+            "y": 14.000000000000455,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999996484,
+              0.9999999999834472
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              69,
+              536,
+              511,
+              11
+            ],
+            "horizontalSlot": [
+              3,
+              536,
+              577,
+              11
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              586,
+              510,
+              11,
+              20
+            ],
+            "verticalSlot": [
+              586,
+              3,
+              11,
+              527
+            ]
+          }
+        },
+        "styleSwitched": {
+          "actualViewport": [
+            1.7763568394002505e-15,
+            -9.094947017729282e-13,
+            600,
+            550
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            58.00000000248353,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            29.00002837541868,
+            7012.999999998324
+          ],
+          "state": {
+            "page": 20,
+            "x": 100,
+            "y": 14.000000000000227,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999997651,
+              1
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              54,
+              541,
+              526,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              541,
+              577,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              591,
+              504,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              591,
+              3,
+              6,
+              527
+            ]
+          }
+        },
+        "tiled": {
+          "actualViewport": [
+            -7.105427357601002e-15,
+            16.99999999999909,
+            502.9999999999999,
+            623.0000000000009
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            623
+          ],
+          "horizontalFrame": [
+            0,
+            623,
+            503,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            155.0000000012418,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            77.50002837541848,
+            7013.000000000833
+          ],
+          "state": {
+            "page": 20,
+            "x": 99.99999999999993,
+            "y": 13.999999998930889,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999998821,
+              1
+            ],
+            "corner": [
+              511.5,
+              631.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              120.5,
+              626,
+              379.5,
+              11
+            ],
+            "horizontalSlot": [
+              3,
+              626,
+              497,
+              11
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              506,
+              600,
+              11,
+              20
+            ],
+            "verticalSlot": [
+              506,
+              3,
+              11,
+              617
+            ]
+          }
+        }
+      }
+    },
+    "overlay-bare": {
+      "crop": false,
+      "fixture": "body-footer-60.pdf",
+      "foregroundPreserved": true,
+      "independent": {
+        "primaryUnchanged": true,
+        "secondHorizontal": [
+          0,
+          283,
+          293,
+          17
+        ],
+        "secondVertical": [
+          293,
+          0,
+          17,
+          283
+        ]
+      },
+      "nativeDrags": [
+        {
+          "axis": "vertical",
+          "draggedOffset": [
+            0.25,
+            0.7495004379721888
+          ],
+          "knobTravel": [
+            [
+              0,
+              0,
+              16
+            ],
+            [
+              0.25,
+              0.25,
+              141
+            ],
+            [
+              0.5,
+              0.5,
+              266.5
+            ],
+            [
+              0.75,
+              0.75,
+              391.5
+            ],
+            [
+              1,
+              1,
+              517
+            ]
+          ]
+        },
+        {
+          "axis": "horizontal",
+          "draggedOffset": [
+            0.75,
+            0.25
+          ],
+          "knobTravel": [
+            [
+              0,
+              0,
+              208.5
+            ],
+            [
+              0.25,
+              0.25,
+              250
+            ],
+            [
+              0.5,
+              0.5,
+              291.5
+            ],
+            [
+              0.75,
+              0.75,
+              333
+            ],
+            [
+              1,
+              1,
+              374.5
+            ]
+          ]
+        }
+      ],
+      "style": "overlay",
+      "phases": {
+        "fit": {
+          "actualViewport": [
+            0,
+            0,
+            520,
+            640
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            640
+          ],
+          "horizontalFrame": [
+            -100,
+            -100,
+            478,
+            17
+          ],
+          "hidden": [
+            false,
+            true
+          ],
+          "enabled": [
+            true,
+            false
+          ],
+          "viewerRange": [
+            0,
+            44083.999999998494
+          ],
+          "viewerOffset": [
+            2.79392509128229e-10,
+            320.0000000000932
+          ],
+          "state": {
+            "page": 1,
+            "x": 100.00000000000001,
+            "y": 166.52719665271962,
+            "zoom": 2.39
+          },
+          "endpoints": {}
+        },
+        "manual": {
+          "actualViewport": [
+            0,
+            0,
+            520,
+            640
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            623
+          ],
+          "horizontalFrame": [
+            0,
+            623,
+            503,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            322,
+            73064
+          ],
+          "viewerOffset": [
+            161.00000000000006,
+            534.8912133891215
+          ],
+          "state": {
+            "page": 1,
+            "x": 100.00000000000001,
+            "y": 166.52719665271962,
+            "zoom": 4
+          },
+          "endpoints": {
+            "atEnd": [
+              1,
+              1
+            ],
+            "corner": [
+              511.5,
+              631.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              193.5,
+              631,
+              306.5,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              631,
+              497,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              511,
+              594,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              511,
+              3,
+              6,
+              617
+            ]
+          }
+        },
+        "refit": {
+          "actualViewport": [
+            0,
+            1.1368683772161603e-13,
+            600,
+            549.9999999999999
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            550
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            600,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            false
+          ],
+          "viewerRange": [
+            0,
+            51284.00000000166
+          ],
+          "viewerOffset": [
+            2.1606609834634583e-09,
+            373.4650000007837
+          ],
+          "state": {
+            "page": 1,
+            "x": 100,
+            "y": 166.50000000000003,
+            "zoom": 2.79
+          },
+          "endpoints": {}
+        },
+        "resized": {
+          "actualViewport": [
+            0,
+            0,
+            600,
+            550
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            242,
+            73064
+          ],
+          "viewerOffset": [
+            121.00000000000006,
+            534.8912133891281
+          ],
+          "state": {
+            "page": 1,
+            "x": 100.00000000000001,
+            "y": 166.52719665271798,
+            "zoom": 4
+          },
+          "endpoints": {
+            "atEnd": [
+              1,
+              1
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              169,
+              541,
+              411,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              541,
+              577,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              591,
+              504,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              591,
+              3,
+              6,
+              527
+            ]
+          }
+        },
+        "styleRestored": {
+          "actualViewport": [
+            0,
+            0,
+            600,
+            550
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            242,
+            73064
+          ],
+          "viewerOffset": [
+            121,
+            535
+          ],
+          "state": {
+            "page": 1,
+            "x": 100,
+            "y": 166.5,
+            "zoom": 4
+          },
+          "endpoints": {
+            "atEnd": [
+              1,
+              1
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              169,
+              541,
+              411,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              541,
+              577,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              591,
+              504,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              591,
+              3,
+              6,
+              527
+            ]
+          }
+        },
+        "styleSwitched": {
+          "actualViewport": [
+            0,
+            17,
+            583,
+            533
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            259,
+            73064
+          ],
+          "viewerOffset": [
+            121,
+            526.5
+          ],
+          "state": {
+            "page": 1,
+            "x": 97.875,
+            "y": 168.625,
+            "zoom": 4
+          },
+          "endpoints": {
+            "atEnd": [
+              1,
+              1
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              180.5,
+              536,
+              399.5,
+              11
+            ],
+            "horizontalSlot": [
+              3,
+              536,
+              577,
+              11
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              586,
+              510,
+              11,
+              20
+            ],
+            "verticalSlot": [
+              586,
+              3,
+              11,
+              527
+            ]
+          }
+        },
+        "tiled": {
+          "actualViewport": [
+            0,
+            0,
+            520,
+            640
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            623
+          ],
+          "horizontalFrame": [
+            0,
+            623,
+            503,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            322,
+            73064
+          ],
+          "viewerOffset": [
+            161.00000000000006,
+            534.8912133891281
+          ],
+          "state": {
+            "page": 1,
+            "x": 100.00000000000001,
+            "y": 166.52719665271798,
+            "zoom": 4
+          },
+          "endpoints": {
+            "atEnd": [
+              1,
+              1
+            ],
+            "corner": [
+              511.5,
+              631.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              193.5,
+              631,
+              306.5,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              631,
+              497,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              511,
+              594,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              511,
+              3,
+              6,
+              617
+            ]
+          }
+        }
+      }
+    },
+    "overlay-cropped": {
+      "crop": true,
+      "fixture": "body-footer-60.pdf",
+      "foregroundPreserved": true,
+      "independent": {
+        "primaryUnchanged": true,
+        "secondHorizontal": [
+          0,
+          283,
+          293,
+          17
+        ],
+        "secondVertical": [
+          293,
+          0,
+          17,
+          283
+        ]
+      },
+      "nativeDrags": [
+        {
+          "axis": "vertical",
+          "draggedOffset": [
+            0.24999999999999964,
+            0.7495045767673878
+          ],
+          "knobTravel": [
+            [
+              0,
+              7.926224798010886e-14,
+              16
+            ],
+            [
+              0.25,
+              0.2500000000000301,
+              141
+            ],
+            [
+              0.5,
+              0.5000000000001138,
+              266.5
+            ],
+            [
+              0.75,
+              0.7500000000000556,
+              391.5
+            ],
+            [
+              1,
+              0.999999999999649,
+              517
+            ]
+          ]
+        },
+        {
+          "axis": "horizontal",
+          "draggedOffset": [
+            0.758620689633393,
+            0.25000000000024114
+          ],
+          "knobTravel": [
+            [
+              0,
+              2.140970415002894e-11,
+              266
+            ],
+            [
+              0.25,
+              0.2500000000321118,
+              279
+            ],
+            [
+              0.5,
+              0.5000000000428164,
+              291.5
+            ],
+            [
+              0.75,
+              0.7500000000535181,
+              304.5
+            ],
+            [
+              1,
+              1,
+              317
+            ]
+          ]
+        }
+      ],
+      "style": "overlay",
+      "phases": {
+        "fit": {
+          "actualViewport": [
+            0,
+            1.1368683772161603e-13,
+            520,
+            639.9999999999999
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            640
+          ],
+          "horizontalFrame": [
+            -100,
+            -100,
+            478,
+            17
+          ],
+          "hidden": [
+            false,
+            true
+          ],
+          "enabled": [
+            true,
+            false
+          ],
+          "viewerRange": [
+            6.7450329765961214e-09,
+            16552.18181818309
+          ],
+          "viewerOffset": [
+            3.951114990741189e-10,
+            307.999999998843
+          ],
+          "state": {
+            "page": 2,
+            "x": 99.99999391928705,
+            "y": 269.43096234309627,
+            "zoom": 3.621212121212121
+          },
+          "endpoints": {}
+        },
+        "manual": {
+          "actualViewport": [
+            -7.105427357601002e-15,
+            -9.094947017729282e-13,
+            520,
+            640
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            623
+          ],
+          "horizontalFrame": [
+            0,
+            623,
+            503,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            137.99999999751645,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            69.00002837541874,
+            7013.000000002053
+          ],
+          "state": {
+            "page": 20,
+            "x": 100,
+            "y": 14.000000000000227,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999995889,
+              0.9999999999909935
+            ],
+            "corner": [
+              511.5,
+              631.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              107.5,
+              631,
+              392.5,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              631,
+              497,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              511,
+              594,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              511,
+              3,
+              6,
+              617
+            ]
+          }
+        },
+        "refit": {
+          "actualViewport": [
+            0,
+            -9.094947017729282e-13,
+            600,
+            550
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            550
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            600,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            false
+          ],
+          "viewerRange": [
+            0,
+            19243.090909090402
+          ],
+          "viewerOffset": [
+            2.8783944117094507e-09,
+            6367.09090909373
+          ],
+          "state": {
+            "page": 20,
+            "x": 99.9999939192871,
+            "y": 13.999999998928843,
+            "zoom": 4.2272727272727275
+          },
+          "endpoints": {}
+        },
+        "resized": {
+          "actualViewport": [
+            1.7763568394002505e-15,
+            -9.094947017729282e-13,
+            600.0000000000001,
+            550
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            58.00000000248353,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            29.000028375418907,
+            7013.000000008305
+          ],
+          "state": {
+            "page": 20,
+            "x": 100.00000000000006,
+            "y": 13.99999999786155,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999997653,
+              1
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              54,
+              541,
+              526,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              541,
+              577,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              591,
+              504,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              591,
+              3,
+              6,
+              527
+            ]
+          }
+        },
+        "styleRestored": {
+          "actualViewport": [
+            1.7763568394002505e-15,
+            -9.094947017729282e-13,
+            600,
+            550
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            58.00000000248353,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            29.00002837541868,
+            7012.999999998324
+          ],
+          "state": {
+            "page": 20,
+            "x": 100,
+            "y": 14.000000000000227,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999997651,
+              1
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              54,
+              541,
+              526,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              541,
+              577,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              591,
+              504,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              591,
+              3,
+              6,
+              527
+            ]
+          }
+        },
+        "styleSwitched": {
+          "actualViewport": [
+            0,
+            16.99999999999909,
+            583.0000000000001,
+            533.0000000000009
+          ],
+          "verticalFrame": [
+            583,
+            0,
+            17,
+            533
+          ],
+          "horizontalFrame": [
+            0,
+            533,
+            583,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            74.99999999751648,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            37.50002837541872,
+            7013.000000000804
+          ],
+          "state": {
+            "page": 20,
+            "x": 100.00000000000001,
+            "y": 14.000000000000682,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999996484,
+              0.9999999999834481
+            ],
+            "corner": [
+              591.5,
+              541.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              69,
+              536,
+              511,
+              11
+            ],
+            "horizontalSlot": [
+              3,
+              536,
+              577,
+              11
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              586,
+              510,
+              11,
+              20
+            ],
+            "verticalSlot": [
+              586,
+              3,
+              11,
+              527
+            ]
+          }
+        },
+        "tiled": {
+          "actualViewport": [
+            -7.105427357601002e-15,
+            -9.094947017729282e-13,
+            520,
+            640.0000000000009
+          ],
+          "verticalFrame": [
+            503,
+            0,
+            17,
+            623
+          ],
+          "horizontalFrame": [
+            0,
+            623,
+            503,
+            17
+          ],
+          "hidden": [
+            false,
+            false
+          ],
+          "enabled": [
+            true,
+            true
+          ],
+          "viewerRange": [
+            137.99999999751648,
+            21193.99999999752
+          ],
+          "viewerOffset": [
+            69.00002837541888,
+            7013.000000007043
+          ],
+          "state": {
+            "page": 20,
+            "x": 100.00000000000003,
+            "y": 13.999999998930889,
+            "zoom": 4.666666666666667
+          },
+          "endpoints": {
+            "atEnd": [
+              0.9999999999995889,
+              0.9999999999909935
+            ],
+            "corner": [
+              511.5,
+              631.5
+            ],
+            "cornerParts": [
+              0,
+              0
+            ],
+            "hitBothKnobs": false,
+            "horizontalKnob": [
+              107.5,
+              631,
+              392.5,
+              6
+            ],
+            "horizontalSlot": [
+              3,
+              631,
+              497,
+              6
+            ],
+            "knobOverlap": [],
+            "slotOverlap": [],
+            "verticalKnob": [
+              511,
+              594,
+              6,
+              26
+            ],
+            "verticalSlot": [
+              511,
+              3,
+              6,
+              617
+            ]
+          }
+        }
+      }
+    }
+  },
+  "baselineOverlayManual": {
+    "actualViewport": [
+      -7.105427357601002e-15,
+      -9.094947017729282e-13,
+      520,
+      640
+    ],
+    "verticalFrame": [
+      503,
+      0,
+      17,
+      640
+    ],
+    "horizontalFrame": [
+      0,
+      623,
+      520,
+      17
+    ],
+    "hidden": [
+      false,
+      false
+    ],
+    "enabled": [
+      true,
+      true
+    ],
+    "viewerRange": [
+      137.99999999751645,
+      21193.99999999752
+    ],
+    "viewerOffset": [
+      69.00002837541874,
+      7013.000000002053
+    ],
+    "state": {
+      "page": 20,
+      "x": 100,
+      "y": 14.000000000000227,
+      "zoom": 4.666666666666667
+    },
+    "endpoints": {
+      "atEnd": [
+        0.9999999999995889,
+        0.9999999999909935
+      ],
+      "corner": [
+        511.5,
+        631.5
+      ],
+      "cornerParts": [
+        2,
+        2
+      ],
+      "hitBothKnobs": true,
+      "horizontalKnob": [
+        111,
+        631,
+        406,
+        6
+      ],
+      "horizontalSlot": [
+        3,
+        631,
+        514,
+        6
+      ],
+      "knobOverlap": [
+        511,
+        631,
+        6,
+        6
+      ],
+      "slotOverlap": [
+        511,
+        631,
+        6,
+        6
+      ],
+      "verticalKnob": [
+        511,
+        611,
+        6,
+        26
+      ],
+      "verticalSlot": [
+        511,
+        3,
+        6,
+        634
+      ]
+    }
+  }
+}

@@ -24,6 +24,8 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
         let verticalScale: CGFloat
     }
 
+    var onSourceLayoutComplete: (() -> Void)?
+
     private var measuredFont: NSFont?
     private var advances: [String: Advance] = [:]
     private var placements: [GlyphKey: GlyphPlacement] = [:]
@@ -108,6 +110,11 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
             }
             return found
         }
+    }
+
+    func layoutManager(_ layoutManager: NSLayoutManager, didCompleteLayoutFor textContainer: NSTextContainer?,
+                       atEnd layoutFinishedFlag: Bool) {
+        if layoutFinishedFlag { onSourceLayoutComplete?() }
     }
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldUse action: ControlCharacterAction,

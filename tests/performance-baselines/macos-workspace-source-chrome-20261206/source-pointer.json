@@ -1,0 +1,23 @@
+{
+  "baseline": "5900b9fc",
+  "route": "TeXeedWindow.sendEvent; visible NSTextView hit; bridge opens both project sources",
+  "variants": {
+    "baseline": {
+      "frontUnchanged": true,
+      "actualFocusRoutes": {
+        "leftClickMoves": true,
+        "rightClickMoves": false
+      }
+    },
+    "candidate": {
+      "frontUnchanged": true,
+      "actualFocusRoutes": {
+        "hiddenOwnerClosesBeforeReopen": true,
+        "leftClickMoves": true,
+        "leftNativeKeyboardFocusAfterClicks": true,
+        "retainedLogPage": true,
+        "rightClickMoves": true
+      }
+    }
+  }
+}

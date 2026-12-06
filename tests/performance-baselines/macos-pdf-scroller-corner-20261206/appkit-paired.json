@@ -1,0 +1,673 @@
+{
+  "fixtureSHA256": [
+    "58ec2d87aa28ad7c0e83dc737114041f87b8f3b3787d6584feac8d9868029337",
+    "ccdbfcb8a9c083e25a25e02e9ac8437523986aa6a348044cd6c8470ecbf8cd46"
+  ],
+  "baseline": "5900b9fc",
+  "fieldOrder": [
+    "baseline",
+    "candidate"
+  ],
+  "medians": {
+    "fit": {
+      "dispatchMs": [
+        0.003791,
+        0.003375
+      ],
+      "settledMs": [
+        49.50975,
+        52.099542
+      ],
+      "heapBytes": [
+        -15760,
+        35264
+      ],
+      "visibleControls": [
+        9,
+        9
+      ]
+    },
+    "manual": {
+      "dispatchMs": [
+        2.161583,
+        2.228125
+      ],
+      "settledMs": [
+        56.594166,
+        53.480917
+      ],
+      "heapBytes": [
+        63024,
+        87840
+      ],
+      "visibleControls": [
+        10,
+        10
+      ]
+    },
+    "tiled": {
+      "dispatchMs": [
+        0.062833,
+        0.088083
+      ],
+      "settledMs": [
+        51.510542,
+        51.520917
+      ],
+      "heapBytes": [
+        -21232,
+        -191072
+      ],
+      "visibleControls": [
+        10,
+        10
+      ]
+    },
+    "resized": {
+      "dispatchMs": [
+        1.339792,
+        1.326542
+      ],
+      "settledMs": [
+        50.985625,
+        51.966375
+      ],
+      "heapBytes": [
+        38224,
+        21152
+      ],
+      "visibleControls": [
+        10,
+        10
+      ]
+    },
+    "refit": {
+      "dispatchMs": [
+        0.889208,
+        0.873
+      ],
+      "settledMs": [
+        50.344041,
+        53.748959
+      ],
+      "heapBytes": [
+        -5824,
+        129168
+      ],
+      "visibleControls": [
+        10,
+        10
+      ]
+    }
+  },
+  "pairedMedianDeltas": {
+    "fit": {
+      "dispatchMs": -0.0005829999999999998,
+      "settledMs": 2.8218749999999986,
+      "heapBytes": 79728,
+      "visibleControls": 0
+    },
+    "manual": {
+      "dispatchMs": 0.012751000000000179,
+      "settledMs": -2.453166000000003,
+      "heapBytes": 33168,
+      "visibleControls": 0
+    },
+    "tiled": {
+      "dispatchMs": 0.025249999999999995,
+      "settledMs": -1.3642499999999984,
+      "heapBytes": -91728,
+      "visibleControls": 0
+    },
+    "resized": {
+      "dispatchMs": 0.010501000000000094,
+      "settledMs": 0.9807500000000005,
+      "heapBytes": 165200,
+      "visibleControls": 0
+    },
+    "refit": {
+      "dispatchMs": -0.018291999999999975,
+      "settledMs": -0.15724999999999767,
+      "heapBytes": 90128,
+      "visibleControls": 0
+    }
+  },
+  "environment": {
+    "os": "27.2.1",
+    "architecture": "arm64",
+    "window": "offscreen, non-activating",
+    "compiler": "swiftc -O",
+    "settleSchedule": "layout + three 15 ms waits",
+    "diskFixture": "pdf-crop.py"
+  },
+  "warmup": {
+    "candidate": {
+      "fit": {
+        "dispatchMs": 0.002959,
+        "settledMs": 46.736375,
+        "heapBytes": -24896,
+        "visibleControls": 9
+      },
+      "manual": {
+        "dispatchMs": 2.085583,
+        "settledMs": 50.5125,
+        "heapBytes": -61088,
+        "visibleControls": 10
+      },
+      "refit": {
+        "dispatchMs": 0.919208,
+        "settledMs": 50.260875,
+        "heapBytes": -5376,
+        "visibleControls": 10
+      },
+      "resized": {
+        "dispatchMs": 1.557709,
+        "settledMs": 52.604334,
+        "heapBytes": 1135680,
+        "visibleControls": 10
+      },
+      "tiled": {
+        "dispatchMs": 0.084917,
+        "settledMs": 49.370167,
+        "heapBytes": -184400,
+        "visibleControls": 10
+      }
+    },
+    "baseline": {
+      "fit": {
+        "dispatchMs": 0.003,
+        "settledMs": 57.00825,
+        "heapBytes": -91312,
+        "visibleControls": 9
+      },
+      "manual": {
+        "dispatchMs": 2.533208,
+        "settledMs": 56.55325,
+        "heapBytes": 1328,
+        "visibleControls": 10
+      },
+      "refit": {
+        "dispatchMs": 0.847042,
+        "settledMs": 52.200875,
+        "heapBytes": 475312,
+        "visibleControls": 10
+      },
+      "resized": {
+        "dispatchMs": 1.362791,
+        "settledMs": 53.005458,
+        "heapBytes": -128768,
+        "visibleControls": 10
+      },
+      "tiled": {
+        "dispatchMs": 0.067166,
+        "settledMs": 51.005833,
+        "heapBytes": -58368,
+        "visibleControls": 10
+      }
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "fit": {
+          "dispatchMs": 0.003791,
+          "settledMs": 58.571041,
+          "heapBytes": -58224,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.438583,
+          "settledMs": 56.594166,
+          "heapBytes": 36096,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.864875,
+          "settledMs": 50.344041,
+          "heapBytes": 552336,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.3,
+          "settledMs": 50.985625,
+          "heapBytes": -166832,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.065709,
+          "settledMs": 49.200917,
+          "heapBytes": -121200,
+          "visibleControls": 10
+        }
+      },
+      "candidate": {
+        "fit": {
+          "dispatchMs": 0.003625,
+          "settledMs": 50.0075,
+          "heapBytes": 42320,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.21725,
+          "settledMs": 54.141,
+          "heapBytes": -66336,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.909834,
+          "settledMs": 47.794709,
+          "heapBytes": 59104,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.340334,
+          "settledMs": 51.966375,
+          "heapBytes": 385024,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.091125,
+          "settledMs": 51.520917,
+          "heapBytes": -191072,
+          "visibleControls": 10
+        }
+      }
+    },
+    {
+      "candidate": {
+        "fit": {
+          "dispatchMs": 0.002583,
+          "settledMs": 51.804583,
+          "heapBytes": -4256,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.418708,
+          "settledMs": 53.480917,
+          "heapBytes": 474416,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.873,
+          "settledMs": 58.919541,
+          "heapBytes": 803712,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.308334,
+          "settledMs": 54.404292,
+          "heapBytes": -785088,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.098584,
+          "settledMs": 48.79925,
+          "heapBytes": -238896,
+          "visibleControls": 10
+        }
+      },
+      "baseline": {
+        "fit": {
+          "dispatchMs": 0.003833,
+          "settledMs": 48.982708,
+          "heapBytes": 222112,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.129458,
+          "settledMs": 56.624833,
+          "heapBytes": 200576,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.853667,
+          "settledMs": 53.58425,
+          "heapBytes": -5824,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.297833,
+          "settledMs": 50.126666,
+          "heapBytes": 353888,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.058917,
+          "settledMs": 50.570208,
+          "heapBytes": -147168,
+          "visibleControls": 10
+        }
+      }
+    },
+    {
+      "baseline": {
+        "fit": {
+          "dispatchMs": 0.003916,
+          "settledMs": 47.375833,
+          "heapBytes": -15760,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.161583,
+          "settledMs": 51.6415,
+          "heapBytes": -31344,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.879375,
+          "settledMs": 46.860583,
+          "heapBytes": 405584,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.3515,
+          "settledMs": 52.280792,
+          "heapBytes": -144048,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.082833,
+          "settledMs": 53.514875,
+          "heapBytes": -21232,
+          "visibleControls": 10
+        }
+      },
+      "candidate": {
+        "fit": {
+          "dispatchMs": 0.00275,
+          "settledMs": 67.117875,
+          "heapBytes": 166224,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.174334,
+          "settledMs": 53.606,
+          "heapBytes": -45344,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.841791,
+          "settledMs": 64.433125,
+          "heapBytes": 129168,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.333333,
+          "settledMs": 58.558125,
+          "heapBytes": 21152,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.086166,
+          "settledMs": 52.846458,
+          "heapBytes": 81360,
+          "visibleControls": 10
+        }
+      }
+    },
+    {
+      "candidate": {
+        "fit": {
+          "dispatchMs": 0.003,
+          "settledMs": 54.407,
+          "heapBytes": 35264,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.425041,
+          "settledMs": 52.009958,
+          "heapBytes": 246896,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.888167,
+          "settledMs": 53.748959,
+          "heapBytes": 489360,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.286708,
+          "settledMs": 51.638292,
+          "heapBytes": -204688,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.088083,
+          "settledMs": 50.146292,
+          "heapBytes": -70320,
+          "visibleControls": 10
+        }
+      },
+      "baseline": {
+        "fit": {
+          "dispatchMs": 0.003583,
+          "settledMs": 49.701458,
+          "heapBytes": 133440,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 1.966417,
+          "settledMs": 49.445417,
+          "heapBytes": 88384,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.90625,
+          "settledMs": 49.720084,
+          "heapBytes": -37296,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.339792,
+          "settledMs": 48.827334,
+          "heapBytes": 344544,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.062833,
+          "settledMs": 51.510542,
+          "heapBytes": -185856,
+          "visibleControls": 10
+        }
+      }
+    },
+    {
+      "baseline": {
+        "fit": {
+          "dispatchMs": 0.00325,
+          "settledMs": 46.150625,
+          "heapBytes": -50048,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.604833,
+          "settledMs": 51.462958,
+          "heapBytes": -190192,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.889208,
+          "settledMs": 48.882583,
+          "heapBytes": -104640,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.345541,
+          "settledMs": 50.812541,
+          "heapBytes": -46544,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.058291,
+          "settledMs": 46.687958,
+          "heapBytes": 326720,
+          "visibleControls": 10
+        }
+      },
+      "candidate": {
+        "fit": {
+          "dispatchMs": 0.003375,
+          "settledMs": 52.415875,
+          "heapBytes": 29680,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.930125,
+          "settledMs": 52.241542,
+          "heapBytes": 87840,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.870916,
+          "settledMs": 48.725333,
+          "heapBytes": -14512,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.363459,
+          "settledMs": 49.158834,
+          "heapBytes": 646464,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.090084,
+          "settledMs": 46.740875,
+          "heapBytes": -595680,
+          "visibleControls": 10
+        }
+      }
+    },
+    {
+      "candidate": {
+        "fit": {
+          "dispatchMs": 0.003416,
+          "settledMs": 47.507833,
+          "heapBytes": 164656,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.228125,
+          "settledMs": 48.918041,
+          "heapBytes": -67248,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.8935,
+          "settledMs": 48.420417,
+          "heapBytes": 132496,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.326542,
+          "settledMs": 51.842334,
+          "heapBytes": 343072,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.083792,
+          "settledMs": 54.658375,
+          "heapBytes": -192304,
+          "visibleControls": 10
+        }
+      },
+      "baseline": {
+        "fit": {
+          "dispatchMs": 0.004334,
+          "settledMs": 49.50975,
+          "heapBytes": -115984,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.401375,
+          "settledMs": 62.578167,
+          "heapBytes": 63024,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.922083,
+          "settledMs": 61.533083,
+          "heapBytes": -6752,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.310375,
+          "settledMs": 60.097916,
+          "heapBytes": 107424,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.065917,
+          "settledMs": 65.53,
+          "heapBytes": 10912,
+          "visibleControls": 10
+        }
+      }
+    },
+    {
+      "baseline": {
+        "fit": {
+          "dispatchMs": 0.003125,
+          "settledMs": 59.343375,
+          "heapBytes": 94576,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.102292,
+          "settledMs": 68.70825,
+          "heapBytes": 164528,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.894167,
+          "settledMs": 68.520583,
+          "heapBytes": 144608,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.811333,
+          "settledMs": 62.971792,
+          "heapBytes": 38224,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.061292,
+          "settledMs": 61.283583,
+          "heapBytes": 102032,
+          "visibleControls": 10
+        }
+      },
+      "candidate": {
+        "fit": {
+          "dispatchMs": 0.003792,
+          "settledMs": 52.099542,
+          "heapBytes": -57920,
+          "visibleControls": 9
+        },
+        "manual": {
+          "dispatchMs": 2.027792,
+          "settledMs": 57.925459,
+          "heapBytes": 197696,
+          "visibleControls": 10
+        },
+        "refit": {
+          "dispatchMs": 0.824542,
+          "settledMs": 62.75175,
+          "heapBytes": -15648,
+          "visibleControls": 10
+        },
+        "resized": {
+          "dispatchMs": 1.297667,
+          "settledMs": 57.546084,
+          "heapBytes": -69872,
+          "visibleControls": 10
+        },
+        "tiled": {
+          "dispatchMs": 0.086209,
+          "settledMs": 53.653,
+          "heapBytes": -133152,
+          "visibleControls": 10
+        }
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ REPO = HERE.parents[2]
 SWIFT = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 
 
-def build(out, revision, tab_grip=False):
+def build(out, revision, tab_grip=False, tab_image=False):
     out.mkdir()
     binary = out / "TeXeedDockFocusProbe"
     if revision:
@@ -35,8 +35,9 @@ def build(out, revision, tab_grip=False):
         code = docks.read_text()
         launch = "beginDraggingSession(with: [item], event: next, source: self)"
         assert code.count(launch) == 1
-        docks.write_text(code.replace(launch, "TabGripCapture.begin(self, pasteboard: pasteboard)"))
-    subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library",
+        docks.write_text(code.replace(launch, "TabGripCapture.begin(self, item: item, event: next)"))
+    fixture_flags = ("-D", "NATIVE_TAB_IMAGE_FIXTURE") if tab_image else ()
+    subprocess.run(["xcrun", "swiftc", "-O", "-j6", "-swift-version", "5", "-parse-as-library", *fixture_flags,
                     *sorted(path.glob("*.swift")), HERE / "DockDrag.swift", HERE / "FocusProbe.swift",
                     HERE / "DockEdgeProbe.swift", HERE / "DockLayoutProbe.swift", HERE / "MiddleClickProbe.swift", HERE / "TabGripProbe.swift", HERE / "TabContextFocusProbe.swift",
                     "-o", binary],
@@ -167,12 +168,12 @@ def middle_close(out, previous, candidate, bridge, rounds):
 
 
 
-def tab_pointer(out, previous, candidate, bridge, rounds, case, previous_context_keeps_grid, require_native_escape):
-    previous_flags = ["--previous"]
+def tab_pointer(out, previous, candidate, bridge, rounds, case, previous_context_keeps_grid, require_native_escape, tab_image=False):
+    previous_flags = ["--expect-tab-bitmap"] if tab_image else ["--previous"]
     if previous_context_keeps_grid:
         previous_flags.append("--context-keeps-grid")
     variants = [(name, binary, flags) for name, binary, flags in
-                (("before", previous, previous_flags), ("candidate", candidate, [])) if binary]
+                (("before", previous, previous_flags), ("candidate", candidate, ["--expect-no-tab-image"] if tab_image else [])) if binary]
     pairs = []
     for index in range(rounds + 1):
         pair = {}
@@ -205,6 +206,7 @@ def main():
     parser.add_argument("--middle-close", action="store_true", help="Check tab middle-click closure and drag-out")
     parser.add_argument("--single-tab", action="store_true", help="Check edge drop with a single base or docked PDF tab")
     parser.add_argument("--tab-grip", action="store_true", help="Check tab drag initiation from title and padding")
+    parser.add_argument("--tab-image", action="store_true", help="Compare the same tab drag, bitmap vs no drag image")
     parser.add_argument("--tab-context-focus", action="store_true", help="Check the grid focused by a native tab context menu")
     parser.add_argument("--previous-context-keeps-grid", action="store_true", help="The previous tab context retains the clicked grid after opening the menu")
     parser.add_argument("--require-native-menu-escape", action="store_true", help="Fail if a process-targeted Escape does not close native menu tracking")
@@ -214,7 +216,7 @@ def main():
     parser.add_argument("--same-target", action="store_true",
                         help="Compare both versions' dock close button and the candidate's Command-W on the same PDF")
     args = parser.parse_args()
-    if args.only_baseline and not ((args.single_tab or args.tab_grip or args.tab_context_focus) and (args.previous or args.previous_probe)):
+    if args.only_baseline and not ((args.single_tab or args.tab_grip or args.tab_context_focus or args.tab_image) and (args.previous or args.previous_probe)):
         parser.error("--only-baseline needs a previous version and a tab test mode")
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
     if not bridge.is_file():
@@ -224,13 +226,14 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix="run-", dir=args.output.resolve()))
     print(out, flush=True)
-    candidate = None if args.only_baseline else (args.candidate_probe or build(out / "new-binary", None, args.tab_grip))
-    previous = args.previous_probe or (build(out / "old-binary", args.previous, args.tab_grip) if args.previous else None)
+    candidate = None if args.only_baseline else (args.candidate_probe or build(out / "new-binary", None, args.tab_grip or args.tab_image, args.tab_image))
+    previous = args.previous_probe or (build(out / "old-binary", args.previous, args.tab_grip or args.tab_image, args.tab_image) if args.previous else None)
     if args.compile_only:
         return
-    if args.tab_grip or args.tab_context_focus:
+    if args.tab_grip or args.tab_context_focus or args.tab_image:
         case = "tab-context-focus" if args.tab_context_focus else "tab-grip"
-        tab_pointer(out, previous, candidate, bridge, args.rounds, case, args.previous_context_keeps_grid, args.require_native_menu_escape)
+        tab_pointer(out, previous, candidate, bridge, args.rounds, case, args.previous_context_keeps_grid,
+                    args.require_native_menu_escape, tab_image=args.tab_image)
         return
     if args.dock_layout:
         dock_layout(out, previous, candidate, bridge, args.rounds, args.layout_quick, args.layout_case)
