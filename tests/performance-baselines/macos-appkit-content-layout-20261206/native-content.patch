@@ -1,0 +1,12 @@
+--- a/src/TeXeed.Mac/Sources/TeXeedMac/AppDelegate.swift
++++ b/src/TeXeed.Mac/Sources/TeXeedMac/AppDelegate.swift
+@@ -202,9 +202,5 @@
+     }
+ 
+     func windowDidResize(_ notification: Notification) {
+-        if let content = window.contentView {
+-            let size = window.contentRect(forFrameRect: window.frame).size
+-            if content.frame.size != size { content.setFrameSize(size) }
+-        }
+         queueViewPersistence()
+     }

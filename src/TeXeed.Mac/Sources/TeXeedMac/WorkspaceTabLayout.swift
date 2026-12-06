@@ -1,5 +1,17 @@
+import Foundation
+
 enum WorkspaceTabGroup: String, CaseIterable, Codable {
     case left, right
+}
+
+enum WorkspaceDisplayPolicy {
+    static func prefersCurrentGrid(widthMillimeters: Double, heightMillimeters: Double, builtInApple: Bool) -> Bool {
+        guard widthMillimeters.isFinite, heightMillimeters.isFinite,
+              widthMillimeters > 0, heightMillimeters > 0 else { return false }
+        // Apple markets the 16.2-inch built-in display as 16-inch. Allow for EDID millimeter rounding.
+        let maximum = (builtInApple ? 16.25 : 16.0) * 25.4 + 0.75
+        return hypot(widthMillimeters, heightMillimeters) <= maximum
+    }
 }
 
 struct WorkspaceTabReorder {
@@ -68,12 +80,14 @@ struct WorkspaceTabLayout: Codable, Equatable {
         restoreFocus()
     }
 
-    mutating func reconcile(sources: [String], previews: [String], preferredSource: String?, preferredPreview: String?) {
+    mutating func reconcile(sources: [String], previews: [String], preferredSource: String?, preferredPreview: String?,
+                            placingNewTabsIn destination: WorkspaceTabGroup? = nil) {
         let allowed = Set(sources + previews)
         var seen = Set<String>()
         left.retain(allowed, seen: &seen)
         right.retain(allowed, seen: &seen)
-        for (area, list, preferred) in [(WorkspaceTabGroup.left, sources, preferredSource), (.right, previews, preferredPreview)] {
+        for (ordinary, list, preferred) in [(WorkspaceTabGroup.left, sources, preferredSource), (.right, previews, preferredPreview)] {
+            let area = destination ?? ordinary
             for key in list where seen.insert(key).inserted { self[area].tabs.append(key) }
             if self[area].active == nil { self[area].active = preferred.flatMap { self[area].tabs.contains($0) ? $0 : nil } ?? self[area].tabs.first }
         }

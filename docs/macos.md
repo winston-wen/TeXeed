@@ -26,6 +26,10 @@ scripts/publish-macos.sh --app artifacts/macos/TeXeed.app
 
 ## 对照验证
 
+Mac 专属操作：在任一分栏的标签条上双指横滑，向左切到下一标签，向右切到上一标签。每次滑动切换一项，到首尾为止。纵向滑动和两侧箭头仍可浏览放不下的标签。PDF 和表格正文内的横向滑动仍用于滚动内容。 [AppKit 手势复测](../tests/performance-baselines/macos-tab-swipe-20261206/)
+
+在 16 英寸及以下的显示器上，打开新内容时在当前分栏中新建并选中标签。Apple 标称 16 英寸的 MacBook Pro 内建屏也适用。已开标签在原处激活，主动拖出分栏及项目保存的布局照常保留。所有工作区标签在 30 个可见字符内完整显示，再长显示前 29 个和省略号；悬停可看全名。空间不够时滚动标签条。 [原生工作区和窄栏验证](../tests/performance-baselines/macos-compact-grid-20261206/)
+
 Windows 基准为 TeXeed 0.6.20（`2235abb`），在 Hyper-V 中执行，使用 Windows App 观察原版。两端各自复制仓库中的 ResearchNote，原始样例保持干净。文档编译的早期 Windows 基线使用 Tectonic 0.17.0。其后虚拟机安装了 TeX Live 2026，完成了本轮 Windows AI 公式专项。Mac 使用本机 TeX Live 的 latexmk、LaTeX、XeLaTeX 和 dvisvgm。PDF 采用同一源文件和验证文字，页数及内容位置可比较，字体栅格和字节大小受引擎与渲染器影响。
 
 ### Windows 原版的对齐和吸附基准
@@ -101,15 +105,15 @@ Mac 队列与正文使用同一次文档保存交接消息。两端以本地模�
 
 ### 工作区、右键与设置标签
 
+PDF 深色预览按当前倍率和屏幕像素密度绘制原始 PDF 的矢量文字与线条，在 PDFKit 的局部绘制中着色；原 PDF 的内嵌位图按原有像素显示。预览留出首尾页阅读空间时，滚动条轨道仍贴合视口边缘。 [Retina 清晰度和主题切换](../tests/performance-baselines/macos-pdf-native-paper-20261206/) · [原生滚动条拖动和尺寸对照](../tests/performance-baselines/macos-pdf-scrollbar-20261206/)
+
+AI 回答与过程记录沿用正文左边缘。过程标题保留灰字和单击展开。原生阅读区沿用 Windows 的 Markdown 解析规则处理强调、代码和表格，已保存的会话原文、引用位置及草稿不因显示格式而改写。 [深浅主题与实际字形对照](../tests/performance-baselines/macos-ai-process-ink-20261206/)
+
 右键或 Control 点击主窗口标题栏，可在原处还原、移动、调整大小、最小化、最大化或关闭窗口。移动时方向键改变外框预览的位置。调整大小时，第一键选择边缘，后续方向键改变预览尺寸。Return 应用，Esc 取消。最大化保留普通外框，重开后也可以还原。 [Windows 与 AppKit 原生复测](../tests/performance-baselines/macos-caption-context-20261205/README.md)
 
 各项目保存自己的主窗口普通外框和最大化状态。首次打开继承当前窗口。一个项目内切换编译入口时保持当前外框，通过「作为独立项目打开」或最近项目显式切换时恢复目标项目的记录，同一目录也适用。窗口最小化期间保存普通外框，重开时显示正常窗口。更换显示器时，有交集的外框以完整虚拟桌面为边界校正，完全离屏的外框保留当前普通位置并应用已保存的最大化状态。项目也保存原生全屏状态。重开时先恢复普通外框和最大化状态，再按记录进入全屏。在全屏中切换已知项目时，等待原生退出后应用目标项目的窗口状态；快速切换只执行最新项目尚待应用的状态。Mac 已用独立进程实测原生全屏冷启动、手动恢复普通外框和切换项目自动退出全屏。 [普通窗口复测](../tests/performance-baselines/macos-project-window-frame-20261205/) [原生全屏状态复测](../tests/performance-baselines/macos-project-native-fullscreen-20261205/)
 
-全屏时，指针移到 TeXeed 可接收鼠标事件的安全区域顶边 3 点内，即可打开本窗口的菜单。悬停不改变正在编辑的位置，移开指针仍保留菜单。点击菜单外、按 Esc 或单按 Option 可收起，按 ⌥B 可打开「排版」。屏幕最上缘的系统菜单仍遵循 macOS 设置。在有刘海的 Mac 上，已实测从屏幕顶端的原生菜单进入「排版 → 设置…」，按「取消」后留在全屏。 [应用顶边复测](../tests/performance-baselines/macos-fullscreen-hover-20261206/) [系统顶栏与实体键盘对照](../tests/performance-baselines/macos-fullscreen-menu-20261205/)
-
-全屏菜单的 Home 和 End 将焦点移到当前层的首项或末项，跳过停用的命令。长菜单随焦点滚动。 [键盘原生复测](../tests/TeXeed.Mac.Tests/fullscreen_menu_native/run.py)
-
-全屏菜单显示后，左右方向键可在顶层标题之间移动。在下拉列表中，按右方向键进入「主题」「最近打开」或「AI 历史」等子菜单，按左方向键回到父项。条目全部停用的子菜单也可查看。连续按 Esc 逐层退出，最后回到原来的编辑位置。 [方向键原生复测](../tests/performance-baselines/macos-fullscreen-menu-arrows-20261206/)
+Mac 全屏沿用屏幕顶部的系统菜单栏，显示方式取决于 macOS 设置。按 Control+F2 或 Fn+Control+F2 可将焦点移到菜单栏。按 ⌥B 可直接打开「排版」的原生菜单。此前已用有刘海的 Mac 从屏幕顶边进入「排版 → 设置…」，取消后仍留在全屏。 [Apple 键盘快捷键](https://support.apple.com/102650) · [系统顶边实测](../tests/performance-baselines/macos-fullscreen-menu-20261205/)
 
 主窗口最小外框为 280 × 320 点。欢迎页窄到放不下一行时，将「打开示例」换到下一行，打开文档、新建文档、AI 设置和教程翻页仍可操作。项目窗口窄于各栏总宽时沿边缘裁切，折起左侧栏可露出更多源码，拉宽窗口可恢复对预览的访问。 [最小窗口复测](../tests/performance-baselines/macos-window-minimum-20261205/)
 

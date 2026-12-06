@@ -1,0 +1,79 @@
+{
+  "before": {
+    "runs": 7,
+    "samples": 63,
+    "dispatchMs": 1.825083,
+    "heapDelta": 47024,
+    "settledMs": 32.146458,
+    "visibleAfter": 52,
+    "visibleBefore": 52,
+    "dispatchMsPairMedians": [
+      1.726708,
+      1.697583,
+      2.234292,
+      2.199375,
+      2.279167,
+      2.245209,
+      2.288375
+    ],
+    "heapDeltaPairMedians": [
+      45168,
+      44800,
+      25488,
+      47024,
+      202656,
+      54880,
+      43840
+    ],
+    "settledMsPairMedians": [
+      32.0915,
+      32.117166,
+      32.261458,
+      32.258333,
+      32.023833,
+      32.146458,
+      33.253333
+    ]
+  },
+  "after": {
+    "runs": 7,
+    "samples": 63,
+    "dispatchMs": 2.330541,
+    "heapDelta": 51008,
+    "settledMs": 32.417708,
+    "visibleAfter": 52,
+    "visibleBefore": 52,
+    "dispatchMsPairMedians": [
+      1.9195,
+      1.959667,
+      2.658167,
+      2.464667,
+      2.330541,
+      2.46625,
+      2.4505
+    ],
+    "heapDeltaPairMedians": [
+      47120,
+      51008,
+      55200,
+      47360,
+      222224,
+      55856,
+      50352
+    ],
+    "settledMsPairMedians": [
+      32.108458,
+      32.318083,
+      32.527917,
+      33.340292,
+      32.371167,
+      33.09125,
+      32.83475
+    ]
+  },
+  "medianPairedDelta": {
+    "dispatchMs": 0.22104100000000004,
+    "heapDelta": 6208,
+    "settledMs": 0.26645900000000466
+  }
+}

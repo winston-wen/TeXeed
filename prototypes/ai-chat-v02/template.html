@@ -80,7 +80,7 @@ details[open]>summary:before { transform:rotate(90deg) }
 .app-tab { display:flex; align-items:center; gap:12px; height:34px; padding:4px 10px 4px 13px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--muted); font-size:14px; font-weight:400; flex:none; cursor:pointer }
 .app-tab:hover { background:var(--question) }
 .app-tab[aria-selected=true] { border-color:#b7808e66; background:var(--focus-soft); color:var(--ink) }
-.app-tab .tab-label { max-width:19em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.app-tab .tab-label { white-space:nowrap }
 .app-tab button { width:20px; height:22px; padding:0; border:0; display:grid; place-items:center; color:var(--quiet); flex:none }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
@@ -407,7 +407,6 @@ dialog textarea { width:100%; height:220px }
 @media(max-width:640px) {
  .tabs { padding:7px 10px; gap:4px }
  .app-tab { padding-left:10px; gap:6px }
- .app-tab .tab-label { max-width:14em }
  .chat { padding-top:6px }
  .chat > .search, .chat > .status, .composer-shell>.code-editor, .composer-toolbar, .composer-shell > .review-pinned-summary { width:calc(100% - 24px) }
  .thread { padding-top:16px }
@@ -425,7 +424,6 @@ dialog textarea { width:100%; height:220px }
  .history-tools #history-selected { font-size:11px }
 }
 @media(max-width:380px) {
- .app-tab .tab-label { max-width:10em }
  .models select { max-width:142px }
  .models .effort { max-width:74px }
 }

@@ -1,0 +1,554 @@
+{
+  "system": "27.2.1",
+  "baseline": "3fd98ffd",
+  "warmup": {
+    "candidate": {
+      "clickNeighbor": {
+        "controlsAfter": 85,
+        "controlsBefore": 85,
+        "dispatchMs": 1.195084,
+        "heapDelta": 4016,
+        "settledMs": 34.763334
+      },
+      "previous": false,
+      "swipeNeighbor": {
+        "controlsAfter": 85,
+        "controlsBefore": 85,
+        "dispatchMs": 1.394166,
+        "heapDelta": 47984,
+        "settledMs": 39.193083
+      },
+      "verticalOffset": 49,
+      "verticalOverflow": {
+        "controlsAfter": 82,
+        "controlsBefore": 81,
+        "dispatchMs": 0.061375,
+        "heapDelta": -2016,
+        "settledMs": 35.158084
+      },
+      "viewport": [
+        1040,
+        720
+      ]
+    },
+    "previous": {
+      "clickNeighbor": {
+        "controlsAfter": 73,
+        "controlsBefore": 73,
+        "dispatchMs": 1.199333,
+        "heapDelta": -29936,
+        "settledMs": 36.049208
+      },
+      "previous": true,
+      "swipeNeighbor": {
+        "controlsAfter": 69,
+        "controlsBefore": 73,
+        "dispatchMs": 0.194666,
+        "heapDelta": 8896,
+        "settledMs": 35.282375
+      },
+      "verticalOffset": 49,
+      "verticalOverflow": {
+        "controlsAfter": 72,
+        "controlsBefore": 71,
+        "dispatchMs": 0.090583,
+        "heapDelta": -3504,
+        "settledMs": 35.266458
+      },
+      "viewport": [
+        1040,
+        720
+      ]
+    }
+  },
+  "samples": [
+    {
+      "previous": {
+        "clickNeighbor": {
+          "controlsAfter": 73,
+          "controlsBefore": 73,
+          "dispatchMs": 1.301167,
+          "heapDelta": 4048,
+          "settledMs": 32.729083
+        },
+        "previous": true,
+        "swipeNeighbor": {
+          "controlsAfter": 69,
+          "controlsBefore": 73,
+          "dispatchMs": 0.352625,
+          "heapDelta": 8896,
+          "settledMs": 35.458042
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 72,
+          "controlsBefore": 71,
+          "dispatchMs": 0.123083,
+          "heapDelta": 15104,
+          "settledMs": 35.205833
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.204708,
+          "heapDelta": -8608,
+          "settledMs": 34.58025
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.701542,
+          "heapDelta": 61120,
+          "settledMs": 34.999667
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 82,
+          "controlsBefore": 81,
+          "dispatchMs": 0.056209,
+          "heapDelta": -2224,
+          "settledMs": 35.138042
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.20775,
+          "heapDelta": -80,
+          "settledMs": 36.439083
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.483834,
+          "heapDelta": 57584,
+          "settledMs": 39.973375
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 82,
+          "controlsBefore": 81,
+          "dispatchMs": 0.057959,
+          "heapDelta": -2224,
+          "settledMs": 35.142125
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "previous": {
+        "clickNeighbor": {
+          "controlsAfter": 73,
+          "controlsBefore": 73,
+          "dispatchMs": 1.198625,
+          "heapDelta": -10080,
+          "settledMs": 34.45375
+        },
+        "previous": true,
+        "swipeNeighbor": {
+          "controlsAfter": 69,
+          "controlsBefore": 73,
+          "dispatchMs": 0.228208,
+          "heapDelta": 8896,
+          "settledMs": 35.314917
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 72,
+          "controlsBefore": 71,
+          "dispatchMs": 0.102958,
+          "heapDelta": 10800,
+          "settledMs": 35.274916
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "previous": {
+        "clickNeighbor": {
+          "controlsAfter": 73,
+          "controlsBefore": 73,
+          "dispatchMs": 1.139709,
+          "heapDelta": -17840,
+          "settledMs": 32.515834
+        },
+        "previous": true,
+        "swipeNeighbor": {
+          "controlsAfter": 69,
+          "controlsBefore": 73,
+          "dispatchMs": 0.186125,
+          "heapDelta": 8640,
+          "settledMs": 35.273708
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 72,
+          "controlsBefore": 71,
+          "dispatchMs": 0.091416,
+          "heapDelta": 14496,
+          "settledMs": 35.253916
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.252541,
+          "heapDelta": -21472,
+          "settledMs": 36.000708
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.461916,
+          "heapDelta": 54016,
+          "settledMs": 35.777583
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 82,
+          "controlsBefore": 81,
+          "dispatchMs": 0.059958,
+          "heapDelta": -2016,
+          "settledMs": 35.148958
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.242917,
+          "heapDelta": -80,
+          "settledMs": 34.323958
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.425875,
+          "heapDelta": 12208,
+          "settledMs": 37.958208
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 82,
+          "controlsBefore": 81,
+          "dispatchMs": 0.060166,
+          "heapDelta": -1792,
+          "settledMs": 35.142041
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "previous": {
+        "clickNeighbor": {
+          "controlsAfter": 73,
+          "controlsBefore": 73,
+          "dispatchMs": 1.291291,
+          "heapDelta": 8144,
+          "settledMs": 34.715291
+        },
+        "previous": true,
+        "swipeNeighbor": {
+          "controlsAfter": 69,
+          "controlsBefore": 73,
+          "dispatchMs": 0.20225,
+          "heapDelta": 8640,
+          "settledMs": 35.279208
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 72,
+          "controlsBefore": 71,
+          "dispatchMs": 0.093541,
+          "heapDelta": 15440,
+          "settledMs": 35.266791
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "previous": {
+        "clickNeighbor": {
+          "controlsAfter": 73,
+          "controlsBefore": 73,
+          "dispatchMs": 1.142375,
+          "heapDelta": -14176,
+          "settledMs": 35.159875
+        },
+        "previous": true,
+        "swipeNeighbor": {
+          "controlsAfter": 69,
+          "controlsBefore": 73,
+          "dispatchMs": 0.196542,
+          "heapDelta": 8896,
+          "settledMs": 35.287458
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 72,
+          "controlsBefore": 71,
+          "dispatchMs": 0.168417,
+          "heapDelta": -3584,
+          "settledMs": 30.883542
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.327541,
+          "heapDelta": 3488,
+          "settledMs": 34.648
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.493042,
+          "heapDelta": 60416,
+          "settledMs": 38.949125
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 82,
+          "controlsBefore": 81,
+          "dispatchMs": 0.057959,
+          "heapDelta": -8256,
+          "settledMs": 35.10525
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.356375,
+          "heapDelta": 14224,
+          "settledMs": 33.465666
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.443,
+          "heapDelta": 15888,
+          "settledMs": 37.992167
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 82,
+          "controlsBefore": 81,
+          "dispatchMs": 0.05425,
+          "heapDelta": -2256,
+          "settledMs": 35.146875
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "previous": {
+        "clickNeighbor": {
+          "controlsAfter": 73,
+          "controlsBefore": 73,
+          "dispatchMs": 1.175083,
+          "heapDelta": -14176,
+          "settledMs": 34.555916
+        },
+        "previous": true,
+        "swipeNeighbor": {
+          "controlsAfter": 69,
+          "controlsBefore": 73,
+          "dispatchMs": 0.208458,
+          "heapDelta": 8896,
+          "settledMs": 35.29125
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 72,
+          "controlsBefore": 71,
+          "dispatchMs": 0.1025,
+          "heapDelta": 10400,
+          "settledMs": 35.273958
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "previous": {
+        "clickNeighbor": {
+          "controlsAfter": 73,
+          "controlsBefore": 73,
+          "dispatchMs": 1.177792,
+          "heapDelta": -656,
+          "settledMs": 32.530375
+        },
+        "previous": true,
+        "swipeNeighbor": {
+          "controlsAfter": 69,
+          "controlsBefore": 73,
+          "dispatchMs": 0.186667,
+          "heapDelta": 8896,
+          "settledMs": 35.264667
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 72,
+          "controlsBefore": 71,
+          "dispatchMs": 0.103792,
+          "heapDelta": -5632,
+          "settledMs": 35.192292
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.20725,
+          "heapDelta": -7312,
+          "settledMs": 34.0965
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 85,
+          "controlsBefore": 85,
+          "dispatchMs": 1.400292,
+          "heapDelta": 18400,
+          "settledMs": 37.907959
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 82,
+          "controlsBefore": 81,
+          "dispatchMs": 0.056208,
+          "heapDelta": -1792,
+          "settledMs": 35.146125
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "clickNeighbor": {
+      "dispatchMs": {
+        "previous": 1.177792,
+        "candidate": 1.242917
+      },
+      "settledMs": {
+        "previous": 34.45375,
+        "candidate": 34.58025
+      },
+      "heapDelta": {
+        "previous": -10080,
+        "candidate": -80
+      },
+      "controlsBefore": {
+        "previous": 73,
+        "candidate": 85
+      },
+      "controlsAfter": {
+        "previous": 73,
+        "candidate": 85
+      }
+    },
+    "swipeNeighbor": {
+      "dispatchMs": {
+        "previous": 0.20225,
+        "candidate": 1.461916
+      },
+      "settledMs": {
+        "previous": 35.287458,
+        "candidate": 37.958208
+      },
+      "heapDelta": {
+        "previous": 8896,
+        "candidate": 54016
+      },
+      "controlsBefore": {
+        "previous": 73,
+        "candidate": 85
+      },
+      "controlsAfter": {
+        "previous": 69,
+        "candidate": 85
+      }
+    },
+    "verticalOverflow": {
+      "dispatchMs": {
+        "previous": 0.102958,
+        "candidate": 0.057959
+      },
+      "settledMs": {
+        "previous": 35.253916,
+        "candidate": 35.142125
+      },
+      "heapDelta": {
+        "previous": 10800,
+        "candidate": -2224
+      },
+      "controlsBefore": {
+        "previous": 71,
+        "candidate": 81
+      },
+      "controlsAfter": {
+        "previous": 72,
+        "candidate": 82
+      }
+    }
+  }
+}

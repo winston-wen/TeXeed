@@ -19,6 +19,20 @@ SYNTHETIC_KEY = "magpie-texeed"
 PREFACE = "过程之前的定位文字"
 TAIL = "过程记录之后的原文"
 TOOL_TEXT = "行内可见的测试工具数据"
+MARKUP = (
+    "编译校对正文，**强调同栏**与普通文字，`inline_probe_23`。\n\n"
+    "编第二短行。\n\n"
+    "[普通链接](https://example.invalid/reference)。\n\n"
+    "| 答案项目 | **表内强调** |\n"
+    "| --- | --- |\n"
+    "| 样式校验 | `table_literal_23` |\n\n"
+    "```tex\n"
+    "fence_first_23 = **照录** | 原样\n"
+    "x\n"
+    "fence_last_23 = $fenced_literal_23$\n"
+    "```\n\n"
+    "围栏之后还是普通正文。"
+)
 
 
 class Responses(BaseHTTPRequestHandler):
@@ -69,10 +83,11 @@ def seed(project, core):
         segment("different-zone", "activity", "不同区时记录", stamp="2026-12-06T01:00:16+09:00"),
     ]
     source = turn("reference", "检查公式排版", final, details)
+    markup = turn("markup", "混合版面检查", MARKUP)
     next_turn = turn("tail", "继续阅读", "\n\n".join(f"{TAIL} {i}。" for i in range(30)))
     book = {"ActiveConversationId": "root", "Conversations": [
         {"Id": "root", "Title": "过程记录测试", "Draft": "保留原草稿", "Permission": 0,
-         "Turns": [before, source, next_turn]}]}
+         "Turns": [before, source, markup, next_turn]}]}
     project_hash = sha256(str(project).upper().encode()).hexdigest().upper()
     store = core / "ai/projects" / (project_hash + ".json")
     store.parent.mkdir(parents=True)
@@ -85,6 +100,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", required=True, type=Path)
     parser.add_argument("--real-math", action="store_true")
+    parser.add_argument("--sources", default=ROOT / "src/TeXeed.Mac/Sources/TeXeedMac", type=Path)
+    parser.add_argument("--previous-typography", action="store_true",
+                        help="record the installed build's typography differences without expecting the fix")
     parser.add_argument("--output", default=ROOT / "artifacts/process-records/native", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -96,6 +114,8 @@ def main():
     store = seed(root, core)
     bridge = args.bridge.resolve()
     env = dict(os.environ, TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(bridge), CFFIXED_USER_HOME=str(home))
+    if args.previous_typography:
+        env["TEXEED_PROCESS_PREVIOUS_TYPOGRAPHY"] = "1"
 
     def call(request):
         result = subprocess.run([bridge], text=True, input=json.dumps(request), capture_output=True, check=True, env=env,
@@ -119,7 +139,7 @@ def main():
 
     build = runpy.run_path(str(HERE.parent / "ai_reader_interactions_native/run.py"))["build"]
     build.__globals__["HERE"] = HERE
-    probe = build(ROOT / "src/TeXeed.Mac/Sources/TeXeedMac", evidence)
+    probe = build(args.sources.resolve(), evidence)
     with ThreadingHTTPServer(("127.0.0.1", 0), Responses) as server:
         server.received = []
         server.real_math = args.real_math
@@ -131,7 +151,10 @@ def main():
             call({"command": "aiConfigure", "activateProfile": True, "aiProfile": {
                 "id": "process-fixture", "name": "Process mock", "kind": "magpie", "model": "fixture", "baseUrl": f"http://127.0.0.1:{server.server_port}/v1"
             }})
-            subprocess.run([probe, root, store], env=env, check=True, timeout=50)
+            result = subprocess.run([probe, root, store], env=env, capture_output=True, text=True, timeout=75)
+            (evidence / "native.log").write_text(result.stdout + result.stderr)
+            print(result.stdout + result.stderr, end="")
+            result.check_returncode()
             assert len(server.received) == 2
             turns = json.loads(store.read_text())["Conversations"][0]["Turns"]
             segments = turns[-1]["Segments"]

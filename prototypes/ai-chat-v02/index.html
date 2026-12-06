@@ -80,7 +80,7 @@ details[open]>summary:before { transform:rotate(90deg) }
 .app-tab { display:flex; align-items:center; gap:12px; height:34px; padding:4px 10px 4px 13px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--muted); font-size:14px; font-weight:400; flex:none; cursor:pointer }
 .app-tab:hover { background:var(--question) }
 .app-tab[aria-selected=true] { border-color:#b7808e66; background:var(--focus-soft); color:var(--ink) }
-.app-tab .tab-label { max-width:19em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.app-tab .tab-label { white-space:nowrap }
 .app-tab button { width:20px; height:22px; padding:0; border:0; display:grid; place-items:center; color:var(--quiet); flex:none }
 .app-tab button:hover { color:var(--ink); background:#cf8fa021 }
 .app-tab button svg { width:14px; height:14px }
@@ -407,7 +407,6 @@ dialog textarea { width:100%; height:220px }
 @media(max-width:640px) {
  .tabs { padding:7px 10px; gap:4px }
  .app-tab { padding-left:10px; gap:6px }
- .app-tab .tab-label { max-width:14em }
  .chat { padding-top:6px }
  .chat > .search, .chat > .status, .composer-shell>.code-editor, .composer-toolbar, .composer-shell > .review-pinned-summary { width:calc(100% - 24px) }
  .thread { padding-top:16px }
@@ -425,7 +424,6 @@ dialog textarea { width:100%; height:220px }
  .history-tools #history-selected { font-size:11px }
 }
 @media(max-width:380px) {
- .app-tab .tab-label { max-width:10em }
  .models select { max-width:142px }
  .models .effort { max-width:74px }
 }
@@ -980,7 +978,14 @@ function addSameTurnLinks(){
 function enhanceAnswers(scope=document){
  prepareReadingMath(scope);
  scope.querySelectorAll('.math').forEach(m=>m.removeAttribute('tabindex'));
- scope.querySelectorAll('.answer code').forEach(code=>{const turn=current().turns.find(t=>t.id===code.closest('.answer').dataset.turn);if(!BUNDLED_TURNS.some(t=>t.id===turn.id&&t.answer===turn.answer))return;const text=code.textContent.trim();if(/^(?:main\.tex|qa\.md)(?::\d+(?:[–—-]\d+)?)?$/.test(text)){const b=document.createElement('button');b.className='file-link';b.dataset.file=text;b.textContent=text;b.title='打开源码快照'+(text.includes(':')?'并跳转到行号':'');code.replaceChildren(b);}});
+ scope.querySelectorAll('.answer code').forEach(code=>{
+  if(code.closest('pre'))return;
+  const turn=current().turns.find(t=>t.id===code.closest('.answer').dataset.turn);
+  if(!turn||!BUNDLED_TURNS.some(t=>t.id===turn.id&&t.answer===turn.answer))return;
+  const text=code.textContent;if(!parseSourceReference(text))return;
+  const button=document.createElement('button');button.className='file-link';button.dataset.file=text;
+  button.textContent=text;button.title='打开当前项目源码';code.replaceChildren(button);
+ });
  const answerNumbers=new Map();
  scope.querySelectorAll('.answer').forEach(answer=>{
   prepareReadingLayout(answer);const index=current().turns.findIndex(t=>t.id===answer.dataset.turn),t=current().turns[index],numbers=answerNumbers.get(answer.dataset.turn)||[0,0,0,0,0,0];answerNumbers.set(answer.dataset.turn,numbers);let hiding=[];
@@ -1113,7 +1118,22 @@ function changeFoldRun(control,restoreFocus){
  saveReading();
 }
 
-function openSource(ref){const m=/^([^:]+)(?::(\d+)(?:[–—-](\d+))?)?$/.exec(ref),file=m[1],start=Number(m[2]||1),end=Number(m[3]||start);const text=DATA.sourceFiles[file];if(text===undefined){status('未收集此文件的源码。');return;}$('source-title').textContent=ref;$('source-lines').innerHTML=text.split('\n').map((line,i)=>'<div class="source-line '+(i+1>=start&&i+1<=end?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(line||' ')+'</span></div>').join('');$('source-dialog').showModal();requestAnimationFrame(()=>$('source-line-'+start)?.scrollIntoView({block:'center'}));}
+function parseSourceReference(label){
+ const match=/^([\p{L}\p{M}\p{Nd}\p{Pc}./\\ -]+\.(?:tex|md))(?::(\p{Nd}+)(?:[–—-]\p{Nd}+)?)?$/u.exec(label);
+ if(!match||match[0]!==label)return null;
+ const line=Number(match[2]);
+ return {path:match[1].replaceAll('\\','/'),line:Number.isInteger(line)&&line<=2147483647?line:null};
+}
+function openSource(ref){
+ const parsed=parseSourceReference(ref);if(!parsed)return;
+ const matches=Object.keys(DATA.sourceFiles).filter(file=>file===parsed.path||file.split('/').at(-1)===parsed.path);
+ if(matches.length!==1){status(matches.length?'存在同名源码，请使用项目内完整相对路径。':'当前项目未找到：'+parsed.path);return;}
+ const lines=DATA.sourceFiles[matches[0]].split('\n'),line=parsed.line===null?null:Math.min(Math.max(parsed.line,1),lines.length);
+ $('source-title').textContent='当前项目源码 · '+ref;
+ $('source-lines').innerHTML=lines.map((text,i)=>'<div class="source-line '+(line===i+1?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(text||' ')+'</span></div>').join('');
+ $('source-dialog').showModal();
+ if(line!==null)requestAnimationFrame(()=>$('source-line-'+line)?.scrollIntoView({block:'center'}));
+}
 
 function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.preview.surrounding||'图片（无文字说明）';return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
 function renderEntries(){
@@ -1531,7 +1551,10 @@ function showMatch(){
  updateSearchCount();
  const turn=matches[matchIndex];if(revealFoldedTurn(turn))renderTurns();scrollToReadingTarget($(turn.id),'start');saveReading();
 }
-function tabTitle(title){const chars=[...new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(title)].map(x=>x.segment);return chars.slice(0,15).join('')+(chars.length>15?'…':'');}
+const tabTitleSegments = new Intl.Segmenter('zh',{granularity:'grapheme'});
+function titleCharacters(title){return [...tabTitleSegments.segment(title)].map(part=>part.segment);}
+function tabTitle(title){const chars=titleCharacters(title);return chars.length<=30?title:chars.slice(0,29).join('')+'…';}
+function recentMenuTitle(title){const chars=titleCharacters(title);return chars.slice(0,15).join('')+(chars.length>15?'…':'');}
 function renderTabs(){
  state.openTabs=openTabs;const root=$('workspace-tabs');
  for(const tab of [...root.children])if(!openTabs.includes(tab.dataset.tab))tab.remove();
@@ -1540,7 +1563,7 @@ function renderTabs(){
   let tab=[...root.children].find(t=>t.dataset.tab===id);
   if(!tab){tab=document.createElement('div');tab.className='app-tab';tab.setAttribute('role','tab');tab.tabIndex=0;tab.dataset.tab=id;tab.innerHTML='<span class="tab-label"></span><button data-close-tab="'+esc(id)+'">'+ICON_CLOSE+'</button>';}
   tab.setAttribute('aria-selected',String(activeView===id));tab.title=title;
-  const label=tab.querySelector('.tab-label');if(label.textContent!==tabTitle(title))label.textContent=tabTitle(title);
+  const label=tab.querySelector('.tab-label'),displayTitle=tabTitle(title);if(label.textContent!==displayTitle)label.textContent=displayTitle;
   tab.querySelector('button').setAttribute('aria-label','关闭 '+title);
   if(root.children[index]!==tab)root.insertBefore(tab,root.children[index]||null);
  });
@@ -1553,7 +1576,7 @@ function showChat(){openConversation(state.active);}
 function showHistory(){closePopups(true);showView('history');}
 function showAiMenu(){const b=$('ai-menu-button'),menu=$('ai-menu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));$('ai-history-menu').hidden=true;if(!menu.hidden){const r=b.getBoundingClientRect();menu.style.top=r.bottom+'px';menu.style.left=r.left+'px';menu.querySelector('button').focus();}}
 function hideAiMenu(){$('ai-menu').hidden=$('ai-history-menu').hidden=true;$('ai-menu-button').setAttribute('aria-expanded','false');$('ai-recent').setAttribute('aria-expanded','false');}
-function showRecent(){const menu=$('ai-history-menu'),b=$('ai-recent');menu.innerHTML=recentConversations(state.conversations).map(c=>'<button role="menuitem" data-recent="'+esc(c.id)+'" title="'+esc(c.title)+' · 最后发送：'+esc(time(lastSend(c)))+'">'+esc(tabTitle(c.title))+'</button>').join('')||'<button disabled>暂无发送记录</button>';menu.innerHTML+='<hr><button role="menuitem" data-manage>管理 AI 会话历史</button>';const r=b.getBoundingClientRect();menu.hidden=false;menu.style.left=Math.min(r.right,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(r.top,innerHeight-menu.offsetHeight-6)+'px';b.setAttribute('aria-expanded','true');}
+function showRecent(){const menu=$('ai-history-menu'),b=$('ai-recent');menu.innerHTML=recentConversations(state.conversations).map(c=>'<button role="menuitem" data-recent="'+esc(c.id)+'" title="'+esc(c.title)+' · 最后发送：'+esc(time(lastSend(c)))+'">'+esc(recentMenuTitle(c.title))+'</button>').join('')||'<button disabled>暂无发送记录</button>';menu.innerHTML+='<hr><button role="menuitem" data-manage>管理 AI 会话历史</button>';const r=b.getBoundingClientRect();menu.hidden=false;menu.style.left=Math.min(r.right,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(r.top,innerHeight-menu.offsetHeight-6)+'px';b.setAttribute('aria-expanded','true');}
 $('workspace-tabs').onclick=e=>{
  const close=e.target.closest('[data-close-tab]');
  if(close){closeTab(close.dataset.closeTab);return;}

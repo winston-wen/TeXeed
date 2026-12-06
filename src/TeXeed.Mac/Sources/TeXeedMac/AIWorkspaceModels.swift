@@ -111,6 +111,25 @@ struct AIAnswerPresentation: Decodable, Equatable {
     let tables: [AIAnswerTable]
     let headings: [AIAnswerHeading]?
     let links: [AIAnswerLink]?
+    let styles: [AIAnswerStyle]?
+}
+
+struct AIAnswerStyle: Decodable, Equatable {
+    struct Traits: OptionSet {
+        let rawValue: Int
+        static let hidden = Self(rawValue: 1)
+        static let emphasis = Self(rawValue: 2)
+        static let italic = Self(rawValue: 4)
+        static let strike = Self(rawValue: 8)
+        static let code = Self(rawValue: 16)
+        static let codeBlock = Self(rawValue: 32)
+    }
+
+    let start: Int
+    let length: Int
+    let traits: Int
+    var kind: Traits { .init(rawValue: traits) }
+    var end: Int { start + length }
 }
 
 struct AIAnswerLink: Decodable, Equatable {

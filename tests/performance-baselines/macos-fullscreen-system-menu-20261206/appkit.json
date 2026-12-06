@@ -1,0 +1,393 @@
+{
+  "environment": "macOS 27.2.1 (26B7131), Apple M6, Apple Swift 6.4.2, optimized Swift",
+  "fixture": "Hidden AppKit window of 800 x 580 points, identical two-menu fixture, safe area top inset 32 points",
+  "input": "An in-process mouse entry and move at one point within the old top-edge band; the new version adds no mouse tracking band",
+  "keyboard": "Construct native NSEvent values, dispatch to the production monitor handler, capture NSMenu.popUp at the boundary, not the physically visible menu tracking",
+  "settled": "Synchronous dispatch and layout, at least another 36 ms then an additional layout",
+  "netHeap": "Difference in malloc_zone_statistics size_in_use",
+  "baseline": "9be7bb53",
+  "warmup": {
+    "before": {
+      "install": {
+        "customMenuBars": 0,
+        "mouseTrackingBand": true,
+        "netHeapBytes": 981200,
+        "phase": "install",
+        "settledMS": 41.063208,
+        "synchronousMS": 1.154042,
+        "visibleControls": 0
+      },
+      "hover": {
+        "customMenuBars": 1,
+        "mouseTrackingBand": true,
+        "netHeapBytes": 521024,
+        "phase": "hover",
+        "settledMS": 45.162625,
+        "synchronousMS": 4.078625,
+        "visibleControls": 4
+      }
+    },
+    "after": {
+      "install": {
+        "customMenuBars": 0,
+        "mouseTrackingBand": false,
+        "netHeapBytes": 921376,
+        "phase": "install",
+        "settledMS": 38.926708,
+        "synchronousMS": 0.575,
+        "visibleControls": 0
+      },
+      "hover": {
+        "customMenuBars": 0,
+        "mouseTrackingBand": false,
+        "netHeapBytes": -10736,
+        "phase": "hover",
+        "settledMS": 41.1035,
+        "synchronousMS": 0.045292,
+        "visibleControls": 0
+      }
+    }
+  },
+  "samples": [
+    {
+      "after": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": 935568,
+          "phase": "install",
+          "settledMS": 39.641458,
+          "synchronousMS": 0.543125,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": -6432,
+          "phase": "hover",
+          "settledMS": 37.220625,
+          "synchronousMS": 0.05625,
+          "visibleControls": 0
+        }
+      },
+      "before": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 1000496,
+          "phase": "install",
+          "settledMS": 40.031667,
+          "synchronousMS": 1.171792,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 1,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 520784,
+          "phase": "hover",
+          "settledMS": 44.964792,
+          "synchronousMS": 3.869459,
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "before": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 999616,
+          "phase": "install",
+          "settledMS": 39.21825,
+          "synchronousMS": 1.120375,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 1,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 525424,
+          "phase": "hover",
+          "settledMS": 44.666458,
+          "synchronousMS": 3.593042,
+          "visibleControls": 4
+        }
+      },
+      "after": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": 936640,
+          "phase": "install",
+          "settledMS": 40.120375,
+          "synchronousMS": 0.570875,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": -10528,
+          "phase": "hover",
+          "settledMS": 40.561458,
+          "synchronousMS": 0.052791,
+          "visibleControls": 0
+        }
+      }
+    },
+    {
+      "after": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": 940016,
+          "phase": "install",
+          "settledMS": 39.369709,
+          "synchronousMS": 0.558125,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": -6432,
+          "phase": "hover",
+          "settledMS": 38.006459,
+          "synchronousMS": 0.044167,
+          "visibleControls": 0
+        }
+      },
+      "before": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 999568,
+          "phase": "install",
+          "settledMS": 40.194583,
+          "synchronousMS": 1.165875,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 1,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 555552,
+          "phase": "hover",
+          "settledMS": 44.609375,
+          "synchronousMS": 3.518042,
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "before": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 999072,
+          "phase": "install",
+          "settledMS": 37.689583,
+          "synchronousMS": 1.116625,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 1,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 527040,
+          "phase": "hover",
+          "settledMS": 44.561708,
+          "synchronousMS": 3.477542,
+          "visibleControls": 4
+        }
+      },
+      "after": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": 944432,
+          "phase": "install",
+          "settledMS": 39.235292,
+          "synchronousMS": 0.534083,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": -10416,
+          "phase": "hover",
+          "settledMS": 41.128875,
+          "synchronousMS": 0.043541,
+          "visibleControls": 0
+        }
+      }
+    },
+    {
+      "after": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": 940944,
+          "phase": "install",
+          "settledMS": 38.910417,
+          "synchronousMS": 1.067208,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": -10912,
+          "phase": "hover",
+          "settledMS": 41.115625,
+          "synchronousMS": 0.060083,
+          "visibleControls": 0
+        }
+      },
+      "before": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 1003536,
+          "phase": "install",
+          "settledMS": 40.668042,
+          "synchronousMS": 1.146834,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 1,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 527104,
+          "phase": "hover",
+          "settledMS": 43.020083,
+          "synchronousMS": 3.892041,
+          "visibleControls": 4
+        }
+      }
+    },
+    {
+      "before": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 988752,
+          "phase": "install",
+          "settledMS": 40.903542,
+          "synchronousMS": 1.078083,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 1,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 525600,
+          "phase": "hover",
+          "settledMS": 44.912167,
+          "synchronousMS": 3.836084,
+          "visibleControls": 4
+        }
+      },
+      "after": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": 915152,
+          "phase": "install",
+          "settledMS": 36.663958,
+          "synchronousMS": 0.528667,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": -6560,
+          "phase": "hover",
+          "settledMS": 41.125542,
+          "synchronousMS": 0.041042,
+          "visibleControls": 0
+        }
+      }
+    },
+    {
+      "after": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": 922880,
+          "phase": "install",
+          "settledMS": 40.53325,
+          "synchronousMS": 0.511,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": false,
+          "netHeapBytes": -10496,
+          "phase": "hover",
+          "settledMS": 41.124708,
+          "synchronousMS": 0.043208,
+          "visibleControls": 0
+        }
+      },
+      "before": {
+        "install": {
+          "customMenuBars": 0,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 981712,
+          "phase": "install",
+          "settledMS": 39.414959,
+          "synchronousMS": 1.071584,
+          "visibleControls": 0
+        },
+        "hover": {
+          "customMenuBars": 1,
+          "mouseTrackingBand": true,
+          "netHeapBytes": 524736,
+          "phase": "hover",
+          "settledMS": 45.002417,
+          "synchronousMS": 3.914792,
+          "visibleControls": 4
+        }
+      }
+    }
+  ],
+  "summary": {
+    "install": {
+      "synchronousMS": {
+        "before": 1.120375,
+        "after": 0.543125,
+        "medianPairedChange": -0.5605840000000001
+      },
+      "settledMS": {
+        "before": 40.031667,
+        "after": 39.369709,
+        "medianPairedChange": -0.3902089999999987
+      },
+      "netHeapBytes": {
+        "before": 999568,
+        "after": 936640,
+        "medianPairedChange": -62592
+      },
+      "visibleControls": {
+        "before": 0,
+        "after": 0,
+        "medianPairedChange": 0
+      }
+    },
+    "hover": {
+      "synchronousMS": {
+        "before": 3.836084,
+        "after": 0.044167,
+        "medianPairedChange": -3.795042
+      },
+      "settledMS": {
+        "before": 44.666458,
+        "after": 41.115625,
+        "medianPairedChange": -3.877709000000003
+      },
+      "netHeapBytes": {
+        "before": 525600,
+        "after": -10416,
+        "medianPairedChange": -535952
+      },
+      "visibleControls": {
+        "before": 4,
+        "after": 0,
+        "medianPairedChange": -4
+      }
+    }
+  }
+}

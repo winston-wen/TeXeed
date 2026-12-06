@@ -12,7 +12,10 @@ internal static partial class Program
 {
     private sealed record MacHiddenRange(int Start, int Length);
     private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables, MacReadingHeading[] Headings,
-        MacReadingLink[]? Links = null);
+        MacReadingLink[]? Links = null, MacReadingStyle[]? Styles = null);
+    private sealed record MacReadingStyle(int Start, int Length, int Traits);
+    [Flags]
+    private enum MacReadingTrait { Hidden = 1, Emphasis = 2, Italic = 4, Strike = 8, Code = 16, CodeBlock = 32 }
     private sealed record MacReadingLink(int Start, int Length, int LabelStart, int LabelLength, string? Destination,
         MacFormulaTarget? Target = null, string? ImageAlternative = null);
     private sealed record MacReadingHeading(string Key, int Level, int Start, int End, int TitleStart, int TitleLength);
@@ -97,13 +100,98 @@ internal static partial class Program
         var tables = ReadingTables(source, formulas);
         var headings = includeHeadings ? ReadingHeadings(segment) : [];
         var links = linkDocument is null ? null : ReadingLinks(source, linkDocument);
-        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null) return segment;
+        var styles = includeHeadings ? ReadingStyles(source, formulas, segment.IsRevision) : null;
+        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null) return segment;
         return segment with
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
-                token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(), tables, headings, links)
+                token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(),
+                tables, headings, links, styles)
         };
     }).ToArray();
+
+    private static MacReadingStyle[]? ReadingStyles(string source, ChatMath.Token[] formulas, bool revision)
+    {
+        if (source.AsSpan().IndexOfAny("*_`~") < 0 &&
+            !source.Contains("\n    ", StringComparison.Ordinal) && !source.StartsWith("    ", StringComparison.Ordinal)) return null;
+        // Keep all projected offsets in the original text. TeX punctuation must not
+        // contribute Markdown delimiters, including between two parts of an emphasis span.
+        char[]? masked = null;
+        foreach (var formula in formulas)
+        {
+            var text = source.AsSpan(formula.OriginalOffset, formula.OriginalLength);
+            if (text.IndexOfAny("*_`~") < 0) continue;
+            masked ??= source.ToCharArray();
+            for (var i = formula.OriginalOffset; i < formula.OriginalOffset + formula.OriginalLength; i++)
+                if (masked[i] is not ('\r' or '\n')) masked[i] = 'x';
+        }
+        var events = new List<(int Offset, MacReadingTrait Trait, int Delta)>();
+        var document = ChatMarkdown.Parse(masked is null ? source : new string(masked), ChatMarkdown.ReadingPipeline, out _, revision);
+        foreach (var node in document.Descendants())
+        {
+            var start = node.Span.Start;
+            var end = node.Span.End + 1;
+            switch (node)
+            {
+                case EmphasisInline emphasis:
+                    Delimit(start, end, emphasis.DelimiterCount, emphasis.DelimiterChar == '~'
+                        ? MacReadingTrait.Strike : emphasis.DelimiterCount >= 2 ? MacReadingTrait.Emphasis : MacReadingTrait.Italic);
+                    break;
+                case CodeInline code:
+                    Delimit(start, end, code.DelimiterCount, MacReadingTrait.Code);
+                    break;
+                case FencedCodeBlock fence:
+                    if (start < 0 || end <= start || end > source.Length) break;
+                    var body = start;
+                    while (body < end && source[body] is not ('\r' or '\n')) body++;
+                    if (body < end && source[body] == '\r') body++;
+                    if (body < end && source[body] == '\n') body++;
+                    var closing = end;
+                    if (fence.ClosingFencedCharCount > 0)
+                        while (closing > body && source[closing - 1] is not ('\r' or '\n')) closing--;
+                    Add(start, body, MacReadingTrait.Hidden);
+                    Add(body, closing, MacReadingTrait.CodeBlock);
+                    Add(closing, end, MacReadingTrait.Hidden);
+                    break;
+                case CodeBlock:
+                    Add(start, end, MacReadingTrait.CodeBlock);
+                    break;
+            }
+        }
+        if (events.Count == 0) return null;
+        events.Sort((a, b) => a.Offset.CompareTo(b.Offset));
+        var traits = new int[6];
+        var output = new List<MacReadingStyle>();
+        var previous = events[0].Offset;
+        var current = 0;
+        foreach (var group in events.GroupBy(item => item.Offset))
+        {
+            if (current != 0 && group.Key > previous) output.Add(new(previous, group.Key - previous, current));
+            foreach (var item in group)
+            {
+                var bit = System.Numerics.BitOperations.TrailingZeroCount((uint)item.Trait);
+                traits[bit] += item.Delta;
+                if (traits[bit] > 0) current |= (int)item.Trait;
+                else current &= ~(int)item.Trait;
+            }
+            previous = group.Key;
+        }
+        return [.. output];
+
+        void Delimit(int first, int last, int length, MacReadingTrait trait)
+        {
+            if (last - first <= length * 2 || length <= 0) return;
+            Add(first, first + length, MacReadingTrait.Hidden);
+            Add(first + length, last - length, trait);
+            Add(last - length, last, MacReadingTrait.Hidden);
+        }
+        void Add(int first, int last, MacReadingTrait trait)
+        {
+            if (first < 0 || last > source.Length || first >= last) return;
+            events.Add((first, trait, 1));
+            events.Add((last, trait, -1));
+        }
+    }
 
     private static bool CouldContainLink(string source) =>
         source.AsSpan().ContainsAny('[', '<', '@') || source.Contains("://", StringComparison.Ordinal);
@@ -211,7 +299,10 @@ internal static partial class Program
         var protectedSpans = parsed.Descendants<LinkInline>().SelectMany(link => new[] { link.UrlSpan, link.TitleSpan })
             .Concat(parsed.Descendants<AutolinkInline>().Select(link => link.Span))
             .Concat(parsed.Descendants<LinkReferenceDefinition>().Select(reference => reference.Span))
-            .Where(span => span.Start > 0 && span.End >= span.Start).OrderBy(span => span.Start).ToArray();
+            .Where(span => span.Start > 0 && span.End >= span.Start)
+            .Concat(parsed.Descendants<CodeInline>().Select(inline => inline.Span))
+            .Concat(parsed.Descendants<CodeBlock>().Select(block => block.Span))
+            .OrderBy(span => span.Start).ToArray();
         var spanIndex = 0;
         var result = new List<ChatMath.Token>();
         foreach (var token in math.Tokens.Values)

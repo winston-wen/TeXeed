@@ -590,12 +590,22 @@ enum SidebarMode: Int, CaseIterable {
     var usesProjectSearchField: Bool { self == .search || self == .labels }
 }
 
+enum WorkspaceTabLocation: Hashable {
+    case base(WorkspaceTabGroup)
+    case dock(String)
+}
+
 @MainActor final class WorkspaceView: NSView, NSTableViewDelegate, NSTableViewDataSource, NSSearchFieldDelegate, WKNavigationDelegate {
     private let leftEditor = SourceEditor(frame: .zero)
     private let rightEditor = SourceEditor(frame: .zero)
     private let leftPreview = PDFPreview(frame: .zero)
     private var lastSourceGroup: WorkspaceTabGroup = .left
-    var editor: SourceEditor { sourceEditor(in: lastSourceGroup) }
+    private var lastSourceDockID: String?
+    private var dockEditors: [String: SourceEditor] = [:]
+    private var sourceFontPreferences = SourceFontPreferences.defaults
+    var onDockSourceEditor: ((SourceEditor) -> Void)?
+    var editor: SourceEditor { lastSourceDockID.flatMap { dockEditors[$0] } ?? sourceEditor(in: lastSourceGroup) }
+    var sourceEditors: [SourceEditor] { [leftEditor, rightEditor] + Array(dockEditors.values) }
     let preview = PDFPreview(frame: .zero)
     let aiPane = AIWorkspaceView(frame: .zero)
     let additionalDocks = AdditionalPDFDocks(frame: NSRect(x: 0, y: 0, width: 380, height: 570))
@@ -746,13 +756,20 @@ enum SidebarMode: Int, CaseIterable {
         addPinned(additionalDocks, to: self)
         additionalDocks.setBaseWorkspace(baseWorkspace)
         additionalDocks.onDrop = { [weak self] path, target in self?.onPreviewDock?(path, target) ?? false }
+        additionalDocks.onRemovedGroups = { [weak self] ids in
+            guard let self else { return }
+            for id in ids { dockEditors.removeValue(forKey: id) }
+            if let lastSourceDockID, ids.contains(lastSourceDockID) { self.lastSourceDockID = nil }
+        }
+        additionalDocks.onShowSourcePreview = { [weak self] path in self?.showSourceTabPreview?(path) }
+        additionalDocks.onRenameConversation = { [weak self] key in self?.onRenameConversationTab?(key) }
         additionalDocks.onBaseReorder = { [weak self] path, group, index in
             self?.reorderBaseTab(path, in: group, before: index) == true
         }
         additionalDocks.onBaseReorderFinished = { [weak self] group in self?.refreshBaseTabMenus(in: group) }
         additionalDocks.canDrag = { [weak self] path in
             guard let self else { return false }
-            return path.hasPrefix("/") && (additionalDocks.paths.contains(path) || previewCatalog.contains { $0.path == path })
+            return tabLocation(owning: path) != nil
         }
         additionalDocks.baseTarget = { [weak self] location in self?.baseTabTarget(at: location) }
         additionalDocks.baseOwner = { [weak self] path in self?.baseTabLayout.group(owning: path) }
@@ -836,8 +853,7 @@ enum SidebarMode: Int, CaseIterable {
         table.backgroundColor = palette.sidebar
         logText.backgroundColor = palette.editor
         logText.textColor = palette.muted
-        leftEditor.darkTheme = dark
-        rightEditor.darkTheme = dark
+        for source in sourceEditors { source.darkTheme = dark }
         aiPane.applyTheme(dark: dark)
         leftTabDefinitions = []
         rightTabDefinitions = []
@@ -909,19 +925,19 @@ enum SidebarMode: Int, CaseIterable {
     }
 
     func updateCursor(language: String) {
+        guard lastSourceDockID == nil else { return }
         let location = editor.location
         let target = lastSourceGroup == .left ? cursor : rightCursor
         target.stringValue = editor.documentPath == nil ? "" : "行 \(location.line)，列 \(location.column)  ·  \(language)"
     }
 
-    var isEditingMarkdownTable: Bool { markdownTable?.isEditing == true || leftEditor.isEditingMarkdownCell || rightEditor.isEditingMarkdownCell }
+    var isEditingMarkdownTable: Bool { markdownTable?.isEditing == true || sourceEditors.contains(where: \.isEditingMarkdownCell) }
     var markdownPresentation: NSView? { markdown }
-    var hasPendingMarkdownEdit: Bool { markdownTable?.hasPendingEdit == true || leftEditor.hasPendingMarkdownCell || rightEditor.hasPendingMarkdownCell }
+    var hasPendingMarkdownEdit: Bool { markdownTable?.hasPendingEdit == true || sourceEditors.contains(where: \.hasPendingMarkdownCell) }
 
     func flushMarkdownTable() async {
         await markdownTable?.flush()
-        await leftEditor.flushMarkdownCell()
-        await rightEditor.flushMarkdownCell()
+        for source in sourceEditors where source.hasPendingMarkdownCell { await source.flushMarkdownCell() }
     }
 
     func displayMarkdown(html: String?, formulas: [MarkdownFormula] = [], tables: [MarkdownTable] = [], source: URL) {
@@ -977,13 +993,15 @@ enum SidebarMode: Int, CaseIterable {
         showSourceTabPreview = show
     }
 
-    func setPreviewTabs(_ tabs: [TabDefinition], selection: @escaping (String) -> Void, close: @escaping (String) -> Void) {
+    func setPreviewTabs(_ tabs: [TabDefinition], placingNewTabsIn: WorkspaceTabGroup? = nil,
+                        selection: @escaping (String) -> Void, close: @escaping (String) -> Void) {
         let ordered = primaryPreviewOrder.compactMap { order in tabs.first { $0.path == order } }
         let ranked = Set(primaryPreviewOrder)
         previewCatalog = ordered + tabs.filter { !ranked.contains($0.path) }
         selectPreviewTab = selection
         closePreviewTab = close
-        reconcileBaseTabs()
+        reconcileBaseTabs(placingNewTabsIn: placingNewTabsIn)
+        refreshDockTabHeaders()
     }
 
     func restorePrimaryPreviewOrder(_ paths: [String]) {
@@ -1002,17 +1020,40 @@ enum SidebarMode: Int, CaseIterable {
         baseTabLayout = saved
         if let active = saved[saved.focused].active, Self.sourcePath(forTabKey: active) != nil {
             lastSourceGroup = saved.focused
+            lastSourceDockID = nil
         }
         renderBaseTabHeaders()
     }
 
     func activeBaseTab(in group: WorkspaceTabGroup) -> String? { baseTabLayout[group].active }
 
+    var dockTabLocations: [WorkspaceTabLocation] { additionalDocks.layoutState?.groups.map { .dock($0.id) } ?? [] }
+
+    func tabLocation(owning key: String) -> WorkspaceTabLocation? {
+        if let id = additionalDocks.layoutState?.group(containing: key)?.id { return .dock(id) }
+        return baseTabLayout.group(owning: key).map(WorkspaceTabLocation.base)
+    }
+
+    func activeTab(in location: WorkspaceTabLocation) -> String? {
+        switch location {
+        case let .base(group): activeBaseTab(in: group)
+        case let .dock(id): additionalDocks.layoutState?.group(id: id)?.active
+        }
+    }
+
+    func tabs(in location: WorkspaceTabLocation) -> [String] {
+        switch location {
+        case let .base(group): baseTabLayout[group].tabs
+        case let .dock(id): additionalDocks.layoutState?.group(id: id)?.tabs ?? []
+        }
+    }
+
     func forgetBaseTabs(_ keys: Set<String>) {
         baseTabLayout.close(keys)
     }
 
     func activeTab(atWindowPoint point: NSPoint) -> String? {
+        if let dock = additionalDocks.activeTab(atWindowPoint: point) { return dock }
         for (group, body) in [(WorkspaceTabGroup.left, editorBody), (.right, previewBody)]
         where !body.isHiddenOrHasHiddenAncestor && body.bounds.contains(body.convert(point, from: nil)) {
             return activeBaseTab(in: group)
@@ -1023,7 +1064,10 @@ enum SidebarMode: Int, CaseIterable {
     @discardableResult
     func activateBaseTab(_ path: String) -> WorkspaceTabGroup? {
         guard let group = baseTabLayout.activate(path) else { return nil }
-        if Self.sourcePath(forTabKey: path) != nil { lastSourceGroup = group }
+        if Self.sourcePath(forTabKey: path) != nil {
+            lastSourceGroup = group
+            lastSourceDockID = nil
+        }
         renderBaseTabHeaders()
         return group
     }
@@ -1044,7 +1088,10 @@ enum SidebarMode: Int, CaseIterable {
         }
         baseTabLayout.move(path, to: group, index: index)
         primaryPreviewOrder = baseTabLayout.right.tabs
-        if Self.sourcePath(forTabKey: path) != nil { lastSourceGroup = group }
+        if Self.sourcePath(forTabKey: path) != nil {
+            lastSourceGroup = group
+            lastSourceDockID = nil
+        }
         renderBaseTabHeaders()
     }
 
@@ -1096,9 +1143,31 @@ enum SidebarMode: Int, CaseIterable {
 
     func sourceEditor(in group: WorkspaceTabGroup) -> SourceEditor { group == .left ? leftEditor : rightEditor }
 
+    func sourceEditor(in location: WorkspaceTabLocation) -> SourceEditor {
+        switch location {
+        case let .base(group): sourceEditor(in: group)
+        case let .dock(id): ensureDockSourceEditor(id)
+        }
+    }
+
+    func ensureDockSourceEditor(_ id: String) -> SourceEditor {
+        if let source = dockEditors[id] { return source }
+        let source = SourceEditor(frame: .zero)
+        source.darkTheme = palette.dark
+        source.applySourceFont(sourceFontPreferences)
+        dockEditors[id] = source
+        onDockSourceEditor?(source)
+        return source
+    }
+
+    func activateDockSourceEditor(_ id: String) {
+        _ = ensureDockSourceEditor(id)
+        lastSourceDockID = id
+    }
+
     func applySourceFont(_ preferences: SourceFontPreferences) {
-        leftEditor.applySourceFont(preferences)
-        rightEditor.applySourceFont(preferences)
+        sourceFontPreferences = preferences
+        for source in sourceEditors { source.applySourceFont(preferences) }
     }
 
     func pdfPreview(in group: WorkspaceTabGroup) -> PDFPreview { group == .left ? leftPreview : preview }
@@ -1148,20 +1217,39 @@ enum SidebarMode: Int, CaseIterable {
         showBaseTab(in: group, view: source)
     }
 
-    func toggleSourceMarkdown() { toggleSourceMarkdown(in: lastSourceGroup) }
+    func showDockTab(_ id: String, view: NSView?) { additionalDocks.showTab(in: id, view: view) }
+
+    func showDockSourceTab(_ id: String, path: String, text: String, wrap: Bool, editable: Bool) {
+        let source = ensureDockSourceEditor(id)
+        source.wordWrap = wrap
+        source.isEditable = editable
+        if source.documentPath != path || source.text != text { source.openDocument(path: path, text: text) }
+        showDockTab(id, view: source)
+    }
+
+    func toggleSourceMarkdown() {
+        if let id = lastSourceDockID, let source = dockEditors[id] {
+            toggleSourceMarkdown(source, group: nil)
+        } else {
+            toggleSourceMarkdown(in: lastSourceGroup)
+        }
+    }
 
     private func toggleSourceMarkdown(in group: WorkspaceTabGroup) {
-        let source = sourceEditor(in: group)
+        toggleSourceMarkdown(sourceEditor(in: group), group: group)
+    }
+
+    private func toggleSourceMarkdown(_ source: SourceEditor, group: WorkspaceTabGroup?) {
         if source.hasPendingMarkdownCell {
             let path = source.documentPath
             Task { [weak self, weak source] in
                 await source?.flushMarkdownCell()
-                if source?.documentPath == path { self?.toggleSourceMarkdown(in: group) }
+                if let source, source.documentPath == path { self?.toggleSourceMarkdown(source, group: group) }
             }
             return
         }
         source.toggleMarkdownPresentation()
-        updateMarkdownButton(in: group)
+        if let group { updateMarkdownButton(in: group) }
     }
 
     private func updateMarkdownButton(in group: WorkspaceTabGroup) {
@@ -1174,11 +1262,21 @@ enum SidebarMode: Int, CaseIterable {
         button.setAccessibilityLabel(source.markdownModeActionTitle)
     }
 
-    private func reconcileBaseTabs() {
-        baseTabLayout.reconcile(sources: sourceCatalog.map(\.key), previews: previewCatalog.map(\.key),
-                                preferredSource: sourceCatalog.first(where: { $0.selected })?.key,
-                                preferredPreview: previewCatalog.first(where: { $0.selected })?.key)
+    private func reconcileBaseTabs(placingNewTabsIn: WorkspaceTabGroup? = nil) {
+        let docked = Set(additionalDocks.paths)
+        let sources = docked.isEmpty ? sourceCatalog : sourceCatalog.filter { !docked.contains($0.key) }
+        let previews = docked.isEmpty ? previewCatalog : previewCatalog.filter { !docked.contains($0.key) }
+        baseTabLayout.reconcile(sources: sources.map(\.key), previews: previews.map(\.key),
+                                preferredSource: sources.first(where: { $0.selected })?.key,
+                                preferredPreview: previews.first(where: { $0.selected })?.key,
+                                placingNewTabsIn: placingNewTabsIn)
         renderBaseTabHeaders()
+    }
+
+    func refreshDockTabHeaders() {
+        guard !additionalDocks.paths.isEmpty else { return }
+        let catalog = Dictionary((sourceCatalog + previewCatalog).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        additionalDocks.setTabDefinitions(catalog)
     }
 
     private func renderBaseTabHeaders() {
@@ -1193,20 +1291,22 @@ enum SidebarMode: Int, CaseIterable {
             guard previous != next else { continue }
             if group == .left { leftTabDefinitions = next } else { rightTabDefinitions = next }
             let strip = group == .left ? leftTabs : rightTabs
-            renderTabs(next, in: strip, selection: { [weak self] path in
-                guard let self else { return }
-                if let source = Self.sourcePath(forTabKey: path) { selectSourceTab?(source) }
-                else {
-                    activateBaseTab(path)
-                    selectPreviewTab?(path)
-                }
-            }, close: { [weak self] key in self?.closeBaseTab(key) },
+            renderTabs(next, in: strip, selection: { [weak self] key in self?.selectBaseTabFromHeader(key) },
+                       close: { [weak self] key in self?.closeBaseTab(key) },
                        show: { [weak self] path in self?.showSourceTabPreview?(path) })
             if let index = next.firstIndex(where: { $0.selected }),
                next[index] != previous.first(where: { $0.selected }) {
                 let scroll = group == .left ? leftTabsScroll : rightTabsScroll
                 scroll.revealAfterLayout(strip.arrangedSubviews[index])
             }
+        }
+    }
+
+    private func selectBaseTabFromHeader(_ key: String) {
+        if let source = Self.sourcePath(forTabKey: key) { selectSourceTab?(source) }
+        else {
+            activateBaseTab(key)
+            selectPreviewTab?(key)
         }
     }
 
@@ -1329,9 +1429,10 @@ enum SidebarMode: Int, CaseIterable {
         applySidebarWidth()
         if !visible, focusWasInPanel {
             let preferred = editor
-            let source = preferred.isHiddenOrHasHiddenAncestor
-                ? sourceEditor(in: lastSourceGroup == .left ? .right : .left) : preferred
-            if !source.isHiddenOrHasHiddenAncestor, source.isEditable {
+            let source = !preferred.isDescendant(of: self) || preferred.isHiddenOrHasHiddenAncestor
+                ? sourceEditors.first(where: { $0.isDescendant(of: self) && !$0.isHiddenOrHasHiddenAncestor && $0.isEditable })
+                : preferred
+            if let source, source.isEditable {
                 source.focus()
             } else if window?.firstResponder === responder {
                 window?.makeFirstResponder(nil)
@@ -1724,6 +1825,14 @@ enum SidebarMode: Int, CaseIterable {
         let document = NSView()
         scroll.documentView = document
         scroll.items = tabs
+        let group: WorkspaceTabGroup = scroll === leftTabsScroll ? .left : .right
+        scroll.onSwitchTab = { [weak self] direction in
+            guard let self else { return }
+            let layout = baseTabLayout[group]
+            if let key = WorkspaceTabStrip.adjacentTab(in: layout.tabs, active: layout.active, direction: direction) {
+                selectBaseTabFromHeader(key)
+            }
+        }
         tabs.orientation = .horizontal
         tabs.alignment = .centerY
         tabs.spacing = 3
@@ -1753,14 +1862,13 @@ enum SidebarMode: Int, CaseIterable {
             chip.heightAnchor.constraint(equalToConstant: 31).isActive = true
             paint(chip, item.selected ? palette.panel : palette.sidebar)
             chip.layer?.cornerRadius = 4
-            let tab = PDFDockTab(path: item.key, title: item.changed ? "●  " + item.title : item.title)
+            let tab = PDFDockTab(path: item.key, title: item.title, tooltip: item.tooltip ?? item.path,
+                                 changed: item.changed)
             tab.setTitleColor(item.selected ? palette.accent : palette.muted)
             tab.activate = { selection(item.key) }
             if item.isConversation {
                 tab.onDoubleClick = { [weak self] in self?.onRenameConversationTab?(item.key) }
             }
-            tab.toolTip = item.tooltip ?? item.path
-            tab.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
             chip.addArrangedSubview(tab)
             if let show, let open = item.showsPreview {
                 let showButton = ActionButton("显示对应预览", symbol: open ? "eye" : "eye.slash") { show(item.path) }

@@ -63,6 +63,30 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.deepEqual(await page.evaluate(() =>
       JSON.parse(localStorage.getItem(KEY)).conversations.map(entry => [entry.id, entry.draft])),
     [['left', 'Preserved draft left + local'], ['target', 'Preserved draft']]);
+
+    const boundary = '甲'.repeat(29) + '👨‍👩‍👧‍👦';
+    const longer = '乙'.repeat(28) + '👩🏽‍💻' + '丙丁';
+    await page.setViewportSize({ width: 480, height: 800 });
+    await page.evaluate(({ boundary, longer }) => {
+      state.conversations[0].title = boundary;
+      state.conversations[1].title = longer;
+      renderTabs();
+    }, { boundary, longer });
+    assert.equal(await tab('left').locator('.tab-label').textContent(), boundary);
+    assert.equal(await tab('target').locator('.tab-label').textContent(), '乙'.repeat(28) + '👩🏽‍💻…');
+    assert.equal(await tab('target').getAttribute('title'), longer);
+    const titleFitsLabel = await tab('left').locator('.tab-label').evaluate(label => {
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      return text.getBoundingClientRect().width <= label.getBoundingClientRect().width + 1;
+    });
+    assert.equal(titleFitsLabel, true);
+    const strip = page.locator('#workspace-tabs');
+    await strip.evaluate(node => { node.scrollLeft = node.scrollWidth; });
+    assert.ok(await strip.evaluate(node => node.scrollLeft) > 0);
+    await tab('target').locator('.tab-label').click();
+    assert.equal(await tab('target').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#composer').inputValue(), 'Preserved draft');
   } finally {
     await browser.close();
   }

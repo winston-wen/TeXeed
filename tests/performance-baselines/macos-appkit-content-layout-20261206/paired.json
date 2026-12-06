@@ -1,0 +1,602 @@
+{
+  "source": "9be7bb53",
+  "system": "27.2.1",
+  "machine": "arm64",
+  "fixture": {
+    "tex": "aed38e37a1bb40d70be153d30f03ff00d2bf8ffa5b04afc7c04c3033b4b2ba0f",
+    "pdf": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f"
+  },
+  "bridgeDll": "0fda84bc7e6d2a63ae5e526dff3a4910f1b3a2ee517f93f87678181bf2a91f5e",
+  "paired": {
+    "normal": [
+      {
+        "base": {
+          "netHeapBytes": 3882736,
+          "settledMS": 392.513584,
+          "synchronousMS": 17.825042
+        },
+        "candidate": {
+          "netHeapBytes": 5072528,
+          "settledMS": 395.99575,
+          "synchronousMS": 20.035542
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 7878368,
+          "settledMS": 382.739625,
+          "synchronousMS": 21.032625
+        },
+        "candidate": {
+          "netHeapBytes": 5923424,
+          "settledMS": 372.189916,
+          "synchronousMS": 20.165916
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 5563600,
+          "settledMS": 381.148417,
+          "synchronousMS": 22.413458
+        },
+        "candidate": {
+          "netHeapBytes": 5756656,
+          "settledMS": 391.111833,
+          "synchronousMS": 18.414917
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 4099856,
+          "settledMS": 396.877458,
+          "synchronousMS": 21.457125
+        },
+        "candidate": {
+          "netHeapBytes": 4307232,
+          "settledMS": 392.9665,
+          "synchronousMS": 17.458958
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 5502944,
+          "settledMS": 392.828625,
+          "synchronousMS": 20.917833
+        },
+        "candidate": {
+          "netHeapBytes": 5208208,
+          "settledMS": 393.655,
+          "synchronousMS": 18.219417
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 7896144,
+          "settledMS": 398.74525,
+          "synchronousMS": 18.371083
+        },
+        "candidate": {
+          "netHeapBytes": 5093232,
+          "settledMS": 396.337375,
+          "synchronousMS": 20.4965
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 5030832,
+          "settledMS": 381.975834,
+          "synchronousMS": 20.390959
+        },
+        "candidate": {
+          "netHeapBytes": 5122512,
+          "settledMS": 398.092334,
+          "synchronousMS": 22.791792
+        }
+      }
+    ],
+    "saved-fullscreen": [
+      {
+        "base": {
+          "netHeapBytes": 5369888,
+          "settledMS": 397.815958,
+          "synchronousMS": 22.422583
+        },
+        "candidate": {
+          "netHeapBytes": 7976576,
+          "settledMS": 401.893666,
+          "synchronousMS": 17.839208
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 5410096,
+          "settledMS": 395.106708,
+          "synchronousMS": 18.665458
+        },
+        "candidate": {
+          "netHeapBytes": 5391616,
+          "settledMS": 399.084417,
+          "synchronousMS": 20.943333
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 7831424,
+          "settledMS": 399.624083,
+          "synchronousMS": 20.071083
+        },
+        "candidate": {
+          "netHeapBytes": 5130816,
+          "settledMS": 397.122875,
+          "synchronousMS": 21.1955
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 5613536,
+          "settledMS": 392.777708,
+          "synchronousMS": 17.392792
+        },
+        "candidate": {
+          "netHeapBytes": 5652096,
+          "settledMS": 371.84925,
+          "synchronousMS": 18.790083
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 4199680,
+          "settledMS": 393.170667,
+          "synchronousMS": 18.224875
+        },
+        "candidate": {
+          "netHeapBytes": 5484896,
+          "settledMS": 400.070042,
+          "synchronousMS": 24.556
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 6405344,
+          "settledMS": 398.510791,
+          "synchronousMS": 19.269625
+        },
+        "candidate": {
+          "netHeapBytes": 5501424,
+          "settledMS": 379.709958,
+          "synchronousMS": 22.492917
+        }
+      },
+      {
+        "base": {
+          "netHeapBytes": 4460000,
+          "settledMS": 385.964833,
+          "synchronousMS": 17.862666
+        },
+        "candidate": {
+          "netHeapBytes": 5550144,
+          "settledMS": 395.242375,
+          "synchronousMS": 19.281375
+        }
+      }
+    ]
+  },
+  "geometry": {
+    "seed": [
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "frame": [
+          202,
+          85,
+          640,
+          500
+        ],
+        "layout": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "pageCount": 0,
+        "phase": "welcome-narrow",
+        "view": "WelcomeView",
+        "visibleControls": 9
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "frame": [
+          52,
+          47,
+          1280,
+          800
+        ],
+        "layout": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "pageCount": 0,
+        "phase": "welcome-wide",
+        "view": "WelcomeView",
+        "visibleControls": 8
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "frame": [
+          202,
+          85,
+          640,
+          500
+        ],
+        "layout": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "pageCount": 3,
+        "phase": "opened",
+        "view": "WorkspaceView",
+        "visibleControls": 29
+      }
+    ],
+    "normal": [
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "frame": [
+          202,
+          85,
+          640,
+          500
+        ],
+        "layout": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "pageCount": 0,
+        "phase": "welcome-narrow",
+        "view": "WelcomeView",
+        "visibleControls": 9
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "frame": [
+          52,
+          47,
+          1280,
+          800
+        ],
+        "layout": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "pageCount": 0,
+        "phase": "welcome-wide",
+        "view": "WelcomeView",
+        "visibleControls": 8
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "frame": [
+          205,
+          85,
+          1147,
+          764
+        ],
+        "layout": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "pageCount": 3,
+        "phase": "opened",
+        "view": "WorkspaceView",
+        "visibleControls": 35
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "frame": [
+          52,
+          47,
+          1280,
+          800
+        ],
+        "layout": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "pageCount": 3,
+        "phase": "workspace-wide",
+        "view": "WorkspaceView",
+        "visibleControls": 35
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "frame": [
+          202,
+          85,
+          640,
+          500
+        ],
+        "layout": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "pageCount": 3,
+        "phase": "workspace-narrow",
+        "view": "WorkspaceView",
+        "visibleControls": 29
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "frame": [
+          205,
+          85,
+          1147,
+          764
+        ],
+        "layout": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "pageCount": 3,
+        "phase": "workspace-restore",
+        "view": "WorkspaceView",
+        "visibleControls": 35
+      }
+    ],
+    "saved-fullscreen": [
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "frame": [
+          202,
+          85,
+          640,
+          500
+        ],
+        "layout": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "pageCount": 0,
+        "phase": "welcome-narrow",
+        "view": "WelcomeView",
+        "visibleControls": 9
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "frame": [
+          52,
+          47,
+          1280,
+          800
+        ],
+        "layout": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "pageCount": 0,
+        "phase": "welcome-wide",
+        "view": "WelcomeView",
+        "visibleControls": 8
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "frame": [
+          205,
+          85,
+          1147,
+          764
+        ],
+        "layout": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "pageCount": 3,
+        "phase": "opened",
+        "view": "WorkspaceView",
+        "visibleControls": 35
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "frame": [
+          52,
+          47,
+          1280,
+          800
+        ],
+        "layout": [
+          0,
+          0,
+          1280,
+          768
+        ],
+        "pageCount": 3,
+        "phase": "workspace-wide",
+        "view": "WorkspaceView",
+        "visibleControls": 35
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "frame": [
+          202,
+          85,
+          640,
+          500
+        ],
+        "layout": [
+          0,
+          0,
+          640,
+          468
+        ],
+        "pageCount": 3,
+        "phase": "workspace-narrow",
+        "view": "WorkspaceView",
+        "visibleControls": 29
+      },
+      {
+        "backingScale": 2,
+        "content": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "frame": [
+          205,
+          85,
+          1147,
+          764
+        ],
+        "layout": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "pageCount": 3,
+        "phase": "workspace-restore",
+        "view": "WorkspaceView",
+        "visibleControls": 35
+      }
+    ]
+  },
+  "nativeRequests": {
+    "seed": [],
+    "normal": [],
+    "saved-fullscreen": [
+      {
+        "content": [
+          0,
+          0,
+          1147,
+          732
+        ],
+        "outer": [
+          205,
+          85,
+          1147,
+          764
+        ]
+      }
+    ]
+  },
+  "bitmaps": {
+    "normal": {
+      "height": 1464,
+      "width": 2294,
+      "sha256": "74f6192e886e4f16413d68ac46e1b2335ce54fc9313dacf7a7efe04b3b78023d"
+    },
+    "saved-fullscreen": {
+      "height": 1464,
+      "width": 2294,
+      "sha256": "74f6192e886e4f16413d68ac46e1b2335ce54fc9313dacf7a7efe04b3b78023d"
+    }
+  },
+  "callbackCount": 258,
+  "foregroundStable": 38,
+  "probeSourceSha256": "c964584dca812d1ae2b2b84220cc2c8f5799824b239e06c4009255d5413d795d"
+}

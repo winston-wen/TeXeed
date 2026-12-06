@@ -1,0 +1,87 @@
+--- a/src/TeXeed.Mac/Sources/TeXeedMac/AppDelegate.swift
++++ b/src/TeXeed.Mac/Sources/TeXeedMac/AppDelegate.swift
+@@ -1,17 +1,6 @@
+ import AppKit
+ import Darwin
+ import UniformTypeIdentifiers
+-
+-@main struct TeXeedMain {
+-    @MainActor static func main() {
+-        signal(SIGPIPE, SIG_IGN)
+-        let application = NSApplication.shared
+-        let delegate = AppDelegate()
+-        application.setActivationPolicy(.regular)
+-        application.delegate = delegate
+-        withExtendedLifetime(delegate) { application.run() }
+-    }
+-}
+ 
+ @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation, NSMenuDelegate {
+     private let state = Workspace()
+@@ -55,7 +44,7 @@
+     private let welcomeSettings = NSView()
+     private let welcomeSettingsContent = NSView()
+     private let recentsMenu = NSMenu(title: "最近打开")
+-    private let defaults = UserDefaults.standard
++    private let defaults = UserDefaults(suiteName: ProcessInfo.processInfo.environment["TEXEED_DIAG_DEFAULTS"]!)!
+     private var recents: [String] = []
+     private var dark = true
+     private var wordWrap = true
+@@ -151,8 +140,6 @@
+         configureWindow()
+         connect()
+         update()
+-        window.makeKeyAndOrderFront(nil)
+-        NSApp.activate(ignoringOtherApps: true)
+         if let url = pendingURLs.first {
+             open(url.path)
+             pendingURLs.removeAll()
+@@ -202,10 +189,12 @@
+     }
+ 
+     func windowDidResize(_ notification: Notification) {
++        Probe.record("did-resize-before-production-layout", window: window)
+         if let content = window.contentView {
+             let size = window.contentRect(forFrameRect: window.frame).size
+             if content.frame.size != size { content.setFrameSize(size) }
+         }
++        Probe.record("did-resize-after-production-layout", window: window)
+         queueViewPersistence()
+     }
+ 
+@@ -272,7 +261,6 @@
+         window.delegate = self
+         window.isReleasedWhenClosed = false
+         window.center()
+-        window.setFrameAutosaveName("TeXeed Main")
+         window.enableCaptionMenu(maximized: defaults.bool(forKey: "captionMaximized")) { [weak self] maximized in
+             self?.defaults.set(maximized, forKey: "captionMaximized")
+         }
+@@ -372,7 +360,7 @@
+             guard let self else { return }
+             workspace.setStatus(status, building: state.building, available: state.entry?.project.isMarkdown == false)
+         }
+-        state.onError = { [weak self] in self?.present($0) }
++        state.onError = { fputs("Bridge error: \($0)\n", stderr) }
+         state.onRenameSaveError = { [weak self] error in
+             guard let self else { return }
+             let alert = NSAlert(error: error)
+@@ -2789,3 +2777,18 @@
+         return files?.first { ["tex", "md", "markdown"].contains($0.pathExtension.lowercased()) }
+     }
+ }
++
++extension AppDelegate { var geometryProjectReady: Bool { state.entry != nil && !state.opening } }
++
++extension AppDelegate {
++    var geometrySavedState: String {
++        let key = state.projectPath ?? "<nil>"
++        let record = (defaults.dictionary(forKey: "projectWindowPlacements") ?? [:])[key]
++        return "path=\(key), saved=\(String(describing: record)), restoredSession=\(String(describing: lastRestoredWindowSession)), activeSession=\(state.projectSession)"
++    }
++}
++
++extension AppDelegate {
++    var geometryPreviewPages: Int { workspace.preview.pageCount }
++    func waitForGeometryPersistence() async { await persistenceTask?.value }
++}

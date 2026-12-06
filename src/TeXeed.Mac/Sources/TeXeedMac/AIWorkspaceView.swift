@@ -116,6 +116,7 @@ enum AIKeychain {
     var onComposerCommand: ((String) -> Void)?
     var onBranchOrigin: (() -> Void)?
     var onOpenReference: ((AIReference) -> Void)?
+    var onOpenSourceReference: ((AIChatSourceReference) -> Void)?
     var onCitationHistory: ((AIReference) -> Void)?
     var onEditAnswer: ((String, AIRevisionLocation?) -> Void)?
     var onAIRevise: ((String) -> Void)?
@@ -804,6 +805,7 @@ enum AIKeychain {
 
         transcript.isEditable = false
         transcript.isRichText = true
+        transcript.linkTextAttributes = [:]
         transcript.delegate = self
         transcript.contextMenu = { [weak self] event in
             guard let self else { return nil }
@@ -1287,6 +1289,7 @@ enum AIKeychain {
     private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil) {
         clearDisplayFormulaScrollers()
         formulaWidthAnchor = nil
+        transcript.hasAnswerCodeBlocks = false
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
         let savedSelection = transcript.selectedRange()
@@ -1333,6 +1336,7 @@ enum AIKeychain {
             .foregroundColor: palette.muted, .paragraphStyle: metadataLine]
         var footerMetadata = metadata
         footerMetadata[.paragraphStyle] = lanes.paragraph(lineHeight: 26.5, track: .footer)
+        let activityMetadata = footerMetadata
         var legacyCitation = metadata
         legacyCitation[.paragraphStyle] = lanes.paragraph(lineHeight: 26.5, track: .question)
         let question: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.accent, .paragraphStyle: style]
@@ -1347,21 +1351,22 @@ enum AIKeychain {
         }
         func appendActivity(_ record: AIActivityRecord, turn: String, live: Bool = false, details: String? = nil) {
             let key = turn + "/" + record.id
-            var summary = metadata
+            var summary = activityMetadata
+            summary[.foregroundColor] = palette.practiceMuted
             summary[.link] = "texeed-activity:" + key
             summary[.underlineStyle] = 0
             let start = result.length
             append(record.text, summary)
             activityRows[key] = ActivityRow(turn: turn, record: record, live: live,
                                             range: NSRange(location: start, length: result.length - start))
-            append("\n", metadata)
+            append("\n", activityMetadata)
             if let panel = openActivities[key] {
                 let width = metadataViewportWidth
                 if live { activityDetails[key] = details }
                 let content = activityDetails[key]
                 let height = panel.display(time: record.displayTime, details: content, palette: palette, width: width)
-                appendReadingSpacer(panel, size: NSSize(width: width, height: height), to: result, attributes: metadata)
-                append("\n", metadata)
+                appendReadingSpacer(panel, size: NSSize(width: width, height: height), to: result, attributes: activityMetadata)
+                append("\n", activityMetadata)
             }
         }
         func appendPending(turn: String) {
@@ -1387,6 +1392,7 @@ enum AIKeychain {
         if let anchor = current?.branchAnchor {
             var link = metadata
             link[.link] = "texeed-origin"
+            link[.foregroundColor] = palette.accent
             append("追问出处  →\n", link)
             appendQuotedPreview(anchor, to: result, attributes: body,
                                 scrollDisplay: current?.showsUnsentBranchOrigin == true && acceptedTurnID == nil)
@@ -1459,6 +1465,8 @@ enum AIKeychain {
                     visibleReferences[key] = reference
                     var link = legacyCitation
                     link[.link] = "texeed-reference:" + key
+                    link[.foregroundColor] = palette.accent
+                    link[.underlineStyle] = NSUnderlineStyle.single.rawValue
                     let snippet = reference.summary.replacingOccurrences(of: "\n", with: " ")
                     if let anchor = reference.answerAnchor {
                         link[.texeedReferenceCopy] = anchor.quote + (reference.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " · " + reference.text)
@@ -1544,6 +1552,7 @@ enum AIKeychain {
             if !isSending, turn.id == current?.turns.last?.id, turn.canRetry == true {
                 var retry = footerMetadata
                 retry[.link] = "texeed-retry:" + turn.id
+                retry[.foregroundColor] = palette.accent
                 append("重试本轮\n", retry)
             }
             appendDivider(footer: true)
@@ -1571,7 +1580,6 @@ enum AIKeychain {
             appendPending(turn: turnID)
         }
         transcript.textStorage?.setAttributedString(result)
-        transcript.layoutManager?.delegate = activityRows.isEmpty && !visibleReferences.values.contains(where: { $0.citationHistory != nil }) ? nil : transcript
         let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
         for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) { view.removeFromSuperview() }
         let visibleTables = Set(tablePlacements.map(\.key))
@@ -2156,13 +2164,14 @@ enum AIKeychain {
     private var tableViewportWidth: CGFloat { readingLanes.answerWidth }
 
     private var metadataViewportWidth: CGFloat {
-        max(10, reading.contentSize.width - 2 * readingTextInset - 1)
+        max(10, readingLanes.footerWidth - 1)
     }
 
     private func readingTable(key: TableIdentity) -> AIReadingTable {
         if let existing = tableViews[key] { return existing }
         let reader = AIReadingTextView()
         reader.layoutManager?.usesFontLeading = false
+        reader.linkTextAttributes = [:]
         reader.delegate = self
         reader.annotationMarking = transcript.annotationMarking
         reader.contextMenu = { [weak self, weak reader] event in
@@ -2420,6 +2429,7 @@ enum AIKeychain {
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
         let markdownLinks = segment.presentation?.links ?? []
+        let markdownStyles = segment.presentation?.styles ?? []
         var markdownLinkIndex = 0
         let tables = segment.presentation?.tables ?? []
         let hidden = segment.hidden ?? []
@@ -2442,7 +2452,7 @@ enum AIKeychain {
             return (range, field, occurrence)
         }.sorted { $0.range.location < $1.range.location }
 
-        func appendText(_ raw: NSRange, _ style: [NSAttributedString.Key: Any]) {
+        func appendTextRun(_ raw: NSRange, _ style: [NSAttributedString.Key: Any]) {
             guard raw.length > 0 else { return }
             bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: output.length, length: raw.length), source: raw, reader: nested))
             let kept = source.substring(with: raw)
@@ -2461,9 +2471,43 @@ enum AIKeychain {
             output.append(text)
         }
 
+        func appendText(_ raw: NSRange, _ style: [NSAttributedString.Key: Any]) {
+            guard !markdownStyles.isEmpty else { appendTextRun(raw, style); return }
+            var first = 0
+            var last = markdownStyles.count
+            while first < last {
+                let middle = (first + last) / 2
+                if markdownStyles[middle].end <= raw.location { first = middle + 1 }
+                else { last = middle }
+            }
+            var cursor = raw.location
+            let end = NSMaxRange(raw)
+            for index in first..<markdownStyles.count {
+                let item = markdownStyles[index]
+                if item.start >= end { break }
+                let start = max(cursor, item.start)
+                if start > cursor { appendTextRun(NSRange(location: cursor, length: start - cursor), style) }
+                let upper = min(end, item.end)
+                if !item.kind.contains(.hidden) {
+                    var rendered = readingMarkupStyle(item.kind, from: style)
+                    if item.kind.contains(.code), rendered[.link] == nil, onOpenSourceReference != nil,
+                       item.start >= 0, item.end <= source.length,
+                       let reference = AIChatSourceReference(source.substring(with: NSRange(location: item.start, length: item.length))) {
+                        rendered[.link] = "texeed-project-source:" + reference.label
+                        rendered[.foregroundColor] = palette.accent
+                        rendered[.underlineStyle] = NSUnderlineStyle.single.rawValue
+                    }
+                    appendTextRun(NSRange(location: start, length: upper - start), rendered)
+                }
+                cursor = upper
+            }
+            if cursor < end { appendTextRun(NSRange(location: cursor, length: end - cursor), style) }
+        }
+
         func branchText(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) -> NSAttributedString {
             var linked = style
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
+            linked[.foregroundColor] = palette.accent
             linked[.texeedBranchMarker] = true
             let bubble = " " + AIReadingTypography.chatBubble
             let title = branch.targetTurnId == nil ? bubble : bubble + " " + branch.title
@@ -2544,6 +2588,7 @@ enum AIKeychain {
                     var linked = style
                     if let destination = link.destination {
                         linked[.foregroundColor] = palette.accent
+                        linked[.underlineStyle] = NSUnderlineStyle.single.rawValue
                         if destination.hasPrefix("#") {
                             let label = String(destination.dropFirst())
                             linked[.toolTip] = "跳转到公式 " + (label.removingPercentEncoding ?? label)
@@ -2612,6 +2657,7 @@ enum AIKeychain {
                         } else if let target = formula.target {
                             equationDestinations[targetID] = target
                             linked[.link] = "texeed-equation:" + targetID
+                            linked[.foregroundColor] = palette.accent
                         }
                         linked[.font] = NSFont(name: "Times New Roman", size: 18) ?? NSFont.systemFont(ofSize: 18)
                         let title = formula.number ?? reference
@@ -2777,6 +2823,33 @@ enum AIKeychain {
         appendBody(from: cursor, to: source.length)
     }
 
+    private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
+        -> [NSAttributedString.Key: Any] {
+        var style = base
+        if kind.contains(.emphasis), base[.link] == nil {
+            style[.foregroundColor] = AIReadingTypography.emphasisColor(dark: palette.dark)
+        }
+        if kind.contains(.strike) { style[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+        if kind.contains(.code) || kind.contains(.codeBlock) {
+            style[.font] = AIReadingTypography.code
+            if kind.contains(.codeBlock), let baseLine = base[.paragraphStyle] as? NSParagraphStyle,
+               let paragraph = baseLine.mutableCopy() as? NSMutableParagraphStyle {
+                transcript.hasAnswerCodeBlocks = true
+                style[.texeedAnswerCodeBlock] = palette.panel
+                paragraph.minimumLineHeight = 23
+                paragraph.firstLineHeadIndent += 14
+                paragraph.headIndent += 14
+                paragraph.tailIndent = min(0, paragraph.tailIndent) - 14
+                style[.paragraphStyle] = paragraph
+            } else {
+                style[.backgroundColor] = palette.panel
+            }
+        } else if kind.contains(.italic), let font = base[.font] as? NSFont {
+            style[.font] = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask)
+        }
+        return style
+    }
+
     @discardableResult
     private func appendFormula(_ spec: AIMathSpec, copy: String, clipboardTeX: String? = nil, to result: NSMutableAttributedString,
                                attributes: [NSAttributedString.Key: Any], wraps: Bool = true,
@@ -2831,6 +2904,8 @@ enum AIKeychain {
             if let reference {
                 visibleReferences[key] = reference
                 style[.link] = "texeed-reference:" + key
+                style[.foregroundColor] = palette.accent
+                style[.underlineStyle] = NSUnderlineStyle.single.rawValue
             }
             if let copyText = row.copyText {
                 style[.texeedReferenceCopy] = copyText
@@ -3676,6 +3751,11 @@ enum AIKeychain {
     func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
         guard let reader = textView as? AIReadingTextView, let key = link as? String else { return false }
         if key == "texeed-origin" { onBranchOrigin?(); return true }
+        if key.hasPrefix("texeed-project-source:") {
+            let label = String(key.dropFirst("texeed-project-source:".count))
+            if let reference = AIChatSourceReference(label) { onOpenSourceReference?(reference) }
+            return true
+        }
         if key.hasPrefix("texeed-activity:") {
             toggleActivity(String(key.dropFirst("texeed-activity:".count)))
             return true
@@ -4132,7 +4212,11 @@ private extension NSAttributedString.Key {
     static let texeedFoldSpacer = Self("TeXeed.AIFoldSpacer")
 }
 
-@MainActor final class AIReadingTextView: NSTextView, NSLayoutManagerDelegate {
+private extension NSAttributedString.Key {
+    static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
+}
+
+@MainActor final class AIReadingTextView: NSTextView {
     var onVerticalNavigation: ((Bool) -> Void)?
     var onFormulaScroll: ((NSEvent) -> Bool)?
     var contextMenu: ((NSEvent) -> NSMenu?)?
@@ -4148,20 +4232,30 @@ private extension NSAttributedString.Key {
     var onRevisionCommand: ((String) -> Bool)?
     var onRevisionLockedInsert: ((Bool) -> Bool)?
 
-    func layoutManager(_ layoutManager: NSLayoutManager, shouldUse attributes: [NSAttributedString.Key: Any],
-                       forDrawingToScreen drawingToScreen: Bool, atCharacterIndex character: Int,
-                       effectiveRange: NSRangePointer?) -> [NSAttributedString.Key: Any]? {
-        guard drawingToScreen else { return nil }
-        guard let storage = textStorage, character < storage.length else { return attributes }
-        var range = NSRange()
-        guard let link = storage.attribute(.link, at: character, effectiveRange: &range) as? String,
-              link.hasPrefix("texeed-activity:") || link.hasPrefix("texeed-citation-history:") else { return attributes }
-        // NSTextView's temporary blue and underlined style applies even to links drawn as metadata.
-        if let effectiveRange { effectiveRange.pointee = NSIntersectionRange(effectiveRange.pointee, range) }
-        var styling = attributes
-        styling.removeValue(forKey: .foregroundColor)
-        styling.removeValue(forKey: .underlineStyle)
-        return styling
+    var hasAnswerCodeBlocks = false
+
+    override func drawBackground(in rect: NSRect) {
+        super.drawBackground(in: rect)
+        guard hasAnswerCodeBlocks, let layoutManager, let textContainer, let textStorage else { return }
+        let origin = textContainerOrigin
+        let local = rect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let drawn = layoutManager.glyphRange(forBoundingRectWithoutAdditionalLayout: local, in: textContainer)
+        guard drawn.length > 0 else { return }
+        let visible = layoutManager.characterRange(forGlyphRange: drawn, actualGlyphRange: nil)
+        textStorage.enumerateAttribute(.texeedAnswerCodeBlock, in: visible) { attribute, range, _ in
+            guard let paper = attribute as? NSColor,
+                  let style = textStorage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle
+            else { return }
+            let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            guard glyphs.length > 0 else { return }
+            let first = layoutManager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil, withoutAdditionalLayout: true)
+            let last = layoutManager.lineFragmentRect(forGlyphAt: NSMaxRange(glyphs) - 1, effectiveRange: nil, withoutAdditionalLayout: true)
+            let left = origin.x + style.headIndent - 14
+            let right = origin.x + textContainer.containerSize.width + min(0, style.tailIndent) + 14
+            let surface = NSRect(x: left, y: first.minY + origin.y, width: max(0, right - left), height: last.maxY - first.minY)
+            paper.setFill()
+            NSBezierPath(roundedRect: surface, xRadius: 8, yRadius: 8).fill()
+        }
     }
 
     override func layout() {

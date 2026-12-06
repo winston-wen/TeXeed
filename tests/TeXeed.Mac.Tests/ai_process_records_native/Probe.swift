@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 @main @MainActor
 private struct ProcessProbe {
@@ -9,7 +10,7 @@ private struct ProcessProbe {
 
     static func main() {
         let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(.prohibited)
         Task {
             do { try await run(); exit(0) }
             catch { fputs("FAIL: \(error.localizedDescription)\n", stderr); exit(1) }
@@ -24,7 +25,8 @@ private struct ProcessProbe {
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane
-        window.orderFront(nil)
+        window.alphaValue = 0
+        window.orderBack(nil)
         let controller = AIWorkspaceController(view: pane, window: window)
         let reader = try require(views(pane).compactMap { $0 as? AIReadingTextView }.first, "native transcript")
         let scroll = try require(reader.enclosingScrollView, "outer scroll view")
@@ -35,6 +37,7 @@ private struct ProcessProbe {
         controller.show(root: project, selecting: "root")
         try await until("saved transcript") { reader.string.contains("过程记录之后的原文 29。") }
         let original = reader.string as NSString
+        let previousTypography = ProcessInfo.processInfo.environment["TEXEED_PROCESS_PREVIOUS_TYPOGRAPHY"] == "1"
         let question = "检查公式排版"
         let sent = "2026-12-05 (+8) 23:59:55 发送"
         let read = "已读取源码 · main.tex"
@@ -83,8 +86,8 @@ private struct ProcessProbe {
             manager.ensureLayout(forCharacterRange: range)
             return manager.location(forGlyphAt: glyph).y + (try line(text)).minY
         }
-        func center(_ text: String) async throws {
-            let beginning = try line(text)
+        func center(_ text: String) async throws { try await center(rect: line(text)) }
+        func center(rect beginning: NSRect) async throws {
             let clip = scroll.contentView
             var bounds = clip.bounds
             bounds.origin.y = beginning.midY - bounds.height / 2
@@ -105,6 +108,206 @@ private struct ProcessProbe {
         func codeEditor(_ matcher: (String) -> Bool) -> NSTextView? {
             panels().flatMap(views).compactMap { $0 as? NSTextView }.first { matcher($0.string) }
         }
+
+
+        var proof: [String: Any] = [:]
+        let storage = try require(reader.textStorage, "native text storage")
+        func anchor(_ range: NSRange) -> NSRect {
+            manager.ensureLayout(forCharacterRange: range)
+            let glyph = manager.glyphIndexForCharacter(at: range.location)
+            return manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+                .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+        }
+        func inkLeft(_ phrase: String) throws -> CGFloat {
+            let range = try position(phrase)
+            let glyph = manager.glyphIndexForCharacter(at: range.location)
+            let row = anchor(range)
+            let actual = (reader.string as NSString).rangeOfComposedCharacterSequence(at: range.location)
+            let text = storage.attributedSubstring(from: actual)
+            let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(text), .useGlyphPathBounds)
+            try check(!ink.isEmpty && ink.width.isFinite, "missing actual glyph outline " + phrase)
+            return row.minX + manager.location(forGlyphAt: glyph).x + ink.minX
+        }
+        func drawingAttributes(_ caption: String) throws -> [NSAttributedString.Key: Any] {
+            let index = try position(caption).location
+            var range = NSRange(location: index, length: 1)
+            let typography = storage.attributes(at: index, effectiveRange: nil)
+            let temporary = (reader.linkTextAttributes ?? [:]).merging(manager.temporaryAttributes(atCharacterIndex: index,
+                                                 effectiveRange: nil)) { _, supplied in supplied }
+            let onScreen = manager.delegate?.layoutManager?(manager, shouldUseTemporaryAttributes: temporary, forDrawingToScreen: true,
+                                                             atCharacterIndex: index, effectiveRange: &range) ?? temporary
+            return typography.merging(onScreen) { _, supplied in supplied }
+        }
+        func font(_ attrs: [NSAttributedString.Key: Any], caption: String) throws -> NSFont {
+            try require(attrs[.font] as? NSFont, "font for " + caption)
+        }
+        func rgb(_ color: Any?) -> [CGFloat] {
+            guard let converted = (color as? NSColor)?.usingColorSpace(.sRGB) else { return [] }
+            return [converted.redComponent, converted.greenComponent, converted.blueComponent]
+        }
+        func sameColor(_ lhs: Any?, _ rhs: Any?) -> Bool {
+            let a = rgb(lhs), b = rgb(rhs)
+            return a.count == 3 && b.count == 3 && zip(a, b).allSatisfy { abs($0.0 - $0.1) <= 0.013 }
+        }
+        let compileAttributes = try drawingAttributes(compile)
+        let compileColor = compileAttributes[.foregroundColor]
+        let ruleMarkerKey = NSAttributedString.Key("TeXeed.AIBranchMarker")
+        func ruleRange(between from: String, and to: String) throws -> NSRange {
+            let first = NSMaxRange(try position(from))
+            let last = try position(to).location
+            var match: NSRange?
+            if last > first {
+                storage.enumerateAttribute(.attachment, in: NSRange(location: first, length: last - first)) { candidate, range, stop in
+                    guard let attachment = candidate as? NSTextAttachment, abs(attachment.bounds.height - 17) < 0.5,
+                          storage.attribute(ruleMarkerKey, at: range.location, effectiveRange: nil) != nil else { return }
+                    match = range
+                    stop.pointee = true
+                }
+            }
+            return try require(match, "rendered upper answer rule anchor")
+        }
+        let overlay = try require(views(pane).compactMap { $0 as? AITurnFoldOverlay }.first, "native divider drawing overlay")
+        let rasterScale = 2
+        func raster(_ rect: CGRect, paint: () -> Void) throws -> NSBitmapImageRep {
+            let width = Int(ceil(rect.width)) * rasterScale
+            let height = Int(ceil(rect.height)) * rasterScale
+            let bitmap = try require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+                                       bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                       colorSpaceName: .deviceRGB, bytesPerRow: width * 4, bitsPerPixel: 32),
+                                      "transparent native raster")
+            let context = try require(NSGraphicsContext(bitmapImageRep: bitmap), "native graphics context")
+            NSGraphicsContext.saveGraphicsState()
+            defer { NSGraphicsContext.restoreGraphicsState() }
+            NSGraphicsContext.current = context
+            context.cgContext.clear(CGRect(x: 0, y: 0, width: width, height: height))
+            context.cgContext.translateBy(x: -rect.minX * CGFloat(rasterScale),
+                                          y: CGFloat(height) + rect.minY * CGFloat(rasterScale))
+            context.cgContext.scaleBy(x: CGFloat(rasterScale), y: -CGFloat(rasterScale))
+            paint()
+            return bitmap
+        }
+        func visibleRule(_ range: NSRange, footer: Bool) async throws -> CGFloat {
+            try await center(rect: anchor(range))
+            let row = anchor(range)
+            let bitmap = try raster(overlay.bounds) { overlay.draw(overlay.bounds) }
+            let width = bitmap.pixelsWide, height = bitmap.pixelsHigh, scale = rasterScale
+            let bytes = try require(bitmap.bitmapData, "divider pixels")
+            let expected = Int((((footer ? row.maxY - 1 : row.midY) - scroll.documentVisibleRect.minY).rounded(.down)) * CGFloat(scale))
+            for y in [expected, height - expected - 1].flatMap({ middle in (-2...2).map { middle + $0 } }) where y >= 0 && y < height {
+                var start: Int?
+                for x in 0..<width {
+                    let covered = bytes[y * bitmap.bytesPerRow + x * 4 + 3] > 128
+                    if covered && start == nil { start = x }
+                    if let first = start, !covered || x == width - 1 {
+                        if x - first >= 100 * scale {
+                            return CGFloat(first) / CGFloat(scale) + scroll.documentVisibleRect.minX
+                        }
+                        start = nil
+                    }
+                }
+            }
+            throw Failure("did not draw a divider at visible row \(expected) height \(height)")
+        }
+        let compileX = try inkLeft(compile)
+        let bodyX = try inkLeft(answer)
+        let top = try await visibleRule(ruleRange(between: long, and: answer), footer: false)
+        // Answer footer is immediately after its timestamp; select the specific reference turn's stamp.
+        let timeSearch = original.range(of: reply, options: [], range: NSRange(location: previous, length: original.length - previous))
+        let timeEnd = NSMaxRange(timeSearch)
+        let footer = try require((timeEnd..<min(timeEnd + 10, storage.length)).first {
+            (storage.attribute(.attachment, at: $0, effectiveRange: nil) as? NSTextAttachment)?.bounds.height == 17
+        }, "rendered lower answer rule anchor")
+        let bottom = try await visibleRule(NSRange(location: footer, length: 1), footer: true)
+        let expectedGray = Palette(dark: true).muted
+        let compileUnderline = compileAttributes[.underlineStyle] as? Int ?? 0
+        proof["x"] = ["compile": compileX, "body": bodyX, "upperRule": top, "lowerRule": bottom]
+        proof["metadata"] = ["compileColor": rgb(compileColor), "plainMuted": sameColor(compileColor, expectedGray),
+                             "underline": compileUnderline, "fontPt": try font(compileAttributes, caption: compile).pointSize]
+        if !previousTypography {
+            try check(abs(top - bottom) <= 0.55 && abs(compileX - top) <= 1.5 && abs(bodyX - top) <= 1.5,
+                      "process/body actual left ink does not line up with rendered dividers: \(proof["x"]!)")
+            try check(sameColor(compileColor, expectedGray) && compileUnderline == 0 &&
+                      (try font(compileAttributes, caption: compile).pointSize) == 13,
+                      "metadata caption drew as a blue or underlined hyperlink instead of 13 pt muted text")
+        }
+
+        let emphasis = "强调同栏", normal = "普通文字", codeName = "inline_probe_23"
+        let fenceFirst = "fence_first_23 = **照录** | 原样", fenceLast = "fence_last_23 = $fenced_literal_23$"
+        let fenceShortRange = storage.string.range(of: "\nx\n", range: storage.string.range(of: fenceFirst).map { $0.lowerBound..<storage.string.endIndex })
+        let afterCode = "围栏之后还是普通正文。"
+        let titleStyle = try storage.attributes(at: position(emphasis).location, effectiveRange: nil)
+        let normalStyle = try storage.attributes(at: position(normal).location, effectiveRange: nil)
+        let inlineStyle = try storage.attributes(at: position(codeName).location, effectiveRange: nil)
+        let firstStyle = try storage.attributes(at: position(fenceFirst).location, effectiveRange: nil)
+        let lastStyle = try storage.attributes(at: position(fenceLast).location, effectiveRange: nil)
+        let shortStyle: [NSAttributedString.Key: Any] = fenceShortRange.map {
+            let short = NSRange($0, in: storage.string)
+            return storage.attributes(at: short.location + 1, effectiveRange: nil)
+        } ?? [:]
+        let visibleOrdinary = try position(afterCode)
+        let ordinaryAfter = storage.attributes(at: visibleOrdinary.location, effectiveRange: nil)
+        let ordinaryLink = try drawingAttributes("普通链接")
+        let codeBlockMarker = NSAttributedString.Key("TeXeed.AIAnswerCodeBlock")
+        func paperSample(at character: NSRange) async throws -> NSColor? {
+            try await center(rect: anchor(character))
+            let y = anchor(character).midY
+            // Sample well past the one-character line; a background applied only to glyphs won't reach here.
+            let rect = CGRect(x: min(360, reader.bounds.width * 0.6), y: y - 4, width: 8, height: 8)
+            let image = try raster(rect) { reader.drawBackground(in: rect) }
+            return image.colorAt(x: image.pixelsWide / 2, y: image.pixelsHigh / 2)
+        }
+        let shortPaper: NSColor?
+        if let fenceShortRange {
+            let short = NSRange(fenceShortRange, in: storage.string)
+            shortPaper = try await paperSample(at: NSRange(location: short.location + 1, length: 1))
+        } else { shortPaper = nil }
+        let ordinaryPaper = try await paperSample(at: visibleOrdinary)
+        let shortLead = try inkLeft("编第二短行。")
+        let plainLead = try inkLeft("编译校对正文")
+        let fenced = try [font(firstStyle, caption: fenceFirst), font(lastStyle, caption: fenceLast)]
+        try await center("编译校对正文")
+        try await until("embedded table with real TextKit cell layout") {
+            views(reader).compactMap { $0 as? AIReadingTable }.contains { $0.textView.string.contains("表内强调") }
+        }
+        let table = try require(views(reader).compactMap { $0 as? AIReadingTable }.first {
+            $0.textView.string.contains("表内强调")
+        }, "native table")
+        let tableStorage = try require(table.textView.textStorage, "table backing attributed text")
+        let tableBold = (table.textView.string as NSString).range(of: "表内强调")
+        let tableCode = (table.textView.string as NSString).range(of: "table_literal_23")
+        try check(tableCode.location != NSNotFound, "table lost inline literal text")
+        let tableEmphasisStyle = tableStorage.attributes(at: tableBold.location, effectiveRange: nil)
+        let tableCodeStyle = tableStorage.attributes(at: tableCode.location, effectiveRange: nil)
+        let styledProof: [String: Any] = [
+            "shortAndBodyX": [shortLead, plainLead], "emphasisColor": rgb(titleStyle[.foregroundColor]),
+            "ordinaryColor": rgb(normalStyle[.foregroundColor]), "inlineFont": try font(inlineStyle, caption: codeName).fontName,
+            "fenceFonts": fenced.map(\.fontName),
+            "shortFencePaper": rgb(shortPaper), "ordinaryPaper": rgb(ordinaryPaper),
+            "tableColor": rgb(tableEmphasisStyle[.foregroundColor]), "tableCodeFont": try font(tableCodeStyle, caption: "table code").fontName,
+            "visibleFenceMarkers": reader.string.contains("```"), "tableText": table.textView.string,
+        ]
+        proof["markup"] = styledProof
+        if !previousTypography {
+            let accent = titleStyle[.foregroundColor]
+            try check(!sameColor(accent, normalStyle[.foregroundColor]) && sameColor(accent, tableEmphasisStyle[.foregroundColor]) &&
+                      (titleStyle[.underlineStyle] as? Int ?? 0) == 0, "body/table emphasis lost its shared non-underlined color")
+            try check(abs(shortLead - plainLead) <= 0.6 && !reader.string.contains("**强调同栏**") &&
+                      !reader.string.contains("`inline_probe_23`") && !reader.string.contains("```") &&
+                      !table.textView.string.contains("**表内强调**") && !table.textView.string.contains("`table_literal_23`"),
+                      "short line or native rich text kept Markdown wrappers")
+            try check(fenced.allSatisfy { $0.isFixedPitch } &&
+                      (try font(inlineStyle, caption: codeName)).isFixedPitch &&
+                      (try font(tableCodeStyle, caption: "table code")).isFixedPitch &&
+                      ordinaryAfter[.backgroundColor] == nil, "inline/fenced code paint leaked or lost its fixed-width font")
+            try check(fenceShortRange != nil && (try font(shortStyle, caption: "one-character fenced line")).isFixedPitch &&
+                      sameColor(shortPaper, shortStyle[codeBlockMarker]) && !sameColor(shortPaper, ordinaryPaper),
+                      "short line lost the full-width painted code-block background")
+            try check(ordinaryLink[.link] != nil && !sameColor(ordinaryLink[.foregroundColor], expectedGray),
+                      "suppressing the process-link tint also erased normal Markdown link styling")
+        }
+        let url = URL(fileURLWithPath: project).deletingLastPathComponent().appendingPathComponent("typography.json")
+        try JSONSerialization.data(withJSONObject: proof, options: [.prettyPrinted, .sortedKeys]).write(to: url)
+        print("PASS measured process ink, rendered answer rules, effective metadata and mixed markup")
 
         try await center(read)
         let pitch = try baseline(compile) - baseline(read)

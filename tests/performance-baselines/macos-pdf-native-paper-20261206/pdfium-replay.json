@@ -1,0 +1,23 @@
+{
+  "fixtureSHA256": "191082e1f9db68cb2b58edd01e51990cbae471147b1ee443ceb9372baf5b66b1",
+  "samples": {
+    "retina": {
+      "devicePixels": [
+        1493,
+        1932
+      ],
+      "requestedScale": 2.44,
+      "appliedScale": 2.44,
+      "sameWindowsAlgorithm": true
+    },
+    "high-zoom-retina": {
+      "devicePixels": [
+        2472,
+        3200
+      ],
+      "requestedScale": 9.33333333333,
+      "appliedScale": 4.040404040404041,
+      "sameWindowsAlgorithm": true
+    }
+  }
+}

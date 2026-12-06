@@ -70,6 +70,10 @@ for raw in sys.stdin:
         text = ''.join(block['text'] for block in params['prompt'])
         current = text.split('本轮用户问题、引文和批注', 1)[-1]
         assert '不要运行命令' in text
+        assert '不要添加一个包裹全文的统一一级标题' in text
+        assert 'Markdown 一级标题 #' in text and '克制使用加粗' in text
+        assert r'\eqref{1:eq:receiver-w}' in text
+        assert all(value not in text for value in ('PowerShell', 'compile_project', '{{textarea:字段id}}', '宿主会真实编译'))
         assert 'PROJECT_PRIVATE_MARKER' not in text
         assert 'OLD_ATTACHMENT_BASE64_MARKER' not in text
         if 'check-model-and-context' in current:

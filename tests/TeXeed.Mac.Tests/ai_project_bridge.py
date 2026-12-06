@@ -45,6 +45,13 @@ class Plan:
     def response(self, payload):
         index = len(self.payloads)
         self.payloads.append(payload)
+        instructions = payload["instructions"]
+        assert "不要添加一个包裹全文的统一一级标题" in instructions
+        assert "PowerShell" not in instructions
+        if self.mode == "readonly":
+            assert "当前项目访问为只读" in instructions and "精确编辑" not in instructions
+        else:
+            assert all(marker in instructions for marker in ("先认识项目，再修改", "精确编辑", "compile_project"))
         tools = next(item["tools"] for item in payload["tools"] if item["name"] == "project")
         names = {item["name"] for item in tools}
         assert "shell" not in names, names

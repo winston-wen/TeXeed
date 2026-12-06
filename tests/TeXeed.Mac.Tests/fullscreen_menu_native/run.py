@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the native full-screen menu event route in a private offscreen window."""
+"""Replay the former in-window macOS full-screen overlay in an offscreen window."""
 
 import argparse
 import json
@@ -14,6 +14,8 @@ def main():
     repo = here.parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", help="Source commit for the comparison build")
+    parser.add_argument("--overlay-revision", default="9be7bb53",
+                        help="Older revision still using the overlay. For the current menu use fullscreen_system_menu_native.")
     parser.add_argument("--pairs", type=int, default=7)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--compile-only", action="store_true")
@@ -33,7 +35,10 @@ def main():
     if args.verify_settings:
         if verify_arrows and (args.bridge is None or not args.bridge.is_file()):
             parser.error("The production arrow fixture requires --bridge")
-        verify_settings(repo / sources, here, output, args.bridge if verify_arrows else None)
+        with tempfile.TemporaryDirectory(prefix="texeed-fullscreen-legacy-sources-") as work:
+            archived = subprocess.check_output(["git", "archive", args.overlay_revision, str(sources)], cwd=repo)
+            subprocess.run(["tar", "-xf", "-", "-C", work], input=archived, check=True)
+            verify_settings(Path(work) / sources, here, output, args.bridge if verify_arrows else None)
         return
     variants = ["baseline", "candidate"]
     if not args.reuse_binaries:
@@ -44,13 +49,19 @@ def main():
                 cwd=repo, capture_output=True).returncode == 0
             baseline = []
             for name in files if baseline_has_menu else files[:1]:
-                destination = Path(scratch) / name
+                destination = Path(scratch) / ("before-" + name)
                 destination.write_bytes(subprocess.check_output(
                     ["git", "show", f"{baseline_revision}:{sources / name}"], cwd=repo))
                 baseline.append(destination)
+            candidate = []
+            for name in files:
+                destination = Path(scratch) / name
+                destination.write_bytes(subprocess.check_output(
+                    ["git", "show", f"{args.overlay_revision}:{sources / name}"], cwd=repo))
+                candidate.append(destination)
             inputs = {
                 "baseline": [*(["-D", "HAS_MENU"] if baseline_has_menu else []), *baseline],
-                "candidate": ["-D", "HAS_MENU", "-D", "CANDIDATE", *(repo / sources / name for name in files)],
+                "candidate": ["-D", "HAS_MENU", "-D", "CANDIDATE", *candidate],
             }
             for variant, arguments in inputs.items():
                 subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-O", "-parse-as-library", *arguments,

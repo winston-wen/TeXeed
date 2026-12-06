@@ -6,6 +6,11 @@ enum AIReadingTypography {
     static let bodySize: CGFloat = 18
     static let chatBubble = "💬"
     static let lineHeight: CGFloat = 28.125
+    static let code = NSFont(name: "CascadiaMono", size: 14) ?? .monospacedSystemFont(ofSize: 14, weight: .regular)
+    static func emphasisColor(dark: Bool) -> NSColor {
+        let rgb = dark ? (85.0, 199.0, 238.0) : (0.0, 107.0, 102.0)
+        return NSColor(srgbRed: rgb.0 / 255, green: rgb.1 / 255, blue: rgb.2 / 255, alpha: 1)
+    }
     static let displayEquationNumber = NSFont(name: "Times New Roman", size: 13)
         ?? NSFont(name: "Times-Roman", size: 13) ?? .systemFont(ofSize: 13)
     private static let chineseFontName = "HiraginoSansGB-W3"

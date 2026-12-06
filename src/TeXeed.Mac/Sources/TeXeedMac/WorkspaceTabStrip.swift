@@ -5,16 +5,23 @@ final class WorkspaceTabStrip: NSScrollView {
     private static let arrowWidth: CGFloat = 28
     private static let dragEdgeWidth: CGFloat = 30
     private static let dragStep: CGFloat = 24
+    private static let swipeStart: CGFloat = 12
+    private static let swipeDistance: CGFloat = 40
+    private enum SwipeAxis { case undecided, vertical, horizontal, switched }
     private var leftArrow: ActionButton?
     private var rightArrow: ActionButton?
     private var palette = Palette(dark: true)
     private weak var revealTarget: NSView?
+    private var swipeAxis: SwipeAxis?
+    private var swipeDelta = CGPoint.zero
     weak var items: NSStackView?
+    var onSwitchTab: ((Int) -> Void)?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         drawsBackground = false
         horizontalScrollElasticity = .none
+        setAccessibilityIdentifier("TeXeed.WorkspaceTabStrip")
     }
 
     required init?(coder: NSCoder) { nil }
@@ -32,10 +39,61 @@ final class WorkspaceTabStrip: NSScrollView {
     override func scrollWheel(with event: NSEvent) {
         let dx = event.scrollingDeltaX
         let dy = event.scrollingDeltaY
-        let delta = abs(dx) >= abs(dy) ? dx : dy
+        var delta = abs(dx) >= abs(dy) ? dx : dy
+        if event.hasPreciseScrollingDeltas, (items?.arrangedSubviews.count ?? 0) > 1, onSwitchTab != nil {
+            let phase = event.phase
+            if !event.momentumPhase.isEmpty {
+                let isTabSwipe = swipeAxis == .horizontal || swipeAxis == .switched || swipeAxis == .undecided
+                if swipeAxis == .vertical { delta = dy }
+                if event.momentumPhase.contains(.ended) { swipeAxis = nil }
+                if isTabSwipe { return }
+            } else if phase.contains(.cancelled) {
+                swipeDelta = .zero
+                return
+            } else if phase.contains(.began) || phase.contains(.changed) || phase.contains(.ended) {
+                if phase.contains(.began) {
+                    swipeAxis = .undecided
+                    swipeDelta = .zero
+                }
+                let ended = phase.contains(.ended)
+                switch swipeAxis {
+                case .undecided, .horizontal:
+                    // Tab direction follows the fingers, independently of scroll direction preferences.
+                    swipeDelta.x += event.isDirectionInvertedFromDevice ? dx : -dx
+                    swipeDelta.y += dy
+                    let x = abs(swipeDelta.x)
+                    let y = abs(swipeDelta.y)
+                    if swipeAxis == .undecided {
+                        guard max(x, y) >= Self.swipeStart || ended else { return }
+                        if x > y * 1.25 {
+                            swipeAxis = .horizontal
+                        } else {
+                            swipeAxis = .vertical
+                            delta = swipeDelta.y
+                        }
+                    }
+                    if swipeAxis == .horizontal {
+                        if x >= Self.swipeDistance {
+                            swipeAxis = .switched
+                            onSwitchTab?(swipeDelta.x < 0 ? 1 : -1)
+                        }
+                        return
+                    }
+                case .vertical: delta = dy
+                case .switched: return
+                case nil: break
+                }
+            }
+        }
         guard horizontalLimit > 0.5, delta != 0 else { super.scrollWheel(with: event); return }
         let distance = event.hasPreciseScrollingDeltas ? delta : delta * 120
         scroll(by: -distance)
+    }
+
+    static func adjacentTab(in tabs: [String], active: String?, direction: Int) -> String? {
+        guard let active, let index = tabs.firstIndex(of: active),
+              tabs.indices.contains(index + direction) else { return nil }
+        return tabs[index + direction]
     }
 
     func applyPalette(_ palette: Palette) {

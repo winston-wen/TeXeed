@@ -187,6 +187,9 @@ final class AdditionalPDFDocks: NSView {
     var onInverse: ((String, Int, Double, Double) -> Void)?
     var onUserScroll: ((String) -> Void)?
     var onLayoutChange: (() -> Void)?
+    var onRemovedGroups: ((Set<String>) -> Void)?
+    var onShowSourcePreview: ((String) -> Void)?
+    var onRenameConversation: ((String) -> Void)?
     var onDrop: ((String, Destination) -> Bool)?
     var onBaseReorder: ((String, WorkspaceTabGroup, Int) -> Bool)?
     var onBaseReorderFinished: ((WorkspaceTabGroup) -> Void)?
@@ -198,6 +201,9 @@ final class AdditionalPDFDocks: NSView {
     private(set) var layoutState: Layout?
     private(set) var selectedPath: String?
     var paths: [String] { layoutState?.paths ?? [] }
+    var pdfPaths: [String] { paths.filter(Self.isPDFKey) }
+
+    private var definitions: [String: WorkspaceView.TabDefinition] = [:]
 
     private var panes: [String: AdditionalPDFPane] = [:]
     private var previews: [String: PDFPreview] = [:]
@@ -309,6 +315,31 @@ final class AdditionalPDFDocks: NSView {
             self.layoutState = layoutState.updating(group)
         }
         updatePane(group)
+    }
+
+    static func isPDFKey(_ key: String) -> Bool { key.hasPrefix("/") }
+
+    func setTabDefinitions(_ definitions: [String: WorkspaceView.TabDefinition]) {
+        let dockDefinitions = Dictionary(uniqueKeysWithValues: paths.compactMap { key -> (String, WorkspaceView.TabDefinition)? in
+            guard var item = definitions[key] else { return nil }
+            item.selected = false
+            return (key, item)
+        })
+        guard dockDefinitions != self.definitions else { return }
+        self.definitions = dockDefinitions
+        for group in layoutState?.groups ?? [] { updatePane(group) }
+    }
+
+    func showTab(in id: String, view: NSView?) {
+        guard let key = layoutState?.group(id: id)?.active, !Self.isPDFKey(key) else { return }
+        panes[id]?.mount(view)
+    }
+
+    func activeTab(atWindowPoint point: NSPoint) -> String? {
+        for (id, pane) in panes where pane.containsBodyPoint(point) {
+            if let key = layoutState?.group(id: id)?.active { return key }
+        }
+        return nil
     }
 
     func setPDF(path: String, url: URL?) { preview(for: path)?.display(url) }
@@ -480,13 +511,14 @@ final class AdditionalPDFDocks: NSView {
         guard bounds.contains(point) else { return nil }
         let owner = layoutState?.group(containing: path)?.id
         let baseSource = baseOwner?(path)
-        let isPDF = canDrag?(path) == true
+        let canDock = canDrag?(path) == true
+        let isPDF = Self.isPDFKey(path)
         guard owner != nil || baseSource != nil else { return nil }
         let distances: [(Edge, CGFloat)] = [(.left, point.x - bounds.minX), (.right, bounds.maxX - point.x),
                                             (.top, bounds.maxY - point.y), (.bottom, point.y - bounds.minY)]
         let canSplit = canSplitBase?() == true
         if let (edge, distance) = distances.min(by: { $0.1 < $1.1 }), distance < 52 {
-            if isPDF && (!paths.isEmpty || !canSplit || edge == .top || edge == .bottom) {
+            if isPDF && canDock && (!paths.isEmpty || !canSplit || edge == .top || edge == .bottom) {
                 return (.edge(edge), cueBounds(for: edge))
             }
         }
@@ -494,8 +526,8 @@ final class AdditionalPDFDocks: NSView {
             if point.x - bounds.minX < 52 { return (.base(group: .left, index: nil, split: true), cueBounds(for: .left)) }
             if bounds.maxX - point.x < 52 { return (.base(group: .right, index: nil, split: true), cueBounds(for: .right)) }
         }
-        if isPDF {
-            for (id, pane) in panes where pane.superview != nil {
+        if canDock {
+            for (id, pane) in panes where !pane.isHiddenOrHasHiddenAncestor && pane.superview != nil {
                 let frame = pane.convert(pane.bounds, to: self)
                 guard frame.contains(point) else { continue }
                 let position = pane.insertionIndex(at: location)
@@ -538,8 +570,12 @@ final class AdditionalPDFDocks: NSView {
         guard layout != layoutState || rootView == nil else { return }
         let keepsGeometry = rootView != nil && layoutState?.sharesGeometry(with: layout) == true
         let keep = Set(layout.paths)
-        for (path, preview) in previews where !keep.contains(path) { preview.removeFromSuperview() }
+        for (path, preview) in previews where !keep.contains(path) {
+            preview.isHidden = true
+            preview.removeFromSuperview()
+        }
         previews = previews.filter { keep.contains($0.key) }
+        definitions = definitions.filter { keep.contains($0.key) }
         if selectedPath.map({ keep.contains($0) }) != true { selectedPath = layout.paths.first }
         layoutState = layout
         if keepsGeometry {
@@ -549,12 +585,14 @@ final class AdditionalPDFDocks: NSView {
         rootView?.removeFromSuperview()
         base?.removeFromSuperview()
         for pane in panes.values { pane.removeFromSuperview() }
-        panes = panes.filter { layout.group(id: $0.key) != nil }
+        let removed = Set(panes.keys).subtracting(layout.groups.map(\.id))
+        for id in removed { panes.removeValue(forKey: id) }
         let initial = bounds.isEmpty ? NSRect(x: 0, y: 0, width: 420, height: 420) : bounds
         let content = makeView(layout, frame: initial, route: [])
         addSubview(content, positioned: .below, relativeTo: cue)
         rootView = content
         updateBaseSplit()
+        if !removed.isEmpty { onRemovedGroups?(removed) }
     }
 
     private func makeView(_ layout: Layout, frame: NSRect, route: [Bool]) -> NSView {
@@ -588,22 +626,24 @@ final class AdditionalPDFDocks: NSView {
     private func createPane(_ id: String, frame: NSRect) -> AdditionalPDFPane {
         let pane = AdditionalPDFPane(frame: frame)
         pane.onSelect = { [weak self] path in self?.onSelect?(path) }
-        pane.onClose = { [weak self] path in self?.onClose?(path) }
+        pane.onClose = { [weak self] keys in self?.onClose?(keys) }
+        pane.onShowSourcePreview = { [weak self] path in self?.onShowSourcePreview?(path) }
+        pane.onRenameConversation = { [weak self] key in self?.onRenameConversation?(key) }
+        pane.applyAppearance(palette)
         panes[id] = pane
         return pane
     }
 
     private func updatePane(_ group: Group) {
         guard let pane = panes[group.id] else { return }
-        for path in group.tabs where previews[path] == nil {
+        for path in group.tabs where Self.isPDFKey(path) && previews[path] == nil {
             let preview = PDFPreview(frame: .zero)
             wirePreview(preview, path: path)
             preview.setMaximumAutomaticWidth(maximumWidth)
             preview.applyAppearance(dark: palette.dark, invert: invert, autoCrop: autoCrop, compress: compressWhitespace)
             previews[path] = preview
         }
-        pane.setTabs(group.tabs, active: group.active, preview: previews[group.active])
-        pane.applyAppearance(palette)
+        pane.setTabs(group.tabs, active: group.active, definitions: definitions, preview: previews[group.active])
     }
 
     private func wirePreview(_ preview: PDFPreview, path: String) {
@@ -726,9 +766,12 @@ private final class AdditionalPDFPane: NSView {
 
     private let header = WorkspaceTabStrip()
     private let strip = NSStackView()
+    var onShowSourcePreview: ((String) -> Void)?
+    var onRenameConversation: ((String) -> Void)?
     private var tabs: [String] = []
+    private var tabDefinitions: [WorkspaceView.TabDefinition?] = []
     private var active: String?
-    private weak var mountedPreview: PDFPreview?
+    private weak var mountedContent: NSView?
     private var palette = Palette(dark: true)
 
     override var isFlipped: Bool { true }
@@ -743,6 +786,11 @@ private final class AdditionalPDFPane: NSView {
         strip.edgeInsets = NSEdgeInsets(top: 0, left: 5, bottom: 0, right: 5)
         header.documentView = strip
         header.items = strip
+        header.onSwitchTab = { [weak self] direction in
+            guard let self,
+                  let path = WorkspaceTabStrip.adjacentTab(in: tabs, active: active, direction: direction) else { return }
+            onSelect?(path)
+        }
         addSubview(header)
     }
 
@@ -752,12 +800,20 @@ private final class AdditionalPDFPane: NSView {
         super.layout()
         header.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 42)
         strip.frame = CGRect(x: 0, y: 0, width: max(1, strip.fittingSize.width), height: header.contentSize.height)
-        if let preview = mountedPreview {
+        if let view = mountedContent, view.superview === self {
             let size = NSSize(width: max(1, bounds.width), height: max(1, bounds.height - header.frame.height))
-            preview.frame = CGRect(origin: CGPoint(x: 0, y: header.frame.maxY), size: size)
-            let scale = max(0.01, min(1, size.width / 220, size.height / 30))
-            preview.bounds = CGRect(x: 0, y: 0, width: size.width / scale, height: size.height / scale)
+            view.frame = CGRect(origin: CGPoint(x: 0, y: header.frame.maxY), size: size)
+            if view is PDFPreview {
+                let scale = max(0.01, min(1, size.width / 220, size.height / 30))
+                view.bounds = CGRect(x: 0, y: 0, width: size.width / scale, height: size.height / scale)
+            }
         }
+    }
+
+    func containsBodyPoint(_ point: NSPoint) -> Bool {
+        guard !isHiddenOrHasHiddenAncestor else { return false }
+        let local = convert(point, from: nil)
+        return bounds.contains(local) && local.y >= header.frame.maxY
     }
 
     func insertionIndex(at location: CGPoint) -> Int? { header.insertionIndex(at: location) }
@@ -769,31 +825,62 @@ private final class AdditionalPDFPane: NSView {
         strip.removeArrangedSubview(chip)
         strip.insertArrangedSubview(chip, at: move.to)
         move.apply(to: &tabs)
+        move.apply(to: &tabDefinitions)
         strip.layoutSubtreeIfNeeded()
         return true
     }
 
-    func setTabs(_ paths: [String], active: String, preview: PDFPreview?) {
-        if mountedPreview !== preview {
-            if mountedPreview?.superview === self { mountedPreview?.removeFromSuperview() }
-            if let preview {
-                preview.removeFromSuperview()
-                addSubview(preview, positioned: .below, relativeTo: header)
+    func mount(_ view: NSView?) {
+        if mountedContent !== view {
+            if let mountedContent, mountedContent.superview === self {
+                mountedContent.isHidden = true
+                mountedContent.removeFromSuperview()
             }
-            mountedPreview = preview
+            mountedContent = view
         }
-        guard paths != tabs || active != self.active else { return }
+        if let view {
+            if view.superview !== self {
+                view.removeFromSuperview()
+                view.translatesAutoresizingMaskIntoConstraints = true
+                view.autoresizingMask = []
+                addSubview(view, positioned: .below, relativeTo: header)
+                needsLayout = true
+            }
+            view.isHidden = false
+        }
+    }
+
+    func setTabs(_ paths: [String], active: String, definitions: [String: WorkspaceView.TabDefinition], preview: PDFPreview?) {
         let revealActive = active != self.active
+        if let preview { mount(preview) }
+        else if revealActive { mount(nil) }
+        let nextDefinitions = paths.map { definitions[$0] }
+        guard paths != tabs || revealActive || tabDefinitions != nextDefinitions else { return }
         tabs = paths
+        tabDefinitions = nextDefinitions
         self.active = active
         for view in strip.arrangedSubviews { strip.removeArrangedSubview(view); view.removeFromSuperview() }
         for (position, path) in tabs.enumerated() {
-            let tab = PDFDockTab(path: path)
+            let item = tabDefinitions[position]
+            let title = item?.title ?? Self.fallbackTitle(for: path)
+            let tab = PDFDockTab(path: path, title: title, tooltip: item?.tooltip ?? item?.path,
+                                 changed: item?.changed == true)
             tab.activate = { [weak self] in self?.onSelect?(path) }
+            if item?.isConversation == true {
+                tab.onDoubleClick = { [weak self] in self?.onRenameConversation?(path) }
+            }
             let closeTab: () -> Void = { [weak self] in self?.onClose?([path]) }
-            let close = ActionButton("关闭预览", symbol: "xmark", fire: closeTab)
+            let close = ActionButton(title.map { "关闭 " + $0 } ?? "关闭预览", symbol: "xmark", fire: closeTab)
             close.widthAnchor.constraint(equalToConstant: 20).isActive = true
-            let chip = WorkspaceTabChip(views: [tab, close])
+            let chip = WorkspaceTabChip(views: [tab])
+            if let item, let open = item.showsPreview {
+                let eye = ActionButton("显示对应预览", symbol: open ? "eye" : "eye.slash") { [weak self] in
+                    self?.onShowSourcePreview?(item.path)
+                }
+                eye.widthAnchor.constraint(equalToConstant: 21).isActive = true
+                chip.addArrangedSubview(eye)
+            }
+            chip.addArrangedSubview(close)
             chip.workspaceTabKey = path
             chip.closeTab = closeTab
             chip.orientation = .horizontal
@@ -802,8 +889,7 @@ private final class AdditionalPDFPane: NSView {
             chip.heightAnchor.constraint(equalToConstant: 31).isActive = true
             let menu = closeMenu(position: position)
             chip.menu = menu
-            tab.menu = menu
-            close.menu = menu
+            for view in chip.arrangedSubviews { view.menu = menu }
             strip.addArrangedSubview(chip)
             if revealActive, path == active { header.revealAfterLayout(chip) }
         }
@@ -821,8 +907,14 @@ private final class AdditionalPDFPane: NSView {
             paint(chip, selected ? palette.panel : palette.sidebar)
             chip.layer?.cornerRadius = 4
             tab.setTitleColor(selected ? palette.accent : palette.muted)
-            (chip.arrangedSubviews.last as? ActionButton)?.contentTintColor = palette.muted
+            for case let button as ActionButton in chip.arrangedSubviews { button.contentTintColor = palette.muted }
         }
+    }
+
+    private static func fallbackTitle(for key: String) -> String? {
+        if let path = WorkspaceView.sourcePath(forTabKey: key) { return URL(fileURLWithPath: path).lastPathComponent }
+        if AdditionalPDFDocks.isPDFKey(key) { return nil }
+        return "会话"
     }
 
     func refreshTabMenus() {
@@ -864,32 +956,62 @@ final class PDFDockTab: NSButton, NSDraggingSource {
     var activate: (() -> Void)?
     var onDoubleClick: (() -> Void)?
     let tabKey: String
+    private static let maximumTitleLength = 30
+    private static let labelFont = NSFont.systemFont(ofSize: 13, weight: .medium)
+    private static let labelInset: CGFloat = 8
+    private let minimumTitleWidth: CGFloat
 
-    init(path: String, title: String? = nil) {
+    init(path: String, title: String? = nil, tooltip: String? = nil, changed: Bool = false) {
+        let fullTitle = title ?? ("预览 · " + URL(fileURLWithPath: path).lastPathComponent)
+        let displayed = Self.displayTitle(fullTitle)
+        let changedIcon = changed ? NSImage(systemSymbolName: "circle.fill", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 7, weight: .semibold)) : nil
+        let textWidth = (displayed as NSString).size(withAttributes: [.font: Self.labelFont]).width
+        // The tab strip clips its scrolling document, not the text inside an individual chip.
+        minimumTitleWidth = ceil(textWidth + Self.labelInset + 12 + (changedIcon.map { $0.size.width + 5 } ?? 0))
         tabKey = path
         super.init(frame: .zero)
-        self.title = title ?? ("预览 · " + URL(fileURLWithPath: path).lastPathComponent)
-        toolTip = path
-        setAccessibilityLabel(self.title)
+        self.title = displayed
+        let context = tooltip ?? (title == nil ? path : nil)
+        toolTip = context.flatMap { $0.isEmpty || $0 == fullTitle ? nil : fullTitle + "\n" + $0 } ?? fullTitle
+        setAccessibilityLabel(fullTitle)
         isBordered = false
         alignment = .left
-        cell?.lineBreakMode = .byTruncatingMiddle
+        cell?.lineBreakMode = .byClipping
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+        if let changedIcon {
+            image = changedIcon
+            imagePosition = .imageLeading
+            imageScaling = .scaleNone
+        }
         target = self
         action = #selector(invoke)
     }
 
     required init?(coder: NSCoder) { nil }
 
+    static func displayTitle(_ name: String) -> String {
+        guard name.count > maximumTitleLength else { return name }
+        return String(name.prefix(maximumTitleLength - 1)) + "…"
+    }
+
+    override var intrinsicContentSize: NSSize {
+        var size = super.intrinsicContentSize
+        size.width = max(size.width, minimumTitleWidth)
+        return size
+    }
+
     @objc private func invoke() { activate?() }
 
     func setTitleColor(_ color: NSColor) {
         let style = NSMutableParagraphStyle()
         style.alignment = .left
-        style.firstLineHeadIndent = 8
-        style.lineBreakMode = .byTruncatingMiddle
+        style.firstLineHeadIndent = Self.labelInset
+        style.lineBreakMode = .byClipping
         attributedTitle = NSAttributedString(string: title, attributes: [
-            .foregroundColor: color, .font: NSFont.systemFont(ofSize: 13, weight: .medium), .paragraphStyle: style
+            .foregroundColor: color, .font: Self.labelFont, .paragraphStyle: style
         ])
+        contentTintColor = color
     }
 
     override func mouseDown(with event: NSEvent) {

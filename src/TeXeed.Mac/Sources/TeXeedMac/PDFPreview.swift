@@ -1,8 +1,8 @@
 import AppKit
-import CoreImage
 import CryptoKit
 import ImageIO
 import PDFKit
+import os
 
 struct PDFReadingState: Codable, Equatable {
     let page: Int
@@ -60,8 +60,6 @@ final class PDFPreview: NSView {
     private lazy var fitButton = button("arrow.left.and.right", title: "适合宽度", action: #selector(fitWidth))
     private var displayedURL: URL?
     private var originalData: Data?
-    private var invertPage = false
-    private weak var filteredDocumentView: NSView?
     private var autoCrop = false
     private var compressWhitespace = true
     private var sourceDocument: PDFDocument?
@@ -101,6 +99,7 @@ final class PDFPreview: NSView {
     private var settingPreviewScale = false
     private weak var paddedScroll: NSScrollView?
     private var ordinaryInsets = NSEdgeInsets()
+    private var ordinaryScrollerInsets = NSEdgeInsets()
     private var automaticInsets = true
     private var gutterGeometry: GutterGeometry?
     private var gutters = NSEdgeInsets()
@@ -172,14 +171,13 @@ final class PDFPreview: NSView {
 
     func applyAppearance(dark: Bool, invert: Bool, autoCrop: Bool, compress: Bool = true) {
         pendingAnnotationPins.applyPalette(dark: dark)
-        invertPage = dark && invert
         appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let background: NSColor = dark
             ? NSColor(srgbRed: 25.0 / 255, green: 21.0 / 255, blue: 21.0 / 255, alpha: 1)
             : NSColor(srgbRed: 234.0 / 255, green: 238.0 / 255, blue: 242.0 / 255, alpha: 1)
         layer?.backgroundColor = background.cgColor
         viewer.backgroundColor = background
-        updatePaperAppearance()
+        viewer.setDarkPaper(dark && invert)
 
         let changed = self.autoCrop != autoCrop || (autoCrop && compressWhitespace != compress)
         compressWhitespace = compress
@@ -313,7 +311,6 @@ final class PDFPreview: NSView {
         pendingAnnotationPins.setSource(data)
         widestPage = nil
         viewer.document = document
-        updatePaperAppearance()
         emptyLabel.isHidden = true
 
         if let position = positions[key] {
@@ -545,31 +542,6 @@ final class PDFPreview: NSView {
         restoreViewportAnchor(.init(document: document, page: page, point: point, offset: center, viewportSize: viewport.size))
     }
 
-    private func updatePaperAppearance() {
-        let documentView = viewer.documentView
-        if filteredDocumentView !== documentView {
-            filteredDocumentView?.contentFilters = []
-            filteredDocumentView = documentView
-        }
-        documentView?.contentFilters = invertPage ? Self.paperFilter().map { [$0] } ?? [] : []
-    }
-
-    private static func paperFilter() -> CIFilter? {
-        func linear(_ byte: Double) -> Double {
-            let value = byte / 255
-            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
-        }
-        let ink = SIMD3<Double>(linear(216), linear(204), linear(200))
-        let paper = SIMD3<Double>(linear(44), linear(37), linear(37))
-        let range = paper - ink
-        return CIFilter(name: "CIColorMatrix", parameters: [
-            "inputRVector": CIVector(x: range.x, y: 0, z: 0, w: 0),
-            "inputGVector": CIVector(x: 0, y: range.y, z: 0, w: 0),
-            "inputBVector": CIVector(x: 0, y: 0, z: range.z, w: 0),
-            "inputBiasVector": CIVector(x: ink.x, y: ink.y, z: ink.z, w: 0)
-        ])
-    }
-
     private func resetCropAnalysis() {
         cropAnalysis?.cancel()
         cropAnalysis = nil
@@ -670,7 +642,6 @@ final class PDFPreview: NSView {
             // Detach the old page views before reattaching a cached PDFKit document.
             viewer.document = nil
             viewer.document = document
-            updatePaperAppearance()
         }
         guard changed else {
             if let requested { restore(requested) }
@@ -903,6 +874,7 @@ final class PDFPreview: NSView {
     private func releaseViewportPadding() {
         if let scroll = paddedScroll {
             scroll.contentInsets = ordinaryInsets
+            scroll.scrollerInsets = ordinaryScrollerInsets
             scroll.automaticallyAdjustsContentInsets = automaticInsets
         }
         paddedScroll = nil
@@ -939,6 +911,7 @@ final class PDFPreview: NSView {
             releaseViewportPadding()
             paddedScroll = scroll
             ordinaryInsets = scroll.contentInsets
+            ordinaryScrollerInsets = scroll.scrollerInsets
             automaticInsets = scroll.automaticallyAdjustsContentInsets
             scroll.automaticallyAdjustsContentInsets = false
         }
@@ -975,9 +948,21 @@ final class PDFPreview: NSView {
     }
 
     private func applyViewportPadding(to scroll: NSScrollView) {
-        setViewportInsets(NSEdgeInsets(top: gutters.top + anchorPadding.top, left: gutters.left + anchorPadding.left,
-                                        bottom: gutters.bottom + anchorPadding.bottom, right: gutters.right + anchorPadding.right),
-                          on: scroll)
+        let insets = NSEdgeInsets(top: gutters.top + anchorPadding.top, left: gutters.left + anchorPadding.left,
+                                  bottom: gutters.bottom + anchorPadding.bottom, right: gutters.right + anchorPadding.right)
+        setViewportInsets(insets, on: scroll)
+
+        // AppKit also applies content insets to its scroller tracks. Keep the
+        // tracks at the viewport edges while the paper keeps its scrollable gutters.
+        // The unadjusted vertical track can collapse to zero before AppKit adds scroller insets.
+        let bottom = min(insets.bottom, scroll.bounds.height - insets.top)
+        let scrollerInsets = NSEdgeInsets(top: ordinaryScrollerInsets.top - insets.top,
+                                          left: ordinaryScrollerInsets.left - insets.left,
+                                          bottom: ordinaryScrollerInsets.bottom - bottom,
+                                          right: ordinaryScrollerInsets.right - insets.right)
+        if !NSEdgeInsetsEqual(scroll.scrollerInsets, scrollerInsets) {
+            scroll.scrollerInsets = scrollerInsets
+        }
     }
 
     private func restoreViewportAnchor(_ anchor: ViewportAnchor, followViewportCenter: Bool = false) {
@@ -1612,6 +1597,50 @@ private final class SourcePDFView: PDFView {
     var preserveViewportBeforeResize: (() -> (() -> Void)?)?
     var willNavigateFromKeyboard: (() -> Void)?
     var didScrollFromKeyboard: ((Bool) -> Void)?
+
+    // PDFKit can render page tiles on worker threads.
+    private let darkPaper = OSAllocatedUnfairLock(initialState: false)
+    private static let paper = SIMD3<Double>(44, 37, 37) / 255
+    private static let ink = SIMD3<Double>(216, 204, 200) / 255
+    private static let darkGain = (ink - paper) / (1 - paper)
+
+    func setDarkPaper(_ enabled: Bool) {
+        let changed = darkPaper.withLock { current in
+            guard current != enabled else { return false }
+            current = enabled
+            return true
+        }
+        if changed, documentView != nil { invalidatePaper(in: self) }
+    }
+
+    private func invalidatePaper(in view: NSView) {
+        view.needsDisplay = true
+        view.layer?.setNeedsDisplay()
+        for child in view.subviews { invalidatePaper(in: child) }
+    }
+
+    override func draw(_ page: PDFPage, to context: CGContext) {
+        let dark = darkPaper.withLock { $0 }
+        super.draw(page, to: context)
+        guard dark else { return }
+        let tile = context.boundingBoxOfClipPath
+        guard !tile.isEmpty, !tile.isInfinite else { return }
+
+        // Apply the preview palette in PDFKit's tile, without compositing the entire document.
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setBlendMode(.difference)
+        context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+        context.fill(tile)
+        let gain = Self.darkGain
+        context.setBlendMode(.multiply)
+        context.setFillColor(red: CGFloat(gain.x), green: CGFloat(gain.y), blue: CGFloat(gain.z), alpha: 1)
+        context.fill(tile)
+        let paper = Self.paper
+        context.setBlendMode(.screen)
+        context.setFillColor(red: CGFloat(paper.x), green: CGFloat(paper.y), blue: CGFloat(paper.z), alpha: 1)
+        context.fill(tile)
+    }
 
     private enum ReadingKey {
         case line(vertical: Bool, trailing: Bool)

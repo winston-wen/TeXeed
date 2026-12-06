@@ -102,7 +102,7 @@ final class SourceEditor: NSView, NSTextViewDelegate {
 
     required init?(coder: NSCoder) { nil }
 
-    func openDocument(path: String, text: String) {
+    func openDocument(path: String, text: String, presentMarkdown: Bool = true) {
         if activePath == path {
             let changed = !activeDocument.textView.committedText.utf16.elementsEqual(text.utf16)
             if changed { clearSearchHighlights() }
@@ -120,7 +120,8 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         annotationOverlay?.isHidden = true
         activeDocument.textView.clearAdditionalCarets()
         activeDocument.scrollView.removeFromSuperview()
-        let document = documents[path] ?? EditorDocument(path: path, fontPreferences: sourceFontPreferences)
+        let document = documents[path] ?? EditorDocument(path: path, fontPreferences: sourceFontPreferences,
+                                                        presentMarkdown: presentMarkdown)
         documents[path] = document
         activePath = path
         document.load(text)
@@ -337,6 +338,21 @@ final class SourceEditor: NSView, NSTextViewDelegate {
         focus()
         if searchResult, !document.isPresentingMarkdown { document.positionSearchResult(target) }
         document.textView.scrollRangeToVisible(target)
+    }
+
+    // A source preview highlights the requested logical line without editing it.
+    func selectPreviewLine(_ line: Int) {
+        let document = activeDocument
+        let source = document.textView.string as NSString
+        let start = document.lineStarts[min(max(line, 1), document.lineStarts.count) - 1]
+        var end = start
+        if start < source.length {
+            source.getLineStart(nil, end: nil, contentsEnd: &end, for: NSRange(location: start, length: 0))
+        }
+        let selection = NSRange(location: start, length: end - start)
+        document.textView.setSelectedRange(selection)
+        focus()
+        document.textView.scrollRangeToVisible(selection)
     }
 
     func find(replacing: Bool = false) {
@@ -1023,7 +1039,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private var annotationAnchors: SourceAnnotationAnchors?
     private var pendingTableSelections: NSHashTable<MarkdownTableSelection>?
 
-    init(path: String, fontPreferences: SourceFontPreferences = .defaults) {
+    init(path: String, fontPreferences: SourceFontPreferences = .defaults, presentMarkdown: Bool = true) {
         self.path = path
         self.fontPreferences = fontPreferences
         language = SourceLanguage(path: path)
@@ -1081,7 +1097,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.sourceFontChanged = { [weak ruler] in ruler?.updateWidth() }
         ruler.updateWidth()
         setWrap(true)
-        if language == .markdown { setMarkdownPresentation(true) }
+        if language == .markdown, presentMarkdown { setMarkdownPresentation(true) }
         textView.markdownFocusChanged = { [weak self] in self?.updateMarkdownCaret() }
         textView.drawMarkdownObjects = { [weak self] rect in self?.markdownPresentation?.draw(in: rect) }
         textView.openMarkdownLink = { [weak self] point in self?.markdownPresentation?.openLink(at: point) == true }

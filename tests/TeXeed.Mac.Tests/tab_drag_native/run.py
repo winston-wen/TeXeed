@@ -21,6 +21,8 @@ def main():
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-tab-drag")
     parser.add_argument("--measure-hover", action="store_true")
     parser.add_argument("--overflow", action="store_true")
+    parser.add_argument("--tab-swipe", action="store_true")
+    parser.add_argument("--previous-tab-swipe", action="store_true")
     parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
@@ -28,7 +30,8 @@ def main():
     parser.add_argument("--allow-old-pdf-marking", action="store_true", help="Measure a baseline that can fail the isolation checks")
     args = parser.parse_args()
     bridge = args.app.resolve() / "Contents/Resources/Runtime/TeXeed.Mac.Bridge"
-    if not args.overflow and not bridge.is_file():
+    isolated_workspace = args.overflow or args.tab_swipe
+    if not isolated_workspace and not bridge.is_file():
         parser.error(f"Missing compiled bridge: {bridge}")
 
     args.output.mkdir(parents=True, exist_ok=True)
@@ -37,7 +40,7 @@ def main():
     source.mkdir()
     for original in sorted(args.sources.glob("*.swift")):
         if original.name == "AppDelegate.swift":
-            if args.overflow:
+            if isolated_workspace:
                 continue
             code = original.read_text()
             start = code.index("@main struct TeXeedMain")
@@ -49,18 +52,21 @@ def main():
         else:
             shutil.copy2(original, source / original.name)
     binary = run / "TeXeedTabDragProbe"
-    selected = "OverflowProbe.swift" if args.overflow else "Probe.swift"
-    switches = ["-O"] if args.overflow else []
+    selected = "TabSwipeProbe.swift" if args.tab_swipe else "OverflowProbe.swift" if args.overflow else "Probe.swift"
+    switches = ["-O", "-j6"] if isolated_workspace else []
     subprocess.run(["swiftc", *switches, "-swift-version", "5", "-parse-as-library", *map(str, source.glob("*.swift")),
                     str(HERE / "DockDrag.swift"), str(HERE / selected), "-o", str(binary)], check=True)
-    if args.overflow:
+    if isolated_workspace:
         print("Evidence:", run, flush=True)
-        command = [binary, "--allow-old-overflow"] if args.allow_old_overflow else [binary]
+        flags = (["--allow-old-overflow"] if args.allow_old_overflow else []) + (
+            ["--previous"] if args.previous_tab_swipe else [])
+        command = [binary, *flags]
         result = subprocess.run(command, capture_output=True, text=True, timeout=30)
-        (run / "overflow.log").write_text(result.stdout + result.stderr)
+        name = "tab-swipe" if args.tab_swipe else "overflow"
+        (run / f"{name}.log").write_text(result.stdout + result.stderr)
         print(result.stdout + result.stderr, end="")
         result.check_returncode()
-        (run / "overflow.json").write_text(result.stdout)
+        (run / f"{name}.json").write_text(result.stdout)
         return
     home = run / "home"
     home.mkdir()
