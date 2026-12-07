@@ -165,6 +165,23 @@
   });
   return {blocks:source.trim().split(/\n\s*\n/),tokens,singleToken,allTokens};
  }
+ // Loose lists can occupy multiple anchored passages. Their item joins are
+ // still one list and do not acquire the spacing between top-level blocks.
+ root.answerListContinuations=function(source){
+  if(!md||!/\n[\t \r]*\n[\t ]*(?:[-+*]|\d{1,9}[.)])[\t ]/u.test(source))return null;
+  const lists=[],joins=[];
+  let count=0;
+  for(const token of md.parse(source,{})){
+   if(/^(?:bullet|ordered)_list_open$/.test(token.type))lists.push(false);
+   else if(/^(?:bullet|ordered)_list_close$/.test(token.type))lists.pop();
+   else if(token.type==='list_item_open'&&lists.length){
+    if(lists.at(-1))joins.push(count);
+    count++;
+    lists[lists.length-1]=true;
+   }
+  }
+  return joins.length?{count,joins}:null;
+ };
  root.answerSourceBlocks=function(source,protectCode=true){
   const {blocks,tokens,allTokens}=answerParts(source,protectCode);
   return blocks.map(block=>block.replace(allTokens,(_,index)=>tokens[index].raw));

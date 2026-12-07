@@ -226,6 +226,9 @@ details[open]>summary:before { transform:rotate(90deg) }
 :root[data-theme="light"] .retry-turn { color:#8b6428 }
 .retry-turn:hover { color:var(--ink); background:var(--hover) }
 .retry-turn:active { opacity:.7 }
+.answer { --answer-paragraph-gap:10px }
+.answer>.passage:not(:last-child) { margin-bottom:var(--answer-paragraph-gap) }
+.answer>.passage.before-list-continuation:not(:last-child) { margin-bottom:0 }
 .answer>.passage:last-child { margin-bottom:0 }
 .answer-divider { height:0; border:0; border-top:1px solid var(--round-divider,#443a36); margin-top:16px; background:none }
 .answer-start-divider { height:0; border-top:1px solid var(--round-divider,#443a36); margin:8px 0 }
@@ -258,6 +261,8 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .passage li,.rich-text li { margin-bottom:6px }
 .answer .passage :is(ul,ol) { margin:0; }
 .answer .passage li { margin:0 }
+.answer .passage-body > :is(p,ul,ol) + :is(p,ul,ol),
+.answer .passage li > p + p { margin-top:var(--answer-paragraph-gap) }
 .answer strong,.question strong,.sent-summary strong,.snapshot-scroll strong { font-weight:inherit; color:var(--answer-emphasis) }
 .same-turn-link { display:inline; margin:0 .2em; padding:0; border:0; border-radius:0; background:none; color:var(--accent); font:inherit; user-select:none }
 .same-turn-link:hover { background:none; text-decoration:underline }
@@ -296,7 +301,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .equation > .math { min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain }
 .answer .equation { gap:12px; margin:0; padding:6px 22px 6px calc(4 * var(--reading-font)) }
 .answer .equation > .equation-number { padding:0 }
-.answer > .passage:not(:last-child):has(.equation, + .passage .equation) { margin-bottom:10px }
 .answer .equation .katex-display { margin:0 }
 .equation-number { flex-shrink:0; font:normal 400 13px/1.5 "Times New Roman",serif; color:var(--heading-fold-ink,#c3b7b8); margin-left:auto; padding:1px 0 1px 16px; white-space:nowrap }
 .equation-ref { color:var(--accent); font:inherit; padding:0; text-decoration:none; white-space:nowrap }
@@ -315,7 +319,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .heading-toggle { font:inherit; color:inherit; cursor:pointer }
 .heading-toggle .math { cursor:inherit }
 .heading-toggle:focus, .answer:focus, .question:focus { outline:none }
-.answer > .passage:not(:last-child):has(.heading-toggle, + .passage .heading-toggle) { margin-bottom:10px }
 .heading-collapsed { color:var(--heading-fold-ink,#c3b7b8); font-size:12.8px; font-weight:400; white-space:nowrap }
 .heading-label { line-height:inherit; min-width:0; text-align:left }
 .file-link,.rich-text a { color:var(--accent) }

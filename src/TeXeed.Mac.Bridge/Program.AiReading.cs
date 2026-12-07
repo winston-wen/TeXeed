@@ -12,7 +12,9 @@ internal static partial class Program
 {
     private sealed record MacHiddenRange(int Start, int Length);
     private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables, MacReadingHeading[] Headings,
-        MacReadingLink[]? Links = null, MacReadingStyle[]? Styles = null);
+        MacReadingLink[]? Links = null, MacReadingStyle[]? Styles = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacListJoin[]? ListJoins = null);
+    private sealed record MacListJoin(int Start, bool Sibling);
     private sealed record MacReadingStyle(int Start, int Length, int Traits);
     [Flags]
     private enum MacReadingTrait { Hidden = 1, Emphasis = 2, Italic = 4, Strike = 8, Code = 16, CodeBlock = 32 }
@@ -98,15 +100,15 @@ internal static partial class Program
         var linkDocument = includeHeadings && CouldContainLink(source) ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
         var formulas = ReadingMath(source, linkDocument);
         var tables = ReadingTables(source, formulas);
-        var headings = includeHeadings ? ReadingHeadings(segment) : [];
+        var (headings, listJoins) = includeHeadings ? ReadingBlockStructure(segment) : ([], null);
         var links = linkDocument is null ? null : ReadingLinks(source, linkDocument);
         var styles = includeHeadings ? ReadingStyles(source, formulas, segment.IsRevision) : null;
-        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null) return segment;
+        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null && listJoins is null) return segment;
         return segment with
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
                 token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(),
-                tables, headings, links, styles)
+                tables, headings, links, styles, listJoins)
         };
     }).ToArray();
 
@@ -250,10 +252,14 @@ internal static partial class Program
         catch (Exception error) when (error is ArgumentException or NotSupportedException or UriFormatException) { return null; }
     }
 
-    private static MacReadingHeading[] ReadingHeadings(MacAnswerSegment segment)
+    private static MacReadingHeading[] ReadingHeadings(MacAnswerSegment segment) =>
+        ReadingBlockStructure(segment, includeListJoins: false).Headings;
+
+    private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins) ReadingBlockStructure(
+        MacAnswerSegment segment, bool includeListJoins = true)
     {
         var source = segment.Text;
-        if (!CouldContainHeading(source)) return [];
+        if (!CouldContainBlockStructure(source)) return ([], null);
         var math = source.AsSpan().ContainsAny('$', '\\') ? new ChatMath() : null;
         var prepared = math?.Prepare(source, ChatMarkdown.ReadingPipeline) ?? source;
         var document = ChatMarkdown.Parse(prepared, ChatMarkdown.ReadingPipeline, out _, segment.IsRevision);
@@ -272,10 +278,21 @@ internal static partial class Program
             if (start < end && start <= titleStart && titleStart <= titleEnd && titleEnd <= end)
                 result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart));
         }
-        return [.. result];
+        if (!includeListJoins) return ([.. result], null);
+        List<MacListJoin>? joins = null;
+        foreach (var list in document.Descendants<ListBlock>())
+        {
+            var sibling = false;
+            foreach (var item in list.OfType<ListItemBlock>())
+            {
+                (joins ??= []).Add(new(Original(item.Span.Start), sibling));
+                sibling = true;
+            }
+        }
+        return ([.. result], joins?.OrderBy(join => join.Start).ToArray());
     }
 
-    private static bool CouldContainHeading(string source)
+    private static bool CouldContainBlockStructure(string source)
     {
         var end = 0;
         while (end < source.Length)
@@ -284,7 +301,14 @@ internal static partial class Program
             var length = row.IndexOfAny('\r', '\n');
             if (length < 0) length = row.Length;
             var line = row[..length].TrimStart();
-            if (!line.IsEmpty && line[0] is '#' or '=' or '-') return true;
+            if (!line.IsEmpty)
+            {
+                if (line[0] is '#' or '=' or '-') return true;
+                if (line.Length > 1 && line[0] is '+' or '*' && line[1] is ' ' or '\t') return true;
+                var digits = 0;
+                while (digits < line.Length && digits < 9 && char.IsAsciiDigit(line[digits])) digits++;
+                if (digits > 0 && digits + 1 < line.Length && line[digits] is '.' or ')' && line[digits + 1] is ' ' or '\t') return true;
+            }
             end += length + 1;
         }
         return false;

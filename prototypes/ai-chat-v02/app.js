@@ -410,6 +410,7 @@ function addSameTurnLinks(){
   }
  }
 }
+const listContinuationCache=new WeakMap();
 function enhanceAnswers(scope=document){
  prepareReadingMath(scope);
  scope.querySelectorAll('.math').forEach(m=>m.removeAttribute('tabindex'));
@@ -424,6 +425,19 @@ function enhanceAnswers(scope=document){
  const answerNumbers=new Map();
  scope.querySelectorAll('.answer').forEach(answer=>{
   prepareReadingLayout(answer);const index=current().turns.findIndex(t=>t.id===answer.dataset.turn),t=current().turns[index],numbers=answerNumbers.get(answer.dataset.turn)||[0,0,0,0,0,0];answerNumbers.set(answer.dataset.turn,numbers);let hiding=[];
+  if(t?.answer&&!t.readingRevisions?.length){
+   let join=listContinuationCache.get(t);
+   if(join?.source!==t.answer){join={source:t.answer,list:answerListContinuations(t.answer)};listContinuationCache.set(t,join);}
+   if(join.list){
+    const items=answer.querySelectorAll(':scope > .passage .passage-body li');
+    // Compare actual rendered items before using parser ordinals; an old
+    // cached rendering can differ around embedded TeX or table contents.
+    if(items.length===join.list.count)for(const i of join.list.joins){
+     const before=items[i-1].closest('.passage'),after=items[i].closest('.passage');
+     if(before.nextElementSibling===after)before.classList.add('before-list-continuation');
+    }
+   }
+  }
   for(const p of answer.querySelectorAll(':scope>.passage')){
    const headings=[...p.querySelectorAll('h1,h2,h3,h4,h5,h6')],h=headings[0];
    if(!h){p.hidden=!!hiding.length||p.dataset.readingHidden==='true';continue;}

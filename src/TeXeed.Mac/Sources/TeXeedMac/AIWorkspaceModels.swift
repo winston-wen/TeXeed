@@ -119,6 +119,12 @@ struct AIAnswerPresentation: Decodable, Equatable {
     let headings: [AIAnswerHeading]?
     let links: [AIAnswerLink]?
     let styles: [AIAnswerStyle]?
+    var listJoins: [AIAnswerListJoin]? = nil
+}
+
+struct AIAnswerListJoin: Decodable, Equatable {
+    let start: Int
+    let sibling: Bool
 }
 
 struct AIAnswerStyle: Decodable, Equatable {

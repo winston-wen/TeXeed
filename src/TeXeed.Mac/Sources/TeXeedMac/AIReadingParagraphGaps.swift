@@ -2,6 +2,7 @@ import AppKit
 
 extension NSAttributedString.Key {
     static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
+    static let texeedReadingJoinBaseline = Self("TeXeed.AIReadingJoinBaseline")
 }
 
 @MainActor enum AIReadingParagraphGaps {
@@ -10,10 +11,11 @@ extension NSAttributedString.Key {
     // Redistribute the two adjacent gaps without changing their total.
     private static let joinCorrection = AIReadingTypography.lineHeight - 22.175 - 2
 
-    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int], formulas: [Int]) {
+    static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
+                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], alignMixedLines: Bool) {
         let blocks = headings + formulas
-        guard !fields.isEmpty || !blocks.isEmpty else { return }
         let text = content.mutableString
+        guard contentStart < text.length else { return }
         let standalone: Set<Int> = Set(fields.compactMap { offset in
             let line = text.lineRange(for: NSRange(location: offset, length: 1))
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) == "\u{fffc}"
@@ -22,8 +24,25 @@ extension NSAttributedString.Key {
         let centered = standalone.union(formulas.map {
             text.lineRange(for: NSRange(location: $0, length: 1)).location
         })
+        var listLines: [Int: Bool] = [:]
+        for (position, sibling) in listJoins {
+            if let row = line(at: position) { listLines[row.location] = sibling }
+        }
+        // The visible text uses a common line baseline. The list marker and
+        // inline code have different ascenders but do not own the body row.
+        if alignMixedLines {
+            let formulaLines = Set(listMath.compactMap { line(at: $0)?.location })
+            let joinedLines = Set(listLines.keys).union(codeInlines.compactMap { line(at: $0)?.location })
+            let ordinaryBaseline: CGFloat = AIReadingTypography.lineHeight - 2
+            let mathLift: CGFloat = 22.175 - 18.45
+            for start in joinedLines {
+                guard let row = line(at: start) else { continue }
+                let baseline = ordinaryBaseline - (listLines[start] != nil && formulaLines.contains(start) ? mathLift : 0)
+                content.addAttribute(.texeedReadingJoinBaseline, value: baseline, range: row)
+            }
+        }
         func desiredGap(_ preceding: NSRange, _ following: NSRange) -> CGFloat {
-            AIReadingTypography.paragraphGap
+            (listLines[following.location] == true ? 0 : AIReadingTypography.paragraphGap)
                 + (centered.contains(following.location) ? joinCorrection : 0)
                 - (centered.contains(preceding.location) ? joinCorrection : 0)
         }
@@ -45,59 +64,74 @@ extension NSAttributedString.Key {
                formula.displayRow != nil { return true }
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) != "\u{fffc}"
         }
-        var resolved = Set<Int>()
-        func sizeSeparator(_ gap: NSRange) -> Bool {
-            guard blank(gap) else { return false }
-            var first = gap
-            while let earlier = line(at: first.location - 1), blank(earlier) { first = earlier }
-            if resolved.contains(first.location) { return true }
-            var lines = [first]
-            var end = NSMaxRange(first)
-            while let next = line(at: end), blank(next) {
-                lines.append(next)
-                end = NSMaxRange(next)
-            }
-            guard let preceding = line(at: first.location - 1), let following = line(at: end),
-                  lineGap(preceding, following) else { return true }
-            resolved.insert(first.location)
-            let padding = desiredGap(preceding, following)
-            for (index, line) in lines.enumerated() {
-                let style = spacingStyle(at: line.location)
-                // Keep all raw separators available to the source mapper
-                // while allocating just one visual paragraph gap.
-                let height = index == 0 ? max(0.01, padding - 0.01 * CGFloat(lines.count - 1)) : 0.01
+        func lineGap(_ left: NSRange, _ right: NSRange) -> Bool {
+            standalone.contains(left.location) || standalone.contains(right.location)
+                || (isProse(left) && isProse(right))
+        }
+        struct SeparatorStyle: Hashable {
+            let base: ObjectIdentifier?
+            let height: CGFloat
+        }
+        var styles: [SeparatorStyle: NSParagraphStyle] = [:]
+        func setSeparator(_ range: NSRange, height: CGFloat) {
+            let base = content.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle
+            let key = SeparatorStyle(base: base.map(ObjectIdentifier.init), height: height)
+            if let cached = styles[key] {
+                content.addAttribute(.paragraphStyle, value: cached, range: range)
+            } else {
+                let style = spacingStyle(at: range.location)
                 style.minimumLineHeight = height
                 style.maximumLineHeight = height
                 style.paragraphSpacingBefore = 0
                 style.paragraphSpacing = 0
                 style.lineSpacing = 0
-                content.addAttribute(.paragraphStyle, value: style, range: line)
+                styles[key] = style
+                content.addAttribute(.paragraphStyle, value: style, range: range)
             }
-            return true
         }
-        func lineGap(_ left: NSRange, _ right: NSRange) -> Bool {
-            standalone.contains(left.location) || standalone.contains(right.location)
-                || (isProse(left) && isProse(right))
-        }
-        for start in standalone {
-            guard let field = line(at: start) else { continue }
-            for edge in [field.location - 1, NSMaxRange(field)] {
-                if let neighbor = line(at: edge) { _ = sizeSeparator(neighbor) }
+        var previous: NSRange?
+        var cursor = contentStart
+        while let current = line(at: cursor) {
+            cursor = NSMaxRange(current)
+            if !blank(current) {
+                if let previous, NSMaxRange(previous) == current.location,
+                   listLines[current.location] == false, lineGap(previous, current) {
+                    addEndGap(after: previous, before: current)
+                }
+                previous = current
+                continue
             }
+            var last = cursor
+            var count = 1
+            while let next = line(at: last), blank(next) {
+                last = NSMaxRange(next)
+                count += 1
+            }
+            // A Markdown separator owns one gap, however many source lines
+            // it occupies. Keep their ranges for copying, anchors and editing.
+            if let previous, let following = line(at: last), lineGap(previous, following) {
+                let emptyLine: CGFloat = 0.001
+                setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
+                if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
+            }
+            cursor = last
         }
         for start in blocks {
             guard let section = line(at: start) else { continue }
             for (edge, after) in [(section.location - 1, false), (NSMaxRange(section), true)] {
-                guard let neighbor = line(at: edge), !sizeSeparator(neighbor) else { continue }
+                guard let neighbor = line(at: edge), !blank(neighbor) else { continue }
                 let preceding = after ? section : neighbor
                 let following = after ? neighbor : section
                 guard isProse(preceding), isProse(following) else { continue }
-                let style = spacingStyle(at: preceding.location)
-                let padding = desiredGap(preceding, following)
-                if style.paragraphSpacing < padding {
-                    style.paragraphSpacing = padding
-                    content.addAttribute(.paragraphStyle, value: style, range: preceding)
-                }
+                addEndGap(after: preceding, before: following)
+            }
+        }
+        func addEndGap(after preceding: NSRange, before following: NSRange) {
+            let padding = desiredGap(preceding, following)
+            let style = spacingStyle(at: preceding.location)
+            if style.paragraphSpacing < padding {
+                style.paragraphSpacing = padding
+                content.addAttribute(.paragraphStyle, value: style, range: preceding)
             }
         }
     }

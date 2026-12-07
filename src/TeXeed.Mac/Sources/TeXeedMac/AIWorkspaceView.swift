@@ -83,7 +83,7 @@ enum AIKeychain {
     }
 }
 
-@MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate {
+@MainActor final class AIWorkspaceView: NSView, NSTextViewDelegate, NSLayoutManagerDelegate {
     var onSelect: ((String) -> Void)?
     var onDraft: ((String) -> Void)?
     var onSend: ((String) -> Void)?
@@ -303,6 +303,7 @@ enum AIKeychain {
         var range: NSRange
     }
     private var headingControls: [HeadingControl] = []
+    private var hasReadingJoinBaselines = false
     private struct TurnLinkOrigin {
         let turn: String
         let destination: String
@@ -1593,6 +1594,7 @@ enum AIKeychain {
         if scrollToEnd { cancelWidthReadingRestore() }
         transcript.hasAnswerCodeBlocks = false
         transcript.hasAnswerInlineCode = false
+        hasReadingJoinBaselines = false
         updateEmptyIntro()
         let savedOrigin = reading.contentView.bounds.origin
         let savedSelection = transcript.selectedRange()
@@ -1970,6 +1972,9 @@ enum AIKeychain {
             appendPending(turn: turnID)
             appendLiveReplyStatus()
         }
+        if let layout = transcript.layoutManager, (layout.delegate != nil) != hasReadingJoinBaselines {
+            layout.delegate = hasReadingJoinBaselines ? self : nil
+        }
         transcript.textStorage?.setAttributedString(result)
         let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
         for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) { view.removeFromSuperview() }
@@ -2109,6 +2114,18 @@ enum AIKeychain {
         let rect = line ? manager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil) :
             manager.boundingRect(forGlyphRange: glyphs, in: container)
         return rect.offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+    }
+
+    nonisolated func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
+                                   lineFragmentUsedRect: UnsafeMutablePointer<NSRect>, baselineOffset: UnsafeMutablePointer<CGFloat>,
+                                   in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
+        guard glyphRange.length > 0, abs(fragment.pointee.height - AIReadingTypography.lineHeight) < 0.01,
+              let storage = layoutManager.textStorage else { return false }
+        let start = layoutManager.characterIndexForGlyph(at: glyphRange.location)
+        guard start < storage.length,
+              let offset = storage.attribute(.texeedReadingJoinBaseline, at: start, effectiveRange: nil) as? CGFloat else { return false }
+        baselineOffset.pointee = offset
+        return true
     }
 
     private func readingInkMidline(_ range: NSRange) -> CGFloat? {
@@ -3316,6 +3333,11 @@ enum AIKeychain {
         var standaloneSingleLines: [Int] = []
         var headingStarts: [Int] = []
         var formulaStarts: [Int] = []
+        let listJoins = segment.presentation?.listJoins ?? []
+        var projectedListJoins: [Int: Bool] = [:]
+        var listJoinIndex = 0
+        var codeInlines: [Int] = []
+        var listMath: [Int] = []
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
         let markdownLinks = segment.presentation?.links ?? []
@@ -3344,6 +3366,13 @@ enum AIKeychain {
 
         func appendTextRun(_ raw: NSRange, _ style: [NSAttributedString.Key: Any]) {
             guard raw.length > 0 else { return }
+            while listJoinIndex < listJoins.count, listJoins[listJoinIndex].start < NSMaxRange(raw) {
+                let join = listJoins[listJoinIndex]
+                if nested == nil, NSLocationInRange(join.start, raw) {
+                    projectedListJoins[output.length + join.start - raw.location] = join.sibling
+                }
+                listJoinIndex += 1
+            }
             bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: output.length, length: raw.length), source: raw, reader: nested))
             let kept = source.substring(with: raw)
             if selectedRanges.isEmpty {
@@ -3401,6 +3430,7 @@ enum AIKeychain {
                         rendered[.underlineStyle] = NSUnderlineStyle.single.rawValue
                     }
                     let codePaper = rendered[.texeedAnswerInlineCode] as? NSColor
+                    if nested == nil, codePaper != nil { codeInlines.append(output.length) }
                     if start == item.start, let codePaper { appendCodePadding(codePaper, rendered) }
                     appendTextRun(NSRange(location: start, length: upper - start), rendered)
                     if upper == item.end, let codePaper { appendCodePadding(codePaper, rendered) }
@@ -3576,6 +3606,7 @@ enum AIKeychain {
                     }
                     let start = output.length
                     let formulaGroup: AIFormulaGroup?
+                    if !inTable, !formula.display, formula.reference == nil, !listJoins.isEmpty { listMath.append(start) }
                     let numberFont = AIReadingTypography.displayEquationNumber
                     if let reference = formula.reference {
                         formulaGroup = nil
@@ -3784,8 +3815,12 @@ enum AIKeychain {
             cursor = closed ? section.end : heading.end
         }
         appendBody(from: cursor, to: source.length)
+        let alignMixedLines = !historyOnly && !draftOrigin
+        if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
-                                     fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts)
+                                     fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts,
+                                     listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
+                                     alignMixedLines: alignMixedLines)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
