@@ -2630,3 +2630,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### 标签无指针切换与回答行内标记（macOS）
 
 构建 160 的键盘和三指输入复用当前分栏的标签选择路径，不增加控件或常驻定时器。[原生按键、触点重放和成本](../tests/performance-baselines/macos-tab-navigation-20261207/) 同版同步原型和原生的行内强调解析与绘制，对照 KUMA 的字体剪切、删除线行框、相邻公式和纯文字复制。[精确夹具与配对数据](../tests/performance-baselines/macos-ai-reading-inline-markup-20261207/)
+
+### AI 阅读区的转义、换行与参考字体（macOS）
+
+构建 161 只投影解析器确定的语法范围，不改会话 Markdown、选区来源或草稿。普通与硬换行共用正文行框；同行源码中的行间公式各侧为普通段间距。876／450 DIP 的深浅主题与 KUMA 对照了实际分行、超链接起点及选区纯文字。TeX 使用从 KUMA 导入的等版字体时，矢量 viewBox 和 TeX 盒读数相同。按需直接打开私有字体，无注册操作或额外常驻控件。[夹具、精确读数与交错配对](../tests/performance-baselines/macos-ai-reading-lexical-20261207/)

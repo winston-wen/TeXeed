@@ -9,7 +9,18 @@ import CoreText
     private static let collection = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Fonts/Sarasa-SuperTTC.ttc")
 
+    private static let importedFaces: URL? = {
+        let home = ProcessInfo.processInfo.environment["TEXEED_HOME"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) } ??
+            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("TeXeed")
+        return home?.appendingPathComponent("Fonts/AIParity", isDirectory: true)
+    }()
+
     private static func sarasa(_ name: String) -> NSFont? {
+        let file = importedFaces?.appendingPathComponent(name == lightName ? "SarasaMonoSC-Light.ttf" : "SarasaMonoSC-Regular_0.ttf")
+        if let file, let provider = CGDataProvider(url: file as CFURL), let exactFace = CGFont(provider) {
+            let face = CTFontCreateWithGraphicsFont(exactFace, size, nil, nil) as NSFont
+            if face.fontName == name { return face }
+        }
         if let installed = NSFont(name: name, size: size) { return installed }
         // Open the named face directly when AppKit hasn't indexed the local collection.
         // No font registration or change to the user's collection is needed.

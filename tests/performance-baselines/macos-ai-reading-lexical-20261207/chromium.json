@@ -1,0 +1,480 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "sync": 2.7000000029802322,
+        "loaded": 30.599999994039536,
+        "synchronousResize": 2.5,
+        "settledResize": 32.900000005960464,
+        "netHeapBytes": 231144,
+        "visibleControls": 3
+      },
+      "before": {
+        "sync": 3.7000000029802322,
+        "loaded": 28.599999994039536,
+        "synchronousResize": 3.1000000089406967,
+        "settledResize": 33,
+        "netHeapBytes": 187400,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "sync": 3.5,
+        "loaded": 30.30000001192093,
+        "synchronousResize": 3.2000000029802322,
+        "settledResize": 33,
+        "netHeapBytes": 188324,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "sync": 4.200000002980232,
+        "loaded": 27.799999997019768,
+        "synchronousResize": 2.9000000059604645,
+        "settledResize": 32.900000005960464,
+        "netHeapBytes": -1197304,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "sync": 3.1000000089406967,
+        "loaded": 30,
+        "synchronousResize": 3.1000000089406967,
+        "settledResize": 32.29999999701977,
+        "netHeapBytes": 252828,
+        "visibleControls": 3
+      },
+      "before": {
+        "sync": 3.7000000029802322,
+        "loaded": 28.30000001192093,
+        "synchronousResize": 3.1000000089406967,
+        "settledResize": 33.5,
+        "netHeapBytes": -1328692,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "sync": 3,
+        "loaded": 30.100000008940697,
+        "synchronousResize": 3.1000000089406967,
+        "settledResize": 32.1000000089407,
+        "netHeapBytes": 208552,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "sync": 3.4000000059604645,
+        "loaded": 28.799999997019768,
+        "synchronousResize": 3.4000000059604645,
+        "settledResize": 32.70000000298023,
+        "netHeapBytes": 247644,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "sync": 3.1000000089406967,
+        "loaded": 29.80000001192093,
+        "synchronousResize": 4.5,
+        "settledResize": 32.900000005960464,
+        "netHeapBytes": 188172,
+        "visibleControls": 3
+      },
+      "before": {
+        "sync": 3.5,
+        "loaded": 27.799999997019768,
+        "synchronousResize": 3.2999999970197678,
+        "settledResize": 33.400000005960464,
+        "netHeapBytes": 145108,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "sync": 3.2999999970197678,
+        "loaded": 29.700000002980232,
+        "synchronousResize": 2.800000011920929,
+        "settledResize": 32.900000005960464,
+        "netHeapBytes": 179608,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "sync": 4.4000000059604645,
+        "loaded": 24.599999994039536,
+        "synchronousResize": 3.7000000029802322,
+        "settledResize": 34.20000000298023,
+        "netHeapBytes": 215248,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "sync": 3.9000000059604645,
+        "loaded": 29.5,
+        "synchronousResize": 3.2000000029802322,
+        "settledResize": 32.79999999701977,
+        "netHeapBytes": 234392,
+        "visibleControls": 3
+      },
+      "before": {
+        "sync": 3.7999999970197678,
+        "loaded": 27.700000002980232,
+        "synchronousResize": 3,
+        "settledResize": 33.400000005960464,
+        "netHeapBytes": 184836,
+        "visibleControls": 3
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "sync": 0.10000000894069672,
+    "loaded": 1.699999988079071,
+    "synchronousResize": 0.20000000298023224,
+    "settledResize": -0.09999999403953552,
+    "netHeapBytes": 43064,
+    "visibleControls": 0
+  },
+  "verification": [
+    {
+      "theme": "dark",
+      "width": 876,
+      "groups": [
+        [
+          {
+            "y": 99.4,
+            "text": "甲 *星号*"
+          }
+        ],
+        [
+          {
+            "y": 185.4,
+            "text": "+号 \\反斜线   &madeup;。"
+          }
+        ],
+        [
+          {
+            "y": 223.5,
+            "text": "乙普通行 甲"
+          },
+          {
+            "y": 251.6,
+            "text": "下一行 乙"
+          },
+          {
+            "y": 279.8,
+            "text": "硬折行 丙"
+          },
+          {
+            "y": 307.9,
+            "text": "反斜线折行 丁。"
+          }
+        ],
+        [
+          {
+            "y": 346,
+            "text": "丙 有效引用][fixture-link]、相对目标、未知协议、a@example.invalid、裸链 https://"
+          },
+          {
+            "y": 374.1,
+            "text": "example.invalid/a。"
+          }
+        ],
+        [
+          {
+            "y": 412.3,
+            "text": "[fixture-link]: https://example.invalid/ref \"样本提示\""
+          }
+        ],
+        [
+          {
+            "y": 450.4,
+            "text": "丁 定义后正文 未定义引用][fixture-missing] 与 HTML 字面 <b>测试</b>。"
+          }
+        ]
+      ],
+      "links": [
+        {
+          "text": "a@example.invalid",
+          "title": "mailto:a@example.invalid",
+          "href": "mailto:a@example.invalid"
+        },
+        {
+          "text": "https://example.invalid/a。",
+          "title": "https://example.invalid/a%E3%80%82",
+          "href": "https://example.invalid/a%E3%80%82"
+        },
+        {
+          "text": "https://example.invalid/ref",
+          "title": "https://example.invalid/ref",
+          "href": "https://example.invalid/ref"
+        }
+      ],
+      "handled": true,
+      "formula": [
+        "方括号"
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 450,
+      "groups": [
+        [
+          {
+            "y": 99.4,
+            "text": "甲 *星号*"
+          }
+        ],
+        [
+          {
+            "y": 185.4,
+            "text": "+号 \\反斜线   &madeup;。"
+          }
+        ],
+        [
+          {
+            "y": 223.5,
+            "text": "乙普通行 甲"
+          },
+          {
+            "y": 251.6,
+            "text": "下一行 乙"
+          },
+          {
+            "y": 279.8,
+            "text": "硬折行 丙"
+          },
+          {
+            "y": 307.9,
+            "text": "反斜线折行 丁。"
+          }
+        ],
+        [
+          {
+            "y": 346,
+            "text": "丙 有效引用][fixture-link]、相对目标、"
+          },
+          {
+            "y": 374.1,
+            "text": "未知协议、a@example.invalid、裸链 "
+          },
+          {
+            "y": 402.3,
+            "text": "https://example.invalid/a。"
+          }
+        ],
+        [
+          {
+            "y": 440.4,
+            "text": "[fixture-link]: https://example.invalid/"
+          },
+          {
+            "y": 468.5,
+            "text": "ref \"样本提示\""
+          }
+        ],
+        [
+          {
+            "y": 506.6,
+            "text": "丁 定义后正文 未定义引用][fixture-"
+          },
+          {
+            "y": 534.8,
+            "text": "missing] 与 HTML 字面 <b>测试</b>。"
+          }
+        ]
+      ],
+      "links": [
+        {
+          "text": "a@example.invalid",
+          "title": "mailto:a@example.invalid",
+          "href": "mailto:a@example.invalid"
+        },
+        {
+          "text": "https://example.invalid/a。",
+          "title": "https://example.invalid/a%E3%80%82",
+          "href": "https://example.invalid/a%E3%80%82"
+        },
+        {
+          "text": "https://example.invalid/ref",
+          "title": "https://example.invalid/ref",
+          "href": "https://example.invalid/ref"
+        }
+      ],
+      "handled": true,
+      "formula": [
+        "方括号"
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 876,
+      "groups": [
+        [
+          {
+            "y": 99.4,
+            "text": "甲 *星号*"
+          }
+        ],
+        [
+          {
+            "y": 185.4,
+            "text": "+号 \\反斜线   &madeup;。"
+          }
+        ],
+        [
+          {
+            "y": 223.5,
+            "text": "乙普通行 甲"
+          },
+          {
+            "y": 251.6,
+            "text": "下一行 乙"
+          },
+          {
+            "y": 279.8,
+            "text": "硬折行 丙"
+          },
+          {
+            "y": 307.9,
+            "text": "反斜线折行 丁。"
+          }
+        ],
+        [
+          {
+            "y": 346,
+            "text": "丙 有效引用][fixture-link]、相对目标、未知协议、a@example.invalid、裸链 https://"
+          },
+          {
+            "y": 374.1,
+            "text": "example.invalid/a。"
+          }
+        ],
+        [
+          {
+            "y": 412.3,
+            "text": "[fixture-link]: https://example.invalid/ref \"样本提示\""
+          }
+        ],
+        [
+          {
+            "y": 450.4,
+            "text": "丁 定义后正文 未定义引用][fixture-missing] 与 HTML 字面 <b>测试</b>。"
+          }
+        ]
+      ],
+      "links": [
+        {
+          "text": "a@example.invalid",
+          "title": "mailto:a@example.invalid",
+          "href": "mailto:a@example.invalid"
+        },
+        {
+          "text": "https://example.invalid/a。",
+          "title": "https://example.invalid/a%E3%80%82",
+          "href": "https://example.invalid/a%E3%80%82"
+        },
+        {
+          "text": "https://example.invalid/ref",
+          "title": "https://example.invalid/ref",
+          "href": "https://example.invalid/ref"
+        }
+      ],
+      "handled": true,
+      "formula": [
+        "方括号"
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 450,
+      "groups": [
+        [
+          {
+            "y": 99.4,
+            "text": "甲 *星号*"
+          }
+        ],
+        [
+          {
+            "y": 185.4,
+            "text": "+号 \\反斜线   &madeup;。"
+          }
+        ],
+        [
+          {
+            "y": 223.5,
+            "text": "乙普通行 甲"
+          },
+          {
+            "y": 251.6,
+            "text": "下一行 乙"
+          },
+          {
+            "y": 279.8,
+            "text": "硬折行 丙"
+          },
+          {
+            "y": 307.9,
+            "text": "反斜线折行 丁。"
+          }
+        ],
+        [
+          {
+            "y": 346,
+            "text": "丙 有效引用][fixture-link]、相对目标、"
+          },
+          {
+            "y": 374.1,
+            "text": "未知协议、a@example.invalid、裸链 "
+          },
+          {
+            "y": 402.3,
+            "text": "https://example.invalid/a。"
+          }
+        ],
+        [
+          {
+            "y": 440.4,
+            "text": "[fixture-link]: https://example.invalid/"
+          },
+          {
+            "y": 468.5,
+            "text": "ref \"样本提示\""
+          }
+        ],
+        [
+          {
+            "y": 506.6,
+            "text": "丁 定义后正文 未定义引用][fixture-"
+          },
+          {
+            "y": 534.8,
+            "text": "missing] 与 HTML 字面 <b>测试</b>。"
+          }
+        ]
+      ],
+      "links": [
+        {
+          "text": "a@example.invalid",
+          "title": "mailto:a@example.invalid",
+          "href": "mailto:a@example.invalid"
+        },
+        {
+          "text": "https://example.invalid/a。",
+          "title": "https://example.invalid/a%E3%80%82",
+          "href": "https://example.invalid/a%E3%80%82"
+        },
+        {
+          "text": "https://example.invalid/ref",
+          "title": "https://example.invalid/ref",
+          "href": "https://example.invalid/ref"
+        }
+      ],
+      "handled": true,
+      "formula": [
+        "方括号"
+      ]
+    }
+  ]
+}

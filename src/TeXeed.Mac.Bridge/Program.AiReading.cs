@@ -17,7 +17,8 @@ internal static partial class Program
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingQuote[]? Quotes = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? QuoteHidden = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingListItem[]? ListItems = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? ListHidden = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? ListHidden = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? TextHidden = null);
     private sealed record MacReadingListItem(int Start, int End, int Group, int Level, int Leading, long? Number);
     private sealed record MacReadingQuote(int Start, int End, int Level,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int ListLeading = 0);
@@ -104,23 +105,85 @@ internal static partial class Program
     private static MacAnswerSegment[] ReadingSegments(MacAnswerSegment[] segments, bool includeHeadings = true) => segments.Select(segment =>
     {
         var source = segment.Text;
-        var linkDocument = includeHeadings && CouldContainLink(source) ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
-        var formulas = ReadingMath(source, linkDocument);
+        var linksPossible = includeHeadings && CouldContainLink(source);
+        var lexicalPossible = includeHeadings && (source.AsSpan().ContainsAny('\\', '&', '[') ||
+            source.Contains(" \n", StringComparison.Ordinal) || source.Contains(" \r", StringComparison.Ordinal) ||
+            source.Contains("\t\n", StringComparison.Ordinal) || source.Contains("\t\r", StringComparison.Ordinal));
+        var inlineDocument = linksPossible || lexicalPossible ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
+        var formulas = ReadingMath(source, inlineDocument);
         var tables = ReadingTables(source, formulas);
         var (headings, listJoins, quotes, quoteHidden, listItems, listHidden, rules) = includeHeadings
             ? ReadingBlockStructure(segment) : ([], null, null, null, null, null, null);
-        var links = linkDocument is null ? null : ReadingLinks(source, linkDocument);
+        var links = linksPossible && inlineDocument is not null ? ReadingLinks(source, inlineDocument) : null;
+        var lexical = includeHeadings ? ReadingTextHidden(source, lexicalPossible ? inlineDocument : null, formulas) : null;
         var styles = includeHeadings ? ReadingStyles(source, formulas, segment.IsRevision) : null;
         if (rules is { Length: > 0 })
             styles = styles is null ? rules : styles.Concat(rules).OrderBy(style => style.Start).ToArray();
-        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null && listJoins is null && quotes is null) return segment;
+        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null &&
+            listJoins is null && quotes is null && lexical is null) return segment;
         return segment with
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
                 token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(),
-                tables, headings, links, styles, listJoins, quotes, quoteHidden, listItems, listHidden)
+                tables, headings, links, styles, listJoins, quotes, quoteHidden, listItems, listHidden, lexical)
         };
     }).ToArray();
+
+    private static MacHiddenRange[]? ReadingTextHidden(string source, MarkdownDocument? document, ChatMath.Token[] formulas)
+    {
+        List<MacHiddenRange>? hidden = null;
+        if (document is not null) foreach (var element in document.Descendants())
+        {
+            var start = element.Span.Start;
+            var end = element.Span.End + 1;
+            if (start < 0 || start >= end || end > source.Length) continue;
+            switch (element)
+            {
+                case LiteralInline { IsFirstCharacterEscaped: true } when source[start] == '\\':
+                    Add(start, start + 1); // The escaped glyph keeps its own source position.
+                    break;
+                case LineBreakInline:
+                    // Markdig's break span starts on the backslash or the newline;
+                    // trailing spaces are deliberately not part of the preceding Run.
+                    var endOfText = start;
+                    while (endOfText > 0 && source[endOfText - 1] is ' ' or '\t') endOfText--;
+                    Add(endOfText, start + (source[start] == '\\' ? 1 : 0));
+                    break;
+                case HtmlEntityInline or LinkDelimiterInline:
+                    // WPF has no renderer for these inline nodes. Unknown
+                    // entities and literal brackets already come in as Runs.
+                    Add(start, end);
+                    break;
+                case LinkReferenceDefinition:
+                    // The reference is resolved by Markdig, but is not a document row.
+                    while (start > 0 && source[start - 1] is ' ' or '\t') start--;
+                    while (end < source.Length && source[end] is ' ' or '\t') end++;
+                    if (end < source.Length && source[end] == '\r') end++;
+                    if (end < source.Length && source[end] == '\n') end++;
+                    Add(start, end);
+                    break;
+            }
+        }
+        foreach (var formula in formulas)
+        {
+            if (!formula.Display) continue;
+            // WPF protects display TeX by adding block boundaries before parsing.
+            // Horizontal whitespace immediately beside it is paragraph syntax.
+            var start = formula.OriginalOffset;
+            var end = start + formula.OriginalLength;
+            var before = start;
+            var after = end;
+            while (before > 0 && source[before - 1] is ' ' or '\t') before--;
+            while (after < source.Length && source[after] is ' ' or '\t') after++;
+            Add(before, start);
+            Add(end, after);
+        }
+        return hidden?.OrderBy(range => range.Start).ToArray();
+        void Add(int start, int end)
+        {
+            if (start < end) (hidden ??= []).Add(new(start, end - start));
+        }
+    }
 
     private static MacReadingStyle[]? ReadingStyles(string source, ChatMath.Token[] formulas, bool revision)
     {
@@ -238,9 +301,9 @@ internal static partial class Program
         void Add(int start, int end, int labelStart, int labelEnd, string? destination)
         {
             if (start < 0 || labelStart < start || labelEnd <= labelStart || labelEnd > end || end > source.Length) return;
-            if (destination?.StartsWith('#') != true &&
-                (!Uri.TryCreate(destination, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https" or "mailto")))
-                destination = null;
+            if (destination?.StartsWith('#') != true)
+                destination = Uri.TryCreate(destination, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" or "mailto"
+                    ? uri.AbsoluteUri : null;
             result.Add(new(start, end - start, labelStart, labelEnd - labelStart, destination));
         }
     }

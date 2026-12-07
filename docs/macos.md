@@ -243,7 +243,9 @@ TeX 项目只剩独立 PDF 时，⌘S 仍保存项目并重新编译。新 PDF �
 
 「↑ 上游会话」打开来源轮次并定位所选段落。「↓ 下游会话」列出该会话的追问，即使只有一项也先显示菜单。会话关系图以工作区标签打开，双击节点可进入对应会话。项目重开恢复关系标签所在栏和各栏活动内容，PDF 与关系图同栏切换时只显示活动页面的正文和状态。历史改名后，已打开的关系图显示最新标题。 [原生会话关系复测](../tests/TeXeed.Mac.Tests/ai_relations_native/run.py)
 
-AI 输入区默认预留三行并显示行号。长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。文字和行号共用 15 点等距更纱黑体 SC，深色优先 Light，浅色用 Regular。字体未被 AppKit 按名称发现时，可直接读取用户已经放在 `~/Library/Fonts/Sarasa-SuperTTC.ttc` 中的对应字形；不会注册或改动字体。缺少 Sarasa 时使用可用的 Cascadia Code、Consolas 或系统等宽字体。行号沿用输入文字的实际基线。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
+AI 输入区默认预留三行并显示行号。长行自动折行时只标记逻辑行的起始位置。滚动到末尾时，结尾换行所在的空行也保留行号。文字和行号共用 15 点等距更纱黑体 SC，深色优先 Light，浅色用 Regular。已导入匹配字面时优先使用 TeXeed 私有字库，否则使用系统可用的同族字体，也可读取 `~/Library/Fonts/Sarasa-SuperTTC.ttc`。缺少 Sarasa 时使用可用的 Cascadia Code、Consolas 或系统等宽字体。行号沿用输入文字的实际基线。 [原生输入区复测](../tests/TeXeed.Mac.Tests/AIComposerNative.swift)
+
+[字体导入脚本](../scripts/import-macos-ai-fonts.py) 会复核 KUMA 字体原文件的 SHA-256，保存在 `~/Library/Application Support/TeXeed/Fonts/AIParity`。输入框和练习使用其中的等距更纱黑体 1.0.40，回答中的中文 TeX 使用思源宋体 1.001 的简体 Regular；不注册或替换系统字体。不存在该目录时沿用原有字体选择。 [字形和 TeX 盒对照](../tests/performance-baselines/macos-ai-reading-lexical-20261207/)
 
 AI 阅读区的代码与源码链接使用随应用和原型打包的 Cascadia Mono 2407.024，过程详情使用同一字体的 Light 实例。行内代码底色按折行绘制，两侧间距不加入源码链接的点击范围，也不进入复制内容。 [打包字体许可](../prototypes/ai-chat-v02/fonts/LICENSE-Cascadia.txt)
 
@@ -324,6 +326,8 @@ Mac 的行内和行间公式、公式引用预览直接按主题色绘制 TeX �
 #### AI 回答的围栏代码
 
 代码块沿用正文的选择器和阅读滚动容器，不另建输入框、行号或横滚区。用 Cascadia Mono Regular 14 点、23 点行框，保留源码缩进和空行；长逻辑行在当前栏内折行。代码底色距文字上下左右各 14 点，正文到块的间隔为 10 点，块到正文为 14 点。右键「复制所在段落」复制整个围栏内的源码，选择局部再复制则保留该选择内的实际换行和缩进，不加入视觉折行或围栏标记。[KUMA 原版位置、原生和原型复测](../tests/performance-baselines/macos-ai-fenced-code-20261207/)
+
+回答普通换行和显式硬换行均另起一行。转义文字和 Markdown 引用定义沿用 Windows 的显示及复制规则；合法引用显示标签，定义留在原文而不占阅读行。行间公式前后的同行文字各自排成正文段。显示和复制不改动已保存的 Markdown。 [深浅主题与折行复测](../tests/performance-baselines/macos-ai-reading-lexical-20261207/)
 
 #### AI 回答的引用段
 

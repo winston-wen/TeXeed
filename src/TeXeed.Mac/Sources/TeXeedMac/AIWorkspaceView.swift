@@ -3395,6 +3395,7 @@ enum AIKeychain {
         var standaloneSingleLines: [Int] = []
         var headingStarts: [Int] = []
         var formulaStarts: [Int] = []
+        var inlineDisplayStarts: [Int] = []
         let listJoins = segment.presentation?.listJoins ?? []
         var projectedListJoins: [Int: Bool] = [:]
         var listJoinIndex = 0
@@ -3411,7 +3412,8 @@ enum AIKeychain {
         let hasInlineStyling = markdownStyles.contains { !$0.kind.intersection(proseTraits).isEmpty }
         var markdownLinkIndex = 0
         let tables = segment.presentation?.tables ?? []
-        let structureHidden = (segment.presentation?.quoteHidden ?? []) + (segment.presentation?.listHidden ?? [])
+        let textHidden = segment.presentation?.textHidden ?? []
+        let structureHidden = (segment.presentation?.quoteHidden ?? []) + (segment.presentation?.listHidden ?? []) + textHidden
         let hidden = structureHidden.isEmpty ? segment.hidden ?? []
             : ((segment.hidden ?? []) + structureHidden).sorted { $0.start < $1.start }
         var hiddenIndex = 0
@@ -3640,7 +3642,7 @@ enum AIKeychain {
                         if destination.hasPrefix("#") {
                             let label = String(destination.dropFirst())
                             linked[.toolTip] = "跳转到公式 " + (label.removingPercentEncoding ?? label)
-                        }
+                        } else { linked[.toolTip] = destination }
                         if let target = link.target {
                             let targetID = "\(turn)/\(segment.id)/\(link.start)"
                             equationDestinations[targetID] = target
@@ -3739,6 +3741,14 @@ enum AIKeychain {
                         let displayRow: AIFormulaGroup.DisplayRow?
                         if formula.display, !inTable {
                             formulaStarts.append(start)
+                            let line = source.lineRange(for: formula.range)
+                            let prose = CharacterSet.whitespacesAndNewlines.inverted
+                            let before = NSRange(location: line.location, length: formula.start - line.location)
+                            let after = NSRange(location: NSMaxRange(formula.range), length: NSMaxRange(line) - NSMaxRange(formula.range))
+                            if source.rangeOfCharacter(from: prose, options: [], range: before).location != NSNotFound ||
+                               source.rangeOfCharacter(from: prose, options: [], range: after).location != NSNotFound {
+                                inlineDisplayStarts.append(start)
+                            }
                             let numberWidth = formula.number.map { (("(" + $0 + ")") as NSString).size(withAttributes: [.font: numberFont]).width }
                             let linkWidth = links[marker...].prefix { $0.0 <= NSMaxRange(formula.range) }
                                 .reduce(CGFloat.zero) { $0 + branchText($1.1, renderedStyle).size().width }
@@ -3951,14 +3961,16 @@ enum AIKeychain {
             transcript.hasAnswerThematicRules = true
             hasReadingJoinBaselines = true
         }
-        if hasInlineStyling { hasReadingJoinBaselines = true }
+        if hasInlineStyling || !textHidden.isEmpty { hasReadingJoinBaselines = true }
         let alignMixedLines = !historyOnly && !draftOrigin
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
                                      fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts,
+                                     inlineDisplayStarts: inlineDisplayStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
-                                     hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines)
+                                     hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines,
+                                     hasLexicalProjection: !textHidden.isEmpty)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])

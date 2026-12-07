@@ -30,6 +30,8 @@ Emoji artwork attribution and license texts are included in `Assets/Emoji` in th
 IBM Plex Sans and its license are included in `Assets/Fonts` in the published application.
 Cascadia Mono and its license are included with the AI prototype and in `Assets/Fonts` in the macOS application.
 
+The optional macOS reference font import uses unmodified Sarasa Gothic 1.0.40 and Adobe Source Han Serif 1.001, both under the SIL Open Font License 1.1. The installer copies their [Sarasa Gothic](licenses/Sarasa-Gothic-OFL.txt) and [Source Han Serif](licenses/Source-Han-Serif-OFL.txt) license texts. The font files are not bundled.
+
 The two tutorial formula SVGs in `src/TeXeed.App/Assets/Tutorial` are generated LaTeX document output containing vector glyph paths. They contain no font files, scripts, or external resources. Regenerate them with `scripts/build-tutorial-math.py` using an external TeX installation and dvisvgm; those development tools are not bundled. Selected vscode-icons explorer SVGs are retained in `src/TeXeed.App/Assets/Explorer` and converted to native WPF drawings by `scripts/build-explorer-icons.py`; their MIT license is included in `licenses/vscode-icons-MIT.txt`.
 
 The macOS bundle carries the runtime, Markdig and theme notices in `Contents/Resources/Licenses`, and the KaTeX license alongside its font and script resources.

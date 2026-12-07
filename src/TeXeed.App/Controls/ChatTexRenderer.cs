@@ -54,13 +54,29 @@ internal static class ChatTexRenderer
           \IfFontExistsTF{Noto Serif CJK SC}{\texeedcjkfont{Noto Serif CJK SC}}{%
             \IfFontExistsTF{SimSun}{\texeedcjkfont{SimSun}}{\texeedcjkfont{FandolSong-Regular.otf}}}}
         """;
+#if TEXEED_MAC_BRIDGE
+    private static readonly string ImportedCjkFace = Path.Combine(Path.GetDirectoryName(AiStorage.Home)!, "Fonts", "AIParity", "SourceHanSerif.ttc");
+    private static readonly FileInfo ImportedCjkFile = new(ImportedCjkFace);
+    private static readonly string? ImportedCjkCacheKey = ImportedCjkFile.Exists
+        ? $"-local-{ImportedCjkFile.Length}-{ImportedCjkFile.LastWriteTimeUtc.Ticks}" : null;
+    private const string ImportedCjkName = "TeXeedParitySourceHanSerif.ttc";
+    private const string ImportedCjkPreamble = """
+        \usepackage[CJKmath=true]{xeCJK}
+        \setCJKmainfont[Path=./,FontIndex=10]{TeXeedParitySourceHanSerif.ttc}
+        \setCJKsansfont[Path=./,FontIndex=10]{TeXeedParitySourceHanSerif.ttc}
+        \setCJKmonofont[Path=./,FontIndex=10]{TeXeedParitySourceHanSerif.ttc}
+        \typeout{TEXEED-CJK-FONT: Source Han Serif SC}
+        """;
+#else
+    private const string? ImportedCjkCacheKey = null;
+#endif
     private static bool NeedsCjk(string source) => source.EnumerateRunes().Any(r =>
         r.Value is >= 0x2E80 and <= 0xD7AF or >= 0xF900 and <= 0xFAFF or >= 0x20000 and <= 0x323AF);
     // AMS blackboard fonts contain capitals but omit most lowercase letters and digits.
     private static bool NeedsUnicodeMath(string source) => Regex.IsMatch(source,
         @"\\mathbb\s*(?:\{[^{}]*[a-z0-9][^{}]*\}|[a-z0-9])", RegexOptions.None, TimeSpan.FromMilliseconds(100));
     internal static string CacheFileName(string source, bool display) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Revision + (NeedsCjk(source) ? "-cjk-v1" : "") + (NeedsUnicodeMath(source) ? "-unicode-v1" : "") + "\n" + display + "\n" + source))) + ".svg";
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Revision + (NeedsCjk(source) ? "-cjk-v1" + ImportedCjkCacheKey : "") + (NeedsUnicodeMath(source) ? "-unicode-v1" : "") + "\n" + display + "\n" + source))) + ".svg";
     internal static Task<ChatSvg> RenderAsync(string source, bool display, CancellationToken cancellation = default)
     {
         var home = Path.Combine(AiStorage.Home, "math-svg");
@@ -171,7 +187,20 @@ internal static class ChatTexRenderer
             work = Path.Combine(home, "job-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(work);
             var document = new StringBuilder("\\documentclass{article}\n\\usepackage{amsmath,amssymb}\n");
-            if (cjk) document.AppendLine(CjkPreamble);
+            if (cjk)
+            {
+#if TEXEED_MAC_BRIDGE
+                if (ImportedCjkCacheKey is not null)
+                {
+                    // The local face is read only by this XeTeX process. Use a
+                    // fixed filename so no profile path enters generated TeX.
+                    File.CreateSymbolicLink(Path.Combine(work, ImportedCjkName), ImportedCjkFace);
+                    document.AppendLine(ImportedCjkPreamble);
+                }
+                else
+#endif
+                    document.AppendLine(CjkPreamble);
+            }
             if (unicodeMath) document.Append("\\usepackage{unicode-math}\n\\setmathfont{Latin Modern Math}\n");
             document.Append("\\tracinglostchars=2\n\\pagestyle{empty}\n\\begin{document}\n")
                 .AppendLine(@"\def\texeedbreak#1{\pdfsavepos\write16{TEXEED-BREAK-#1: \the\pdflastxpos}}");

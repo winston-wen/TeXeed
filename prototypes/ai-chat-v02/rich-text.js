@@ -85,19 +85,48 @@
     }
    }
   });
-  const nativeSoftBreak=md.renderer.rules.softbreak;
+  const softBreak=md.renderer.rules.softbreak,hardBreak=md.renderer.rules.hardbreak;
   md.core.ruler.after('inline','reading_list_breaks',state=>{
    if(!state.env.answerReading)return;
    let depth=0;
-   for(const token of state.tokens){
-    if(token.type==='list_item_open')depth++;
-    else if(token.type==='list_item_close')depth--;
-    else if(depth&&token.type==='inline')for(const inline of token.children)
-     if(inline.type==='softbreak')inline.meta={listBreak:true};
+   for(const block of state.tokens){
+    if(block.type==='list_item_open')depth++;
+    else if(block.type==='list_item_close')depth--;
+    else if(depth&&block.type==='inline')for(const token of block.children)
+     if(token.type==='softbreak'||token.type==='hardbreak')token.meta={listBreak:true};
+   }
+  });
+  md.core.ruler.before('text_join','reading_lexical',state=>{
+   if(!state.env.answerReading)return;
+   for(const block of state.tokens){
+    if(block.type!=='inline')continue;
+    const links=[];
+    for(const token of block.children){
+     if(token.type==='text_special'&&token.info==='entity'){
+      // WPF renders ordinary Runs but has no visual for HtmlEntityInline.
+      token.content='';
+     }else if(token.type==='text'){
+      // An unresolved full reference keeps its literal tail, not the
+      // LinkDelimiterInline that attempted to open it.
+      token.content=token.content.replace(/\[([^\[\]\n]+\]\[[^\[\]\n]*\])/gu,'$1');
+      if(links.at(-1)===true&&/^https?:\/\/\S+$/iu.test(token.content))token.type='reading_url';
+     }else if(token.type==='link_open'){
+      const href=token.attrGet('href')||'',active=/^(?:#|https?:\/\/|mailto:)/iu.test(href);
+      links.push(active);
+      if(!active)token.meta={...token.meta,plainLink:true};
+      else if(!href.startsWith('#'))token.attrSet('title',href);
+     }else if(token.type==='link_close'&&links.pop()===false)token.meta={...token.meta,plainLink:true};
+    }
    }
   });
   md.renderer.rules.softbreak=(tokens,i,options,env,self)=>
-   tokens[i].meta?.listBreak?'<br>\n':nativeSoftBreak(tokens,i,options,env,self);
+   tokens[i].meta?.listBreak?'<br>\n':env.answerReading?'<br data-reading-line-break>':softBreak(tokens,i,options,env,self);
+  md.renderer.rules.hardbreak=(tokens,i,options,env,self)=>
+   env.answerReading&&!tokens[i].meta?.listBreak?'<br data-reading-line-break>':hardBreak(tokens,i,options,env,self);
+  // WPF can divide bare URLs after the scheme or a path separator. Keep
+  // those positions selectable without adding any character to the source.
+  md.renderer.rules.reading_url=(tokens,i)=>escape(tokens[i].content)
+   .replace(/https?:\/\/|\//giu,part=>part+'<wbr>');
   const renderImage=md.renderer.rules.image;
   md.renderer.rules.image=(tokens,i,options,env,self)=>{
    const token=tokens[i];
@@ -108,8 +137,8 @@
   md.renderer.rules.table_open=()=>'<div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>\n';
   md.renderer.rules.table_close=()=>'</table></div>\n';
   const openLink=md.renderer.rules.link_open,closeLink=md.renderer.rules.link_close;
-  md.renderer.rules.link_open=(tokens,i,options,env,self)=>env.noLinks?'<span>':openLink?openLink(tokens,i,options,env,self):self.renderToken(tokens,i,options);
-  md.renderer.rules.link_close=(tokens,i,options,env,self)=>env.noLinks?'</span>':closeLink?closeLink(tokens,i,options,env,self):self.renderToken(tokens,i,options);
+  md.renderer.rules.link_open=(tokens,i,options,env,self)=>env.noLinks||tokens[i].meta?.plainLink?'<span>':openLink?openLink(tokens,i,options,env,self):self.renderToken(tokens,i,options);
+  md.renderer.rules.link_close=(tokens,i,options,env,self)=>env.noLinks||tokens[i].meta?.plainLink?'</span>':closeLink?closeLink(tokens,i,options,env,self):self.renderToken(tokens,i,options);
   md.inline.ruler.before('escape','tex_inline',(state,silent)=>{
    const start=state.pos,tail=state.src.slice(start);
    const left=tail.startsWith('\\(')?'\\(':tail.startsWith('\\[')?'\\[':tail.startsWith('$$')?'$$':tail.startsWith('$')?'$':null;
@@ -190,10 +219,16 @@
   return spans;
  };
  root.compileRevisionFormula=compile;
- root.renderRichText=function(source,inline=false,noLinks=false,answerReading=false){
+ root.renderRichText=function(source,inline=false,noLinks=false,answerReading=false,references=undefined){
   source=String(source??'');
-  try{if(!md)throw new Error('Markdown renderer unavailable');return inline?md.renderInline(source,{noLinks,answerReading}):md.render(source,{noLinks,answerReading});}
+  if(!md)return code(source,!inline);
+  const linkify=md.options.linkify,env={noLinks,answerReading,references};
+  try{
+   if(answerReading&&/https?:\/\/|\bwww\./iu.test(source))md.options.linkify=true;
+   return inline?md.renderInline(source,env):md.render(source,env);
+  }
   catch{return code(source,!inline);}
+  finally{md.options.linkify=linkify;}
  };
  function answerParts(source,protectCode=true){
   const tokens=[];let marker='@@M';while(source.includes(marker))marker+='@';
@@ -350,6 +385,11 @@
  // Keep saved passage IDs stable when a bundled sample has been replaced.
  root.renderSavedAnswer=function(source,prefix){
   const {blocks,prepared,tokens,singleToken,allTokens}=answerParts(source);
+  let references;
+  if(md&&/^\s{0,3}\[[^\]\n]+\]:/mu.test(prepared)){
+   const resolved={};md.parse(prepared,resolved);references=resolved.references;
+  }
+  const lexical=/\\[!"#$%&'()*+,.:;<=>?@[\]\\^_`{|}~\n-]|&(?:#\w+|\w+);|\]\[|[ \t]\n/u.test(prepared);
   // A thematic rule recognized inside a full ListItem can otherwise be
   // misparsed as indented code when a saved passage begins on that line.
   if(md&&/^(?: {4,}|\t)[-*_]/mu.test(prepared)){
@@ -365,11 +405,12 @@
   let equation=0;
   return blocks.map((chunk,index)=>{
    const token=singleToken.exec(chunk.trim());let content;
-   if(token&&tokens[token[1]].display)content='<div class="equation">'+tokens[token[1]].html+'<span class="equation-number">('+(++equation)+')</span></div>';
+   if(token&&tokens[token[1]].display)content='<div class="equation" data-reading-explicit-display>'+tokens[token[1]].html+'<span class="equation-number">('+(++equation)+')</span></div>';
    else if(token&&tokens[token[1]].block)content=tokens[token[1]].html;
-   else content=root.renderRichText(widenTableHeaders(chunk),false,false,true).replace(allTokens,(_,index)=>tokens[index].html);
+   else content=root.renderRichText(widenTableHeaders(chunk),false,false,true,references).replace(allTokens,(_,index)=>tokens[index].html);
    const id=escape(prefix)+'-p'+index;
-   return '<section class="passage" id="'+id+'" data-block="'+id+'"><div class="passage-body">'+content+'</div><div class="margin-notes"></div></section>';
+   return '<section class="passage" id="'+id+'" data-block="'+id+'"'+(lexical?' data-reading-lexical':'')+
+    (content?'':' data-reading-hidden="true"')+'><div class="passage-body">'+content+'</div><div class="margin-notes"></div></section>';
   }).join('\n');
  };
 })(globalThis);

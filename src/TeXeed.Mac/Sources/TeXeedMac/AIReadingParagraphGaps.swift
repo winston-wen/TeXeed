@@ -17,8 +17,9 @@ extension NSAttributedString.Key {
     static let codeExitGap: CGFloat = 14
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
-                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
-                      hasThematicRules: Bool, hasInlineStyling: Bool, alignMixedLines: Bool) {
+                      formulas: [Int], inlineDisplayStarts: [Int] = [], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int],
+                      hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
+                      hasThematicRules: Bool, hasInlineStyling: Bool, alignMixedLines: Bool, hasLexicalProjection: Bool = false) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
@@ -31,6 +32,8 @@ extension NSAttributedString.Key {
         let centered = standalone.union(formulas.map {
             text.lineRange(for: NSRange(location: $0, length: 1)).location
         })
+        // An inline-source display formula gets two ordinary paragraph joins in WPF.
+        let adjustedCenters = centered.subtracting(inlineDisplayStarts.compactMap { line(at: $0)?.location })
         var listLines: [Int: Bool] = [:]
         for (position, sibling) in listJoins {
             if let row = line(at: position) { listLines[row.location] = sibling }
@@ -81,8 +84,8 @@ extension NSAttributedString.Key {
             if isCode(following) || old.count < new.count { return AIReadingTypography.paragraphGap }
             let sibling = listSibling || (left.isEmpty && right.isEmpty && listLines[following.location] == true)
             return (sibling ? 0 : AIReadingTypography.paragraphGap)
-                + (centered.contains(following.location) ? joinCorrection : 0)
-                - (centered.contains(preceding.location) ? joinCorrection : 0)
+                + (adjustedCenters.contains(following.location) ? joinCorrection : 0)
+                - (adjustedCenters.contains(preceding.location) ? joinCorrection : 0)
         }
         func line(at character: Int) -> NSRange? {
             guard character >= contentStart, character < text.length else { return nil }
@@ -143,7 +146,7 @@ extension NSAttributedString.Key {
                 let followingCode = line(at: cursor).map(isCode) ?? false
                 let stack = quotesAt(current)
                 let item = itemsAt(current).last
-                if (hasLists || hasThematicRules || hasInlineStyling) && isProse(current) && !centered.contains(current.location) {
+                if (hasLists || hasThematicRules || hasInlineStyling || hasLexicalProjection) && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
                     let baseline = formulaLines.contains(current.location)
@@ -199,7 +202,7 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
-                if isRule(previous) || isRule(following) || (hasInlineStyling && isProse(previous) && isProse(following))
+                if isRule(previous) || isRule(following) || ((hasInlineStyling || hasLexicalProjection) && isProse(previous) && isProse(following))
                     || headingLines.contains(previous.location) || headingLines.contains(following.location) {
                     content.addAttribute(.texeedReadingStructuralSeparator, value: true,
                                          range: NSRange(location: current.location, length: last - current.location))

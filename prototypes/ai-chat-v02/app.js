@@ -769,6 +769,7 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
   if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
   if (node.nodeType === Node.ELEMENT_NODE) {
    if (node.matches('.margin-notes,.equation-number,.heading-marker,.same-turn-link,svg')) return;
+   if (node.matches('br[data-reading-line-break]')) { appendText('\n'); return; }
    if (node.matches('li > :is(ul,ol)') && output && !output.endsWith('\n')) {
     output += '\n'; afterInline = false; afterDisplay = false;
    }
@@ -814,8 +815,10 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const crossesRule=!!fragment.querySelector('hr');
  const crossesHeading=!!fragment.querySelector('h1,h2,h3,h4,h5,h6');
  const crossesInlineStyle=!!fragment.querySelector('em,strong,s');
- return serializeReadingClipboard(fragment,true,sameQuote||sameList||crossesRule||crossesInlineStyle&&!crossesHeading,
-                                   crossesRule||crossesHeading||crossesInlineStyle);
+ const lexical=!!fragment.querySelector('[data-reading-lexical]')||
+  !!(range.commonAncestorContainer.parentElement?.closest('[data-reading-lexical]'));
+ return serializeReadingClipboard(fragment,true,sameQuote||sameList||crossesRule||(crossesInlineStyle||lexical)&&!crossesHeading,
+                                   crossesRule||crossesHeading||crossesInlineStyle||lexical);
 }
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
@@ -2357,7 +2360,7 @@ function prepareReadingLayout(answer){
    math.innerHTML=renderRichText('$$'+clean+'$$',true);
   }
   const tex=math.dataset.tex,svg=math.querySelector('svg'),width=svg?parseFloat(svg.getAttribute('width'))*bodySize:math.scrollWidth*bodySize/parseFloat(getComputedStyle(math).fontSize);
-  if(width>bodySize*5||/=|\\(?:eq|neq|equiv|leq|geq)/.test(tex))continue;
+  if(eq.hasAttribute('data-reading-explicit-display')||width>bodySize*5||/=|\\(?:eq|neq|equiv|leq|geq)/.test(tex))continue;
   const passage=eq.closest('.passage'),previous=passage.previousElementSibling,following=passage.nextElementSibling,prevP=previous?.querySelector('.passage-body>p'),nextP=following?.querySelector('.passage-body>p');
   const anchor=eq.id;eq.removeAttribute('id');math.id=anchor;math.dataset.display='false';
   if(prevP&&!previous.dataset.readingHidden){prevP.append(' ',math,' ');passage.dataset.readingHidden='true';passage.dataset.joinedInto=previous.id;if(nextP&&!following.dataset.readingHidden){prevP.append(...nextP.childNodes);following.dataset.readingHidden='true';following.dataset.joinedInto=previous.id;}}

@@ -124,6 +124,7 @@ struct AIAnswerPresentation: Decodable, Equatable {
     var quoteHidden: [AIAnswerHiddenRange]? = nil
     var listItems: [AIAnswerListItem]? = nil
     var listHidden: [AIAnswerHiddenRange]? = nil
+    var textHidden: [AIAnswerHiddenRange]? = nil
 }
 
 struct AIAnswerQuote: Decodable, Equatable {
