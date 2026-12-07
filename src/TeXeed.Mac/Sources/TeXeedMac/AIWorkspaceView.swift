@@ -410,6 +410,7 @@ enum AIKeychain {
     private var renderedFormulaNumberTabStop: CGFloat?
     private var practiceWidthAnchor: (editor: NSTextView, conversation: String?, range: NSRange, screenY: CGFloat)?
     private var widthReadingOrigin: NSPoint?
+    private var holdsColumnTextWidth = false
     private var widthReadingSettle: Task<Void, Never>?
     private enum PendingReadingSegment {
         case text(String)
@@ -1010,6 +1011,13 @@ enum AIKeychain {
         transcript.textContainerInset = historyOnly ? NSSize(width: 14, height: 14) : NSSize(width: 4, height: 8)
         transcript.textContainer?.lineFragmentPadding = 0
         transcript.textContainer?.widthTracksTextView = true
+        reading.beforeClipWidthChange = { [weak self] in
+            guard let self, renderedColumnMode == true, !holdsColumnTextWidth else { return }
+            // Keep the old table and text-container widths coherent until the pending
+            // layout pass has resized the cells or replaced them with the narrow flow.
+            holdsColumnTextWidth = true
+            transcript.textContainer?.widthTracksTextView = false
+        }
         transcript.layoutManager?.usesFontLeading = false
         transcript.isVerticallyResizable = true
         transcript.autoresizingMask = [.width]
@@ -1413,15 +1421,16 @@ enum AIKeychain {
     private var usesWideColumns: Bool { answerColumnWidth >= AIReadingColumns.minimumLaneWidth }
 
     private func scheduleReadingLaneRefresh() {
-        guard readingLayoutNeedsRefresh || widthReadingOrigin != nil, readingLaneRefresh == nil else { return }
+        guard readingLayoutNeedsRefresh || widthReadingOrigin != nil || holdsColumnTextWidth,
+              readingLaneRefresh == nil else { return }
         readingLaneRefresh = Task { [weak self] in
             guard let self else { return }
             readingLaneRefresh = nil
             if readingLayoutNeedsRefresh {
                 let anchor = followsLiveReply || widthReadingOrigin != nil ? nil : practiceReadingAnchor()
-                let switchesColumnMode = renderedColumnMode.map { $0 != usesWideColumns } == true
-                let previousSource = switchesColumnMode ? anchor.flatMap { readingAnchorSource($0.range) } : nil
-                if switchesColumnMode || renderedReadingInsets.map({ $0 != readingLanes.insets }) == true {
+                let switchesColumnMode = renderedColumnMode.map { $0 != self.usesWideColumns } == true
+                let previousSource = switchesColumnMode ? anchor.flatMap { self.readingAnchorSource($0.range) } : nil
+                if switchesColumnMode || renderedReadingInsets.map({ $0 != self.readingLanes.insets }) == true {
                     if historyOnly, let historyPage { displayHistory(historyPage, preservingViewport: true) }
                     else { renderTranscript(scrollToEnd: followsLiveReply) }
                     if switchesColumnMode { transcript.setSelectedRange(NSRange(location: 0, length: 0)) }
@@ -1429,6 +1438,7 @@ enum AIKeychain {
                     refreshFormulaNumberTabStops()
                     resizeAnswerColumns()
                 }
+                releaseColumnTextWidth()
                 if let anchor {
                     if let previousSource, let current = visibleAnswerRange(turn: previousSource.0, segment: previousSource.1,
                                                                            source: previousSource.2, in: transcript) {
@@ -1436,9 +1446,16 @@ enum AIKeychain {
                     } else if previousSource == nil { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
                 }
             }
+            releaseColumnTextWidth()
             restoreWidthReadingOrigin()
             scheduleReadingPositionRestore()
         }
+    }
+
+    private func releaseColumnTextWidth() {
+        guard holdsColumnTextWidth else { return }
+        holdsColumnTextWidth = false
+        transcript.textContainer?.widthTracksTextView = true
     }
 
     private func readingAnchorSource(_ range: NSRange) -> (String, String, NSRange)? {
@@ -2420,6 +2437,7 @@ enum AIKeychain {
         let answerTurns = Set(bookmarkFlagTargets.lazy.filter { !$0.anchor.segmentId.hasPrefix("@question:") }.map { $0.anchor.turnId })
         let spans = Dictionary(grouping: bodySpans.lazy.filter { answerTurns.contains($0.turn) }, by: \.turn)
         var hashes: [String: String] = [:]
+        var legacy: [String: AILegacyReadingAnchor] = [:]
         for target in bookmarkFlagTargets {
             let anchor = target.anchor
             if anchor.segmentId.hasPrefix("@question:") {
@@ -2445,7 +2463,7 @@ enum AIKeychain {
                 raw = anchorRange(anchor, in: segment, owner: owner, context: (target.before, target.after))
             } else if bookmarkSourceMatches(anchor.revision, text: segment.text,
                                             key: anchor.turnId + "/" + segment.id, hashes: &hashes) {
-                raw = legacyBookmarkFlagRange(target, in: segment)
+                raw = legacyAnchorRange(anchor, in: segment, context: (target.before, target.after), cache: &legacy)
             } else { raw = nil }
             guard let raw, let span = turnSpans.first(where: {
                 $0.segment.id == segment.id && NSLocationInRange(raw.location, $0.source)
@@ -2483,23 +2501,15 @@ enum AIKeychain {
         return revision.caseInsensitiveCompare(hash) == .orderedSame
     }
 
-    private func legacyBookmarkFlagRange(_ target: BookmarkFlagTarget, in segment: AIAnswerSegment) -> NSRange? {
-        let anchor = target.anchor
-        let source = segment.text as NSString
-        let quote = anchor.quote.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let range = AIBookmarkFlagGeometry.quoteRange(quote, in: source, preferred: nil,
-                                                       before: target.before, after: target.after) { return range }
-        if anchor.previewKind == "image" || quote.hasPrefix("[图片]") {
-            return anchorRange(anchor, in: segment, context: (target.before, target.after))
+    private func legacyAnchorRange(_ anchor: AIAnswerAnchor, in segment: AIAnswerSegment, owner: String? = nil,
+                                   context: (String?, String?)? = nil,
+                                   cache: inout [String: AILegacyReadingAnchor]) -> NSRange? {
+        if anchor.previewKind == "image" || anchor.quote.hasPrefix("[图片]") {
+            return anchorRange(anchor, in: segment, owner: owner, context: context)
         }
-        let formulas = segment.presentation?.formulas.filter { formula in
-            if formula.display, let number = formula.number,
-               quote == "$$" + formula.copyTex + "\\tag{" + number + "}$$" { return true }
-            let delimiter = formula.display ? "$$" : "$"
-            return quote == "$" + formula.source + "$" || quote == delimiter + formula.copyTex + delimiter ||
-                quote == (formula.display ? "\\[" + formula.copyTex + "\\]" : "\\(" + formula.copyTex + "\\)")
-        } ?? []
-        return formulas.count == 1 ? formulas[0].range : nil
+        let key = anchor.turnId + "/" + segment.id
+        if cache[key] == nil { cache[key] = AILegacyReadingAnchor(segment) }
+        return cache[key]?.range(anchor, context: context)
     }
 
     private func bookmarkFlagOrigins(leading: CGFloat, visible: NSRange) -> [CGPoint] {
@@ -2536,17 +2546,20 @@ enum AIKeychain {
         let turns = Set(answerAnnotationTargets.map { $0.anchor.turnId })
         let spans = Dictionary(grouping: bodySpans.lazy.filter { turns.contains($0.turn) }, by: \.turn)
         var windowsRevisions: [String: String] = [:]
+        var legacy: [String: AILegacyReadingAnchor] = [:]
         for target in answerAnnotationTargets {
             let anchor = target.anchor
             guard let turnSpans = spans[anchor.turnId],
                   let segment = turnSpans.first(where: { $0.segment.id == anchor.segmentId })?.segment else { continue }
-            if anchor.revision != segment.revision {
-                let windowsRevision = windowsRevisions[segment.id] ?? SHA256.hash(data: Data(segment.text.utf8))
-                    .map { String(format: "%02x", $0) }.joined()
-                windowsRevisions[segment.id] = windowsRevision
-                guard anchor.revision.caseInsensitiveCompare(windowsRevision) == .orderedSame else { continue }
+            let rawRange: NSRange?
+            if anchor.revision == segment.revision {
+                rawRange = anchorRange(anchor, in: segment)
+            } else {
+                guard bookmarkSourceMatches(anchor.revision, text: segment.text, key: anchor.turnId + "/" + segment.id,
+                                            hashes: &windowsRevisions) else { continue }
+                rawRange = legacyAnchorRange(anchor, in: segment, cache: &legacy)
             }
-            guard let raw = anchorRange(anchor, in: segment) else { continue }
+            guard let raw = rawRange else { continue }
             let matching = turnSpans.filter { $0.segment.id == segment.id && NSIntersectionRange($0.source, raw).length > 0 }
             guard let span = matching.first(where: { $0.reader != nil && NSLocationInRange(raw.location, $0.source) })
                     ?? matching.first else { continue }
@@ -4500,9 +4513,14 @@ enum AIKeychain {
         let segments = current?.turns.first(where: { $0.id == anchor.turnId })?.segments ?? []
         let linked = owner.flatMap { owner in segments.first { $0.linkOffsets?[owner] != nil } }
         let original = segments.first { $0.id == anchor.segmentId && $0.id != linked?.id }
+        var hashes: [String: String] = [:]
+        var legacy: [String: AILegacyReadingAnchor] = [:]
         for segment in [linked, original].compactMap({ $0 }) {
             let sourcePoint = owner.flatMap { segment.linkOffsets?[$0] }
-            var resolved = anchorRange(anchor, in: segment, owner: owner, context: context)
+            let legacyRevision = anchor.revision != segment.revision &&
+                bookmarkSourceMatches(anchor.revision, text: segment.text, key: anchor.turnId + "/" + segment.id, hashes: &hashes)
+            var resolved = legacyRevision ? legacyAnchorRange(anchor, in: segment, owner: owner, context: context, cache: &legacy)
+                : anchorRange(anchor, in: segment, owner: owner, context: context)
             if anchor.previewKind == "formula", resolved == nil {
                 let formulas = segment.presentation?.formulas.filter { $0.reference == nil } ?? []
                 let identical = formulas.filter { $0.source == anchor.previewSource }
@@ -5800,6 +5818,7 @@ private extension NSAttributedString.Key {
 @MainActor private final class AIWorkspaceReadingScrollView: NSScrollView {
     var fixedVerticalRailWidth: CGFloat?
     var reservesVerticalRail = false
+    var beforeClipWidthChange: (() -> Void)?
     private var lastWheelOrigin: CGFloat?
     private var wheelRemainder: CGFloat = 0
     override var acceptsFirstResponder: Bool { true }
@@ -5865,7 +5884,10 @@ private extension NSAttributedString.Key {
     private func tileVerticalRail(_ rail: NSScroller, width railWidth: CGFloat) {
         let width = max(0, bounds.width - railWidth)
         let clipFrame = NSRect(x: 0, y: 0, width: width, height: bounds.height)
-        if contentView.frame != clipFrame { contentView.frame = clipFrame }
+        if contentView.frame != clipFrame {
+            if contentView.frame.width != clipFrame.width { beforeClipWidthChange?() }
+            contentView.frame = clipFrame
+        }
         let railFrame = NSRect(x: width, y: 0, width: min(railWidth, bounds.width), height: bounds.height)
         if rail.frame != railFrame { rail.frame = railFrame }
     }

@@ -2606,7 +2606,10 @@ new ResizeObserver(()=>{
   if(readingViewport.querySelector('[data-reading-columns] :is(h1,h2,h3,h4,h5,h6)'))renderTurns();
  }
  lastReaderBounds=bounds.height?bounds:null;
- if(previous&&bounds.width!==previous.width)fitInlineBranchButtons();
+ if(previous&&bounds.width!==previous.width){
+  fitInlineBranchButtons();
+  if(current().bookmarks?.length&&readingViewport.querySelector('[data-reading-columns]'))window.refreshUserBookmarkMarkers?.();
+ }
  // Opening a toolbar above the transcript changes the screen origin of every visible row.
  // Read the current offset so that an intervening wheel movement is preserved.
  if(readingEndPinned()){

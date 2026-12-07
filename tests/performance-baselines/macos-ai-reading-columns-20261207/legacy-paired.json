@@ -1,0 +1,195 @@
+{
+  "baseline": "8995f9d3 / build 164",
+  "candidate": "0.6.21 build 165",
+  "host": "Mac18,1, macOS 27.2.1 (26B7131), arm64",
+  "method": "AppKit native reader, isolated Windows fixture, initial layout/300 ms settling, cold paired width 876; before resize took >45 s",
+  "pairedMedian": {
+    "elapsedMs": -3.3745830000000296,
+    "netHeap": 4768,
+    "visibleControls": 0
+  },
+  "candidateCrossWidths": [
+    {
+      "elapsedMs": 649.503042,
+      "netHeap": 6452048,
+      "visibleControls": 58,
+      "width": 876
+    },
+    {
+      "elapsedMs": 310.042958,
+      "netHeap": 6928912,
+      "visibleControls": 56,
+      "width": 450
+    },
+    {
+      "elapsedMs": 317.513541,
+      "netHeap": 7069056,
+      "visibleControls": 58,
+      "width": 876
+    }
+  ],
+  "candidateOutcomes": {
+    "0-876": {
+      "same": 58,
+      "failures": []
+    },
+    "1-450": {
+      "same": 58,
+      "failures": []
+    },
+    "2-876": {
+      "same": 58,
+      "failures": []
+    }
+  },
+  "baselineWideMissing": [
+    {
+      "actual": "hidden",
+      "displayed": "",
+      "expected": "source",
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "链接所在段"
+    },
+    {
+      "actual": "hidden",
+      "displayed": "",
+      "expected": "source",
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "$display$"
+    },
+    {
+      "actual": "hidden",
+      "displayed": "",
+      "expected": "source",
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "链接所在段"
+    },
+    {
+      "actual": "hidden",
+      "displayed": "",
+      "expected": "source",
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "链接所在段"
+    },
+    {
+      "actual": "hidden",
+      "displayed": "",
+      "expected": "source",
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "$display$"
+    },
+    {
+      "actual": "hidden",
+      "displayed": "",
+      "expected": "source",
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "链接所在段"
+    }
+  ],
+  "pairs": [
+    {
+      "before": {
+        "elapsedMs": 1141.294708,
+        "netHeap": 6622128,
+        "visibleControls": 58,
+        "width": 876
+      },
+      "after": {
+        "elapsedMs": 661.681542,
+        "netHeap": 6949104,
+        "visibleControls": 58,
+        "width": 876
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 638.788542,
+        "netHeap": 6611616,
+        "visibleControls": 58,
+        "width": 876
+      },
+      "before": {
+        "elapsedMs": 642.163125,
+        "netHeap": 6631088,
+        "visibleControls": 58,
+        "width": 876
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 638.565333,
+        "netHeap": 6944432,
+        "visibleControls": 58,
+        "width": 876
+      },
+      "after": {
+        "elapsedMs": 648.630417,
+        "netHeap": 6736448,
+        "visibleControls": 58,
+        "width": 876
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 639.880666,
+        "netHeap": 6715616,
+        "visibleControls": 58,
+        "width": 876
+      },
+      "before": {
+        "elapsedMs": 655.008334,
+        "netHeap": 6707536,
+        "visibleControls": 58,
+        "width": 876
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 622.434875,
+        "netHeap": 6593168,
+        "visibleControls": 58,
+        "width": 876
+      },
+      "after": {
+        "elapsedMs": 635.706458,
+        "netHeap": 6696448,
+        "visibleControls": 58,
+        "width": 876
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 639.756042,
+        "netHeap": 6720672,
+        "visibleControls": 58,
+        "width": 876
+      },
+      "before": {
+        "elapsedMs": 625.820416,
+        "netHeap": 6715904,
+        "visibleControls": 58,
+        "width": 876
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 651.479667,
+        "netHeap": 6712288,
+        "visibleControls": 58,
+        "width": 876
+      },
+      "after": {
+        "elapsedMs": 640.538292,
+        "netHeap": 6699696,
+        "visibleControls": 58,
+        "width": 876
+      }
+    }
+  ]
+}

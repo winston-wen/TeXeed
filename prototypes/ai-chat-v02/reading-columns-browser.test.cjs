@@ -8,6 +8,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
 const reference = require('../../tests/performance-baselines/macos-ai-reading-columns-20261207/kuma.json');
 const answer = readFileSync(path.join(__dirname, '../../tests/TeXeed.Mac.Tests/ai_reading_columns_native/fixture.md'), 'utf8').trimEnd();
 const edgeAnswer = readFileSync(path.join(__dirname, '../../tests/TeXeed.Mac.Tests/ai_reading_columns_native/edge-fixture.md'), 'utf8').trimEnd();
+const legacyColumns = require('../../tests/TeXeed.Mac.Tests/ai_reading_columns_native/legacy-anchors.json').markdown;
 const selectors = ['引头 Before。', '左栏 Alpha 首行。', '左栏 A2。', '右栏 Beta 首行。', '右栏 B2。', '末段 After。'];
 
 (async () => {
@@ -91,6 +92,36 @@ const selectors = ['引头 Before。', '左栏 Alpha 首行。', '左栏 A2。',
     assert.equal(await innerBody.isVisible(),false);
     assert.equal(await page.evaluate(()=>current().turns[0].answer),edgeAnswer);
     assert.ok(await page.evaluate(()=>window.turnRevision.snapshot(current().turns[0]).includes(':::::: columns')));
+    // The saved bookmark must stay on this source paragraph, not just on
+    // the group that owns it. Use the same rich columns as the AppKit fixture.
+    await page.evaluate(source=>{
+      const turn=current().turns[0];turn.answer=source;turn.sections={};delete turn.answerHtml;delete turn.answerColumnVersion;
+      renderTurns();persist();
+    },legacyColumns);
+    await width(854);
+    const saveTarget=()=>page.evaluate(()=>{
+      const paragraph=[...document.querySelectorAll('#columns-turn p')].find(p=>p.textContent.startsWith('链接所在段'));
+      const block=paragraph.closest('.passage');
+      current().bookmarks=[{id:'columns-link',name:'分栏链接',turn:'columns-turn',block:block.id,scope:'block',
+        quote:'链接所在段',offset:0,offsetVersion:3}];
+      persist();window.refreshUserBookmarkMarkers();
+    });
+    await saveTarget();
+    async function checkTarget(){
+      await page.waitForFunction(()=>{
+        const text=[...document.querySelectorAll('#columns-turn p')].find(p=>p.textContent.startsWith('链接所在段'));
+        const marker=text?.closest('.passage')?.querySelector('.user-bookmark-marker');
+        if(!text||!marker)return false;
+        const sample=document.createRange();sample.setStart(text.firstChild,0);sample.setEnd(text.firstChild,1);
+        return Math.abs(marker.getBoundingClientRect().top-sample.getBoundingClientRect().top-2)<0.5;
+      });
+    }
+    await checkTarget();
+    await width(428);await checkTarget();
+    await width(854);await checkTarget();
+    await page.reload();await checkTarget();
+    assert.equal(await page.evaluate(()=>current().bookmarks[0].quote),'链接所在段');
+    assert.equal(await page.locator('#composer').inputValue(),'不改变未发送草稿');
     console.log(JSON.stringify(report));
     console.log('PASS columns in source order, 651/650 transition, copy with and without final newline, unchanged source and composer draft');
   } finally { await browser.close(); }

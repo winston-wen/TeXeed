@@ -1,0 +1,1171 @@
+{
+  "markdown": "引头定位。\r\n\r\n:::: columns\r\n::: column\r\n空列有字段 Alpha。\r\n:::\r\n::: column\r\n:::\r\n::::\r\n\r\n空列之后。\r\n\r\n:::: columns\r\n::: column\r\n夹段左栏 Beta。\r\n:::\r\n\r\n直接子段 Middle，不属于任一列。\r\n\r\n::: column\r\n夹段右栏 Gamma。\r\n:::\r\n::::\r\n\r\n夹段之后。\r\n\r\n:::::: columns\r\n::::: column\r\n## 外栏标题 Delta\r\n\r\n外栏正文 Before。\r\n\r\n:::: columns\r\n::: column\r\n### 内栏标题 Echo\r\n\r\n内嵌左段 Inside A。\r\n:::\r\n::: column\r\n内嵌右段 Inside B。\r\n:::\r\n::::\r\n\r\n公式前正文 Math Lead。\r\n\r\n$$\r\nx+1=2\\label{column-eq}\r\n$$\r\n\r\n链接所在段 [本地公式](#column-eq) 与 \\eqref{column-eq}。\r\n\r\n练习所在段 {{text:col-answer}} 到此。\r\n\r\n外栏尾段 After。\r\n:::::\r\n::::: column\r\n外栏右段 Outside B。\r\n:::::\r\n::::::\r\n\r\n# 末段标题\r\n\r\n末段正文。",
+  "reference": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "windowsSummary": [
+    {
+      "stage": "wide",
+      "origin": "wide",
+      "kind": "bookmark",
+      "same": 14,
+      "different": 0,
+      "unresolved": 0
+    },
+    {
+      "stage": "wide",
+      "origin": "wide",
+      "kind": "annotation",
+      "same": 14,
+      "different": 0,
+      "unresolved": 0
+    },
+    {
+      "stage": "narrow-wide-anchors",
+      "origin": "wide",
+      "kind": "bookmark",
+      "same": 14,
+      "different": 0,
+      "unresolved": 0
+    },
+    {
+      "stage": "narrow-wide-anchors",
+      "origin": "wide",
+      "kind": "annotation",
+      "same": 2,
+      "different": 12,
+      "unresolved": 0
+    },
+    {
+      "stage": "wide-all-anchors",
+      "origin": "wide",
+      "kind": "bookmark",
+      "same": 14,
+      "different": 0,
+      "unresolved": 0
+    },
+    {
+      "stage": "wide-all-anchors",
+      "origin": "narrow",
+      "kind": "bookmark",
+      "same": 6,
+      "different": 0,
+      "unresolved": 9
+    },
+    {
+      "stage": "wide-all-anchors",
+      "origin": "wide",
+      "kind": "annotation",
+      "same": 14,
+      "different": 0,
+      "unresolved": 0
+    },
+    {
+      "stage": "wide-all-anchors",
+      "origin": "narrow",
+      "kind": "annotation",
+      "same": 4,
+      "different": 11,
+      "unresolved": 0
+    },
+    {
+      "stage": "narrow-all-anchors",
+      "origin": "wide",
+      "kind": "bookmark",
+      "same": 14,
+      "different": 0,
+      "unresolved": 0
+    },
+    {
+      "stage": "narrow-all-anchors",
+      "origin": "narrow",
+      "kind": "bookmark",
+      "same": 15,
+      "different": 0,
+      "unresolved": 0
+    },
+    {
+      "stage": "narrow-all-anchors",
+      "origin": "wide",
+      "kind": "annotation",
+      "same": 2,
+      "different": 12,
+      "unresolved": 0
+    },
+    {
+      "stage": "narrow-all-anchors",
+      "origin": "narrow",
+      "kind": "annotation",
+      "same": 15,
+      "different": 0,
+      "unresolved": 0
+    }
+  ],
+  "anchors": [
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "空列有字段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 15,
+        "Length": 12,
+        "Quote": "空列有字段 Alpha。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 7
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "夹段左栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 50,
+        "Length": 10,
+        "Quote": "夹段左栏 Beta。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 28
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "夹段右栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 66,
+        "Length": 11,
+        "Quote": "夹段右栏 Gamma。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 40
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "外栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 98,
+        "Length": 20,
+        "Quote": "外栏标题 Delta",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 60
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "外栏正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 122,
+        "Length": 12,
+        "Quote": "外栏正文 Before。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 72
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "内栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 142,
+        "Length": 21,
+        "Quote": "内栏标题 Echo",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 86
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "内嵌左段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 167,
+        "Length": 14,
+        "Quote": "内嵌左段 Inside A。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 97
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "内嵌右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 187,
+        "Length": 14,
+        "Quote": "内嵌右段 Inside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 113
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "公式前正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 209,
+        "Length": 16,
+        "Quote": "公式前正文 Math Lead。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 129
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "$display$",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 228,
+        "Length": 3,
+        "Quote": "$$x+1=2\\label{column-eq}\\tag{1}$$",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 147
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "链接所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 234,
+        "Length": 29,
+        "Quote": "链接所在段 本地公式 与 (1)。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 182
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "练习所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 267,
+        "Length": 15,
+        "Quote": "练习所在段 {{text:col-answer}} 到此。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 201
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "外栏尾段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 286,
+        "Length": 11,
+        "Quote": "外栏尾段 After。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 232
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "wide",
+      "target": "外栏右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 303,
+        "Length": 15,
+        "Quote": "外栏右段 Outside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 245
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "空列有字段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 15,
+        "Length": 12,
+        "Quote": "空列有字段 Alpha。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 7,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "空列有字段 Alpha。"
+          }
+        ],
+        "PreviewBefore": "引头定位。\r\n",
+        "PreviewAfter": "\r\n空列之后。\r\n夹段左栏 Beta。\r\n夹段右栏 Gamma。"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "夹段左栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 50,
+        "Length": 10,
+        "Quote": "夹段左栏 Beta。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 28,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "夹段左栏 Beta。"
+          }
+        ],
+        "PreviewBefore": "引头定位。\r\n空列有字段 Alpha。\r\n空列之后。\r\n",
+        "PreviewAfter": "\r\n夹段右栏 Gamma。\r\n夹段之后。\r\n外栏标题 Delta"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "夹段右栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 66,
+        "Length": 11,
+        "Quote": "夹段右栏 Gamma。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 40,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "夹段右栏 Gamma。"
+          }
+        ],
+        "PreviewBefore": "列有字段 Alpha。\r\n空列之后。\r\n夹段左栏 Beta。\r\n",
+        "PreviewAfter": "\r\n夹段之后。\r\n外栏标题 Delta\r\n外栏正文 Before"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "外栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 98,
+        "Length": 20,
+        "Quote": "外栏标题 Delta",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 60,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏标题 Delta"
+          }
+        ],
+        "PreviewBefore": "夹段左栏 Beta。\r\n夹段右栏 Gamma。\r\n夹段之后。\r\n",
+        "PreviewAfter": "\r\n外栏正文 Before。\r\n内栏标题 Echo\r\n内嵌左段 "
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "外栏正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 122,
+        "Length": 12,
+        "Quote": "外栏正文 Before。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 72,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏正文 Before。"
+          }
+        ],
+        "PreviewBefore": "夹段右栏 Gamma。\r\n夹段之后。\r\n外栏标题 Delta\r\n",
+        "PreviewAfter": "\r\n内栏标题 Echo\r\n内嵌左段 Inside A。\r\n内嵌右"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "内栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 142,
+        "Length": 21,
+        "Quote": "内栏标题 Echo",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 86,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "内栏标题 Echo"
+          }
+        ],
+        "PreviewBefore": "段之后。\r\n外栏标题 Delta\r\n外栏正文 Before。\r\n",
+        "PreviewAfter": "\r\n内嵌左段 Inside A。\r\n内嵌右段 Inside B。"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "内嵌左段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 167,
+        "Length": 14,
+        "Quote": "内嵌左段 Inside A。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 97,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "内嵌左段 Inside A。"
+          }
+        ],
+        "PreviewBefore": "Delta\r\n外栏正文 Before。\r\n内栏标题 Echo\r\n",
+        "PreviewAfter": "\r\n内嵌右段 Inside B。\r\n公式前正文 Math Lea"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "内嵌右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 187,
+        "Length": 14,
+        "Quote": "内嵌右段 Inside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 113,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "内嵌右段 Inside B。"
+          }
+        ],
+        "PreviewBefore": "re。\r\n内栏标题 Echo\r\n内嵌左段 Inside A。\r\n",
+        "PreviewAfter": "\r\n公式前正文 Math Lead。\r\n$$x+1=2\\labe"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "公式前正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 209,
+        "Length": 16,
+        "Quote": "公式前正文 Math Lead。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 129,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "公式前正文 Math Lead。"
+          }
+        ],
+        "PreviewBefore": "内嵌左段 Inside A。\r\n内嵌右段 Inside B。\r\n",
+        "PreviewAfter": "\r\n$$x+1=2\\label{column-eq}\\tag{1"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "$display$",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 228,
+        "Length": 3,
+        "Quote": "$$x+1=2\\label{column-eq}\\tag{1}$$",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 147,
+        "CapturedRevisionId": "original",
+        "PreviewKind": "formula",
+        "PreviewSource": "x+1=2",
+        "PreviewNumber": "1",
+        "PreviewBefore": "右段 Inside B。\r\n公式前正文 Math Lead。\r\n",
+        "PreviewAfter": "\r\n链接所在段 本地公式 与 (1)。\r\n练习所在段 {{tex"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "链接所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 234,
+        "Length": 29,
+        "Quote": "链接所在段 本地公式 与 (1)。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 182,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "链接所在段 本地公式 与 (1)。"
+          }
+        ],
+        "PreviewBefore": "+1=2\\label{column-eq}\\tag{1}$$\r\n",
+        "PreviewAfter": "\r\n练习所在段 {{text:col-answer}} 到此。\r"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "练习所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 267,
+        "Length": 15,
+        "Quote": "练习所在段 {{text:col-answer}} 到此。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 201,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "练习所在段 {{text:col-answer}} 到此。"
+          }
+        ],
+        "PreviewBefore": "q}\\tag{1}$$\r\n链接所在段 本地公式 与 (1)。\r\n",
+        "PreviewAfter": "\r\n外栏尾段 After。\r\n外栏右段 Outside B。\r\n"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "外栏尾段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 286,
+        "Length": 11,
+        "Quote": "外栏尾段 After。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 232,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏尾段 After。"
+          }
+        ],
+        "PreviewBefore": "\n练习所在段 {{text:col-answer}} 到此。\r\n",
+        "PreviewAfter": "\r\n外栏右段 Outside B。\r\n末段标题\r\n末段正文。\r\n"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "wide",
+      "target": "外栏右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 303,
+        "Length": 15,
+        "Quote": "外栏右段 Outside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 245,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏右段 Outside B。"
+          }
+        ],
+        "PreviewBefore": ":col-answer}} 到此。\r\n外栏尾段 After。\r\n",
+        "PreviewAfter": "\r\n末段标题\r\n末段正文。\r\n"
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "空列有字段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 11,
+        "Length": 12,
+        "Quote": "空列有字段 Alpha。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 7
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "夹段左栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 36,
+        "Length": 10,
+        "Quote": "夹段左栏 Beta。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 28
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "直接子段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 50,
+        "Length": 19,
+        "Quote": "直接子段 Middle，不属于任一列。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 40
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "夹段右栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 73,
+        "Length": 11,
+        "Quote": "夹段右栏 Gamma。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 61
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "外栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 97,
+        "Length": 24,
+        "Quote": "外栏标题 Delta",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 81
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "外栏正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 125,
+        "Length": 12,
+        "Quote": "外栏正文 Before。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 93
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "内栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 141,
+        "Length": 25,
+        "Quote": "内栏标题 Echo",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 107
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "内嵌左段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 170,
+        "Length": 14,
+        "Quote": "内嵌左段 Inside A。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 118
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "内嵌右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 188,
+        "Length": 14,
+        "Quote": "内嵌右段 Inside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 134
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "公式前正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 206,
+        "Length": 16,
+        "Quote": "公式前正文 Math Lead。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 150
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "$display$",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 225,
+        "Length": 3,
+        "Quote": "$$x+1=2\\label{column-eq}\\tag{1}$$",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 168
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "链接所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 231,
+        "Length": 29,
+        "Quote": "链接所在段 本地公式 与 (1)。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 203
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "练习所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 264,
+        "Length": 15,
+        "Quote": "练习所在段 {{text:col-answer}} 到此。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 222
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "外栏尾段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 283,
+        "Length": 11,
+        "Quote": "外栏尾段 After。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 253
+      }
+    },
+    {
+      "kind": "bookmark",
+      "origin": "narrow",
+      "target": "外栏右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 298,
+        "Length": 15,
+        "Quote": "外栏右段 Outside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 266
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "空列有字段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 11,
+        "Length": 12,
+        "Quote": "空列有字段 Alpha。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 7,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "空列有字段 Alpha。"
+          }
+        ],
+        "PreviewBefore": "引头定位。\r\n",
+        "PreviewAfter": "\r\n空列之后。\r\n夹段左栏 Beta。\r\n直接子段 Middle"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "夹段左栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 36,
+        "Length": 10,
+        "Quote": "夹段左栏 Beta。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 28,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "夹段左栏 Beta。"
+          }
+        ],
+        "PreviewBefore": "引头定位。\r\n空列有字段 Alpha。\r\n空列之后。\r\n",
+        "PreviewAfter": "\r\n直接子段 Middle，不属于任一列。\r\n夹段右栏 Gamm"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "直接子段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 50,
+        "Length": 19,
+        "Quote": "直接子段 Middle，不属于任一列。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 40,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "直接子段 Middle，不属于任一列。"
+          }
+        ],
+        "PreviewBefore": "列有字段 Alpha。\r\n空列之后。\r\n夹段左栏 Beta。\r\n",
+        "PreviewAfter": "\r\n夹段右栏 Gamma。\r\n夹段之后。\r\n外栏标题 Delta"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "夹段右栏",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 73,
+        "Length": 11,
+        "Quote": "夹段右栏 Gamma。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 61,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "夹段右栏 Gamma。"
+          }
+        ],
+        "PreviewBefore": "段左栏 Beta。\r\n直接子段 Middle，不属于任一列。\r\n",
+        "PreviewAfter": "\r\n夹段之后。\r\n外栏标题 Delta\r\n外栏正文 Before"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "外栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 97,
+        "Length": 24,
+        "Quote": "外栏标题 Delta",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 81,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏标题 Delta"
+          }
+        ],
+        "PreviewBefore": "le，不属于任一列。\r\n夹段右栏 Gamma。\r\n夹段之后。\r\n",
+        "PreviewAfter": "\r\n外栏正文 Before。\r\n内栏标题 Echo\r\n内嵌左段 "
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "外栏正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 125,
+        "Length": 12,
+        "Quote": "外栏正文 Before。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 93,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏正文 Before。"
+          }
+        ],
+        "PreviewBefore": "夹段右栏 Gamma。\r\n夹段之后。\r\n外栏标题 Delta\r\n",
+        "PreviewAfter": "\r\n内栏标题 Echo\r\n内嵌左段 Inside A。\r\n内嵌右"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "内栏标题",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 141,
+        "Length": 25,
+        "Quote": "内栏标题 Echo",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 107,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "内栏标题 Echo"
+          }
+        ],
+        "PreviewBefore": "段之后。\r\n外栏标题 Delta\r\n外栏正文 Before。\r\n",
+        "PreviewAfter": "\r\n内嵌左段 Inside A。\r\n内嵌右段 Inside B。"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "内嵌左段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 170,
+        "Length": 14,
+        "Quote": "内嵌左段 Inside A。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 118,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "内嵌左段 Inside A。"
+          }
+        ],
+        "PreviewBefore": "Delta\r\n外栏正文 Before。\r\n内栏标题 Echo\r\n",
+        "PreviewAfter": "\r\n内嵌右段 Inside B。\r\n公式前正文 Math Lea"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "内嵌右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 188,
+        "Length": 14,
+        "Quote": "内嵌右段 Inside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 134,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "内嵌右段 Inside B。"
+          }
+        ],
+        "PreviewBefore": "re。\r\n内栏标题 Echo\r\n内嵌左段 Inside A。\r\n",
+        "PreviewAfter": "\r\n公式前正文 Math Lead。\r\n$$x+1=2\\labe"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "公式前正文",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 206,
+        "Length": 16,
+        "Quote": "公式前正文 Math Lead。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 150,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "公式前正文 Math Lead。"
+          }
+        ],
+        "PreviewBefore": "内嵌左段 Inside A。\r\n内嵌右段 Inside B。\r\n",
+        "PreviewAfter": "\r\n$$x+1=2\\label{column-eq}\\tag{1"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "$display$",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 225,
+        "Length": 3,
+        "Quote": "$$x+1=2\\label{column-eq}\\tag{1}$$",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 168,
+        "CapturedRevisionId": "original",
+        "PreviewKind": "formula",
+        "PreviewSource": "x+1=2",
+        "PreviewNumber": "1",
+        "PreviewBefore": "右段 Inside B。\r\n公式前正文 Math Lead。\r\n",
+        "PreviewAfter": "\r\n链接所在段 本地公式 与 (1)。\r\n练习所在段 {{tex"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "链接所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 231,
+        "Length": 29,
+        "Quote": "链接所在段 本地公式 与 (1)。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 203,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "链接所在段 本地公式 与 (1)。"
+          }
+        ],
+        "PreviewBefore": "+1=2\\label{column-eq}\\tag{1}$$\r\n",
+        "PreviewAfter": "\r\n练习所在段 {{text:col-answer}} 到此。\r"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "练习所在段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 264,
+        "Length": 15,
+        "Quote": "练习所在段 {{text:col-answer}} 到此。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 222,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "练习所在段 {{text:col-answer}} 到此。"
+          }
+        ],
+        "PreviewBefore": "q}\\tag{1}$$\r\n链接所在段 本地公式 与 (1)。\r\n",
+        "PreviewAfter": "\r\n外栏尾段 After。\r\n外栏右段 Outside B。\r\n"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "外栏尾段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 283,
+        "Length": 11,
+        "Quote": "外栏尾段 After。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 253,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏尾段 After。"
+          }
+        ],
+        "PreviewBefore": "\n练习所在段 {{text:col-answer}} 到此。\r\n",
+        "PreviewAfter": "\r\n外栏右段 Outside B。\r\n末段标题\r\n末段正文。\r\n"
+      }
+    },
+    {
+      "kind": "annotation",
+      "origin": "narrow",
+      "target": "外栏右段",
+      "anchor": {
+        "TurnId": "columns-turn",
+        "SegmentId": "columns-answer",
+        "Offset": 298,
+        "Length": 15,
+        "Quote": "外栏右段 Outside B。",
+        "Revision": "2C7B1C2D90DF1AD1B21CDCCED5C578E8131AE620BFF0DD99411D96CD35E2101A",
+        "TextOffset": 266,
+        "CapturedRevisionId": "original",
+        "PreviewParts": [
+          {
+            "Kind": "text",
+            "Text": "外栏右段 Outside B。"
+          }
+        ],
+        "PreviewBefore": ":col-answer}} 到此。\r\n外栏尾段 After。\r\n",
+        "PreviewAfter": "\r\n末段标题\r\n末段正文。\r\n"
+      }
+    }
+  ]
+}
