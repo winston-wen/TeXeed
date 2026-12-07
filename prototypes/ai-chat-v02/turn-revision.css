@@ -37,8 +37,34 @@
 .revision-dialog header { justify-content:space-between;margin-bottom:.8em }
 .revision-dialog h2 { font:inherit;font-size:1.15em;margin:0 }
 .revision-dialog textarea { display:block;font:inherit;width:100%;min-height:5em;box-sizing:border-box;margin-top:.5em }
-.revision-approval details { margin:0 0 .75em }
-.revision-approval pre { white-space:pre-wrap;overflow-wrap:anywhere }
+@font-face { font-family:"TeXeed Approval Cascadia Code";src:url("fonts/CascadiaCode.ttf") format("truetype");font-weight:400;font-display:swap }
+.revision-approval-window { width:min(689px,calc(100vw - 36px)); padding:0; z-index:120;
+  font:13px/17.5px "Segoe UI","Microsoft YaHei UI",var(--sans); background:var(--editor,var(--panel)); color:var(--ink);
+  position:fixed; inset-inline:0; bottom:auto; margin:0 auto; border:1px solid var(--line); max-height:calc(100vh - 80px) }
+.revision-approval-window>header { padding:6px 8px; margin:0; border-bottom:1px solid var(--line) }
+.revision-approval-window>header h2 { font:inherit }
+.revision-approval-body { padding:20px; outline:none }
+.revision-approval-question { margin:0 0 14px }
+.revision-approval-body details { margin:0 0 12px; border:1px solid transparent }
+.revision-approval-body summary { position:relative; line-height:17px; list-style:none; padding:4px 8px 4px 21px }
+.revision-approval-body summary::before { content:"";position:absolute;top:50%;left:8px;width:5px;height:5px;
+  border-right:1.5px solid var(--muted);border-top:1.5px solid var(--muted);transform:translateY(-50%) rotate(45deg) }
+.revision-approval-body details[open] summary::before { transform:translateY(-65%) rotate(135deg) }
+.revision-approval-body pre { margin:0; padding:8px; min-height:90px; max-height:230px; box-sizing:border-box;
+  white-space:pre-wrap; overflow:auto; overflow-wrap:anywhere; font:13px/15.1067px "TeXeed Approval Cascadia Code","Microsoft YaHei UI",var(--code-font) }
+.revision-approval-code-line { position:relative;display:inline-block;vertical-align:top;min-height:1lh;width:100%;
+  box-sizing:border-box;padding-left:calc(var(--approval-gutter) + 8px) }
+.revision-approval-code-line::before { content:attr(data-approval-line);position:absolute;left:0;top:0;
+  width:var(--approval-gutter);text-align:right;color:var(--muted);user-select:none;pointer-events:none }
+.revision-approval-choices { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding-top:4px }
+.revision-approval-choices button,.revision-approval-opinion button { font:inherit; border:1px solid var(--line); border-radius:4px;
+  padding:7px 14px; cursor:pointer; background:transparent; color:inherit }
+.revision-approval-choices button:hover,.revision-approval-opinion button:hover { background:var(--hover) }
+.revision-approval-body :focus-visible { outline:1px dashed var(--muted); outline-offset:-2px }
+.revision-approval-opinion { margin-top:12px; display:grid; justify-items:end; gap:8px }
+.revision-approval-opinion textarea { width:100%; resize:none; margin:0; padding:6px 8px;
+  font:13px/17px var(--code-font); min-height:80px; max-height:160px; field-sizing:content; overflow:auto }
+.revision-approval-opinion button { padding-inline:16px; line-height:17px }
 .revision-history-body { margin-top:1em;line-height:1.6 }
 .revision-history-body { font:var(--reading-font)/var(--reading-line) var(--reading-face);font-synthesis:none;font-feature-settings:'ss04' 1 }
 .revision-history-body :is(h1,h2,h3,h4,h5,h6,p) { font:inherit;margin:0 }

@@ -2042,26 +2042,41 @@ enum ProjectFileRenameConflict: Error {
         preview.revisionVersion = target.version
         preview.revisionTaskId = taskId
         view.setActivity(discussionOnly ? "正在检查改稿指令…" : "AI 正在整理指定轮次…", sending: true, pending: instruction)
-        let proposal: AIRevisionProposal = try await Bridge.required(preview)
-        try checkScope()
-        if proposal.awaitingReply == true {
-            if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
-            await load(root: root)
-            view.setActivity(proposal.question ?? "等待你确认。", sending: false)
-            return
-        }
-        if proposal.changes.isEmpty {
-            if proposal.revisionTaskId != nil {
+        let number = (conversation?.turns.firstIndex(where: { $0.id == turn }) ?? 0) + 1
+        var proposal: AIRevisionProposal
+        var mustApprove = target.requiresApproval
+        var opinions: [AIRevisionApprovalNote] = []
+        propose: while true {
+            proposal = try await Bridge.required(preview)
+            try checkScope()
+            if proposal.awaitingReply == true {
                 if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
                 await load(root: root)
+                view.setActivity(proposal.question ?? "等待你确认。", sending: false)
+                return
             }
-            view.setActivity(proposal.notice ?? "AI 未提交需要写回的修改。", sending: false)
-            return
-        }
-        if proposal.requiresApproval {
-            guard await approveRevision(proposal.preview) else {
+            if proposal.changes.isEmpty {
+                if proposal.revisionTaskId != nil {
+                    if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
+                    await load(root: root)
+                }
+                view.setActivity(proposal.notice ?? "AI 未提交需要写回的修改。", sending: false)
+                return
+            }
+            mustApprove = mustApprove || proposal.requiresApproval
+            guard mustApprove else { break }
+            let decision = await approveRevision(proposal.preview, turnNumber: number)
+            try checkScope()
+            switch decision {
+            case .approve:
+                break propose
+            case .deny:
                 view.setActivity("改稿预览已关闭，保留原回答。", sending: false)
                 return
+            case let .feedback(text):
+                opinions.append(.init(preview: proposal.preview, text: text))
+                preview.revisionApprovalFeedback = opinions
+                view.setActivity("AI 正在根据意见调整拟稿…", sending: true, pending: instruction)
             }
         }
         try checkScope()
@@ -2072,7 +2087,7 @@ enum ProjectFileRenameConflict: Error {
         save.revisionVersion = proposal.version
         save.revisionChanges = proposal.changes
         save.revisionOperationId = proposal.operationId
-        save.revisionApproved = proposal.requiresApproval
+        save.revisionApproved = mustApprove
         let applied: AIRevision = try await Bridge.required(save)
         try checkScope()
         if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
@@ -2089,7 +2104,7 @@ enum ProjectFileRenameConflict: Error {
             review.profileId = profile.id
             review.bearer = preview.bearer
             review.revisionOperationId = proposal.operationId
-            review.revisionRequireApproval = proposal.requiresApproval
+            review.revisionRequireApproval = mustApprove
             review.projectToolMailbox = mailbox.directoryPath
             view.setActivity("原轮已保存，正在复核相关轮次…", sending: true)
             do {
@@ -2098,7 +2113,9 @@ enum ProjectFileRenameConflict: Error {
                         try checkScope()
                         guard approval.conversationId == id, approval.primaryTurnId == turn,
                               approval.primaryOperationId == proposal.operationId else { throw CancellationError() }
-                        return await self.approveRevision(approval.preview, affected: approval)
+                        let decision = await self.approveRevision(approval.preview, turnNumber: approval.turn, relatedReasons: approval.reasons)
+                        try checkScope()
+                        return decision
                     }
                 }
                 try checkScope()
@@ -2130,27 +2147,11 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func approveRevision(_ preview: String, affected: AIRelatedRevisionApproval? = nil) async -> Bool {
-        guard let window else { return false }
-        let review = NSAlert()
-        review.messageText = affected.map { "确认连带改稿 · 第 \($0.turn) 轮" } ?? "确认写回改稿"
-        if let affected { review.informativeText = affected.reasons.joined(separator: "\n") }
-        review.addButton(withTitle: "允许写回")
-        review.addButton(withTitle: "取消")
-        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 535, height: 315))
-        let text = NSTextView(frame: scroll.bounds)
-        text.isEditable = false
-        text.font = .systemFont(ofSize: 15)
-        text.autoresizingMask = [.width]
-        text.isVerticallyResizable = true
-        text.textContainer?.widthTracksTextView = true
-        text.string = preview
-        scroll.hasVerticalScroller = true
-        scroll.documentView = text
-        review.accessoryView = scroll
-        return await withCheckedContinuation { continuation in
-            review.beginTeXeedSheetModal(for: window) { answer in continuation.resume(returning: answer == .alertFirstButtonReturn) }
-        }
+    private func approveRevision(_ preview: String, turnNumber: Int, relatedReasons: [String]? = nil) async -> AIRevisionDecision {
+        guard let window else { return .deny }
+        let question = relatedReasons.map { "AI 请求连带修改第 \(turnNumber) 轮。\($0.joined(separator: "，"))。" } ??
+            "AI 请求把整理稿保存到第 \(turnNumber) 轮。"
+        return await AIRevisionApprovalDialog(question: question, preview: preview, dark: view.darkReadingTheme).request(over: window)
     }
 
     private func chooseModel(_ kind: AIComposerChoiceKind, anchor: NSView, step: Int? = nil) {

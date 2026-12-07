@@ -594,9 +594,10 @@ async function checkCaretBlink(page,editor,dir){
     await startAi();
     await sendPrefilledRevision('把「先计算。」改为「先计算 $w_1$，见公式 \\eqref{eq:new}。」');
   };
-  await askToReplace();await dialog.getByRole('button',{name:'拒绝'}).click();
+  const approval=page.getByRole('dialog',{name:'允许修改会话正文？'});
+  await askToReplace();await approval.getByRole('button',{name:'拒绝'}).click();
   assert.doesNotMatch((await sources())[0],/\$w_1\$/);
-  await askToReplace();await dialog.getByRole('button',{name:'同意修改'}).click();
+  await askToReplace();await approval.getByRole('button',{name:'同意修改'}).click();
   assert.equal(await page.locator('#source-math .math[data-display=false] .katex').count(),1);
   await page.reload();
   assert.match((await sources())[0],/\$w_1\$/);
@@ -630,10 +631,10 @@ async function checkCaretBlink(page,editor,dir){
   assert.equal(await page.evaluate(()=>current().turns.at(-1).question),'你倒是写过去啊');
   await page.locator('#permission').selectOption('执行前询问');
   await command('请改写第 1 轮，把「简明」改为「准确」');
-  await dialog.getByRole('button',{name:'拒绝'}).click();
+  await approval.getByRole('button',{name:'拒绝'}).click();
   assert.equal((await sources())[0],'简明的 $x$。');
   await command('请改写第 1 轮，把「简明」改为「准确」');
-  await dialog.getByRole('button',{name:'同意修改'}).click();
+  await approval.getByRole('button',{name:'同意修改'}).click();
   await page.reload();
   assert.equal((await sources())[0],'准确的 $x$。');
   await page.locator('#permission').selectOption('只读');

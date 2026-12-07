@@ -201,6 +201,7 @@ struct BridgeRequest: Encodable {
     var revisionRequireApproval: Bool?
     var revisionOperationId: String?
     var revisionTaskId: String?
+    var revisionApprovalFeedback: [AIRevisionApprovalNote]?
     var revisionJoinRowId: String?
     var revisionJoinKeepRight: Bool?
     var revisionDeleteRowIds: [String]?

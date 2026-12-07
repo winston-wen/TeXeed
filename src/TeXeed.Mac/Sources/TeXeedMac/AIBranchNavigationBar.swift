@@ -22,6 +22,11 @@ import CoreText
         (descriptor.object(forKey: .name) as? String) == "MicrosoftYaHeiUI"
     }
 
+    static func withChineseFallback(_ font: NSFont) -> NSFont {
+        guard let yaHei else { return font }
+        return NSFont(descriptor: font.fontDescriptor.addingAttributes([.cascadeList: [yaHei]]), size: font.pointSize) ?? font
+    }
+
     static func label(_ text: String, size: CGFloat, ink: NSColor) -> NSAttributedString {
         let latin = segoe.flatMap { NSFont(descriptor: $0, size: size) } ?? .systemFont(ofSize: size)
         let label = NSMutableAttributedString(string: text, attributes: [.font: latin, .foregroundColor: ink])

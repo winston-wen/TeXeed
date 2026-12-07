@@ -1131,6 +1131,69 @@
    const box=make('dialog','revision-dialog');box.setAttribute('aria-label',name);const head=make('header');
    head.append(make('h2','',name),button('关闭',()=>box.close()));box.append(head);document.body.append(box);box.onclose=()=>box.remove();return box;
  }
+ function revisionApprovalWindow({message,proposed,approve,deny,revise}){
+   const title='允许修改会话正文？',box=make('dialog','revision-dialog revision-approval-window');
+   box.setAttribute('aria-label',title);
+   const owner=document.activeElement,head=make('header'),body=make('div','revision-approval-body');
+   const close=button('关闭',()=>finish(deny));close.tabIndex=-1;
+   head.append(make('h2','',title),close);
+   body.tabIndex=-1;
+   body.append(make('p','revision-approval-question',message));
+   const detail=make('details'),summary=make('summary','','查看拟保存的正文');
+   detail.append(summary);
+   detail.addEventListener('toggle',()=>{
+     if(!detail.open||detail.querySelector('pre'))return;
+     const preview=make('pre'),lines=proposed.split('\n'),digits=String(lines.length).length;
+     preview.tabIndex=0;
+     preview.style.height=Math.min(230,Math.max(90,(lines.length+1)*20))+'px';
+     preview.style.setProperty('--approval-gutter',digits+'ch');
+     lines.forEach((line,index)=>{
+       const row=make('span','revision-approval-code-line',line);
+       row.dataset.approvalLine=String(index+1);
+       preview.append(row,index+1<lines.length?'\n':'');
+     });
+     detail.append(preview);
+   });
+   body.append(detail);
+   let resolved=false;
+   function finish(callback){
+     if(resolved)return;
+     resolved=true;
+     box.close();
+     box.remove();
+     if(owner?.isConnected&&!owner.closest('.revision-approval-window'))owner.focus({preventScroll:true});
+     callback();
+   }
+   const row=make('div','revision-approval-choices');
+   const other=button('其他意见',()=>{if(field)submit();else openOpinion();});
+   row.append(button('拒绝',()=>finish(deny)),button('同意修改',()=>finish(approve)),other);body.append(row);
+   let field;
+   function submit(){
+     const text=field.value.trim();
+     if(!text){field.focus();return;}
+     finish(()=>revise(text));
+   }
+   function openOpinion(){
+     const editor=make('div','revision-approval-opinion');
+     field=make('textarea');field.setAttribute('aria-label','其他意见');field.title='Enter 换行；Ctrl+Enter 提交';
+     field.addEventListener('keydown',event=>{if(event.ctrlKey&&event.key==='Enter'){event.preventDefault();submit();}});
+     editor.append(field,button('提交',submit));body.append(editor);field.focus();
+   }
+   box.append(head,body);document.body.append(box);box.show();
+   box.style.top=Math.max(8,(window.innerHeight-box.offsetHeight)/2)+'px';
+   body.focus({preventScroll:true});
+   box.addEventListener('keydown',event=>{
+     if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();}
+     if(event.key==='Tab'&&!event.ctrlKey&&!event.altKey&&!event.metaKey){
+       event.preventDefault();
+       if(event.target.tagName==='PRE')return;
+       const stops=[...body.querySelectorAll('summary,pre,button,textarea')].filter(node=>node.getClientRects().length);
+       const index=stops.indexOf(document.activeElement),step=event.shiftKey?-1:1;
+       stops[(index<0?(step<0?stops.length-1:0):(index+step+stops.length)%stops.length)]?.focus();
+     }
+   });
+   box.addEventListener('close',()=>finish(deny),{once:true});
+ }
  const historyWindows=[];
  let nextHistoryId=0;
  function raiseHistory(dialog){
@@ -1758,19 +1821,9 @@
                 if(note)askAi(turn,note.question,{replyId:reply.id,entryId:next,remaining});
               }
             }
-            const approval=make('div','revision-approval');
-            function offer(message,approve,deny,proposed){
-              label.hidden=true;send.hidden=true;
-              feedback.textContent=message;
-              approval.replaceChildren();
-              if(proposed){
-                const details=make('details'),summary=make('summary','','查看拟保存正文');
-                details.append(summary,make('pre','',proposed));approval.append(details);
-              }
-              const allow=button('同意修改',approve,'revision-primary');
-              approval.append(allow,button('拒绝',deny));
-              if(!approval.isConnected)dialog.append(approval);
-              if(dialog.open)allow.focus();
+            function offer(message,approve,deny,proposed,revise){
+              dismiss();
+              revisionApprovalWindow({message,approve,deny,proposed,revise});
             }
             let candidates=[];
             function reviewNext(){
@@ -1793,11 +1846,26 @@
                 const item={turn:candidate,rows:proposed,originalEquations};
                 const version=candidate.readingRevisions?.at(-1);
                 if(requestedApproval||conversation.permission==='执行前询问'){
-                  offer('AI 请求连带修改第 '+(conversation.turns.indexOf(candidate)+1)+' 轮。',()=>{
-                    if(!stillWritable(candidate,version)){finish('稿件或权限已变化，连带改稿已停止。');return;}
-                    if(saveOne(item))reviewNext();
-                  },()=>finish('已拒绝本轮连带改稿，后续写入已停止。'),
-                  snapshot({...candidate,readingRevisions:[{rows:proposed}]}));
+                  function reviewCandidate(){
+                    offer('AI 请求连带修改第 '+(conversation.turns.indexOf(candidate)+1)+' 轮。',()=>{
+                      if(!stillWritable(candidate,version)){finish('稿件或权限已变化，连带改稿已停止。');return;}
+                      if(saveOne(item))reviewNext();
+                    },()=>finish('已拒绝本轮连带改稿，后续写入已停止。'),
+                    snapshot({...candidate,readingRevisions:[{rows:item.rows}]}),opinion=>{
+                      if(!stillWritable(candidate,version)){finish('稿件或权限已变化，连带改稿已停止。');return;}
+                      const match=/[「“]([^」”]+)[」”]\s*(?:改[为成]|替换[为成])\s*[「“]([^」”]*)[」”]/u.exec(opinion);
+                      if(match){
+                        const source=aiSourceRows(candidate,item.rows),trial=structuredClone(source);
+                        const parts=trial.flatMap(row=>row.parts.map((part,i)=>({row,part,i}))).filter(({part})=>isText(part)&&part.includes(match[1]));
+                        if(parts.length===1){
+                          const {row,part,i}=parts[0];row.parts[i]=part.replace(match[1],()=>match[2]);
+                          if(!checkFormulas(trial,source,true).length)item.rows=aiPublishedRows(candidate,trial,item.rows,source);
+                        }
+                      }
+                      reviewCandidate();
+                    });
+                  }
+                  reviewCandidate();
                   return;
                 }
                 if(!stillWritable(candidate,version)){finish('稿件或权限已变化，连带改稿已停止。');return;}
@@ -1818,8 +1886,12 @@
               reviewNext();
             }
             if(requestedApproval||conversation.permission==='执行前询问'){
-              offer('允许 AI 修改第 '+primaryNumber+' 轮吗？',applyPrimary,()=>{
+              offer('AI 请求把整理稿保存到第 '+primaryNumber+' 轮。',applyPrimary,()=>{
                 dismiss();delete turn.readingAiTask;if(reply)turnDecision.finish(reply);report('已拒绝改稿。');
+              },snapshot({...turn,readingRevisions:[{rows:edit.rows}]}),opinion=>{
+                if(!stillWritable(turn,primaryVersion)){finish('稿件或权限已变化，改稿已停止。');return;}
+                task={...task,phase:'request'};delete task.from;delete task.to;
+                input.value=opinion;send.click();
               });
             }else applyPrimary();
             return;

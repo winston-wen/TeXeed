@@ -1,0 +1,207 @@
+{
+  "phase": "full",
+  "medians": {
+    "elapsedMilliseconds": {
+      "baseline": 2743.151417,
+      "candidate": 2748.760583,
+      "pairedDelta": 62.912667000000056
+    },
+    "visiblePrimaryMilliseconds": {
+      "baseline": 2019.897042,
+      "candidate": 2026.6665,
+      "pairedDelta": -1.3433329999998023
+    },
+    "netLiveHeapAt520ms": {
+      "baseline": 1866656,
+      "candidate": 1871376,
+      "pairedDelta": -4192
+    },
+    "visibleControls": {
+      "baseline": 25,
+      "candidate": 25,
+      "pairedDelta": 0
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2761.963541,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1866656,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2048.654833,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2664.477667,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1833776,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2007.3825,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2788.236208,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1878768,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2042.166417,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2679.021917,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1875872,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2019.443167,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2746.568625,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1834752,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2091.020375,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2748.760583,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1884048,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2026.6665,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2747.829708,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1871376,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2008.694167,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2662.75925,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 3060848,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2010.0375,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2743.151417,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1830896,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2019.897042,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalLayout": [],
+        "approvalReadyMilliseconds": 0,
+        "approvals": [],
+        "approvalVisibleControls": 0,
+        "elapsedMilliseconds": 2806.064084,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 1826704,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2063.907375,
+        "phase": "full",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    }
+  ]
+}

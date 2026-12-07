@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TeXeed.App.AI;
@@ -9,7 +10,7 @@ internal static partial class Program
 {
     private sealed record RelatedRevisionApproval(string Root, string ConversationId, string PrimaryTurnId,
         string PrimaryOperationId, string TurnId, int Turn, string[] Reasons, string Preview);
-    private sealed record RelatedRevisionApprovalReply(bool Ok, string? Text, string? Error);
+    private sealed record RelatedRevisionApprovalReply(bool Ok, string? Text, string? Error, string? Feedback);
 
     private static async Task<object> ReviewRelatedRevisionAsync(string root, BridgeRequest request, BridgeOutput? output, CancellationToken token)
     {
@@ -99,7 +100,9 @@ internal static partial class Program
                 "不要重新修改原轮、无关联轮次或其他会话。下游会话保留其创建时引文。用户拒绝后停止写入。" +
                 "最后只概括实际保存的修改，无需修改时可以正常结束。";
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
-            limit.CancelAfter(TimeSpan.FromMinutes(3));
+            var activeBudget = TimeSpan.FromMinutes(3);
+            var activeStart = Stopwatch.GetTimestamp();
+            limit.CancelAfter(activeBudget);
             using var connection = new AiConnection(profile, bearer);
             var responses = new AiResponses(connection);
             try
@@ -159,8 +162,29 @@ internal static partial class Program
                     if (mailbox is null) throw new UnauthorizedAccessException("请在编辑器中分别确认每次相关轮次改稿。");
                     var approval = new RelatedRevisionApproval(root, target.Conversation.Id, primaryId, primaryOperation, id,
                         candidate.Turn, candidate.Reasons, preview!);
-                    var reply = await mailbox.RequestAsync<RelatedRevisionApprovalReply>("revisionApproval", approval, TimeSpan.FromMinutes(2), cancellation);
+                    // User reading and writing time is not part of the model's response deadline.
+                    activeBudget -= Stopwatch.GetElapsedTime(activeStart);
+                    limit.CancelAfter(Timeout.InfiniteTimeSpan);
+                    RelatedRevisionApprovalReply reply;
+                    try
+                    {
+                        reply = await mailbox.RequestAsync<RelatedRevisionApprovalReply>(
+                            "revisionApproval", approval, Timeout.InfiniteTimeSpan, cancellation);
+                    }
+                    finally
+                    {
+                        activeStart = Stopwatch.GetTimestamp();
+                        limit.CancelAfter(activeBudget > TimeSpan.Zero ? activeBudget : TimeSpan.Zero);
+                    }
                     if (!reply.Ok) throw new InvalidOperationException(reply.Error ?? "编辑器没有确认本轮改稿。");
+                    if (reply.Text == "feedback")
+                    {
+                        var opinion = ValidateDraft(Required(reply.Feedback, "feedback")).Trim();
+                        if (opinion.Length == 0) throw new InvalidOperationException("审批意见为空，尚未写回原回答。");
+                        if (bearer.Length > 0 && opinion.Contains(bearer, StringComparison.Ordinal))
+                            throw new InvalidOperationException("审批意见含有连接密钥，尚未写回原回答。");
+                        return "尚未保存。请根据用户的意见调整后重新提交：" + opinion;
+                    }
                     approved = reply.Text == "approved";
                     if (!approved)
                     {

@@ -415,6 +415,8 @@ AI 回答可以显示项目相对路径、本地文件地址和 HTTP 图片。�
 
 在同一会话中，已经判题的早期练习仍可整理和请 AI 润色。改稿保留原有作答控件、以往提交与判题记录；后面的同轮确认作答和主输入框草稿不随改稿改变。原答、手动整理和 AI 改稿依次记入该练习所属轮次。 [练习、判题、同轮确认和改稿的回环复测](../tests/TeXeed.Mac.Tests/ai_practice_bridge.py)
 
+执行前询问的改稿窗口沿用[审批交互](ai-workspace.md#连接与会话)。初次打开由项目窗口拥有，窗口本身先获得焦点，不预选授权动作。原轮及连带轮次都可提交其他意见。拟稿预览使用应用附带的 Cascadia Code Regular；可用的 Microsoft YaHei UI 作为预览的中文后备字体，不随 Mac 应用分发。[KUMA 功能与审批复测](../tests/performance-baselines/macos-ai-revision-approval-20261207/)
+
 「等待你确认答案」在当前轮页脚，同一行依次显示确认和结束按钮。确认后焦点回工作区，同一页脚切换为等待或生成状态，题目和其他草稿不换位置。[KUMA 坐标及原生回环复测](../tests/performance-baselines/macos-ai-practice-footer-20261207/)
 
 练习的「添加附件」按钮显示当前选择、提交或上次提交的项数。悬停可查看用途、待发送和未勾选的具体文件。发送只携带仍勾选的项，解锁和重开保留上一份提交记录。从该控件点按或右键均可上传文件、引用文件或引用文件夹。 [练习附件复测](../tests/performance-baselines/macos-ai-practice-attachment-state-20261206/)

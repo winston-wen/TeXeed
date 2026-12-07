@@ -2634,3 +2634,9 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### AI 阅读区的转义、换行与参考字体（macOS）
 
 构建 161 只投影解析器确定的语法范围，不改会话 Markdown、选区来源或草稿。普通与硬换行共用正文行框；同行源码中的行间公式各侧为普通段间距。876／450 DIP 的深浅主题与 KUMA 对照了实际分行、超链接起点及选区纯文字。TeX 使用从 KUMA 导入的等版字体时，矢量 viewBox 和 TeX 盒读数相同。按需直接打开私有字体，无注册操作或额外常驻控件。[夹具、精确读数与交错配对](../tests/performance-baselines/macos-ai-reading-lexical-20261207/)
+
+### macOS 改稿审批窗口
+
+使用同一合成会话、相同两次审批和回环服务，交替比较构建 161 的双按钮 sheet 与独立审批窗。首次审批显示的七对中位差为 +3.03 ms，原轮到达阅读区 +18.52 ms，连带轮复核结束 +60.88 ms。主窗可见控件仍为 25，审批窗的可见视图和子控件从 21 降到 14。结束后 520 ms 净在用堆增加 1,408,704 B；该值包含 AppKit / 字体缓存，不能读成单窗控件或某个字体的分配量。折叠时不创建源码预览、行号或意见输入。 [逐对样本](../tests/performance-baselines/macos-ai-revision-approval-20261207/appkit-ask-paired.json) · [KUMA 与 AppKit 客户区、意见往返](../tests/performance-baselines/macos-ai-revision-approval-20261207/)
+
+同一夹具切到「完全访问」、不打开审批窗时，五对对照的净在用堆中位差为 −4,192 B，主窗控件仍同为 25；总耗时配对差 +62.91 ms，与审批场景同量级，不能视为审批窗造成的额外耗时。堆增量只在实际打开两次审批窗的路径出现。旧版 sheet 在离屏探针里用与旧回归一致的挂接替身，新窗走真实 AppKit 子窗；读数用于区分会话主路径与审批路径，不是窗口服务器的独立分配账单。 [完全访问逐对样本](../tests/performance-baselines/macos-ai-revision-approval-20261207/appkit-full-paired.json)

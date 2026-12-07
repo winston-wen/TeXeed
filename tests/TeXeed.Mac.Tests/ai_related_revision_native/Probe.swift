@@ -21,14 +21,21 @@ import AppKit
     private static let original = "因此约定 $x=1$。"
     private static let latest = "因此约定 $x=2$。"
 
-    static func main() async {
-        do {
-            let result = try await run()
-            print(String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self))
-        } catch {
-            FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
-            exit(1)
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        Task {
+            do {
+                let result = try await run()
+                let data = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
+                print(String(decoding: data, as: UTF8.self))
+                exit(0)
+            } catch {
+                FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+                exit(1)
+            }
         }
+        app.run()
     }
 
     private static func run() async throws -> [String: Any] {
@@ -36,12 +43,11 @@ import AppKit
         let root = args[1], phase = args[2], childID = args[3]
         let before = args.contains("--before")
         let reopen = args.contains("--reopen")
-        let model = NSApplication.shared
-        model.setActivationPolicy(.prohibited)
         let foreground = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let window = HiddenRevisionWindow(contentRect: NSRect(x: -4500, y: 50, width: 970, height: reopen ? 350 : 710),
             styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: window.contentView!.bounds)
+        if ProcessInfo.processInfo.environment["TEXEED_APPROVAL_LIGHT"] == "1" { pane.applyTheme(dark: false) }
         window.contentView = pane
         let controller = AIWorkspaceController(view: pane, window: window)
         controller.show(root: root)
@@ -58,7 +64,7 @@ import AppKit
             let child = try require(snapshot.conversations.first { $0.id == childID }, "Child missing")
             try check(parent.turns.count == 3 && parent.turns[0].answer.contains(latest) && parent.turns[2].answer == "独立结论保持原样。",
                       "Unexpected primary, unrelated answer or extra turns")
-            let expected = !before && ["full", "ask", "draft"].contains(phase) ? latest : original
+            let expected = !before && ["full", "ask", "draft", "feedback"].contains(phase) ? latest : original
             try check(parent.turns[1].answer.contains(expected) && parent.turns[1].answer.contains(#"\eqref{1:a}"#), "Dependent conclusion or cross-turn reference changed unexpectedly")
             try check(child.branchAnchor?.previewSource == "x=1" && child.draft == "保留子会话草稿",
                       "Child source snapshot or draft changed")
@@ -119,27 +125,147 @@ import AppKit
         }
 
         try await until("initial reading and writer ready") { reader.string.contains("独立结论保持原样") && composer.isEditable }
-        window.makeFirstResponder(composer)
+        _ = window.makeFirstResponder(composer)
         composer.insertText(instruction, replacementRange: NSRange(location: 0, length: composer.string.utf16.count))
         try await until("native send ready") { button("发送", in: pane)?.isEnabled == true }
         let startHeap = heap()
         let start = DispatchTime.now().uptimeNanoseconds
         try require(button("发送", in: pane), "Native send missing").performClick(nil)
         var approvals: [String] = []
+        var approvalLayout: [[String: Any]] = []
         var primaryPublished: Double?
-        let asks = ["ask", "deny", "permission", "version"].contains(phase)
+        var approvalReady: Double?
+        var approvalControls = 0
+        let asks = ["ask", "deny", "close", "permission", "version", "feedback"].contains(phase)
+        func key(_ code: UInt16, _ characters: String, flags: NSEvent.ModifierFlags = [], in approval: NSWindow) throws {
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: approval.windowNumber,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code),
+                "Could not synthesize approval keyboard input")
+            approval.sendEvent(event)
+        }
+        func approvalWindow() -> NSWindow? {
+            window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.RevisionApproval" } ?? window.attachedSheet
+        }
+        func recordLayout(_ stage: String, _ approval: NSWindow, screenshot: Bool = false) throws {
+            let content = try require(approval.contentView, "Missing approval client")
+            let positions = views(content).compactMap { child -> [String: Any]? in
+                let id = child.accessibilityIdentifier()
+                let label = (child as? NSButton)?.title ?? (id.hasPrefix("TeXeed.AI.RevisionApproval.") ? id : "")
+                guard !child.isHiddenOrHasHiddenAncestor, !label.isEmpty else { return nil }
+                let rect = child.convert(child.bounds, to: content)
+                return ["label": label, "box": [rect.minX, content.isFlipped ? rect.minY : content.bounds.height-rect.maxY,
+                                               rect.width, rect.height]]
+            }
+            approvalLayout.append(["stage": stage, "size": [content.bounds.width, content.bounds.height],
+                                   "windowTop": approval.frame.maxY, "windowLeft": approval.frame.minX, "controls": positions])
+            if screenshot, let path = ProcessInfo.processInfo.environment["TEXEED_APPROVAL_CAPTURE_DIR"],
+               let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+                content.cacheDisplay(in: content.bounds, to: rep)
+                try rep.representation(using: .png, properties: [:])?.write(to:
+                    URL(fileURLWithPath: path, isDirectory: true).appendingPathComponent(stage + ".png"))
+            }
+        }
+        func awaitApproval(_ kind: String, replacing old: NSWindow? = nil) async throws -> NSWindow {
+            try await until("\(kind) confirmation presented") { approvalWindow().map { $0 !== old } == true }
+            let approval = try require(approvalWindow(), "Missing \(kind) approval")
+            let content = try require(approval.contentView, "Missing \(kind) approval content")
+            content.layoutSubtreeIfNeeded()
+            if approvalReady == nil {
+                approvalReady = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                approvalControls = views(content).count { !$0.isHiddenOrHasHiddenAncestor }
+            }
+            if approval !== window.attachedSheet {
+                let text = kind == "primary" ? "AI 请求把整理稿保存到第 1 轮。" : "AI 请求连带修改第 2 轮。"
+                try check(approval.parent === window && approval.title == "允许修改会话正文？" &&
+                          texts(content).contains { $0.hasPrefix(text) } &&
+                          !(approval.firstResponder is NSButton) && approval.defaultButtonCell == nil,
+                          "Wrong owner, question or default authorization")
+                try recordLayout(kind, approval)
+            }
+            return approval
+        }
+        func click(_ name: String, in approval: NSWindow) throws {
+            try require(button(name, in: try require(approval.contentView, "No approval content")), "No approval button \(name)").performClick(nil)
+        }
+        func decide(_ allow: Bool, in approval: NSWindow) throws {
+            if approval === window.attachedSheet { window.endSheet(approval, returnCode: allow ? .alertFirstButtonReturn : .alertSecondButtonReturn) }
+            else { try click(allow ? "同意修改" : "拒绝", in: approval) }
+        }
+        func enterOpinion(_ note: String, in approval: NSWindow) throws {
+            let content = try require(approval.contentView, "Missing approval body")
+            let isPrimary = note == "主审批意见"
+            if isPrimary { try recordLayout("collapsed", approval, screenshot: true) }
+            let windowKeys: [(UInt16, String)] = [(36, "\r"), (49, " "), (53, "\u{1b}")]
+            for (code, chars) in windowKeys {
+                try key(code, chars, in: approval)
+                try check(approvalWindow() === approval && !(approval.firstResponder is NSButton),
+                          "Unfocused Enter, Space or Escape did something")
+            }
+            for label in ["查看拟保存的正文", "拒绝", "同意修改", "其他意见"] {
+                try key(48, "\t", in: approval)
+                try check((approval.firstResponder as? NSButton)?.title == label, "Tab did not focus \(label)")
+            }
+            try key(48, "\u{19}", flags: .shift, in: approval)
+            try check((approval.firstResponder as? NSButton)?.title == "同意修改", "Reverse Tab order differed")
+            try key(48, "\t", in: approval)
+            try key(48, "\t", in: approval)
+            try key(36, "\r", in: approval)
+            let preview = try require(views(content).compactMap { $0 as? NSTextView }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.RevisionApproval.Preview"
+            }, "The proposed source does not have a read-only preview")
+            try check(!preview.isEditable && preview.string.contains("x=2"), "Wrong proposed source")
+            if isPrimary { try recordLayout("expanded", approval, screenshot: true) }
+            try key(49, " ", in: approval)
+            try check(preview.isHiddenOrHasHiddenAncestor, "Space did not collapse the proposed text")
+            try key(49, " ", in: approval)
+            try check(!preview.isHiddenOrHasHiddenAncestor, "Space did not expand the proposed text")
+            _ = approval.makeFirstResponder(preview)
+            try key(48, "\t", in: approval)
+            try check(approval.firstResponder === preview, "Tab left read-only source")
+            try click("其他意见", in: approval)
+            let text = try require(views(content).compactMap { $0 as? NSTextView }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.RevisionApproval.Feedback"
+            }, "No editable feedback")
+            let scroller = try require(text.enclosingScrollView, "Feedback missing nested scroll view")
+            try check(approval.firstResponder === text && text.isEditable, "Feedback is not focused")
+            try check(abs(scroller.frame.height - 78) < 1, "Empty feedback does not use its 80-point minimum including border")
+            try click("提交", in: approval)
+            try check(approvalWindow() === approval && approval.firstResponder === text, "Blank submission closed the approval")
+            let overflows = Array(repeating: "多行审批意见", count: 18).joined(separator: "\n")
+            text.insertText(overflows, replacementRange: text.selectedRange())
+            content.layoutSubtreeIfNeeded()
+            try check(abs(scroller.frame.height - 158) < 1 && text.frame.height > scroller.contentSize.height,
+                      "Feedback does not cap at 160 pt or scroll independently: \(scroller.frame) / \(text.frame)")
+            if isPrimary { try recordLayout("feedback-overflow", approval, screenshot: true) }
+            text.insertText("", replacementRange: NSRange(location: 0, length: text.string.utf16.count))
+            try check(abs(scroller.frame.height - 78) < 1, "Feedback did not shrink after deleting overflow")
+            func enter(_ modifiers: NSEvent.ModifierFlags) throws {
+                let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: approval.windowNumber,
+                    context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36), "No Return event")
+                text.keyDown(with: event)
+            }
+            text.insertText(note, replacementRange: text.selectedRange())
+            try enter([])
+            text.insertText("换行保留", replacementRange: text.selectedRange())
+            try check(text.string == note + "\n换行保留", "Plain Enter did not insert one newline")
+            if isPrimary { try recordLayout("feedback-multiline", approval, screenshot: true) }
+            try enter(.control)
+        }
         if asks {
-            try await until("primary confirmation presented") { window.attachedSheet?.contentView != nil }
-            let sheet = try require(window.attachedSheet, "Missing primary confirmation")
-            let content = try require(sheet.contentView, "Missing primary confirmation view")
-            try check(texts(content).contains("确认写回改稿"), "Wrong first approval prompt")
+            var first = try await awaitApproval("primary")
+            if phase == "feedback" {
+                let previous = first
+                try enterOpinion("主审批意见", in: first)
+                first = try await awaitApproval("primary", replacing: previous)
+                let pending = try await revision(root, "a1")
+                try check(pending.history?.isEmpty != false, "Primary feedback authorized a write")
+                approvals.append("primary-feedback")
+            }
             approvals.append("primary")
-            window.endSheet(sheet, returnCode: .alertFirstButtonReturn)
-            try await until("related turn has its own confirmation") { window.attachedSheet?.contentView != nil }
-            let related = try require(window.attachedSheet, "Missing related confirmation")
-            let body = try require(related.contentView, "Missing related confirmation view")
-            try check(texts(body).contains("确认连带改稿 · 第 2 轮"), "Wrong affected turn or reused primary confirmation")
-            approvals.append("related-2")
+            try decide(true, in: first)
+            var related = try await awaitApproval("related-2", replacing: first)
             let primary = try await revision(root, "a1")
             let pending = try await revision(root, "a2")
             try check(primary.history?.last?.source?.contains(latest) == true && pending.history?.isEmpty != false,
@@ -160,8 +286,18 @@ import AppKit
                 let parts = row.parts + [.init(kind: "text", value: " 另一个窗口的手稿。")]
                 change.revisionChanges = [.init(row: row.id, position: "replace", paragraphs: [.init(level: row.level, parts: parts)])]
                 let _: AIRevision = try await Bridge.required(change)
+            } else if phase == "feedback" {
+                let previous = related
+                try enterOpinion("连带审批意见", in: related)
+                related = try await awaitApproval("related-2", replacing: previous)
+                let afterFeedback = try await revision(root, "a2")
+                try check(afterFeedback.history?.isEmpty != false && afterFeedback.version == pending.version,
+                          "Related feedback changed the target without approval")
+                approvals.append("related-feedback")
             }
-            window.endSheet(related, returnCode: phase == "deny" ? .alertSecondButtonReturn : .alertFirstButtonReturn)
+            approvals.append("related-2")
+            if phase == "close" { related.performClose(nil) }
+            else { try decide(phase != "deny", in: related) }
         }
         try await until("AI write-back completed") {
             let values = texts(pane)
@@ -176,11 +312,12 @@ import AppKit
         let settledHeap = heap() - startHeap
         let controls = views(pane).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
         try await checkBook()
-        try check(window.attachedSheet == nil && foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier,
-                  "A sheet remained or another app was activated")
+        try check(approvalWindow() == nil && foreground == NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                  "An approval remained or another app was activated")
         let primary = try await revision(root, "a1")
         let related = try await revision(root, "a2")
-        return ["approvals": approvals, "elapsedMilliseconds": elapsed, "visiblePrimaryMilliseconds": primaryPublished ?? elapsed,
+        return ["approvals": approvals, "approvalLayout": approvalLayout, "elapsedMilliseconds": elapsed, "visiblePrimaryMilliseconds": primaryPublished ?? elapsed,
+                "approvalReadyMilliseconds": approvalReady ?? 0, "approvalVisibleControls": approvalControls,
                 "netLiveHeapAt520ms": settledHeap, "visibleControls": controls, "primaryHistory": primary.history?.count ?? 0,
                 "relatedHistory": related.history?.count ?? 0, "foregroundUnchanged": true]
     }

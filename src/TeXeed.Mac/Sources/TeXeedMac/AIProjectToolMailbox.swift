@@ -30,6 +30,15 @@ struct AIRelatedRevisionApproval: AIHostRequest, Sendable {
     let preview: String
 }
 
+enum AIRevisionDecision {
+    case approve, deny, feedback(String)
+}
+
+struct AIRevisionApprovalNote: Encodable {
+    let preview: String
+    let text: String
+}
+
 struct AIProjectInventory: Encodable, Sendable {
     let mainFile: String
     let engine: String
@@ -42,10 +51,12 @@ struct AIProjectToolReply: Encodable, Sendable {
     let text: String?
     let error: String?
     let projectInventory: AIProjectInventory?
+    let feedback: String?
 
-    static func success(_ text: String? = nil) -> Self { .init(ok: true, text: text, error: nil, projectInventory: nil) }
-    static func inventory(_ value: AIProjectInventory) -> Self { .init(ok: true, text: nil, error: nil, projectInventory: value) }
-    static func failure(_ message: String) -> Self { .init(ok: false, text: nil, error: message, projectInventory: nil) }
+    static func success(_ text: String? = nil) -> Self { .init(ok: true, text: text, error: nil, projectInventory: nil, feedback: nil) }
+    static func inventory(_ value: AIProjectInventory) -> Self { .init(ok: true, text: nil, error: nil, projectInventory: value, feedback: nil) }
+    static func failure(_ message: String) -> Self { .init(ok: false, text: nil, error: message, projectInventory: nil, feedback: nil) }
+    static func revisionFeedback(_ text: String) -> Self { .init(ok: true, text: "feedback", error: nil, projectInventory: nil, feedback: text) }
 }
 
 @MainActor final class AIProjectToolMailbox {
@@ -73,9 +84,13 @@ struct AIProjectToolReply: Encodable, Sendable {
 
     @discardableResult
     func acceptRevision(_ progress: BridgeProgress,
-                        decide: @escaping @MainActor (AIRelatedRevisionApproval) async throws -> Bool) -> Bool {
+                        decide: @escaping @MainActor (AIRelatedRevisionApproval) async throws -> AIRevisionDecision) -> Bool {
         accept(progress, event: "revisionApproval") { request in
-            try await .success(decide(request) ? "approved" : "denied")
+            switch try await decide(request) {
+            case .approve: return .success("approved")
+            case .deny: return .success("denied")
+            case let .feedback(text): return .revisionFeedback(text)
+            }
         }
     }
 

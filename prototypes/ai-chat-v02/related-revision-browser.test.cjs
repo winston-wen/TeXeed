@@ -61,22 +61,22 @@ async function exercise(browser, permission, deny) {
 
     await page.locator('#composer').fill(instruction);
     await click(page.locator('#send'));
-    const dialog = page.getByRole('dialog', { name: 'AI 改稿 · 原型模拟' });
+    const dialog = page.getByRole('dialog', { name: '允许修改会话正文？' });
     const snapshots = () => page.evaluate(id => {
       const turns = state.conversations.find(c => c.id === id).turns;
       return turns.map(turn => ({ source: window.turnRevision.snapshot(turn), author: turn.readingRevisions?.at(-1)?.author,
         count: turn.readingRevisions?.length ?? 0, draft: turn.readingRevisionDraft }));
     }, parent);
     if (permission === '执行前询问') {
-      assert.match(await dialog.locator('.revision-feedback').innerText(), /第 1 轮/);
+      assert.match(await dialog.locator('.revision-approval-question').innerText(), /第 1 轮/);
       assert.deepEqual((await snapshots()).slice(0, 2).map(turn => turn.source), [primary, dependent]);
       await click(dialog.getByRole('button', { name: '同意修改' }));
-      assert.match(await dialog.locator('.revision-feedback').innerText(), /连带修改第 2 轮/);
+      assert.match(await dialog.locator('.revision-approval-question').innerText(), /连带修改第 2 轮/);
       const afterPrimary = await snapshots();
       assert.deepEqual(afterPrimary.slice(0, 2).map(turn => turn.count), [1, 0]);
       assert.match(afterPrimary[0].source, /\$x=2\$.*\$\$x=2\\label\{a\}\\tag\{1\}\$\$/s);
       assert.equal(afterPrimary[1].source, dependent);
-      await click(dialog.getByText('查看拟保存正文', { exact: true }));
+      await click(dialog.getByText('查看拟保存的正文', { exact: true }));
       assert.equal(await dialog.locator('pre').innerText(), dependent.replace('$x=1$', '$x=2$'));
       await click(dialog.getByRole('button', { name: deny ? '拒绝' : '同意修改' }));
     }
@@ -122,6 +122,66 @@ async function exercise(browser, permission, deny) {
   }
 }
 
+async function feedbackBeforeApproval(browser) {
+  const page = await browser.newPage({ viewport: { width: 970, height: 790 } });
+  page.setDefaultTimeout(5000);
+  try {
+    await page.addInitScript(() => {
+      const key = 'texeed-ai-baseline-v02-test';
+      if (localStorage.getItem(key)) return;
+      const chat = {id: 'fixture-opinion', title: '审批意见', draft: '', turns: [], entries: [], permission: '执行前询问', next: 1};
+      localStorage.setItem(key, JSON.stringify({active: chat.id, conversations: [chat], sampleHistoryVersion: 1,
+        visualMediaVersion: 1, events: []}));
+    });
+    await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?test=1');
+    await page.evaluate(() => {
+      const chat = current();
+      chat.turns = [{ id: 'opinion-source', question: '原问题', answer: '旧说明留其余内容。', segments: [],
+        sentAt: '2026-12-07T00:00:00Z', answeredAt: '2026-12-07T00:00:03Z', incomplete: false }];
+      chat.permission = '执行前询问';
+      chat.draft = '';
+      chat.entries = [];
+      renderConversation();
+    });
+    const approval = page.getByRole('dialog', { name: '允许修改会话正文？' });
+    const source = () => page.evaluate(() => window.turnRevision.snapshot(current().turns[0]));
+    await page.locator('#composer').fill('请改写第 1 轮：把「旧说明」改为「第一版」');
+    await page.locator('#send').click();
+    try { await approval.waitFor(); }
+    catch (error) {
+      error.message += '\n' + JSON.stringify(await page.evaluate(() => ({
+        status: document.getElementById('status').textContent,
+        dialogs: [...document.querySelectorAll('dialog[open]')].map(node => node.innerText),
+        permission: current().permission, turns: current().turns.map(turn => [turn.id, turn.question, turn.answer])
+      })));
+      throw error;
+    }
+    assert.equal(await approval.evaluate(node => node.querySelector('.revision-approval-body') === document.activeElement), true);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'SUMMARY');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), '拒绝');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), '同意修改');
+    assert.equal(await source(), '旧说明留其余内容。');
+    await approval.getByRole('button', { name: '其他意见' }).click();
+    const editor = approval.getByRole('textbox', { name: '其他意见' });
+    assert.equal(await editor.evaluate(el => document.activeElement === el), true);
+    await approval.getByRole('button', { name: '提交' }).click();
+    assert.equal(await editor.evaluate(el => document.activeElement === el), true);
+    await editor.fill('把「旧说明」改为「第二版」');
+    await page.keyboard.press('Enter');
+    assert.match(await editor.inputValue(), /\n$/);
+    await page.keyboard.press('Control+Enter');
+    await approval.getByText('查看拟保存的正文').click();
+    assert.equal(await approval.locator('pre').innerText(), '第二版留其余内容。');
+    assert.equal(await source(), '旧说明留其余内容。');
+    await approval.getByRole('button', { name: '同意修改' }).click();
+    assert.equal(await source(), '第二版留其余内容。');
+    assert.equal(await page.evaluate(() => current().turns[0].readingRevisions.length), 1);
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, args: [
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'
@@ -130,6 +190,7 @@ async function exercise(browser, permission, deny) {
     await exercise(browser, '完全访问', false);
     await exercise(browser, '执行前询问', false);
     await exercise(browser, '执行前询问', true);
+    await feedbackBeforeApproval(browser);
     console.log('PASS sequential related revision, independent refusals, unchanged drafts and frozen branch context');
   } finally {
     await browser.close();

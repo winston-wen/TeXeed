@@ -8,7 +8,7 @@ TeXeed uses the following separately licensed components. TeX distributions are 
 | Markdig | 1.1.1 | BSD-2-Clause | https://github.com/xoofx/markdig |
 | KaTeX | 0.16.25 | MIT | https://github.com/KaTeX/KaTeX |
 | IBM Plex Sans | 3.005 | OFL-1.1 | https://github.com/IBM/plex |
-| Cascadia Mono | 2407.024 | OFL-1.1 | https://github.com/microsoft/cascadia-code/releases/tag/v2407.24 |
+| Cascadia Code and Cascadia Mono | 2407.024 | OFL-1.1 | https://github.com/microsoft/cascadia-code/releases/tag/v2407.24 |
 | WpfMath / XamlMath.Shared | 2.1.0 | MIT; embedded fonts: Knuth License and OFL-1.1 | https://github.com/ForNeVeR/xaml-math |
 | GitHub Light Default palette (adapted from GitHub Theme) | 6.3.5 | MIT | https://github.com/primer/github-vscode-theme |
 | PDFiumCore | 155.0.8057 | Apache-2.0 | https://github.com/Dtronix/PDFiumCore |
@@ -28,7 +28,7 @@ Exact transitive versions are recorded in `packages.lock.json`. Redistribution n
 Emoji artwork attribution and license texts are included in `Assets/Emoji` in the published application. The sprites are resized and combined from the Google- and Twitter-specific clean sheets.
 
 IBM Plex Sans and its license are included in `Assets/Fonts` in the published application.
-Cascadia Mono and its license are included with the AI prototype and in `Assets/Fonts` in the macOS application.
+Cascadia Code, Cascadia Mono and their license are included with the AI prototype and in `Assets/Fonts` in the macOS application.
 
 The optional macOS reference font import uses unmodified Sarasa Gothic 1.0.40 and Adobe Source Han Serif 1.001, both under the SIL Open Font License 1.1. The installer copies their [Sarasa Gothic](licenses/Sarasa-Gothic-OFL.txt) and [Source Han Serif](licenses/Source-Han-Serif-OFL.txt) license texts. The font files are not bundled.
 

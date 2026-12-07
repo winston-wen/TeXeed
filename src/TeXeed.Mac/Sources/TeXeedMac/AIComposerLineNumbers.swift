@@ -11,6 +11,8 @@ import CoreText
     var paper = NSColor.textBackgroundColor
     var minimumLineNumbers = 3
     var labelFont: NSFont?
+    var labelEndInset: CGFloat = 6
+    var trailingRule: NSColor?
     private var starts = [0]
 
     struct Label {
@@ -59,7 +61,7 @@ import CoreText
             let label = "\(index + 1)" as NSString
             let size = label.size(withAttributes: [.font: font])
             let y = convert(NSPoint(x: 0, y: origin.y + fragment.minY + baseline), from: editor).y
-            let left = ruleThickness - 6 - size.width
+            let left = ruleThickness - labelEndInset - size.width
             let top = isFlipped ? y - font.ascender : y + font.descender
             labels.append(Label(number: index + 1, frame: NSRect(x: left, y: top, width: size.width, height: size.height),
                                 baseline: NSPoint(x: left, y: y)))
@@ -100,6 +102,15 @@ import CoreText
     override func drawHashMarksAndLabels(in rect: NSRect) {
         paper.setFill()
         rect.intersection(bounds).fill()
+        if let trailingRule {
+            let path = NSBezierPath()
+            path.move(to: NSPoint(x: ruleThickness - 2.5, y: 0))
+            path.line(to: NSPoint(x: ruleThickness - 2.5, y: bounds.height))
+            path.setLineDash([0.5, 1.5], count: 2, phase: 0)
+            path.lineWidth = 0.5
+            trailingRule.setStroke()
+            path.stroke()
+        }
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
         let direction: CGFloat = isFlipped ? -1 : 1

@@ -94,9 +94,10 @@ module.exports=async function checkAnnotationRevision(page){
    await receipt.scrollIntoViewIfNeeded();await receipt.screenshot({path:path.join(dir,'annotated-revision.png')});
  }
  await setup('执行前询问');await attach(source,'请把「d=b-a」改为「d=b+a」');await page.locator('#send').click();
- assert.match(await dialog.locator('.revision-feedback').innerText(),/允许 AI 修改第 9 轮/);
+ const approval=page.getByRole('dialog',{name:'允许修改会话正文？'});
+ assert.match(await approval.locator('.revision-approval-question').innerText(),/第 9 轮/);
  assert.deepEqual((await histories()).filter(Boolean),[]);
- await dialog.getByRole('button',{name:'拒绝'}).click();
+ await approval.getByRole('button',{name:'拒绝'}).click();
  assert.match(await receipt.locator('.answer').innerText(),/拒绝/);assert.equal(await receipt.locator('.source-updated').count(),0);
  await setup('只读');await attach(source,'请把「d=b-a」改为「d=b+a」');await page.locator('#send').click();
  assert.match(await receipt.locator('.answer').innerText(),/只读/);assert.deepEqual((await histories()).filter(Boolean),[]);

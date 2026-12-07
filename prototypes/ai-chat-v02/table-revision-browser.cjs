@@ -84,11 +84,12 @@ module.exports=async function checkTableRevision(page){
   await submit(page,'把「'+intro+'」改为「'+newTable+'」');await dialog.waitFor({state:'hidden'});
   assert.equal(await table.locator('td').count(),4);
   await setup(page,'执行前询问');
+  const approval=page.getByRole('dialog',{name:'允许修改会话正文？'});
   dialog=await openWriter(page);await submit(page,'把「要求攻击者输出什么」改为「攻击者求解什么」');
-  assert.deepEqual(await getRevisions(page),[]);await dialog.getByRole('button',{name:'拒绝'}).click();
+  assert.deepEqual(await getRevisions(page),[]);await approval.getByRole('button',{name:'拒绝'}).click();
   assert((await snapshot(page)).includes(oldTable));
   dialog=await openWriter(page);await submit(page,'把「要求攻击者输出什么」改为「攻击者求解什么」');
-  await dialog.getByRole('button',{name:'同意修改'}).click();assert((await snapshot(page)).includes('攻击者求解什么'));
+  await approval.getByRole('button',{name:'同意修改'}).click();assert((await snapshot(page)).includes('攻击者求解什么'));
   await setup(page,'只读');await openWriter(page);await submit(page,'把「原列甲」改为「新」');assert.deepEqual(await getRevisions(page),[]);assert.match(await page.locator('#status').innerText(),/只读/);
   await setup(page,'完全访问',oldTable.replace('原列甲','{{text:answer}}'));
   dialog=await openWriter(page);await submit(page,'把「{{text:answer}}」改为「其他」');

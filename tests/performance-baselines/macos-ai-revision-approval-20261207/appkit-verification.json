@@ -1,0 +1,1391 @@
+{
+  "dark": {
+    "clientGeometry": {
+      "collapsed": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            148
+          ],
+          [
+            687,
+            148
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              108
+            ],
+            [
+              20,
+              20,
+              647,
+              108
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              27
+            ],
+            [
+              20,
+              51.5,
+              647,
+              27
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              90.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              90.5,
+              236,
+              37.5
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              94.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              94.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              94.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      },
+      "expanded": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            238
+          ],
+          [
+            687,
+            238
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              198
+            ],
+            [
+              20,
+              20,
+              647,
+              198
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              117
+            ],
+            [
+              20,
+              51.5,
+              647,
+              117
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "PreviewPane": [
+            [
+              21,
+              77.5,
+              645,
+              90
+            ],
+            [
+              21,
+              77.5,
+              645,
+              90
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      },
+      "feedback-overflow": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            451.5
+          ],
+          [
+            687,
+            451
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              411
+            ],
+            [
+              20,
+              20,
+              647,
+              411
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              117
+            ],
+            [
+              20,
+              51.5,
+              647,
+              117
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "PreviewPane": [
+            [
+              21,
+              77.5,
+              645,
+              90
+            ],
+            [
+              21,
+              77.5,
+              645,
+              90
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ]
+          ],
+          "Opinion": [
+            [
+              20,
+              230,
+              647,
+              201
+            ],
+            [
+              20,
+              230,
+              647,
+              201
+            ]
+          ],
+          "提交": [
+            [
+              607,
+              398,
+              60,
+              33
+            ],
+            [
+              607,
+              398,
+              60,
+              33
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0.5,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      },
+      "feedback-multiline": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            371.5
+          ],
+          [
+            687,
+            371
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              331
+            ],
+            [
+              20,
+              20,
+              647,
+              331
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              117
+            ],
+            [
+              20,
+              51.5,
+              647,
+              117
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "PreviewPane": [
+            [
+              21,
+              77.5,
+              645,
+              90
+            ],
+            [
+              21,
+              77.5,
+              645,
+              90
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ]
+          ],
+          "Opinion": [
+            [
+              20,
+              230,
+              647,
+              121
+            ],
+            [
+              20,
+              230,
+              647,
+              121
+            ]
+          ],
+          "提交": [
+            [
+              607,
+              318,
+              60,
+              33
+            ],
+            [
+              607,
+              318,
+              60,
+              33
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0.5,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      }
+    },
+    "approvalSequence": [
+      "primary-feedback",
+      "primary",
+      "related-feedback",
+      "related-2"
+    ],
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "isolatedForegroundUnchanged": true,
+    "phases": {
+      "full": {
+        "approvals": [],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "reopenedLatestPrimaryFromOriginalBranch": true,
+        "persistedReplayNoNewWrite": true,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 6
+      },
+      "ask": {
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "reopenedLatestPrimaryFromOriginalBranch": true,
+        "persistedReplayNoNewWrite": true,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 6
+      },
+      "deny": {
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 0,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 6
+      },
+      "close": {
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 0,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 6
+      },
+      "permission": {
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 0,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 6
+      },
+      "version": {
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 6
+      },
+      "skip": {
+        "approvals": [],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 0,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 4
+      },
+      "draft": {
+        "approvals": [],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 3,
+        "reopenedLatestPrimaryFromOriginalBranch": true,
+        "persistedReplayNoNewWrite": true,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 6
+      },
+      "feedback": {
+        "approvals": [
+          "primary-feedback",
+          "primary",
+          "related-feedback",
+          "related-2"
+        ],
+        "foregroundUnchanged": true,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "reopenedLatestPrimaryFromOriginalBranch": true,
+        "persistedReplayNoNewWrite": true,
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 7
+      }
+    }
+  },
+  "light": {
+    "clientGeometry": {
+      "collapsed": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            148
+          ],
+          [
+            687,
+            148
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              108
+            ],
+            [
+              20,
+              20,
+              647,
+              108
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              27
+            ],
+            [
+              20,
+              51.5,
+              647,
+              27
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              90.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              90.5,
+              236,
+              37.5
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              94.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              94.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              94.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      },
+      "expanded": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            238
+          ],
+          [
+            687,
+            238
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              198
+            ],
+            [
+              20,
+              20,
+              647,
+              198
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              117
+            ],
+            [
+              20,
+              51.5,
+              647,
+              117
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "PreviewPane": [
+            [
+              21,
+              77.5,
+              645,
+              90
+            ],
+            [
+              21,
+              77.5,
+              645,
+              90
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      },
+      "feedback-overflow": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            451.5
+          ],
+          [
+            687,
+            451
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              411
+            ],
+            [
+              20,
+              20,
+              647,
+              411
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              117
+            ],
+            [
+              20,
+              51.5,
+              647,
+              117
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "PreviewPane": [
+            [
+              21,
+              77.5,
+              645,
+              90
+            ],
+            [
+              21,
+              77.5,
+              645,
+              90
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ]
+          ],
+          "Opinion": [
+            [
+              20,
+              230,
+              647,
+              201
+            ],
+            [
+              20,
+              230,
+              647,
+              201
+            ]
+          ],
+          "提交": [
+            [
+              607,
+              398,
+              60,
+              33
+            ],
+            [
+              607,
+              398,
+              60,
+              33
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0.5,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      },
+      "feedback-multiline": {
+        "clientDIP_Windows_AppKit": [
+          [
+            687,
+            371.5
+          ],
+          [
+            687,
+            371
+          ]
+        ],
+        "bboxDIP_Windows_AppKit": {
+          "Stack": [
+            [
+              20,
+              20,
+              647,
+              331
+            ],
+            [
+              20,
+              20,
+              647,
+              331
+            ]
+          ],
+          "Question": [
+            [
+              20,
+              20,
+              647,
+              17.5
+            ],
+            [
+              20,
+              20,
+              647,
+              17.5
+            ]
+          ],
+          "Detail": [
+            [
+              20,
+              51.5,
+              647,
+              117
+            ],
+            [
+              20,
+              51.5,
+              647,
+              117
+            ]
+          ],
+          "查看拟保存的正文": [
+            [
+              21,
+              52.5,
+              645,
+              25
+            ],
+            [
+              21,
+              52.5,
+              645,
+              25
+            ]
+          ],
+          "PreviewPane": [
+            [
+              21,
+              77.5,
+              645,
+              90
+            ],
+            [
+              21,
+              77.5,
+              645,
+              90
+            ]
+          ],
+          "Choices": [
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ],
+            [
+              431,
+              180.5,
+              236,
+              37.5
+            ]
+          ],
+          "Opinion": [
+            [
+              20,
+              230,
+              647,
+              121
+            ],
+            [
+              20,
+              230,
+              647,
+              121
+            ]
+          ],
+          "提交": [
+            [
+              607,
+              318,
+              60,
+              33
+            ],
+            [
+              607,
+              318,
+              60,
+              33
+            ]
+          ],
+          "拒绝": [
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ],
+            [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          ],
+          "同意修改": [
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          ],
+          "其他意见": [
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ],
+            [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          ]
+        },
+        "maxRectDeltaDIP": 0,
+        "maxClientDeltaDIP": 0.5,
+        "topAndLeftChangeDIP": [
+          0,
+          0
+        ]
+      }
+    },
+    "approvalSequence": [
+      "primary-feedback",
+      "primary",
+      "related-feedback",
+      "related-2"
+    ],
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "isolatedForegroundUnchanged": true
+  }
+}

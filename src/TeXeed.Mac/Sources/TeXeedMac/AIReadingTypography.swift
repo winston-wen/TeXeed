@@ -9,6 +9,17 @@ enum AIReadingTypography {
     static let paragraphGap: CGFloat = 10
     static let code = codeFont(size: 14)
     static let activityCode = codeFont(size: 13, light: true)
+    static let approvalCode: NSFont = {
+        let path = Bundle.main.url(forResource: "CascadiaCode", withExtension: "ttf", subdirectory: "Assets/Fonts")
+        let descriptors = path.flatMap { CTFontManagerCreateFontDescriptorsFromURL($0 as CFURL) as? [NSFontDescriptor] }
+        let face = descriptors?.first {
+            ($0.object(forKey: .name) as? String) == "CascadiaCode-Regular"
+        }
+        let regular = face.map { CTFontCreateWithFontDescriptor($0 as CTFontDescriptor, 13, nil) as NSFont }
+            ?? NSFont(name: "CascadiaCode-Regular", size: 13) ?? NSFont(name: "Consolas", size: 13)
+            ?? codeFont(size: 13)
+        return AIBranchNavigationTypography.withChineseFallback(regular)
+    }()
     static let inlineCodeSidePadding: CGFloat = 4.365
     static let inlineCodePaddingFont = NSFont(name: "ArialMT", size: 2 * inlineCodeSidePadding)
         ?? .systemFont(ofSize: 2 * inlineCodeSidePadding)

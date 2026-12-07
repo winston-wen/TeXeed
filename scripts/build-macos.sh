@@ -42,7 +42,7 @@ cp THIRD-PARTY-NOTICES.md licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.
     "$bundle/Contents/Resources/Licenses/"
 cp -R licenses/PDFium licenses/pdfium-binaries-LICENSE.txt "$bundle/Contents/Resources/Licenses/"
 cp src/TeXeed.App/Assets/Fonts/{IBMPlexSans-Regular.otf,LICENSE-IBM-Plex.txt} "$bundle/Contents/Resources/Assets/Fonts/"
-cp prototypes/ai-chat-v02/fonts/{CascadiaMono.ttf,LICENSE-Cascadia.txt} "$bundle/Contents/Resources/Assets/Fonts/"
+cp prototypes/ai-chat-v02/fonts/{CascadiaCode.ttf,CascadiaMono.ttf,LICENSE-Cascadia.txt} "$bundle/Contents/Resources/Assets/Fonts/"
 cp prototypes/ai-chat-v02/fonts/{Noto-COLRv1.ttf,TeXeedEmojiPreview.ttf,TeXeedTwemojiVector.ttf,LICENSE-Noto-Emoji.txt,LICENSE-Noto-Emoji-Mono.txt,LICENSE-Emoji-Apache-2.0.txt,LICENSE-Twemoji-Art.txt} \
     "$bundle/Contents/Resources/Assets/Fonts/"
 mkdir -p "$bundle/Contents/Resources/Assets/Emoji"

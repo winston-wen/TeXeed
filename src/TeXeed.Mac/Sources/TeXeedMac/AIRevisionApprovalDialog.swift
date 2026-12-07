@@ -1,0 +1,545 @@
+import AppKit
+
+/// The approval belongs to the project window, but doesn't steal the project
+/// from the reader or choose an authorization button for the user.
+@MainActor final class AIRevisionApprovalDialog: NSObject, NSWindowDelegate, NSTextViewDelegate {
+    private let window: ApprovalWindow
+    private let scroll: SurfaceScroll
+    private let document = FlippedPane()
+    private let stack = FlippedPane()
+    private let question = NSTextField(frame: .zero)
+    private let details = FlippedPane()
+    private let choices = FlippedPane()
+    private let disclosure: ApprovalButton
+    private let deny: ApprovalButton
+    private let approve: ApprovalButton
+    private let other: ApprovalButton
+    private let preview: String
+    private let previewLines: Int
+    private let expandedPreviewHeight: CGFloat
+    private let palette: Palette
+    private var previewPane: NSView?
+    private var previewScroll: NSScrollView?
+    private var feedback: (pane: FlippedPane, scroll: NSScrollView, text: FeedbackText, submit: ApprovalButton)?
+    private weak var owner: NSWindow?
+    private var waiter: CheckedContinuation<AIRevisionDecision, Never>?
+    private var decision: AIRevisionDecision = .deny
+    private var applyingLayout = false
+    private var detailsOpen = false
+    private var feedbackHeight: CGFloat = 80
+    private var feedbackWidth: CGFloat = 0
+    private var manualSize = false
+    // The reference's 700-DIP outer width leaves a 687-DIP client viewport.
+    private let clientWidth: CGFloat = 687
+
+    init(question text: String, preview: String, dark: Bool) {
+        let palette = Palette(dark: dark)
+        self.palette = palette
+        scroll = SurfaceScroll(dark: dark)
+        self.preview = preview
+        let lines = preview.utf8.reduce(1) { $0 + ($1 == 10 ? 1 : 0) }
+        previewLines = lines
+        expandedPreviewHeight = CGFloat(min(230, max(90, (lines + 1) * 20)))
+        window = ApprovalWindow(contentRect: NSRect(x: 0, y: 0, width: clientWidth, height: 148),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        disclosure = ApprovalButton("查看拟保存的正文", palette: palette, disclosure: true)
+        deny = ApprovalButton("拒绝", palette: palette)
+        approve = ApprovalButton("同意修改", palette: palette)
+        other = ApprovalButton("其他意见", palette: palette)
+        super.init()
+        window.isReleasedWhenClosed = false
+        window.title = "允许修改会话正文？"
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.backgroundColor = palette.editor
+        window.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval")
+        window.delegate = self
+        window.defaultButtonCell = nil
+        question.cell = LabelCell(textCell: "")
+        question.isEditable = false
+        question.isSelectable = false
+        question.isBordered = false
+        question.drawsBackground = false
+        scroll.borderType = .noBorder
+        scroll.drawsBackground = false
+        scroll.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Scroll")
+        stack.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Stack")
+        details.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Detail")
+        choices.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Choices")
+        document.wantsLayer = true
+        document.layer?.backgroundColor = palette.editor.cgColor
+        scroll.documentView = document
+        document.addSubview(stack)
+        window.contentView = scroll
+        question.attributedStringValue = AIBranchNavigationTypography.label(text, size: 13, ink: palette.chatInk)
+        question.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Question")
+        question.lineBreakMode = .byWordWrapping
+        question.maximumNumberOfLines = 0
+        stack.addSubview(question)
+        stack.addSubview(details)
+        stack.addSubview(choices)
+        details.addSubview(disclosure)
+        choices.addSubview(deny)
+        choices.addSubview(approve)
+        choices.addSubview(other)
+        disclosure.fire = { [weak self] in self?.toggleDetails() }
+        deny.fire = { [weak self] in self?.finish(.deny) }
+        approve.fire = { [weak self] in self?.finish(.approve) }
+        other.fire = { [weak self] in self?.openOrSubmitFeedback() }
+    }
+
+    func request(over owner: NSWindow) async -> AIRevisionDecision {
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                guard !Task.isCancelled else { continuation.resume(returning: .deny); return }
+                waiter = continuation
+                self.owner = owner
+                let work = owner.screen?.visibleFrame ?? owner.frame
+                let width = min(clientWidth, work.width)
+                window.contentMinSize = NSSize(width: min(122, width), height: 90)
+                let heightLimit = window.contentRect(forFrameRect: NSRect(x: 0, y: 0, width: width,
+                    height: max(400, work.height - 80))).height
+                window.contentMaxSize = NSSize(width: max(width, work.width), height: heightLimit)
+                window.setContentSize(NSSize(width: width, height: 148))
+                arrange(fitWindow: true)
+                var frame = window.frame
+                frame.origin = NSPoint(x: min(max(owner.frame.midX - frame.width / 2, work.minX), work.maxX - frame.width),
+                                       y: min(max(owner.frame.midY - frame.height / 2, work.minY), work.maxY - frame.height))
+                window.setFrame(frame, display: false)
+                wireKeyViews()
+                owner.addChildWindow(window, ordered: .above)
+                window.makeKeyAndOrderFront(nil)
+                _ = window.makeFirstResponder(window)
+            }
+        } onCancel: { [weak self] in
+            Task { @MainActor in self?.finish(.deny) }
+        }
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        if !applyingLayout { arrange(fitWindow: false) }
+    }
+
+    func windowWillStartLiveResize(_ notification: Notification) { manualSize = true }
+
+    func windowWillClose(_ notification: Notification) {
+        let wasKey = window.isKeyWindow || NSApp.keyWindow == nil
+        let owner = owner
+        owner?.removeChildWindow(window)
+        if NSApp.isActive, let owner, wasKey || owner.isKeyWindow {
+            _ = owner.makeFirstResponder(owner)
+            owner.makeKey()
+        }
+        let continuation = waiter
+        waiter = nil
+        continuation?.resume(returning: decision)
+    }
+
+    private func finish(_ answer: AIRevisionDecision) {
+        guard waiter != nil else { return }
+        decision = answer
+        window.close()
+    }
+
+    private func toggleDetails() {
+        detailsOpen.toggle()
+        disclosure.expanded = detailsOpen
+        if detailsOpen, previewScroll == nil {
+            let surface = makeEditor(editable: false)
+            guard let text = surface.documentView as? NSTextView else { return }
+            let style = NSMutableParagraphStyle()
+            style.minimumLineHeight = 15.1067
+            style.maximumLineHeight = style.minimumLineHeight
+            text.textStorage?.setAttributedString(NSAttributedString(string: preview, attributes: [
+                .font: AIReadingTypography.approvalCode, .foregroundColor: text.textColor ?? palette.chatInk,
+                .paragraphStyle: style
+            ]))
+            let ruler = AIComposerLineNumbers(scrollView: surface, orientation: .verticalRuler)
+            ruler.minimumLineNumbers = 0
+            ruler.ink = .gray
+            ruler.paper = palette.editor
+            ruler.labelFont = text.font
+            ruler.attach(to: text, in: surface)
+            let widest = String(repeating: "0", count: String(previewLines).count) as NSString
+            ruler.ruleThickness = 12 + ceil(widest.size(withAttributes: [.font: AIReadingTypography.approvalCode]).width)
+            ruler.labelEndInset = 5
+            ruler.trailingRule = .gray
+            ruler.textChanged()
+            let pane = FlippedPane()
+            pane.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.PreviewPane")
+            pane.addSubview(surface)
+            details.addSubview(pane)
+            previewPane = pane
+            previewScroll = surface
+        }
+        previewPane?.isHidden = !detailsOpen
+        wireKeyViews()
+        arrange(fitWindow: true)
+    }
+
+    private func openOrSubmitFeedback() {
+        if feedback != nil { submitFeedback(); return }
+        let pane = FlippedPane()
+        pane.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Opinion")
+        let box = FeedbackScroll(palette: palette)
+        configureEditor(box, editable: true)
+        box.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.OpinionScroll")
+        guard let text = box.documentView as? FeedbackText else { return }
+        text.submit = { [weak self] in self?.submitFeedback() }
+        text.delegate = self
+        text.toolTip = "Enter 换行；Ctrl+Enter 提交"
+        let submit = ApprovalButton("提交", palette: palette, sidePadding: 16)
+        submit.fire = { [weak self] in self?.submitFeedback() }
+        pane.addSubview(box)
+        pane.addSubview(box.outline)
+        pane.addSubview(submit)
+        stack.addSubview(pane)
+        feedback = (pane, box, text, submit)
+        wireKeyViews()
+        arrange(fitWindow: true)
+        _ = window.makeFirstResponder(text)
+    }
+
+    func textDidChange(_ notification: Notification) {
+        measureOpinion()
+    }
+
+    private func measureOpinion() {
+        guard let text = feedback?.text, let layout = text.layoutManager, let container = text.textContainer else { return }
+        let inset = text.textContainerInset.height
+        let lastVisible = layout.glyphRange(forBoundingRect: NSRect(x: 0, y: 0,
+            width: container.containerSize.width, height: 160 - 2 * inset), in: container)
+        let measured: CGFloat
+        if lastVisible.upperBound < layout.numberOfGlyphs {
+            measured = 160
+        } else {
+            measured = max(layout.usedRect(for: container).maxY, layout.extraLineFragmentRect.maxY) + 2 * inset
+        }
+        text.usedHeight = measured
+        let height = min(160, max(80, ceil(measured) + 2))
+        guard feedbackHeight != height else { return }
+        feedbackHeight = height
+        arrange(fitWindow: true)
+    }
+
+    private func submitFeedback() {
+        guard let text = feedback?.text else { return }
+        let note = text.string.trimmingCharacters(in: .whitespacesAndNewlines)
+        if note.isEmpty { _ = window.makeFirstResponder(text); return }
+        finish(.feedback(note))
+    }
+
+    private func makeEditor(editable: Bool) -> NSScrollView {
+        let box = SurfaceScroll(dark: palette.dark)
+        configureEditor(box, editable: editable)
+        return box
+    }
+
+    private func configureEditor(_ box: NSScrollView, editable: Bool) {
+        box.borderType = .noBorder
+        box.drawsBackground = true
+        box.backgroundColor = editable ? palette.sidebar : palette.editor
+        let text: NSTextView = editable ? FeedbackText(frame: .zero) : NSTextView(frame: .zero)
+        text.autoresizingMask = [.width]
+        text.isHorizontallyResizable = false
+        text.isVerticallyResizable = true
+        text.textContainer?.widthTracksTextView = true
+        text.textContainer?.lineFragmentPadding = 0
+        text.textContainerInset = editable ? NSSize(width: 10, height: 6) : .zero
+        text.drawsBackground = false
+        text.isRichText = false
+        text.isEditable = editable
+        text.isSelectable = true
+        text.allowsUndo = editable
+        text.font = editable ? AIComposerTypography.sarasaFont(dark: palette.dark, pointSize: 13) ??
+            .monospacedSystemFont(ofSize: 13, weight: .regular) : AIReadingTypography.approvalCode
+        text.textColor = editable ? palette.chatInk : palette.dark
+            ? NSColor(srgbRed: 216 / 255, green: 204 / 255, blue: 200 / 255, alpha: 1) : palette.chatInk
+        text.insertionPointColor = palette.chatInk
+        text.selectedTextAttributes = [.backgroundColor: palette.practiceSelection, .foregroundColor: palette.practiceSelectionInk]
+        text.setAccessibilityIdentifier(editable ? "TeXeed.AI.RevisionApproval.Feedback" : "TeXeed.AI.RevisionApproval.Preview")
+        box.documentView = text
+    }
+
+    private func wireKeyViews() {
+        var order: [NSView] = [disclosure]
+        if detailsOpen, let editor = previewScroll?.documentView { order.append(editor) }
+        order.append(contentsOf: [deny, approve, other])
+        if let feedback { order.append(contentsOf: [feedback.text, feedback.submit]) }
+        window.tabStops = order
+    }
+
+    private func arrange(fitWindow: Bool) {
+        guard !applyingLayout else { return }
+        applyingLayout = true
+        defer { applyingLayout = false }
+        let margin: CGFloat = 20
+        let viewport = scroll.contentSize.width
+        let width = max(1, viewport - 2 * margin)
+        let bounds = NSSize(width: width, height: .greatestFiniteMagnitude)
+        let textHeight = max(17.5, ceil(question.attributedStringValue.boundingRect(
+            with: bounds, options: [.usesLineFragmentOrigin, .usesFontLeading]).height * 2) / 2)
+        question.frame = NSRect(x: 0, y: 0, width: width, height: textHeight)
+        var y = question.frame.maxY + 14
+        let showHeight: CGFloat = 25
+        let expanderInset: CGFloat = 1
+        let previewHeight = detailsOpen ? expandedPreviewHeight : 0
+        details.frame = NSRect(x: 0, y: y, width: width, height: 2 * expanderInset + showHeight + previewHeight)
+        disclosure.frame = NSRect(x: expanderInset, y: expanderInset, width: max(1, width - 2 * expanderInset), height: showHeight)
+        previewPane?.frame = NSRect(x: expanderInset, y: expanderInset + showHeight, width: disclosure.frame.width, height: previewHeight)
+        previewScroll?.frame = NSRect(x: 8, y: 8, width: max(1, disclosure.frame.width - 16), height: max(0, previewHeight - 16))
+        y = details.frame.maxY + 12
+        let top: CGFloat = 4
+        let rowHeight: CGFloat = 33.5
+        let buttons = [deny, approve, other]
+        var x: CGFloat = 0, rowY: CGFloat = 0, widest: CGFloat = 0
+        for button in buttons {
+            let trailing: CGFloat = button === other ? 0 : 8
+            let buttonWidth = min(width, button.preferredWidth)
+            if x > 0, x + buttonWidth + trailing > width {
+                rowY += top + rowHeight
+                x = 0
+            }
+            button.frame = NSRect(x: x, y: rowY + top, width: buttonWidth, height: rowHeight)
+            x += buttonWidth + trailing
+            widest = max(widest, x)
+        }
+        choices.frame = NSRect(x: max(0, width - widest), y: y, width: min(width, widest), height: rowY + top + rowHeight)
+        y = choices.frame.maxY
+        if let feedback {
+            let height = feedbackHeight
+            y += 12
+            feedback.pane.frame = NSRect(x: 0, y: y, width: width, height: height + 8 + 33)
+            feedback.scroll.frame = NSRect(x: 1, y: 1, width: max(1, width - 2), height: height - 2)
+            (feedback.scroll as? FeedbackScroll)?.outline.frame = NSRect(x: 0, y: 0, width: width, height: height)
+            feedback.submit.frame = NSRect(x: width - feedback.submit.preferredWidth, y: height + 8,
+                                          width: feedback.submit.preferredWidth, height: 33)
+            feedback.text.minSize.height = feedback.scroll.contentSize.height
+            feedback.text.invalidateTextContainerOrigin()
+            y = feedback.pane.frame.maxY
+            if feedbackWidth != width {
+                feedbackWidth = width
+                DispatchQueue.main.async { [weak self] in self?.measureOpinion() }
+            }
+        }
+        stack.frame = NSRect(x: margin, y: margin, width: width, height: y)
+        let documentHeight = y + 2 * margin
+        document.setFrameSize(NSSize(width: viewport, height: documentHeight))
+        if fitWindow, !manualSize {
+            let old = window.frame
+            let desiredHeight = min(window.contentMaxSize.height, documentHeight)
+            let frameHeight = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: viewport, height: desiredHeight)).height
+            let minY = window.screen?.visibleFrame.minY ?? (owner?.screen?.visibleFrame.minY ?? -.greatestFiniteMagnitude)
+            window.setFrame(NSRect(x: old.minX, y: max(minY, old.maxY - frameHeight), width: old.width, height: frameHeight), display: true)
+        }
+    }
+
+    private final class FlippedPane: NSView { override var isFlipped: Bool { true } }
+
+    private final class LabelCell: NSTextFieldCell {
+        override func drawingRect(forBounds rect: NSRect) -> NSRect {
+            super.drawingRect(forBounds: rect).insetBy(dx: -2, dy: 0)
+        }
+    }
+
+    private final class ApprovalWindow: TeXeedWindow {
+        var tabStops: [NSView] = []
+
+        override func sendEvent(_ event: NSEvent) {
+            let modifiers = event.modifierFlags.intersection([.control, .command, .option])
+            if event.type == .keyDown, modifiers.isEmpty {
+                if event.keyCode == 53, (firstResponder as? NSTextView)?.hasMarkedText() != true { return }
+                if event.keyCode == 36 || event.keyCode == 76 || event.keyCode == 49,
+                   let button = firstResponder as? ApprovalButton {
+                    if !event.isARepeat { button.performClick(nil) }
+                    return
+                }
+            }
+            if event.type == .keyDown, event.keyCode == 48, modifiers.isEmpty, !tabStops.isEmpty {
+                if let text = firstResponder as? NSTextView, !text.isEditable { return }
+                let direction = event.modifierFlags.contains(.shift) ? -1 : 1
+                let index = tabStops.firstIndex { $0 === firstResponder } ?? (direction == 1 ? -1 : 0)
+                let next = tabStops[(index + direction + tabStops.count) % tabStops.count]
+                if makeFirstResponder(next) { return }
+            }
+            super.sendEvent(event)
+        }
+    }
+
+    private final class FeedbackText: NSTextView {
+        var submit: (() -> Void)?
+        var usedHeight: CGFloat = 0 {
+            didSet { if oldValue != usedHeight { invalidateTextContainerOrigin(); needsDisplay = true } }
+        }
+        override var textContainerOrigin: NSPoint {
+            var origin = super.textContainerOrigin
+            if usedHeight > 0 { origin.y += max(0, (minSize.height - usedHeight) / 2) }
+            return origin
+        }
+        override func becomeFirstResponder() -> Bool {
+            let accepted = super.becomeFirstResponder()
+            (enclosingScrollView as? FeedbackScroll)?.focused = accepted
+            return accepted
+        }
+        override func resignFirstResponder() -> Bool {
+            let accepted = super.resignFirstResponder()
+            if accepted { (enclosingScrollView as? FeedbackScroll)?.focused = false }
+            return accepted
+        }
+        override func keyDown(with event: NSEvent) {
+            if (event.keyCode == 36 || event.keyCode == 76), event.modifierFlags.contains(.control) {
+                submit?(); return
+            }
+            super.keyDown(with: event)
+        }
+    }
+
+    private class SurfaceScroll: NSScrollView {
+        private let rail = AIStableScrollRail()
+        private var previousY: CGFloat?
+
+        init(dark: Bool) {
+            super.init(frame: .zero)
+            scrollerStyle = .legacy
+            hasVerticalScroller = true
+            autohidesScrollers = true
+            verticalScroller = rail
+            rail.applyTheme(dark: dark)
+            rail.target = self
+            rail.action = #selector(railChanged)
+            rail.onDragTo = { [weak self] value in self?.moveToFraction(value) }
+            rail.onPage = { [weak self] direction in
+                guard let self else { return }
+                move(to: contentView.bounds.minY + CGFloat(direction) * contentView.bounds.height)
+            }
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func reflectScrolledClipView(_ clip: NSClipView) {
+            super.reflectScrolledClipView(clip)
+            guard clip === contentView else { return }
+            let y = clip.bounds.minY
+            if let previousY, abs(previousY - y) > 0.01 { rail.noteMovement() }
+            previousY = y
+        }
+
+        @objc private func railChanged(_ sender: NSScroller) { moveToFraction(sender.doubleValue) }
+
+        private func moveToFraction(_ value: Double) {
+            let content = contentView.documentRect
+            let range = max(0, content.height - contentView.bounds.height)
+            move(to: content.minY + range * max(0, min(1, value)))
+        }
+
+        private func move(to y: CGFloat) {
+            let proposed = NSRect(x: contentView.bounds.minX, y: y, width: contentView.bounds.width, height: contentView.bounds.height)
+            contentView.scroll(to: contentView.constrainBoundsRect(proposed).origin)
+            reflectScrolledClipView(contentView)
+        }
+    }
+
+    private final class FeedbackScroll: SurfaceScroll {
+        final class Outline: NSView { override func hitTest(_ point: NSPoint) -> NSView? { nil } }
+        let outline = Outline()
+        private let palette: Palette
+        var focused = false { didSet { if oldValue != focused { updateBorder() } } }
+
+        init(palette: Palette) {
+            self.palette = palette
+            super.init(dark: palette.dark)
+            outline.wantsLayer = true
+            outline.layer?.borderWidth = 1
+            updateBorder()
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        private func updateBorder() { outline.layer?.borderColor = (focused ? palette.practiceFieldFocus : palette.line).cgColor }
+    }
+}
+
+@MainActor private final class ApprovalButton: ActionButton {
+    private let palette: Palette
+    private let disclosure: Bool
+    private let sidePadding: CGFloat
+    private let label: NSAttributedString
+    private var tracking: NSTrackingArea?
+    private var hovering = false
+    var expanded = false { didSet { needsDisplay = true } }
+    var preferredWidth: CGFloat { ceil(label.size().width) + 2 * sidePadding + 2 }
+
+    init(_ caption: String, palette: Palette, disclosure: Bool = false, sidePadding: CGFloat = 14) {
+        self.palette = palette
+        self.disclosure = disclosure
+        self.sidePadding = sidePadding
+        label = AIBranchNavigationTypography.label(caption, size: 13, ink: palette.chatInk)
+        super.init(frame: .zero)
+        title = caption
+        setAccessibilityLabel(caption)
+        setButtonType(.momentaryPushIn)
+        isBordered = false
+        focusRingType = .none
+        target = self
+        action = #selector(activate)
+    }
+
+    required init?(coder: NSCoder) { nil }
+    @objc private func activate() { fire?() }
+    override var acceptsFirstResponder: Bool { true }
+    override func becomeFirstResponder() -> Bool { needsDisplay = true; return true }
+    override func resignFirstResponder() -> Bool { needsDisplay = true; return true }
+    override func highlight(_ flag: Bool) { super.highlight(flag); needsDisplay = true }
+    override func mouseDown(with event: NSEvent) {
+        _ = window?.makeFirstResponder(self)
+        super.mouseDown(with: event)
+    }
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .inVisibleRect, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        tracking = area
+    }
+    override func mouseEntered(with event: NSEvent) { hovering = true; needsDisplay = true }
+    override func mouseExited(with event: NSEvent) { hovering = false; needsDisplay = true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: disclosure ? .arrow : .pointingHand) }
+
+    override func draw(_ dirtyRect: NSRect) {
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current?.cgContext.setAlpha(isHighlighted ? 0.7 : 1)
+        if disclosure {
+            let mark = NSBezierPath()
+            if expanded {
+                let direction: CGFloat = isFlipped ? 1 : -1
+                mark.move(to: NSPoint(x: 7, y: bounds.midY - direction * 2))
+                mark.line(to: NSPoint(x: 11, y: bounds.midY + direction * 2))
+                mark.line(to: NSPoint(x: 15, y: bounds.midY - direction * 2))
+            } else {
+                mark.move(to: NSPoint(x: 8, y: bounds.midY + 4))
+                mark.line(to: NSPoint(x: 12, y: bounds.midY))
+                mark.line(to: NSPoint(x: 8, y: bounds.midY - 4))
+            }
+            palette.muted.setStroke()
+            mark.lineWidth = 1.5
+            mark.stroke()
+        } else {
+            let box = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4)
+            if hovering { palette.composerChoiceHover.setFill(); box.fill() }
+            palette.line.setStroke()
+            box.lineWidth = 1
+            box.stroke()
+        }
+        let size = label.size()
+        label.draw(at: NSPoint(x: disclosure ? 21 : (bounds.width - size.width) / 2,
+                               y: (bounds.height - size.height) / 2))
+        if window?.firstResponder === self {
+            let focus = NSBezierPath(rect: bounds.insetBy(dx: 2, dy: 2))
+            focus.setLineDash([1, 1], count: 2, phase: 0)
+            palette.muted.setStroke()
+            focus.lineWidth = 1
+            focus.stroke()
+        }
+    }
+}
