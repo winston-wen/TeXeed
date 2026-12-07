@@ -555,6 +555,25 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 /* Menus, history and auxiliary views. */
 .menu { position:fixed; z-index:30; border:1px solid var(--guide); border-radius:6px; background:var(--question); padding:5px; min-width:180px; box-shadow:0 6px 20px #0005 }
 .menu button { display:block; width:100%; text-align:left; font-size:13px; padding:7px 12px }
+:root { --history-menu-face:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","TeXeed Noto Emoji","TeXeed Twemoji",sans-serif }
+#ai-menu,#ai-history-menu { --history-menu-fill:#2c2525; --history-menu-edge:#5b5353; --history-menu-ink:#fff1f3;
+  --history-menu-hot:#4b4242; width:max-content; min-width:0; max-width:calc(100vw - 6px);
+  padding:3px 17px 3px 3px; border-radius:0; background:var(--history-menu-fill); border-color:var(--history-menu-edge); color:var(--history-menu-ink); box-shadow:none }
+[data-theme="light"] :is(#ai-menu,#ai-history-menu) { --history-menu-fill:#fff; --history-menu-edge:#d8dee4;
+  --history-menu-ink:#1f2328; --history-menu-hot:#ddf4ff }
+:is(#ai-menu,#ai-history-menu) button { min-width:0; height:27.78px; padding:5px 32px 5px 28px;
+  color:inherit; font:14px/17.78px var(--history-menu-face); border:0; border-radius:0; background:transparent; outline:none; white-space:nowrap }
+:is(#ai-menu,#ai-history-menu) button:enabled:is(:hover,:focus) { background:var(--history-menu-hot) }
+:is(#ai-menu,#ai-history-menu) button:disabled { opacity:.4 }
+#ai-menu { width:147.171px }
+#ai-menu #ai-recent { position:relative; padding-right:32px }
+#ai-menu #ai-recent::after { content:""; position:absolute; right:8px; top:calc(50% - 3px);
+  width:6px; height:6px; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:rotate(45deg) }
+#ai-history-menu hr { box-sizing:content-box; margin:2px 0 2px 30px; height:1px; border:0; background:#d7d7d7 }
+#ai-history-menu .recent-overflow { display:inline-block; width:11.39px; text-align:center }
+#ai-history-tooltip { position:fixed; z-index:31; pointer-events:none; padding:5px 8px; color:var(--ink);
+  max-width:min(520px,calc(100vw - 6px)); border:1px solid var(--guide); background:var(--bg);
+  font:14px/1.35 var(--history-menu-face); white-space:pre-wrap; overflow-wrap:anywhere }
 .menu-note { display:block; color:var(--quiet); font:12px/1.5 var(--sans); padding:3px 12px 7px; max-width:260px }
 .menu-note[hidden] { display:none }
 .menu hr { border:0; border-top:1px solid var(--line); margin:4px }
@@ -766,7 +785,7 @@ dialog textarea { width:100%; height:220px }
   <div class="row"><button type="button" id="workspace-delete-cancel" autofocus>取消</button><button type="submit">删除</button></div>
  </form>
 </dialog>
-<div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem">AI 对话</button><button id="ai-settings" role="menuitem">AI 设置</button><button id="ai-recent" role="menuitem" aria-haspopup="menu" aria-expanded="false">AI 历史 ›</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div>
+<div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem" tabindex="-1">AI 对话</button><button id="ai-settings" role="menuitem" tabindex="-1">AI 设置</button><button id="ai-recent" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">AI 历史</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div><div id="ai-history-tooltip" role="tooltip" hidden><div></div><div></div></div>
 <div class="menu" id="options" role="menu" aria-label="添加圈点与对话操作" popover="manual" tabindex="-1" hidden><button data-option="upload" title="保存文本、图片或 PDF 的内容快照。">上传文件</button><button data-option="reference" title="引用文件路径，按需读取当前内容。">引用文件</button><button data-option="directory" title="引用文件夹路径，按需查看目录和读取当前文件。">引用文件夹</button><hr><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
 <div class="menu reading-command-menu" role="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><button id="copy-selection" data-gesture="Ctrl+C">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
 <div class="menu reading-command-menu" role="menu" id="reply-footer-menu" hidden><button id="reply-footer-edit">整理这一轮</button><button id="reply-footer-ai">请 AI 改这一轮</button><button id="reply-footer-history">编辑历史</button></div>

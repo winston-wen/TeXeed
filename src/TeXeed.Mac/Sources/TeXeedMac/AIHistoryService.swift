@@ -1,6 +1,6 @@
 import Foundation
 
-struct AIHistoryEntry: Decodable, Identifiable {
+struct AIHistoryEntry: Decodable, Equatable, Identifiable {
     let id: String
     let title: String
     let tabTitle: String

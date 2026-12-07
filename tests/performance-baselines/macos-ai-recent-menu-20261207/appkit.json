@@ -1,0 +1,660 @@
+{
+  "baseline": "a494f8326b1ba4dfaadf2963a58906ca3a17204b",
+  "candidate": "0.6.21 (154)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "warmupPairsDiscarded": 1,
+  "verification": {
+    "captions": [
+      "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+      "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+      "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+      "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+      "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+    ],
+    "emojiFaces": [
+      "NotoColorEmoji"
+    ],
+    "initialTitles": [
+      "暂无发送记录",
+      "",
+      "管理 AI 会话历史"
+    ],
+    "loadedMs": 1465.621833,
+    "mainWindowFocus": true,
+    "menuCommands": 7,
+    "netHeapBytes": 5243680,
+    "noNewWindow": true,
+    "recentIDs": [
+      "recent-0",
+      "recent-1",
+      "recent-2",
+      "recent-3",
+      "recent-4"
+    ],
+    "sameProjectResponderDuringMenu": true,
+    "stableDuringRefresh": true,
+    "stableUnchanged": true,
+    "titles": [
+      "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+      "123456789012345",
+      "123456789012345…",
+      "0123456789ABCD👩‍👩‍👧‍👦…",
+      "短标题",
+      "",
+      "管理 AI 会话历史"
+    ],
+    "trackingRefreshMs": 402.057208,
+    "twoRefreshesMs": 668.664792
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [
+          "NotoColorEmoji"
+        ],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 263.794625,
+        "mainWindowFocus": true,
+        "menuCommands": 7,
+        "netHeapBytes": 5125952,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": true,
+        "stableUnchanged": true,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 505.956167,
+        "twoRefreshesMs": 767.209042
+      },
+      "before": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 262.698959,
+        "mainWindowFocus": false,
+        "menuCommands": 7,
+        "netHeapBytes": 4458016,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": false,
+        "stableUnchanged": false,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 427.343792,
+        "twoRefreshesMs": 683.657542
+      }
+    },
+    {
+      "before": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 348.981708,
+        "mainWindowFocus": false,
+        "menuCommands": 7,
+        "netHeapBytes": 5230256,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": false,
+        "stableUnchanged": false,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 496.527,
+        "twoRefreshesMs": 738.704833
+      },
+      "candidate": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [
+          "NotoColorEmoji"
+        ],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 267.81425,
+        "mainWindowFocus": true,
+        "menuCommands": 7,
+        "netHeapBytes": 5082960,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": true,
+        "stableUnchanged": true,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 500.611792,
+        "twoRefreshesMs": 762.727417
+      }
+    },
+    {
+      "candidate": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [
+          "NotoColorEmoji"
+        ],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 265.402584,
+        "mainWindowFocus": true,
+        "menuCommands": 7,
+        "netHeapBytes": 4598656,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": true,
+        "stableUnchanged": true,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 419.015791,
+        "twoRefreshesMs": 686.531541
+      },
+      "before": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 260.713166,
+        "mainWindowFocus": false,
+        "menuCommands": 7,
+        "netHeapBytes": 4479904,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": false,
+        "stableUnchanged": false,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 500.768917,
+        "twoRefreshesMs": 751.184833
+      }
+    },
+    {
+      "before": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 234.393291,
+        "mainWindowFocus": false,
+        "menuCommands": 7,
+        "netHeapBytes": 4421424,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": false,
+        "stableUnchanged": false,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 402.909375,
+        "twoRefreshesMs": 652.825209
+      },
+      "candidate": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [
+          "NotoColorEmoji"
+        ],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 236.810625,
+        "mainWindowFocus": true,
+        "menuCommands": 7,
+        "netHeapBytes": 4469168,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": true,
+        "stableUnchanged": true,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 512.526959,
+        "twoRefreshesMs": 782.162084
+      }
+    },
+    {
+      "candidate": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [
+          "NotoColorEmoji"
+        ],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 234.205083,
+        "mainWindowFocus": true,
+        "menuCommands": 7,
+        "netHeapBytes": 4484848,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": true,
+        "stableUnchanged": true,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 403.59825,
+        "twoRefreshesMs": 662.371875
+      },
+      "before": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 354.281041,
+        "mainWindowFocus": false,
+        "menuCommands": 7,
+        "netHeapBytes": 5074352,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": false,
+        "stableUnchanged": false,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 424.092916,
+        "twoRefreshesMs": 676.969791
+      }
+    },
+    {
+      "before": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 263.516667,
+        "mainWindowFocus": false,
+        "menuCommands": 7,
+        "netHeapBytes": 5122128,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": false,
+        "stableUnchanged": false,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 589.334375,
+        "twoRefreshesMs": 836.341334
+      },
+      "candidate": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [
+          "NotoColorEmoji"
+        ],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 353.803417,
+        "mainWindowFocus": true,
+        "menuCommands": 7,
+        "netHeapBytes": 5185696,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": true,
+        "stableUnchanged": true,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 510.648166,
+        "twoRefreshesMs": 780.088958
+      }
+    },
+    {
+      "candidate": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [
+          "NotoColorEmoji"
+        ],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 266.845708,
+        "mainWindowFocus": true,
+        "menuCommands": 7,
+        "netHeapBytes": 5123856,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": true,
+        "stableUnchanged": true,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 586.826458,
+        "twoRefreshesMs": 851.777
+      },
+      "before": {
+        "captions": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午\n最后发送：2026-12-07 (+8) 14:02:00",
+          "123456789012345\n最后发送：2026-12-07 (+8) 14:01:00",
+          "1234567890123456-ASCII\n最后发送：2026-12-07 (+8) 14:00:00",
+          "0123456789ABCD👩‍👩‍👧‍👦尾端\n最后发送：2026-12-07 (+8) 13:59:00",
+          "短标题\n最后发送：2026-12-07 (+8) 13:58:00"
+        ],
+        "emojiFaces": [],
+        "initialTitles": [
+          "暂无发送记录",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "loadedMs": 317.157166,
+        "mainWindowFocus": false,
+        "menuCommands": 7,
+        "netHeapBytes": 4427840,
+        "noNewWindow": true,
+        "recentIDs": [
+          "recent-0",
+          "recent-1",
+          "recent-2",
+          "recent-3",
+          "recent-4"
+        ],
+        "sameProjectResponderDuringMenu": true,
+        "stableDuringRefresh": false,
+        "stableUnchanged": false,
+        "titles": [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰…",
+          "123456789012345",
+          "123456789012345…",
+          "0123456789ABCD👩‍👩‍👧‍👦…",
+          "短标题",
+          "",
+          "管理 AI 会话历史"
+        ],
+        "trackingRefreshMs": 421.451792,
+        "twoRefreshesMs": 664.513458
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadedMs": 1.0956659999999943,
+    "trackingRefreshMs": 4.084791999999993,
+    "twoRefreshesMs": 24.022583999999938,
+    "netHeapBytes": 63568,
+    "menuCommands": 0
+  }
+}

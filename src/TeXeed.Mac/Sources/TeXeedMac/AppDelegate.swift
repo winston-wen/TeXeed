@@ -51,6 +51,14 @@ import UniformTypeIdentifiers
     private var aiHistoryOpen = false
     private var finishingHistoryEdit = false
     private var aiRecent: [AIHistoryEntry] = []
+    private var displayedAIRecent: [AIHistoryEntry]?
+    private var trackingAIHistoryMenu = false
+    private struct AIRecentStamp: Equatable {
+        let title: String
+        let markedSend: String?
+        let lastTurnID: String?
+    }
+    private var aiRecentStamps: [String: AIRecentStamp] = [:]
     private var aiRecentRefresh: Task<Void, Never>?
     private let welcomeSettings = NSView()
     private let welcomeSettingsContent = NSView()
@@ -649,6 +657,12 @@ import UniformTypeIdentifiers
             changed = true
         }
         if aiHistoryOpen && !aiHistoryPane.isHiddenOrHasHiddenAncestor { aiHistoryPane.refresh() }
+        if let id = controller.currentConversationID, let item = notebook.conversations.first(where: { $0.id == id }) {
+            let stamp = AIRecentStamp(title: item.title, markedSend: item.lastSentAt,
+                                      lastTurnID: item.turns.last(where: { !$0.sentTime.isEmpty })?.id)
+            let before = aiRecentStamps.updateValue(stamp, forKey: id)
+            if stamp != before, stamp.markedSend != nil || stamp.lastTurnID != nil { refreshRecentAI() }
+        }
         if changed { updateTabs(project); queueViewPersistence() }
     }
 
@@ -706,7 +720,9 @@ import UniformTypeIdentifiers
             aiSettingsTabOpen = false
             aiHistoryOpen = false
             aiRecent = []
+            aiRecentStamps.removeAll()
             aiRecentRefresh?.cancel()
+            installRecentItems()
             resetRelationships()
             closeAllAIConversations()
             storedDocumentAnnotationsRead?.cancel()
@@ -724,6 +740,8 @@ import UniformTypeIdentifiers
             aiSettingsTabOpen = false
             aiHistoryOpen = false
             aiRecent = []
+            aiRecentStamps.removeAll()
+            installRecentItems()
             refreshRecentAI()
             resetRelationships()
             welcomeAISettingsOpen = false
@@ -2521,7 +2539,10 @@ import UniformTypeIdentifiers
 
     private func applyHistoryMutation(_ mutation: AIHistoryMutation) {
         if let renamed = mutation.renamed { conversationTabs[renamed.id]?.title = renamed.title }
-        for id in mutation.deletedIds { removeRelationship(Self.relationshipPrefix + id) }
+        for id in mutation.deletedIds {
+            aiRecentStamps.removeValue(forKey: id)
+            removeRelationship(Self.relationshipPrefix + id)
+        }
         if let root = state.entry?.project.root { refreshRelationships(root: root) }
         update()
         refreshRecentAI()
@@ -2545,6 +2566,9 @@ import UniformTypeIdentifiers
     }
 
     private func installRecentItems() {
+        // An active tracking session keeps its original items and selection.
+        guard !trackingAIHistoryMenu, displayedAIRecent != aiRecent else { return }
+        displayedAIRecent = aiRecent
         aiHistoryMenu.removeAllItems()
         if aiRecent.isEmpty {
             let empty = NSMenuItem(title: "暂无发送记录", action: nil, keyEquivalent: "")
@@ -2553,6 +2577,10 @@ import UniformTypeIdentifiers
         }
         for entry in aiRecent {
             let item = NSMenuItem(title: entry.tabTitle, action: #selector(openRecentAIConversation(_:)), keyEquivalent: "")
+            if entry.tabTitle.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation || $0.value == 0xFE0F }) {
+                // Keep the system menu chrome; only the title's emoji run needs the bundled vector faces.
+                item.attributedTitle = AIReadingEmoji.style(entry.tabTitle, attributes: [.font: NSFont.menuFont(ofSize: 0)])
+            }
             item.target = self
             item.representedObject = entry.id
             item.toolTip = [entry.title, entry.lastSendCaption.map { "最后发送：" + $0 }].compactMap { $0 }.joined(separator: "\n")
@@ -2565,11 +2593,21 @@ import UniformTypeIdentifiers
     }
 
     func menuWillOpen(_ menu: NSMenu) {
-        if menu === aiHistoryMenu { refreshRecentAI() }
+        guard menu === aiHistoryMenu else { return }
+        installRecentItems()
+        trackingAIHistoryMenu = true
+        refreshRecentAI()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        guard menu === aiHistoryMenu else { return }
+        trackingAIHistoryMenu = false
+        // Do not mutate the menu during its command dispatch.
+        DispatchQueue.main.async { [weak self] in self?.installRecentItems() }
     }
 
     @objc private func openRecentAIConversation(_ item: NSMenuItem) {
-        if let id = item.representedObject as? String { openAIConversation(id) }
+        if let id = item.representedObject as? String { openAIConversation(id, focusWorkspace: true) }
     }
 
     private var pendingMarkdownSave: Task<Void, Never>?
