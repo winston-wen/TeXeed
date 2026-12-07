@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TeXeed.App.AI;
@@ -100,16 +99,17 @@ internal static partial class Program
                 "不要重新修改原轮、无关联轮次或其他会话。下游会话保留其创建时引文。用户拒绝后停止写入。" +
                 "最后只概括实际保存的修改，无需修改时可以正常结束。";
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var activeBudget = TimeSpan.FromMinutes(3);
-            var activeStart = Stopwatch.GetTimestamp();
-            limit.CancelAfter(activeBudget);
+            var deadline = new MacModelDecision.ActiveDeadline(limit, TimeSpan.FromMinutes(3));
+            Task<string> Ask(string arguments, CancellationToken cancellation) => denied
+                ? Task.FromResult("用户已拒绝相关轮次改稿，后续写入已停止。")
+                : MacModelDecision.AskRevisionAsync(mailbox!, root, initial.Conversation.Id, arguments, bearer, deadline, cancellation);
             using var connection = new AiConnection(profile, bearer);
             var responses = new AiResponses(connection);
             try
             {
                 await responses.RunAsync(model, [], [], [], _ => { }, _ => { }, limit.Token, effort,
                     instructionsOverride: instructions, permission: initial.Conversation.Permission,
-                    preparedInput: input, revisionRunner: RunToolAsync);
+                    preparedInput: input, revisionRunner: RunToolAsync, preparedUserDecision: mailbox is null ? null : Ask);
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             { throw new InvalidOperationException("相关轮次复核超时，已保存的改稿仍保留。"); }
@@ -162,20 +162,8 @@ internal static partial class Program
                     if (mailbox is null) throw new UnauthorizedAccessException("请在编辑器中分别确认每次相关轮次改稿。");
                     var approval = new RelatedRevisionApproval(root, target.Conversation.Id, primaryId, primaryOperation, id,
                         candidate.Turn, candidate.Reasons, preview!);
-                    // User reading and writing time is not part of the model's response deadline.
-                    activeBudget -= Stopwatch.GetElapsedTime(activeStart);
-                    limit.CancelAfter(Timeout.InfiniteTimeSpan);
-                    RelatedRevisionApprovalReply reply;
-                    try
-                    {
-                        reply = await mailbox.RequestAsync<RelatedRevisionApprovalReply>(
-                            "revisionApproval", approval, Timeout.InfiniteTimeSpan, cancellation);
-                    }
-                    finally
-                    {
-                        activeStart = Stopwatch.GetTimestamp();
-                        limit.CancelAfter(activeBudget > TimeSpan.Zero ? activeBudget : TimeSpan.Zero);
-                    }
+                    var reply = await deadline.WhileUserDecides(() => mailbox.RequestAsync<RelatedRevisionApprovalReply>(
+                        "revisionApproval", approval, Timeout.InfiniteTimeSpan, cancellation));
                     if (!reply.Ok) throw new InvalidOperationException(reply.Error ?? "编辑器没有确认本轮改稿。");
                     if (reply.Text == "feedback")
                     {

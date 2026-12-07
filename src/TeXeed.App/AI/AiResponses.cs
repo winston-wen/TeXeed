@@ -84,13 +84,14 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         {"type":"function","name":"compile_project","description":"Save and compile using the configured TeX engine. Use entry_file='' for the current entry, or a project-relative existing .tex file to verify another entry/wrapper without changing the user's default entry. Returns actual target, success, diagnostics and log excerpts; updates the PDF preview. Only that target is verified.","parameters":{"type":"object","properties":{"entry_file":{"type":"string"}},"required":["entry_file"],"additionalProperties":false},"strict":true}
         ]
         """)!.AsArray()) functions.Add(tool!.DeepClone());
-        functions.Add(JsonNode.Parse("""
-        {"type":"function","name":"ask_user","description":"Ask for a meaningful user decision or missing information. Offer 2-4 concrete alternatives with tradeoffs, recommended choice first; the UI also accepts custom multiline feedback. Do not use for routine authorized steps or Shell approvals (host handles those).","parameters":{"type":"object","properties":{"question":{"type":"string"},"options":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"object","properties":{"label":{"type":"string"},"description":{"type":"string"}},"required":["label","description"],"additionalProperties":false}}},"required":["question","options"],"additionalProperties":false},"strict":true}
-        """));
+        functions.Add(ModelDecisionTool());
         foreach (var function in functions.ToArray())
             if (!AiPermissionChoice.Allows(permission, function!["name"]!.GetValue<string>())) functions.Remove(function);
         return tools;
     }
+    private static JsonNode ModelDecisionTool() => JsonNode.Parse("""
+        {"type":"function","name":"ask_user","description":"Ask for a meaningful user decision or missing information. Offer 2-4 concrete alternatives with tradeoffs, recommended choice first; the UI also accepts custom multiline feedback. Do not use for routine authorized steps or Shell approvals (host handles those).","parameters":{"type":"object","properties":{"question":{"type":"string"},"options":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"object","properties":{"label":{"type":"string"},"description":{"type":"string"}},"required":["label","description"],"additionalProperties":false}}},"required":["question","options"],"additionalProperties":false},"strict":true}
+        """)!;
     internal const string AgentInstructions = AiAgentPrompt.Instructions;
     internal static JsonArray MakeInput(IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history, CancellationToken cancellationToken = default)
     {
@@ -188,7 +189,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         if (tailStart < text.Length && char.IsLowSurrogate(text[tailStart])) tailStart++;
         return text[..head] + marker + text[tailStart..];
     }
-    internal async Task RunAsync(string model, IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history, IReadOnlyList<ProjectFile> files, Action<string> delta, Action<string> status, CancellationToken token, string reasoningEffort = "", AiToolRunner? toolRunner = null, Action<AiStreamEvent>? activity = null, string? instructionsOverride = null, AiPermission permission = AiPermission.FullAccess, Action<AiContextUsage>? usage = null, long? contextWindow = null, AiContextMemory? memory = null, Action<AiContextMemory>? compacted = null, int? compactThreshold = null, JsonArray? preparedInput = null, string? connectionIdentity = null, Func<string, CancellationToken, Task<AiMathCheck>>? proofread = null, bool resuming = false, bool isBranch = false, AiSteeringController? steering = null, IReadOnlySet<string>? formSourceIds = null, IReadOnlyList<AiForms.Submission>? formCurrentSubmissions = null, string? formCurrentSubmissionId = null, Action<IReadOnlySet<string>>? formGradingAvailable = null, AiRevisionRunner? revisionRunner = null, JsonObject? preparedResponseFormat = null, string? revisionNotice = null, Action? waitForInput = null, bool projectCompilationAvailable = true)
+    internal async Task RunAsync(string model, IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history, IReadOnlyList<ProjectFile> files, Action<string> delta, Action<string> status, CancellationToken token, string reasoningEffort = "", AiToolRunner? toolRunner = null, Action<AiStreamEvent>? activity = null, string? instructionsOverride = null, AiPermission permission = AiPermission.FullAccess, Action<AiContextUsage>? usage = null, long? contextWindow = null, AiContextMemory? memory = null, Action<AiContextMemory>? compacted = null, int? compactThreshold = null, JsonArray? preparedInput = null, string? connectionIdentity = null, Func<string, CancellationToken, Task<AiMathCheck>>? proofread = null, bool resuming = false, bool isBranch = false, AiSteeringController? steering = null, IReadOnlySet<string>? formSourceIds = null, IReadOnlyList<AiForms.Submission>? formCurrentSubmissions = null, string? formCurrentSubmissionId = null, Action<IReadOnlySet<string>>? formGradingAvailable = null, AiRevisionRunner? revisionRunner = null, JsonObject? preparedResponseFormat = null, string? revisionNotice = null, Action? waitForInput = null, bool projectCompilationAvailable = true, Func<string, CancellationToken, Task<string>>? preparedUserDecision = null)
     {
         try
         {
@@ -274,6 +275,15 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             var relatedReview = preparedInput is not null && preparedResponseFormat is null && revisionRunner is not null;
             var revisionEnabled = revisionRunner is not null && permission != AiPermission.ReadOnly &&
                 (preparedInput is null || relatedReview) && mathRepairs == 0;
+            var canAskPreparedDecision = preparedUserDecision is not null && preparedInput is not null && mathRepairs == 0;
+            if (canAskPreparedDecision)
+            {
+                payload["tools"]!.AsArray().Add(new JsonObject
+                {
+                    ["type"] = "namespace", ["name"] = "project", ["description"] = "Ask the user before deciding how to proceed.",
+                    ["tools"] = new JsonArray(ModelDecisionTool())
+                });
+            }
             var canWaitForInput = waitForInput is not null && preparedInput is null && mathRepairs == 0;
             if (canWaitForInput)
             {
@@ -308,6 +318,9 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 payload["instructions"] = instructionsOverride;
                 payload["text"] = new JsonObject { ["format"] = preparedResponseFormat.DeepClone() };
             }
+            if (canAskPreparedDecision)
+                payload["instructions"] = payload["instructions"]?.GetValue<string>() +
+                    "\n需要用户决定改稿方向时，可以先调用 ask_user，当场按真实选择或其他意见继续。关闭表示没有选择；不得替用户选择。此询问不授权写入。";
             if (reasoningEffort.Length > 0) payload["reasoning"] = new JsonObject { ["effort"] = reasoningEffort };
             JsonArray? output = null;
             ResponseText? text = null;
@@ -410,7 +423,9 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             }
             var calls = output.Where(n => n?["type"]?.GetValue<string>() == "function_call").ToArray();
             if (mathRepairs > 0 && calls.Length > 0) throw new InvalidOperationException("公式校对阶段不得调用项目工具，本轮未完成。");
-            if (preparedResponseFormat is not null && calls.Length > 0) throw new InvalidOperationException("公式修正服务返回了工具调用，已停止修正。");
+            if (preparedResponseFormat is not null && calls.Any(call => !canAskPreparedDecision ||
+                call?["name"]?.ToString().Split('.').Last() != "ask_user"))
+                throw new InvalidOperationException("结构化答复返回了未经授权的工具调用，已停止处理。");
             if (calls.Length == 0)
             {
                 if (!text!.HasText && steering?.HasPending == true)
@@ -509,6 +524,11 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                         if (!canWaitForInput) throw new InvalidOperationException("此请求不支持等待用户输入。");
                         if (!skippedForSteering) { waitForInput!(); revisionAttempted = true; presentingQuestion = true; }
                         result = skippedForSteering ? "用户已发送新引导，请先处理。" : "请在最终答复中给出问题和表单。TeXeed 会在本轮等待确认。";
+                    }
+                    else if (shortName == "ask_user" && preparedInput is not null)
+                    {
+                        if (!canAskPreparedDecision) throw new InvalidOperationException("此请求不支持弹出决策窗口。");
+                        result = await preparedUserDecision!(arguments, token);
                     }
                     else if (AiAnswerRevision.IsTool(shortName))
                     {

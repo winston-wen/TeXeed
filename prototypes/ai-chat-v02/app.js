@@ -1416,14 +1416,29 @@ function send(retryTurn=null,queued=null){
  if(!persist()){c.turns.pop();Object.assign(c,beforeSend);return;}
  if(!retryTurn&&!queued){loadComposerDraft($('composer'),'');refreshEditors();}selected.forEach(e=>e.state='提交中');const job={turn:t,selected,timers:[]};requests.set(c.id,job);running=job;renderTabs();status('');setBusy(true);renderTurns();scrollEnd();record('send',{question,entries:selected.map(e=>e.number)});
  const mode=$('playback-mode').value;
- const finish=()=>{
-  if(requests.get(c.id)!==job)return;const visible=state.active===c.id;const follow=visible&&(readingEndPinned()||$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<=2);
+ const finish=decision=>{
+  if(requests.get(c.id)!==job)return;
+  if(mode==='project-decision'&&decision===undefined){
+   const options=[['逐步推导','保留推导中的关键等式。','采用推导路线：由四条边长度均为 a，得周长为 a + a + a + a。'],
+    ['先看例子','用一个数值例子开头。','采用例子路线：边长为 3 时，周长为 12。']];
+   setPendingStatus(job,'等待你的决定…');
+   job.dismissDecision=window.turnRevision.showDecision({title:'需要你的决定',
+    message:['你想先看哪一种说明？',...options.map(([label,note])=>label+'：'+note)].join('\n\n'),
+    choices:options.map(([label,,answer])=>[label,()=>finish({answer})]),
+    deny:()=>finish({answer:'没有收到决定；先保留两条路线，不代你选择。'}),
+    revise:feedback=>finish({answer:'按你的意见继续：'+feedback})});
+   return;
+  }
+  const visible=state.active===c.id;const follow=visible&&(readingEndPinned()||$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<=2);
   if(mode==='failure'){job.retryCount=(job.retryCount||0)+1;const wait=Math.min(30,2**Math.min(job.retryCount-1,5));const countdown=remaining=>{if(requests.get(c.id)!==job)return;if(!remaining){finish();return;}setPendingStatus(job,'网络连接中断，'+remaining+' 秒后重试 · 第 '+job.retryCount+' 次');job.timers.push(setTimeout(()=>countdown(remaining-1),1000));};countdown(wait);record('network-retry',{attempt:job.retryCount});return;}
   if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：程序无法继续处理。',details:'原型预编失败事件。',time:t.endedAt});}
   else if(mode==='decision'){
    t.incomplete=false;
    turnDecision.wait(t,{id:crypto.randomUUID(),question:'你想先看哪一种说明？',options:['一步步推导','先看例子'],draft:'',
     results:['正方形的四条边长度相同。周长是四条边之和，所以周长等于边长的四倍。','取一个具体例子：正方形边长为 3，周长就是 4 × 3 = 12。']});
+  }
+  else if(mode==='project-decision'){
+   t.answer=decision.answer;t.incomplete=false;t.answeredAt=new Date().toISOString();
   }
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}
   finishComposerSteers(c,t,!t.incomplete);
@@ -1434,7 +1449,7 @@ function send(retryTurn=null,queued=null){
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
-function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;const owner=state.conversations.find(item=>item.id===id);finishComposerSteers(owner,job.turn,false);job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
+function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;const owner=state.conversations.find(item=>item.id===id);finishComposerSteers(owner,job.turn,false);job.timers.forEach(clearTimeout);job.dismissDecision?.();if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
 function newConversation(){
  saveReading();
  let c=state.conversations.find(item=>item.title==='新对话'&&item.draft===''&&!item.turns.length&&!item.entries.length&&

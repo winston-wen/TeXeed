@@ -2644,3 +2644,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### macOS 自定义分栏改宽
 
 同一合成 Markdown、七档宽度状态及本机 AppKit 探针交替运行构建 162 和 163。新版可在同一 TextKit 文本容器中排等宽列，旧版显示原始围栏。七对样本的首开配对中位差 +22.15 ms，七档改宽合计 −5.14 ms，结束净在用堆 +245,584 B，可见控件两版同为 22。五对只含相同普通段落的对照分别为 +2.50 ms、+7.69 ms、−3,520 B、控件无变化；可稳定区分的是分栏路径新增的排版和样式留存，而非普通正文的常驻控件。跨阈值才重建会话排版，同侧调整表格列宽并让 TextKit 重排。 [配对样本](../tests/performance-baselines/macos-ai-reading-columns-20261207/appkit-paired.json) · [原版与原生逐行坐标](../tests/performance-baselines/macos-ai-reading-columns-20261207/)
+
+### macOS AI 独立决策窗（0.6.21）
+
+同一 KUMA 长题面校对说明行、两个选项行和意见编辑。Mac 冷启动七对从发送到原轮完成的配对中位差 −11 ms；首次开窗路径的净存活量约增加 4.25 MB，无窗普通答复无同等增量。窗口收到请求才创建；初始互动控件四个、开放意见后六个。首次开窗的系统缓存和应用分配尚未拆分。[样本、对照与限制](../tests/performance-baselines/macos-ai-project-decision-20261207/)

@@ -64,7 +64,7 @@ import AppKit
             let child = try require(snapshot.conversations.first { $0.id == childID }, "Child missing")
             try check(parent.turns.count == 3 && parent.turns[0].answer.contains(latest) && parent.turns[2].answer == "独立结论保持原样。",
                       "Unexpected primary, unrelated answer or extra turns")
-            let expected = !before && ["full", "ask", "draft", "feedback"].contains(phase) ? latest : original
+            let expected = !before && ["full", "ask", "draft", "feedback", "direction"].contains(phase) ? latest : original
             try check(parent.turns[1].answer.contains(expected) && parent.turns[1].answer.contains(#"\eqref{1:a}"#), "Dependent conclusion or cross-turn reference changed unexpectedly")
             try check(child.branchAnchor?.previewSource == "x=1" && child.draft == "保留子会话草稿",
                       "Child source snapshot or draft changed")
@@ -136,7 +136,7 @@ import AppKit
         var primaryPublished: Double?
         var approvalReady: Double?
         var approvalControls = 0
-        let asks = ["ask", "deny", "close", "permission", "version", "feedback"].contains(phase)
+        let asks = ["ask", "deny", "close", "permission", "version", "feedback", "direction"].contains(phase)
         func key(_ code: UInt16, _ characters: String, flags: NSEvent.ModifierFlags = [], in approval: NSWindow) throws {
             let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: approval.windowNumber,
@@ -253,9 +253,24 @@ import AppKit
             if isPrimary { try recordLayout("feedback-multiline", approval, screenshot: true) }
             try enter(.control)
         }
+        func chooseDirection(_ label: String, pendingTurn: String) async throws {
+            func prompt() -> NSWindow? {
+                window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.ProjectDecision" }
+            }
+            try await until("direction requested for \(pendingTurn)") { prompt() != nil }
+            let decision = try require(prompt(), "No decision for a pending revision")
+            let pending = try await revision(root, pendingTurn)
+            try check(pending.history?.isEmpty != false && approvalWindow() == nil, "A direction was treated as a write approval")
+            try click(label, in: decision)
+            try await until("direction returned to revision") { prompt() == nil }
+        }
         if asks {
+            if phase == "direction" {
+                try await chooseDirection("改成二", pendingTurn: "a1")
+                approvals.append("primary-direction")
+            }
             var first = try await awaitApproval("primary")
-            if phase == "feedback" {
+            if phase == "feedback" || phase == "direction" {
                 let previous = first
                 try enterOpinion("主审批意见", in: first)
                 first = try await awaitApproval("primary", replacing: previous)
@@ -265,6 +280,10 @@ import AppKit
             }
             approvals.append("primary")
             try decide(true, in: first)
+            if phase == "direction" {
+                try await chooseDirection("同步相关结论", pendingTurn: "a2")
+                approvals.append("related-direction")
+            }
             var related = try await awaitApproval("related-2", replacing: first)
             let primary = try await revision(root, "a1")
             let pending = try await revision(root, "a2")
@@ -286,7 +305,7 @@ import AppKit
                 let parts = row.parts + [.init(kind: "text", value: " 另一个窗口的手稿。")]
                 change.revisionChanges = [.init(row: row.id, position: "replace", paragraphs: [.init(level: row.level, parts: parts)])]
                 let _: AIRevision = try await Bridge.required(change)
-            } else if phase == "feedback" {
+            } else if phase == "feedback" || phase == "direction" {
                 let previous = related
                 try enterOpinion("连带审批意见", in: related)
                 related = try await awaitApproval("related-2", replacing: previous)

@@ -51,3 +51,5 @@ Get-ChildItem prototypes/ai-chat-v02/*.test.cjs | ForEach-Object { node $_.FullN
 ```
 
 交互约定见 [AI 圈点与对话](../../docs/ai-annotations.md)，性能检查见 [排版与性能](../../docs/ui-layout-and-performance.md)。
+
+试验台的「正文内等待答案」与「询问任务方向」是两种回放。后者使用与改稿审批同样的窗口结构但不显示拟稿；选项、自写意见、关闭和中止分别验证，不会覆盖未提交草稿。

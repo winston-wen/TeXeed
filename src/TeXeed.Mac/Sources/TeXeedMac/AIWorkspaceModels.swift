@@ -623,6 +623,11 @@ struct AIRevisionHistoryPage: Decodable {
     let versions: [AIRevisionRecord]
 }
 
+struct AIRevisionDecisionNote: Codable {
+    let question: String
+    let result: String
+}
+
 struct AIRevisionProposal: Decodable {
     let turnId: String
     let version: String
@@ -634,6 +639,7 @@ struct AIRevisionProposal: Decodable {
     let question: String?
     let revisionTaskId: String?
     let notice: String?
+    let decisionNotes: [AIRevisionDecisionNote]?
 }
 
 struct AIRevisionClarification: Decodable {

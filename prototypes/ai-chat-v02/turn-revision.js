@@ -1136,29 +1136,35 @@
    head.append(make('h2','',name),button('关闭',()=>box.close()));box.append(head);document.body.append(box);box.onclose=()=>box.remove();return box;
  }
  function revisionApprovalWindow({message,proposed,approve,deny,revise}){
-   const title='允许修改会话正文？',box=make('dialog','revision-dialog revision-approval-window');
+   return userDecisionWindow({title:'允许修改会话正文？',message,proposed,choices:[['拒绝',deny],['同意修改',approve]],deny,revise});
+ }
+ function userDecisionWindow({title,message,proposed,choices,deny,revise}){
+   const box=make('dialog','revision-dialog revision-approval-window');
+   if(proposed===undefined)box.classList.add('project-decision-window');
    box.setAttribute('aria-label',title);
    const owner=document.activeElement,head=make('header'),body=make('div','revision-approval-body');
    const close=button('关闭',()=>finish(deny));close.tabIndex=-1;
    head.append(make('h2','',title),close);
    body.tabIndex=-1;
    body.append(make('p','revision-approval-question',message));
-   const detail=make('details'),summary=make('summary','','查看拟保存的正文');
-   detail.append(summary);
-   detail.addEventListener('toggle',()=>{
-     if(!detail.open||detail.querySelector('pre'))return;
-     const preview=make('pre'),lines=proposed.split('\n'),digits=String(lines.length).length;
-     preview.tabIndex=0;
-     preview.style.height=Math.min(230,Math.max(90,(lines.length+1)*20))+'px';
-     preview.style.setProperty('--approval-gutter',digits+'ch');
-     lines.forEach((line,index)=>{
-       const row=make('span','revision-approval-code-line',line);
-       row.dataset.approvalLine=String(index+1);
-       preview.append(row,index+1<lines.length?'\n':'');
+   if(proposed!==undefined){
+     const detail=make('details'),summary=make('summary','','查看拟保存的正文');
+     detail.append(summary);
+     detail.addEventListener('toggle',()=>{
+       if(!detail.open||detail.querySelector('pre'))return;
+       const preview=make('pre'),lines=proposed.split('\n'),digits=String(lines.length).length;
+       preview.tabIndex=0;
+       preview.style.height=Math.min(230,Math.max(90,(lines.length+1)*20))+'px';
+       preview.style.setProperty('--approval-gutter',digits+'ch');
+       lines.forEach((line,index)=>{
+         const row=make('span','revision-approval-code-line',line);
+         row.dataset.approvalLine=String(index+1);
+         preview.append(row,index+1<lines.length?'\n':'');
+       });
+       detail.append(preview);
      });
-     detail.append(preview);
-   });
-   body.append(detail);
+     body.append(detail);
+   }
    let resolved=false;
    function finish(callback){
      if(resolved)return;
@@ -1166,11 +1172,11 @@
      box.close();
      box.remove();
      if(owner?.isConnected&&!owner.closest('.revision-approval-window'))owner.focus({preventScroll:true});
-     callback();
+     callback?.();
    }
    const row=make('div','revision-approval-choices');
    const other=button('其他意见',()=>{if(field)submit();else openOpinion();});
-   row.append(button('拒绝',()=>finish(deny)),button('同意修改',()=>finish(approve)),other);body.append(row);
+   row.append(...choices.map(([label,choose])=>button(label,()=>finish(choose))),other);body.append(row);
    let field;
    function submit(){
      const text=field.value.trim();
@@ -1197,6 +1203,7 @@
      }
    });
    box.addEventListener('close',()=>finish(deny),{once:true});
+   return ()=>finish();
  }
  const historyWindows=[];
  let nextHistoryId=0;
@@ -1931,7 +1938,7 @@
    closePopups();begin(turn,savedId,readingRow(savedId));
  },true);
  window.addEventListener('pagehide',()=>{if(active?.root.isConnected)persist();});
- window.turnRevision={html,snapshot,askAi,citationAt,citationChanged,openCitation,focusState:()=>active?.root.isConnected?active.focusState():null,resume(focus){
+ window.turnRevision={html,snapshot,askAi,showDecision:userDecisionWindow,citationAt,citationChanged,openCitation,focusState:()=>active?.root.isConnected?active.focusState():null,resume(focus){
    if(!active||active.root.isConnected)return;
    active.endCaret();
    if(current().turns.includes(active.turn)&&document.getElementById(active.turn.id)?.querySelector('.answer'))begin(active.turn,focus?.id,null,focus);

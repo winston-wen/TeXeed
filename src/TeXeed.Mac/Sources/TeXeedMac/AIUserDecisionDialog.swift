@@ -1,29 +1,29 @@
 import AppKit
+import CoreText
 
-/// The approval belongs to the project window, but doesn't steal the project
-/// from the reader or choose an authorization button for the user.
-@MainActor final class AIRevisionApprovalDialog: NSObject, NSWindowDelegate, NSTextViewDelegate {
+/// An owned, modeless decision window. No action is selected on the user's behalf.
+@MainActor final class AIUserDecisionDialog: NSObject, NSWindowDelegate, NSTextViewDelegate {
     private let window: ApprovalWindow
     private let scroll: SurfaceScroll
     private let document = FlippedPane()
     private let stack = FlippedPane()
-    private let question = NSTextField(frame: .zero)
+    private let question: NSTextField
     private let details = FlippedPane()
     private let choices = FlippedPane()
-    private let disclosure: ApprovalButton
-    private let deny: ApprovalButton
-    private let approve: ApprovalButton
+    private let disclosure: ApprovalButton?
+    private let decisionButtons: [ApprovalButton]
     private let other: ApprovalButton
-    private let preview: String
+    private let preview: String?
     private let previewLines: Int
     private let expandedPreviewHeight: CGFloat
     private let palette: Palette
+    private let accessibilityRoot: String
     private var previewPane: NSView?
     private var previewScroll: NSScrollView?
     private var feedback: (pane: FlippedPane, scroll: NSScrollView, text: FeedbackText, submit: ApprovalButton)?
     private weak var owner: NSWindow?
-    private var waiter: CheckedContinuation<AIRevisionDecision, Never>?
-    private var decision: AIRevisionDecision = .deny
+    private var waiter: CheckedContinuation<AIUserDecision, Never>?
+    private var decision: AIUserDecision = .deny
     private var applyingLayout = false
     private var detailsOpen = false
     private var feedbackHeight: CGFloat = 80
@@ -32,26 +32,40 @@ import AppKit
     // The reference's 700-DIP outer width leaves a 687-DIP client viewport.
     private let clientWidth: CGFloat = 687
 
-    init(question text: String, preview: String, dark: Bool) {
+    convenience init(question: String, preview: String, dark: Bool) {
+        self.init(title: "允许修改会话正文？", question: question, preview: preview,
+                  actions: [("拒绝", .deny), ("同意修改", .approve)], dark: dark, identifier: "TeXeed.AI.RevisionApproval")
+    }
+
+    convenience init(request: AIProjectDecisionRequest, dark: Bool) {
+        let question = request.question + "\n\n" + request.options.map { "\($0.label)：\($0.description)" }.joined(separator: "\n\n")
+        self.init(title: "需要你的决定", question: question, preview: nil,
+                  actions: request.options.enumerated().map { ($0.element.label, .option($0.offset)) },
+                  dark: dark, identifier: "TeXeed.AI.ProjectDecision")
+    }
+
+    private init(title: String, question text: String, preview: String?, actions: [(String, AIUserDecision)],
+                 dark: Bool, identifier: String) {
         let palette = Palette(dark: dark)
         self.palette = palette
+        accessibilityRoot = identifier
         scroll = SurfaceScroll(dark: dark)
         self.preview = preview
-        let lines = preview.utf8.reduce(1) { $0 + ($1 == 10 ? 1 : 0) }
+        question = preview == nil ? AIModelDecisionQuestion(frame: .zero) : NSTextField(frame: .zero)
+        let lines = preview?.utf8.reduce(1) { $0 + ($1 == 10 ? 1 : 0) } ?? 0
         previewLines = lines
         expandedPreviewHeight = CGFloat(min(230, max(90, (lines + 1) * 20)))
         window = ApprovalWindow(contentRect: NSRect(x: 0, y: 0, width: clientWidth, height: 148),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        disclosure = ApprovalButton("查看拟保存的正文", palette: palette, disclosure: true)
-        deny = ApprovalButton("拒绝", palette: palette)
-        approve = ApprovalButton("同意修改", palette: palette)
+        disclosure = preview == nil ? nil : ApprovalButton("查看拟保存的正文", palette: palette, disclosure: true)
+        decisionButtons = actions.map { ApprovalButton($0.0, palette: palette) }
         other = ApprovalButton("其他意见", palette: palette)
         super.init()
         window.isReleasedWhenClosed = false
-        window.title = "允许修改会话正文？"
+        window.title = title
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.backgroundColor = palette.editor
-        window.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval")
+        window.setAccessibilityIdentifier(identifier)
         window.delegate = self
         window.defaultButtonCell = nil
         question.cell = LabelCell(textCell: "")
@@ -61,33 +75,35 @@ import AppKit
         question.drawsBackground = false
         scroll.borderType = .noBorder
         scroll.drawsBackground = false
-        scroll.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Scroll")
-        stack.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Stack")
-        details.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Detail")
-        choices.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Choices")
+        scroll.setAccessibilityIdentifier(identifier + ".Scroll")
+        stack.setAccessibilityIdentifier(identifier + ".Stack")
+        choices.setAccessibilityIdentifier(identifier + ".Choices")
         document.wantsLayer = true
         document.layer?.backgroundColor = palette.editor.cgColor
         scroll.documentView = document
         document.addSubview(stack)
         window.contentView = scroll
         question.attributedStringValue = AIBranchNavigationTypography.label(text, size: 13, ink: palette.chatInk)
-        question.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Question")
+        question.setAccessibilityIdentifier(identifier + ".Question")
         question.lineBreakMode = .byWordWrapping
         question.maximumNumberOfLines = 0
         stack.addSubview(question)
-        stack.addSubview(details)
+        if let disclosure {
+            details.setAccessibilityIdentifier(identifier + ".Detail")
+            stack.addSubview(details)
+            details.addSubview(disclosure)
+            disclosure.fire = { [weak self] in self?.toggleDetails() }
+        }
         stack.addSubview(choices)
-        details.addSubview(disclosure)
-        choices.addSubview(deny)
-        choices.addSubview(approve)
+        for (button, (_, result)) in zip(decisionButtons, actions) {
+            choices.addSubview(button)
+            button.fire = { [weak self] in self?.finish(result) }
+        }
         choices.addSubview(other)
-        disclosure.fire = { [weak self] in self?.toggleDetails() }
-        deny.fire = { [weak self] in self?.finish(.deny) }
-        approve.fire = { [weak self] in self?.finish(.approve) }
         other.fire = { [weak self] in self?.openOrSubmitFeedback() }
     }
 
-    func request(over owner: NSWindow) async -> AIRevisionDecision {
+    func request(over owner: NSWindow) async -> AIUserDecision {
         await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 guard !Task.isCancelled else { continuation.resume(returning: .deny); return }
@@ -134,13 +150,14 @@ import AppKit
         continuation?.resume(returning: decision)
     }
 
-    private func finish(_ answer: AIRevisionDecision) {
+    private func finish(_ answer: AIUserDecision) {
         guard waiter != nil else { return }
         decision = answer
         window.close()
     }
 
     private func toggleDetails() {
+        guard let disclosure, let preview else { return }
         detailsOpen.toggle()
         disclosure.expanded = detailsOpen
         if detailsOpen, previewScroll == nil {
@@ -165,7 +182,7 @@ import AppKit
             ruler.trailingRule = .gray
             ruler.textChanged()
             let pane = FlippedPane()
-            pane.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.PreviewPane")
+            pane.setAccessibilityIdentifier(accessibilityRoot + ".PreviewPane")
             pane.addSubview(surface)
             details.addSubview(pane)
             previewPane = pane
@@ -179,10 +196,10 @@ import AppKit
     private func openOrSubmitFeedback() {
         if feedback != nil { submitFeedback(); return }
         let pane = FlippedPane()
-        pane.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.Opinion")
+        pane.setAccessibilityIdentifier(accessibilityRoot + ".Opinion")
         let box = FeedbackScroll(palette: palette)
         configureEditor(box, editable: true)
-        box.setAccessibilityIdentifier("TeXeed.AI.RevisionApproval.OpinionScroll")
+        box.setAccessibilityIdentifier(accessibilityRoot + ".OpinionScroll")
         guard let text = box.documentView as? FeedbackText else { return }
         text.submit = { [weak self] in self?.submitFeedback() }
         text.delegate = self
@@ -256,14 +273,16 @@ import AppKit
             ? NSColor(srgbRed: 216 / 255, green: 204 / 255, blue: 200 / 255, alpha: 1) : palette.chatInk
         text.insertionPointColor = palette.chatInk
         text.selectedTextAttributes = [.backgroundColor: palette.practiceSelection, .foregroundColor: palette.practiceSelectionInk]
-        text.setAccessibilityIdentifier(editable ? "TeXeed.AI.RevisionApproval.Feedback" : "TeXeed.AI.RevisionApproval.Preview")
+        text.setAccessibilityIdentifier(accessibilityRoot + (editable ? ".Feedback" : ".Preview"))
         box.documentView = text
     }
 
     private func wireKeyViews() {
-        var order: [NSView] = [disclosure]
+        var order: [NSView] = []
+        if let disclosure { order.append(disclosure) }
         if detailsOpen, let editor = previewScroll?.documentView { order.append(editor) }
-        order.append(contentsOf: [deny, approve, other])
+        order.append(contentsOf: decisionButtons)
+        order.append(other)
         if let feedback { order.append(contentsOf: [feedback.text, feedback.submit]) }
         window.tabStops = order
     }
@@ -276,25 +295,28 @@ import AppKit
         let viewport = scroll.contentSize.width
         let width = max(1, viewport - 2 * margin)
         let bounds = NSSize(width: width, height: .greatestFiniteMagnitude)
-        let textHeight = max(17.5, ceil(question.attributedStringValue.boundingRect(
-            with: bounds, options: [.usesLineFragmentOrigin, .usesFontLeading]).height * 2) / 2)
+        let textHeight = (question as? AIModelDecisionQuestion)?.fit(width: width) ??
+            max(17.5, ceil(question.attributedStringValue.boundingRect(
+                with: bounds, options: [.usesLineFragmentOrigin, .usesFontLeading]).height * 2) / 2)
         question.frame = NSRect(x: 0, y: 0, width: width, height: textHeight)
         var y = question.frame.maxY + 14
-        let showHeight: CGFloat = 25
-        let expanderInset: CGFloat = 1
-        let previewHeight = detailsOpen ? expandedPreviewHeight : 0
-        details.frame = NSRect(x: 0, y: y, width: width, height: 2 * expanderInset + showHeight + previewHeight)
-        disclosure.frame = NSRect(x: expanderInset, y: expanderInset, width: max(1, width - 2 * expanderInset), height: showHeight)
-        previewPane?.frame = NSRect(x: expanderInset, y: expanderInset + showHeight, width: disclosure.frame.width, height: previewHeight)
-        previewScroll?.frame = NSRect(x: 8, y: 8, width: max(1, disclosure.frame.width - 16), height: max(0, previewHeight - 16))
-        y = details.frame.maxY + 12
+        if let disclosure {
+            let showHeight: CGFloat = 25
+            let expanderInset: CGFloat = 1
+            let previewHeight = detailsOpen ? expandedPreviewHeight : 0
+            details.frame = NSRect(x: 0, y: y, width: width, height: 2 * expanderInset + showHeight + previewHeight)
+            disclosure.frame = NSRect(x: expanderInset, y: expanderInset, width: max(1, width - 2 * expanderInset), height: showHeight)
+            previewPane?.frame = NSRect(x: expanderInset, y: expanderInset + showHeight, width: disclosure.frame.width, height: previewHeight)
+            previewScroll?.frame = NSRect(x: 8, y: 8, width: max(1, disclosure.frame.width - 16), height: max(0, previewHeight - 16))
+            y = details.frame.maxY + 12
+        }
         let top: CGFloat = 4
         let rowHeight: CGFloat = 33.5
-        let buttons = [deny, approve, other]
+        let buttons = decisionButtons + [other]
         var x: CGFloat = 0, rowY: CGFloat = 0, widest: CGFloat = 0
         for button in buttons {
             let trailing: CGFloat = button === other ? 0 : 8
-            let buttonWidth = min(width, button.preferredWidth)
+            let buttonWidth = min(width, button.preferredWidth, button === other ? width : 620)
             if x > 0, x + buttonWidth + trailing > width {
                 rowY += top + rowHeight
                 x = 0
@@ -455,6 +477,65 @@ import AppKit
         required init?(coder: NSCoder) { nil }
 
         private func updateBorder() { outline.layer?.borderColor = (focused ? palette.practiceFieldFocus : palette.line).cgColor }
+    }
+}
+
+/// WPF's TextBlock gives regular lines and empty paragraph separators the same inherited
+/// 13-DIP line box. Use the matching baselines even when a fallback changes glyph metrics.
+@MainActor final class AIModelDecisionQuestion: NSTextField {
+    private static let line = CGFloat(17.29)
+    private static let baseline = CGFloat(14.026666666666667)
+    private var fittedWidth: CGFloat?
+    private var lines: [CTLine?] = []
+
+    var baselines: [CGFloat] {
+        lines.indices.compactMap { lines[$0] == nil ? nil : Self.baseline + CGFloat($0) * Self.line }
+    }
+
+    func fit(width: CGFloat) -> CGFloat {
+        if fittedWidth != width {
+            fittedWidth = width
+            let attributed = attributedStringValue
+            let source = attributed.string as NSString
+            let setter = CTTypesetterCreateWithAttributedString(attributed as CFAttributedString)
+            lines.removeAll(keepingCapacity: true)
+            var paragraphStart = 0
+            while paragraphStart <= source.length {
+                let tail = NSRange(location: paragraphStart, length: source.length - paragraphStart)
+                let newline = source.rangeOfCharacter(from: .newlines, range: tail)
+                let end = newline.location == NSNotFound ? source.length : newline.location
+                if paragraphStart == end { lines.append(nil) }
+                var i = paragraphStart
+                while i < end {
+                    let count = min(end - i, max(1, CTTypesetterSuggestLineBreak(setter, i, Double(width))))
+                    lines.append(CTTypesetterCreateLine(setter, CFRange(location: i, length: count)))
+                    i += count
+                }
+                if newline.location == NSNotFound { break }
+                paragraphStart = newline.location + newline.length
+                if source.character(at: newline.location) == 13, paragraphStart < source.length,
+                   source.character(at: paragraphStart) == 10 { paragraphStart += 1 }
+            }
+            needsDisplay = true
+        }
+        return (CGFloat(lines.count) * Self.line * 2).rounded() / 2
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.textMatrix = .identity
+        if isFlipped {
+            context.translateBy(x: 0, y: bounds.height)
+            context.scaleBy(x: 1, y: -1)
+        }
+        for (i, line) in lines.enumerated() {
+            guard let line else { continue }
+            let baseline = Self.baseline + CGFloat(i) * Self.line
+            context.textPosition = CGPoint(x: 0, y: bounds.height - baseline)
+            CTLineDraw(line, context)
+        }
     }
 }
 

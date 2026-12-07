@@ -311,6 +311,7 @@ internal static partial class Program
         public string? RevisionOperationId { get; init; }
         public string? RevisionTaskId { get; init; }
         public MacRevisionApprovalNote[]? RevisionApprovalFeedback { get; init; }
+        public MacRevisionDecisionNote[]? RevisionDecisionNotes { get; init; }
         public string? RevisionJoinRowId { get; init; }
         public bool RevisionJoinKeepRight { get; init; }
         public string[]? RevisionDeleteRowIds { get; init; }

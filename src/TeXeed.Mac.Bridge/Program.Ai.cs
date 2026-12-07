@@ -84,7 +84,7 @@ internal static partial class Program
         if (request.Command is BridgeCommand.AiRevision or BridgeCommand.AiRevisionDraft or BridgeCommand.AiRevisionCommit
             or BridgeCommand.AiRevisionPropose or BridgeCommand.AiRevisionApply or BridgeCommand.AiRevisionJoin
             or BridgeCommand.AiRevisionDelete or BridgeCommand.AiRevisionCancel or BridgeCommand.AiRevisionUndo)
-            return await ExecuteRevisionAsync(root, request, ct);
+            return await ExecuteRevisionAsync(root, request, output, ct);
 
         if (request.Command == BridgeCommand.AiPendingDocumentAnnotations && !File.Exists(AiStorage.NotebookPath(root)))
             return new { ConversationId = (string?)null, Entries = Array.Empty<object>() };

@@ -314,6 +314,8 @@ internal static partial class Program
         }
         else if (projectTools is not null)
             instructions += " 当前项目访问为只读，只可检索和读取源码，不得声称修改、保存或编译。";
+        if (tools.Contains("ask_user"))
+            instructions += "\n需要用户当场确认一项会实质影响结果的方案时，调用 ask_user，给出 2–4 个简洁可行的选项及各自影响，推荐项放在第一位。用户也可写自己的意见。不要代选，不把例行且已获授权的步骤变成询问。";
         instructions += "\n\n" + AiResponses.ResponsesPresentationInstructions;
         AiToolRunner? runner = projectTools is null ? null : projectTools.ExecuteAsync;
         await responses.RunAsync(pending.Model, entries, prior, [], _ => { }, _ => { }, ct,

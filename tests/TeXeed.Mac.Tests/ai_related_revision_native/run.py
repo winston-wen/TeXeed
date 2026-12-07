@@ -29,7 +29,7 @@ ADJUSTED_RELATED = " 根据连带审批意见处理。"
 AT = "2026-12-06T00:00:00Z"
 
 
-def build(root, output, resources):
+def build(root, output, resources, flags=(), probe_source=HERE / "Probe.swift"):
     bundle = output / "TeXeedRevisionProbe.app"
     executable = bundle / "Contents/MacOS/TeXeedRevisionProbe"
     executable.parent.mkdir(parents=True)
@@ -45,8 +45,8 @@ def build(root, output, resources):
                 (target / child.name).symlink_to(child)
     sources = sorted(path for path in (root / SOURCE).glob("*.swift") if path.name != "AppDelegate.swift")
     probe = output / "Probe.swift"
-    shutil.copyfile(HERE / "Probe.swift", probe)
-    subprocess.run(["swiftc", "-O", "-j", "6", "-swift-version", "5", "-parse-as-library", *sources, probe,
+    shutil.copyfile(probe_source, probe)
+    subprocess.run(["swiftc", "-O", "-j", "6", "-swift-version", "5", "-parse-as-library", *flags, *sources, probe,
                     "-o", executable], check=True, timeout=180)
     return executable
 
@@ -83,7 +83,7 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
     related = turn("a2", "这一约定用于后面吗？", RELATED)
     related["EquationReferenceTurns"] = {"1:a": "a1"}
     unrelated = turn("a3", "无关问题？", OTHER)
-    original = dict(Id="root", Title="改稿关联", Permission=1 if phase in ("ask", "deny", "close", "permission", "version", "feedback") else 0,
+    original = dict(Id="root", Title="改稿关联", Permission=1 if phase in ("ask", "deny", "close", "permission", "version", "feedback", "direction") else 0,
                     Turns=[primary, related, unrelated], Draft="保留未提交的其他材料")
     path.write_text(json.dumps(dict(ActiveConversationId="root", Conversations=[original]), ensure_ascii=False))
     environment = dict(os.environ, TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(user_home), TEXEED_MAC_BRIDGE=str(bridge))
@@ -115,38 +115,53 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
     related_calls = []
     model_errors = []
     proposed = None
-    primary_calls = 0
+    primary_proposals = 0
 
     class LocalModel(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
 
         def do_POST(self):
-            nonlocal proposed, primary_calls
+            nonlocal proposed, primary_proposals
             try:
                 payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 records.append(payload)
                 inputs = payload["input"]
                 setup = json.loads(inputs[0]["content"])
+                results = {item["call_id"].rsplit("-", 1)[-1]: item["output"] for item in inputs if item.get("type") == "function_call_output"}
                 if "target" in setup:
                     assert setup["target"] == "a1" and INSTRUCTION in setup["instruction"], setup
-                    primary_calls += 1
-                    extra = ""
-                    if phase == "feedback" and primary_calls > 1:
-                        feedback, = setup["approvalFeedback"]
-                        assert feedback["text"] == USER_PRIMARY_OPINION and AFTER in feedback["preview"], setup
-                        assert primary_calls == 2
-                        extra = ADJUSTED_PRIMARY
-                    changes = [edit(row, row["text"].replace("x=1", "x=2") + (extra if row["text"] == BEFORE else ""))
-                               for row in setup["rows"] if "x=1" in row["text"]]
-                    assert len(changes) == 2
-                    reply = outcome(json.dumps(dict(target="a1", version=setup["version"], changes=changes, clarification=None), ensure_ascii=False))
+                    if phase == "direction" and "directionprimary" not in results and not setup.get("decisionNotes"):
+                        assert any(tool["name"] == "project" and [t["name"] for t in tool["tools"]] == ["ask_user"] for tool in payload["tools"])
+                        reply = function("ask_user", "directionprimary", question="应当怎样改变约定？",
+                            options=[dict(label="改成二", description="令 x=2。"), dict(label="保留一", description="维持 x=1。")])
+                    else:
+                        primary_proposals += 1
+                        if phase == "direction":
+                            if primary_proposals == 1:
+                                assert results["directionprimary"] == "用户选择：改成二", results
+                            else:
+                                assert setup["decisionNotes"] == [dict(question="应当怎样改变约定？", result="用户选择：改成二")], setup
+                        extra = ""
+                        if phase in ("feedback", "direction") and primary_proposals > 1:
+                            feedback, = setup["approvalFeedback"]
+                            assert feedback["text"] == USER_PRIMARY_OPINION and AFTER in feedback["preview"], setup
+                            assert primary_proposals == 2
+                            extra = ADJUSTED_PRIMARY
+                        changes = [edit(row, row["text"].replace("x=1", "x=2") + (extra if row["text"] == BEFORE else ""))
+                                   for row in setup["rows"] if "x=1" in row["text"]]
+                        assert len(changes) == 2
+                        reply = outcome(json.dumps(dict(target="a1", version=setup["version"], changes=changes, clarification=None), ensure_ascii=False))
                 else:
                     assert setup["potentiallyAffected"][0]["target"] == "a2" and len(setup["potentiallyAffected"]) == 1, setup
                     assert AFTER in setup["savedAnswer"] and BEFORE in setup["before"] and setup["downstreamSnapshots"], setup
                     related_calls.append(payload)
-                    results = {item["call_id"].rsplit("-", 1)[-1]: item["output"] for item in inputs if item.get("type") == "function_call_output"}
-                    if not formal and "guard" not in results:
+                    if phase == "direction" and "directionrelated" not in results:
+                        reply = function("ask_user", "directionrelated", question="怎么处理相关结论？",
+                            options=[dict(label="只记录", description="不改正文。"), dict(label="同步相关结论", description="改写实际依赖处。")])
+                    elif not formal and "guard" not in results:
+                        if phase == "direction":
+                            assert results["directionrelated"] == "用户选择：同步相关结论", results
                         reply = function("read_related_answer_revision", "guard", target="a3", start_row=0, max_rows=2)
                     elif not formal and "premature" not in results:
                         assert "相关轮次" in results["guard"], results
@@ -163,10 +178,10 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
                         proposed = dict(target="a2", version=page["version"],
                                         changes=[edit(page["rows"][0], page["rows"][0]["text"].replace(BEFORE, AFTER))])
                         assert phase != "draft" or USER_EDIT in page["rows"][0]["text"], page
-                        if phase == "feedback" and "opinion" not in results:
+                        if phase in ("feedback", "direction") and "opinion" not in results:
                             reply = function("apply_answer_revision", "opinion", **proposed)
                         else:
-                            if phase == "feedback":
+                            if phase in ("feedback", "direction"):
                                 assert "尚未保存" in results["opinion"] and USER_RELATED_OPINION in results["opinion"], results
                                 proposed["changes"][0]["paragraphs"][0]["parts"][0]["value"] += ADJUSTED_RELATED
                             reply = function("apply_answer_revision", "write", **proposed)
@@ -204,7 +219,7 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
                 assert res.returncode == 0 and not model_errors, (phase, res.stdout, res.stderr, model_errors)
                 return json.loads(res.stdout)
             result = run(args, "probe.log")
-            if not formal and phase in ("full", "ask", "draft", "feedback"):
+            if not formal and phase in ("full", "ask", "draft", "feedback", "direction"):
                 result.update(run([*args, "--reopen"], "reopen.log"))
             if before:
                 assert not related_calls
@@ -216,11 +231,11 @@ def run_trial(executable, bridge, directory, phase, before=False, formal=False):
             source_history = turns[0]["RevisionHistory"]
             assert len(source_history) == 2 and source_history[1]["Author"] == "ai" and AFTER in turns[0]["Answer"]
             related_history = turns[1].get("RevisionHistory") or []
-            wrote_related = not before and phase in ("full", "ask", "draft", "feedback")
+            wrote_related = not before and phase in ("full", "ask", "draft", "feedback", "direction")
             assert len(related_history) == (3 if phase == "draft" else 2 if wrote_related or phase == "version" else 0), turns[1]
             latest = RELATED.replace(BEFORE, AFTER) if wrote_related else RELATED
-            if phase == "feedback":
-                assert primary_calls == 2 and ADJUSTED_PRIMARY in turns[0]["Answer"]
+            if phase in ("feedback", "direction"):
+                assert primary_proposals == 2 and ADJUSTED_PRIMARY in turns[0]["Answer"]
                 latest += ADJUSTED_RELATED
             if phase == "version":
                 latest += " 另一个窗口的手稿。"
@@ -261,7 +276,7 @@ def main():
                         help="Compare the same phase in both versions, with related review enabled on both")
     parser.add_argument("--before", action="store_true")
     parser.add_argument("--build-only", action="store_true")
-    phases = ("full", "ask", "deny", "close", "permission", "version", "skip", "draft", "feedback")
+    phases = ("full", "ask", "deny", "close", "permission", "version", "skip", "draft", "feedback", "direction")
     parser.add_argument("--phase", choices=phases, action="append")
     parser.add_argument("--samples", type=int, default=7)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-ai-related-revision")

@@ -55,10 +55,10 @@ class Plan:
         tools = next(item["tools"] for item in payload["tools"] if item["name"] == "project")
         names = {item["name"] for item in tools}
         assert "shell" not in names, names
-        assert {"list_files","list_directory","search_source","read_source"} <= names
+        assert {"ask_user","list_files","list_directory","search_source","read_source"} <= names
         outputs = output_values(payload)
         if self.mode == "readonly":
-            assert names == {"list_files","list_directory","search_source","read_source"}, names
+            assert names == {"ask_user","list_files","list_directory","search_source","read_source"}, names
             if index == 0:
                 return [mock_call("forbidden", "replace_source",
                     dict(file="main.tex", expected_sha256="", old_text="原有", new_text="越权覆盖")),

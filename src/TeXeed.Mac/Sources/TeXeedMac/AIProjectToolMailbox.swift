@@ -30,8 +30,19 @@ struct AIRelatedRevisionApproval: AIHostRequest, Sendable {
     let preview: String
 }
 
-enum AIRevisionDecision {
-    case approve, deny, feedback(String)
+struct AIProjectDecisionRequest: AIHostRequest, Sendable {
+    struct Option: Decodable, Sendable {
+        let label: String
+        let description: String
+    }
+    let root: String
+    let conversationId: String
+    let question: String
+    let options: [Option]
+}
+
+enum AIUserDecision: Sendable {
+    case approve, deny, option(Int), feedback(String)
 }
 
 struct AIRevisionApprovalNote: Encodable {
@@ -84,12 +95,30 @@ struct AIProjectToolReply: Encodable, Sendable {
 
     @discardableResult
     func acceptRevision(_ progress: BridgeProgress,
-                        decide: @escaping @MainActor (AIRelatedRevisionApproval) async throws -> AIRevisionDecision) -> Bool {
-        accept(progress, event: "revisionApproval") { request in
+                        decide: @escaping @MainActor (AIRelatedRevisionApproval) async throws -> AIUserDecision) -> Bool {
+        accept(progress, event: "revisionApproval") { (request: AIRelatedRevisionApproval) in
             switch try await decide(request) {
             case .approve: return .success("approved")
             case .deny: return .success("denied")
+            case .option: return .failure("这个窗口需要明确同意才能写回改稿。")
             case let .feedback(text): return .revisionFeedback(text)
+            }
+        }
+    }
+
+    @discardableResult
+    func acceptDecision(_ progress: BridgeProgress,
+                        decide: @escaping @MainActor (AIProjectDecisionRequest) async throws -> AIUserDecision) -> Bool {
+        accept(progress, event: "projectDecision") { (request: AIProjectDecisionRequest) in
+            guard (2...4).contains(request.options.count),
+                  request.options.allSatisfy({ !$0.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+                throw BridgeError(message: "需要 2–4 个明确的决策选项。")
+            }
+            switch try await decide(request) {
+            case let .option(index) where request.options.indices.contains(index): return .success("option-" + String(index))
+            case .deny: return .success("denied")
+            case let .feedback(text): return .revisionFeedback(text)
+            default: return .failure("编辑器没有返回有效选择。")
             }
         }
     }

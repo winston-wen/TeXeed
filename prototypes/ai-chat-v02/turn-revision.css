@@ -45,6 +45,7 @@
 .revision-approval-window>header h2 { font:inherit }
 .revision-approval-body { padding:20px; outline:none }
 .revision-approval-question { margin:0 0 14px }
+.project-decision-window .revision-approval-question { white-space:pre-wrap }
 .revision-approval-body details { margin:0 0 12px; border:1px solid transparent }
 .revision-approval-body summary { position:relative; line-height:17px; list-style:none; padding:4px 8px 4px 21px }
 .revision-approval-body summary::before { content:"";position:absolute;top:50%;left:8px;width:5px;height:5px;

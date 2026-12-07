@@ -938,10 +938,22 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func relayProjectTool(_ event: BridgeProgress, via mailbox: AIProjectToolMailbox?) -> Bool {
-        mailbox?.accept(event) { [weak self] request in
+        guard let mailbox else { return false }
+        if relayProjectDecision(event, via: mailbox) { return true }
+        return mailbox.accept(event) { [weak self] request in
             guard let self, let handler = onProjectTool else { throw BridgeError(message: "项目已关闭。") }
             return try await handler(request)
-        } ?? false
+        }
+    }
+
+    private func relayProjectDecision(_ event: BridgeProgress, via mailbox: AIProjectToolMailbox) -> Bool {
+        mailbox.acceptDecision(event) { [weak self] request in
+            guard let self, let window, selectedID == request.conversationId else { throw CancellationError() }
+            let decision = await AIUserDecisionDialog(request: request, dark: view.darkReadingTheme).request(over: window)
+            try Task.checkCancellation()
+            guard selectedID == request.conversationId else { throw CancellationError() }
+            return decision
+        }
     }
 
     private func select(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
@@ -2032,7 +2044,10 @@ enum ProjectFileRenameConflict: Error {
         if !discussionOnly && target.userDraft != nil {
             target = try await revisionRequest("aiRevisionCommit", root: root, id: id, revision: target, profile: profile)
         }
+        let proposalMailbox = discussionOnly ? nil : try AIProjectToolMailbox(root: root)
+        defer { proposalMailbox?.finish() }
         var preview = BridgeRequest("aiRevisionPropose")
+        preview.projectToolMailbox = proposalMailbox?.directoryPath
         preview.root = root
         preview.conversationId = id
         preview.turnId = turn
@@ -2047,7 +2062,13 @@ enum ProjectFileRenameConflict: Error {
         var mustApprove = target.requiresApproval
         var opinions: [AIRevisionApprovalNote] = []
         propose: while true {
-            proposal = try await Bridge.required(preview)
+            if let proposalMailbox {
+                proposal = try await Bridge.streaming(preview) { event in
+                    _ = self.relayProjectDecision(event, via: proposalMailbox)
+                }
+            } else {
+                proposal = try await Bridge.required(preview)
+            }
             try checkScope()
             if proposal.awaitingReply == true {
                 if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
@@ -2070,12 +2091,13 @@ enum ProjectFileRenameConflict: Error {
             switch decision {
             case .approve:
                 break propose
-            case .deny:
+            case .deny, .option:
                 view.setActivity("改稿预览已关闭，保留原回答。", sending: false)
                 return
             case let .feedback(text):
                 opinions.append(.init(preview: proposal.preview, text: text))
                 preview.revisionApprovalFeedback = opinions
+                preview.revisionDecisionNotes = proposal.decisionNotes
                 view.setActivity("AI 正在根据意见调整拟稿…", sending: true, pending: instruction)
             }
         }
@@ -2109,6 +2131,7 @@ enum ProjectFileRenameConflict: Error {
             view.setActivity("原轮已保存，正在复核相关轮次…", sending: true)
             do {
                 let result: AIRelatedRevisionResult = try await Bridge.streaming(review) { event in
+                    if self.relayProjectDecision(event, via: mailbox) { return }
                     mailbox.acceptRevision(event) { approval in
                         try checkScope()
                         guard approval.conversationId == id, approval.primaryTurnId == turn,
@@ -2147,11 +2170,11 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func approveRevision(_ preview: String, turnNumber: Int, relatedReasons: [String]? = nil) async -> AIRevisionDecision {
+    private func approveRevision(_ preview: String, turnNumber: Int, relatedReasons: [String]? = nil) async -> AIUserDecision {
         guard let window else { return .deny }
         let question = relatedReasons.map { "AI 请求连带修改第 \(turnNumber) 轮。\($0.joined(separator: "，"))。" } ??
             "AI 请求把整理稿保存到第 \(turnNumber) 轮。"
-        return await AIRevisionApprovalDialog(question: question, preview: preview, dark: view.darkReadingTheme).request(over: window)
+        return await AIUserDecisionDialog(question: question, preview: preview, dark: view.darkReadingTheme).request(over: window)
     }
 
     private func chooseModel(_ kind: AIComposerChoiceKind, anchor: NSView, step: Int? = nil) {

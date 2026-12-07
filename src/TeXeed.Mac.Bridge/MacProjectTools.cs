@@ -8,7 +8,7 @@ namespace TeXeed.Mac.Bridge;
 internal sealed class MacProjectToolSession
 {
     private const int MaximumSourceLength = 8 * 1024 * 1024;
-    private static readonly string[] ReadTools = ["list_files", "list_directory", "search_source", "read_source"];
+    private static readonly string[] ReadTools = ["ask_user", "list_files", "list_directory", "search_source", "read_source"];
     private static readonly string[] WriteTools = ["replace_source", "create_source", "save_project", "compile_project"];
     private static readonly HashSet<string> SourceExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -60,6 +60,8 @@ internal sealed class MacProjectToolSession
         if (WriteTools.Contains(name, StringComparer.Ordinal)) CheckWritePermission();
         using var json = JsonDocument.Parse(arguments);
         var args = json.RootElement;
+        if (name == "ask_user")
+            return await MacModelDecision.AskAsync(mailbox, root, conversation, args, token);
         if (name == "list_files")
         {
             var reply = await HostAsync(new("list", root), token);
