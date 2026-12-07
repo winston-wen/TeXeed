@@ -12,7 +12,7 @@ using TeXeed.Core;
 
 internal static partial class Program
 {
-    private static async Task CheckEditorScrollPerformanceAsync(MainWindow window, string output)
+    private static async Task CheckEditorScrollPerformanceAsync(MainWindow window, string output, bool bidirectional = false)
     {
         var root = Directory.GetCurrentDirectory();
         var engine = Path.Combine(root, ".tools", "tectonic", "tectonic.exe");
@@ -29,6 +29,7 @@ internal static partial class Program
         var settings = window.GetType().GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic)!;
         settings.SetValue(window, new AppSettings { LivePreview = false, FollowMode = PreviewFollowMode.Viewport, Engine = TexEngine.Tectonic, EnginePath = engine, SynctexPath = Path.Combine(fixture, "absent.exe") });
         await CallAsync(window, "OpenAsync", main); await CallAsync(window, "BuildAsync"); await WaitForPreviewRenderedAsync(window);
+        if (bidirectional) Invoke(window, "ChangeFollowMode", PreviewFollowMode.Bidirectional);
         var editor = (LatexEditor)window.FindName("Editor");
         var preview = (PdfPreview)window.FindName("Preview");
         var editorScroll = Descendants<ScrollViewer>(editor).First();
@@ -71,7 +72,8 @@ internal static partial class Program
                 await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); window.UpdateLayout();
                 var layoutMs = watch.Elapsed.TotalMilliseconds;
                 await Task.Delay(250);
-                await WaitUntilAsync(() => !((DispatcherTimer)Field(window, "_syncTimer")!).IsEnabled && Field(window, "_forwardSyncCancellation") is null,
+                await WaitUntilAsync(() => !((DispatcherTimer)Field(window, "_syncTimer")!).IsEnabled && Field(window, "_forwardSyncCancellation") is null &&
+                    (!bidirectional || Field(window, "_bidirectionalQuery") is null),
                     "Scroll-follow work did not settle.");
                 await WaitForPreviewRenderedAsync(window);
                 await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); window.UpdateLayout();
@@ -88,7 +90,7 @@ internal static partial class Program
         await Measure("preview-continuous", pdfScroll, false, 8);
         await Measure("preview-interrupt-follow", pdfScroll, false, 1, interruptFollow: true);
         Capture(window, Path.Combine(output, "editor-scroll-performance.png"));
-        var result = new { fixture = "8 pages and 320 rows, viewport following; wheel events, ApplicationIdle and 250ms timer settling", scenarios };
+        var result = new { fixture = "8 pages and 320 rows; wheel events, ApplicationIdle and 250ms settling", bidirectional, scenarios };
         File.WriteAllText(Path.Combine(output, "editor-scroll-performance.json"), JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine(JsonSerializer.Serialize(result));
     }

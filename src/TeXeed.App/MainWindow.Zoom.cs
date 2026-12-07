@@ -16,13 +16,18 @@ public partial class MainWindow
     private void ApplyPreviewOptions(PreviewOptions options)
     {
         CancelPendingNavigation();
-        if (_settings.FollowMode != options.Follow) { _previewUserOwnsView = false; _userNavigationSequence++; }
+        if (_settings.FollowMode != options.Follow)
+        {
+            _pendingFollowSources.Clear(); _pendingFollowPreviews.Clear();
+            _previewUserOwnsView = false; _userNavigationSequence++;
+        }
         _settings = _settings with { FollowMode = options.Follow, InvertPdfColors = options.Invert, AutoCropPdf = options.Crop,
             CompressPdfWhitespace = options.CompressWhitespace, AutoWidthMaximumCm = options.MaximumWidthCm };
         foreach (var preview in ExistingPreviews)
         {
             preview.InvertColors = options.Invert; preview.SetCropOptions(options.Crop, options.CompressWhitespace);
             preview.AutoWidthMaximumCm = options.MaximumWidthCm;
+            preview.FollowPageClicks = BidirectionalFollow;
         }
         if (options.AutoWidth) Preview.FitWidth(); else Preview.SetZoom(options.Zoom);
         UpdatePendingPreviewZoom();

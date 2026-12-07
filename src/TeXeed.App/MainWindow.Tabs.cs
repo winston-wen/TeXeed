@@ -33,7 +33,7 @@ public partial class MainWindow
             editor.MarkdownModeChanged += (_, _) => UpdateMarkdownChrome();
             editor.PreviewMouseDown += (_, _) => ResumeFollowFromSource(editor);
             editor.PreviewKeyDown += (_, _) => ResumeFollowFromSource(editor);
-            editor.PreviewMouseWheel += (_, _) => ResumeFollowFromSource(editor);
+            editor.PreviewMouseWheel += (_, _) => ResumeFollowFromSource(editor, viewportGesture: true);
         }
         LogToggle.Click += (_, _) => MoveLogTo(TabSide.Left);
     }
@@ -48,10 +48,16 @@ public partial class MainWindow
         strip.DockDropped += DropWorkspaceTab;
         strip.DragEnded += () => DockDropCue.Visibility = Visibility.Collapsed;
     }
-    private void ResumeFollowFromSource(LatexEditor editor)
+    private void ResumeFollowFromSource(LatexEditor editor, bool viewportGesture = false)
     {
         editor.ResumePendingViewportFollow();
         if (_updatingWorkspace) return;
+        if (BidirectionalFollow)
+        {
+            StartSourceFollow(editor);
+            if (viewportGesture) _followSourceCaret = false;
+            return;
+        }
         _userNavigationSequence++;
         var resumeFollow = _followAwaitingSourceInteraction || _previewUserOwnsView;
         _previewUserOwnsView = false;
@@ -85,6 +91,7 @@ public partial class MainWindow
     private async void SelectWorkspaceTab(TabSide side, string key)
     {
         if (_transitioning || _closing) return;
+        if (BidirectionalFollow) PrepareFollowForTab(key);
         if (!TabWorkspace.IsPreview(key)) CancelQueuedBuildPreview();
         if (_switchingEntryPreview && !TabWorkspace.IsPreview(key)) { Status("正在切换预览，请稍候。"); return; }
         if (TabWorkspace.IsPreview(key) && PreviewEntryForKey(key) is { } entry && !await SelectEntryPreviewAsync(entry)) return;
@@ -92,7 +99,11 @@ public partial class MainWindow
         _workspaceTabs.Select(side, key);
         if (AiConversationForKey(key) is { } selectedAi && _aiPanels.TryGetValue(selectedAi.Id,out var selectedPanel)) SetAiTarget(selectedPanel);
         RefreshWorkspaceViews();
-        if (TabWorkspace.IsSource(key)) { ResumeFollowFromSource(SourceEditor(side)); SourceEditor(side).TextArea.Focus(); }
+        if (TabWorkspace.IsSource(key))
+        {
+            if (!BidirectionalFollow) ResumeFollowFromSource(SourceEditor(side));
+            SourceEditor(side).TextArea.Focus();
+        }
     }
     private async void CloseTabs(string path, TabCloseScope scope)
     {
@@ -228,6 +239,7 @@ public partial class MainWindow
                         other.TransferSessionTo(editor, file.Path);
                         editor.SetProjectFiles(CurrentFiles());
                         if (!string.Equals(editor.CurrentFilePath, file.Path, StringComparison.OrdinalIgnoreCase) || editor.Text != file.Content) editor.ShowFile(file, file.Content);
+                        RestoreFollowSource(editor, file.Path);
                     }
                 }
                 if (active is not null && AiConversationForKey(active) is { } activeAi && _aiPanels.TryGetValue(activeAi.Id,out var activePanel))

@@ -243,7 +243,7 @@ public sealed partial class LatexEditor : TextEditor
         if (CurrentLocation is { } location) CursorLocationChanged?.Invoke(this, location);
     }
 
-    public void NavigateTo(SourceLocation location, bool center = false)
+    public void NavigateTo(SourceLocation location, bool center = false, bool focus = true)
     {
         ResetMultiCaret();
         if (!string.Equals(CurrentFilePath, location.Path, StringComparison.OrdinalIgnoreCase))
@@ -257,7 +257,7 @@ public sealed partial class LatexEditor : TextEditor
         Select(CaretOffset, 0);
         ScrollTo(TextArea.Caret.Line, TextArea.Caret.Column);
         TextArea.Caret.BringCaretToView();
-        Focus();
+        if (focus) Focus();
         if (center)
         {
             // Finish pending document/scroll layout before reading the viewport size.
@@ -268,6 +268,15 @@ public sealed partial class LatexEditor : TextEditor
                 ICSharpCode.AvalonEdit.Rendering.VisualYPosition.LineMiddle,
                 TextArea.TextView.ActualHeight / 2, 0);
         }
+    }
+
+    internal void FollowPreviewViewport(SourceLocation location)
+    {
+        UpdateLayout();
+        var view = TextArea.TextView;
+        var line = Math.Clamp(location.Line, 1, Document.LineCount);
+        var offset = Math.Max(0, view.GetVisualTopByDocumentLine(line) - (view.ActualHeight - view.DefaultLineHeight) / 2);
+        if (Math.Abs(VerticalOffset - offset) > .5) ScrollToVerticalOffset(offset);
     }
 
     public void ExecuteCommand(string command)

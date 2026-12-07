@@ -49,12 +49,16 @@ public sealed partial class PdfPreview : UserControl, IDisposable
     private double _autoWidthMaximumCm = 30;
     private PdfLocation? _highlight;
     public event EventHandler<PdfLocation>? InverseRequested;
+    internal event EventHandler<PdfLocation>? PageClicked;
+    internal bool FollowPageClicks { get; set; }
     public event EventHandler? ViewInteracted;
     public event EventHandler? UserScrollRequested;
     public event EventHandler? UserScrolled;
     public event EventHandler<string>? StatusChanged;
     public int PageCount => _document?.Pages.Count ?? 0;
     public int VisiblePage => (CaptureAnchor(ViewportCenter)?.Page ?? 0) + 1;
+    internal PdfLocation? ViewportLocation => CaptureAnchor(ViewportCenter) is { } anchor
+        ? new PdfLocation(anchor.Page + 1, anchor.DocumentPoint.X, anchor.DocumentPoint.Y) : null;
     // Capture before the modal print window changes focus/viewport. Compressed
     // display bands map back to the bounding rectangle on the original PDF.
     internal Rect? CapturePrintView()
@@ -180,11 +184,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         var grid = new Grid();
         grid.Children.Add(_scroll); grid.Children.Add(_empty); Content = grid;
         _scroll.Content = _pages;
-        _autoScroll = new AutoScrollController(_scroll, () =>
-        {
-            UserScrollRequested?.Invoke(this, EventArgs.Empty);
-            UserScrolled?.Invoke(this, EventArgs.Empty);
-        });
+        _autoScroll = new AutoScrollController(_scroll, ArmUserScroll);
         DragScrollController.Attach(_scroll, ArmUserScroll);
         _scroll.ScrollChanged += (_, e) =>
         {
@@ -192,7 +192,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
             // moves. A slow cover scan must not render its neighbors before
             // the newly requested chapter gets a turn.
             if (e.VerticalChange != 0 || e.HorizontalChange != 0) _renderVersion++;
-            if (_userScrollPending && (e.VerticalChange != 0 || e.HorizontalChange != 0))
+            if (!_updatingLayout && _userScrollPending && (e.VerticalChange != 0 || e.HorizontalChange != 0))
             { _userScrollPending = false; UserScrolled?.Invoke(this, EventArgs.Empty); }
             if (!_updatingLayout)
             {
@@ -205,7 +205,11 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         IsVisibleChanged += (_, _) => { if (IsVisible) { UpdatePhysicalScreen(); UpdatePageSizes(); ScheduleRender(); } else _renderTimer.Stop(); };
         _renderTimer.Tick += async (_, _) => { _renderTimer.Stop(); await RenderVisibleAsync(); };
         _highlightTimer.Tick += (_, _) => { _highlightTimer.Stop(); ClearHighlights(); };
-        PreviewMouseDown += (_, _) => ViewInteracted?.Invoke(this, EventArgs.Empty);
+        PreviewMouseDown += (_, e) =>
+        {
+            if (e.LeftButton == MouseButtonState.Pressed && e.RightButton == MouseButtonState.Pressed) _pagePress = null;
+            ViewInteracted?.Invoke(this, EventArgs.Empty);
+        };
         PreviewKeyDown += (_, e) =>
         {
             ViewInteracted?.Invoke(this, EventArgs.Empty);
@@ -214,6 +218,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
         PreviewMouseWheel += (_, e) =>
         {
             ViewInteracted?.Invoke(this, EventArgs.Empty);
+            _pagePress = null;
             _autoScroll.Stop();
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
             { SetZoom(_zoom * (e.Delta > 0 ? 1.1 : 1 / 1.1), e.GetPosition(_scroll)); e.Handled = true; }
@@ -225,6 +230,7 @@ public sealed partial class PdfPreview : UserControl, IDisposable
 
     private void ArmUserScroll()
     {
+        _pagePress = null;
         UserScrollRequested?.Invoke(this, EventArgs.Empty);
         _userScrollPending = true;
         if (_userScrollReset is { Status: DispatcherOperationStatus.Pending }) return;

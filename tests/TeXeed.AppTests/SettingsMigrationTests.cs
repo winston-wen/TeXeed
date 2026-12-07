@@ -31,6 +31,7 @@ internal static class SettingsMigrationTests
                 ("{\"FollowMode\":0,\"FollowViewport\":true,\"FollowCursor\":true}", PreviewFollowMode.None),
                 ("{\"FollowMode\":1,\"FollowViewport\":false,\"FollowCursor\":false}", PreviewFollowMode.Cursor),
                 ("{\"FollowMode\":2,\"FollowViewport\":false,\"FollowCursor\":false}", PreviewFollowMode.Viewport),
+                ("{\"FollowMode\":3,\"FollowViewport\":false,\"FollowCursor\":false}", PreviewFollowMode.Bidirectional),
                 ("{\"FollowMode\":-1,\"FollowViewport\":false}", PreviewFollowMode.Viewport),
                 ("{\"FollowMode\":999,\"FollowCursor\":false}", PreviewFollowMode.Viewport),
                 ("{\"FollowMode\":2147483648,\"FollowViewport\":false}", PreviewFollowMode.Viewport),

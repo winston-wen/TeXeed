@@ -36,7 +36,7 @@ public sealed record ProjectIndex(IReadOnlyList<IndexEntry> Outline, IReadOnlyLi
 }
 internal sealed record BookmarkEvent(string Path, IndexEntry? Entry, string? Input);
 public enum TexEngine { Auto, Latexmk, XeLaTeX, PdfLaTeX, LuaLaTeX, Tectonic }
-public enum PreviewFollowMode { None = 0, Cursor = 1, Viewport = 2 }
+public enum PreviewFollowMode { None = 0, Cursor = 1, Viewport = 2, Bidirectional = 3 }
 public sealed record AppSettings
 {
     public string ThemeId { get; init; } = "ristretto";

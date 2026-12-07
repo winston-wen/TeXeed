@@ -17,6 +17,7 @@ public sealed partial class PdfPreview
     public event EventHandler<bool>? AiMarkingChanged;
     private bool _aiSelecting, _aiDragging, _aiCapturing;
     private Point _aiStart;
+    private (MouseButton Button, Point Point, int Version)? _pagePress;
     private Rect _aiSelection = Rect.Empty;
     private Rectangle? _aiOutline;
     private PdfLocation? _contextLocation;
@@ -49,17 +50,21 @@ public sealed partial class PdfPreview
         menu.Items.Add(inverse); menu.Items.Add(mark); menu.Items.Add(finish);
         ContextMenu = menu;
         PreviewMouseRightButtonDown += (_, e) => CaptureContextLocation(e.GetPosition(_pages));
+        _pages.PreviewMouseRightButtonDown += (_, e) => RecordPagePress(e);
+        _pages.PreviewMouseRightButtonUp += (_, e) => CompletePageClick(e);
         _pages.PreviewMouseLeftButtonDown += (_, e) =>
         {
+            RecordPagePress(e);
             if (_aiCapturing || _document is null || Keyboard.Modifiers != ModifierKeys.None) return;
             CancelAiSelection();
             _aiStart = e.GetPosition(_pages);
             if (!_pages.CaptureMouse()) return;
             _aiDragging = true;
-            if (_aiSelecting) e.Handled = true;
+            if (_aiSelecting || _pagePress is not null) e.Handled = true;
         };
         _pages.PreviewMouseMove += (_, e) =>
         {
+            if (_pagePress is { } press && FarFromPagePress(e.GetPosition(_pages), press.Point)) _pagePress = null;
             if (!_aiDragging) return;
             UpdateAiSelection(e.GetPosition(_pages));
             if (HasAiSelection && !_aiScrollTimer.IsEnabled) _aiScrollTimer.Start();
@@ -73,8 +78,10 @@ public sealed partial class PdfPreview
             {
                 CancelAiSelection();
                 if (_aiSelecting) { e.Handled = true; StatusChanged?.Invoke(this, "请拖动选择一个区域。"); }
+                else CompletePageClick(e);
                 return;
             }
+            _pagePress = null;
             e.Handled = true;
             if (_aiSelecting) await ConfirmAiSelectionAsync();
         };
@@ -92,21 +99,51 @@ public sealed partial class PdfPreview
     }
     private bool HasAiSelection => !_aiSelection.IsEmpty && _aiSelection.Width >= 2 && _aiSelection.Height >= 2;
 
+    private static bool FarFromPagePress(Point point, Point start) =>
+        Math.Abs(point.X - start.X) >= SystemParameters.MinimumHorizontalDragDistance ||
+        Math.Abs(point.Y - start.Y) >= SystemParameters.MinimumVerticalDragDistance;
+
+    private void RecordPagePress(MouseButtonEventArgs e)
+    {
+        _pagePress = null;
+        if (!FollowPageClicks || _aiSelecting || _aiCapturing || e.ClickCount != 1 ||
+            e.ChangedButton == MouseButton.Right && HasAiSelection ||
+            Keyboard.Modifiers != ModifierKeys.None ||
+            e.LeftButton == MouseButtonState.Pressed && e.RightButton == MouseButtonState.Pressed) return;
+        var point = e.GetPosition(_pages);
+        if (PageLocation(point) is not null) _pagePress = (e.ChangedButton, point, _loadVersion);
+    }
+
+    private void CompletePageClick(MouseButtonEventArgs e)
+    {
+        var press = _pagePress;
+        _pagePress = null;
+        if (_aiSelecting || _aiCapturing || press is not { } start || start.Version != _loadVersion ||
+            start.Button != e.ChangedButton || Keyboard.Modifiers != ModifierKeys.None) return;
+        var point = e.GetPosition(_pages);
+        if (!FarFromPagePress(point, start.Point) && PageLocation(point) is { } location)
+            PageClicked?.Invoke(this, location);
+    }
+
     internal void CaptureContextLocation(Point point)
     {
         if (HasAiSelection && !_aiSelection.Contains(point)) CancelAiSelection();
-        _contextLocation = null;
         _contextLoadVersion = _loadVersion;
-        if (_document is null) return;
+        _contextLocation = PageLocation(point);
+    }
+
+    private PdfLocation? PageLocation(Point point)
+    {
+        if (_document is null) return null;
         for (var i = 0; i < _layouts.Count; i++)
         {
             var layout = _layouts[i];
             if (!new Rect(layout.Left + 1, layout.Top + 1, layout.Size.Width, layout.Size.Height).Contains(point)) continue;
             var local = new Point(point.X - layout.Left - 1, point.Y - layout.Top - 1);
             var pdf = DisplayToPage(i, local);
-            _contextLocation = new PdfLocation(i + 1, pdf.X, pdf.Y);
-            break;
+            return new PdfLocation(i + 1, pdf.X, pdf.Y);
         }
+        return null;
     }
     internal Point? AnnotationPosition(AiEntry entry)
     {

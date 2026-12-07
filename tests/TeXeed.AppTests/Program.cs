@@ -48,6 +48,11 @@ internal static partial class Program
             RunOnInputDesktopAsync("two-button drag scroll", option, output).GetAwaiter().GetResult();
             return 0;
         }
+        if (args.Contains("--bidirectional-follow-only"))
+        {
+            RunOnInputDesktopAsync("bidirectional preview follow", "--bidirectional-follow-native", output).GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--markdown-document-only") || args.Contains("--markdown-performance-only"))
         {
             var option = args.Contains("--markdown-performance-only") ? "--markdown-performance-native" : "--markdown-document-native";
@@ -56,7 +61,7 @@ internal static partial class Program
         }
         if (args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
             args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") ||
-            args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native"))
+            args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native") || args.Contains("--bidirectional-follow-native"))
         {
             var log = new StreamWriter(Path.Combine(output, "input.log")) { AutoFlush = true };
             Console.SetOut(log);
@@ -635,9 +640,9 @@ internal static partial class Program
                     await CloseAndObserveAsync(window, "live preview settings regression");
                     result = 0; return;
                 }
-                if (args.Contains("--editor-scroll-perf-only"))
+                if (args.Contains("--editor-scroll-perf-only") || args.Contains("--bidirectional-scroll-perf-only"))
                 {
-                    await CheckEditorScrollPerformanceAsync(window, output);
+                    await CheckEditorScrollPerformanceAsync(window, output, args.Contains("--bidirectional-scroll-perf-only"));
                     await CloseAndObserveAsync(window, "editor and preview scroll performance");
                     result = 0; return;
                 }
@@ -856,6 +861,12 @@ internal static partial class Program
                 {
                     await CheckViewportFollowingAsync(window, root, output);
                     await CloseAndObserveAsync(window, "viewport-following regression");
+                    result = 0; return;
+                }
+                if (args.Contains("--bidirectional-follow-native"))
+                {
+                    await CheckBidirectionalFollowAsync(window, root, output);
+                    await CloseAndObserveAsync(window, "bidirectional preview follow");
                     result = 0; return;
                 }
                 if (args.Contains("--build-scheduling-only", StringComparer.Ordinal))
@@ -1605,8 +1616,14 @@ internal static partial class Program
             try
             {
                 var modes = (ComboBox)dialog.FindName("FollowModeBox");
-                if (modes.Items.Count != 3 || !Equals(modes.SelectedValue, PreviewFollowMode.Cursor))
-                    throw new Exception("Settings did not expose three modes and load the existing cursor mode");
+                if (modes.Items.Count != 4 || !Equals(modes.SelectedValue, PreviewFollowMode.Cursor))
+                    throw new Exception("Settings did not expose four modes and load the existing cursor mode");
+                var labels = modes.Items.Cast<object>().Select(item => (string)item.GetType().GetProperty("Label")!.GetValue(item)!).ToArray();
+                if (!labels.SequenceEqual(new[] { "不跟随", "跟随源码光标", "跟随源码视区", "双向跟随" }))
+                    throw new Exception("Preview-follow choice labels or their order changed");
+                modes.SelectedValue = PreviewFollowMode.Bidirectional;
+                modes.BringIntoView();
+                Capture(dialog, Path.Combine(output, "settings-bidirectional-follow.png"));
                 modes.SelectedValue = PreviewFollowMode.None;
                 var invert = (CheckBox)dialog.FindName("InvertPdfBox");
                 if (invert.IsChecked != true) throw new Exception("PDF inversion should default on in settings");
@@ -1626,7 +1643,7 @@ internal static partial class Program
         if (failure != null) throw new Exception("Settings follow-mode regression failed", failure);
         if (accepted != true || dialog.Settings.FollowMode != PreviewFollowMode.None || dialog.Settings.EditorFontFamily != "Times New Roman" || dialog.Settings.InvertPdfColors || dialog.Settings.AutoCropPdf)
             throw new Exception("Saving settings did not retain the selected follow mode");
-        Console.WriteLine("PASS: settings loads an existing follow mode, offers all three modes and saves the selected mode");
+        Console.WriteLine("PASS: settings loads an existing follow mode, offers four modes and saves the selected mode");
     }
 
     private static double PdfOffset(PdfPreview preview, PdfLocation point, double viewportFraction)

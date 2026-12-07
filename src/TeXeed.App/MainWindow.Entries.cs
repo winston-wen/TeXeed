@@ -114,6 +114,7 @@ public partial class MainWindow
         view.InvertColors = _settings.InvertPdfColors;
         view.SetCropOptions(_settings.AutoCropPdf, _settings.CompressPdfWhitespace);
         view.AutoWidthMaximumCm = _settings.AutoWidthMaximumCm;
+        view.FollowPageClicks = BidirectionalFollow;
         string? Entry() => _entryPreviews.FirstOrDefault(pair => ReferenceEquals(pair.Value.View, view)).Key
             ?? (ReferenceEquals(view, InitialPreview) ? _project?.MainPath : path);
         void UserInput()
@@ -123,6 +124,7 @@ public partial class MainWindow
             if (entry is null || _project is null || _transitioning || _closing) return;
             var state = EntryState(entry); state.Position = null; state.PositionPending = false;
             if (ReferenceEquals(view, Preview)) { _pendingPreviewPosition = null; return; }
+            if (BidirectionalFollow) return;
             if (_workspaceTabs.Owner(PreviewKeyForEntry(entry)) is { } side) _workspaceTabs.Focus(side);
             _ = SelectEntryPreviewAsync(entry);
         }
@@ -131,7 +133,7 @@ public partial class MainWindow
         view.ContextMenuOpening += async (_, e) =>
         {
             var entry = Entry();
-            if (entry is null || ReferenceEquals(view, Preview) && !_switchingEntryPreview) return;
+            if (BidirectionalFollow || entry is null || ReferenceEquals(view, Preview) && !_switchingEntryPreview) return;
             e.Handled = true;
             var sequence = _previewInputSequence;
             if (await SelectEntryPreviewAsync(entry) && sequence == _previewInputSequence && view.IsVisible && ReferenceEquals(view, Preview) && view.ContextMenu is { } menu)
@@ -139,6 +141,7 @@ public partial class MainWindow
         };
         view.ViewInteracted += (_, _) =>
         {
+            if (BidirectionalFollow) { StartPdfFollowInput(view); return; }
             if (Entry() is { } entry) { EntryState(entry).Position = null; EntryState(entry).PositionPending = false; }
             if (!ReferenceEquals(view, Preview)) return;
             _pendingPreviewPosition = null;
@@ -148,6 +151,11 @@ public partial class MainWindow
         view.UserScrollRequested += (_, _) => _previewScrollSequence = ++_userNavigationSequence;
         view.UserScrolled += (_, _) =>
         {
+            if (BidirectionalFollow)
+            {
+                if (Entry() is { } entry) QueueBidirectionalPdfScroll(entry, view);
+                return;
+            }
             if (!ReferenceEquals(view, Preview) || _previewScrollSequence != _userNavigationSequence) return;
             _previewUserOwnsView = true; CancelPendingNavigation();
         };
@@ -161,6 +169,13 @@ public partial class MainWindow
                     var state = EntryState(entry);
                     if (view.IsVisible && state.PositionPending && state.Position is { } position && state.LoadedPdf == state.Pdf && view.RestoreReadingPosition(position)) state.PositionPending = false;
                 }));
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() => RestoreFollowPreview(view)));
+        };
+        view.PageClicked += async (_, point) =>
+        {
+            if (!BidirectionalFollow || Entry() is not { } entry) return;
+            CancelPendingNavigation();
+            await FollowFromPdfAsync(entry, view, point, moveCaret: true);
         };
         view.InverseRequested += async (_, location) =>
         {
@@ -188,7 +203,9 @@ public partial class MainWindow
         foreach (var key in keys.Where(TabWorkspace.IsPreview))
         {
             var path = PreviewEntryForKey(key);
-            if (path is null || !_entryPreviews.TryGetValue(path, out var state) || state.View is null || ReferenceEquals(state.View, InitialPreview)) continue;
+            if (path is null || !_entryPreviews.TryGetValue(path, out var state) || state.View is null) continue;
+            _pendingFollowPreviews.Remove(state.View);
+            if (ReferenceEquals(state.View, InitialPreview)) continue;
             state.Position = state.View.CaptureReadingPosition() ?? state.Position;
             state.PositionPending = state.Position is not null;
             if (ReferenceEquals(state.View, Preview)) continue;

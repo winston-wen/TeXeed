@@ -75,7 +75,12 @@ public partial class MainWindow : Window
             await BuildAsync(explicitRequest);
         };
         _indexTimer.Tick += (_, _) => { _indexTimer.Stop(); RefreshIndex(); };
-        _syncTimer.Tick += async (_, _) => { _syncTimer.Stop(); await ForwardAsync(false); };
+        _syncTimer.Tick += async (_, _) =>
+        {
+            _syncTimer.Stop();
+            if (BidirectionalFollow) await FollowBidirectionallyAsync();
+            else await ForwardAsync(false);
+        };
         _watchTimer.Tick += async (_, _) => { _watchTimer.Stop(); await ReloadExternalAsync(); };
         foreach (var sourceEditor in Editors)
         {
@@ -83,7 +88,9 @@ public partial class MainWindow : Window
         owner.ContentEdited += (_, _) => { _activeEditor = owner; OnEdited(); };
         owner.CursorLocationChanged += (_, location) =>
         {
-            if (_updatingWorkspace || !ReferenceEquals(owner, Editor)) return;
+            if (_updatingWorkspace) return;
+            if (BidirectionalFollow) QueueBidirectionalSource(owner, caret: true);
+            if (!ReferenceEquals(owner, Editor)) return;
             OutlineTree.MarkCaret(location);
             BookmarkTree.MarkCaret(location);
             UpdateCursorStatus();
@@ -91,7 +98,9 @@ public partial class MainWindow : Window
         };
         owner.ViewportLocationChanged += (_, _) =>
         {
-            if (_updatingWorkspace || !ReferenceEquals(owner, Editor)) return;
+            if (_updatingWorkspace) return;
+            if (BidirectionalFollow) QueueBidirectionalSource(owner, caret: false);
+            if (!ReferenceEquals(owner, Editor)) return;
             if (_settings.FollowMode == PreviewFollowMode.Viewport) QueueFollowSync();
         };
         owner.VisibleRangeChanged += (_, _) => { if (!_updatingWorkspace && ReferenceEquals(owner, Editor)) { OutlineTree.HighlightViewport(Editor.VisibleSourceRange); BookmarkTree.HighlightViewport(Editor.VisibleSourceRange); } };
@@ -161,6 +170,7 @@ public partial class MainWindow : Window
             await InitializeAiProjectAsync(project.MainPath);
             SetAiMarking(false);
             DisposeAdditionalPreviews();
+            _pendingFollowSources.Clear(); _pendingFollowPreviews.Clear();
             _previewWarning = false; _project = project; _entryPreviews.Clear(); _restoredPreviewEntry = null; _activePreviewEntry = project.IsMarkdown ? null : project.MainPath; _changes.Clear(); _tabs.Clear(); _pdfPath = null; _previewProject = null; _previewInputs = null;
             // The XAML preview already exists even if the restored workspace has no PDF tab.
             if (!project.IsMarkdown) PreviewContainerForKey(TabWorkspace.PreviewKey);
@@ -497,7 +507,7 @@ public partial class MainWindow : Window
 
     private void CancelPendingNavigation()
     {
-        _navigationRequest++; _syncTimer.Stop(); CancelForwardSync();
+        _navigationRequest++; _syncTimer.Stop(); CancelForwardSync(); CancelBidirectionalQuery();
     }
 
     private SourceLocation? AutomaticSyncLocation => !Editor.IsVisible ? null : _settings.FollowMode switch
@@ -509,6 +519,7 @@ public partial class MainWindow : Window
 
     private void QueueFollowSync()
     {
+        if (BidirectionalFollow) return;
         if (_inverseNavigationOwner != 0 || _followAwaitingSourceInteraction || _previewUserOwnsView) return;
         _navigationRequest++;
         CancelForwardSync();
@@ -523,7 +534,11 @@ public partial class MainWindow : Window
         if (_transitioning || _closing) return;
         if (ProjectFile.IsMarkdownPath(Editor.CurrentFilePath))
         { if (explicitRequest) Status("Markdown 文档在编辑区实时排版。"); return; }
-        if (explicitRequest) { _pendingPreviewPosition = null; _followAwaitingSourceInteraction = false; _previewUserOwnsView = false; _userNavigationSequence++; }
+        if (explicitRequest)
+        {
+            CancelBidirectionalQuery(); _pendingFollowPreviews.Remove(Preview);
+            _pendingPreviewPosition = null; _followAwaitingSourceInteraction = false; _previewUserOwnsView = false; _userNavigationSequence++;
+        }
         if (_building || _externalChangePending) return;
         if (!explicitRequest && (_settings.FollowMode == PreviewFollowMode.None || _inverseNavigationOwner != 0 || _followAwaitingSourceInteraction || _previewUserOwnsView)) return;
         _syncTimer.Stop();
@@ -563,7 +578,7 @@ public partial class MainWindow : Window
     {
         if (_project == null || _pdfPath == null || _transitioning || _closing || _building || _externalChangePending) return;
         if (_pdfRevision != _revision) { Status("源码已修改，请编译后再进行反向定位。"); return; }
-        _syncTimer.Stop(); CancelForwardSync();
+        _syncTimer.Stop(); CancelForwardSync(); CancelBidirectionalQuery();
         var session = _session; var revision = _revision; var generation = _pdfGeneration; var request = ++_navigationRequest;
         _inverseQueryOwner = request;
         var originalLocation = Editor.CurrentLocation;
@@ -581,6 +596,7 @@ public partial class MainWindow : Window
             _pendingPreviewPosition = null;
             _followAwaitingSourceInteraction = false;
             _inverseNavigationOwner = request;
+            _pendingFollowSources.Remove(source.Path);
             ActivateFile(source.Path); Editor.NavigateTo(source); _syncTimer.Stop();
             // AvalonEdit restores scroll positions during layout; suppress those deferred
             // viewport events too, otherwise inverse navigation would pull the PDF back.
@@ -807,7 +823,10 @@ public partial class MainWindow : Window
     {
         _pendingPreviewPosition = null; _followAwaitingSourceInteraction = false;
         if (await TryNavigateOutlinePreviewAsync(location)) return;
-        ActivateFile(location.Path); Editor.NavigateTo(location, center: true);
+        ActivateFile(location.Path);
+        if (BidirectionalFollow) StartSourceFollow(Editor);
+        Editor.NavigateTo(location, center: true);
+        if (BidirectionalFollow) QueueBidirectionalSource(Editor, caret: true);
         // A repeated click can leave the caret/viewport unchanged. It must still
         // resynchronize after the user has manually moved the PDF preview.
         QueueFollowSync();

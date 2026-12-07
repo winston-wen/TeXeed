@@ -38,7 +38,13 @@ public partial class SettingsWindow : Window
         InvertPdfBox.IsChecked = settings.InvertPdfColors;
         AutoCropPdfBox.IsChecked = settings.AutoCropPdf;
         CompressWhitespaceBox.IsChecked = settings.CompressPdfWhitespace;
-        FollowModeBox.ItemsSource = new[] { new { Label = "不跟随", Value = PreviewFollowMode.None }, new { Label = "跟随光标", Value = PreviewFollowMode.Cursor }, new { Label = "跟随视图", Value = PreviewFollowMode.Viewport } };
+        FollowModeBox.ItemsSource = new[]
+        {
+            new { Label = "不跟随", Value = PreviewFollowMode.None },
+            new { Label = "跟随源码光标", Value = PreviewFollowMode.Cursor },
+            new { Label = "跟随源码视区", Value = PreviewFollowMode.Viewport },
+            new { Label = "双向跟随", Value = PreviewFollowMode.Bidirectional }
+        };
         FollowModeBox.SelectedValue = Enum.IsDefined(settings.FollowMode) ? settings.FollowMode : PreviewFollowMode.Viewport;
         PreviewSettings = preview;
         PreviewManualZoom.IsChecked = preview?.AutoWidth != true;

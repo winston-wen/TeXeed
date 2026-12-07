@@ -34,6 +34,7 @@ jobs:
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --markdown-document-only --output artifacts/ci-markdown-document-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-wheel-bounce-only --output artifacts/ci-ai-wheel-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --drag-scroll-only --output artifacts/ci-drag-scroll-check
+      - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --bidirectional-follow-only --output artifacts/ci-bidirectional-follow
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-control-viewport-offscreen --output artifacts/ci-ai-control-viewport-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-long-form-viewport-only --offscreen --output artifacts/ci-ai-long-form-viewport-check
       - run: dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-reader-resize-only --offscreen --output artifacts/ci-ai-reader-resize-check
@@ -106,6 +107,8 @@ jobs:
             artifacts/ci-ai-reader-resize-check/*.log
             artifacts/ci-browser-reader/*.png
             artifacts/ci-ai-relations-check/*.png
+            artifacts/ci-bidirectional-follow/*.png
+            artifacts/ci-bidirectional-follow/input.log
             artifacts/ci-workspace-restore-check/*.png
             artifacts/ci-turn-fold-check/*.png
             artifacts/ci-preview-eye-check/*.png

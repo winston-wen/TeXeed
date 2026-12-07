@@ -16,7 +16,7 @@ internal sealed class AutoScrollController : IDisposable
     private const double DeadZone = 12, MaxSpeed = 1800;
     private static AutoScrollController? _active;
     private readonly ScrollViewer _scroll;
-    private readonly Action? _firstMovement;
+    private readonly Action? _beforeMovement;
     private readonly KeyEventHandler _keyHandler;
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(16) };
     private AutoScrollIndicator? _indicator;
@@ -24,13 +24,13 @@ internal sealed class AutoScrollController : IDisposable
     private Window? _window;
     private Point _anchor, _pointer;
     private long _lastTick;
-    private bool _initialMiddleDown, _dragged, _moved, _disposed;
+    private bool _initialMiddleDown, _dragged, _disposed;
     internal bool IsActive => _indicator is not null;
     internal Func<ScrollViewer, bool> CapturePointer { get; set; } = static viewer => Mouse.Capture(viewer, CaptureMode.SubTree);
 
-    internal AutoScrollController(ScrollViewer scroll, Action? firstMovement = null)
+    internal AutoScrollController(ScrollViewer scroll, Action? beforeMovement = null)
     {
-        _scroll = scroll; _firstMovement = firstMovement; _keyHandler = KeyDown;
+        _scroll = scroll; _beforeMovement = beforeMovement; _keyHandler = KeyDown;
         _scroll.PreviewMouseDown += MouseDown;
         _scroll.PreviewMouseUp += MouseUp;
         _scroll.PreviewMouseMove += MouseMove;
@@ -75,7 +75,7 @@ internal sealed class AutoScrollController : IDisposable
         var layer = AdornerLayer.GetAdornerLayer(_scroll);
         if (layer is null) return false;
         _active?.Stop();
-        _anchor = _pointer = point; _dragged = _moved = _initialMiddleDown = false;
+        _anchor = _pointer = point; _dragged = _initialMiddleDown = false;
         _layer = layer;
         _indicator = new AutoScrollIndicator(_scroll, point);
         layer.Add(_indicator);
@@ -136,7 +136,7 @@ internal sealed class AutoScrollController : IDisposable
         var x = Math.Clamp(_scroll.HorizontalOffset + Speed(_pointer.X - _anchor.X, _scroll.ScrollableWidth) * seconds, 0, _scroll.ScrollableWidth);
         var y = Math.Clamp(_scroll.VerticalOffset + Speed(_pointer.Y - _anchor.Y, _scroll.ScrollableHeight) * seconds, 0, _scroll.ScrollableHeight);
         if (Math.Abs(x - _scroll.HorizontalOffset) < .001 && Math.Abs(y - _scroll.VerticalOffset) < .001) { _timer.Stop(); return; }
-        if (!_moved) { _moved = true; _firstMovement?.Invoke(); }
+        _beforeMovement?.Invoke();
         if (Math.Abs(x - _scroll.HorizontalOffset) >= .001) _scroll.ScrollToHorizontalOffset(x);
         if (Math.Abs(y - _scroll.VerticalOffset) >= .001) _scroll.ScrollToVerticalOffset(y);
     }
@@ -155,7 +155,7 @@ internal sealed class AutoScrollController : IDisposable
         _layer?.Remove(indicator); _layer = null;
         if (_window is not null) { _window.RemoveHandler(Keyboard.PreviewKeyDownEvent, _keyHandler); _window.Deactivated -= Deactivated; _window = null; }
         if (ReferenceEquals(Mouse.Captured, _scroll)) Mouse.Capture(null);
-        _initialMiddleDown = _dragged = _moved = false;
+        _initialMiddleDown = _dragged = false;
     }
 
     public void Dispose()
