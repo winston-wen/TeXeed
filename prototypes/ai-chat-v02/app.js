@@ -1357,6 +1357,7 @@ function resumeComposerQueue(){
  renderComposerFollowUps();dispatchComposerQueue();
 }
 const playbackResponseMs=1700;
+const prototypeCommandGrants=new Set();
 function profileForPlayback(turn) {
  const profile = connections.active();
  if (!profile) {status('请先在 AI 设置中激活一个连接。');return null;}
@@ -1429,6 +1430,20 @@ function send(retryTurn=null,queued=null){
     revise:feedback=>finish({answer:'按你的意见继续：'+feedback})});
    return;
   }
+  if(mode==='command-approval'&&decision===undefined){
+   if(c.permission==='只读'){finish({answer:'当前会话为只读，未执行命令。'});return;}
+   const command="Write-Output '本机合成夹具'";
+   const done=()=>finish({answer:'原型回放：你允许了命令。没有执行任何真实程序。'});
+   const denial=()=>finish({answer:'未执行命令。'});
+   const key=c.id+'\n'+command;
+   if(prototypeCommandGrants.has(key)){done();return;}
+   setPendingStatus(job,'等待确认命令…');
+   job.dismissDecision=window.turnRevision.showDecision({title:'允许执行此命令？',
+    message:'命令意图：显示合成内容\n\n影响范围：只读夹具\n\n工作目录：当前示例项目\n\n所需权限：当前系统用户',
+    proposed:command,detailTitle:'查看命令全文',choices:[['拒绝',denial],['允许一次',done],['允许类似',()=>{prototypeCommandGrants.add(key);done();}]],
+    deny:denial,revise:feedback=>finish({answer:'命令未执行。用户意见：'+feedback+'\n这不是批准原命令。'})});
+   return;
+  }
   const visible=state.active===c.id;const follow=visible&&(readingEndPinned()||$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<=2);
   if(mode==='failure'){job.retryCount=(job.retryCount||0)+1;const wait=Math.min(30,2**Math.min(job.retryCount-1,5));const countdown=remaining=>{if(requests.get(c.id)!==job)return;if(!remaining){finish();return;}setPendingStatus(job,'网络连接中断，'+remaining+' 秒后重试 · 第 '+job.retryCount+' 次');job.timers.push(setTimeout(()=>countdown(remaining-1),1000));};countdown(wait);record('network-retry',{attempt:job.retryCount});return;}
   if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：程序无法继续处理。',details:'原型预编失败事件。',time:t.endedAt});}
@@ -1437,7 +1452,7 @@ function send(retryTurn=null,queued=null){
    turnDecision.wait(t,{id:crypto.randomUUID(),question:'你想先看哪一种说明？',options:['一步步推导','先看例子'],draft:'',
     results:['正方形的四条边长度相同。周长是四条边之和，所以周长等于边长的四倍。','取一个具体例子：正方形边长为 3，周长就是 4 × 3 = 12。']});
   }
-  else if(mode==='project-decision'){
+  else if(mode==='project-decision'||mode==='command-approval'){
    t.answer=decision.answer;t.incomplete=false;t.answeredAt=new Date().toISOString();
   }
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}

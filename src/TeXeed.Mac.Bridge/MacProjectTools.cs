@@ -21,6 +21,7 @@ internal sealed class MacProjectToolSession
     private readonly string conversation;
     private readonly MacHostMailbox mailbox;
     private readonly AiPermission permission;
+    private readonly bool hasShell;
     private readonly Dictionary<string, string> readVersions = new(StringComparer.Ordinal);
     private readonly HashSet<string> backedUp = new(StringComparer.Ordinal);
     private readonly string backupId = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)
@@ -28,11 +29,12 @@ internal sealed class MacProjectToolSession
 
     private sealed record HostRequest(string Name, string Root, string? Path = null, string? Relative = null,
         string? Expected = null, int? Offset = null, int? Length = null, string? Replacement = null, string? Content = null,
-        string? Query = null, int? Depth = null, int? PageOffset = null);
+        string? Query = null, int? Depth = null, int? PageOffset = null, MacPowerShell.Request? Shell = null);
     internal sealed record Inventory(string MainFile, string Engine, string[] Warnings, string[] KnownFiles);
     private sealed record HostReply(bool Ok, string? Text, string? Error, Inventory? ProjectInventory = null);
 
-    internal IEnumerable<string> Names => permission == AiPermission.ReadOnly ? ReadTools : ReadTools.Concat(WriteTools);
+    internal IEnumerable<string> Names => permission == AiPermission.ReadOnly ? ReadTools :
+        hasShell ? ReadTools.Concat(WriteTools).Append("shell") : ReadTools.Concat(WriteTools);
     internal AiPermission Permission => permission;
 
     private MacProjectToolSession(string notebookRoot, string conversation, AiPermission permission, MacHostMailbox mailbox)
@@ -42,6 +44,7 @@ internal sealed class MacProjectToolSession
         this.conversation = conversation;
         this.permission = permission;
         this.mailbox = mailbox;
+        hasShell = permission != AiPermission.ReadOnly && MacPowerShell.Discover() is not null;
     }
 
     internal static MacProjectToolSession? Open(string root, string conversation, AiPermission permission,
@@ -57,11 +60,21 @@ internal sealed class MacProjectToolSession
         name = name.Split('.').Last();
         if (!Names.Contains(name, StringComparer.Ordinal) || !AiPermissionChoice.Allows(permission, name))
             throw new UnauthorizedAccessException("当前会话没有此项目工具的权限。");
-        if (WriteTools.Contains(name, StringComparer.Ordinal)) CheckWritePermission();
+        if (name == "shell" || WriteTools.Contains(name, StringComparer.Ordinal)) CheckWritePermission();
         using var json = JsonDocument.Parse(arguments);
         var args = json.RootElement;
         if (name == "ask_user")
             return await MacModelDecision.AskAsync(mailbox, root, conversation, args, token);
+        if (name == "shell")
+        {
+            var shell = MacPowerShell.Prepare(root, notebookRoot, conversation, args.GetProperty("command").GetString() ?? "",
+                args.GetProperty("working_directory").GetString() ?? "",
+                args.TryGetProperty("intent", out var intent) ? intent.GetString() ?? "执行项目命令" : "执行项目命令",
+                args.TryGetProperty("impact", out var impact) ? impact.GetString() ?? "可能读取或修改文件，以及访问网络。" : "可能读取或修改文件，以及访问网络。",
+                args.GetProperty("timeout_seconds").GetInt32());
+            try { return (await HostAsync(new("shell", root, Shell: shell), token)).Text ?? "编辑器未返回 Shell 结果。"; }
+            finally { readVersions.Clear(); }
+        }
         if (name == "list_files")
         {
             var reply = await HostAsync(new("list", root), token);
@@ -175,7 +188,8 @@ internal sealed class MacProjectToolSession
 
     private async Task<HostReply> HostAsync(HostRequest request, CancellationToken token)
     {
-        var reply = await mailbox.RequestAsync<HostReply>("projectTool", request, TimeSpan.FromMinutes(request.Name == "compile" ? 5 : 2), token);
+        var limit = request.Name == "shell" ? Timeout.InfiniteTimeSpan : TimeSpan.FromMinutes(request.Name == "compile" ? 5 : 2);
+        var reply = await mailbox.RequestAsync<HostReply>("projectTool", request, limit, token);
         if (!reply.Ok) throw new InvalidOperationException(reply.Error ?? "项目操作未执行。");
         return reply;
     }

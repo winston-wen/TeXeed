@@ -1138,9 +1138,9 @@
  function revisionApprovalWindow({message,proposed,approve,deny,revise}){
    return userDecisionWindow({title:'允许修改会话正文？',message,proposed,choices:[['拒绝',deny],['同意修改',approve]],deny,revise});
  }
- function userDecisionWindow({title,message,proposed,choices,deny,revise}){
+ function userDecisionWindow({title,message,proposed,detailTitle='查看拟保存的正文',choices,deny,revise}){
    const box=make('dialog','revision-dialog revision-approval-window');
-   if(proposed===undefined)box.classList.add('project-decision-window');
+   if(proposed===undefined||detailTitle==='查看命令全文')box.classList.add('project-decision-window');
    box.setAttribute('aria-label',title);
    const owner=document.activeElement,head=make('header'),body=make('div','revision-approval-body');
    const close=button('关闭',()=>finish(deny));close.tabIndex=-1;
@@ -1148,7 +1148,7 @@
    body.tabIndex=-1;
    body.append(make('p','revision-approval-question',message));
    if(proposed!==undefined){
-     const detail=make('details'),summary=make('summary','','查看拟保存的正文');
+     const detail=make('details'),summary=make('summary','',detailTitle);
      detail.append(summary);
      detail.addEventListener('toggle',()=>{
        if(!detail.open||detail.querySelector('pre'))return;

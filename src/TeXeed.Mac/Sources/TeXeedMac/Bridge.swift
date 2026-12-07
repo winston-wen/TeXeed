@@ -207,6 +207,7 @@ struct BridgeRequest: Encodable {
     var revisionJoinKeepRight: Bool?
     var revisionDeleteRowIds: [String]?
     var projectToolMailbox: String?
+    var projectShell: AIProjectShellRequest?
     var aiCompileEntry: String?
     var projectToolOperation: String?
     var projectToolDepth: Int?

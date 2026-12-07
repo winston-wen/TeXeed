@@ -60,6 +60,8 @@ internal static partial class Program
         if (request.Command == BridgeCommand.MarkdownLayout)
             return ReadMarkdownLayout(Required(request.Text, "text"));
         if (request.Command == BridgeCommand.AiProjectInspect) return await InspectAiProjectAsync(request, ct);
+        if (request.Command == BridgeCommand.AiProjectRunShell)
+            return await MacPowerShell.RunAsync(Required(request.Root, "root"), Required(request.ProjectShell, "projectShell"), ct);
         if (request.Command == BridgeCommand.AiProjectCreate)
             return await MacProjectToolSession.CreateSourceAsync(Required(request.Root, "root"), Required(request.Path, "path"),
                 Required(request.Text, "text"), ct);
@@ -216,7 +218,7 @@ internal static partial class Program
 
     private enum BridgeCommand
     {
-        Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, ValidateProjectFileRename, RenameProjectFile, ProjectDocumentTitle, SetProjectName,
+        Open, Read, ReadProjectFileSelection, Save, Index, Search, SourceMatches, Format, Markdown, MarkdownLayout, MarkdownTableCell, Detect, Compile, CachedPreview, PageLayouts, PdfCropBands, Forward, Inverse, AiMathAssets, AiProjectCreate, AiProjectInspect, AiProjectRunShell, ValidateProjectFileRename, RenameProjectFile, ProjectDocumentTitle, SetProjectName,
         AiProfiles, AiConfigure, AiActivate, AiDeleteProfile, AiModels, AiCheckAgy, AiOAuthLogin, AiOAuthRefresh, AiOAuthRevoke,
         AiNotebook, AiPendingDocumentAnnotations, AiFocusConversation, AiDraft, AiNew, AiPreference, AiSend, AiQueue, AiDispatchQueued, AiTurnFold, AiHeadingFold, AiReadViewport, AiActivityRead,
         AiBranch, AiPermission, AiBookmarkAdd, AiBookmarkUpdate, AiAnnotationAdd, AiAnnotationUpdate, AiAnnotationRemove, AiAnnotationDetail,
@@ -259,6 +261,7 @@ internal static partial class Program
         public string? ProfileId { get; init; }
         public string? Bearer { get; init; }
         public MacChatGptCredential? OAuthAccount { get; init; }
+        public MacPowerShell.Request? ProjectShell { get; init; }
         public string? ConversationId { get; init; }
         public TurnFoldEdit[]? TurnFolds { get; init; }
         public HeadingFoldEdit[]? HeadingFolds { get; init; }

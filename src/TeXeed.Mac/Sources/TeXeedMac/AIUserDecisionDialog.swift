@@ -44,20 +44,30 @@ import CoreText
                   dark: dark, identifier: "TeXeed.AI.ProjectDecision")
     }
 
+    convenience init(shell: AIProjectShellRequest, dark: Bool) {
+        let question = "命令意图：\(shell.intent)\n\n影响范围：\(shell.impact)\n\n工作目录：\(shell.workingDirectory)" +
+            "\n\n所需权限：当前 macOS 用户的文件、程序与网络访问权限，不会自动提升为管理员。" +
+            "\n允许类似：本次会话内，相同目录的简单 Git 只读查询按同类查询记住；其他脚本仅记住完全相同的命令。"
+        self.init(title: "允许执行此命令？", question: question, preview: shell.command,
+                  actions: [("拒绝", .deny), ("允许一次", .option(0)), ("允许类似", .option(1))], dark: dark,
+                  identifier: "TeXeed.AI.ShellApproval", detailLabel: "查看命令全文", referenceQuestionLines: true)
+    }
+
     private init(title: String, question text: String, preview: String?, actions: [(String, AIUserDecision)],
-                 dark: Bool, identifier: String) {
+                 dark: Bool, identifier: String, detailLabel: String = "查看拟保存的正文",
+                 referenceQuestionLines: Bool = false) {
         let palette = Palette(dark: dark)
         self.palette = palette
         accessibilityRoot = identifier
         scroll = SurfaceScroll(dark: dark)
         self.preview = preview
-        question = preview == nil ? AIModelDecisionQuestion(frame: .zero) : NSTextField(frame: .zero)
+        question = preview == nil || referenceQuestionLines ? AIModelDecisionQuestion(frame: .zero) : NSTextField(frame: .zero)
         let lines = preview?.utf8.reduce(1) { $0 + ($1 == 10 ? 1 : 0) } ?? 0
         previewLines = lines
         expandedPreviewHeight = CGFloat(min(230, max(90, (lines + 1) * 20)))
         window = ApprovalWindow(contentRect: NSRect(x: 0, y: 0, width: clientWidth, height: 148),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        disclosure = preview == nil ? nil : ApprovalButton("查看拟保存的正文", palette: palette, disclosure: true)
+        disclosure = preview == nil ? nil : ApprovalButton(detailLabel, palette: palette, disclosure: true)
         decisionButtons = actions.map { ApprovalButton($0.0, palette: palette) }
         other = ApprovalButton("其他意见", palette: palette)
         super.init()

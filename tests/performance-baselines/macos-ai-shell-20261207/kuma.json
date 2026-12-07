@@ -1,0 +1,727 @@
+{
+  "version": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "theme": "ristretto",
+  "permission": "AskBeforeShell",
+  "externalRequests": 0,
+  "loopbackRequests": 22,
+  "projectUnchanged": true,
+  "machine": "KUMA",
+  "states": [
+    {
+      "flow": "allow-once",
+      "stage": "initial",
+      "dpi": 192,
+      "client": [
+        0,
+        0,
+        687,
+        269
+      ],
+      "window": [
+        -6.5,
+        -29,
+        700,
+        304.5
+      ],
+      "focus": "Window:允许执行此命令？",
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            269
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            269
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            229
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            138.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            172.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            173.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            181.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            177.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            341,
+            211.5,
+            326,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              341,
+              215.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "允许一次",
+            "box": [
+              405,
+              215.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "允许类似",
+            "box": [
+              495,
+              215.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              215.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      }
+    },
+    {
+      "flow": "allow-once",
+      "stage": "expanded",
+      "dpi": 192,
+      "client": [
+        0,
+        0,
+        687,
+        359
+      ],
+      "window": [
+        -6.5,
+        -29,
+        700,
+        394.5
+      ],
+      "focus": "ToggleButton:查看命令全文",
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            359
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            359
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            319
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            138.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            172.5,
+            647,
+            117
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            173.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            27.5,
+            183.5,
+            8.5,
+            5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            177.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": [
+            21,
+            198.5,
+            645,
+            90
+          ]
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": [
+              29,
+              206.5,
+              15,
+              74
+            ]
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            341,
+            301.5,
+            326,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              341,
+              305.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "允许一次",
+            "box": [
+              405,
+              305.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "允许类似",
+            "box": [
+              495,
+              305.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              305.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      }
+    },
+    {
+      "flow": "other-feedback",
+      "stage": "feedback",
+      "dpi": 192,
+      "client": [
+        0,
+        0,
+        687,
+        402.5
+      ],
+      "window": [
+        -6.5,
+        -29,
+        700,
+        438
+      ],
+      "focus": "TextBox:DecisionFeedback",
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            402
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            402
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            362
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            138.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            172.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            173.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            181.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            177.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            341,
+            211.5,
+            326,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              341,
+              215.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "允许一次",
+            "box": [
+              405,
+              215.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "允许类似",
+            "box": [
+              495,
+              215.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              215.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            261,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            261,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            349,
+            60,
+            33
+          ]
+        }
+      }
+    }
+  ],
+  "keys": [
+    {
+      "flow": "allow-once",
+      "action": "initial-enter",
+      "focus": "Window:允许执行此命令？",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "initial-escape",
+      "focus": "Window:允许执行此命令？",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "tab-1",
+      "focus": "ToggleButton:查看命令全文",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "tab-2",
+      "focus": "Button:拒绝",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "tab-3",
+      "focus": "Button:允许一次",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "tab-4",
+      "focus": "Button:允许类似",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "tab-5",
+      "focus": "Button:其他意见",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "tab-6",
+      "focus": "ToggleButton:查看命令全文",
+      "preview": false
+    },
+    {
+      "flow": "allow-once",
+      "action": "shift-tab",
+      "focus": "Button:其他意见",
+      "preview": false
+    },
+    {
+      "flow": "other-feedback",
+      "action": "feedback-ctrl-enter",
+      "focus": "Window:fixture.md — TeXeed",
+      "preview": false
+    }
+  ],
+  "results": [
+    {
+      "flow": "allow-once",
+      "sameTurn": true,
+      "grantsBefore": 0,
+      "grantsAfter": 0,
+      "asked": true,
+      "call": 1,
+      "continuation": 2
+    },
+    {
+      "flow": "same-after-once-denied",
+      "sameTurn": true,
+      "grantsBefore": 0,
+      "grantsAfter": 0,
+      "asked": true,
+      "call": 3,
+      "continuation": 4
+    },
+    {
+      "flow": "other-feedback",
+      "sameTurn": true,
+      "grantsBefore": 0,
+      "grantsAfter": 0,
+      "asked": true,
+      "call": 5,
+      "continuation": 6
+    },
+    {
+      "flow": "allow-similar-exact",
+      "sameTurn": true,
+      "grantsBefore": 0,
+      "grantsAfter": 1,
+      "asked": true,
+      "call": 7,
+      "continuation": 8
+    },
+    {
+      "flow": "repeat-exact",
+      "sameTurn": true,
+      "grantsBefore": 1,
+      "grantsAfter": 1,
+      "asked": false,
+      "call": 9,
+      "continuation": 10
+    },
+    {
+      "flow": "changed-write-output-denied",
+      "sameTurn": true,
+      "grantsBefore": 1,
+      "grantsAfter": 1,
+      "asked": true,
+      "call": 11,
+      "continuation": 12
+    },
+    {
+      "flow": "allow-similar-history",
+      "sameTurn": true,
+      "grantsBefore": 1,
+      "grantsAfter": 2,
+      "asked": true,
+      "call": 13,
+      "continuation": 14
+    },
+    {
+      "flow": "same-history-kind",
+      "sameTurn": true,
+      "grantsBefore": 2,
+      "grantsAfter": 2,
+      "asked": false,
+      "call": 15,
+      "continuation": 16
+    },
+    {
+      "flow": "other-git-kind-denied",
+      "sameTurn": true,
+      "grantsBefore": 2,
+      "grantsAfter": 2,
+      "asked": true,
+      "call": 17,
+      "continuation": 18
+    },
+    {
+      "flow": "other-directory-denied",
+      "sameTurn": true,
+      "grantsBefore": 2,
+      "grantsAfter": 2,
+      "asked": true,
+      "call": 19,
+      "continuation": 20
+    },
+    {
+      "flow": "other-conversation-denied",
+      "sameTurn": true,
+      "grantsBefore": 0,
+      "grantsAfter": 0,
+      "asked": true,
+      "call": 21,
+      "continuation": 22
+    }
+  ]
+}

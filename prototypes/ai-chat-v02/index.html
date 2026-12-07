@@ -841,7 +841,7 @@ dialog textarea { width:100%; height:220px }
 <section id="entries-dialog" class="composer-items" popover="manual" role="dialog" aria-label="本次圈点编辑"><div class="items-done"><button id="close-entries">完成</button></div><details id="entries-disclosure" open hidden><summary id="entries-heading">引用与批注</summary><div class="entries-scroll" id="entries"></div></details></section>
 <dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p class="muted">收集的只读源码快照 · 文件内容不会随项目改动而更新</p><div id="source-lines" tabindex="0"></div></dialog>
 <dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit" aria-label="适应窗口">适应</button><button id="image-actual" aria-label="原尺寸">100%</button><button id="image-close" aria-label="关闭图片预览">关闭</button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div></dialog>
-<dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">正文内等待答案</option><option value="project-decision">询问任务方向</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
+<dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">正文内等待答案</option><option value="project-decision">询问任务方向</option><option value="command-approval">询问执行命令</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
 <section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list"></ol></section>
 <input id="prototype-attachments" type="file" multiple hidden>
 <input id="prototype-attachment-references" type="file" multiple hidden>
@@ -2348,6 +2348,7 @@ function resumeComposerQueue(){
  renderComposerFollowUps();dispatchComposerQueue();
 }
 const playbackResponseMs=1700;
+const prototypeCommandGrants=new Set();
 function profileForPlayback(turn) {
  const profile = connections.active();
  if (!profile) {status('请先在 AI 设置中激活一个连接。');return null;}
@@ -2420,6 +2421,20 @@ function send(retryTurn=null,queued=null){
     revise:feedback=>finish({answer:'按你的意见继续：'+feedback})});
    return;
   }
+  if(mode==='command-approval'&&decision===undefined){
+   if(c.permission==='只读'){finish({answer:'当前会话为只读，未执行命令。'});return;}
+   const command="Write-Output '本机合成夹具'";
+   const done=()=>finish({answer:'原型回放：你允许了命令。没有执行任何真实程序。'});
+   const denial=()=>finish({answer:'未执行命令。'});
+   const key=c.id+'\n'+command;
+   if(prototypeCommandGrants.has(key)){done();return;}
+   setPendingStatus(job,'等待确认命令…');
+   job.dismissDecision=window.turnRevision.showDecision({title:'允许执行此命令？',
+    message:'命令意图：显示合成内容\n\n影响范围：只读夹具\n\n工作目录：当前示例项目\n\n所需权限：当前系统用户',
+    proposed:command,detailTitle:'查看命令全文',choices:[['拒绝',denial],['允许一次',done],['允许类似',()=>{prototypeCommandGrants.add(key);done();}]],
+    deny:denial,revise:feedback=>finish({answer:'命令未执行。用户意见：'+feedback+'\n这不是批准原命令。'})});
+   return;
+  }
   const visible=state.active===c.id;const follow=visible&&(readingEndPinned()||$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<=2);
   if(mode==='failure'){job.retryCount=(job.retryCount||0)+1;const wait=Math.min(30,2**Math.min(job.retryCount-1,5));const countdown=remaining=>{if(requests.get(c.id)!==job)return;if(!remaining){finish();return;}setPendingStatus(job,'网络连接中断，'+remaining+' 秒后重试 · 第 '+job.retryCount+' 次');job.timers.push(setTimeout(()=>countdown(remaining-1),1000));};countdown(wait);record('network-retry',{attempt:job.retryCount});return;}
   if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：程序无法继续处理。',details:'原型预编失败事件。',time:t.endedAt});}
@@ -2428,7 +2443,7 @@ function send(retryTurn=null,queued=null){
    turnDecision.wait(t,{id:crypto.randomUUID(),question:'你想先看哪一种说明？',options:['一步步推导','先看例子'],draft:'',
     results:['正方形的四条边长度相同。周长是四条边之和，所以周长等于边长的四倍。','取一个具体例子：正方形边长为 3，周长就是 4 × 3 = 12。']});
   }
-  else if(mode==='project-decision'){
+  else if(mode==='project-decision'||mode==='command-approval'){
    t.answer=decision.answer;t.incomplete=false;t.answeredAt=new Date().toISOString();
   }
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}

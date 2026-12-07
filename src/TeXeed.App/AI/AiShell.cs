@@ -8,23 +8,42 @@ namespace TeXeed.App.AI;
 /// <summary>Real user-level PowerShell. Permission checks belong to the session-bound host.</summary>
 internal static class AiShell
 {
-    internal static async Task<string> ExecuteAsync(string root, string command, string workingDirectory, int timeoutSeconds, CancellationToken token)
+    internal static async Task<string> ExecuteAsync(string root, string command, string workingDirectory, int timeoutSeconds, CancellationToken token, string? executableOverride = null)
     {
         if (string.IsNullOrWhiteSpace(command) || command.Length > 100_000)
             throw new InvalidOperationException("Shell 命令应为非空文本，最多 10 万字符。");
         var directory = Path.GetFullPath(string.IsNullOrWhiteSpace(workingDirectory) ? root : Path.Combine(root, workingDirectory));
         if (!Directory.Exists(directory)) throw new DirectoryNotFoundException("工作目录不存在：" + directory);
-        var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
+        var executable = executableOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
+            "WindowsPowerShell", "v1.0", "powershell.exe");
         var start = new ProcessStartInfo(executable)
         {
             WorkingDirectory = directory, UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
         };
+        foreach (var argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive" }) start.ArgumentList.Add(argument);
+        if (OperatingSystem.IsWindows())
+        {
+            start.ArgumentList.Add("-ExecutionPolicy");
+            start.ArgumentList.Add("Bypass");
+        }
+        else
+        {
+            // The editor's own connection and environment secrets do not belong in the shell.
+            var pass = new[] { "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE" };
+            var environment = pass.Select(name => (name, value: Environment.GetEnvironmentVariable(name)));
+            start.Environment.Clear();
+            foreach (var (name, value) in environment)
+                if (!string.IsNullOrEmpty(value)) start.Environment[name] = value;
+            start.Environment["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+            start.Environment["POWERSHELL_TELEMETRY_OPTOUT"] = "1";
+            start.Environment["POWERSHELL_UPDATECHECK"] = "Off";
+        }
         // Pass code as one UTF-16 encoded argument: no nested shell quoting or interpolation.
-        foreach (var argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
-            Convert.ToBase64String(Encoding.Unicode.GetBytes("[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false); $OutputEncoding = [Console]::OutputEncoding;\n" + command)) })
-            start.ArgumentList.Add(argument);
+        start.ArgumentList.Add("-EncodedCommand");
+        start.ArgumentList.Add(Convert.ToBase64String(Encoding.Unicode.GetBytes(
+            "[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false); $OutputEncoding = [Console]::OutputEncoding;\n" + command)));
         using var process = new Process { StartInfo = start };
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)));

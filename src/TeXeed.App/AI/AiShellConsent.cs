@@ -10,6 +10,7 @@ internal static class AiShellConsent
     {
         var text = command.Trim();
         var match = Regex.Match(text, @"\Agit (?<verb>log|status)(?: (?:--oneline|--all|--short|--name-status|--name-only|--stat|--no-pager|-\d+|--max-count=\d+))*\z", RegexOptions.CultureInvariant);
-        return directory.ToUpperInvariant() + "\n" + (match.Success ? "git-read:" + match.Groups["verb"].Value : "exact:" + text);
+        var path = OperatingSystem.IsWindows() ? directory.ToUpperInvariant() : directory;
+        return path + "\n" + (match.Success ? "git-read:" + match.Groups["verb"].Value : "exact:" + text);
     }
 }

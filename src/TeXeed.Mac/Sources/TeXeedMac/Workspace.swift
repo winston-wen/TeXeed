@@ -29,6 +29,7 @@ import AppKit
     private(set) var files: [String: ProjectFile] = [:]
     private var loadedFileOrder: [String] = []
     private(set) var building = false
+    private(set) var runningAICommand = false
     private(set) var opening = false
     private(set) var status = "就绪"
     var settings = BridgeSettings() {
@@ -567,6 +568,78 @@ import AppKit
             updateStatus("保存失败")
             throw error
         }
+    }
+
+    func runAIProjectShell(_ shell: AIProjectShellRequest, from expectedRoot: String) async throws -> String {
+        let entryPath = mainPath, session = projectSession
+        func current() -> Project? {
+            guard !opening, session == projectSession, mainPath == entryPath, let project = entry?.project,
+                  AIProjectToolMailbox.canonicalPath(project.root) == expectedRoot else { return nil }
+            return project
+        }
+
+        while building {
+            guard current() != nil else { throw CancellationError() }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try Task.checkCancellation()
+        guard let project = current() else { throw CancellationError() }
+        liveTask?.cancel()
+        liveTask = nil
+        building = true
+        runningAICommand = true
+        updateStatus("正在准备 PowerShell 命令…")
+        defer {
+            runningAICommand = false
+            finishBuild()
+        }
+
+        let prefix = expectedRoot.hasSuffix("/") ? expectedRoot : expectedRoot + "/"
+        func pending() -> [String: String] { dirty.filter { AIProjectToolMailbox.canonicalPath($0.key).hasPrefix(prefix) } }
+        _ = try await write(pending(), project: project)
+        try Task.checkCancellation()
+        guard pending().isEmpty, current() != nil else { throw BridgeError(message: "当前项目源码尚未安全保存，Shell 未执行。") }
+
+        var request = BridgeRequest("aiProjectRunShell", project: project)
+        request.root = project.root
+        request.projectShell = shell
+        updateStatus("正在执行 PowerShell 命令…")
+        let result: Result<String, Error>
+        do { result = .success(try await Bridge.required(request)) }
+        catch { result = .failure(error) }
+
+        // A failing or stopped command may still have written files. Finish the owned
+        // project's refresh, but never reload a different entry into the current workspace.
+        let refreshed = await Task { @MainActor in
+            guard let project = current() else { return true }
+            do {
+                var open = BridgeRequest("open", project: project)
+                open.retainedPaths = knownFiles(in: project)
+                let updated: Project = try await Bridge.required(open)
+                guard current() != nil else { return true }
+                installProject(updated)
+                index = updated.index
+                let missing = Set(loadedFileOrder.filter { path in
+                    AIProjectToolMailbox.canonicalPath(path).hasPrefix(prefix) && dirty[path] == nil &&
+                        !FileManager.default.fileExists(atPath: path)
+                })
+                if !missing.isEmpty {
+                    for path in missing { files[path] = nil }
+                    loadedFileOrder.removeAll(where: missing.contains)
+                    tabs.removeAll(where: missing.contains)
+                    if let activePath, missing.contains(activePath) { self.activePath = tabs.first }
+                }
+                for path in entryOrder { entries[path]?.current = false }
+                updateStatus("已重新加载项目文件")
+                return true
+            } catch {
+                if current() != nil { updateStatus("重新加载失败") }
+                return false
+            }
+        }.value
+        try Task.checkCancellation()
+        let output = try result.get()
+        return refreshed ? output : output + "\n编辑器未能重新加载项目文件，请先核对磁盘和源码缓冲再继续。"
     }
 
     func compileAIProject(from expectedRoot: String, alternative: String?) async throws -> String {

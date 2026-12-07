@@ -3,7 +3,7 @@ import Foundation
 private protocol AIHostRequest: Decodable { var root: String { get } }
 
 struct AIProjectToolRequest: AIHostRequest, Sendable {
-    enum Action: String, Decodable, Sendable { case list, directory, search, read, replace, create, save, compile }
+    enum Action: String, Decodable, Sendable { case list, directory, search, read, replace, create, save, compile, shell }
 
     let name: Action
     let root: String
@@ -17,6 +17,19 @@ struct AIProjectToolRequest: AIHostRequest, Sendable {
     let query: String?
     let depth: Int?
     let pageOffset: Int?
+    let shell: AIProjectShellRequest?
+}
+
+// Carries the command that the user actually sees and approves, bound to its directory.
+struct AIProjectShellRequest: Codable, Sendable {
+    let notebookRoot: String
+    let conversationId: String
+    let command: String
+    let workingDirectory: String
+    let intent: String
+    let impact: String
+    let timeoutSeconds: Int
+    let grantKey: String
 }
 
 struct AIRelatedRevisionApproval: AIHostRequest, Sendable {

@@ -311,6 +311,7 @@ enum ProjectFileRenameConflict: Error {
     private func settings() { onSettingsRequested?() }
 
     func close() {
+        shellGrants.removeAll()
         guard root != nil else { return }
         for history in Array(revisionHistories.values) { history.close(restoringFocus: false) }
         retireActiveWork()
@@ -932,6 +933,40 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
+    private struct ShellGrant: Hashable {
+        let root: String
+        let conversation: String
+        let key: String
+    }
+
+    private var shellGrants: Set<ShellGrant> = []
+
+    private func authorizeProjectShell(_ shell: AIProjectShellRequest, root: String) async throws -> AIProjectToolReply? {
+        func checkScope() throws {
+            try Task.checkCancellation()
+            guard self.root.map(AIProjectToolMailbox.canonicalPath) == root, selectedID == shell.conversationId,
+                  let permission = conversation?.permission, permission != .readOnly else { throw CancellationError() }
+        }
+        try checkScope()
+        let grant = ShellGrant(root: root, conversation: shell.conversationId, key: shell.grantKey)
+        guard !shellGrants.contains(grant) else { return nil }
+        guard let window else { throw CancellationError() }
+        // Existing Mac file-edit permission did not confer command execution permission.
+        // Show the first command of each potential grant even in an editable conversation.
+        let choice = await AIUserDecisionDialog(shell: shell, dark: view.darkReadingTheme).request(over: window)
+        try checkScope()
+        switch choice {
+        case .option(0): return nil
+        case .option(1):
+            shellGrants.insert(grant)
+            return nil
+        case let .feedback(note):
+            return .success("命令未执行。用户意见：" + note + "\n请据此调整下一步；这不是批准原命令。")
+        default:
+            return .success("操作被用户拒绝：此命令未执行，不得换写法绕过拒绝。")
+        }
+    }
+
     private func projectMailbox(for root: String, connection: AIProfile) throws -> AIProjectToolMailbox? {
         guard connection.kind != "agy", onProjectTool != nil else { return nil }
         return try AIProjectToolMailbox(root: root)
@@ -942,6 +977,10 @@ enum ProjectFileRenameConflict: Error {
         if relayProjectDecision(event, via: mailbox) { return true }
         return mailbox.accept(event) { [weak self] request in
             guard let self, let handler = onProjectTool else { throw BridgeError(message: "项目已关闭。") }
+            if request.name == .shell {
+                guard let shell = request.shell else { return .failure("Shell 请求不完整。") }
+                if let refused = try await authorizeProjectShell(shell, root: request.root) { return refused }
+            }
             return try await handler(request)
         }
     }
@@ -1686,6 +1725,7 @@ enum ProjectFileRenameConflict: Error {
         let select: (String) -> Void = { [weak self] id in
             guard let self, selectedID == conversation.id, sendTask == nil,
                   let permission = AIConversationPermission(rawValue: id), id != selected else { return }
+            shellGrants = shellGrants.filter { $0.conversation != conversation.id }
             changeEntries("aiPermission") { $0.permission = permission }
         }
         if let step {

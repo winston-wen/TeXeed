@@ -829,7 +829,7 @@ import UniformTypeIdentifiers
         updatePreviewStatus()
         workspace.editor.completionLabels = state.index.labels.map(\.title)
         workspace.editor.completionCitations = state.index.citations.map(\.title)
-        workspace.showEditor(path: state.activePath, text: state.activeText, language: language, wrap: wordWrap, editable: !state.opening)
+        workspace.showEditor(path: state.activePath, text: state.activeText, language: language, wrap: wordWrap, editable: !state.opening && !state.runningAICommand)
         updateTabs(project)
         synchronizeDocumentAnnotationPins()
         updateRows()
@@ -979,7 +979,7 @@ import UniformTypeIdentifiers
             }
             if let path = WorkspaceView.sourcePath(forTabKey: tab), let file = state.files[path] {
                 workspace.showSourceTab(in: group, path: path, text: state.dirty[path] ?? file.content,
-                                        wrap: wordWrap, editable: !state.opening)
+                                        wrap: wordWrap, editable: !state.opening && !state.runningAICommand)
             } else if let view = auxiliaryTabView(tab) {
                 workspace.showBaseTab(in: group, view: view)
             } else {
@@ -991,7 +991,7 @@ import UniformTypeIdentifiers
             guard case let .dock(id) = location, let tab = workspace.activeTab(in: location) else { continue }
             if let path = WorkspaceView.sourcePath(forTabKey: tab), let file = state.files[path] {
                 workspace.showDockSourceTab(id, path: path, text: state.dirty[path] ?? file.content,
-                                            wrap: wordWrap, editable: !state.opening)
+                                            wrap: wordWrap, editable: !state.opening && !state.runningAICommand)
             } else {
                 workspace.showDockTab(id, view: auxiliaryTabView(tab) ?? workspace.additionalDocks.preview(for: tab))
             }
@@ -1275,6 +1275,11 @@ import UniformTypeIdentifiers
             return .success(try await state.saveAIProject(from: root))
         case .compile:
             return .success(try await state.compileAIProject(from: root, alternative: request.relative))
+        case .shell:
+            guard let shell = request.shell else { return .failure("Shell 请求不完整。") }
+            await workspace.flushMarkdownTable()
+            try validate()
+            return .success(try await state.runAIProjectShell(shell, from: root))
         }
     }
 
