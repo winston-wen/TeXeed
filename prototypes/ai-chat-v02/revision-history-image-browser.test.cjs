@@ -30,6 +30,23 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       persist();
     });
     await page.reload();
+    const ordinary = page.locator('#history-picture .answer');
+    await ordinary.scrollIntoViewIfNeeded();
+    const ordinaryImage = ordinary.getByAltText('原图');
+    await ordinaryImage.evaluate(img => img.decode());
+    const flow = await ordinaryImage.evaluate(img => {
+      const viewport = img.closest('.answer').getBoundingClientRect();
+      const picture = img.getBoundingClientRect();
+      const row = img.parentElement.getBoundingClientRect();
+      const x = picture.left + 4;
+      return {
+        top: picture.top - viewport.top, baseline: picture.bottom - row.top, height: row.height,
+        projectedHit: document.elementFromPoint(x, viewport.top + 2) === img,
+        hitAbove: document.elementFromPoint(x, viewport.top - 2) === img
+      };
+    });
+    assert.ok(flow.top < 0 && flow.projectedHit && !flow.hitAbove, JSON.stringify(flow));
+    assert.ok(Math.abs(flow.height - 28.125) <= 0.02 && Math.abs(flow.baseline - 22.175) <= 0.03);
     const footer = page.locator('#history-picture .turn-footer');
     await footer.click({ button: 'right' });
     await page.getByRole('menuitem', { name: '编辑历史', exact: true }).click();
@@ -53,7 +70,7 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await history.getByRole('button', { name: '关闭' }).click();
     assert.equal(await page.locator('#composer').inputValue(), '保留历史夹具草稿');
     assert.equal(await page.evaluate(() => current().reviewDraft.legacy), '保留旧稿');
-    console.log('PASS relative picture in original, user and AI revision history.');
+    console.log('PASS ordinary answer clips paint and hits at its own opening; original, user and AI history retain picture and draft.');
   } finally {
     await browser.close();
   }

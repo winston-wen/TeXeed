@@ -1,6 +1,10 @@
 import AppKit
 import Darwin
 
+@MainActor private final class AnswerProbeWindow: TeXeedWindow {
+    override func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {}
+}
+
 @main @MainActor
 private enum Probe {
     struct Failure: LocalizedError { let errorDescription: String? }
@@ -35,6 +39,11 @@ private enum Probe {
         let args = CommandLine.arguments
         let project = args[1]
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
+        #if !AI_HISTORY_PICTURES_BASELINE && !AI_HISTORY_PICTURE_ANCHOR_BASELINE
+        if args.contains("--ordinary") {
+            return try await ordinary(project, version: require(fixture.versions.last, "Missing ordinary fixture"))
+        }
+        #endif
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let old: Bool
         #if AI_HISTORY_PICTURES_BASELINE
@@ -116,9 +125,9 @@ private enum Probe {
                 try expect(found.picture.url == asset, "Wrong projected image URL for \(version.id)")
                 let frame = try rectangle(found.range, in: reader)
                 #if !AI_HISTORY_PICTURE_ANCHOR_BASELINE
-                if found.picture.anchoredHistory {
+                if found.picture.projectsFromBaseline {
                     try await until("visible projected picture") {
-                        views(body).contains { $0 is AIHistoryPictureSurface && $0.frame.height > 0 }
+                        views(body).contains { $0 is AIReadingPictureSurface && $0.frame.height > 0 }
                     }
                 } else {
                     try expect(box.contains(NSPoint(x: frame.midX, y: frame.midY)) && frame.height >= CGFloat(version.height),
@@ -173,8 +182,8 @@ private enum Probe {
         #if !AI_HISTORY_PICTURE_ANCHOR_BASELINE
         if opensPreview, !old {
             try expect(!panel.isVisible && !NSApp.isActive, "Opening history changed focus before requesting a preview")
-            try await until("visible history image action") { views(reader).contains { $0 is AIHistoryPictureSurface } }
-            let imageControl = try require(views(reader).compactMap { $0 as? AIHistoryPictureSurface }.first,
+            try await until("visible history image action") { views(reader).contains { $0 is AIReadingPictureSurface } }
+            let imageControl = try require(views(reader).compactMap { $0 as? AIReadingPictureSurface }.first,
                                            "No projected native history image control")
             let close = Timer(timeInterval: 0.12, repeats: false) { _ in
                 MainActor.assumeIsolated {
@@ -269,6 +278,63 @@ private enum Probe {
                 "stages": results, "rapidSelectionVerified": rapid, "capturedQuoteAlternateTextVerified": capturedQuote,
                 "openedFullImage": openedFullImage, "foregroundChanged": foregroundChanged]
     }
+
+    #if !AI_HISTORY_PICTURES_BASELINE && !AI_HISTORY_PICTURE_ANCHOR_BASELINE
+    static func ordinary(_ project: String, version: Fixture.Version) async throws -> [String: Any] {
+        let window = AnswerProbeWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 520),
+                                       styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        let content = try require(window.contentView, "Missing ordinary window content")
+        let workspace = AIWorkspaceView(frame: content.bounds)
+        workspace.autoresizingMask = [.width, .height]
+        content.addSubview(workspace)
+        let controller = AIWorkspaceController(view: workspace, window: window)
+        defer { withExtendedLifetime(controller) {} }
+        controller.show(root: project, selecting: "root")
+        let reader = try require(views(workspace).compactMap { $0 as? AIReadingTextView }.first, "Missing ordinary reader")
+        let clip = try require(reader.enclosingScrollView?.contentView, "Missing reader viewport")
+        var picture: AIReadingPictureSurface? {
+            reader.subviews.compactMap { $0 as? AIReadingPictureSurface }.first
+        }
+        try await until("image in ordinary answer") {
+            workspace.layoutSubtreeIfNeeded()
+            return picture?.accessibilityIdentifier() == "TeXeed.AI.Answer.Picture"
+        }
+        let surface = try require(picture, "Missing projected ordinary picture")
+        let offset = try require(surface.sourceOffset, "Missing source offset")
+        let string = reader.string as NSString
+        let preceding = string.range(of: "另一答复段标记。")
+        let extra = string.range(of: "第一段额外标记。")
+        let marker = string.range(of: version.marker + "。")
+        let after = string.range(of: "图后标记。")
+        let imageRange = NSRange(location: offset, length: 1)
+        let opening = extra.length > 0 ? extra : (marker.length > 0 ? marker : imageRange)
+        let sequence = try lines(for: [preceding, opening, imageRange, after], in: reader)
+        let openingRect = try require(sequence[1]["rect"] as? [CGFloat], "Missing answer top")
+        let anchors = try sequence.map { try require($0["glyph"] as? [CGFloat], "Missing baseline")[1] - openingRect[1] }
+        let frame = surface.frame.offsetBy(dx: 0, dy: -openingRect[1])
+        let expectedBaseline: CGFloat = extra.length > 0 ? 136.55 : marker.length > 0 ? 60.3 : 22.175
+        let expectedTop = max(0, expectedBaseline - CGFloat(version.height))
+        // The older turn, question and process are on the same AppKit canvas,
+        // but the Windows reader can only paint inside its own answer segment.
+        try expect(abs(frame.minY - expectedTop) < 0.14 && abs(frame.maxY - expectedBaseline) < 0.14 &&
+                   abs(frame.width - CGFloat(version.width)) < 0.08,
+                   "Ordinary picture projection does not match Windows: \(frame), baselines \(anchors)")
+        try expect(abs(anchors[3] - expectedBaseline - 38.125) < 0.14, "Picture pushed its answer's following text")
+        let expected = try require(Int(version.color, radix: 16), "Missing fixture ink")
+        let ink = try picturePixels(in: clip, document: reader, sampleX: surface.frame.minX + 2,
+                                    color: [16, 8, 0].map { (expected >> $0) & 255 })
+        let viewportTop = reader.visibleRect.minY
+        let bands = ink.map { $0.map { $0 + viewportTop - openingRect[1] } }
+        try expect(bands.count == 1 && abs(bands[0][0] - frame.minY) < 1.1 && abs(bands[0][1] - frame.maxY) < 1.1,
+                   "Picture color crossed the segment's actual clip, or did not paint: \(bands), \(frame)")
+        let target = NSPoint(x: surface.frame.midX, y: surface.frame.minY + 2)
+        try expect(reader.pictureIndex(at: target) == offset && reader.pictureIndex(at:
+            NSPoint(x: target.x, y: openingRect[1] - 1)) == nil, "Image hit target crosses its clipped opening")
+        return ["relativeFrame": rect(frame), "pixelBands": bands, "baselines": anchors,
+                "leading": extra.length > 0, "startsWithImage": marker.length == 0,
+                "width": content.frame.width, "surface": surface.accessibilityIdentifier()]
+    }
+    #endif
 
     static func elapsed(_ started: ContinuousClock.Instant) -> Double {
         let duration = started.duration(to: .now).components

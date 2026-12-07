@@ -114,12 +114,13 @@ def verify_persisted(store, project):
     check(child["BranchAnchor"], PICTURES[1])
 
 
-def build_baseline(build, run, revision):
+def build_baseline(build, run, revision, supports_images):
     before = run / "previous"
     before.mkdir()
     archive = subprocess.check_output(["git", "archive", revision, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
     subprocess.run(["tar", "-xf", "-", "-C", before], input=archive, check=True)
-    return build(before, run / "build-before", "Probe.swift", ("-O", "-D", "AI_IMAGE_BASELINE"), foreground=False)
+    flag = "AI_ANSWER_PICTURE_FLOW_BASELINE" if supports_images else "AI_IMAGE_BASELINE"
+    return build(before, run / "build-before", "Probe.swift", ("-O", "-j", "4", "-D", flag), foreground=False)
 
 
 def main():
@@ -130,6 +131,7 @@ def main():
     parser.add_argument("--measure-pairs", type=int, default=0)
     parser.add_argument("--baseline-commit")
     parser.add_argument("--baseline-bridge", type=Path)
+    parser.add_argument("--baseline-already-supports-images", action="store_true")
     parser.add_argument("--baseline-probe", type=Path, help="Reuse the optimized historical fixture executable")
     args = parser.parse_args()
     if args.measure_pairs and not (args.baseline_commit and args.baseline_bridge):
@@ -142,7 +144,7 @@ def main():
     home.mkdir()
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
-    flags = ("-O",) if args.measure_pairs else ()
+    flags = ("-O", "-j", "4") if args.measure_pairs else ("-j", "4")
     executable = args.probe or build(ROOT, run / "build", "Probe.swift", flags, foreground=False)
     env = dict(os.environ, TEXEED_HOME=str(core), CFFIXED_USER_HOME=str(home))
     with ThreadingHTTPServer(("127.0.0.1", 0), Images) as server:
@@ -171,7 +173,7 @@ def main():
             if not args.measure_pairs:
                 return
 
-            historical = args.baseline_probe or build_baseline(build, run, args.baseline_commit)
+            historical = args.baseline_probe or build_baseline(build, run, args.baseline_commit, args.baseline_already_supports_images)
             server.requests.clear()
             samples = []
             variants = [("before", historical, args.baseline_bridge), ("candidate", executable, args.bridge)]
@@ -182,7 +184,7 @@ def main():
                         raw = replay(binary, runtime, f"perf-{width}-{pair}-{name}", str(width))
                         if pair:
                             samples.append(dict(json.loads(raw), variant=name, pair=pair))
-            assert len(server.requests) == 2 * (args.measure_pairs + 1), server.requests
+            assert len(server.requests) == (4 if args.baseline_already_supports_images else 2) * (args.measure_pairs + 1), server.requests
             metrics = ("firstAnswerMilliseconds", "readyMilliseconds", "settledMilliseconds", "netLiveHeapBytes",
                        "visibleControls", "visibleViews", "imagesResolved")
             medians = {

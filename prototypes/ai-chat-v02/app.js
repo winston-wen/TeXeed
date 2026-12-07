@@ -2425,6 +2425,7 @@ function prepareReadingLists(answer){
  }
 }
 function prepareReadingLayout(answer){
+ mountReadingPictureFlow(answer);
  prepareReadingLists(answer);
  if(answer.querySelector('.passage-body hr'))answer.classList.add('with-thematic-rule');
  if(answer.querySelector('.passage-body :is(hr,em,strong,s)'))alignStructuredReadingProse(answer);

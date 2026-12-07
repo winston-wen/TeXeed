@@ -65,7 +65,7 @@ import Darwin
                     let width = try require(Int(args[3]), "Missing performance window width")
                     try await measure(root: args[1], fixture: fixture, width: width)
                 } else {
-#if AI_IMAGE_BASELINE
+#if AI_IMAGE_BASELINE || AI_ANSWER_PICTURE_FLOW_BASELINE
                     throw Failure("The baseline is a performance control")
 #else
                     try await run(root: args[1], fixture: fixture)
@@ -117,7 +117,14 @@ import Darwin
             if sample.kind != "data" {
                 let pending = try require(atom(sample, in: host.reader, pending: true), "Missing performance image token")
                 try center(pending.range, reader: host.reader, scroll: host.scroll)
-                try await until("visible " + sample.kind + " image") { atom(sample, in: host.reader) != nil }
+                try await until("visible " + sample.kind + " image") {
+                    guard let image = atom(sample, in: host.reader) else { return false }
+                    #if AI_ANSWER_PICTURE_FLOW_BASELINE
+                    return true
+                    #else
+                    return pictureControl(image.range, in: host.reader) != nil
+                    #endif
+                }
                 images += 1
                 continue
             }
@@ -135,7 +142,7 @@ import Darwin
         withExtendedLifetime(host.controller) {}
     }
 
-#if !AI_IMAGE_BASELINE
+#if !AI_IMAGE_BASELINE && !AI_ANSWER_PICTURE_FLOW_BASELINE
     private static func run(root: String, fixture: Fixture) async throws {
         let setup = try makeHost(root: root, width: 620)
         let window = setup.window
@@ -185,12 +192,13 @@ import Darwin
                              "clip": horizontal(scroll.contentView.convert(scroll.contentView.bounds, to: nil))]
             for sample in supported {
                 let rendered = try require(locate(sample), "Image disappeared during reflow")
-                let size = try attachmentSize(rendered.range, reader: reader)
+                let projection = try projectedBox(rendered.range, reader: reader)
+                let size = projection.size
                 try check(size.width > 0 && size.height > 0 && size.width <= CGFloat(sample.width) &&
                           abs(size.height * CGFloat(sample.width) / CGFloat(sample.height) - size.width) < 1,
                           "Picture overflowed or stretched at \(width): \(size)")
                 measurements[sample.kind] = [Double(size.width), Double(size.height)]
-                let box = reader.convert(try glyphBox(rendered.range, reader: reader), to: nil)
+                let box = reader.convert(projection, to: nil)
                 positions[sample.kind] = horizontal(box)
                 if width == 620 || width == 430 {
                     let expected = min(CGFloat(sample.width), CGFloat(width - 135))
@@ -216,15 +224,21 @@ import Darwin
 
         let expectedMenu = ["批注到当前会话", "开辟新会话", "添加标签", "复制所选", "复制所在段落",
                             "整理这一段", "请 AI 改这一轮", "编辑历史"]
-        func menu(for sample: Fixture.Picture) throws -> NSMenu {
-            let image = try require(locate(sample), "Picture missing before right-click")
+        func locateControl(_ image: Atom) async throws -> AIReadingPictureSurface {
             try center(image.range, reader: reader, scroll: scroll)
-            let point = try centerPoint(image.range, reader: reader)
+            return try await awaitValue("mounted picture control " + image.picture.alternative) {
+                pictureControl(image.range, in: reader)
+            }
+        }
+        func menu(for sample: Fixture.Picture) async throws -> NSMenu {
+            let image = try require(locate(sample), "Picture missing before right-click")
+            let surface = try await locateControl(image)
+            let point = reader.convert(NSPoint(x: surface.frame.midX, y: surface.frame.midY), to: nil)
             let hit = reader.pictureIndex(at: reader.convert(point, from: nil))
             let priorY = scroll.contentView.bounds.minY
             reader.setSelectedRange(NSRange(location: 0, length: 0))
             let event = try mouse(at: point, in: window, type: .rightMouseDown)
-            let menu = try require(reader.menu(for: event), "Native reader did not build its right-click menu")
+            let menu = try require(surface.menu(for: event), "Native picture did not build its right-click menu")
             let visible = menu.items.filter { !$0.isHidden }
             let items = visible.filter { !$0.isSeparatorItem }
             let separators = visible.indices.filter { visible[$0].isSeparatorItem }
@@ -235,20 +249,18 @@ import Darwin
                       "Picture menu lost the Windows copy shortcut label")
             let selected = reader.selectedRange()
             let copy = reader.formattedSelectionForClipboard()
-            try check(selected == image.range && copy == sample.clipboard,
+            try check(hit == image.range.location && selected == image.range && copy == sample.clipboard,
                       "Right-click \(sample.kind): hit \(String(describing: hit)), expected \(image.range), selected \(selected), copied \(String(describing: copy)), expected copy \(sample.clipboard.debugDescription)")
             try check(abs(priorY - scroll.contentView.bounds.minY) < 0.5, "Picture menu moved the viewport")
             return menu
         }
-        _ = try menu(for: localWithAlt)
-        _ = try menu(for: localWithoutAlt)
+        _ = try await menu(for: localWithAlt)
+        _ = try await menu(for: localWithoutAlt)
 
         let picture = try require(locate(localWithAlt), "Missing image for single-click preview")
-        try center(picture.range, reader: reader, scroll: scroll)
+        let previewControl = try await locateControl(picture)
         reader.setSelectedRange(NSRange(location: 0, length: 0))
-        _ = window.makeFirstResponder(reader)
-        let picturePoint = try centerPoint(picture.range, reader: reader)
-        NSApp.postEvent(try mouse(at: picturePoint, in: window, type: .leftMouseUp), atStart: true)
+        _ = window.makeFirstResponder(previewControl)
         var result: Result<[Double], Error>?
         let timer = Timer(timeInterval: 0.08, repeats: false) { _ in
             MainActor.assumeIsolated {
@@ -258,21 +270,23 @@ import Darwin
                               modal.title == localWithAlt.alternative, "Preview must be the owned active dialog")
                     return try verifyPreview(modal, size: NSSize(width: localWithAlt.width, height: localWithAlt.height))
                 }
-                do { try key("\u{1b}", code: 53, in: modal) }
-                catch { NSApp.stopModal(); result = .failure(error) }
+                if let content = modal.contentView,
+                   let close = views(content).compactMap({ $0 as? NSButton }).first(where: { $0.title == "关闭" }) {
+                    close.performClick(nil)
+                } else { NSApp.stopModal(); result = .failure(Failure("Missing preview close button")) }
             }
         }
         RunLoop.main.add(timer, forMode: .modalPanel)
-        reader.mouseDown(with: try mouse(at: picturePoint, in: window, type: .leftMouseDown))
+        previewControl.performClick(nil)
         timer.invalidate()
         let previewScales = try require(result, "Missing preview dialog").get()
         try await until("preview closure and restored reading focus") {
-            NSApp.modalWindow == nil && window.firstResponder === reader &&
+            NSApp.modalWindow == nil && window.firstResponder === previewControl &&
                 reader.selectedRange() == NSRange(location: picture.range.location, length: 0)
         }
 
-        func invoke(_ name: String, for sample: Fixture.Picture) throws {
-            let native = try menu(for: sample)
+        func invoke(_ name: String, for sample: Fixture.Picture) async throws {
+            let native = try await menu(for: sample)
             let item = try require(native.item(withTitle: name), "Missing " + name)
             native.performActionForItem(at: native.index(of: item))
         }
@@ -292,7 +306,7 @@ import Darwin
         }
         var annotation: AIAnswerSelection?
         pane.onAnswerAnnotation = { selection, _ in annotation = selection }
-        try invoke("批注到当前会话", for: localWithAlt)
+        try await invoke("批注到当前会话", for: localWithAlt)
         let source = try require(annotation, "The native annotation action did not produce a selection")
         try check(source.offset == localWithAlt.offset && source.length == localWithAlt.length,
                   "Annotation action did not capture the complete Markdown token")
@@ -306,7 +320,7 @@ import Darwin
                                "Annotation did not persist through the production bridge")
         try checkAnchor(note.answerAnchor, against: localWithAlt)
         try check(composer.string == fixture.draft, "Annotation replaced the composer draft")
-        try invoke("开辟新会话", for: localWithoutAlt)
+        try await invoke("开辟新会话", for: localWithoutAlt)
         let branch = try await awaitValue("persisted new branch") {
             try await notebook().conversations.first { $0.parentConversationId == "root" }
         }
@@ -321,11 +335,11 @@ import Darwin
         }
         back.performClick(nil)
         try await until("back at original source image in the viewport") {
-            guard let original = locate(localWithoutAlt), let box = try? glyphBox(original.range, reader: reader) else { return false }
+            guard let original = locate(localWithoutAlt), let box = pictureControl(original.range, in: reader)?.frame else { return false }
             return composer.string == fixture.draft && scroll.documentVisibleRect.contains(NSPoint(x: box.midX, y: box.midY))
         }
         let returned = try require(locate(localWithoutAlt), "Missing source image after navigation")
-        let sourceBox = try glyphBox(returned.range, reader: reader)
+        let sourceBox = try require(pictureControl(returned.range, in: reader)?.frame, "Missing mounted source image")
         let viewport = scroll.documentVisibleRect
         try check(reader.selectedRange().length == 0, "Returning to an image unexpectedly selected it")
         try check(NSApp.modalWindow == nil && window.childWindows?.contains(where: { $0.title == localWithAlt.alternative }) != true,
@@ -340,7 +354,9 @@ import Darwin
         print("PASS AppKit image rendering, fit and resize, Win context commands, whole-picture anchors, preview and return to source")
         withExtendedLifetime(setup.controller) {}
     }
+    #endif
 
+    #if !AI_IMAGE_BASELINE
     private static func verifyPreview(_ modal: NSWindow, size: NSSize) throws -> [Double] {
         let content = try require(modal.contentView, "Missing preview contents")
         content.layoutSubtreeIfNeeded()
@@ -443,11 +459,24 @@ import Darwin
         print(String(decoding: try JSONSerialization.data(withJSONObject: values, options: [.sortedKeys]), as: UTF8.self))
     }
 
-    private static func attachmentSize(_ range: NSRange, reader: NSTextView) throws -> NSSize {
-        let manager = try require(reader.layoutManager, "Missing picture layout manager")
-        manager.ensureLayout(forCharacterRange: range)
-        return manager.attachmentSize(forGlyphAt: manager.glyphIndexForCharacter(at: range.location))
+    #if !AI_ANSWER_PICTURE_FLOW_BASELINE && !AI_IMAGE_BASELINE
+    private static func pictureControl(_ range: NSRange, in reader: NSTextView) -> AIReadingPictureSurface? {
+        reader.subviews.compactMap { $0 as? AIReadingPictureSurface }.first { $0.sourceOffset == range.location }
     }
+
+    private static func projectedBox(_ range: NSRange, reader: NSTextView) throws -> NSRect {
+        let manager = try require(reader.layoutManager, "Missing picture layout manager")
+        let container = try require(reader.textContainer, "Missing picture container")
+        let picture = try require(reader.textStorage?.attribute(.attachment, at: range.location, effectiveRange: nil) as? AIReadingPictureAttachment,
+                                  "Missing decoded picture")
+        manager.ensureLayout(forCharacterRange: range)
+        let glyph = manager.glyphIndexForCharacter(at: range.location)
+        let position = manager.location(forGlyphAt: glyph)
+        return picture.projectedFrame(in: container, at: range.location, line: manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil),
+                                      glyph: position, baseline: position.y)
+            .offsetBy(dx: reader.textContainerOrigin.x, dy: reader.textContainerOrigin.y)
+    }
+    #endif
 
     private static func glyphBox(_ range: NSRange, reader: NSTextView) throws -> NSRect {
         let manager = try require(reader.layoutManager, "Missing native layout manager")
@@ -465,11 +494,6 @@ import Darwin
         target.origin.y = box.midY - clip.bounds.height / 2
         clip.scroll(to: clip.constrainBoundsRect(target).origin)
         scroll.reflectScrolledClipView(clip)
-    }
-
-    private static func centerPoint(_ range: NSRange, reader: NSTextView) throws -> NSPoint {
-        let box = try glyphBox(range, reader: reader)
-        return reader.convert(NSPoint(x: box.midX, y: box.midY), to: nil)
     }
 
     private static func mouse(at point: NSPoint, in window: NSWindow, type: NSEvent.EventType) throws -> NSEvent {

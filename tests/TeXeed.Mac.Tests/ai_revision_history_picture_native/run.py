@@ -48,7 +48,7 @@ class DelayedImage(BaseHTTPRequestHandler):
         (self.server.gate / "returned").touch()
 
 
-def seed(fixture, project, core, png, delay_url=None, leading=False, dpi=None):
+def seed(fixture, project, core, png, delay_url=None, leading=False, dpi=None, ordinary=False, first_line=False):
     project.mkdir()
     (project / "main.tex").write_text("\\documentclass{article}\n\\begin{document}\nHistory.\n\\end{document}\n")
     versions = []
@@ -76,6 +76,14 @@ def seed(fixture, project, core, png, delay_url=None, leading=False, dpi=None):
     turn = dict(Id="exercise", Question=fixture["question"], Prompt=fixture["question"], Answer=original,
                 Segments=[dict(Id="body", Kind="final", Text=original, CreatedAt=stamp)],
                 CreatedAt=stamp, SentAt=stamp, AnsweredAt=stamp, RevisionHistory=versions)
+    if ordinary:
+        source = versions[-1]["Sources"]["body"]
+        if first_line:
+            source = source[source.index("!["):]
+        turn.update(Answer=source, Segments=[
+            dict(Id="preceding", Kind="text", Text="另一答复段标记。", CreatedAt=stamp),
+            dict(Id="body", Kind="final", Text=source, CreatedAt=stamp)])
+        turn.pop("RevisionHistory")
     conversation = dict(Id="root", Title="编辑历史图片夹具", Draft=fixture["draft"], Turns=[turn],
                         SharedDocument={"Source": "AI 文稿", "Comments": [{"Text": "评论"}]}, CommentDrafts={"draft": "未发评论"})
     store = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
@@ -141,11 +149,12 @@ def main():
     build.__globals__["HERE"] = HERE
     candidate = args.probe or build(ROOT, run / "candidate", "Probe.swift", ("-O", "-j", "4"), foreground=False)
 
-    def replay(executable, name, gate=None, url=None, leading=False, geometry=False, dpi=None, preview=False):
+    def replay(executable, name, gate=None, url=None, leading=False, geometry=False, dpi=None, preview=False,
+               ordinary=False, first_line=False):
         folder = run / name
         core, project, home = (folder / item for item in ("Core", "Project", "Home"))
         home.mkdir(parents=True)
-        store = seed(fixture, project, core, png, url, leading=leading, dpi=dpi)
+        store = seed(fixture, project, core, png, url, leading=leading, dpi=dpi, ordinary=ordinary, first_line=first_line)
         notebook = store.read_bytes()
         environment = dict(os.environ, TEXEED_HOME=str(core), CFFIXED_USER_HOME=str(home), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
         command = [str(executable), str(project), str(FIXTURE)]
@@ -155,18 +164,34 @@ def main():
             command += ["--geometry"]
         if preview:
             command += ["--preview-action"]
+        if ordinary:
+            command += ["--ordinary"]
         result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=55)
         (folder / "probe.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         if result.returncode:
             print(result.stderr, flush=True)
             result.check_returncode()
-        assert store.read_bytes() == notebook, "Browsing history changed the persisted notebook"
+        if ordinary:
+            # The project reader, unlike the history window, may save its
+            # reading location and normalize implicit bridge defaults.
+            before, after = (json.loads(data)["Conversations"][0] for data in (notebook, store.read_bytes()))
+            for key in ("Draft", "SharedDocument", "CommentDrafts"):
+                assert before[key] == after[key], key
+            body = lambda conversation: [(t["Id"], t["Question"], t["Answer"],
+                [(part["Id"], part["Kind"], part["Text"]) for part in t["Segments"]]) for t in conversation["Turns"]]
+            assert body(before) == body(after), "Reading pictures changed the stored conversation"
+        else:
+            assert store.read_bytes() == notebook, "Browsing history changed the persisted notebook"
         return json.loads(result.stdout)
 
     save_json(run / "functional.json", replay(candidate, "functional", geometry=args.geometry))
     if args.geometry:
         save_json(run / "leading.json", replay(candidate, "leading", leading=True, geometry=True))
         save_json(run / "dpi-192.json", replay(candidate, "dpi-192", geometry=True, dpi=192))
+        ordinary = [replay(candidate, "ordinary", ordinary=True, dpi=96),
+                    replay(candidate, "ordinary-leading", ordinary=True, leading=True, dpi=96),
+                    replay(candidate, "ordinary-first-line", ordinary=True, first_line=True, dpi=96)]
+        save_json(run / "ordinary.json", ordinary)
     if args.preview_action:
         save_json(run / "preview.json", replay(candidate, "preview", preview=True))
     save_json(run / "legacy.json", verify_legacy(fixture, run / "legacy", args.bridge.resolve(), png))

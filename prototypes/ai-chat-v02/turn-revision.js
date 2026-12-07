@@ -1,3 +1,13 @@
+function mountReadingPictureFlow(viewport,history=false){
+ for(const image of viewport.querySelectorAll(':scope > .passage > .passage-body > p img.zoomable-image')){
+  if(image.parentElement.classList.contains('reading-picture-anchor'))continue;
+  const anchor=document.createElement('span');
+  anchor.className='reading-picture-anchor'+(history?' history-picture-anchor':'');
+  image.before(anchor);
+  anchor.append(image);
+ }
+}
+
 'use strict';
 (() => {
  const catalogs = new WeakMap();
@@ -1373,11 +1383,7 @@
    function display(){
      closeEquationPreview();
      preview.innerHTML=selected?html(turn,revisions[selected-1].rows):svgHtml(turn);
-     for(const image of preview.querySelectorAll('.passage > .passage-body > p img.zoomable-image')){
-       const flow=make('span','history-picture-anchor');
-       image.before(flow);
-       flow.append(image);
-     }
+     mountReadingPictureFlow(preview,true);
      const nums=Array(6).fill(0);
      for(const h of preview.querySelectorAll('h1,h2,h3,h4,h5,h6')){
        const depth=Number(h.tagName[1]);nums[depth-1]++;nums.fill(0,depth);

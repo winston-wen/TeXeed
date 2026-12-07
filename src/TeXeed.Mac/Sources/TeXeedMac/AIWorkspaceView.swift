@@ -437,10 +437,11 @@ enum AIKeychain {
     private var preciseHistoryLayout = false
     private var historyScrollTrailing: NSLayoutConstraint?
     private static let historyTrailingReserve: CGFloat = 34
-    private var historyPictureLayout: Task<Void, Never>?
-    private var historyPictureSurfaces: [ObjectIdentifier: AIHistoryPictureSurface] = [:]
-    private var historyPicturePool: [AIHistoryPictureSurface] = []
-    private var historyPictureReach: CGFloat = 0
+    private var readingPictureLayout: Task<Void, Never>?
+    private var readingPictureSurfaces: [ObjectIdentifier: AIReadingPictureSurface] = [:]
+    private var readingPicturePool: [AIReadingPictureSurface] = []
+    private var answerPictureViewports: [AIAnswerPictureViewport] = []
+    private var readingPictureReach: CGFloat = 0
 
     override convenience init(frame: NSRect) {
         self.init(frame: frame, historyOnly: false)
@@ -1009,7 +1010,7 @@ enum AIKeychain {
         transcript.annotationCancelled = { [weak self] in self?.cancelAnnotation() }
         transcript.onLayout = { [weak self] in
             self?.schedulePracticeLayout()
-            self?.scheduleHistoryPictureLayout()
+            self?.scheduleReadingPictureLayout()
             self?.updateFoldOverlay()
             self?.refreshInlineFocus()
             self?.restoreWidthReadingOrigin()
@@ -1571,7 +1572,7 @@ enum AIKeychain {
 
     func displayHistory(_ page: AIRevisionHistoryPage, preservingViewport: Bool = false) {
         let savedOrigin = preservingViewport ? reading.contentView.bounds.origin : .zero
-        clearHistoryPictureSurfaces()
+        clearReadingPictureSurfaces()
         clearDisplayFormulaScrollers()
         cancelWidthReadingRestore()
         renderedReadingInsets = nil
@@ -1600,7 +1601,10 @@ enum AIKeychain {
         appendAnswer(turn: page.turnId, turnNumber: page.turnNumber, headingNumbers: &headings,
                      segment: page.segment, links: [], fields: [], practice: nil, revision: nil,
                      to: content, attributes: attributes)
-        if preciseHistoryLayout && hasPictures { configureHistoryPictureParagraphs(content) }
+        if preciseHistoryLayout && hasPictures {
+            configurePictureFlowParagraphs(content, in: NSRange(location: 0, length: content.length))
+            transcript.layoutManager?.delegate = self
+        }
         transcript.textStorage?.setAttributedString(content)
         transcript.setSelectedRange(NSRange(location: 0, length: 0))
         reading.contentView.scroll(to: reading.contentView.constrainBoundsRect(NSRect(origin: savedOrigin, size: reading.contentView.bounds.size)).origin)
@@ -1628,6 +1632,7 @@ enum AIKeychain {
     }
 
     func displayHistoricalQuote(_ anchor: AIAnswerAnchor, excerpt: [AIAnswerSelectionPart]?) {
+        clearReadingPictureSurfaces()
         transcript.textContainerInset = NSSize(width: 5, height: 0)
         transcript.layoutManager?.delegate = self
         transcript.setAccessibilityIdentifier("TeXeed.AI.CapturedExcerpt.Text")
@@ -1693,6 +1698,7 @@ enum AIKeychain {
 
     private func renderTranscript(scrollToEnd: Bool, preservingActivity: String? = nil) {
         equationPreview.close()
+        clearReadingPictureSurfaces()
         clearDisplayFormulaScrollers()
         if scrollToEnd { cancelWidthReadingRestore() }
         transcript.hasAnswerCodeBlocks = false
@@ -2231,7 +2237,7 @@ enum AIKeychain {
         guard glyphRange.length > 0, let storage = layoutManager.textStorage else { return false }
         let start = layoutManager.characterIndexForGlyph(at: glyphRange.location)
         guard start < storage.length else { return false }
-        if let offset = storage.attribute(.texeedHistoryPictureFlowBaseline, at: start, effectiveRange: nil) as? CGFloat,
+        if let offset = storage.attribute(.texeedPictureFlowBaseline, at: start, effectiveRange: nil) as? CGFloat,
            let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
             var top: CGFloat = 0, bottom: CGFloat = 0
             if style.paragraphSpacingBefore != 0 || style.paragraphSpacing != 0 {
@@ -3265,6 +3271,9 @@ enum AIKeychain {
             practicePlacements[index].offset = transform(NSRange(location: practicePlacements[index].offset, length: 1)).location
         }
         if reader === transcript {
+            for viewport in answerPictureViewports {
+                viewport.firstCharacter = transform(NSRange(location: viewport.firstCharacter, length: 1)).location
+            }
             for index in questionSpans.indices { questionSpans[index].range = transform(questionSpans[index].range) }
             for index in citationSpans.indices {
                 citationSpans[index].range = transform(citationSpans[index].range)
@@ -3514,6 +3523,7 @@ enum AIKeychain {
         let source = segment.text as NSString
         var output = result
         let segmentStart = result.length
+        var pictureViewport: AIAnswerPictureViewport?
         let firstBodySpan = bodySpans.count
         var standaloneSingleLines: [Int] = []
         var headingStarts: [Int] = []
@@ -3780,8 +3790,12 @@ enum AIKeychain {
                         let beginning = output.length
                         let url = AIReadingPicture.url(for: link.destination, in: projectRoot)
                         if let url {
+                            if nested == nil && !historyOnly && !draftOrigin && pictureViewport == nil {
+                                pictureViewport = AIAnswerPictureViewport(firstCharacter: segmentStart)
+                            }
                             appendPicture(AIReadingPicture(url: url, alternative: alternative,
-                                                          anchoredHistory: preciseHistoryLayout && nested == nil),
+                                                          projectsFromBaseline: preciseHistoryLayout && nested == nil,
+                                                          answerViewport: nested == nil ? pictureViewport : nil),
                                           to: output, attributes: style)
                         } else {
                             output.append(AIReadingTypography.chatText("[图片] " + alternative, attributes: style))
@@ -4130,6 +4144,11 @@ enum AIKeychain {
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
                                      hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines,
                                      hasLexicalProjection: !textHidden.isEmpty)
+        if let pictureViewport {
+            answerPictureViewports.append(pictureViewport)
+            configurePictureFlowParagraphs(result, in: NSRange(location: segmentStart, length: result.length - segmentStart))
+            hasReadingJoinBaselines = true
+        }
         if showsColumns {
             let width = answerColumnWidth
             renderedColumnMode = wideColumns
@@ -4326,8 +4345,8 @@ enum AIKeychain {
                                attributes: [NSAttributedString.Key: Any]) {
         hasPictures = true
         let attachment = pictureAssets.attachment(for: picture, attributes: attributes)
-        if picture.anchoredHistory, let ready = attachment as? AIReadingPictureAttachment {
-            historyPictureReach = max(historyPictureReach, ready.bounds.height)
+        if picture.projectsFromBaseline, let ready = attachment as? AIReadingPictureAttachment {
+            readingPictureReach = max(readingPictureReach, ready.bounds.height)
         }
         let atom = NSMutableAttributedString(attachment: attachment)
         let range = NSRange(location: 0, length: atom.length)
@@ -4355,8 +4374,8 @@ enum AIKeychain {
             for (picture, range) in pending {
                 let attributes = storage.attributes(at: range.location, effectiveRange: nil)
                 let attachment = pictureAssets.attachment(for: picture, attributes: attributes, resolved: asset)
-                if picture.anchoredHistory, let ready = attachment as? AIReadingPictureAttachment {
-                    historyPictureReach = max(historyPictureReach, ready.bounds.height)
+                if picture.projectsFromBaseline, let ready = attachment as? AIReadingPictureAttachment {
+                    readingPictureReach = max(readingPictureReach, ready.bounds.height)
                 }
                 storage.addAttribute(.attachment, value: attachment, range: range)
             }
@@ -4369,33 +4388,34 @@ enum AIKeychain {
         if followsLiveReply { scrollToReadingTail() }
         else if let anchor { restorePracticeReading(anchor.range, screenY: anchor.screenY) }
         schedulePracticeLayout()
-        scheduleHistoryPictureLayout()
+        scheduleReadingPictureLayout()
     }
 
-    private func clearHistoryPictureSurfaces() {
-        historyPictureLayout?.cancel()
-        historyPictureLayout = nil
-        for placement in historyPictureSurfaces.values { poolHistoryPicture(placement) }
-        historyPictureSurfaces.removeAll(keepingCapacity: true)
-        historyPictureReach = 0
+    private func clearReadingPictureSurfaces() {
+        readingPictureLayout?.cancel()
+        readingPictureLayout = nil
+        for placement in readingPictureSurfaces.values { poolReadingPicture(placement) }
+        readingPictureSurfaces.removeAll(keepingCapacity: true)
+        answerPictureViewports.removeAll(keepingCapacity: true)
+        readingPictureReach = 0
     }
 
-    private func poolHistoryPicture(_ surface: AIHistoryPictureSurface) {
+    private func poolReadingPicture(_ surface: AIReadingPictureSurface) {
         surface.removeFromSuperview()
         surface.releasePicture()
-        if historyPicturePool.count < 8 { historyPicturePool.append(surface) }
+        if readingPicturePool.count < 8 { readingPicturePool.append(surface) }
     }
 
-    private func scheduleHistoryPictureLayout() {
-        guard preciseHistoryLayout, historyPictureReach > 0, historyPictureLayout == nil else { return }
-        historyPictureLayout = Task { [weak self] in
+    private func scheduleReadingPictureLayout() {
+        guard readingPictureReach > 0, readingPictureLayout == nil else { return }
+        readingPictureLayout = Task { [weak self] in
             guard let self, !Task.isCancelled else { return }
-            historyPictureLayout = nil
-            placeHistoryPictures()
+            readingPictureLayout = nil
+            placeReadingPictures()
         }
     }
 
-    private func placeHistoryPictures() {
+    private func placeReadingPictures() {
         guard let storage = transcript.textStorage, let layout = transcript.layoutManager,
               let container = transcript.textContainer, storage.length > 0 else { return }
         let viewport = transcript.visibleRect
@@ -4404,35 +4424,54 @@ enum AIKeychain {
         // The image can project upward from a later line. Use measured asset
         // extents rather than keeping one permanently mounted view per image.
         let probe = viewport.offsetBy(dx: -origin.x, dy: -origin.y)
-            .union(NSRect(x: 0, y: viewport.maxY - origin.y, width: 1, height: historyPictureReach))
+            .union(NSRect(x: 0, y: viewport.maxY - origin.y, width: 1, height: readingPictureReach))
         let glyphs = layout.glyphRange(forBoundingRect: probe, in: container)
         let domain = NSIntersectionRange(layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil),
                                          NSRange(location: 0, length: storage.length))
         var visible = Set<ObjectIdentifier>()
+        var segmentTops: [ObjectIdentifier: CGFloat] = [:]
         storage.enumerateAttribute(.texeedReadingPicture, in: domain) { value, range, _ in
-            guard let picture = value as? AIReadingPicture, picture.anchoredHistory,
+            guard let picture = value as? AIReadingPicture, picture.projectsFromBaseline,
                   let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? AIReadingPictureAttachment,
                   let image = attachment.image else { return }
             let glyph = layout.glyphIndexForCharacter(at: range.location)
             let line = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
-            let frame = attachment.historyFrame(in: container, at: range.location, line: line, glyph: layout.location(forGlyphAt: glyph))
+            let position = layout.location(forGlyphAt: glyph)
+            let frame = attachment.projectedFrame(in: container, at: range.location, line: line, glyph: position,
+                baseline: picture.answerViewport == nil ? AIReadingPictureAttachment.proseBaseline : position.y)
                 .offsetBy(dx: origin.x, dy: origin.y)
-            let clipped = frame.intersection(viewport)
+            var clipped = frame.intersection(viewport)
+            if !clipped.isEmpty, let scope = picture.answerViewport, scope.firstCharacter < storage.length {
+                let id = ObjectIdentifier(scope)
+                let top: CGFloat
+                if let known = segmentTops[id] { top = known }
+                else {
+                    let first = layout.glyphIndexForCharacter(at: scope.firstCharacter)
+                    top = layout.lineFragmentRect(forGlyphAt: first, effectiveRange: nil).minY + origin.y
+                    segmentTops[id] = top
+                }
+                // The bottom is already on the picture's own baseline: only
+                // the segment's opening edge can cut into this projection.
+                if clipped.minY < top {
+                    clipped = NSRect(x: clipped.minX, y: top, width: clipped.width, height: max(0, clipped.maxY - top))
+                }
+            }
             guard !clipped.isEmpty else { return }
             let id = ObjectIdentifier(picture)
             visible.insert(id)
             let offset = range.location
-            let surface: AIHistoryPictureSurface
-            if let old = historyPictureSurfaces[id] { surface = old }
+            let surface: AIReadingPictureSurface
+            if let old = readingPictureSurfaces[id] { surface = old }
             else {
-                surface = historyPicturePool.popLast() ?? AIHistoryPictureSurface()
-                let following = historyPictureSurfaces.values.compactMap { mounted in
+                surface = readingPicturePool.popLast() ?? AIReadingPictureSurface()
+                let following = readingPictureSurfaces.values.compactMap { mounted in
                     mounted.sourceOffset.flatMap { $0 > offset ? ($0, mounted) : nil }
                 }.min { $0.0 < $1.0 }?.1
                 transcript.addSubview(surface, positioned: following == nil ? .above : .below, relativeTo: following)
-                historyPictureSurfaces[id] = surface
+                readingPictureSurfaces[id] = surface
             }
-            surface.place(image, full: frame, visible: clipped, alternative: picture.alternative)
+            surface.place(image, full: frame, visible: clipped, alternative: picture.alternative,
+                          history: picture.answerViewport == nil)
             guard surface.updateSourceOffset(offset) else { return }
             surface.onOpen = { [weak self, weak surface, weak picture] in
                 guard let self, let picture, let storage = transcript.textStorage, offset < storage.length,
@@ -4443,20 +4482,20 @@ enum AIKeychain {
                 guard let self, let picture, let storage = transcript.textStorage, offset < storage.length,
                       storage.attribute(.texeedReadingPicture, at: offset, effectiveRange: nil) as? AIReadingPicture === picture else { return nil }
                 transcript.setSelectedRange(NSRange(location: offset, length: 1))
+                if picture.answerViewport != nil { return answerBodyMenu(in: transcript, at: offset) }
                 return TeXeedTextContextMenu.editing(transcript)
             }
         }
-        for id in historyPictureSurfaces.keys where !visible.contains(id) {
-            if let retired = historyPictureSurfaces.removeValue(forKey: id) { poolHistoryPicture(retired) }
+        for id in readingPictureSurfaces.keys where !visible.contains(id) {
+            if let retired = readingPictureSurfaces.removeValue(forKey: id) { poolReadingPicture(retired) }
         }
     }
 
-    private func configureHistoryPictureParagraphs(_ content: NSMutableAttributedString) {
-        guard content.length > 0 else { return }
-        let source = content.string as NSString
-        var start = 0
-        while start < source.length {
-            let row = source.paragraphRange(for: NSRange(location: start, length: 1))
+    private func configurePictureFlowParagraphs(_ content: NSMutableAttributedString, in scope: NSRange) {
+        let source = content.mutableString
+        var start = scope.location
+        while start < NSMaxRange(scope) {
+            let row = NSIntersectionRange(scope, source.paragraphRange(for: NSRange(location: start, length: 1)))
             start = NSMaxRange(row)
             let contentRange = source.rangeOfCharacter(from: .whitespacesAndNewlines.inverted, options: [], range: row)
             guard contentRange.location != NSNotFound,
@@ -4465,7 +4504,7 @@ enum AIKeychain {
             content.enumerateAttributes(in: row) { attrs, _, stop in
                 if attrs[.texeedFormulaGroup] != nil || attrs[.texeedAnswerCodeBlock] != nil ||
                     attrs[.texeedAnswerQuotes] != nil || attrs[.texeedAnswerList] != nil ||
-                    attrs[.attachment] != nil && (attrs[.texeedReadingPicture] as? AIReadingPicture)?.anchoredHistory != true {
+                    attrs[.attachment] != nil && (attrs[.texeedReadingPicture] as? AIReadingPicture)?.projectsFromBaseline != true {
                     isPlain = false
                     stop.pointee = true
                 }
@@ -4478,15 +4517,14 @@ enum AIKeychain {
             if start < source.length, [10, 13].contains(source.character(at: start)) { style.paragraphSpacing = 0 }
             if row.location >= 2, [10, 13].contains(source.character(at: row.location - 2)) { style.paragraphSpacingBefore = 0 }
             content.addAttributes([.paragraphStyle: style,
-                                   .texeedHistoryPictureFlowBaseline: AIReadingPictureAttachment.historyBottomFromLineTop], range: row)
+                                   .texeedPictureFlowBaseline: AIReadingPictureAttachment.proseBaseline], range: row)
         }
-        transcript.layoutManager?.delegate = self
     }
 
     @objc private func updateVisibleFormulas() {
         updateFoldOverlay()
         schedulePracticeLayout()
-        scheduleHistoryPictureLayout()
+        scheduleReadingPictureLayout()
         formulaRun?.cancel()
         formulaRun = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(35)) } catch { return }
@@ -6370,6 +6408,9 @@ private extension NSAttributedString.Key {
                 refreshInlineButtonSurfaces()
             }
             window.invalidateCursorRects(for: self)
+            for picture in subviews.compactMap({ $0 as? AIReadingPictureSurface }) {
+                window.invalidateCursorRects(for: picture)
+            }
             if NSApp.isActive && window.isKeyWindow { applyReadingPointer(at: window.mouseLocationOutsideOfEventStream) }
         }
     }
@@ -6506,7 +6547,7 @@ private extension NSAttributedString.Key {
     }
 
     private func readingPointer(at point: NSPoint, hit: Int?, button: InlineButton?) -> AIReadingPointer {
-        if annotationMarking, answerPointerScope?(hit ?? characterIndexForInsertion(at: point)) ?? true { return .pen }
+        if annotationMarking, answerPointerScope?(projectedPictureIndex(at: point) ?? hit ?? characterIndexForInsertion(at: point)) ?? true { return .pen }
         if !annotationMarking, foldPointerScope?(point) == true { return .link }
         if button != nil { return .link }
         guard let hit, let storage = textStorage else { return .text }
@@ -6591,9 +6632,20 @@ private extension NSAttributedString.Key {
     }
 
     func pictureIndex(at localPoint: NSPoint) -> Int? {
+        if let image = projectedPictureIndex(at: localPoint) { return image }
         guard let index = characterIndex(at: localPoint),
-              textStorage?.attribute(.texeedReadingPicture, at: index, effectiveRange: nil) != nil else { return nil }
+              let picture = textStorage?.attribute(.texeedReadingPicture, at: index, effectiveRange: nil) as? AIReadingPicture else { return nil }
+        if picture.projectsFromBaseline,
+           textStorage?.attribute(.attachment, at: index, effectiveRange: nil) is AIReadingPictureAttachment { return nil }
         return index
+    }
+
+    private func projectedPictureIndex(at point: NSPoint) -> Int? {
+        for case let surface as AIReadingPictureSurface in subviews.reversed()
+            where surface.frame.contains(point) && !surface.isHidden {
+            if let offset = surface.sourceOffset { return offset }
+        }
+        return nil
     }
 
     fileprivate func openPicture(at index: Int, restoring source: NSView? = nil) -> Bool {

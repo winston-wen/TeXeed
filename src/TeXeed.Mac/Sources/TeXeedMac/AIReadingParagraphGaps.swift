@@ -108,7 +108,7 @@ extension NSAttributedString.Key {
         func isProse(_ line: NSRange) -> Bool {
             guard !isCode(line), !isRule(line) else { return false }
             if let picture = content.attribute(.texeedReadingPicture, at: line.location, effectiveRange: nil) as? AIReadingPicture,
-               picture.anchoredHistory { return true }
+               picture.projectsFromBaseline { return true }
             if let formula = content.attribute(.texeedFormulaGroup, at: line.location, effectiveRange: nil) as? AIFormulaGroup,
                formula.displayRow != nil { return true }
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) != "\u{fffc}"

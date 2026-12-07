@@ -4,12 +4,13 @@ import ImageIO
 extension NSAttributedString.Key {
     static let texeedReadingPicture = Self("TeXeed.ReadingPicture")
     static let texeedPictureText = Self("TeXeed.PictureText")
-    static let texeedHistoryPictureFlowBaseline = Self("TeXeed.HistoryPictureFlowBaseline")
+    static let texeedPictureFlowBaseline = Self("TeXeed.PictureFlowBaseline")
 }
 
-@MainActor final class AIHistoryPictureSurface: NSButton {
+@MainActor final class AIReadingPictureSurface: NSButton {
     var onOpen: (() -> Void)?
     var onContext: (() -> NSMenu?)?
+    private var history = true
     private(set) var sourceOffset: Int?
     private var alternativeText: String?
     private var drawing = NSRect.zero
@@ -42,7 +43,11 @@ extension NSAttributedString.Key {
         onContext = nil
     }
 
-    func place(_ image: NSImage, full: NSRect, visible: NSRect, alternative: String) {
+    func place(_ image: NSImage, full: NSRect, visible: NSRect, alternative: String, history: Bool) {
+        if self.history != history {
+            self.history = history
+            setAccessibilityIdentifier(history ? "TeXeed.AI.History.Picture" : "TeXeed.AI.Answer.Picture")
+        }
         let drawing = full.offsetBy(dx: -visible.minX, dy: -visible.minY)
         if source !== image || self.drawing != drawing {
             self.drawing = drawing
@@ -58,7 +63,16 @@ extension NSAttributedString.Key {
     }
 
     override func resetCursorRects() {
+        if !history, (superview as? AIReadingTextView)?.annotationMarking == true { return }
         addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        if !history, let reader = superview as? AIReadingTextView {
+            let modifiers = NSApp.currentEvent?.modifierFlags.intersection([.command, .control, .option, .shift]) ?? []
+            if reader.annotationMarking || !modifiers.isEmpty { return nil }
+        }
+        return super.hitTest(point)
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -82,20 +96,30 @@ extension NSAttributedString.Key {
     @objc private func open() { onOpen?() }
 }
 
+// Each Windows answer segment has its own reading viewport. The Mac reader
+// shares one text canvas across every turn, so keep the inner top edge separately.
+@MainActor final class AIAnswerPictureViewport {
+    var firstCharacter: Int
+    init(firstCharacter: Int) { self.firstCharacter = firstCharacter }
+}
+
 @MainActor final class AIReadingPicture: NSObject {
     let url: URL
     let alternative: String
     let maximumWidth: CGFloat?
-    let anchoredHistory: Bool
+    let projectsFromBaseline: Bool
+    let answerViewport: AIAnswerPictureViewport?
     var resolved = false
 
     var copyText: String { "[图片] " + alternative }
 
-    init(url: URL, alternative: String, maximumWidth: CGFloat? = nil, anchoredHistory: Bool = false) {
+    init(url: URL, alternative: String, maximumWidth: CGFloat? = nil, projectsFromBaseline: Bool = false,
+         answerViewport: AIAnswerPictureViewport? = nil) {
         self.url = url
         self.alternative = alternative
         self.maximumWidth = maximumWidth
-        self.anchoredHistory = anchoredHistory
+        self.projectsFromBaseline = projectsFromBaseline || answerViewport != nil
+        self.answerViewport = answerViewport
     }
 
     static func url(for destination: String?, in root: String?) -> URL? {
@@ -112,16 +136,16 @@ extension NSAttributedString.Key {
 @MainActor final class AIReadingPictures {
     private struct Decoded {
         let bitmap: CGImage
-        let historySize: NSSize
+        let naturalSize: NSSize
     }
 
     final class Asset {
         let image: NSImage?
-        let historySize: NSSize?
+        let naturalSize: NSSize?
 
-        fileprivate init(image: NSImage?, historySize: NSSize?) {
+        fileprivate init(image: NSImage?, naturalSize: NSSize?) {
             self.image = image
-            self.historySize = historySize
+            self.naturalSize = naturalSize
         }
     }
 
@@ -144,7 +168,7 @@ extension NSAttributedString.Key {
             let decoded = await Self.read(url)
             guard !Task.isCancelled, let self else { return }
             let cost = decoded.map { $0.bitmap.bytesPerRow * $0.bitmap.height } ?? 0
-            let asset = Asset(image: decoded.map { NSImage(cgImage: $0.bitmap, size: .zero) }, historySize: decoded?.historySize)
+            let asset = Asset(image: decoded.map { NSImage(cgImage: $0.bitmap, size: .zero) }, naturalSize: decoded?.naturalSize)
             cache.setObject(asset, forKey: url as NSURL, cost: cost)
             loads.removeValue(forKey: url)
             onReady?(url, asset)
@@ -174,7 +198,7 @@ extension NSAttributedString.Key {
             // separately opened preview still renders the full pixel asset.
             let natural = NSSize(width: CGFloat(bitmap.width) * 96 / dpi(kCGImagePropertyDPIWidth),
                                  height: CGFloat(bitmap.height) * 96 / dpi(kCGImagePropertyDPIHeight))
-            return Decoded(bitmap: bitmap, historySize: natural)
+            return Decoded(bitmap: bitmap, naturalSize: natural)
         }.value
     }
 
@@ -184,7 +208,7 @@ extension NSAttributedString.Key {
         picture.resolved = asset != nil
         if let image = asset?.image {
             return AIReadingPictureAttachment(image, maximumWidth: picture.maximumWidth,
-                                             anchoredHistory: picture.anchoredHistory, historySize: asset?.historySize)
+                                             projectsFromBaseline: picture.projectsFromBaseline, naturalSize: asset?.naturalSize)
         }
         let status = asset == nil ? "正在读取图片" : "无法读取此图片格式或地址"
         let label = NSAttributedString(string: picture.copyText.trimmingCharacters(in: .whitespacesAndNewlines) + " · " + status, attributes: attributes)
@@ -201,26 +225,26 @@ extension NSAttributedString.Key {
 }
 
 final class AIReadingPictureAttachment: NSTextAttachment {
-    let anchoredHistory: Bool
-    static let historyBottomFromLineTop: CGFloat = 22.175
+    let projectsFromBaseline: Bool
+    static let proseBaseline: CGFloat = 22.175
 
-    init(_ image: NSImage, maximumWidth: CGFloat? = nil, anchoredHistory: Bool = false, historySize: NSSize? = nil) {
-        self.anchoredHistory = anchoredHistory
+    init(_ image: NSImage, maximumWidth: CGFloat? = nil, projectsFromBaseline: Bool = false, naturalSize: NSSize? = nil) {
+        self.projectsFromBaseline = projectsFromBaseline
         super.init(data: nil, ofType: nil)
         self.image = image
-        let size = anchoredHistory ? historySize ?? image.size : image.size
+        let size = projectsFromBaseline ? naturalSize ?? image.size : image.size
         let width = size.width
         let factor = width > 0 ? min(1, (maximumWidth ?? width) / width) : 1
         bounds = NSRect(x: 0, y: 0, width: width * factor, height: size.height * factor)
-        if anchoredHistory { attachmentCell = HistoryAnchorCell() }
+        if projectsFromBaseline { attachmentCell = PictureAnchorCell() }
     }
 
     required init?(coder: NSCoder) { nil }
 
     override func attachmentBounds(for textContainer: NSTextContainer?, proposedLineFragment line: NSRect,
                                    glyphPosition position: NSPoint, characterIndex: Int) -> NSRect {
-        if anchoredHistory, let textContainer {
-            return NSRect(x: 0, y: 0, width: historyWidth(in: textContainer, at: characterIndex), height: 1)
+        if projectsFromBaseline, let textContainer {
+            return NSRect(x: 0, y: 0, width: projectedWidth(in: textContainer, at: characterIndex), height: 1)
         }
         var width = line.width
         if let storage = textContainer?.layoutManager?.textStorage,
@@ -234,15 +258,15 @@ final class AIReadingPictureAttachment: NSTextAttachment {
         return NSRect(x: 0, y: 0, width: bounds.width * factor, height: bounds.height * factor)
     }
 
-    func historyFrame(in textContainer: NSTextContainer, at character: Int, line: NSRect, glyph: NSPoint) -> NSRect {
-        let width = max(1, max(80, historyWidth(in: textContainer, at: character)))
+    func projectedFrame(in textContainer: NSTextContainer, at character: Int, line: NSRect, glyph: NSPoint, baseline: CGFloat) -> NSRect {
+        let width = max(1, max(80, projectedWidth(in: textContainer, at: character)))
         let factor = bounds.width > 0 ? min(1, width / bounds.width) : 1
         let height = bounds.height * factor
-        return NSRect(x: line.minX + glyph.x, y: line.minY + Self.historyBottomFromLineTop - height,
+        return NSRect(x: line.minX + glyph.x, y: line.minY + baseline - height,
                       width: bounds.width * factor, height: height)
     }
 
-    private func historyWidth(in container: NSTextContainer, at character: Int) -> CGFloat {
+    private func projectedWidth(in container: NSTextContainer, at character: Int) -> CGFloat {
         let storage = container.layoutManager?.textStorage
         let paragraph = storage.flatMap {
             character < $0.length ? $0.attribute(.paragraphStyle, at: character, effectiveRange: nil) as? NSParagraphStyle : nil
@@ -253,9 +277,9 @@ final class AIReadingPictureAttachment: NSTextAttachment {
         return max(1, (tail > 0 ? min(inner, tail) : inner + tail) - leading)
     }
 
-    // History paints the actual image on the document canvas. The TextKit
+    // The reader paints the actual image on the document canvas. The TextKit
     // attachment keeps its source/selection identity and only occupies a line.
-    private final class HistoryAnchorCell: NSTextAttachmentCell {
+    private final class PictureAnchorCell: NSTextAttachmentCell {
         override func draw(withFrame cellFrame: NSRect, in controlView: NSView?) {}
     }
 }
