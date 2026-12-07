@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const context=vm.createContext({
  markdownit:require('./vendor/markdown-it/markdown-it.min.js'),
- katex:require('./vendor/katex/katex.min.js'),BUNDLED_TURNS:[],DATA:{playback:{answer:'Bundled playback'}}
+ katex:require('./vendor/katex/katex.min.js'),BUNDLED_TURNS:[],DATA:{playback:{answer:'Bundled playback'},sourceFiles:{}}
 });
 vm.runInContext(fs.readFileSync(__dirname+'/rich-text.js','utf8'),context);
 const app=fs.readFileSync(__dirname+'/app.js','utf8');
@@ -32,10 +32,14 @@ for(const source of ['```tex\n$x$\n````','```tex\n$x$','`first line\n$x$`']){
  const protectedCode=context.renderSavedAnswer(source,'code-variant');assert.doesNotMatch(protectedCode,/class="katex"/);assert.match(protectedCode,/\$x\$/);
 }
 let linked=false;
-const reference={textContent:'main.tex:5',closest:()=>({dataset:{turn:'saved-turn'}}),replaceChildren:()=>{linked=true;}};
+const reference={textContent:'main.tex:5',closest:selector=>selector==='.answer'?{dataset:{turn:'saved-turn'}}:null,replaceChildren:()=>{linked=true;}};
 context.document={querySelectorAll:selector=>selector==='.answer code'?[reference]:[],createElement:()=>({dataset:{}})};
 context.current=()=>({turns:[turn]});
-vm.runInContext(app.slice(app.indexOf('function enhanceAnswers('),app.indexOf('function toggleTurn(')),context);
+context.prepareReadingMath=()=>{};
+vm.runInContext(app.slice(app.indexOf('const readingListProjectionCache='),app.indexOf('function toggleTurn(')),context);
+vm.runInContext(app.slice(app.indexOf('function parseSourceReference('),app.indexOf('function openSource(')),context);
 context.enhanceAnswers();assert.equal(linked,false);
 context.BUNDLED_TURNS.push({...turn});context.enhanceAnswers();assert.equal(linked,true);
+context.BUNDLED_TURNS.length=0;linked=false;context.DATA.sourceFiles['main.tex']='A current project file';
+context.enhanceAnswers();assert.equal(linked,true);
 console.log('Saved answers: paragraph/replay anchors, saved state, source links, code, literal markers and cached rendering passed.');

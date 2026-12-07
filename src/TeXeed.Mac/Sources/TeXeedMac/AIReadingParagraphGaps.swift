@@ -70,12 +70,12 @@ extension NSAttributedString.Key {
         }
         func desiredGap(_ preceding: NSRange, _ following: NSRange) -> CGFloat {
             let old = quotesAt(preceding), new = quotesAt(following)
-            if old.count > zip(old,new).prefix(while: { $0.0 === $0.1 }).count { return codeExitGap }
+            let left = itemsAt(preceding), right = itemsAt(following)
+            let listSibling = sharesSiblingBoundary(left, right)
+            if old.count > zip(old,new).prefix(while: { $0.0 === $0.1 }).count { return listSibling ? 0 : codeExitGap }
             if isCode(preceding) { return codeExitGap }
             if isCode(following) || old.count < new.count { return AIReadingTypography.paragraphGap }
-            let left = itemsAt(preceding), right = itemsAt(following)
-            let sibling = (left.isEmpty && right.isEmpty && listLines[following.location] == true)
-                || sharesSiblingBoundary(left, right)
+            let sibling = listSibling || (left.isEmpty && right.isEmpty && listLines[following.location] == true)
             return (sibling ? 0 : AIReadingTypography.paragraphGap)
                 + (centered.contains(following.location) ? joinCorrection : 0)
                 - (centered.contains(preceding.location) ? joinCorrection : 0)
@@ -139,7 +139,7 @@ extension NSAttributedString.Key {
                 if hasLists && !code && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
-                    let baseline = item != nil && formulaLines.contains(current.location)
+                    let baseline = formulaLines.contains(current.location)
                         ? 18.45 : AIReadingQuote.proseBaseline
                     content.addAttribute(.texeedAnswerListBaseline, value: baseline, range: current)
                 }
@@ -187,7 +187,7 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
-                if sharesSiblingBoundary(itemsAt(previous), itemsAt(following)) {
+                if let left = itemsAt(previous).first, let right = itemsAt(following).first, left.group == right.group {
                     content.addAttribute(.texeedAnswerListBreak, value: true,
                                          range: NSRange(location: current.location, length: last - current.location))
                 }

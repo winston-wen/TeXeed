@@ -3919,7 +3919,7 @@ enum AIKeychain {
                 }
             }
             let leading = (attributes[.paragraphStyle] as? NSParagraphStyle)?.headIndent ?? 0
-            hasQuotes = AIReadingQuote.install(project(quotes) { ($0.start, $0.end) }.map { ($0.0, $0.1.level) },
+            hasQuotes = AIReadingQuote.install(project(quotes) { ($0.start, $0.end) }.map { ($0.0, $0.1.level, CGFloat($0.1.listLeading ?? 0)) },
                                                into: result, baseLeading: leading, color: palette.accent)
             hasLists = AIReadingListItem.install(project(listItems) { ($0.start, $0.end) },
                                                 into: result, color: attributes[.foregroundColor] as? NSColor ?? palette.ink)

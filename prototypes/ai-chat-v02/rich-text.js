@@ -49,6 +49,19 @@
     return result;
    }
   };
+  const nativeSoftBreak=md.renderer.rules.softbreak;
+  md.core.ruler.after('inline','reading_list_breaks',state=>{
+   if(!state.env.answerReading)return;
+   let depth=0;
+   for(const token of state.tokens){
+    if(token.type==='list_item_open')depth++;
+    else if(token.type==='list_item_close')depth--;
+    else if(depth&&token.type==='inline')for(const inline of token.children)
+     if(inline.type==='softbreak')inline.meta={listBreak:true};
+   }
+  });
+  md.renderer.rules.softbreak=(tokens,i,options,env,self)=>
+   tokens[i].meta?.listBreak?'<br>\n':nativeSoftBreak(tokens,i,options,env,self);
   const renderImage=md.renderer.rules.image;
   md.renderer.rules.image=(tokens,i,options,env,self)=>{
    const token=tokens[i];
@@ -141,9 +154,9 @@
   return spans;
  };
  root.compileRevisionFormula=compile;
- root.renderRichText=function(source,inline=false,noLinks=false){
+ root.renderRichText=function(source,inline=false,noLinks=false,answerReading=false){
   source=String(source??'');
-  try{if(!md)throw new Error('Markdown renderer unavailable');return inline?md.renderInline(source,{noLinks}):md.render(source,{noLinks});}
+  try{if(!md)throw new Error('Markdown renderer unavailable');return inline?md.renderInline(source,{noLinks,answerReading}):md.render(source,{noLinks,answerReading});}
   catch{return code(source,!inline);}
  };
  function answerParts(source,protectCode=true){
@@ -163,24 +176,54 @@
    tokens.push({raw,tex,display});
    return (display?'\n\n':'')+placeholder(tokens.length-1)+(display?'\n\n':'');
   });
-  return {blocks:source.trim().split(/\n\s*\n/),tokens,singleToken,allTokens};
+  const prepared=source.trim();
+  return {blocks:prepared.split(/\n\s*\n/),prepared,tokens,singleToken,allTokens};
  }
- // Loose lists can occupy multiple anchored passages. Their item joins are
- // still one list and do not acquire the spacing between top-level blocks.
- root.answerListContinuations=function(source){
-  if(!md||!/\n[\t \r]*\n[\t ]*(?:[-+*]|\d{1,9}[.)])[\t ]/u.test(source))return null;
-  const lists=[],joins=[];
-  let count=0;
-  for(const token of md.parse(source,{})){
-   if(/^(?:bullet|ordered)_list_open$/.test(token.type))lists.push(false);
-   else if(/^(?:bullet|ordered)_list_close$/.test(token.type))lists.pop();
-   else if(token.type==='list_item_open'&&lists.length){
-    if(lists.at(-1))joins.push(count);
-    count++;
-    lists[lists.length-1]=true;
+ // A saved passage keeps its ID even when a loose list owns more than
+ // one passage. Read the full token tree to recover each passage's layout owner.
+ root.answerListProjection=function(source){
+  if(!md||!/^[\t >]*(?:[-+*]|\d{1,9}[.)])[\t ]/mu.test(source))return null;
+  const {prepared}=answerParts(source),starts=[0],offsets=[0];
+  for(const line of prepared.matchAll(/\n/g))offsets.push(line.index+1);
+  for(const split of prepared.matchAll(/\n\s*\n/g)){
+   const at=split.index+split[0].length;
+   let lo=0,hi=offsets.length;
+   while(lo<hi){const mid=(lo+hi)>>1;if(offsets[mid]<at)lo=mid+1;else hi=mid;}
+   starts.push(lo);
+  }
+  function passage(line){
+   let lo=0,hi=starts.length;
+   while(lo+1<hi){const mid=(lo+hi)>>1;if(starts[mid]<=line)lo=mid;else hi=mid;}
+   return lo;
+  }
+  const groups=[],open=[],items=[],own=[],leading=[],joins=[];
+  for(const token of md.parse(prepared,{})){
+   if(/^(bullet|ordered)_list_open$/.test(token.type)){
+    const group={index:groups.length,parent:open.at(-1),start:token.type==='ordered_list_open'?Math.max(1,Number(token.attrGet('start')||1)):null,items:[]};
+    groups.push(group);open.push(group);
+   }else if(/^(bullet|ordered)_list_close$/.test(token.type))open.pop();
+   else if(token.type==='list_item_open'){
+    const group=open.at(-1),index=passage(token.map[0]),prior=group.items.at(-1);
+    const item={group,index,line:token.map[0],number:group.start===null?null:group.start+group.items.length};
+    if(prior&&prior.index!==index&&starts[index]===item.line)joins.push(index-1);
+    group.items.push(item);items.push(item);own.push(item);
+   }else if(token.type==='list_item_close')own.pop();
+   else if(own.length&&/^(paragraph|blockquote)_open$/.test(token.type)){
+    const line=token.map[0],index=passage(line),item=own.at(-1);
+    if(line!==item.line&&starts[index]===line)leading.push({index,kind:token.tag,group:item.group});
    }
   }
-  return joins.length?{count,joins}:null;
+  if(!items.length)return null;
+  for(const group of groups){
+   const last=group.items.at(-1)?.number,level=27+(last===null||last===undefined?0:9*(String(last).length-1));
+   group.leading=(group.parent?.leading||0)+level;
+   group.root=group.parent?.root??group.index;
+  }
+  return {
+   items:items.map(({number,group})=>({number,leading:group.leading,root:group.root})),
+   leading:leading.map(({index,kind,group})=>({index,kind,leading:group.leading,root:group.root})),
+   joins
+  };
  };
  root.answerSourceBlocks=function(source,protectCode=true){
   const {blocks,tokens,allTokens}=answerParts(source,protectCode);
@@ -252,7 +295,7 @@
    const token=singleToken.exec(chunk.trim());let content;
    if(token&&tokens[token[1]].display)content='<div class="equation">'+tokens[token[1]].html+'<span class="equation-number">('+(++equation)+')</span></div>';
    else if(token&&tokens[token[1]].block)content=tokens[token[1]].html;
-   else content=root.renderRichText(widenTableHeaders(chunk)).replace(allTokens,(_,index)=>tokens[index].html);
+   else content=root.renderRichText(widenTableHeaders(chunk),false,false,true).replace(allTokens,(_,index)=>tokens[index].html);
    const id=escape(prefix)+'-p'+index;
    return '<section class="passage" id="'+id+'" data-block="'+id+'"><div class="passage-body">'+content+'</div><div class="margin-notes"></div></section>';
   }).join('\n');

@@ -1,0 +1,1125 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "entry": 3.100000001490116,
+        "ready": 14.100000001490116,
+        "resizeSync": 2.399999998509884,
+        "resizeReady": 16.399999998509884,
+        "controls": 2,
+        "netHeapBytes": -1191964
+      },
+      "before": {
+        "entry": 3.5,
+        "ready": 13.899999998509884,
+        "resizeSync": 2.5999999940395355,
+        "resizeReady": 16.5,
+        "controls": 1,
+        "netHeapBytes": -1143856
+      }
+    },
+    {
+      "before": {
+        "entry": 3.3000000044703484,
+        "ready": 14,
+        "resizeSync": 2.600000001490116,
+        "resizeReady": 16.5,
+        "controls": 1,
+        "netHeapBytes": 266963
+      },
+      "candidate": {
+        "entry": 3.7000000029802322,
+        "ready": 22.700000002980232,
+        "resizeSync": 2.7999999970197678,
+        "resizeReady": 14.399999998509884,
+        "controls": 2,
+        "netHeapBytes": 330051
+      }
+    },
+    {
+      "candidate": {
+        "entry": 3.3000000044703484,
+        "ready": 14,
+        "resizeSync": 2.6999999955296516,
+        "resizeReady": 16.299999997019768,
+        "controls": 2,
+        "netHeapBytes": 367216
+      },
+      "before": {
+        "entry": 3,
+        "ready": 13.600000001490116,
+        "resizeSync": 2.7000000029802322,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 314204
+      }
+    },
+    {
+      "before": {
+        "entry": 3.100000001490116,
+        "ready": 14,
+        "resizeSync": 2.6999999955296516,
+        "resizeReady": 16.600000001490116,
+        "controls": 1,
+        "netHeapBytes": 326352
+      },
+      "candidate": {
+        "entry": 3.600000001490116,
+        "ready": 24.100000001490116,
+        "resizeSync": 5.4000000059604645,
+        "resizeReady": 14.200000002980232,
+        "controls": 2,
+        "netHeapBytes": 405780
+      }
+    },
+    {
+      "candidate": {
+        "entry": 3.4000000059604645,
+        "ready": 13.700000002980232,
+        "resizeSync": 2.5999999940395355,
+        "resizeReady": 16.399999998509884,
+        "controls": 2,
+        "netHeapBytes": 311076
+      },
+      "before": {
+        "entry": 3.899999998509884,
+        "ready": 23.399999998509884,
+        "resizeSync": 2.899999998509884,
+        "resizeReady": 14.199999995529652,
+        "controls": 1,
+        "netHeapBytes": 248752
+      }
+    },
+    {
+      "before": {
+        "entry": 3.100000001490116,
+        "ready": 13.799999997019768,
+        "resizeSync": 2.6999999955296516,
+        "resizeReady": 16.5,
+        "controls": 1,
+        "netHeapBytes": 291752
+      },
+      "candidate": {
+        "entry": 5.199999995529652,
+        "ready": 23.799999997019768,
+        "resizeSync": 3.1999999955296516,
+        "resizeReady": 14.099999994039536,
+        "controls": 2,
+        "netHeapBytes": -1146446
+      }
+    },
+    {
+      "candidate": {
+        "entry": 3.399999998509884,
+        "ready": 13.799999997019768,
+        "resizeSync": 2.8000000044703484,
+        "resizeReady": 16.30000000447035,
+        "controls": 2,
+        "netHeapBytes": 350064
+      },
+      "before": {
+        "entry": 4.399999998509884,
+        "ready": 24,
+        "resizeSync": 3.2999999970197678,
+        "resizeReady": 14.5,
+        "controls": 1,
+        "netHeapBytes": 290672
+      }
+    }
+  ],
+  "verification": [
+    {
+      "theme": "dark",
+      "width": 876,
+      "rows": [
+        {
+          "label": "续行前",
+          "x": 5,
+          "baseline": 22.171875,
+          "inkX": 5.828000009059906,
+          "scope": "edges-p0"
+        },
+        {
+          "label": "甲无尾空格",
+          "x": 32,
+          "baseline": 60.296875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "甲 lazy",
+          "x": 32,
+          "baseline": 88.421875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙双尾空格",
+          "x": 32,
+          "baseline": 116.546875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙 lazy",
+          "x": 32,
+          "baseline": 144.671875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙无尾空格",
+          "x": 32,
+          "baseline": 172.796875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙缩进续行",
+          "x": 32,
+          "baseline": 200.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁双尾空格",
+          "x": 32,
+          "baseline": 229.046875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁缩进续行",
+          "x": 32,
+          "baseline": 257.171875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "过渡到母项",
+          "x": 5,
+          "baseline": 295.296875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p2"
+        },
+        {
+          "label": "母项第一段",
+          "x": 32,
+          "baseline": 333.421875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p3"
+        },
+        {
+          "label": "母项第二段",
+          "x": 32,
+          "baseline": 371.546875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p4"
+        },
+        {
+          "label": "子项 C1",
+          "x": 59,
+          "baseline": 409.671875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "子项 C2",
+          "x": 59,
+          "baseline": 437.796875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "下一母项",
+          "x": 32,
+          "baseline": 465.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "过渡到引用",
+          "x": 5,
+          "baseline": 504.046875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p6"
+        },
+        {
+          "label": "引用开头",
+          "x": 22,
+          "baseline": 544.171875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q1",
+          "x": 49,
+          "baseline": 582.296875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q2",
+          "x": 49,
+          "baseline": 610.421875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引用尾段",
+          "x": 22,
+          "baseline": 648.546875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "两类嵌套之间",
+          "x": 5,
+          "baseline": 702.671875,
+          "inkX": 6.0980000495910645,
+          "scope": "edges-p8"
+        },
+        {
+          "label": "列中母项",
+          "x": 32,
+          "baseline": 740.796875,
+          "inkX": 32.73800003528595,
+          "scope": "edges-p9"
+        },
+        {
+          "label": "列中引用 L1",
+          "x": 49,
+          "baseline": 780.921875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "列中引用次段",
+          "x": 49,
+          "baseline": 819.046875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "恢复同级",
+          "x": 32,
+          "baseline": 859.171875,
+          "inkX": 32.61200004816055,
+          "scope": "edges-p11"
+        },
+        {
+          "label": "参照",
+          "x": 5,
+          "baseline": 893.578125,
+          "inkX": 5.755999982357025,
+          "scope": "edges-p12"
+        }
+      ],
+      "quotes": [
+        {
+          "frame": [
+            5,
+            520,
+            3,
+            146.5
+          ],
+          "color": "rgb(249, 204, 108)"
+        },
+        {
+          "frame": [
+            32,
+            756.75,
+            3,
+            80.25
+          ],
+          "color": "rgb(249, 204, 108)"
+        }
+      ],
+      "sel": {
+        "continuations": {
+          "text": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+          "handled": true
+        },
+        "parent-second-and-child": {
+          "text": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+          "handled": true
+        },
+        "quote-containing-list": {
+          "text": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。",
+          "handled": true
+        },
+        "list-containing-quote": {
+          "text": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+          "handled": true
+        },
+        "link-and-inline-tex": {
+          "text": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+          "handled": true
+        }
+      },
+      "breaks": 4,
+      "blockIds": [
+        "edges-p0",
+        "edges-p1",
+        "edges-p2",
+        "edges-p3",
+        "edges-p4",
+        "edges-p5",
+        "edges-p6",
+        "edges-p7",
+        "edges-p8",
+        "edges-p9",
+        "edges-p10",
+        "edges-p11",
+        "edges-p12"
+      ],
+      "code": "fixture.md:3",
+      "formula": "x+1x+1x+1"
+    },
+    {
+      "theme": "dark",
+      "width": 450,
+      "rows": [
+        {
+          "label": "续行前",
+          "x": 5,
+          "baseline": 22.171875,
+          "inkX": 5.828000009059906,
+          "scope": "edges-p0"
+        },
+        {
+          "label": "甲无尾空格",
+          "x": 32,
+          "baseline": 60.296875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "甲 lazy",
+          "x": 32,
+          "baseline": 88.421875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙双尾空格",
+          "x": 32,
+          "baseline": 116.546875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙 lazy",
+          "x": 32,
+          "baseline": 144.671875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙无尾空格",
+          "x": 32,
+          "baseline": 172.796875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙缩进续行",
+          "x": 32,
+          "baseline": 200.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁双尾空格",
+          "x": 32,
+          "baseline": 229.046875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁缩进续行",
+          "x": 32,
+          "baseline": 257.171875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "过渡到母项",
+          "x": 5,
+          "baseline": 295.296875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p2"
+        },
+        {
+          "label": "母项第一段",
+          "x": 32,
+          "baseline": 333.421875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p3"
+        },
+        {
+          "label": "母项第二段",
+          "x": 32,
+          "baseline": 371.546875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p4"
+        },
+        {
+          "label": "子项 C1",
+          "x": 59,
+          "baseline": 409.671875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "子项 C2",
+          "x": 59,
+          "baseline": 437.796875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "下一母项",
+          "x": 32,
+          "baseline": 465.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "过渡到引用",
+          "x": 5,
+          "baseline": 504.046875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p6"
+        },
+        {
+          "label": "引用开头",
+          "x": 22,
+          "baseline": 544.171875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q1",
+          "x": 49,
+          "baseline": 582.296875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q2",
+          "x": 49,
+          "baseline": 610.421875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引用尾段",
+          "x": 22,
+          "baseline": 648.546875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "两类嵌套之间",
+          "x": 5,
+          "baseline": 702.671875,
+          "inkX": 6.0980000495910645,
+          "scope": "edges-p8"
+        },
+        {
+          "label": "列中母项",
+          "x": 32,
+          "baseline": 740.796875,
+          "inkX": 32.73800003528595,
+          "scope": "edges-p9"
+        },
+        {
+          "label": "列中引用 L1",
+          "x": 49,
+          "baseline": 780.921875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "列中引用次段",
+          "x": 49,
+          "baseline": 819.046875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "恢复同级",
+          "x": 32,
+          "baseline": 859.171875,
+          "inkX": 32.61200004816055,
+          "scope": "edges-p11"
+        },
+        {
+          "label": "参照",
+          "x": 5,
+          "baseline": 893.578125,
+          "inkX": 5.755999982357025,
+          "scope": "edges-p12"
+        }
+      ],
+      "quotes": [
+        {
+          "frame": [
+            5,
+            520,
+            3,
+            146.5
+          ],
+          "color": "rgb(249, 204, 108)"
+        },
+        {
+          "frame": [
+            32,
+            756.75,
+            3,
+            80.25
+          ],
+          "color": "rgb(249, 204, 108)"
+        }
+      ],
+      "sel": {
+        "continuations": {
+          "text": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+          "handled": true
+        },
+        "parent-second-and-child": {
+          "text": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+          "handled": true
+        },
+        "quote-containing-list": {
+          "text": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。",
+          "handled": true
+        },
+        "list-containing-quote": {
+          "text": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+          "handled": true
+        },
+        "link-and-inline-tex": {
+          "text": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+          "handled": true
+        }
+      },
+      "breaks": 4,
+      "blockIds": [
+        "edges-p0",
+        "edges-p1",
+        "edges-p2",
+        "edges-p3",
+        "edges-p4",
+        "edges-p5",
+        "edges-p6",
+        "edges-p7",
+        "edges-p8",
+        "edges-p9",
+        "edges-p10",
+        "edges-p11",
+        "edges-p12"
+      ],
+      "code": "fixture.md:3",
+      "formula": "x+1x+1x+1"
+    },
+    {
+      "theme": "light",
+      "width": 876,
+      "rows": [
+        {
+          "label": "续行前",
+          "x": 5,
+          "baseline": 22.171875,
+          "inkX": 5.828000009059906,
+          "scope": "edges-p0"
+        },
+        {
+          "label": "甲无尾空格",
+          "x": 32,
+          "baseline": 60.296875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "甲 lazy",
+          "x": 32,
+          "baseline": 88.421875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙双尾空格",
+          "x": 32,
+          "baseline": 116.546875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙 lazy",
+          "x": 32,
+          "baseline": 144.671875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙无尾空格",
+          "x": 32,
+          "baseline": 172.796875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙缩进续行",
+          "x": 32,
+          "baseline": 200.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁双尾空格",
+          "x": 32,
+          "baseline": 229.046875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁缩进续行",
+          "x": 32,
+          "baseline": 257.171875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "过渡到母项",
+          "x": 5,
+          "baseline": 295.296875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p2"
+        },
+        {
+          "label": "母项第一段",
+          "x": 32,
+          "baseline": 333.421875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p3"
+        },
+        {
+          "label": "母项第二段",
+          "x": 32,
+          "baseline": 371.546875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p4"
+        },
+        {
+          "label": "子项 C1",
+          "x": 59,
+          "baseline": 409.671875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "子项 C2",
+          "x": 59,
+          "baseline": 437.796875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "下一母项",
+          "x": 32,
+          "baseline": 465.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "过渡到引用",
+          "x": 5,
+          "baseline": 504.046875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p6"
+        },
+        {
+          "label": "引用开头",
+          "x": 22,
+          "baseline": 544.171875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q1",
+          "x": 49,
+          "baseline": 582.296875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q2",
+          "x": 49,
+          "baseline": 610.421875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引用尾段",
+          "x": 22,
+          "baseline": 648.546875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "两类嵌套之间",
+          "x": 5,
+          "baseline": 702.671875,
+          "inkX": 6.0980000495910645,
+          "scope": "edges-p8"
+        },
+        {
+          "label": "列中母项",
+          "x": 32,
+          "baseline": 740.796875,
+          "inkX": 32.73800003528595,
+          "scope": "edges-p9"
+        },
+        {
+          "label": "列中引用 L1",
+          "x": 49,
+          "baseline": 780.921875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "列中引用次段",
+          "x": 49,
+          "baseline": 819.046875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "恢复同级",
+          "x": 32,
+          "baseline": 859.171875,
+          "inkX": 32.61200004816055,
+          "scope": "edges-p11"
+        },
+        {
+          "label": "参照",
+          "x": 5,
+          "baseline": 893.578125,
+          "inkX": 5.755999982357025,
+          "scope": "edges-p12"
+        }
+      ],
+      "quotes": [
+        {
+          "frame": [
+            5,
+            520,
+            3,
+            146.5
+          ],
+          "color": "rgb(9, 105, 218)"
+        },
+        {
+          "frame": [
+            32,
+            756.75,
+            3,
+            80.25
+          ],
+          "color": "rgb(9, 105, 218)"
+        }
+      ],
+      "sel": {
+        "continuations": {
+          "text": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+          "handled": true
+        },
+        "parent-second-and-child": {
+          "text": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+          "handled": true
+        },
+        "quote-containing-list": {
+          "text": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。",
+          "handled": true
+        },
+        "list-containing-quote": {
+          "text": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+          "handled": true
+        },
+        "link-and-inline-tex": {
+          "text": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+          "handled": true
+        }
+      },
+      "breaks": 4,
+      "blockIds": [
+        "edges-p0",
+        "edges-p1",
+        "edges-p2",
+        "edges-p3",
+        "edges-p4",
+        "edges-p5",
+        "edges-p6",
+        "edges-p7",
+        "edges-p8",
+        "edges-p9",
+        "edges-p10",
+        "edges-p11",
+        "edges-p12"
+      ],
+      "code": "fixture.md:3",
+      "formula": "x+1x+1x+1"
+    },
+    {
+      "theme": "light",
+      "width": 450,
+      "rows": [
+        {
+          "label": "续行前",
+          "x": 5,
+          "baseline": 22.171875,
+          "inkX": 5.828000009059906,
+          "scope": "edges-p0"
+        },
+        {
+          "label": "甲无尾空格",
+          "x": 32,
+          "baseline": 60.296875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "甲 lazy",
+          "x": 32,
+          "baseline": 88.421875,
+          "inkX": 34.17799997329712,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙双尾空格",
+          "x": 32,
+          "baseline": 116.546875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "乙 lazy",
+          "x": 32,
+          "baseline": 144.671875,
+          "inkX": 34.30400013923645,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙无尾空格",
+          "x": 32,
+          "baseline": 172.796875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丙缩进续行",
+          "x": 32,
+          "baseline": 200.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁双尾空格",
+          "x": 32,
+          "baseline": 229.046875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "丁缩进续行",
+          "x": 32,
+          "baseline": 257.171875,
+          "inkX": 33.115999937057495,
+          "scope": "edges-p1"
+        },
+        {
+          "label": "过渡到母项",
+          "x": 5,
+          "baseline": 295.296875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p2"
+        },
+        {
+          "label": "母项第一段",
+          "x": 32,
+          "baseline": 333.421875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p3"
+        },
+        {
+          "label": "母项第二段",
+          "x": 32,
+          "baseline": 371.546875,
+          "inkX": 32.70200002193451,
+          "scope": "edges-p4"
+        },
+        {
+          "label": "子项 C1",
+          "x": 59,
+          "baseline": 409.671875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "子项 C2",
+          "x": 59,
+          "baseline": 437.796875,
+          "inkX": 59.99000000953674,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "下一母项",
+          "x": 32,
+          "baseline": 465.921875,
+          "inkX": 33.062000036239624,
+          "scope": "edges-p5"
+        },
+        {
+          "label": "过渡到引用",
+          "x": 5,
+          "baseline": 504.046875,
+          "inkX": 5.648000001907349,
+          "scope": "edges-p6"
+        },
+        {
+          "label": "引用开头",
+          "x": 22,
+          "baseline": 544.171875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q1",
+          "x": 49,
+          "baseline": 582.296875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引中项 Q2",
+          "x": 49,
+          "baseline": 610.421875,
+          "inkX": 50.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "引用尾段",
+          "x": 22,
+          "baseline": 648.546875,
+          "inkX": 23.871999979019165,
+          "scope": "edges-p7"
+        },
+        {
+          "label": "两类嵌套之间",
+          "x": 5,
+          "baseline": 702.671875,
+          "inkX": 6.0980000495910645,
+          "scope": "edges-p8"
+        },
+        {
+          "label": "列中母项",
+          "x": 32,
+          "baseline": 740.796875,
+          "inkX": 32.73800003528595,
+          "scope": "edges-p9"
+        },
+        {
+          "label": "列中引用 L1",
+          "x": 49,
+          "baseline": 780.921875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "列中引用次段",
+          "x": 49,
+          "baseline": 819.046875,
+          "inkX": 49.73800003528595,
+          "scope": "edges-p10"
+        },
+        {
+          "label": "恢复同级",
+          "x": 32,
+          "baseline": 859.171875,
+          "inkX": 32.61200004816055,
+          "scope": "edges-p11"
+        },
+        {
+          "label": "参照",
+          "x": 5,
+          "baseline": 893.578125,
+          "inkX": 5.755999982357025,
+          "scope": "edges-p12"
+        }
+      ],
+      "quotes": [
+        {
+          "frame": [
+            5,
+            520,
+            3,
+            146.5
+          ],
+          "color": "rgb(9, 105, 218)"
+        },
+        {
+          "frame": [
+            32,
+            756.75,
+            3,
+            80.25
+          ],
+          "color": "rgb(9, 105, 218)"
+        }
+      ],
+      "sel": {
+        "continuations": {
+          "text": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+          "handled": true
+        },
+        "parent-second-and-child": {
+          "text": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+          "handled": true
+        },
+        "quote-containing-list": {
+          "text": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。",
+          "handled": true
+        },
+        "list-containing-quote": {
+          "text": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+          "handled": true
+        },
+        "link-and-inline-tex": {
+          "text": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+          "handled": true
+        }
+      },
+      "breaks": 4,
+      "blockIds": [
+        "edges-p0",
+        "edges-p1",
+        "edges-p2",
+        "edges-p3",
+        "edges-p4",
+        "edges-p5",
+        "edges-p6",
+        "edges-p7",
+        "edges-p8",
+        "edges-p9",
+        "edges-p10",
+        "edges-p11",
+        "edges-p12"
+      ],
+      "code": "fixture.md:3",
+      "formula": "x+1x+1x+1"
+    }
+  ],
+  "baseline": "b8922994"
+}

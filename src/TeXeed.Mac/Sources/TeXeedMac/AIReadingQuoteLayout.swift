@@ -30,7 +30,7 @@ final class AIReadingQuote: NSObject {
         self.color = color
     }
 
-    static func install(_ projected: [(range: NSRange, level: Int)], into content: NSMutableAttributedString,
+    static func install(_ projected: [(range: NSRange, level: Int, listLeading: CGFloat)], into content: NSMutableAttributedString,
                         baseLeading: CGFloat, color: NSColor) -> Bool {
         guard !projected.isEmpty else { return false }
         let text = content.mutableString
@@ -45,7 +45,7 @@ final class AIReadingQuote: NSObject {
             while first.location < last.location && blank(first) { first = line(NSMaxRange(first)) }
             while last.location > first.location && blank(last) { last = line(last.location - 1) }
             guard !blank(first) else { return nil }
-            return .init(range: NSUnionRange(first, last), level: projection.level, baseLeading: baseLeading, color: color)
+            return .init(range: NSUnionRange(first, last), level: projection.level, baseLeading: baseLeading + projection.listLeading, color: color)
         }
         guard !rules.isEmpty else { return false }
         for sharing in Dictionary(grouping: rules, by: { $0.range.location }).values {

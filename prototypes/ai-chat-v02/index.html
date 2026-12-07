@@ -306,9 +306,12 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 :root[data-theme="light"] { --answer-quote-rule:#0969da }
 .answer .passage-body blockquote { border-left:3px solid var(--answer-quote-rule); padding:2px 0 2px 14px; margin:0; color:inherit }
 .answer .passage-body blockquote > p { margin:0 0 10px }
-.answer .quote-ink { position:relative; top:2.177px }
+.answer :is(.quote-ink,.reading-list-prose-ink) { position:relative; top:2.177px }
+.answer .reading-list-prose-ink.with-inline-formula { top:-1.55px }
+.answer .passage-body blockquote > :is(ol,ul) + p { margin-top:var(--answer-paragraph-gap) }
 .answer .passage-body blockquote > blockquote { margin-bottom:14px }
 .answer>.passage:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:14px }
+.answer>.passage.before-list-continuation:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:0 }
 .passage hr { height:0; border:0; border-top:1px solid var(--line); margin:18px 0 }
 .rich-text { line-height:var(--reading-line) }
 .rich-text p { margin:0 0 10px }
@@ -1422,15 +1425,17 @@ function fitInlineBranchTable(table){
  columns.replaceChildren(...widths.map(width=>{const column=document.createElement('col');column.style.width=(width*100/total)+'%';return column;}));
  table.classList.add('inline-branch-table');table.style.minWidth='max(100%, '+total+'px)';
 }
-const listContinuationCache=new WeakMap();
+const readingListProjectionCache=new WeakMap();
 function enhanceAnswers(scope=document){
  prepareReadingMath(scope);
  scope.querySelectorAll('.math').forEach(m=>m.removeAttribute('tabindex'));
  scope.querySelectorAll('.answer code').forEach(code=>{
   if(code.closest('pre'))return;
   const turn=current().turns.find(t=>t.id===code.closest('.answer').dataset.turn);
-  if(!turn||!BUNDLED_TURNS.some(t=>t.id===turn.id&&t.answer===turn.answer))return;
-  const text=code.textContent;if(!parseSourceReference(text))return;
+  if(!turn)return;
+  const text=code.textContent,reference=parseSourceReference(text);
+  const bundled=BUNDLED_TURNS.some(t=>t.id===turn.id&&t.answer===turn.answer);
+  if(!reference||!bundled&&!Object.keys(DATA.sourceFiles).some(file=>file===reference.path||file.split('/').at(-1)===reference.path))return;
   const button=document.createElement('button');button.className='file-link';button.dataset.file=text;
   button.textContent=text;button.title='打开当前项目源码';code.replaceChildren(button);
  });
@@ -1438,17 +1443,11 @@ function enhanceAnswers(scope=document){
  scope.querySelectorAll('.answer').forEach(answer=>{
   prepareReadingLayout(answer);const index=current().turns.findIndex(t=>t.id===answer.dataset.turn),t=current().turns[index],numbers=answerNumbers.get(answer.dataset.turn)||[0,0,0,0,0,0];answerNumbers.set(answer.dataset.turn,numbers);let hiding=[];
   if(t?.answer&&!t.readingRevisions?.length){
-   let join=listContinuationCache.get(t);
-   if(join?.source!==t.answer){join={source:t.answer,list:answerListContinuations(t.answer)};listContinuationCache.set(t,join);}
-   if(join.list){
-    const items=answer.querySelectorAll(':scope > .passage .passage-body li');
-    // Compare actual rendered items before using parser ordinals; an old
-    // cached rendering can differ around embedded TeX or table contents.
-    if(items.length===join.list.count)for(const i of join.list.joins){
-     const before=items[i-1].closest('.passage'),after=items[i].closest('.passage');
-     if(before.nextElementSibling===after)before.classList.add('before-list-continuation');
-    }
+   let projection=readingListProjectionCache.get(t);
+   if(projection?.source!==t.answer){
+    projection={source:t.answer,structure:answerListProjection(t.answer)};readingListProjectionCache.set(t,projection);
    }
+   if(projection.structure)applyReadingListProjection(answer,projection.structure);
   }
   for(const p of answer.querySelectorAll(':scope>.passage')){
    const headings=[...p.querySelectorAll('h1,h2,h3,h4,h5,h6')],h=headings[0];
@@ -1735,6 +1734,7 @@ function serializeReadingClipboard(root, rootBreak = true, quoteSelection = fals
  function visit(node, addBreak) {
   if (node.nodeType === Node.TEXT_NODE) {
    if (!node.nodeValue.trim() && (node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup,blockquote,ul,ol,li') ||
+        quoteSelection && node.parentElement?.matches('.passage-body,.passage') ||
         quoteSelection && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE)) return;
    appendText(node.nodeValue);
    return;
@@ -1780,7 +1780,10 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
   return list;
  };
  const firstList=rootList(range.startContainer),lastList=rootList(range.endContainer);
- const sameList=!!firstList&&firstList===lastList;
+ const group=node=>(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('[data-reading-list-group]');
+ const firstGroup=group(range.startContainer),lastGroup=group(range.endContainer),answer=firstGroup?.closest('.answer');
+ const sameGroup=!!(answer&&lastGroup?.closest('.answer')===answer&&firstGroup.dataset.readingListGroup===lastGroup.dataset.readingListGroup);
+ const sameList=sameGroup||!!firstList&&firstList===lastList;
  return serializeReadingClipboard(fragment,true,sameQuote||sameList);
 }
 function showWholeFormulaSelection(target,selectObject=false){
@@ -3217,6 +3220,39 @@ function resolveEquationReference(key,sourceId,local){
  const found=(same?local:publishedEquationIndex(destination)).find(owner?.equationReferenceAliases?.[key]??qualified[2]);
  return found&&{...found,tag:same?found.tag:(turns.indexOf(destination)+1)+':'+found.tag};
 }
+function applyReadingListProjection(answer,projection){
+ const items=[...answer.querySelectorAll('.passage-body li')];
+ const passages=[...answer.querySelectorAll(':scope > .passage')];
+ if(items.length!==projection.items.length)return; // Historic or edited markup can differ from this source.
+ for(const passage of passages){
+  const p=passage.querySelector(':scope > .passage-body > p');
+  if(!p||p.firstElementChild?.classList.contains('reading-list-prose-ink'))continue;
+  const ink=document.createElement('span');ink.className='reading-list-prose-ink';
+  if(p.querySelector('.math[data-display="false"]'))ink.classList.add('with-inline-formula');
+  ink.append(...p.childNodes);p.append(ink);
+ }
+ const insets=new Map();
+ for(const [index,item] of items.entries()){
+  const {number,leading,root}=projection.items[index];
+  const inherited=insets.get(item.parentElement.parentElement.closest('li'))||0;
+  const layer=parseFloat(item.parentElement.style.getPropertyValue('--reading-list-indent'));
+  if(!Number.isFinite(layer))continue;
+  item.style.marginInlineStart=(leading-inherited-layer)+'px';
+  item.dataset.readingListGroup=String(root);
+  if(number!==null)item.dataset.listLabel=number+'.';
+  insets.set(item,leading);
+ }
+ for(const rule of projection.leading){
+  const passage=passages[rule.index],block=passage?.querySelector(':scope > .passage-body > '+rule.kind);
+  if(!block||!passage.id.endsWith('-p'+rule.index))continue;
+  block.style.marginInlineStart=rule.leading+'px';
+  block.dataset.readingListGroup=String(rule.root);
+ }
+ for(const index of projection.joins){
+  const passage=passages[index];
+  if(passage?.id.endsWith('-p'+index))passage.classList.add('before-list-continuation');
+ }
+}
 function prepareReadingLists(answer){
  for(const list of answer.querySelectorAll('.passage-body :is(ol,ul)')){
   if(list.dataset.readingList)continue;
@@ -3237,6 +3273,21 @@ function prepareReadingLists(answer){
    if(inline.some(node=>node.textContent.trim()||node.nodeType===Node.ELEMENT_NODE)){
     const ink=document.createElement('span');ink.className='list-ink';
     item.insertBefore(ink,inline[0]);ink.append(...inline);
+   }
+   for(const body of item.querySelectorAll(':scope > :is(.list-ink,p)')){
+    // Older cached answer HTML used a literal LF for a Markdown soft break.
+    // Restore its visual break in place; preserve the LF and the saved offsets.
+    for(const node of sourceTextNodes(body)){
+     if(node.parentElement.closest('code,pre'))continue;
+     const source=node.nodeValue,matches=[...source.matchAll(/\S[^\S\n]*\n(?=[^\S\n]*\S)/gu)];
+     if(!matches.length)continue;
+     const rendered=document.createDocumentFragment();let start=0;
+     for(const match of matches){
+      const edge=match.index+match[0].length-1;
+      rendered.append(source.slice(start,edge),document.createElement('br'));start=edge;
+     }
+     rendered.append(source.slice(start));node.replaceWith(rendered);
+    }
    }
   }
  }

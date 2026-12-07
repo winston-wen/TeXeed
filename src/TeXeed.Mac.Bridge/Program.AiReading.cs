@@ -19,7 +19,8 @@ internal static partial class Program
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingListItem[]? ListItems = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? ListHidden = null);
     private sealed record MacReadingListItem(int Start, int End, int Group, int Level, int Leading, long? Number);
-    private sealed record MacReadingQuote(int Start, int End, int Level);
+    private sealed record MacReadingQuote(int Start, int End, int Level,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int ListLeading = 0);
     private sealed record MacListJoin(int Start, bool Sibling);
     private sealed record MacReadingStyle(int Start, int Length, int Traits);
     [Flags]
@@ -287,18 +288,18 @@ internal static partial class Program
                 result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart));
         }
         if (!includeListJoins) return ([.. result], null, null, null, null, null);
-        var (joins, listItems, listHidden) = ReadingLists(document, source, Original);
-        var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original) : default;
+        var (joins, listItems, listHidden, listIndents) = ReadingLists(document, source, Original);
+        var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original, listIndents) : default;
         return ([.. result], joins, quotes, quoteHidden, listItems, listHidden);
     }
 
-    private static (MacListJoin[]?, MacReadingListItem[]?, MacHiddenRange[]?) ReadingLists(
+    private static (MacListJoin[]?, MacReadingListItem[]?, MacHiddenRange[]?, Dictionary<ListBlock,(int Level,int Leading)>?) ReadingLists(
         MarkdownDocument document, string source, Func<int,int> original)
     {
         List<MacListJoin>? joins = null;
         List<MacReadingListItem>? projection = null;
         List<MacHiddenRange>? prefixes = null;
-        var groups = new Dictionary<ListBlock,(int Level,int Leading)>();
+        Dictionary<ListBlock,(int Level,int Leading)>? groups = null;
         foreach (var list in document.Descendants<ListBlock>())
         {
             var items = list.OfType<ListItemBlock>().ToArray();
@@ -307,14 +308,14 @@ internal static partial class Program
             var columns = list.IsOrdered ? ((long)firstNumber + items.Length - 1).ToString().Length : 1;
             var level = 1;
             var leading = 27 + (columns - 1) * 9;
-            for (var parent = list.Parent; parent is not null; parent = parent.Parent)
+            for (var parent = list.Parent; groups is not null && parent is not null; parent = parent.Parent)
             {
                 if (parent is not ListBlock owner || !groups.TryGetValue(owner, out var prior)) continue;
                 level += prior.Level;
                 leading += prior.Leading;
                 break;
             }
-            groups.Add(list, (level,leading));
+            (groups ??= []).Add(list, (level,leading));
             var group = original(list.Span.Start);
             for (var index = 0; index < items.Length; index++)
             {
@@ -340,15 +341,58 @@ internal static partial class Program
                 if (prefix == marker) continue;
                 while (prefix < end && source[prefix] is ' ' or '\t') prefix++;
                 (prefixes ??= []).Add(new(start, prefix - start));
+                foreach (var paragraph in item.OfType<ParagraphBlock>())
+                    ListParagraphWhitespace(paragraph, start, source, original, prefixes);
                 (joins ??= []).Add(new(prefix, index != 0));
                 (projection ??= []).Add(new(start, end, group, level, leading, list.IsOrdered ? (long)firstNumber + index : null));
             }
         }
         return (joins?.OrderBy(j => j.Start).ToArray(),
-                projection?.OrderBy(p => p.Start).ThenBy(p => p.Level).ToArray(), prefixes?.OrderBy(p => p.Start).ToArray());
+                projection?.OrderBy(p => p.Start).ThenBy(p => p.Level).ToArray(),
+                prefixes?.OrderBy(p => p.Start).ToArray(), groups);
     }
 
-    private static (MacReadingQuote[]?, MacHiddenRange[]?) ReadingQuotes(MarkdownDocument document, string source, Func<int,int> original)
+    private static void ListParagraphWhitespace(ParagraphBlock paragraph, int markerLine, string source,
+        Func<int,int> original, List<MacHiddenRange> hidden)
+    {
+        var start = original(paragraph.Span.Start);
+        var end = original(paragraph.Span.End + 1);
+        var quoteDepth = 0;
+        for (var parent = paragraph.Parent; parent is not null; parent = parent.Parent)
+            if (parent is QuoteBlock) quoteDepth++;
+        var firstLine = start;
+        while (firstLine > 0 && source[firstLine - 1] is not ('\r' or '\n')) firstLine--;
+        if (firstLine != markerLine && firstLine < start) hidden.Add(new(firstLine, start - firstLine));
+
+        // Markdig's list paragraph has already resolved continuations.
+        // Preserve their line breaks but not padding syntax from the source.
+        for (var row = start; row < end;)
+        {
+            var stop = row;
+            while (stop < end && source[stop] is not ('\r' or '\n')) stop++;
+            var tail = stop;
+            while (tail > row && source[tail - 1] is ' ' or '\t') tail--;
+            if (tail < stop) hidden.Add(new(tail, stop - tail));
+            if (stop >= end) break;
+            var following = stop;
+            if (source[following] == '\r') following++;
+            if (following < end && source[following] == '\n') following++;
+            var ink = following;
+            for (var level = 0; level < quoteDepth; level++)
+            {
+                var marker = ink;
+                while (marker < end && source[marker] is ' ' or '\t') marker++;
+                if (marker == end || source[marker] != '>') break;
+                ink = marker + 1;
+            }
+            while (ink < end && source[ink] is ' ' or '\t') ink++;
+            if (ink > following) hidden.Add(new(following, ink - following));
+            row = ink;
+        }
+    }
+
+    private static (MacReadingQuote[]?, MacHiddenRange[]?) ReadingQuotes(MarkdownDocument document, string source,
+        Func<int,int> original, Dictionary<ListBlock,(int Level,int Leading)>? listIndents)
     {
         var blocks = document.Descendants<QuoteBlock>().ToArray();
         if (blocks.Length == 0) return (null, null);
@@ -357,9 +401,13 @@ internal static partial class Program
         var topBlocks = new List<QuoteBlock>();
         foreach (var quote in blocks)
         {
-            int level = 1;
+            int level = 1, listLeading = 0;
             for (var parent = quote.Parent; parent is not null; parent = parent.Parent)
+            {
                 if (parent is QuoteBlock) level++;
+                if (listLeading == 0 && parent is ListBlock list && listIndents is not null &&
+                    listIndents.TryGetValue(list, out var indent)) listLeading = indent.Leading;
+            }
             var start = original(quote.Span.Start);
             var end = original(quote.Span.End + 1);
             while (start > 0 && source[start - 1] is not ('\r' or '\n')) start--;
@@ -367,7 +415,7 @@ internal static partial class Program
             if (end < source.Length && source[end] == '\r') end++;
             if (end < source.Length && source[end] == '\n') end++;
             if (end <= start) continue;
-            var span = new MacReadingQuote(start, end, level);
+            var span = new MacReadingQuote(start, end, level, listLeading);
             quotes.Add(span);
             if (level == 1) { top.Add(span); topBlocks.Add(quote); }
         }

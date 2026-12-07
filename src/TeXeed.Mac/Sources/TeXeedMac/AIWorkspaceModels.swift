@@ -130,6 +130,7 @@ struct AIAnswerQuote: Decodable, Equatable {
     let start: Int
     let end: Int
     let level: Int
+    var listLeading: Int? = nil
 }
 
 struct AIAnswerListItem: Decodable, Equatable {

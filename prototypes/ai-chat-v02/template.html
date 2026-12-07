@@ -306,9 +306,12 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 :root[data-theme="light"] { --answer-quote-rule:#0969da }
 .answer .passage-body blockquote { border-left:3px solid var(--answer-quote-rule); padding:2px 0 2px 14px; margin:0; color:inherit }
 .answer .passage-body blockquote > p { margin:0 0 10px }
-.answer .quote-ink { position:relative; top:2.177px }
+.answer :is(.quote-ink,.reading-list-prose-ink) { position:relative; top:2.177px }
+.answer .reading-list-prose-ink.with-inline-formula { top:-1.55px }
+.answer .passage-body blockquote > :is(ol,ul) + p { margin-top:var(--answer-paragraph-gap) }
 .answer .passage-body blockquote > blockquote { margin-bottom:14px }
 .answer>.passage:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:14px }
+.answer>.passage.before-list-continuation:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:0 }
 .passage hr { height:0; border:0; border-top:1px solid var(--line); margin:18px 0 }
 .rich-text { line-height:var(--reading-line) }
 .rich-text p { margin:0 0 10px }

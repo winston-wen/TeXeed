@@ -327,7 +327,7 @@ Mac 的行内和行间公式、公式引用预览直接按主题色绘制 TeX �
 
 引用段沿用阅读区的选择和滚动。每层左侧为 3 点主题色线和 14 点内边距，嵌套引用再缩进一层；结束后正文回到原来的左缘。段内和跨层复制不包含 Markdown 引用标记，转义写入的字面 `>` 保留。「复制所在段落」只复制所点的段，不复制整个引用容器。[KUMA、AppKit 与原型复测](../tests/performance-baselines/macos-ai-reading-quotes-20261207/)
 
-有序、无序列表的标记悬挂在正文列左侧，折行继续从正文列开始；有序列表以末项位数确定整列缩进。复制列表文字不含编号和圆点。[布局与复制实测](../tests/performance-baselines/macos-ai-reading-lists-20261207/)
+有序、无序列表的标记悬挂在正文列左侧，折行继续从正文列开始；有序列表以末项位数确定整列缩进。复制列表文字不含编号和圆点。[布局与复制实测](../tests/performance-baselines/macos-ai-reading-lists-20261207/) 同一项的手工续行和多段内容沿用所属文字列。列表与引用互相嵌套时，缩进由外至内叠加，引用色线从所属父容器的正文列起。[续行与混合嵌套实测](../tests/performance-baselines/macos-ai-reading-list-edges-20261207/)
 
 #### 长行内公式折行
 
