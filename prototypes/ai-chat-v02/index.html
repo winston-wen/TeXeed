@@ -290,6 +290,13 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .branch-origin-view .zoomable-image { cursor:pointer }
 .branch-origin-view > .rich-text > img { max-width:min(100%,700px) }
 .passage blockquote,.rich-text blockquote { border-left:2px solid var(--accent); padding:2px 0 2px 14px; margin:12px 0 16px; color:#d7cabe }
+:root { --answer-quote-rule:#f9cc6c }
+:root[data-theme="light"] { --answer-quote-rule:#0969da }
+.answer .passage-body blockquote { border-left:3px solid var(--answer-quote-rule); padding:2px 0 2px 14px; margin:0; color:inherit }
+.answer .passage-body blockquote > p { margin:0 0 10px }
+.answer .quote-ink { position:relative; top:2.177px }
+.answer .passage-body blockquote > blockquote { margin-bottom:14px }
+.answer>.passage:has(>.passage-body>blockquote):not(:last-child) { margin-bottom:14px }
 .passage hr { height:0; border:0; border-top:1px solid var(--line); margin:18px 0 }
 .rich-text { line-height:var(--reading-line) }
 .rich-text p { margin:0 0 10px }
@@ -1704,7 +1711,7 @@ function wholeReadingFormulaRange(range){
  if(to)expanded.setEndAfter(to);
  return expanded;
 }
-function serializeReadingClipboard(root, rootBreak = true) {
+function serializeReadingClipboard(root, rootBreak = true, quoteSelection = false) {
  let output = '', afterInline = false, afterDisplay = false;
  function appendText(text) {
   text = text.replace(/\r\n?/g, '\n');
@@ -1715,7 +1722,8 @@ function serializeReadingClipboard(root, rootBreak = true) {
  }
  function visit(node, addBreak) {
   if (node.nodeType === Node.TEXT_NODE) {
-   if (!node.nodeValue.trim() && node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup')) return;
+   if (!node.nodeValue.trim() && (node.parentElement?.matches('table,thead,tbody,tfoot,tr,colgroup,blockquote') ||
+        quoteSelection && node.parentNode===root && root.nodeType===Node.DOCUMENT_FRAGMENT_NODE)) return;
    appendText(node.nodeValue);
    return;
   }
@@ -1745,7 +1753,13 @@ function serializeReadingClipboard(root, rootBreak = true) {
   }
  }
  visit(root, rootBreak);
- return output;
+ return quoteSelection && output.endsWith('\n') ? output.slice(0,-1) : output;
+}
+function readingClipboardRange(range,fragment=range.cloneContents()){
+ const quoted=node=>(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('blockquote');
+ const from=quoted(range.startContainer), to=quoted(range.endContainer);
+ const sameQuote=!!(from&&to&&(from.contains(to)||to.contains(from)));
+ return serializeReadingClipboard(fragment,true,sameQuote);
 }
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
@@ -1803,10 +1817,10 @@ function targetContext(target,event,selectMedia=true){
   const inside=!event||Array.from(r.getClientRects()).some(rect=>event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom);
   if(!inside)sel.removeAllRanges();
   else if(start.closest('.answer')===answer&&end.closest('.answer')===answer){
-   const fragment=wholeReadingFormulaRange(r).cloneContents();
+   const expanded=wholeReadingFormulaRange(r),fragment=expanded.cloneContents();
    fragmentParts=branchMediaParts(fragment);
    const imageOnly=media?.matches('img')&&fragment.childNodes.length===1&&fragment.firstChild.matches?.('img');
-   quote=imageOnly?serialize(fragment).trim():serialize(fragment);copyQuote=serializeReadingClipboard(fragment);selected=true;startBlock=start.closest('.passage')?.id||p.id;endInMedia=imageOnly||!!media?.contains(r.endContainer);
+   quote=imageOnly?serialize(fragment).trim():serialize(fragment);copyQuote=readingClipboardRange(expanded,fragment);selected=true;startBlock=start.closest('.passage')?.id||p.id;endInMedia=imageOnly||!!media?.contains(r.endContainer);
    const block=end.closest('.passage'),endBody=block?.querySelector('.passage-body');
    if(endBody?.contains(r.endContainer)){const prefix=document.createRange();prefix.selectNodeContents(endBody);prefix.setEnd(r.endContainer,r.endOffset);const fragment=prefix.cloneContents();fragment.querySelectorAll('.same-turn-link,.heading-marker,.margin-notes,.math,svg').forEach(el=>el.remove());endBlock=block.id;endTextOffset=fragment.textContent.length;
     tableEndpoint=readingTableEndpoint(endBody,r.endContainer,r.endOffset);}
@@ -2812,7 +2826,7 @@ document.addEventListener('keydown',e=>{
   if(!$('search').hidden){$('search').hidden=true;$('composer').focus({preventScroll:true});}
  }
 });
-document.addEventListener('copy',e=>{if(e.target.closest('textarea,input'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;if(!start.closest('.answer'))return;e.clipboardData.setData('text/plain',serializeReadingClipboard(wholeReadingFormulaRange(r).cloneContents()));e.preventDefault();});
+document.addEventListener('copy',e=>{if(e.target.closest('textarea,input'))return;const sel=window.getSelection();if(!sel?.rangeCount||sel.isCollapsed)return;const r=sel.getRangeAt(0),start=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;if(!start.closest('.answer'))return;e.clipboardData.setData('text/plain',readingClipboardRange(wholeReadingFormulaRange(r)));e.preventDefault();});
 $('restore').onclick=()=>{for(const id of [...requests.keys()])stopConversation(id);state=fresh();openTabs=[state.active];migrateSnapshots();persist();$('lab').close();showChat();renderConversation();requestAnimationFrame(()=>$('entries').scrollTop=$('entries').scrollHeight);};
 $('close-lab').onclick=()=>$('lab').close();$('close-copy').onclick=()=>$('copy-dialog').close();
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({basis:DATA.basis,provenance:DATA.provenance,scripted:DATA.playback,...state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='texeed-baseline-transcript.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
@@ -3182,6 +3196,10 @@ function resolveEquationReference(key,sourceId,local){
  return found&&{...found,tag:same?found.tag:(turns.indexOf(destination)+1)+':'+found.tag};
 }
 function prepareReadingLayout(answer){
+ for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
+  if(paragraph.firstElementChild?.classList.contains('quote-ink'))continue;
+  const ink=document.createElement('span');ink.className='quote-ink';ink.append(...paragraph.childNodes);paragraph.append(ink);
+ }
  const tid=answer.dataset.turn;
  const equations=answer.querySelectorAll('.equation'),bodySize=equations.length?parseFloat(getComputedStyle(answer).fontSize):0;
  const local=equationIndex(tid,Array.from(equations,eq=>eq.querySelector('.math')));

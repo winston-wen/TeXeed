@@ -17,7 +17,7 @@ extension NSAttributedString.Key {
     static let codeExitGap: CGFloat = 14
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
-                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, alignMixedLines: Bool) {
+                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, hasQuotes: Bool, alignMixedLines: Bool) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
@@ -46,9 +46,21 @@ extension NSAttributedString.Key {
                 content.addAttribute(.texeedReadingJoinBaseline, value: baseline, range: row)
             }
         }
+        func quotesAt(_ line: NSRange) -> [AIReadingQuote] {
+            guard hasQuotes else { return [] }
+            return content.attribute(.texeedAnswerQuotes, at: line.location, effectiveRange: nil) as? [AIReadingQuote] ?? []
+        }
+        func changedQuote(_ preceding: NSRange, _ following: NSRange) -> Bool {
+            quotesAt(preceding).last !== quotesAt(following).last
+        }
+        func endsQuote(_ line: NSRange) -> CGFloat {
+            CGFloat(quotesAt(line).filter { NSMaxRange($0.range) == NSMaxRange(line) }.count) * AIReadingQuote.bottomPadding
+        }
         func desiredGap(_ preceding: NSRange, _ following: NSRange) -> CGFloat {
+            let old = quotesAt(preceding), new = quotesAt(following)
+            if old.count > zip(old,new).prefix(while: { $0.0 === $0.1 }).count { return codeExitGap }
             if isCode(preceding) { return codeExitGap }
-            if isCode(following) { return AIReadingTypography.paragraphGap }
+            if isCode(following) || old.count < new.count { return AIReadingTypography.paragraphGap }
             return (listLines[following.location] == true ? 0 : AIReadingTypography.paragraphGap)
                 + (centered.contains(following.location) ? joinCorrection : 0)
                 - (centered.contains(preceding.location) ? joinCorrection : 0)
@@ -107,14 +119,29 @@ extension NSAttributedString.Key {
             if code || !blank(current) {
                 let neighboringCode = previous.map { isCode($0) && NSMaxRange($0) == current.location } ?? false
                 let followingCode = line(at: cursor).map(isCode) ?? false
-                if code && (!neighboringCode || !followingCode) {
+                let stack = quotesAt(current)
+                if !stack.isEmpty || code && (!neighboringCode || !followingCode) {
                     let style = spacingStyle(at: current.location)
-                    if !neighboringCode { style.paragraphSpacingBefore += codePadding }
-                    if !followingCode { style.paragraphSpacing += codePadding }
+                    if code {
+                        if !neighboringCode { style.paragraphSpacingBefore += codePadding }
+                        if !followingCode { style.paragraphSpacing += codePadding }
+                    }
+                    if !stack.isEmpty {
+                        let indent = CGFloat(stack.count) * AIReadingQuote.levelIndent
+                        style.firstLineHeadIndent += indent
+                        style.headIndent += indent
+                        style.paragraphSpacingBefore += CGFloat(stack.filter { $0.range.location == current.location }.count)
+                            * AIReadingQuote.topPadding
+                        style.paragraphSpacing += endsQuote(current)
+                        if !code && isProse(current) && !centered.contains(current.location) {
+                            content.addAttribute(.texeedQuoteBaseline, value: true, range: current)
+                        }
+                    }
                     content.addAttribute(.paragraphStyle, value: style, range: current)
                 }
                 if let previous, NSMaxRange(previous) == current.location,
-                   (listLines[current.location] == false || isCode(previous) != code), lineGap(previous, current) {
+                   (listLines[current.location] == false || isCode(previous) != code || changedQuote(previous,current)),
+                   lineGap(previous, current) {
                     addEndGap(after: previous, before: current)
                 }
                 previous = current
@@ -132,6 +159,10 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
+                if !quotesAt(current).isEmpty && !quotesAt(previous).isEmpty && !quotesAt(following).isEmpty {
+                    content.addAttribute(.texeedQuoteBreak, value: true,
+                                         range: NSRange(location: current.location, length: last - current.location))
+                }
             }
             cursor = last
         }
@@ -146,11 +177,16 @@ extension NSAttributedString.Key {
             }
         }
         func addEndGap(after preceding: NSRange, before following: NSRange) {
-            let padding = desiredGap(preceding, following) + (isCode(preceding) ? codePadding : 0)
+            let quotePadding = endsQuote(preceding)
+            let gap = desiredGap(preceding, following)
+            let padding = gap + quotePadding + (isCode(preceding) ? codePadding : 0)
             let style = spacingStyle(at: preceding.location)
             if style.paragraphSpacing < padding {
                 style.paragraphSpacing = padding
                 content.addAttribute(.paragraphStyle, value: style, range: preceding)
+                if quotePadding > 0 {
+                    content.addAttribute(.texeedQuoteExitGap, value: gap, range: preceding)
+                }
             }
         }
     }

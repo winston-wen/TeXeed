@@ -13,7 +13,10 @@ internal static partial class Program
     private sealed record MacHiddenRange(int Start, int Length);
     private sealed record MacAnswerPresentation(MacReadingFormula[] Formulas, MacReadingTable[] Tables, MacReadingHeading[] Headings,
         MacReadingLink[]? Links = null, MacReadingStyle[]? Styles = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacListJoin[]? ListJoins = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacListJoin[]? ListJoins = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacReadingQuote[]? Quotes = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MacHiddenRange[]? QuoteHidden = null);
+    private sealed record MacReadingQuote(int Start, int End, int Level);
     private sealed record MacListJoin(int Start, bool Sibling);
     private sealed record MacReadingStyle(int Start, int Length, int Traits);
     [Flags]
@@ -100,15 +103,15 @@ internal static partial class Program
         var linkDocument = includeHeadings && CouldContainLink(source) ? Markdown.Parse(source, ChatMarkdown.ReadingPipeline) : null;
         var formulas = ReadingMath(source, linkDocument);
         var tables = ReadingTables(source, formulas);
-        var (headings, listJoins) = includeHeadings ? ReadingBlockStructure(segment) : ([], null);
+        var (headings, listJoins, quotes, quoteHidden) = includeHeadings ? ReadingBlockStructure(segment) : ([], null, null, null);
         var links = linkDocument is null ? null : ReadingLinks(source, linkDocument);
         var styles = includeHeadings ? ReadingStyles(source, formulas, segment.IsRevision) : null;
-        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null && listJoins is null) return segment;
+        if (formulas.Length == 0 && tables.Length == 0 && headings.Length == 0 && links is null && styles is null && listJoins is null && quotes is null) return segment;
         return segment with
         {
             Presentation = new(formulas.Select(token => new MacReadingFormula(token.OriginalOffset, token.OriginalLength,
                 token.Source, token.CopyTex, token.Display, token.Number, token.Reference, token.Parenthesize, token.Label)).ToArray(),
-                tables, headings, links, styles, listJoins)
+                tables, headings, links, styles, listJoins, quotes, quoteHidden)
         };
     }).ToArray();
 
@@ -255,11 +258,11 @@ internal static partial class Program
     private static MacReadingHeading[] ReadingHeadings(MacAnswerSegment segment) =>
         ReadingBlockStructure(segment, includeListJoins: false).Headings;
 
-    private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins) ReadingBlockStructure(
+    private static (MacReadingHeading[] Headings, MacListJoin[]? ListJoins, MacReadingQuote[]? Quotes, MacHiddenRange[]? QuoteHidden) ReadingBlockStructure(
         MacAnswerSegment segment, bool includeListJoins = true)
     {
         var source = segment.Text;
-        if (!CouldContainBlockStructure(source)) return ([], null);
+        if (!CouldContainBlockStructure(source)) return ([], null, null, null);
         var math = source.AsSpan().ContainsAny('$', '\\') ? new ChatMath() : null;
         var prepared = math?.Prepare(source, ChatMarkdown.ReadingPipeline) ?? source;
         var document = ChatMarkdown.Parse(prepared, ChatMarkdown.ReadingPipeline, out _, segment.IsRevision);
@@ -278,7 +281,7 @@ internal static partial class Program
             if (start < end && start <= titleStart && titleStart <= titleEnd && titleEnd <= end)
                 result.Add(new(segment.Id + ":" + heading.Span.Start, heading.Level, start, end, titleStart, titleEnd - titleStart));
         }
-        if (!includeListJoins) return ([.. result], null);
+        if (!includeListJoins) return ([.. result], null, null, null);
         List<MacListJoin>? joins = null;
         foreach (var list in document.Descendants<ListBlock>())
         {
@@ -289,7 +292,80 @@ internal static partial class Program
                 sibling = true;
             }
         }
-        return ([.. result], joins?.OrderBy(join => join.Start).ToArray());
+        var (quotes, quoteHidden) = source.Contains('>') ? ReadingQuotes(document, source, Original) : default;
+        return ([.. result], joins?.OrderBy(join => join.Start).ToArray(), quotes, quoteHidden);
+    }
+
+    private static (MacReadingQuote[]?, MacHiddenRange[]?) ReadingQuotes(MarkdownDocument document, string source, Func<int,int> original)
+    {
+        var blocks = document.Descendants<QuoteBlock>().ToArray();
+        if (blocks.Length == 0) return (null, null);
+        var quotes = new List<MacReadingQuote>(blocks.Length);
+        var top = new List<MacReadingQuote>();
+        var topBlocks = new List<QuoteBlock>();
+        foreach (var quote in blocks)
+        {
+            int level = 1;
+            for (var parent = quote.Parent; parent is not null; parent = parent.Parent)
+                if (parent is QuoteBlock) level++;
+            var start = original(quote.Span.Start);
+            var end = original(quote.Span.End + 1);
+            while (start > 0 && source[start - 1] is not ('\r' or '\n')) start--;
+            while (end < source.Length && source[end] is not ('\r' or '\n')) end++;
+            if (end < source.Length && source[end] == '\r') end++;
+            if (end < source.Length && source[end] == '\n') end++;
+            if (end <= start) continue;
+            var span = new MacReadingQuote(start, end, level);
+            quotes.Add(span);
+            if (level == 1) { top.Add(span); topBlocks.Add(quote); }
+        }
+        var ordered = quotes.OrderBy(q => q.Start).ThenBy(q => q.Level).ToArray();
+        var active = new List<MacReadingQuote>();
+        var hidden = new List<MacHiddenRange>();
+        var next = 0;
+        foreach (var outer in top)
+        {
+            for (var row = outer.Start; row < outer.End;)
+            {
+                active.RemoveAll(q => q.End <= row);
+                while (next < ordered.Length && ordered[next].Start <= row)
+                {
+                    if (ordered[next].End > row) active.Add(ordered[next]);
+                    next++;
+                }
+                var depth = active.Max(q => q.Level);
+                var cursor = row;
+                for (var i = 0; i < depth; i++)
+                {
+                    var marker = cursor;
+                    while (marker < outer.End && marker - cursor < 3 && source[marker] == ' ') marker++;
+                    if (marker >= outer.End || source[marker] != '>') break;
+                    cursor = marker + 1;
+                    if (cursor < outer.End && source[cursor] is ' ' or '\t') cursor++;
+                }
+                if (cursor > row) hidden.Add(new(row, cursor - row));
+                while (row < outer.End && source[row] is not ('\r' or '\n')) row++;
+                if (row < outer.End && source[row] == '\r') row++;
+                if (row < outer.End && source[row] == '\n') row++;
+            }
+        }
+        // Quote syntax and a literal greater-than are different source tokens.
+        // Only remove Markdown backslash escapes from literal inline runs in quotes.
+        var escaped = new HashSet<int>();
+        foreach (var literal in topBlocks.SelectMany(q => q.Descendants<LiteralInline>()))
+        {
+            var start = original(literal.Span.Start);
+            var end = original(literal.Span.End + 1);
+            if (start > 0 && start < source.Length && source[start] == '>' && source[start - 1] == '\\') start--;
+            for (var i = start; i + 1 < end; i++)
+            {
+                if (source[i] != '\\') continue;
+                var escape = source[i + 1];
+                if (escape == '>' && escaped.Add(i)) hidden.Add(new(i, 1));
+                if (escape is '\\' or '>') i++;
+            }
+        }
+        return (ordered, hidden.Count == 0 ? null : hidden.OrderBy(r => r.Start).ToArray());
     }
 
     private static bool CouldContainBlockStructure(string source)
@@ -303,7 +379,7 @@ internal static partial class Program
             var line = row[..length].TrimStart();
             if (!line.IsEmpty)
             {
-                if (line[0] is '#' or '=' or '-') return true;
+                if (line[0] is '#' or '=' or '-' or '>') return true;
                 if (line.Length > 1 && line[0] is '+' or '*' && line[1] is ' ' or '\t') return true;
                 var digits = 0;
                 while (digits < line.Length && digits < 9 && char.IsAsciiDigit(line[digits])) digits++;
