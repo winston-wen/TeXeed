@@ -306,6 +306,7 @@ enum AIKeychain {
     private struct TurnLinkOrigin {
         let turn: String
         let destination: String
+        let opensConversation: Bool
         let label: String
         let reader: AIReadingTextView?
         var range: NSRange
@@ -2799,7 +2800,7 @@ enum AIKeychain {
             target.spaceActivates = true
         case let .turnLink(id):
             guard let origin = turnLinkOrigins[id] else { return false }
-            target.setAccessibilityIdentifier("TeXeed.AI.SameConversationLink")
+            target.setAccessibilityIdentifier(origin.opensConversation ? "TeXeed.AI.CrossConversationLink" : "TeXeed.AI.SameConversationLink")
             target.setAccessibilityRole(.button)
             target.setAccessibilityLabel("追问：" + origin.label)
             target.setAccessibilityHelp(origin.label)
@@ -2841,7 +2842,8 @@ enum AIKeychain {
             changeTurnFold(.toggle, id: turn, preserving: surface, nativeFocus: true)
         case let .turnLink(id):
             guard let origin = turnLinkOrigins[id] else { return false }
-            navigateSameConversationTurn(origin.destination)
+            if origin.opensConversation { onSelect?(origin.destination) }
+            else { navigateSameConversationTurn(origin.destination) }
         }
         return true
     }
@@ -3472,17 +3474,28 @@ enum AIKeychain {
             linked[.link] = (branch.targetTurnId.map { "texeed-turn:" + $0 }) ?? "texeed-branch:" + branch.id
             linked[.foregroundColor] = composerFocus
             linked[.texeedBranchMarker] = true
+            linked[.texeedInlineBranchDecoration] = true
             linked[.toolTip] = branch.title
             var outside = style
             outside[.texeedBranchMarker] = true
+            outside[.texeedInlineBranchDecoration] = true
             let space = "\u{2009}"
             let advance = NSAttributedString(string: space, attributes: outside).size().width
             outside[.kern] = 3 - advance
-            let result = NSMutableAttributedString(string: space, attributes: outside)
             // Treat the short same-conversation chip as an inline button, not a
             // possible wrapping point between its icon and its ordinal.
-            let divider = branch.targetTurnId == nil ? " " : "\u{2060} \u{2060}"
-            result.append(AIReadingTypography.chatText(AIReadingTypography.chatBubble + divider + branch.title,
+            if branch.targetTurnId == nil {
+                let title = AIReadingTypography.chatText(AIReadingTypography.chatBubble + " " + branch.title,
+                                                       attributes: linked, emojiRole: .link)
+                let cell = AIReadingBranchLabel(title)
+                let attachment = NSTextAttachment()
+                attachment.attachmentCell = cell
+                cell.measure(available: tableViewportWidth - 6)
+                linked[.attachment] = attachment
+                return NSMutableAttributedString(string: "\u{fffc}", attributes: linked)
+            }
+            let result = NSMutableAttributedString(string: space, attributes: outside)
+            result.append(AIReadingTypography.chatText(AIReadingTypography.chatBubble + "\u{2060} \u{2060}" + branch.title,
                                                        attributes: linked, emojiRole: .link))
             result.append(NSAttributedString(string: space, attributes: outside))
             return result
@@ -3490,13 +3503,13 @@ enum AIKeychain {
 
         func appendBranch(_ branch: AIBranchLink, _ style: [NSAttributedString.Key: Any]) {
             let text = branchText(branch, style)
-            if let destination = branch.targetTurnId {
-                // The three-point outer margins do not belong to the button.
-                let local = NSRange(location: 1, length: text.length - 2)
-                text.addAttribute(.texeedTurnLinkOrigin, value: branch.id, range: local)
-                turnLinkOrigins[branch.id] = .init(turn: turn, destination: destination, label: branch.title,
-                                                  reader: nested, range: NSRange(location: output.length + 1, length: local.length))
-            }
+            // The cross-chat cell includes its own exterior margins in its layout width.
+            let local = branch.targetTurnId == nil ? NSRange(location: 0, length: 1) : NSRange(location: 1, length: text.length - 2)
+            text.addAttribute(.texeedTurnLinkOrigin, value: branch.id, range: local)
+            turnLinkOrigins[branch.id] = .init(turn: turn, destination: branch.targetTurnId ?? branch.id,
+                                              opensConversation: branch.targetTurnId == nil, label: branch.title,
+                                              reader: nested, range: NSRange(location: output.length + local.location, length: local.length))
+            if branch.targetTurnId == nil { nested?.hasTableBranchLinks = true }
             output.append(text)
         }
 
@@ -3745,6 +3758,7 @@ enum AIKeychain {
                 output = buffer
                 nested = view.textView as? AIReadingTextView
                 nested?.hasAnswerInlineCode = false
+                nested?.hasTableBranchLinks = false
                 let cellParagraph = NSMutableParagraphStyle()
                 cellParagraph.minimumLineHeight = AIReadingTypography.lineHeight
                 var cellRanges: [[AIReadingTable.Cell]] = []
@@ -4226,7 +4240,7 @@ enum AIKeychain {
     }
 
     func reveal(_ anchor: AIAnswerAnchor, owner: String? = nil, context: (String?, String?)? = nil,
-                bookmark: Bool = false, moveFocus: Bool = true) {
+                bookmark: Bool = false, moveFocus: Bool = true, preserveSelection: Bool = false) {
         let segments = current?.turns.first(where: { $0.id == anchor.turnId })?.segments ?? []
         let linked = owner.flatMap { owner in segments.first { $0.linkOffsets?[owner] != nil } }
         let original = segments.first { $0.id == anchor.segmentId && $0.id != linked?.id }
@@ -4249,9 +4263,9 @@ enum AIKeychain {
                     let isPicture = anchor.previewKind == "image" ||
                         (anchor.quote.hasPrefix("[图片]") && displayed.length == 1 &&
                          target.textStorage?.attribute(.texeedReadingPicture, at: displayed.location, effectiveRange: nil) != nil)
-                    if isPicture { target.setSelectedRange(NSRange(location: displayed.location, length: 0)) }
-                    revealReadingRange(displayed, in: target, select: !bookmark && !isPicture,
-                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus)
+                    if isPicture, !preserveSelection { target.setSelectedRange(NSRange(location: displayed.location, length: 0)) }
+                    revealReadingRange(displayed, in: target, select: !bookmark && !isPicture && !preserveSelection,
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus, hidePreservedSelection: preserveSelection)
                     return
                 }
             }
@@ -4267,8 +4281,8 @@ enum AIKeychain {
                     // A zero-length TextKit range has no horizontal bounds. Reveal the adjacent actual glyph.
                     let near = min(at, NSMaxRange(nested.range) - 1)
                     revealReadingRange(NSRange(location: near, length: 1), in: reader, select: false,
-                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus)
-                    if !bookmark {
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus, hidePreservedSelection: preserveSelection)
+                    if !bookmark && !preserveSelection {
                         reader.setSelectedRange(NSRange(location: at, length: 0))
                         if moveFocus { window?.makeFirstResponder(reader) }
                     }
@@ -4276,8 +4290,8 @@ enum AIKeychain {
                 }
                 if let span = bodySpans.last(where: containsSavedPoint) {
                     let at = span.atom ? NSMaxRange(span.range) : span.range.location + sourcePoint - span.source.location
-                    revealReadingRange(NSRange(location: at, length: 0), in: span.reader, select: !bookmark,
-                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus)
+                    revealReadingRange(NSRange(location: at, length: 0), in: span.reader, select: !bookmark && !preserveSelection,
+                                       topInset: bookmark ? 24 : nil, moveFocus: moveFocus, hidePreservedSelection: preserveSelection)
                     return
                 }
             }
@@ -4317,7 +4331,7 @@ enum AIKeychain {
     }
 
     private func revealReadingRange(_ range: NSRange, in target: AIReadingTextView? = nil, select: Bool = true,
-                                    topInset: CGFloat? = nil, moveFocus: Bool = true) {
+                                    topInset: CGFloat? = nil, moveFocus: Bool = true, hidePreservedSelection: Bool = false) {
         practiceWidthAnchor = nil
         cancelViewportRestore()
         cancelWidthReadingRestore()
@@ -4341,6 +4355,7 @@ enum AIKeychain {
             reading.reflectScrolledClipView(reading.contentView)
         }
         if moveFocus && (select || topInset != nil) { window?.makeFirstResponder(reader) }
+        if hidePreservedSelection { reader.setInactiveSelectionHidden(true) }
         onReadingPositionChange?()
     }
 
@@ -5619,6 +5634,7 @@ private extension NSAttributedString.Key {
 
     var hasAnswerCodeBlocks = false
     var hasAnswerInlineCode = false
+    var hasTableBranchLinks = false
     private var pendingPointerMenu: (menu: NSMenu?, release: NSEvent.EventType, origin: NSPoint)?
     private var equationPress: (key: String, index: Int, point: NSPoint)?
     private struct InlineButton: Equatable {
@@ -5635,6 +5651,18 @@ private extension NSAttributedString.Key {
         textContainer?.replaceLayoutManager(AIReadingLinkChrome())
     }
 
+    fileprivate func setInactiveSelectionHidden(_ hidden: Bool) {
+        guard let chrome = layoutManager as? AIReadingLinkChrome, chrome.suppressInactiveSelection != hidden else { return }
+        chrome.suppressInactiveSelection = hidden
+        if selectedRange().length > 0 { setNeedsDisplay(visibleRect) }
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        guard super.becomeFirstResponder() else { return false }
+        setInactiveSelectionHidden(false)
+        return true
+    }
+
     fileprivate func inlineButtonBox(_ range: NSRange) -> NSRect? {
         let pieces = inlineButtonBoxes(range)
         return pieces.dropFirst().reduce(pieces.first?.rect) { result, item in result?.union(item.rect) }
@@ -5645,14 +5673,22 @@ private extension NSAttributedString.Key {
               NSMaxRange(range) <= (textStorage?.length ?? 0) else { return [] }
         layout.ensureLayout(forCharacterRange: range)
         let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        let branchLabel = (textStorage?.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment)?
+            .attachmentCell as? AIReadingBranchLabel
         var pieces: [(NSRange, NSRect)] = []
         layout.enumerateLineFragments(forGlyphRange: glyphs) { line, _, _, lineGlyphs, _ in
             let piece = NSIntersectionRange(glyphs, lineGlyphs)
             guard piece.length > 0 else { return }
             let ink = layout.boundingRect(forGlyphRange: piece, in: textContainer)
             let baseline = line.minY + layout.location(forGlyphAt: piece.location).y
-            let rect = NSRect(x: ink.minX, y: baseline - AIReadingLinkChrome.baseline,
+            let rect: NSRect
+            if let branchLabel {
+                rect = NSRect(origin: CGPoint(x: ink.minX + AIReadingBranchLabel.sideMargin, y: ink.minY),
+                              size: branchLabel.layout.size)
+            } else {
+                rect = NSRect(x: ink.minX, y: baseline - AIReadingLinkChrome.baseline,
                               width: ink.width, height: AIReadingLinkChrome.height)
+            }
             pieces.append((piece, rect.offsetBy(dx: self.textContainerOrigin.x, dy: self.textContainerOrigin.y)))
         }
         return pieces
@@ -5697,12 +5733,31 @@ private extension NSAttributedString.Key {
     }
 
     private func inlineButton(at point: NSPoint, character: Int?) -> InlineButton? {
-        guard !annotationMarking, visibleRect.contains(point), let index = character, let storage = textStorage else { return nil }
-        var range = NSRange()
+        guard !annotationMarking, visibleRect.contains(point), let storage = textStorage else { return nil }
         let domain = NSRange(location: 0, length: storage.length)
-        guard let id = storage.attribute(.texeedTurnLinkOrigin, at: index, longestEffectiveRange: &range, in: domain) as? String,
-              inlineButtonBoxes(range).contains(where: { $0.rect.contains(point) }) else { return nil }
-        return InlineButton((id, range))
+        if let index = character {
+            var range = NSRange()
+            if let id = storage.attribute(.texeedTurnLinkOrigin, at: index, longestEffectiveRange: &range, in: domain) as? String,
+               inlineButtonBoxes(range).contains(where: { $0.rect.contains(point) }) { return InlineButton((id, range)) }
+        }
+        // TextKit's insertion hit test can choose the adjacent cell at a y
+        // covered by a tall inline object. Check the paint boxes on that row.
+        guard hasTableBranchLinks, let layout = layoutManager, let container = textContainer else { return nil }
+        let row = NSRect(x: 0, y: max(0, point.y - textContainerOrigin.y - 1),
+                         width: container.containerSize.width, height: 2)
+        let glyphs = layout.glyphRange(forBoundingRectWithoutAdditionalLayout: row, in: container)
+        guard glyphs.length > 0 else { return nil }
+        let characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        var result: InlineButton?
+        storage.enumerateAttribute(.texeedTurnLinkOrigin, in: NSIntersectionRange(characters, domain)) { value, range, stop in
+            guard let id = value as? String,
+                  let attachment = storage.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment,
+                  attachment.attachmentCell is AIReadingBranchLabel,
+                  inlineButtonBoxes(range).contains(where: { $0.rect.contains(point) }) else { return }
+            result = InlineButton((id, range))
+            stop.pointee = true
+        }
+        return result
     }
 
     private func inlineButton(at windowPoint: NSPoint) -> InlineButton? {
@@ -5926,9 +5981,10 @@ private extension NSAttributedString.Key {
     private func readingPointer(at point: NSPoint, hit: Int?, button: InlineButton?) -> AIReadingPointer {
         if annotationMarking, answerPointerScope?(hit ?? characterIndexForInsertion(at: point)) ?? true { return .pen }
         if !annotationMarking, foldPointerScope?(point) == true { return .link }
+        if button != nil { return .link }
         guard let hit, let storage = textStorage else { return .text }
         if storage.attribute(.texeedTurnLinkOrigin, at: hit, effectiveRange: nil) != nil {
-            return button == nil ? .text : .link
+            return .text
         }
         if storage.attribute(.link, at: hit, effectiveRange: nil) != nil ||
             headingPointerScope?(hit) == true { return .link }

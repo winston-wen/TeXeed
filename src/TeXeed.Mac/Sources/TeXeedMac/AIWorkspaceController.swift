@@ -83,7 +83,7 @@ enum ProjectFileRenameConflict: Error {
     var onRelationshipRequested: ((AINotebook, String) -> Void)?
     var onOpenConversation: ((String, AIAnswerAnchor?, String?, AINotebook?) -> Void)?
     var onOpenBranchConversation: ((String, AINotebook) -> Void)?
-    var onNavigateFromToolbar: ((String, AIAnswerAnchor?, String?) -> Void)?
+    var onNavigateFromToolbar: ((String, AIAnswerAnchor?, String?, Bool) -> Void)?
     var onNotebookChange: ((AINotebook) -> Void)?
     var currentConversationID: String? { selectedID }
     var projectRoot: String? { root }
@@ -139,7 +139,7 @@ enum ProjectFileRenameConflict: Error {
     }
     var preventsBlankReuse: Bool { sendTask != nil || draftEdit?.text.isEmpty == false || pendingAnnotation != nil
         || inlineReferenceScope.map { inlineDrafts[$0]?.isEmpty == false } == true }
-    private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?, focusWorkspace: Bool)?
+    private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?, focusWorkspace: Bool, preserveSelection: Bool)?
 
     private struct AnnotationDraft: Equatable {
         let root: String
@@ -203,7 +203,7 @@ enum ProjectFileRenameConflict: Error {
         self.window = window
         self.composerModels = composerModels ?? AIComposerModelDirectory()
         self.composerModels.attach(view)
-        view.onSelect = { [weak self] in self?.select($0) }
+        view.onSelect = { [weak self] in self?.select($0, fromToolbar: true) }
         view.onDraft = { [weak self] in self?.draftChanged($0) }
         view.onSend = { [weak self] in self?.send($0) }
         view.onEnqueue = { [weak self] in self?.enqueueDraft() }
@@ -266,8 +266,8 @@ enum ProjectFileRenameConflict: Error {
         view.onAddBookmark = { [weak self] selection, label in self?.nameBookmark(selection, label: label) }
         view.onBookmarkAction = { [weak self] action in self?.updateBookmark(action) }
         view.onComposerCommand = { [weak self] in self?.composerCommand($0) }
-        view.onBranchOrigin = { [weak self] in self?.openBranchOrigin() }
-        view.onBranchPreviewReturn = { [weak self] in self?.openBranchOrigin(fromToolbar: true) }
+        view.onBranchOrigin = { [weak self] in self?.openBranchOrigin(fromToolbar: true, preserveSelection: true) }
+        view.onBranchPreviewReturn = { [weak self] in self?.openBranchOrigin(fromToolbar: true, preserveSelection: true) }
         view.onBranchUpstream = { [weak self] in self?.openBranchOrigin(fromToolbar: true) }
         view.onBranchDownstream = { [weak self] in self?.select($0, fromToolbar: true) }
         view.onOpenReference = { [weak self] in self?.openReference($0) }
@@ -470,7 +470,8 @@ enum ProjectFileRenameConflict: Error {
         refreshEntries()
         if let queuedReveal {
             self.queuedReveal = nil
-            view.reveal(queuedReveal.anchor, owner: queuedReveal.owner, moveFocus: !queuedReveal.focusWorkspace)
+            view.reveal(queuedReveal.anchor, owner: queuedReveal.owner, moveFocus: !queuedReveal.focusWorkspace,
+                        preserveSelection: queuedReveal.preserveSelection)
         }
         onNotebookChange?(value)
     }
@@ -563,10 +564,11 @@ enum ProjectFileRenameConflict: Error {
         foldWrite = (token, task)
     }
 
-    func focusConversation(revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil, focusWorkspace: Bool = false) {
+    func focusConversation(revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil, focusWorkspace: Bool = false,
+                           preserveSelection: Bool = false) {
         if let anchor {
-            if notebook == nil { queuedReveal = (anchor, owner, focusWorkspace) }
-            else { view.reveal(anchor, owner: owner, moveFocus: !focusWorkspace) }
+            if notebook == nil { queuedReveal = (anchor, owner, focusWorkspace, preserveSelection) }
+            else { view.reveal(anchor, owner: owner, moveFocus: !focusWorkspace, preserveSelection: preserveSelection) }
         } else if !focusWorkspace {
             view.focusComposer()
         }
@@ -943,12 +945,14 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private func select(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
-                        fromToolbar: Bool = false) {
+                        fromToolbar: Bool = false, preserveSelection: Bool = false) {
         if id == selectedID {
-            if anchor != nil || fromToolbar { focusConversation(revealing: anchor, owner: owner, focusWorkspace: fromToolbar) }
+            if anchor != nil || fromToolbar {
+                focusConversation(revealing: anchor, owner: owner, focusWorkspace: fromToolbar, preserveSelection: preserveSelection)
+            }
             return
         }
-        if fromToolbar, let onNavigateFromToolbar { onNavigateFromToolbar(id, anchor, owner); return }
+        if fromToolbar, let onNavigateFromToolbar { onNavigateFromToolbar(id, anchor, owner, preserveSelection); return }
         if let onOpenConversation { onOpenConversation(id, anchor, owner, nil); return }
         guard sendTask == nil else { return }
         Task { [weak self] in
@@ -966,7 +970,7 @@ enum ProjectFileRenameConflict: Error {
                 let value: AINotebook = try await Bridge.required(request)
                 guard self.root == root else { return }
                 apply(value, selection: id)
-                if let anchor { view.reveal(anchor, owner: owner, moveFocus: !fromToolbar) }
+                if let anchor { view.reveal(anchor, owner: owner, moveFocus: !fromToolbar, preserveSelection: preserveSelection) }
                 if fromToolbar { focusProjectWindow() }
             } catch { alert(error) }
         }
@@ -1198,10 +1202,10 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private func openBranchOrigin(fromToolbar: Bool = false) {
+    private func openBranchOrigin(fromToolbar: Bool = false, preserveSelection: Bool = false) {
         guard let conversation, let parent = conversation.parentConversationId,
               let anchor = conversation.branchAnchor else { return }
-        select(parent, revealing: anchor, owner: conversation.id, fromToolbar: fromToolbar)
+        select(parent, revealing: anchor, owner: conversation.id, fromToolbar: fromToolbar, preserveSelection: preserveSelection)
     }
 
     private func openReference(_ reference: AIReference) {

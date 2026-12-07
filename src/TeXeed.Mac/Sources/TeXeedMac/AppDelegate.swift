@@ -578,8 +578,8 @@ import UniformTypeIdentifiers
         controller.onOpenBranchConversation = { [weak self] id, snapshot in
             self?.openAIConversation(id, snapshot: snapshot, focusWorkspace: true)
         }
-        controller.onNavigateFromToolbar = { [weak self] id, anchor, owner in
-            self?.openAIConversation(id, revealing: anchor, owner: owner, focusWorkspace: true)
+        controller.onNavigateFromToolbar = { [weak self] id, anchor, owner, preserveSelection in
+            self?.openAIConversation(id, revealing: anchor, owner: owner, focusWorkspace: true, preserveSelection: preserveSelection)
         }
         controller.onExternalReference = { [weak self] reference in self?.openWorkspaceReference(reference) }
         view.onOpenSourceReference = { [weak self, weak view, weak controller] reference in
@@ -2315,7 +2315,7 @@ import UniformTypeIdentifiers
     }
 
     private func openAIConversation(_ id: String, revealing anchor: AIAnswerAnchor? = nil, owner: String? = nil,
-                                    snapshot: AINotebook? = nil, focusWorkspace: Bool = false) {
+                                    snapshot: AINotebook? = nil, focusWorkspace: Bool = false, preserveSelection: Bool = false) {
         guard let root = state.entry?.project.root else { return }
         guard retiringConversations[id] == nil else {
             state.updateStatus("该会话正在关闭并保存，请稍后再打开。")
@@ -2327,7 +2327,7 @@ import UniformTypeIdentifiers
         else { rememberConversationFocus(id, root: root) }
         requestBaseSelection(Self.conversationKey(id))
         update()
-        tab.controller.focusConversation(revealing: anchor, owner: owner, focusWorkspace: focusWorkspace)
+        tab.controller.focusConversation(revealing: anchor, owner: owner, focusWorkspace: focusWorkspace, preserveSelection: preserveSelection)
         queueViewPersistence()
     }
 

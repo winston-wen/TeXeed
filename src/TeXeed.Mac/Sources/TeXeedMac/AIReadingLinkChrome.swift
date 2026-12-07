@@ -13,6 +13,13 @@ final class AIReadingLinkChrome: NSLayoutManager {
     static let height: CGFloat = 23.4
     static let baseline: CGFloat = 18.45
     var linkSurfaces: [Surface] = []
+    var suppressInactiveSelection = false
+
+    override func fillBackgroundRectArray(_ rectArray: UnsafePointer<NSRect>, count rectCount: Int,
+                                          forCharacterRange range: NSRange, color: NSColor) {
+        if suppressInactiveSelection && color == .unemphasizedSelectedContentBackgroundColor { return }
+        super.fillBackgroundRectArray(rectArray, count: rectCount, forCharacterRange: range, color: color)
+    }
 
     override func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
         guard !linkSurfaces.isEmpty, let graphics = NSGraphicsContext.current?.cgContext else {

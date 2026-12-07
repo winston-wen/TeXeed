@@ -7,6 +7,7 @@ extension NSAttributedString.Key {
     static let texeedTableControlSource = Self("TeXeed.TableControlSource")
     static let texeedTableFieldNaturalWidth = Self("TeXeed.TableFieldNaturalWidth")
     static let texeedTableFieldLayoutWidth = Self("TeXeed.TableFieldLayoutWidth")
+    static let texeedInlineBranchDecoration = Self("TeXeed.InlineBranchDecoration")
 }
 
 @MainActor final class AIReadingTable: NSScrollView {
@@ -177,6 +178,15 @@ extension NSAttributedString.Key {
                 let inherited = content.attribute(.paragraphStyle, at: cell.range.location, effectiveRange: nil)
                 let style = (inherited as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
                 style.textBlocks = [block]
+                if (textView as? AIReadingTextView)?.hasTableBranchLinks == true {
+                    content.enumerateAttribute(.attachment, in: cell.range) { value, _, stop in
+                        if (value as? NSTextAttachment)?.attachmentCell is AIReadingBranchLabel {
+                            // The source table's inner MarkdownView uses a 25-point line.
+                            style.minimumLineHeight = 25
+                            stop.pointee = true
+                        }
+                    }
+                }
                 if formTable {
                     style.minimumLineHeight = 25
                     if let natural = formCellWidths[cell.range.location], natural <= usableWidth + 0.01 {
@@ -233,6 +243,8 @@ extension NSAttributedString.Key {
         var width: CGFloat = 0
         var maximum: CGFloat = 0
         content.enumerateAttributes(in: range) { attributes, piece, _ in
+            // WPF sizes source columns before inserting any inline branch buttons.
+            if attributes[.texeedInlineBranchDecoration] != nil { return }
             if let attachment = attributes[.attachment] as? NSTextAttachment {
                 width += attributes[.texeedTableFieldNaturalWidth] as? CGFloat ?? attachment.bounds.width
                 return
@@ -253,6 +265,11 @@ extension NSAttributedString.Key {
         // then reserves room for the fields themselves. Do not measure the
         // stretched width on later grid changes.
         let caption = NSMutableAttributedString(attributedString: content.attributedSubstring(from: range))
+        var decorations: [NSRange] = []
+        caption.enumerateAttribute(.texeedInlineBranchDecoration, in: NSRange(location: 0, length: caption.length)) { value, range, _ in
+            if value != nil { decorations.append(range) }
+        }
+        for range in decorations.reversed() { caption.deleteCharacters(in: range) }
         var embeddedWidth: CGFloat = 0
         var objects: [(NSRange, [NSAttributedString.Key: Any])] = []
         caption.enumerateAttributes(in: NSRange(location: 0, length: caption.length)) { attributes, piece, _ in
