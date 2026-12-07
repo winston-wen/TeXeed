@@ -2120,12 +2120,22 @@ enum AIKeychain {
     nonisolated func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
                                    lineFragmentUsedRect: UnsafeMutablePointer<NSRect>, baselineOffset: UnsafeMutablePointer<CGFloat>,
                                    in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
-        guard glyphRange.length > 0, abs(fragment.pointee.height - AIReadingTypography.lineHeight) < 0.01,
-              let storage = layoutManager.textStorage else { return false }
+        guard glyphRange.length > 0, let storage = layoutManager.textStorage else { return false }
         let start = layoutManager.characterIndexForGlyph(at: glyphRange.location)
-        guard start < storage.length,
-              let offset = storage.attribute(.texeedReadingJoinBaseline, at: start, effectiveRange: nil) as? CGFloat else { return false }
-        baselineOffset.pointee = offset
+        guard start < storage.length else { return false }
+        if abs(fragment.pointee.height - AIReadingTypography.lineHeight) < 0.01 {
+            guard let offset = storage.attribute(.texeedReadingJoinBaseline, at: start, effectiveRange: nil) as? CGFloat else { return false }
+            baselineOffset.pointee = offset
+            return true
+        }
+        guard storage.attribute(.texeedReadingCodeBaseline, at: start, effectiveRange: nil) != nil else { return false }
+        var leading: CGFloat = 0
+        if let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle,
+           style.paragraphSpacingBefore > 0,
+           start == 0 || (storage.string as NSString).character(at: start - 1) == 10 {
+            leading = style.paragraphSpacingBefore
+        }
+        baselineOffset.pointee = leading + AIReadingParagraphGaps.codeBaseline
         return true
     }
 
@@ -3373,6 +3383,7 @@ enum AIKeychain {
         var projectedListJoins: [Int: Bool] = [:]
         var listJoinIndex = 0
         var codeInlines: [Int] = []
+        var hasCodeBlocks = false
         var listMath: [Int] = []
         var nested: AIReadingTextView?
         let formulas = segment.presentation?.formulas ?? []
@@ -3455,6 +3466,7 @@ enum AIKeychain {
                 let upper = min(end, item.end)
                 if !item.kind.contains(.hidden) {
                     var rendered = readingMarkupStyle(item.kind, from: style)
+                    if !hasCodeBlocks, item.kind.contains(.codeBlock), nested == nil { hasCodeBlocks = true }
                     if item.kind.contains(.code), !item.kind.contains(.codeBlock) {
                         (nested ?? transcript).hasAnswerInlineCode = true
                     }
@@ -3870,7 +3882,7 @@ enum AIKeychain {
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
                                      fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
-                                     alignMixedLines: alignMixedLines)
+                                     hasCodeBlocks: hasCodeBlocks, alignMixedLines: alignMixedLines)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
@@ -3885,11 +3897,17 @@ enum AIKeychain {
             if kind.contains(.codeBlock), let baseLine = base[.paragraphStyle] as? NSParagraphStyle,
                let paragraph = baseLine.mutableCopy() as? NSMutableParagraphStyle {
                 transcript.hasAnswerCodeBlocks = true
+                hasReadingJoinBaselines = true
                 style[.texeedAnswerCodeBlock] = palette.panel
-                paragraph.minimumLineHeight = 23
-                paragraph.firstLineHeadIndent += 14
-                paragraph.headIndent += 14
-                paragraph.tailIndent = min(0, paragraph.tailIndent) - 14
+                style[.texeedReadingCodeBaseline] = true
+                paragraph.minimumLineHeight = AIReadingParagraphGaps.codeLineHeight
+                paragraph.maximumLineHeight = AIReadingParagraphGaps.codeLineHeight
+                paragraph.lineSpacing = 0
+                // Match the existing selectable paragraph; this is not a nested scroller.
+                paragraph.lineBreakMode = .byWordWrapping
+                paragraph.firstLineHeadIndent += AIReadingParagraphGaps.codePadding
+                paragraph.headIndent += AIReadingParagraphGaps.codePadding
+                paragraph.tailIndent = min(0, paragraph.tailIndent) - AIReadingParagraphGaps.codePadding
                 style[.paragraphStyle] = paragraph
             } else {
                 style[.texeedAnswerInlineCode] = palette.panel
@@ -5790,17 +5808,31 @@ private extension NSAttributedString.Key {
             drawInlineCodeSurfaces(in: visible, using: layoutManager, container: textContainer, storage: textStorage)
         }
         guard hasAnswerCodeBlocks else { return }
+        let padding = AIReadingParagraphGaps.codePadding
+        let whole = NSRange(location: 0, length: textStorage.length)
         textStorage.enumerateAttribute(.texeedAnswerCodeBlock, in: visible) { attribute, range, _ in
             guard let paper = attribute as? NSColor,
                   let style = textStorage.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle
             else { return }
-            let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-            guard glyphs.length > 0 else { return }
-            let first = layoutManager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil, withoutAdditionalLayout: true)
-            let last = layoutManager.lineFragmentRect(forGlyphAt: NSMaxRange(glyphs) - 1, effectiveRange: nil, withoutAdditionalLayout: true)
-            let left = origin.x + style.headIndent - 14
-            let right = origin.x + textContainer.containerSize.width + min(0, style.tailIndent) + 14
-            let surface = NSRect(x: left, y: first.minY + origin.y, width: max(0, right - left), height: last.maxY - first.minY)
+            var block = NSRange()
+            _ = textStorage.attribute(.texeedAnswerCodeBlock, at: range.location, longestEffectiveRange: &block, in: whole)
+            let firstGlyph = layoutManager.glyphIndexForCharacter(at: block.location)
+            let first = layoutManager.lineFragmentRect(forGlyphAt: firstGlyph, effectiveRange: nil, withoutAdditionalLayout: true)
+            let lastCharacter = NSMaxRange(block) - 1
+            let bottom: CGFloat
+            if lastCharacter < layoutManager.firstUnlaidCharacterIndex() {
+                let lastGlyph = layoutManager.glyphIndexForCharacter(at: lastCharacter)
+                let last = layoutManager.lineFragmentRect(forGlyphAt: lastGlyph, effectiveRange: nil, withoutAdditionalLayout: true)
+                let close = textStorage.attribute(.paragraphStyle, at: lastCharacter, effectiveRange: nil) as? NSParagraphStyle
+                bottom = last.maxY - max(0, (close?.paragraphSpacing ?? 0)-padding)
+            } else {
+                // Continue below the paint clip without laying out offscreen code.
+                bottom = local.maxY + padding
+            }
+            let left = origin.x + style.headIndent - padding
+            let right = origin.x + textContainer.containerSize.width + min(0, style.tailIndent) + padding
+            let top = first.minY
+            let surface = NSRect(x: left, y: top + origin.y, width: max(0, right-left), height: max(0, bottom-top))
             paper.setFill()
             NSBezierPath(roundedRect: surface, xRadius: 8, yRadius: 8).fill()
         }
@@ -6259,7 +6291,10 @@ private extension NSAttributedString.Key {
             } else if let formula = values[.texeedFormulaSource] as? String {
                 customized = true
                 output.appendText(formula)
-            } else { output.appendText(characters.substring(with: range)) }
+            } else {
+                if values[.texeedAnswerCodeBlock] != nil { customized = true }
+                output.appendText(characters.substring(with: range))
+            }
         }
         return customized ? output.text : nil
     }
@@ -6274,10 +6309,23 @@ private extension NSAttributedString.Key {
     func contextParagraph(at offset: Int) -> NSRange? {
         let content = string as NSString
         guard content.length > 0, offset <= content.length else { return nil }
+        let position = min(offset, content.length - 1)
+        if let storage = textStorage, storage.attribute(.texeedAnswerCodeBlock, at: position, effectiveRange: nil) != nil {
+            var block = NSRange()
+            _ = storage.attribute(.texeedAnswerCodeBlock, at: position, longestEffectiveRange: &block,
+                                  in: NSRange(location: 0, length: storage.length))
+            // The fence's final line separator belongs to the document, not the copied block.
+            let close = NSMaxRange(block)
+            if block.length > 0, content.character(at: close - 1) == 10 {
+                block.length -= 1
+                if block.length > 0, content.character(at: close - 2) == 13 { block.length -= 1 }
+            }
+            return block.length > 0 ? block : nil
+        }
         var start = 0
         var end = 0
         content.getParagraphStart(&start, end: nil, contentsEnd: &end,
-                                  for: NSRange(location: min(offset, content.length - 1), length: 0))
+                                  for: NSRange(location: position, length: 0))
         return end > start ? NSRange(location: start, length: end - start) : nil
     }
 

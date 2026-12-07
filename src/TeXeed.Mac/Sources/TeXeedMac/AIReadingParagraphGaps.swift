@@ -2,6 +2,7 @@ import AppKit
 
 extension NSAttributedString.Key {
     static let texeedAnswerCodeBlock = Self("TeXeed.AIAnswerCodeBlock")
+    static let texeedReadingCodeBaseline = Self("TeXeed.AIReadingCodeBaseline")
     static let texeedReadingJoinBaseline = Self("TeXeed.AIReadingJoinBaseline")
 }
 
@@ -10,9 +11,13 @@ extension NSAttributedString.Key {
     // preceding baseline. The WPF reading line has 28.125 - 22.175.
     // Redistribute the two adjacent gaps without changing their total.
     private static let joinCorrection = AIReadingTypography.lineHeight - 22.175 - 2
+    nonisolated static let codeLineHeight: CGFloat = 23
+    nonisolated static let codeBaseline: CGFloat = 12.987
+    static let codePadding: CGFloat = 14
+    static let codeExitGap: CGFloat = 14
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
-                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], alignMixedLines: Bool) {
+                      formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, alignMixedLines: Bool) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
@@ -42,7 +47,9 @@ extension NSAttributedString.Key {
             }
         }
         func desiredGap(_ preceding: NSRange, _ following: NSRange) -> CGFloat {
-            (listLines[following.location] == true ? 0 : AIReadingTypography.paragraphGap)
+            if isCode(preceding) { return codeExitGap }
+            if isCode(following) { return AIReadingTypography.paragraphGap }
+            return (listLines[following.location] == true ? 0 : AIReadingTypography.paragraphGap)
                 + (centered.contains(following.location) ? joinCorrection : 0)
                 - (centered.contains(preceding.location) ? joinCorrection : 0)
         }
@@ -58,15 +65,18 @@ extension NSAttributedString.Key {
             (content.attribute(.paragraphStyle, at: location, effectiveRange: nil) as? NSParagraphStyle)?
                 .mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
         }
+        func isCode(_ line: NSRange) -> Bool {
+            hasCodeBlocks && content.attribute(.texeedAnswerCodeBlock, at: line.location, effectiveRange: nil) != nil
+        }
         func isProse(_ line: NSRange) -> Bool {
-            guard content.attribute(.texeedAnswerCodeBlock, at: line.location, effectiveRange: nil) == nil else { return false }
+            guard !isCode(line) else { return false }
             if let formula = content.attribute(.texeedFormulaGroup, at: line.location, effectiveRange: nil) as? AIFormulaGroup,
                formula.displayRow != nil { return true }
             return text.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines) != "\u{fffc}"
         }
         func lineGap(_ left: NSRange, _ right: NSRange) -> Bool {
             standalone.contains(left.location) || standalone.contains(right.location)
-                || (isProse(left) && isProse(right))
+                || isCode(left) || isCode(right) || (isProse(left) && isProse(right))
         }
         struct SeparatorStyle: Hashable {
             let base: ObjectIdentifier?
@@ -93,9 +103,18 @@ extension NSAttributedString.Key {
         var cursor = contentStart
         while let current = line(at: cursor) {
             cursor = NSMaxRange(current)
-            if !blank(current) {
+            let code = isCode(current)
+            if code || !blank(current) {
+                let neighboringCode = previous.map { isCode($0) && NSMaxRange($0) == current.location } ?? false
+                let followingCode = line(at: cursor).map(isCode) ?? false
+                if code && (!neighboringCode || !followingCode) {
+                    let style = spacingStyle(at: current.location)
+                    if !neighboringCode { style.paragraphSpacingBefore += codePadding }
+                    if !followingCode { style.paragraphSpacing += codePadding }
+                    content.addAttribute(.paragraphStyle, value: style, range: current)
+                }
                 if let previous, NSMaxRange(previous) == current.location,
-                   listLines[current.location] == false, lineGap(previous, current) {
+                   (listLines[current.location] == false || isCode(previous) != code), lineGap(previous, current) {
                     addEndGap(after: previous, before: current)
                 }
                 previous = current
@@ -103,7 +122,7 @@ extension NSAttributedString.Key {
             }
             var last = cursor
             var count = 1
-            while let next = line(at: last), blank(next) {
+            while let next = line(at: last), !isCode(next), blank(next) {
                 last = NSMaxRange(next)
                 count += 1
             }
@@ -127,7 +146,7 @@ extension NSAttributedString.Key {
             }
         }
         func addEndGap(after preceding: NSRange, before following: NSRange) {
-            let padding = desiredGap(preceding, following)
+            let padding = desiredGap(preceding, following) + (isCode(preceding) ? codePadding : 0)
             let style = spacingStyle(at: preceding.location)
             if style.paragraphSpacing < padding {
                 style.paragraphSpacing = padding

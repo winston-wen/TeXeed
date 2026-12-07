@@ -1,0 +1,2442 @@
+{
+  "baseline": "60827fbfb2a61fe1c035604e41f7fa2c81586ea4",
+  "candidate": "0.6.21 (155)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "warmupPairsDiscarded": 1,
+  "verification": {
+    "dark": {
+      "captures": [
+        {
+          "blocks": [
+            {
+              "after": [
+                {
+                  "baseline": 182.75,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.749
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 102.75,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "甲段在代码前，正文 AbC 123。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 79.625
+                }
+              ],
+              "contextCopy": "\\frac{1}{2}+x",
+              "copy": "\\frac{1}{2}+x\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 144.737,
+                  "font": "CascadiaMono-Regular",
+                  "h": 51,
+                  "pt": 14,
+                  "text": "\\frac{1}{2}+x\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 117.75
+                }
+              ],
+              "sourceDisplay": "\\frac{1}{2}+x\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 400.875,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.874
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 205.875,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.75
+                }
+              ],
+              "contextCopy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end",
+              "copy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 247.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "def total(a, b):\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 220.875
+                },
+                {
+                  "baseline": 270.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    result = a + b\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 257.875
+                },
+                {
+                  "baseline": 293.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 280.875
+                },
+                {
+                  "baseline": 316.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    return result\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 303.875
+                },
+                {
+                  "baseline": 339.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 326.875
+                },
+                {
+                  "baseline": 362.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "# end\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 349.875
+                }
+              ],
+              "sourceDisplay": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 573,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 572.999
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 427,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "丙段位于两种代码示例之间。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.875
+                }
+              ],
+              "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "copy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 465.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF012345",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 439
+                },
+                {
+                  "baseline": 488.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "6789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 476
+                },
+                {
+                  "baseline": 511.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma ",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 499
+                },
+                {
+                  "baseline": 534.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 522
+                }
+              ],
+              "sourceDisplay": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "tail": -53
+            }
+          ],
+          "events": {
+            "contextCommand": true,
+            "ink": {
+              "firstColorY": 2,
+              "inkHeight": 120,
+              "inkWidth": 741,
+              "lastColorY": 121.5,
+              "paper": "#403838"
+            },
+            "offsetHorizontal": [
+              0,
+              326
+            ],
+            "offsetInitial": [
+              0,
+              326
+            ],
+            "offsetVertical": [
+              0,
+              350
+            ],
+            "readingFocus": true,
+            "selectedCopy": true,
+            "selectionHeld": true,
+            "tab": "TeXeed.AI.ReplyTimestamp",
+            "unselectedCopy": false
+          },
+          "hasHorizontalRail": false,
+          "landmarks": {
+            "丁段在超长": [
+              {
+                "baseline": 599.125,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丁段在超长行之后，引用之前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 573
+              }
+            ],
+            "丙段位于": [
+              {
+                "baseline": 427,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丙段位于两种代码示例之间。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 400.875
+              }
+            ],
+            "乙段在短": [
+              {
+                "baseline": 205.875,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 182.75
+              }
+            ],
+            "引用 Acme": [
+              {
+                "baseline": 634.25,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用 Acme 42，核对左边与基线。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 611.125
+              }
+            ],
+            "引用第二段": [
+              {
+                "baseline": 690.5,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用第二段，核对块底与段距。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 667.375
+              }
+            ],
+            "戊段在引用": [
+              {
+                "baseline": 731.625,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "戊段在引用之后。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 705.5
+              }
+            ],
+            "甲段在代码前": [
+              {
+                "baseline": 102.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "甲段在代码前，正文 AbC 123。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 79.625
+              }
+            ]
+          },
+          "pane": 876,
+          "portX": 0
+        },
+        {
+          "blocks": [
+            {
+              "after": [
+                {
+                  "baseline": 182.75,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 398,
+                  "x": 48,
+                  "y": 182.749
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 102.75,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "甲段在代码前，正文 AbC 123。\n",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 79.625
+                }
+              ],
+              "contextCopy": "\\frac{1}{2}+x",
+              "copy": "\\frac{1}{2}+x\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 144.737,
+                  "font": "CascadiaMono-Regular",
+                  "h": 51,
+                  "pt": 14,
+                  "text": "\\frac{1}{2}+x\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 117.75
+                }
+              ],
+              "sourceDisplay": "\\frac{1}{2}+x\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 429,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 398,
+                  "x": 48,
+                  "y": 428.999
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 205.875,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "乙段在短 TeX 围栏后，也在 Python 围",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 182.75
+                },
+                {
+                  "baseline": 237,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "栏前。\n",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 210.875
+                }
+              ],
+              "contextCopy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end",
+              "copy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 275.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "def total(a, b):\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 249
+                },
+                {
+                  "baseline": 298.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    result = a + b\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 286
+                },
+                {
+                  "baseline": 321.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 309
+                },
+                {
+                  "baseline": 344.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    return result\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 332
+                },
+                {
+                  "baseline": 367.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 355
+                },
+                {
+                  "baseline": 390.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "# end\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 378
+                }
+              ],
+              "sourceDisplay": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 739.125,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 398,
+                  "x": 48,
+                  "y": 739.124
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 455.125,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "丙段位于两种代码示例之间。\n",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 429
+                }
+              ],
+              "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "copy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 494.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "0123456789ABCDEF0123456789ABCDEF01",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 467.125
+                },
+                {
+                  "baseline": 517.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "23456789ABCDEF0123456789ABCDEF0123",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 504.125
+                },
+                {
+                  "baseline": 540.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "456789ABCDEF0123456789ABCDEF012345",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 527.125
+                },
+                {
+                  "baseline": 563.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "6789ABCDEF0123456789ABCDEF01234567",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 550.125
+                },
+                {
+                  "baseline": 586.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "89ABCDEF0123456789ABCDEF\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 573.125
+                },
+                {
+                  "baseline": 609.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 596.125
+                },
+                {
+                  "baseline": 632.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "gamma delta alpha beta gamma delta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 619.125
+                },
+                {
+                  "baseline": 655.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 642.125
+                },
+                {
+                  "baseline": 678.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "gamma delta alpha beta gamma delta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 665.125
+                },
+                {
+                  "baseline": 701.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 688.125
+                }
+              ],
+              "sourceDisplay": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "tail": -53
+            }
+          ],
+          "events": {
+            "contextCommand": true,
+            "ink": {
+              "firstColorY": 2,
+              "inkHeight": 258,
+              "inkWidth": 315,
+              "lastColorY": 259.5,
+              "paper": "#403838"
+            },
+            "offsetHorizontal": [
+              0,
+              431.125
+            ],
+            "offsetInitial": [
+              0,
+              431.125
+            ],
+            "offsetVertical": [
+              0,
+              521.125
+            ],
+            "readingFocus": true,
+            "selectedCopy": true,
+            "selectionHeld": true,
+            "tab": "TeXeed.AI.ReplyTimestamp",
+            "unselectedCopy": false
+          },
+          "hasHorizontalRail": false,
+          "landmarks": {
+            "丁段在超长": [
+              {
+                "baseline": 765.25,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丁段在超长行之后，引用之前。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 739.125
+              }
+            ],
+            "丙段位于": [
+              {
+                "baseline": 455.125,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丙段位于两种代码示例之间。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 429
+              }
+            ],
+            "乙段在短": [
+              {
+                "baseline": 205.875,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "乙段在短 TeX 围栏后，也在 Python 围",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 182.75
+              },
+              {
+                "baseline": 237,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "栏前。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 210.875
+              }
+            ],
+            "引用 Acme": [
+              {
+                "baseline": 800.375,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用 Acme 42，核对左边与基线。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 777.25
+              }
+            ],
+            "引用第二段": [
+              {
+                "baseline": 856.625,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用第二段，核对块底与段距。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 833.5
+              }
+            ],
+            "戊段在引用": [
+              {
+                "baseline": 897.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "戊段在引用之后。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 871.625
+              }
+            ],
+            "甲段在代码前": [
+              {
+                "baseline": 102.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "甲段在代码前，正文 AbC 123。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 79.625
+              }
+            ]
+          },
+          "pane": 450,
+          "portX": 0
+        },
+        {
+          "blocks": [
+            {
+              "after": [
+                {
+                  "baseline": 182.75,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.749
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 102.75,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "甲段在代码前，正文 AbC 123。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 79.625
+                }
+              ],
+              "contextCopy": "\\frac{1}{2}+x",
+              "copy": "\\frac{1}{2}+x\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 144.737,
+                  "font": "CascadiaMono-Regular",
+                  "h": 51,
+                  "pt": 14,
+                  "text": "\\frac{1}{2}+x\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 117.75
+                }
+              ],
+              "sourceDisplay": "\\frac{1}{2}+x\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 400.875,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.874
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 205.875,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.75
+                }
+              ],
+              "contextCopy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end",
+              "copy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 247.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "def total(a, b):\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 220.875
+                },
+                {
+                  "baseline": 270.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    result = a + b\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 257.875
+                },
+                {
+                  "baseline": 293.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 280.875
+                },
+                {
+                  "baseline": 316.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    return result\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 303.875
+                },
+                {
+                  "baseline": 339.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 326.875
+                },
+                {
+                  "baseline": 362.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "# end\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 349.875
+                }
+              ],
+              "sourceDisplay": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 573,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 572.999
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 427,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "丙段位于两种代码示例之间。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.875
+                }
+              ],
+              "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "copy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 465.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF012345",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 439
+                },
+                {
+                  "baseline": 488.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "6789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 476
+                },
+                {
+                  "baseline": 511.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma ",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 499
+                },
+                {
+                  "baseline": 534.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 522
+                }
+              ],
+              "sourceDisplay": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "tail": -53
+            }
+          ],
+          "events": {
+            "contextCommand": true,
+            "ink": {
+              "firstColorY": 2,
+              "inkHeight": 120,
+              "inkWidth": 741,
+              "lastColorY": 121.5,
+              "paper": "#403838"
+            },
+            "offsetHorizontal": [
+              0,
+              326.5
+            ],
+            "offsetInitial": [
+              0,
+              326.5
+            ],
+            "offsetVertical": [
+              0,
+              350.5
+            ],
+            "readingFocus": true,
+            "selectedCopy": true,
+            "selectionHeld": true,
+            "tab": "TeXeed.AI.ReplyTimestamp",
+            "unselectedCopy": false
+          },
+          "hasHorizontalRail": false,
+          "landmarks": {
+            "丁段在超长": [
+              {
+                "baseline": 599.125,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丁段在超长行之后，引用之前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 573
+              }
+            ],
+            "丙段位于": [
+              {
+                "baseline": 427,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丙段位于两种代码示例之间。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 400.875
+              }
+            ],
+            "乙段在短": [
+              {
+                "baseline": 205.875,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 182.75
+              }
+            ],
+            "引用 Acme": [
+              {
+                "baseline": 634.25,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用 Acme 42，核对左边与基线。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 611.125
+              }
+            ],
+            "引用第二段": [
+              {
+                "baseline": 690.5,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用第二段，核对块底与段距。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 667.375
+              }
+            ],
+            "戊段在引用": [
+              {
+                "baseline": 731.625,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "戊段在引用之后。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 705.5
+              }
+            ],
+            "甲段在代码前": [
+              {
+                "baseline": 102.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "甲段在代码前，正文 AbC 123。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 79.625
+              }
+            ]
+          },
+          "pane": 876,
+          "portX": 0
+        }
+      ],
+      "loadedMs": 987.87225,
+      "netHeapBytes": 6696160,
+      "resizeMs": 454.011625,
+      "visibleControls": 21
+    },
+    "light": {
+      "captures": [
+        {
+          "blocks": [
+            {
+              "after": [
+                {
+                  "baseline": 182.75,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.749
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 102.75,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "甲段在代码前，正文 AbC 123。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 79.625
+                }
+              ],
+              "contextCopy": "\\frac{1}{2}+x",
+              "copy": "\\frac{1}{2}+x\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 144.737,
+                  "font": "CascadiaMono-Regular",
+                  "h": 51,
+                  "pt": 14,
+                  "text": "\\frac{1}{2}+x\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 117.75
+                }
+              ],
+              "sourceDisplay": "\\frac{1}{2}+x\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 400.875,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.874
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 205.875,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.75
+                }
+              ],
+              "contextCopy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end",
+              "copy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 247.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "def total(a, b):\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 220.875
+                },
+                {
+                  "baseline": 270.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    result = a + b\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 257.875
+                },
+                {
+                  "baseline": 293.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 280.875
+                },
+                {
+                  "baseline": 316.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    return result\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 303.875
+                },
+                {
+                  "baseline": 339.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 326.875
+                },
+                {
+                  "baseline": 362.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "# end\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 349.875
+                }
+              ],
+              "sourceDisplay": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 573,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 572.999
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 427,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "丙段位于两种代码示例之间。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.875
+                }
+              ],
+              "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "copy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 465.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF012345",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 439
+                },
+                {
+                  "baseline": 488.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "6789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 476
+                },
+                {
+                  "baseline": 511.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma ",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 499
+                },
+                {
+                  "baseline": 534.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 522
+                }
+              ],
+              "sourceDisplay": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "tail": -53
+            }
+          ],
+          "events": {
+            "contextCommand": true,
+            "ink": {
+              "firstColorY": 2,
+              "inkHeight": 120,
+              "inkWidth": 741,
+              "lastColorY": 121.5,
+              "paper": "#EAEEF2"
+            },
+            "offsetHorizontal": [
+              0,
+              326
+            ],
+            "offsetInitial": [
+              0,
+              326
+            ],
+            "offsetVertical": [
+              0,
+              350
+            ],
+            "readingFocus": true,
+            "selectedCopy": true,
+            "selectionHeld": true,
+            "tab": "TeXeed.AI.ReplyTimestamp",
+            "unselectedCopy": false
+          },
+          "hasHorizontalRail": false,
+          "landmarks": {
+            "丁段在超长": [
+              {
+                "baseline": 599.125,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丁段在超长行之后，引用之前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 573
+              }
+            ],
+            "丙段位于": [
+              {
+                "baseline": 427,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丙段位于两种代码示例之间。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 400.875
+              }
+            ],
+            "乙段在短": [
+              {
+                "baseline": 205.875,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 182.75
+              }
+            ],
+            "引用 Acme": [
+              {
+                "baseline": 634.25,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用 Acme 42，核对左边与基线。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 611.125
+              }
+            ],
+            "引用第二段": [
+              {
+                "baseline": 690.5,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用第二段，核对块底与段距。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 667.375
+              }
+            ],
+            "戊段在引用": [
+              {
+                "baseline": 731.625,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "戊段在引用之后。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 705.5
+              }
+            ],
+            "甲段在代码前": [
+              {
+                "baseline": 102.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "甲段在代码前，正文 AbC 123。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 79.625
+              }
+            ]
+          },
+          "pane": 876,
+          "portX": 0
+        },
+        {
+          "blocks": [
+            {
+              "after": [
+                {
+                  "baseline": 182.75,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 398,
+                  "x": 48,
+                  "y": 182.749
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 102.75,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "甲段在代码前，正文 AbC 123。\n",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 79.625
+                }
+              ],
+              "contextCopy": "\\frac{1}{2}+x",
+              "copy": "\\frac{1}{2}+x\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 144.737,
+                  "font": "CascadiaMono-Regular",
+                  "h": 51,
+                  "pt": 14,
+                  "text": "\\frac{1}{2}+x\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 117.75
+                }
+              ],
+              "sourceDisplay": "\\frac{1}{2}+x\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 429,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 398,
+                  "x": 48,
+                  "y": 428.999
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 205.875,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "乙段在短 TeX 围栏后，也在 Python 围",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 182.75
+                },
+                {
+                  "baseline": 237,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "栏前。\n",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 210.875
+                }
+              ],
+              "contextCopy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end",
+              "copy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 275.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "def total(a, b):\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 249
+                },
+                {
+                  "baseline": 298.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    result = a + b\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 286
+                },
+                {
+                  "baseline": 321.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 309
+                },
+                {
+                  "baseline": 344.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    return result\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 332
+                },
+                {
+                  "baseline": 367.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 355
+                },
+                {
+                  "baseline": 390.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "# end\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 378
+                }
+              ],
+              "sourceDisplay": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 739.125,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 398,
+                  "x": 48,
+                  "y": 739.124
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 455.125,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "丙段位于两种代码示例之间。\n",
+                  "usedHeight": 28.125,
+                  "w": 398,
+                  "x": 48,
+                  "y": 429
+                }
+              ],
+              "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "copy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 494.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "0123456789ABCDEF0123456789ABCDEF01",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 467.125
+                },
+                {
+                  "baseline": 517.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "23456789ABCDEF0123456789ABCDEF0123",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 504.125
+                },
+                {
+                  "baseline": 540.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "456789ABCDEF0123456789ABCDEF012345",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 527.125
+                },
+                {
+                  "baseline": 563.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "6789ABCDEF0123456789ABCDEF01234567",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 550.125
+                },
+                {
+                  "baseline": 586.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "89ABCDEF0123456789ABCDEF\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 573.125
+                },
+                {
+                  "baseline": 609.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 596.125
+                },
+                {
+                  "baseline": 632.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "gamma delta alpha beta gamma delta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 619.125
+                },
+                {
+                  "baseline": 655.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 642.125
+                },
+                {
+                  "baseline": 678.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "gamma delta alpha beta gamma delta ",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 665.125
+                },
+                {
+                  "baseline": 701.112,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta\n",
+                  "usedHeight": 23,
+                  "w": 398,
+                  "x": 62,
+                  "y": 688.125
+                }
+              ],
+              "sourceDisplay": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "tail": -53
+            }
+          ],
+          "events": {
+            "contextCommand": true,
+            "ink": {
+              "firstColorY": 2,
+              "inkHeight": 258,
+              "inkWidth": 315,
+              "lastColorY": 259.5,
+              "paper": "#EAEEF2"
+            },
+            "offsetHorizontal": [
+              0,
+              431.125
+            ],
+            "offsetInitial": [
+              0,
+              431.125
+            ],
+            "offsetVertical": [
+              0,
+              521.125
+            ],
+            "readingFocus": true,
+            "selectedCopy": true,
+            "selectionHeld": true,
+            "tab": "TeXeed.AI.ReplyTimestamp",
+            "unselectedCopy": false
+          },
+          "hasHorizontalRail": false,
+          "landmarks": {
+            "丁段在超长": [
+              {
+                "baseline": 765.25,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丁段在超长行之后，引用之前。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 739.125
+              }
+            ],
+            "丙段位于": [
+              {
+                "baseline": 455.125,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丙段位于两种代码示例之间。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 429
+              }
+            ],
+            "乙段在短": [
+              {
+                "baseline": 205.875,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "乙段在短 TeX 围栏后，也在 Python 围",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 182.75
+              },
+              {
+                "baseline": 237,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "栏前。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 210.875
+              }
+            ],
+            "引用 Acme": [
+              {
+                "baseline": 800.375,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用 Acme 42，核对左边与基线。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 777.25
+              }
+            ],
+            "引用第二段": [
+              {
+                "baseline": 856.625,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用第二段，核对块底与段距。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 833.5
+              }
+            ],
+            "戊段在引用": [
+              {
+                "baseline": 897.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "戊段在引用之后。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 871.625
+              }
+            ],
+            "甲段在代码前": [
+              {
+                "baseline": 102.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "甲段在代码前，正文 AbC 123。\n",
+                "usedHeight": 28.125,
+                "w": 398,
+                "x": 48,
+                "y": 79.625
+              }
+            ]
+          },
+          "pane": 450,
+          "portX": 0
+        },
+        {
+          "blocks": [
+            {
+              "after": [
+                {
+                  "baseline": 182.75,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.749
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 102.75,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "甲段在代码前，正文 AbC 123。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 79.625
+                }
+              ],
+              "contextCopy": "\\frac{1}{2}+x",
+              "copy": "\\frac{1}{2}+x\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 144.737,
+                  "font": "CascadiaMono-Regular",
+                  "h": 51,
+                  "pt": 14,
+                  "text": "\\frac{1}{2}+x\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 117.75
+                }
+              ],
+              "sourceDisplay": "\\frac{1}{2}+x\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 400.875,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.874
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 205.875,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 182.75
+                }
+              ],
+              "contextCopy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end",
+              "copy": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 247.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "def total(a, b):\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 220.875
+                },
+                {
+                  "baseline": 270.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    result = a + b\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 257.875
+                },
+                {
+                  "baseline": 293.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 280.875
+                },
+                {
+                  "baseline": 316.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "    return result\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 303.875
+                },
+                {
+                  "baseline": 339.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 326.875
+                },
+                {
+                  "baseline": 362.862,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "# end\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 349.875
+                }
+              ],
+              "sourceDisplay": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end\n",
+              "tail": -53
+            },
+            {
+              "after": [
+                {
+                  "baseline": 573,
+                  "font": "IBMPlexSans",
+                  "h": 0.001,
+                  "pt": 18,
+                  "text": "\n",
+                  "usedHeight": 0.001,
+                  "w": 824,
+                  "x": 48,
+                  "y": 572.999
+                }
+              ],
+              "before": [
+                {
+                  "baseline": 427,
+                  "font": "HiraginoSansGB-W3",
+                  "h": 28.125,
+                  "pt": 18,
+                  "text": "丙段位于两种代码示例之间。\n",
+                  "usedHeight": 28.125,
+                  "w": 824,
+                  "x": 48,
+                  "y": 400.875
+                }
+              ],
+              "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "copy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "firstPad": 14,
+              "head": 58,
+              "lines": [
+                {
+                  "baseline": 465.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF012345",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 439
+                },
+                {
+                  "baseline": 488.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "6789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 476
+                },
+                {
+                  "baseline": 511.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 23,
+                  "pt": 14,
+                  "text": "alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma ",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 499
+                },
+                {
+                  "baseline": 534.987,
+                  "font": "CascadiaMono-Regular",
+                  "h": 37,
+                  "pt": 14,
+                  "text": "delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+                  "usedHeight": 23,
+                  "w": 824,
+                  "x": 62,
+                  "y": 522
+                }
+              ],
+              "sourceDisplay": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta\n",
+              "tail": -53
+            }
+          ],
+          "events": {
+            "contextCommand": true,
+            "ink": {
+              "firstColorY": 2,
+              "inkHeight": 120,
+              "inkWidth": 741,
+              "lastColorY": 121.5,
+              "paper": "#EAEEF2"
+            },
+            "offsetHorizontal": [
+              0,
+              326.5
+            ],
+            "offsetInitial": [
+              0,
+              326.5
+            ],
+            "offsetVertical": [
+              0,
+              350.5
+            ],
+            "readingFocus": true,
+            "selectedCopy": true,
+            "selectionHeld": true,
+            "tab": "TeXeed.AI.ReplyTimestamp",
+            "unselectedCopy": false
+          },
+          "hasHorizontalRail": false,
+          "landmarks": {
+            "丁段在超长": [
+              {
+                "baseline": 599.125,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丁段在超长行之后，引用之前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 573
+              }
+            ],
+            "丙段位于": [
+              {
+                "baseline": 427,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "丙段位于两种代码示例之间。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 400.875
+              }
+            ],
+            "乙段在短": [
+              {
+                "baseline": 205.875,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "乙段在短 TeX 围栏后，也在 Python 围栏前。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 182.75
+              }
+            ],
+            "引用 Acme": [
+              {
+                "baseline": 634.25,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用 Acme 42，核对左边与基线。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 611.125
+              }
+            ],
+            "引用第二段": [
+              {
+                "baseline": 690.5,
+                "font": "IBMPlexSans",
+                "h": 28.125,
+                "pt": 18,
+                "text": "> 引用第二段，核对块底与段距。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 667.375
+              }
+            ],
+            "戊段在引用": [
+              {
+                "baseline": 731.625,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "戊段在引用之后。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 705.5
+              }
+            ],
+            "甲段在代码前": [
+              {
+                "baseline": 102.75,
+                "font": "HiraginoSansGB-W3",
+                "h": 28.125,
+                "pt": 18,
+                "text": "甲段在代码前，正文 AbC 123。\n",
+                "usedHeight": 28.125,
+                "w": 824,
+                "x": 48,
+                "y": 79.625
+              }
+            ]
+          },
+          "pane": 876,
+          "portX": 0
+        }
+      ],
+      "loadedMs": 452.407334,
+      "netHeapBytes": 6674480,
+      "resizeMs": 466.858291,
+      "visibleControls": 21
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "loadedMs": 432.655375,
+        "resizeMs": 472.057125,
+        "netHeapBytes": 6288896,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 433.463667,
+        "resizeMs": 464.92091700000003,
+        "netHeapBytes": 6270416,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 435.640292,
+        "resizeMs": 458.878543,
+        "netHeapBytes": 6259712,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 439.467375,
+        "resizeMs": 479.251668,
+        "netHeapBytes": 6322944,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 432.448583,
+        "resizeMs": 469.167458,
+        "netHeapBytes": 6282992,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 485.432791,
+        "resizeMs": 474.369958,
+        "netHeapBytes": 6296112,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 450.808583,
+        "resizeMs": 474.416374,
+        "netHeapBytes": 6424240,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 450.318541,
+        "resizeMs": 469.44241500000004,
+        "netHeapBytes": 6059664,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 453.857459,
+        "resizeMs": 460.486166,
+        "netHeapBytes": 6024528,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 442.865083,
+        "resizeMs": 464.92150000000004,
+        "netHeapBytes": 6109328,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 432.665791,
+        "resizeMs": 472.0001659999999,
+        "netHeapBytes": 6384048,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 440.41775,
+        "resizeMs": 474.19208299999997,
+        "netHeapBytes": 6284704,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 465.103,
+        "resizeMs": 481.06,
+        "netHeapBytes": 6315248,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 453.439958,
+        "resizeMs": 472.372125,
+        "netHeapBytes": 6284688,
+        "visibleControls": 22
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadedMs": 3.827083000000016,
+    "resizeMs": 2.1919170000000463,
+    "netHeapBytes": -13120,
+    "visibleControls": 0
+  }
+}

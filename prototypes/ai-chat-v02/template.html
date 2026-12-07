@@ -297,6 +297,11 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 :is(.answer,.passage,.rich-text,.sent-summary) code { font:14px/normal var(--code-font); background:var(--panel); padding:var(--inline-code-padding); border-radius:4px; box-decoration-break:clone; -webkit-box-decoration-break:clone; overflow-wrap:anywhere; white-space:break-spaces }
 :is(.answer,.passage,.rich-text) pre { font:16px/25px var(--code-font); white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; background:var(--question); padding:12px 14px; margin:10px 0 16px; border-radius:5px }
 :is(.answer,.passage,.rich-text) pre code { font:inherit; white-space:inherit; background:none; padding:0; border-radius:0; box-decoration-break:slice; -webkit-box-decoration-break:slice }
+.answer .passage-body > pre { margin:0; padding:14px; border-radius:8px; overflow:clip;
+  white-space:pre-wrap; overflow-wrap:break-word; font:14px/23px var(--code-font);
+  background:var(--ordinary-table-header,#403838); font-feature-settings:normal }
+.answer .passage-body > pre > code { position:relative; top:-3px }
+.answer>.passage:has(>.passage-body>pre):not(:last-child) { margin-bottom:14px }
 code .file-link { font:inherit; background:none; padding:0; border:0 }
 .table-wrap { max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; margin:12px 0 18px }
 .table-wrap:focus-visible { outline:1px solid var(--focus); outline-offset:2px }

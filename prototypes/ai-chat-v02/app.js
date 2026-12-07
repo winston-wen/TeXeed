@@ -861,8 +861,10 @@ function targetContext(target,event,selectMedia=true){
     tableEndpoint=readingTableEndpoint(endBody,r.endContainer,r.endOffset);}
   }
  }
- const unit=media?.matches('table')?media:target.closest('p,li,blockquote,h1,h2,h3,h4,h5,h6,.equation')||body;
- const cell=target.closest('td,th');let paragraph=cell?(cell.querySelector('input,textarea,select')?.value??serializeReadingClipboard(cell,false)):media?.matches('table')?[...media.rows].map(row=>[...row.cells].map(cell=>cell.querySelector('input,textarea,select')?.value??serializeReadingClipboard(cell,false)).join('\t')).join('\n'):serializeReadingClipboard(unit,false);if(!paragraph&&media?.matches('img'))paragraph=media.alt||'图片';
+ const unit=media?.matches('table')?media:target.closest('pre,p,li,blockquote,h1,h2,h3,h4,h5,h6,.equation')||body;
+ const cell=target.closest('td,th');
+ const fenced=unit?.matches('pre')?(unit.querySelector('code')||unit).textContent.replace(/\r?\n$/,''):null;
+ let paragraph=fenced??(cell?(cell.querySelector('input,textarea,select')?.value??serializeReadingClipboard(cell,false)):media?.matches('table')?[...media.rows].map(row=>[...row.cells].map(cell=>cell.querySelector('input,textarea,select')?.value??serializeReadingClipboard(cell,false)).join('\t')).join('\n'):serializeReadingClipboard(unit,false));if(!paragraph&&media?.matches('img'))paragraph=media.alt||'图片';
  if(!selected&&media&&selectMedia){
   quote=serialize(media).trim();
   copyQuote=serializeReadingClipboard(media);
