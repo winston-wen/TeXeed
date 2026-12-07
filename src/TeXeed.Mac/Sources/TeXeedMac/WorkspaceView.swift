@@ -1396,6 +1396,12 @@ enum WorkspaceTabLocation: Hashable {
 
     func restoreBaseSplitLeftFraction(_ saved: Double?) { split.restoreLeftFraction(saved) }
 
+    func focusBaseDivider() -> Bool {
+        guard !split.grip.isHiddenOrHasHiddenAncestor else { return false }
+        return window?.makeFirstResponder(split.grip) == true
+    }
+
+
     func restoreSidebar(visible: Bool, width: Double?) {
         if showsSidebar != visible { setSidebar(visible, notify: false) }
         expandedSidebarWidth = width.flatMap { $0.isFinite ? min(1000, max(Self.sidebarMinimum, $0)) : nil } ?? 294

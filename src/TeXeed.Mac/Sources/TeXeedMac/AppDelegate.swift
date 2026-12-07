@@ -369,6 +369,7 @@ import UniformTypeIdentifiers
             return Set(conversationOrder).union(retiringConversations.keys)
         }
         aiHistoryPane.onOpenConversation = { [weak self] id in self?.openAIConversation(id) }
+        aiHistoryPane.onFocusAfterPaging = { [weak self] in self?.workspace.focusBaseDivider() ?? false }
         aiHistoryPane.beforeMutation = { [weak self] in
             guard let self, let root = state.entry?.project.root else { return }
             try await flushAIHistoryWrites(root: root)
@@ -2468,6 +2469,7 @@ import UniformTypeIdentifiers
         requestBaseSelection(Self.aiHistoryTab)
         update()
         aiHistoryPane.show(root: root)
+        aiHistoryPane.focusSearch()
         queueViewPersistence()
     }
 

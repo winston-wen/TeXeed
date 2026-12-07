@@ -1,0 +1,462 @@
+[
+  {
+    "Id": "fixture-0",
+    "Title": "01 正在打开",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:59:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-0-turn",
+        "Question": "当前打开的会话也含 needle42。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:59:00+08:00",
+        "SentAt": "2026-12-07T08:59:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:59:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-1",
+    "Title": "02 Needle42 标题命中",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:58:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-1-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:58:00+08:00",
+        "SentAt": "2026-12-07T08:58:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:58:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-2",
+    "Title": "03 提问命中",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:57:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-2-turn",
+        "Question": "请定位 needle42 问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:57:00+08:00",
+        "SentAt": "2026-12-07T08:57:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:57:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-3",
+    "Title": "04 回答命中",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:56:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-3-turn",
+        "Question": "普通合成问题。",
+        "Answer": "答案包含 needle42。",
+        "CreatedAt": "2026-12-07T08:56:00+08:00",
+        "SentAt": "2026-12-07T08:56:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:56:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-4",
+    "Title": "05 草稿未发",
+    "Draft": "needle42 draft-only",
+    "UpdatedAt": "2026-12-07T08:55:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-5",
+    "Title": "06 空会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:54:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-6",
+    "Title": "07 可改名",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:53:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-6-turn",
+        "Question": "合成改名问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:53:00+08:00",
+        "SentAt": "2026-12-07T08:53:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:53:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-7",
+    "Title": "08 仅供删除",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:52:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-7-turn",
+        "Question": "合成删除问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:52:00+08:00",
+        "SentAt": "2026-12-07T08:52:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:52:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-8",
+    "Title": "09 单击打开",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:51:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-8-turn",
+        "Question": "合成打开问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:51:00+08:00",
+        "SentAt": "2026-12-07T08:51:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:51:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-9",
+    "Title": "10 加长标题核对窄栏省略号与打开状态标签占据空间以及搜索栏缩窄后的真实位置",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:50:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-9-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:50:00+08:00",
+        "SentAt": "2026-12-07T08:50:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:50:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-10",
+    "Title": "11 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:49:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-10-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:49:00+08:00",
+        "SentAt": "2026-12-07T08:49:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:49:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-11",
+    "Title": "12 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:48:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-11-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:48:00+08:00",
+        "SentAt": "2026-12-07T08:48:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:48:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-12",
+    "Title": "13 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:47:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-12-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:47:00+08:00",
+        "SentAt": "2026-12-07T08:47:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:47:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-13",
+    "Title": "14 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:46:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-13-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:46:00+08:00",
+        "SentAt": "2026-12-07T08:46:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:46:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-14",
+    "Title": "15 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:45:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-14-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:45:00+08:00",
+        "SentAt": "2026-12-07T08:45:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:45:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-15",
+    "Title": "16 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:44:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-15-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:44:00+08:00",
+        "SentAt": "2026-12-07T08:44:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:44:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-16",
+    "Title": "17 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:43:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-16-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:43:00+08:00",
+        "SentAt": "2026-12-07T08:43:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:43:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-17",
+    "Title": "18 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:42:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-17-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:42:00+08:00",
+        "SentAt": "2026-12-07T08:42:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:42:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-18",
+    "Title": "19 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:41:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-18-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:41:00+08:00",
+        "SentAt": "2026-12-07T08:41:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:41:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  },
+  {
+    "Id": "fixture-19",
+    "Title": "20 普通合成会话",
+    "Draft": "",
+    "UpdatedAt": "2026-12-07T08:40:00+08:00",
+    "Permission": 0,
+    "ParentConversationId": null,
+    "FutureConversation": {
+      "preserve": true
+    },
+    "Entries": [],
+    "Turns": [
+      {
+        "Id": "fixture-19-turn",
+        "Question": "普通合成问题。",
+        "Answer": "普通合成回答。",
+        "CreatedAt": "2026-12-07T08:40:00+08:00",
+        "SentAt": "2026-12-07T08:40:00+08:00",
+        "Segments": [],
+        "AnsweredAt": "2026-12-07T08:40:04+08:00"
+      }
+    ],
+    "LastSentAt": null
+  }
+]

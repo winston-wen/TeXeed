@@ -275,6 +275,17 @@ class TeXeedWindow: NSWindow {
            (firstResponder as? TeXeedWorkspaceResizeCapture)?.capturesWorkspaceResize == true { return }
         if captionMenu?.handle(event) == true { return }
         if event.type == .keyDown {
+            if event.keyCode == 48 {
+                var target = firstResponder as? NSView
+                if let editor = target as? NSTextView, editor.isFieldEditor { target = editor.delegate as? NSView }
+                while let view = target {
+                    if let history = view as? AIHistoryView {
+                        if history.handleNavigation(event) { return }
+                        break
+                    }
+                    target = view.superview
+                }
+            }
             if onKeyDown?(event) == true { return }
             if event.keyCode == 53, onCancelPointerGesture?() == true { return }
         }

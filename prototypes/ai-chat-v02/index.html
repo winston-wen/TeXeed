@@ -578,27 +578,51 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
   border:0; border-radius:0; background:transparent; color:var(--ink); outline:none }
 #options button.command-hot { background:#4b4242 }
 #options hr { height:1px; margin:2px 0 2px 30px; border:0; background:#d7d7d7 }
-.history { min-height:0; display:grid; grid-template-rows:auto auto auto minmax(0,1fr) auto; gap:10px; padding:22px; overflow:hidden }
-.history input { margin:0; border:1px solid var(--guide); font:13px var(--sans); width:auto; background:var(--sidebar) }
-.history-search-row { display:flex; gap:8px }
-.history-search-row input { min-width:0; flex:1; padding:7px 9px }
-.history button { font:13px var(--sans); padding:5px 9px; border:1px solid var(--line) }
-.history-tools { display:flex; align-items:center; gap:4px }
-.history-tools #history-selected { margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap }
-.history-hint { font:12px/1.5 var(--sans); color:var(--muted); margin:0 }
+[data-theme="light"] .history { --history-bg:#fff; --history-line:#d0d7de; --history-input:#f6f8fa; --history-ink:#1f2328;
+  --history-muted:#656d76; --history-accent:#0969da; --history-hover:#ddf4ff }
+.history { --history-bg:#2c2525; --history-line:#403838; --history-input:#211c1c; --history-ink:#fff1f3;
+  --history-muted:#c3b7b8; --history-accent:#f9cc6c; --history-hover:#4b4242; color:var(--history-ink); background:var(--history-bg); min-height:0; display:grid; grid-template-rows:30.25px 33.29px auto minmax(0,1fr) 33.29px; padding:18px; overflow:hidden }
+.history-search-row { display:flex; gap:8px; margin-bottom:10px; height:30.25px }
+.history input:not([type=checkbox]) { min-width:0; margin:0; border:1px solid var(--history-line); border-radius:0; font:13px var(--code-font); color:var(--history-ink); background:var(--history-input); padding:6px 8px; box-sizing:border-box }
+.history input:not([type=checkbox]):focus { outline:0; border-color:#569de5 }
+.history-search-row input { flex:1 }
+.history button { display:flex; align-items:center; justify-content:center; font:13px/17.29px var(--sans);
+  padding:7px 13px; border:1px solid var(--history-line); border-radius:4px; color:var(--history-ink); background:none; height:33.29px; white-space:nowrap; margin:0 3px }
+.history button:hover:not(:disabled) { background:var(--history-hover) }
+.history button:active:not(:disabled) { opacity:.7 }
+.history button:disabled { opacity:.4 }
+.history button:focus-visible,.history-title:focus-visible,#history-list:focus-visible { outline:1px dashed var(--history-muted); outline-offset:-2px }
+.history button[disabled],.history input[disabled] { cursor:default }
+#history-search-button { padding:4px; height:30.25px; width:30px; margin:0; flex:none }
+#history-search-button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5 }
+.history-tools { display:flex; align-items:center; height:33.29px; margin-top:10px }
+.history-tools #history-selected { margin-left:auto; color:var(--history-muted); font:13px/17.29px var(--sans); white-space:nowrap }
+#history-refresh,#history-all { width:54px }
+#history-clear,#history-delete { width:80px }
+.history-hint { font:11px/14.63px var(--sans); color:var(--history-muted); margin:18px 0 6px }
 #history-viewport { min-height:0; display:block; overflow:hidden }
 #history-list { height:100%; min-height:0; overflow:hidden }
-.history-row { display:flex; height:36px; min-height:36px; padding:0; gap:8px; align-items:center }
-.history-row:hover { background:var(--question) }
-.history-row.active { color:var(--accent) }
-.history-row input[type=checkbox] { width:16px; height:16px; flex:none }
-.history-title { font:16px var(--sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; flex:1; min-width:0 }
-.history-title-editor { font:16px var(--sans)!important; min-width:0; flex:1; padding:3px 4px }
-.history-row button { width:30px; padding:3px }
-.history-open-status { font-size:11px; color:var(--muted); white-space:nowrap }
-.history-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font:13px var(--sans) }
-#history-page { width:46px; padding:5px }
-#history-go { margin-left:auto }
+.history-empty { margin:12px 0 0 12px; height:calc(100% - 12px); color:var(--history-muted); font:13px/17.29px var(--sans) }
+.history-row { display:grid; grid-template-columns:28px minmax(0,1fr) auto auto; height:36px; align-items:center }
+.history-row.active .history-title { color:var(--history-accent) }
+.history-row input[type=checkbox] { appearance:none; width:28px; height:14px; margin:0; position:relative; color:inherit;
+  border:0; background:transparent; cursor:pointer }
+.history-row input[type=checkbox]::before { content:""; position:absolute; width:13px; height:13px; top:.5px; left:0; border:1px solid var(--history-line) }
+.history-row input[type=checkbox]:checked::after { content:''; position:absolute; width:6px; height:3px;
+  top:2px; left:2px; transform:rotate(-45deg); border:solid currentColor; border-width:0 0 2px 2px }
+.history-row input[type=checkbox]:disabled { opacity:.4 }
+.history-title { grid-column:2; font:16px/21.28px var(--sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; min-width:0 }
+.history .history-title-editor { grid-column:2; grid-row:1; align-self:start; height:32px; min-height:0; font-size:16px!important; margin:2px 4px 2px 0!important }
+.history button.history-accept { grid-column:4; grid-row:1; width:30px; height:36px; margin:0; padding:0 13px; overflow:hidden }
+.history-accept span { width:2px; display:flex; justify-content:center; overflow:hidden; flex:none }
+.history-open-status { grid-column:3; grid-row:1; width:33px; margin:0 4px 0 8px; font:11px/14.63px var(--sans); color:var(--history-muted); white-space:nowrap }
+.history-pagination { display:flex; align-items:center; font:13px/17.29px var(--sans); height:33.29px; align-self:end }
+#history-viewport { margin-bottom:10px }
+.history #history-page { width:46px; height:33.29px; margin:0 6px }
+#history-count { white-space:nowrap }
+.history-page-actions { display:flex; flex-direction:row-reverse; margin-left:auto }
+#history-next,#history-prev { width:39.217px }
+#history-go { width:41px }
 .closed { padding:24px; color:var(--muted) }
 dialog { background:var(--bg); color:var(--ink); border:1px solid var(--guide); max-width:calc(100vw - 32px); width:720px; max-height:85vh; padding:20px; border-radius:8px }
 dialog::backdrop { background:#0007 }
@@ -630,9 +654,6 @@ dialog textarea { width:100%; height:220px }
  .chat > .status { width:calc(100% - 24px) }
  .margin-notes { right:-28px }
  .bubble { min-width:23px }
- .history { padding:14px }
- .history-tools button { padding:5px 6px }
- .history-tools #history-selected { font-size:11px }
 }
 @media(max-width:380px) {
  .composer-toolbar #model { max-width:134px }
@@ -732,11 +753,11 @@ dialog textarea { width:100%; height:220px }
  </section>
  <div class="closed" id="closed" hidden>AI 对话标签已关闭。<button id="reopen">重新打开</button></div>
 <section hidden class="history" id="history" aria-label="AI 会话历史管理">
- <div class="history-search-row"><input id="history-search" placeholder="搜索标题、问题或回答" aria-label="搜索 AI 历史对话"><button id="history-search-button" aria-label="搜索历史对话">⌕</button></div>
- <div class="history-tools"><button id="history-refresh" aria-label="刷新历史">刷新</button><button id="history-all">全选</button><button id="history-clear">取消选择</button><button id="history-delete" disabled>删除所选</button><span id="history-selected">已选中 0 条</span></div>
- <p class="history-hint">单击标题打开，双击标题改名；已打开的会话需先关闭窗口，才能删除</p>
- <div id="history-viewport"><div id="history-list"></div></div>
- <div class="history-pagination"><button id="history-prev" aria-label="上一页">‹</button><button id="history-next" aria-label="下一页">›</button><span>第</span><input id="history-page" value="1" inputmode="numeric" aria-label="历史页码"><span id="history-count"></span><button id="history-go" aria-label="跳转页码">➜</button></div>
+ <div class="history-search-row"><input id="history-search" title="搜索标题、问题或回答" aria-label="搜索 AI 历史对话"><button id="history-search-button" title="搜索标题、问题或回答" aria-label="搜索历史对话" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 1 0 8 1m5 12 6 6"/></svg></button></div>
+ <div class="history-tools"><button id="history-refresh" title="刷新历史" aria-label="刷新历史">刷新</button><button id="history-all">全选</button><button id="history-clear">取消选择</button><button id="history-delete" disabled>删除所选</button><span id="history-selected">已选中 0 条</span></div>
+ <p class="history-hint">单击标题打开，双击标题改名；已打开的会话须先关闭窗口才能删除</p>
+ <div id="history-viewport"><div id="history-list" role="group" tabindex="0" aria-label="会话列表"></div></div>
+ <div class="history-pagination"><span>第</span><input id="history-page" value="1" inputmode="numeric" aria-label="历史页码"><span id="history-count"></span><div class="history-page-actions"><button id="history-next" title="下一页" aria-label="下一页">→</button><button id="history-prev" title="上一页" aria-label="上一页">←</button><button id="history-go" title="跳转到输入的页码" aria-label="跳转页码">➜</button></div></div>
 </section>
 </main>
 <dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title" aria-describedby="workspace-delete-target">

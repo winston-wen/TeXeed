@@ -59,7 +59,7 @@ private struct AIHistoryNative {
         let visibleCheck = try rowCheck("fixture-0", in: view)
         let checkRect = view.convert(visibleCheck.bounds, from: visibleCheck)
         let titleRect = view.convert(left.bounds, from: left)
-        try check(abs(titleRect.minX - checkRect.maxX - 8) < 1, "The title did not begin next to the checkbox: \(titleRect), \(checkRect)")
+        try check(abs(titleRect.minX - checkRect.minX - 28) < 1, "The title did not begin after the 28-point checkbox column: \(titleRect), \(checkRect)")
         try mouseClick(left, count: 1, in: window)
         try await until("Single click did not open the same conversation ID") { opened == ["fixture-0"] }
         try mouseClick(left, count: 1, in: window)
