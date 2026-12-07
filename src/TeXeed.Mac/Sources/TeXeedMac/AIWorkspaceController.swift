@@ -273,7 +273,6 @@ enum ProjectFileRenameConflict: Error {
         view.onOpenReference = { [weak self] in self?.openReference($0) }
         view.onCitationHistory = { [weak self] in self?.showCitationHistory($0) }
         view.onEditAnswer = { [weak self] in self?.editRevision($0, location: $1) }
-        view.onAIRevise = { [weak self] in self?.askRevisionInstruction($0) }
         view.onRevisionHistory = { [weak self] in self?.showRevisionHistory($0) }
         view.onItemsThemeChanged = { [weak self] in
             guard let self else { return }
@@ -2008,35 +2007,6 @@ enum ProjectFileRenameConflict: Error {
         revisionHistories[id] = history
         history.onClose = { [weak self] in self?.revisionHistories[id] = nil }
         history.open(over: window)
-    }
-
-    private func askRevisionInstruction(_ turn: String) {
-        guard !renamingProjectFile, let root, let id = selectedID, let window, sendTask == nil else { return }
-        let ask = NSAlert()
-        ask.messageText = "请 AI 改这一轮"
-        ask.informativeText = "写下要改的位置和要保留的内容。"
-        ask.addButton(withTitle: "开始改稿")
-        ask.addButton(withTitle: "取消")
-        let instruction = NSTextField(frame: NSRect(x: 0, y: 0, width: 420, height: 28))
-        ask.accessoryView = instruction
-        ask.window.initialFirstResponder = instruction
-        ask.beginTeXeedSheetModal(for: window) { [weak self] answer in
-            guard answer == .alertFirstButtonReturn, let self, !renamingProjectFile else { return }
-            let message = instruction.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !message.isEmpty else { view.showNotice("请输入改稿指令。"); return }
-            view.setActivity("正在准备改稿…", sending: true, pending: message)
-            sendTask = Task { [weak self] in
-                guard let self else { return }
-                defer { sendTask = nil }
-                do {
-                    try await flushAnnotation()
-                    let profiles: AIProfiles = try await Bridge.required(BridgeRequest("aiProfiles"))
-                    guard let profile = profiles.active else { throw BridgeError(message: "请先启用 AI 连接。") }
-                    try await performAIRevision(root: root, conversation: id, turn: turn, instruction: message, profile: profile)
-                } catch is CancellationError { view.setActivity("已停止。", sending: false) }
-                catch { view.setActivity(error.localizedDescription, sending: false) }
-            }
-        }
     }
 
     private func performAIRevision(root: String, conversation id: String, turn: String, instruction: String,

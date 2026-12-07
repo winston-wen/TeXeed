@@ -24,6 +24,7 @@ async function main() {
             c.draft='上游未提交草稿';
             c.permission='完全访问';
             c.entries=[];
+            state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];
             renderConversation();persist();
             return c.id;
         }, fixture);
@@ -59,10 +60,13 @@ async function main() {
         await row.locator('td').first().click({button:'right'});
         await page.locator('#revision-ai').click();
         const dialog=page.getByRole('dialog',{name:'AI 改稿 · 原型模拟'});
-        await dialog.locator('textarea').fill('把「'+before+'」改为「'+after+'」');
-        await dialog.getByRole('button',{name:'提交'}).click();
+        assert.equal(await page.locator('#composer').inputValue(),'请改写第 1 轮：上游未提交草稿');
+        await page.locator('#composer').fill('请改写第 1 轮：把「'+before+'」改为「'+after+'」');
+        await page.locator('#send').click();
         await dialog.waitFor({state:'hidden'});
-        assert.equal(await target.textContent(),after);
+        assert.equal(await target.textContent(),after,await page.evaluate(()=>JSON.stringify({
+            status:$('status').textContent,draft:current().draft,turns:current().turns.map(t=>[t.question,t.answer.slice(0,70)])
+        })));
         assert.deepEqual(await page.evaluate(()=>current().turns[0].readingRevisions.map(r=>r.author)),['AI']);
 
         const legacy = process.env.TEXEED_LEGACY_TABLE_ORIGIN === '1';
@@ -127,7 +131,7 @@ async function main() {
         console.log(JSON.stringify({legacy,leftCase,returned}));
         assert.ok((leftCase?returned.localX===0:returned.localX>0) && returned.readerX===0 && returned.visibleColumn&&returned.visibleRow&&
                   returned.owner && returned.offset===quote.length,JSON.stringify(returned));
-        assert.equal(await page.locator('#composer').inputValue(),'上游未提交草稿');
+        assert.equal(await page.locator('#composer').inputValue(),'','发送改稿使用主草稿，并在可靠保存后清空');
         assert.equal(await page.locator('#after-source .answer').innerText(),'独立段落保留。');
         assert.equal(await page.locator('#wide-source [data-open-child]').count(),1);
         assert.equal(await page.locator('#wide-source .math[data-tex="x^2"]').count(),1);

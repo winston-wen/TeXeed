@@ -2294,7 +2294,9 @@ function showAnswerMenu(ctx,x,y,centered,target){
 function showReplyFooterMenu(footer,x,y){
  const id=footer.closest('.turn')?.id,turn=current().turns.find(turn=>turn.id===id);
  if(!canReviseTurn(turn))return;
- closePopups();context={turn:id};showContextAt($('reply-footer-menu'),x,y);
+ closePopups();context={turn:id};
+ const menu=$('reply-footer-menu'),focus=document.activeElement;
+ showContextAt(menu,x,y);menu.returnFocus=focus;
 }
 class ReadingKeyboardContextEvent extends MouseEvent {}
 function prepareAnswerContext(e){
@@ -2357,6 +2359,13 @@ $('thread').addEventListener('contextmenu',e=>{
  if(!ctx){if(e.target.closest('.branch-origin-view img'))e.preventDefault();return;}
  e.preventDefault();
  showAnswerMenu(ctx,e.clientX,e.clientY,e instanceof ReadingKeyboardContextEvent,e.target);
+});
+$('thread').addEventListener('mousedown',e=>{
+ if((e.button===2||e.button===0&&e.ctrlKey)&&e.target.closest('.turn-footer:not(.folded)'))e.preventDefault();
+});
+$('reply-footer-menu').addEventListener('pointermove',e=>{
+ const row=e.target.closest('button:enabled');
+ if(row&&document.activeElement!==row)row.focus({preventScroll:true});
 });
 $('reader').addEventListener('keydown',event=>{
  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||

@@ -1,0 +1,31 @@
+{
+  "version":"0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "dpi":192,
+  "paneDip":[876,727],
+  "modelRequests":0,
+  "replyPopup":{
+    "topLeftAtMousePoint":true,
+    "sizeDip":[149.07,85.72],
+    "rows":["整理这一轮","请 AI 改这一轮","编辑历史"],
+    "rowRectsDip":[[5,5,139.07,25.24],[5,30.24,139.07,25.24],[5,55.48,139.07,25.24]],
+    "opensNewPopupHWND":true,
+    "activeWindowInitial":"main",
+    "focusHWNDInitial":"main",
+    "initialChoice":null,
+    "priorComposerKeepsKeyboardFocusInitially":true,
+    "priorMarkdownViewKeepsKeyboardFocusInitially":true,
+    "afterHover":{"activeWindow":"main","focus":"MenuItem:整理这一轮","highlighted":"整理这一轮"},
+    "escapeAfterHover":{"open":false,"focus":"Composer"},
+    "stoppedReplyOpens":false
+  },
+  "prefill":{
+    "targetTurn":2,
+    "draft":"合成草稿甲\n第二行合成资料\n第三行保留「请改写第 8 轮：」",
+    "existingPrefix":"请改写第 4 轮：",
+    "nextDraft":"请改写第 2 轮：合成草稿甲\n第二行合成资料\n第三行保留「请改写第 8 轮：」",
+    "focused":"Composer",
+    "caretIndex":41,
+    "undoOriginalRestored":true,
+    "undoCaretIndex":3
+  }
+}

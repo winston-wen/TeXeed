@@ -381,9 +381,15 @@ async function checkCaretBlink(page,editor,dir){
   await page.locator('#thread [data-open-child="'+child+'"]').click();await page.locator('#branch-origin-return').click();
   assert.equal(await page.locator('#up-p0 .same-turn-link').count(),2);
   assert.deepEqual(await page.evaluate(()=>state.conversations.at(-1).inheritedContext),baseSnapshot);
+  const sendPrefilledRevision=async text=>{
+    const editor=page.locator('#composer'),prior=await editor.inputValue();
+    const target=prior.match(/^请改写第 [0-9]+ 轮：/u)?.[0];assert(target,'menu prefixes the main draft');
+    await editor.fill(target+text);await page.locator('#send').click();
+  };
   await readingAction('up','请 AI 改这一轮');
   const dialog=page.getByRole('dialog',{name:'AI 改稿 · 原型模拟'});
-  await dialog.locator('textarea').fill('帮我把结论写具体');await dialog.getByRole('button',{name:'提交'}).click();
+  assert.equal(await page.locator('#composer').inputValue(),'请改写第 1 轮：我的未发草稿');
+  await sendPrefilledRevision('帮我把结论写具体');
   const decision=page.locator('.decision-question');
   const confirm=decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'确认并继续',exact:true});
   assert.match(await decision.textContent(),/原句/);
@@ -566,18 +572,19 @@ async function checkCaretBlink(page,editor,dir){
       {id:'source-math',question:'定义',answer:'先计算。\n\n$$w=x\\label{eq:old}$$\n\n参见公式 \\eqref{eq:old}。',segments:[]},
       {id:'uses-math',question:'复用',answer:'使用公式 \\eqref{1:eq:old}。',segments:[]},
       {id:'unrelated',question:'其他',answer:'无关。',segments:[]}];
-    current().permission='完全访问';renderConversation();persist();
+    current().permission='完全访问';
+    state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];
+    renderConversation();persist();
   });
   const startAi=()=>readingAction('source-math','请 AI 改这一轮');
   await startAi();
-  await dialog.locator('textarea').fill('把「$$w=x\\label{eq:old}$$」改为「$$\n\\begin{aligned}a&=b\\\\c&=d\\end{aligned}\\label{eq:new}\n$$」');
-  await dialog.getByRole('button',{name:'提交'}).click();
+  await sendPrefilledRevision('把「$$w=x\\label{eq:old}$$」改为「$$\n\\begin{aligned}a&=b\\\\c&=d\\end{aligned}\\label{eq:new}\n$$」');
   assert.equal(await dialog.count(),0,'完全访问直接保存');
   assert.equal(await page.locator('#source-math .equation .katex').count(),1);
   const sources=()=>page.evaluate(()=>current().turns.map(t=>window.turnRevision.snapshot(t)));
   assert.match((await sources())[0],/\\eqref\{eq:new\}/);
   assert.match((await sources())[1],/\\eqref\{1:eq:new\}/);
-  assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>t.readingRevisions?.length??0)),[1,1,0]);
+  assert.deepEqual(await page.evaluate(()=>current().turns.slice(0,3).map(t=>t.readingRevisions?.length??0)),[1,1,0]);
   await editFromFooter(page,'uses-math');
   await page.keyboard.press('Escape');
   assert.match(await page.locator('#uses-math .revision-editor .equation-ref').textContent(),/1:1/);
@@ -585,8 +592,7 @@ async function checkCaretBlink(page,editor,dir){
   await page.locator('#permission').selectOption('执行前询问');
   const askToReplace=async()=>{
     await startAi();
-    await dialog.locator('textarea').fill('把「先计算。」改为「先计算 $w_1$，见公式 \\eqref{eq:new}。」');
-    await dialog.getByRole('button',{name:'提交'}).click();
+    await sendPrefilledRevision('把「先计算。」改为「先计算 $w_1$，见公式 \\eqref{eq:new}。」');
   };
   await askToReplace();await dialog.getByRole('button',{name:'拒绝'}).click();
   assert.doesNotMatch((await sources())[0],/\$w_1\$/);
@@ -594,17 +600,16 @@ async function checkCaretBlink(page,editor,dir){
   assert.equal(await page.locator('#source-math .math[data-display=false] .katex').count(),1);
   await page.reload();
   assert.match((await sources())[0],/\$w_1\$/);
-  assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>t.readingRevisions?.length??0)),[2,1,0]);
+  assert.deepEqual(await page.evaluate(()=>current().turns.slice(0,3).map(t=>t.readingRevisions?.length??0)),[2,1,0]);
   await page.locator('#permission').selectOption('完全访问');
   await startAi();
-  await dialog.locator('textarea').fill('把「\\label{eq:new}」改为「\\tag{17}\\label{eq:new}」');
-  await dialog.getByRole('button',{name:'提交'}).click();
+  await sendPrefilledRevision('把「\\label{eq:new}」改为「\\tag{17}\\label{eq:new}」');
   const cross=page.locator('#uses-math .equation-ref');
   assert.match(await cross.textContent(),/1:17/);
   await cross.click();
   assert.match(await page.locator('#equation-preview .math').getAttribute('data-tex'),/\\tag\{17\}/);
   assert.equal(await page.locator('#equation-preview .katex').count(),1);
-  assert.deepEqual(await page.evaluate(()=>current().turns.map(t=>t.readingRevisions?.length??0)),[3,1,0],
+  assert.deepEqual(await page.evaluate(()=>current().turns.slice(0,3).map(t=>t.readingRevisions?.length??0)),[3,1,0],
     '重排后仅刷新可见跨轮编号和预览，不必写入引用轮');
   await page.evaluate(()=>{
     newConversation();

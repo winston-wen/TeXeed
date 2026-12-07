@@ -128,7 +128,6 @@ enum AIKeychain {
     var onOpenSourceReference: ((AIChatSourceReference) -> Void)?
     var onCitationHistory: ((AIReference) -> Void)?
     var onEditAnswer: ((String, AIRevisionLocation?) -> Void)?
-    var onAIRevise: ((String) -> Void)?
     var onRevisionHistory: ((String) -> Void)?
     private let transcript = AIReadingTextView()
     private let reading: AIWorkspaceReadingScrollView
@@ -4649,7 +4648,8 @@ enum AIKeychain {
             : 0
         list.show(commands, selectedID: nil, anchor: anchor, workspace: self, openedFromMouse: false,
                   commandPoint: screenPoint, readingLayout: .init(width: menu.kind.width + selectionWidth, captionHeight: lineHeight,
-                                                                  centered: centered, locked: menu.kind.isLocked)) { id in
+                                                                  centered: centered, locked: menu.kind.isLocked,
+                                                                  keepsOwnerWindow: menu.kind == .replyTime)) { id in
             guard let item = actions[id] else { return }
             if let action = item.action, item.isEnabled { NSApp.sendAction(action, to: item.target, from: item) }
         }
@@ -4867,7 +4867,20 @@ enum AIKeychain {
     }
 
     @objc private func reviseAnswer(_ sender: NSMenuItem) {
-        if let id = sender.representedObject as? String { onAIRevise?(id) }
+        guard let id = sender.representedObject as? String, let turns = current?.turns,
+              let index = turns.firstIndex(where: { $0.id == id }), canReviseAnswer(turns[index]),
+              composer.isEditable else { return }
+        focusComposer()
+        let prefix = "请改写第 \(index + 1) 轮："
+        if !composer.string.hasPrefix(prefix) {
+            let draft = composer.string as NSString
+            let prior = draft.range(of: "^请改写第 [0-9]+ 轮：", options: .regularExpression)
+            let replace = prior.location == NSNotFound ? NSRange(location: 0, length: 0) : prior
+            composer.replaceDraftPrefix(in: replace, with: prefix)
+        }
+        let end = NSRange(location: (composer.string as NSString).length, length: 0)
+        composer.setSelectedRange(end)
+        composer.scrollRangeToVisible(end)
     }
 
     @objc private func revisionHistory(_ sender: NSMenuItem) {
@@ -6068,6 +6081,21 @@ private extension NSAttributedString.Key {
     func resetDraftUndo() {
         breakUndoCoalescing()
         draftUndo.removeAllActions()
+    }
+
+    func replaceDraftPrefix(in range: NSRange, with prefix: String) {
+        let prior = selectedRange()
+        breakUndoCoalescing()
+        draftUndo.beginUndoGrouping()
+        // NSTextView otherwise restores the replaced range at the beginning,
+        // not the caret the user had before invoking the menu.
+        draftUndo.registerUndo(withTarget: self) { editor in
+            editor.setSelectedRange(prior)
+            editor.scrollRangeToVisible(prior)
+        }
+        insertText(prefix, replacementRange: range)
+        breakUndoCoalescing()
+        draftUndo.endUndoGrouping()
     }
 
     @objc private func undo(_ sender: Any?) {

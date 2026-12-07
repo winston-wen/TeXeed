@@ -34,9 +34,11 @@ async function openWriter(page){
   await page.locator('#revision-ai').click();
   return page.getByRole('dialog',{name:'AI 改稿 · 原型模拟'});
 }
-async function submit(dialog,text){
-  await dialog.locator('textarea').fill(text);
-  await dialog.getByRole('button',{name:'提交'}).click();
+async function submit(page,text){
+  const editor=page.locator('#composer'),draft=await editor.inputValue(),prefix=draft.match(/^请改写第 [0-9]+ 轮：/u)?.[0];
+  assert(prefix,'menu prefixes the main draft');
+  await editor.fill(prefix+text);
+  await page.locator('#send').click();
 }
 const snapshot=page=>page.evaluate(()=>window.turnRevision.snapshot(current().turns[0]));
 const getRevisions=page=>page.evaluate(()=>current().turns[0].readingRevisions||[]);
@@ -44,14 +46,15 @@ module.exports=async function checkTableRevision(page){
   const decision=page.locator('.decision-question');
   await setup(page);
   let dialog=await openWriter(page);
-  await submit(dialog,'把「'+oldTable+'」改为「'+newTable+'」');await dialog.waitFor({state:'hidden'});
+  assert.equal(await page.locator('#composer').inputValue(),'请改写第 1 轮：未发送的草稿');
+  await submit(page,'把「'+oldTable+'」改为「'+newTable+'」');await dialog.waitFor({state:'hidden'});
   const body=page.locator('#table-turn'),table=body.locator('table');
   assert.deepEqual(await table.locator('thead th').allTextContents(),['问题','攻击者求解什么']);
   assert.deepEqual(await table.locator('.math').evaluateAll(nodes=>nodes.map(n=>n.dataset.tex)),['\\boldsymbol{s}','\\boldsymbol{b}']);
   assert.equal(await body.locator('table').count(),1);
   assert((await snapshot(page)).includes(newTable));assert(!(await snapshot(page)).includes('要求攻击者'));
   assert.deepEqual((await getRevisions(page)).map(r=>r.author),['AI']);
-  assert.equal(await page.locator('#composer').inputValue(),'未发送的草稿');
+  assert.equal(await page.locator('#composer').inputValue(),'');
   await page.reload();
   assert((await snapshot(page)).includes(newTable));assert.equal(await table.locator('td').count(),4);
   if(process.env.TEXEED_REVISION_ARTIFACTS){
@@ -66,32 +69,32 @@ module.exports=async function checkTableRevision(page){
   assert.equal(await body.locator('.revision-locked table').count(),1);assert.equal(await body.locator('table [contenteditable=true]').count(),0);
   await page.keyboard.press('Control+s');await page.reload();
   dialog=await openWriter(page);
-  await submit(dialog,'把「秘密向量」改为「私有向量」');await dialog.waitFor({state:'hidden'});
+  await submit(page,'把「秘密向量」改为「私有向量」');await dialog.waitFor({state:'hidden'});
   assert((await snapshot(page)).includes('私有向量'));
   const expanded=newTable.replace('秘密向量','私有向量')+'\n| 其他 | 已知输入 |';
-  dialog=await openWriter(page);await submit(dialog,'把「'+newTable.replace('秘密向量','私有向量')+'」改为「'+expanded+'」');
+  dialog=await openWriter(page);await submit(page,'把「'+newTable.replace('秘密向量','私有向量')+'」改为「'+expanded+'」');
   await dialog.waitFor({state:'hidden'});assert.equal(await table.locator('tbody tr').count(),3);
   const additional=expanded.split('\n').map((line,i)=>line+(i===0?' 备注 |':i===1?' --- |':' 甲\\|乙 |')).join('\n');
-  dialog=await openWriter(page);await submit(dialog,'把「'+expanded+'」改为「'+additional+'」');
+  dialog=await openWriter(page);await submit(page,'把「'+expanded+'」改为「'+additional+'」');
   await dialog.waitFor({state:'hidden'});assert.equal(await table.locator('th').count(),3);assert.equal(await table.locator('td').last().innerText(),'甲|乙');
-  dialog=await openWriter(page);await submit(dialog,'把「'+additional+'」改为「」');await dialog.waitFor({state:'hidden'});
+  dialog=await openWriter(page);await submit(page,'把「'+additional+'」改为「」');await dialog.waitFor({state:'hidden'});
   assert.equal(await body.locator('table').count(),0);assert.equal(await body.locator('.equation').count(),1);
   await body.locator('.answer .passage p').first().click({button:'right'});await page.locator('#revision-ai').click();
   dialog=page.getByRole('dialog',{name:'AI 改稿 · 原型模拟'});
-  await submit(dialog,'把「'+intro+'」改为「'+newTable+'」');await dialog.waitFor({state:'hidden'});
+  await submit(page,'把「'+intro+'」改为「'+newTable+'」');await dialog.waitFor({state:'hidden'});
   assert.equal(await table.locator('td').count(),4);
   await setup(page,'执行前询问');
-  dialog=await openWriter(page);await submit(dialog,'把「要求攻击者输出什么」改为「攻击者求解什么」');
+  dialog=await openWriter(page);await submit(page,'把「要求攻击者输出什么」改为「攻击者求解什么」');
   assert.deepEqual(await getRevisions(page),[]);await dialog.getByRole('button',{name:'拒绝'}).click();
   assert((await snapshot(page)).includes(oldTable));
-  dialog=await openWriter(page);await submit(dialog,'把「要求攻击者输出什么」改为「攻击者求解什么」');
+  dialog=await openWriter(page);await submit(page,'把「要求攻击者输出什么」改为「攻击者求解什么」');
   await dialog.getByRole('button',{name:'同意修改'}).click();assert((await snapshot(page)).includes('攻击者求解什么'));
-  await setup(page,'只读');await openWriter(page);assert.deepEqual(await getRevisions(page),[]);assert.match(await page.locator('#status').innerText(),/只读/);
+  await setup(page,'只读');await openWriter(page);await submit(page,'把「原列甲」改为「新」');assert.deepEqual(await getRevisions(page),[]);assert.match(await page.locator('#status').innerText(),/只读/);
   await setup(page,'完全访问',oldTable.replace('原列甲','{{text:answer}}'));
-  dialog=await openWriter(page);await submit(dialog,'把「{{text:answer}}」改为「其他」');
+  dialog=await openWriter(page);await submit(page,'把「{{text:answer}}」改为「其他」');
   assert.match(await decision.innerText(),/表单/);assert.deepEqual(await getRevisions(page),[]);
   await decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'结束本轮',exact:true}).click();
-  await setup(page);dialog=await openWriter(page);await submit(dialog,'把「原列甲」改为「见公式 \\eqref{eq:missing}」');
+  await setup(page);dialog=await openWriter(page);await submit(page,'把「原列甲」改为「见公式 \\eqref{eq:missing}」');
   assert.match(await decision.innerText(),/找不到目标/);
   await decision.locator('textarea').fill('见公式 \\eqref{eq:sample}');await decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'确认并继续',exact:true}).click();
   await table.locator('.equation-ref').click();assert.match(await page.locator('#equation-preview .math').getAttribute('data-tex'),/b=As/);
@@ -109,16 +112,16 @@ module.exports=async function checkTableRevision(page){
   await editFromFooter(page,'table-turn');
   const draft=page.locator('#table-turn [data-id="table-turn-p1"] .words');
   await draft.click();await page.keyboard.insertText('草稿');await page.reload();
-  dialog=await openWriter(page);await submit(dialog,'把「原列甲」改为「草稿之后的新值」');
+  dialog=await openWriter(page);await submit(page,'把「原列甲」改为「草稿之后的新值」');
   assert.deepEqual((await getRevisions(page)).map(r=>r.author),['用户','AI']);
   assert.match(await snapshot(page),/草稿之后的新值/);
   assert((await getRevisions(page))[0].rows.some(row=>row.parts.some(p=>typeof p==='string'&&p.includes('草稿'))));
   await setup(page);
-  dialog=await openWriter(page);await submit(dialog,'把「'+oldTable+'」改为「| 表头 |\n| 没有分隔行 |」');
+  dialog=await openWriter(page);await submit(page,'把「'+oldTable+'」改为「| 表头 |\n| 没有分隔行 |」');
   assert.match(await decision.innerText(),/管道表格/);assert.deepEqual(await getRevisions(page),[]);
   await decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'结束本轮',exact:true}).click();
   await setup(page);dialog=await openWriter(page);
-  await submit(dialog,'把「判定型 | 原列乙」改为「判定型 | 原列乙 | 第三个值」');await dialog.waitFor({state:'hidden'});
+  await submit(page,'把「判定型 | 原列乙」改为「判定型 | 原列乙 | 第三个值」');await dialog.waitFor({state:'hidden'});
   await page.reload();
   assert.equal(await table.locator('th').count(),3,'长数据行需要一个空白的第三列表头');
   assert.deepEqual(await table.locator('tbody tr').first().locator('td').allTextContents(),['搜索型','原列甲','']);
