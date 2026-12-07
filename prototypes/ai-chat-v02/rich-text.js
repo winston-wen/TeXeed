@@ -49,6 +49,42 @@
     return result;
    }
   };
+  // WPF presents Markdig's extra emphasis delimiters as strike, italic
+  // or coloured emphasis. Use the inline parser's own pairing and nesting;
+  // opaque code, escaped punctuation and TeX tokens are already protected.
+  const extras=new Map([[126,{unit:1,tag:'s'}],[94,{unit:1,tag:'em'}],[43,{unit:2,tag:'strong'}],[61,{unit:2,tag:'strong'}]]);
+  md.inline.ruler.at('strikethrough',(state,silent)=>{
+   const mark=state.src.charCodeAt(state.pos),spec=extras.get(mark);
+   if(silent||!spec)return false;
+   const scan=state.scanDelims(state.pos,true),length=scan.length;
+   if(length<spec.unit)return false;
+   const char=String.fromCharCode(mark),extra=length%spec.unit,after=scan.can_close&&!scan.can_open;
+   if(extra&&!after)state.push('text','',0).content=char;
+   for(let i=0;i<length-extra;i+=spec.unit){
+    state.push('text','',0).content=char.repeat(spec.unit);
+    state.delimiters.push({marker:mark,length:0,token:state.tokens.length-1,end:-1,open:scan.can_open,close:scan.can_close});
+   }
+   if(extra&&after)state.push('text','',0).content=char;
+   state.pos+=length;return true;
+  });
+  md.inline.ruler2.at('strikethrough',state=>{
+   for(const delimiters of [state.delimiters,...state.tokens_meta.flatMap(t=>t?.delimiters?[t.delimiters]:[])]){
+    const skip=new Set();
+    for(const [i,left] of delimiters.entries()){
+     const spec=extras.get(left.marker),right=delimiters[left.end];
+     if(!spec||!right||skip.has(i))continue;
+     const begin=state.tokens[left.token],end=state.tokens[right.token];
+     Object.assign(begin,{type:spec.tag+'_open',tag:spec.tag,nesting:1,markup:begin.content,content:''});
+     Object.assign(end,{type:spec.tag+'_close',tag:spec.tag,nesting:-1,markup:end.content,content:''});
+     // Adjacent equal pairs (such as ~~) draw one continuous decoration.
+     for(let j=i+1; j<left.end; j++){
+      const next=delimiters[j],close=delimiters[next.end],distance=j-i;
+      if(next.marker!==left.marker||!close||next.token!==left.token+distance||close.token!==right.token-distance)break;
+      state.tokens[next.token].content='';state.tokens[close.token].content='';skip.add(j);
+     }
+    }
+   }
+  });
   const nativeSoftBreak=md.renderer.rules.softbreak;
   md.core.ruler.after('inline','reading_list_breaks',state=>{
    if(!state.env.answerReading)return;

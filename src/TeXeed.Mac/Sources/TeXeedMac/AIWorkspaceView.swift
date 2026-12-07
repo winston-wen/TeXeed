@@ -1597,6 +1597,7 @@ enum AIKeychain {
         transcript.hasAnswerQuotes = false
         transcript.hasAnswerLists = false
         transcript.hasAnswerThematicRules = false
+        transcript.hasAnswerStrike = false
         transcript.hasAnswerInlineCode = false
         hasReadingJoinBaselines = false
         updateEmptyIntro()
@@ -3406,6 +3407,8 @@ enum AIKeychain {
         let formulas = segment.presentation?.formulas ?? []
         let markdownLinks = segment.presentation?.links ?? []
         let markdownStyles = segment.presentation?.styles ?? []
+        let proseTraits: AIAnswerStyle.Traits = [.emphasis, .italic, .strike]
+        let hasInlineStyling = markdownStyles.contains { !$0.kind.intersection(proseTraits).isEmpty }
         var markdownLinkIndex = 0
         let tables = segment.presentation?.tables ?? []
         let structureHidden = (segment.presentation?.quoteHidden ?? []) + (segment.presentation?.listHidden ?? [])
@@ -3496,6 +3499,7 @@ enum AIKeychain {
                     }
                 } else if !item.kind.contains(.hidden) {
                     var rendered = readingMarkupStyle(item.kind, from: style)
+                    if item.kind.contains(.strike) { (nested ?? transcript).hasAnswerStrike = true }
                     if !hasCodeBlocks, item.kind.contains(.codeBlock), nested == nil { hasCodeBlocks = true }
                     if item.kind.contains(.code), !item.kind.contains(.codeBlock) {
                         (nested ?? transcript).hasAnswerInlineCode = true
@@ -3698,7 +3702,9 @@ enum AIKeychain {
                     }
                     let start = output.length
                     let formulaGroup: AIFormulaGroup?
-                    if !inTable, !formula.display, formula.reference == nil, !listJoins.isEmpty { listMath.append(start) }
+                    if !inTable, !formula.display, formula.reference == nil, hasInlineStyling || !listJoins.isEmpty {
+                        listMath.append(start)
+                    }
                     let numberFont = AIReadingTypography.displayEquationNumber
                     if let reference = formula.reference {
                         formulaGroup = nil
@@ -3945,13 +3951,14 @@ enum AIKeychain {
             transcript.hasAnswerThematicRules = true
             hasReadingJoinBaselines = true
         }
+        if hasInlineStyling { hasReadingJoinBaselines = true }
         let alignMixedLines = !historyOnly && !draftOrigin
         if alignMixedLines && (!projectedListJoins.isEmpty || !codeInlines.isEmpty) { hasReadingJoinBaselines = true }
         AIReadingParagraphGaps.apply(to: result, contentStart: segmentStart,
                                      fields: standaloneSingleLines, headings: headingStarts, formulas: formulaStarts,
                                      listJoins: projectedListJoins, codeInlines: codeInlines, listMath: listMath,
                                      hasCodeBlocks: hasCodeBlocks, hasQuotes: hasQuotes, hasLists: hasLists,
-                                     hasThematicRules: hasThematicRules, alignMixedLines: alignMixedLines)
+                                     hasThematicRules: hasThematicRules, hasInlineStyling: hasInlineStyling, alignMixedLines: alignMixedLines)
     }
 
     private func readingMarkupStyle(_ kind: AIAnswerStyle.Traits, from base: [NSAttributedString.Key: Any])
@@ -3960,7 +3967,7 @@ enum AIKeychain {
         if kind.contains(.emphasis), base[.link] == nil {
             style[.foregroundColor] = AIReadingTypography.emphasisColor(dark: palette.dark)
         }
-        if kind.contains(.strike) { style[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+        if kind.contains(.strike) { style[.texeedReadingStrike] = style[.foregroundColor] as? NSColor ?? palette.chatInk }
         if kind.contains(.code) || kind.contains(.codeBlock) {
             style[.font] = AIReadingTypography.code
             if kind.contains(.codeBlock), let baseLine = base[.paragraphStyle] as? NSParagraphStyle,
@@ -3981,8 +3988,8 @@ enum AIKeychain {
             } else {
                 style[.texeedAnswerInlineCode] = palette.panel
             }
-        } else if kind.contains(.italic), let font = base[.font] as? NSFont {
-            style[.font] = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask)
+        } else if kind.contains(.italic) {
+            style[.font] = AIReadingTypography.obliqueBody
         }
         return style
     }
@@ -5729,6 +5736,7 @@ private extension NSAttributedString.Key {
     var hasAnswerQuotes = false
     var hasAnswerLists = false
     var hasAnswerThematicRules = false
+    var hasAnswerStrike = false
     var hasAnswerInlineCode = false
     var hasTableBranchLinks = false
     private var pendingPointerMenu: (menu: NSMenu?, release: NSEvent.EventType, origin: NSPoint)?
@@ -5869,7 +5877,7 @@ private extension NSAttributedString.Key {
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
-        guard hasAnswerInlineCode || hasAnswerCodeBlocks || hasAnswerQuotes || hasAnswerLists || hasAnswerThematicRules,
+        guard hasAnswerInlineCode || hasAnswerCodeBlocks || hasAnswerQuotes || hasAnswerLists || hasAnswerThematicRules || hasAnswerStrike,
               let layoutManager, let textContainer, let textStorage else { return }
         let origin = textContainerOrigin
         let local = rect.offsetBy(dx: -origin.x, dy: -origin.y)
@@ -5884,6 +5892,9 @@ private extension NSAttributedString.Key {
         }
         if hasAnswerLists {
             AIReadingListItem.draw(visible: visible, storage: textStorage, layout: layoutManager, origin: origin)
+        }
+        if hasAnswerStrike {
+            AIReadingInlineStrike.draw(visible: visible, storage: textStorage, layout: layoutManager, container: textContainer, origin: origin)
         }
         if hasAnswerThematicRules {
             AIReadingThematicRule.draw(visible: visible, storage: textStorage, layout: layoutManager, container: textContainer, origin: origin)

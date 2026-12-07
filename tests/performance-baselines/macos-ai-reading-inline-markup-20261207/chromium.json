@@ -1,0 +1,1381 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "entry": 2.7000000029802322,
+        "ready": 14.399999998509884,
+        "resizeSync": 2.5999999940395355,
+        "resizeReady": 16.099999994039536,
+        "controls": 2,
+        "netHeapBytes": -1150388
+      },
+      "before": {
+        "entry": 3.6999999955296516,
+        "ready": 12.5,
+        "resizeSync": 2.600000001490116,
+        "resizeReady": 17.299999997019768,
+        "controls": 2,
+        "netHeapBytes": 199972
+      }
+    },
+    {
+      "before": {
+        "entry": 3.2000000029802322,
+        "ready": 13.899999998509884,
+        "resizeSync": 2.600000001490116,
+        "resizeReady": 16.200000002980232,
+        "controls": 2,
+        "netHeapBytes": -1275436
+      },
+      "candidate": {
+        "entry": 3.899999998509884,
+        "ready": 20.600000001490116,
+        "resizeSync": 2.600000001490116,
+        "resizeReady": 16.200000002980232,
+        "controls": 2,
+        "netHeapBytes": 206623
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.6999999955296516,
+        "ready": 13.699999995529652,
+        "resizeSync": 2.4000000059604645,
+        "resizeReady": 16.200000002980232,
+        "controls": 2,
+        "netHeapBytes": 262420
+      },
+      "before": {
+        "entry": 3.1999999955296516,
+        "ready": 13,
+        "resizeSync": 2.399999998509884,
+        "resizeReady": 16.299999997019768,
+        "controls": 2,
+        "netHeapBytes": 234387
+      }
+    },
+    {
+      "before": {
+        "entry": 2.399999998509884,
+        "ready": 14,
+        "resizeSync": 2.5,
+        "resizeReady": 16.30000000447035,
+        "controls": 2,
+        "netHeapBytes": 234436
+      },
+      "candidate": {
+        "entry": 2.7999999970197678,
+        "ready": 12.799999997019768,
+        "resizeSync": 2.4000000059604645,
+        "resizeReady": 16.30000000447035,
+        "controls": 2,
+        "netHeapBytes": 263748
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.600000001490116,
+        "ready": 13.900000005960464,
+        "resizeSync": 2.2999999970197678,
+        "resizeReady": 16.299999997019768,
+        "controls": 2,
+        "netHeapBytes": 179288
+      },
+      "before": {
+        "entry": 2.399999998509884,
+        "ready": 14.100000001490116,
+        "resizeSync": 2.600000001490116,
+        "resizeReady": 16.200000002980232,
+        "controls": 2,
+        "netHeapBytes": 158448
+      }
+    },
+    {
+      "before": {
+        "entry": 2.600000001490116,
+        "ready": 14,
+        "resizeSync": 2.5,
+        "resizeReady": 16.399999998509884,
+        "controls": 2,
+        "netHeapBytes": 213264
+      },
+      "candidate": {
+        "entry": 3.2999999970197678,
+        "ready": 13.5,
+        "resizeSync": 2.399999998509884,
+        "resizeReady": 16.299999997019768,
+        "controls": 2,
+        "netHeapBytes": 230092
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.600000001490116,
+        "ready": 13.899999998509884,
+        "resizeSync": 2.399999998509884,
+        "resizeReady": 16.399999998509884,
+        "controls": 2,
+        "netHeapBytes": 240644
+      },
+      "before": {
+        "entry": 2.600000001490116,
+        "ready": 13.799999997019768,
+        "resizeSync": 2.4000000059604645,
+        "resizeReady": 16.200000002980232,
+        "controls": 2,
+        "netHeapBytes": 201760
+      }
+    }
+  ],
+  "verification": [
+    {
+      "theme": "dark",
+      "width": 876,
+      "markers": [
+        {
+          "kind": "EM",
+          "text": "斜体 ItalA",
+          "rects": [
+            [
+              92.953125,
+              4.171875,
+              80,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "ItalB 斜字",
+          "rects": [
+            [
+              190.953125,
+              4.171875,
+              80.03125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "强调 BoldA",
+          "rects": [
+            [
+              92.953125,
+              42.296875,
+              88.96875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "BoldB 粗字",
+          "rects": [
+            [
+              199.921875,
+              42.296875,
+              89.1875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "S",
+          "text": "单波浪 TildA",
+          "rects": [
+            [
+              92.953125,
+              80.421875,
+              99.921875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "S",
+          "text": "删除线 TildB",
+          "rects": [
+            [
+              210.875,
+              80.421875,
+              100.140625,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "EM",
+          "text": "上标 Sup",
+          "rects": [
+            [
+              92.953125,
+              118.546875,
+              71.375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 136.546875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "双加号 Plus",
+          "rects": [
+            [
+              182.328125,
+              118.546875,
+              93.046875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 136.546875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "高亮 Mark",
+          "rects": [
+            [
+              293.375,
+              118.546875,
+              80.578125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 136.546875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "邻链 ItalC",
+          "rects": [
+            [
+              92.953125,
+              152.953125,
+              79.453125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 170.953125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "A",
+          "text": "本地 Link",
+          "rects": [
+            [
+              172.40625,
+              152.953125,
+              73.484375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 170.953125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(249, 204, 108)",
+          "decoration": "underline",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "SPAN",
+          "text": "x^2+1",
+          "rects": [
+            [
+              245.890625,
+              150.953125,
+              48.484375,
+              28.125
+            ]
+          ],
+          "formula": true,
+          "baseline": null,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "邻式 BoldC",
+          "rects": [
+            [
+              294.375,
+              152.953125,
+              88.609375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 170.953125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        }
+      ],
+      "p": [
+        {
+          "t": "甲 Aa 汉字 ",
+          "baseline": 22.171875
+        },
+        {
+          "t": "乙 Aa 汉字 ",
+          "baseline": 60.296875
+        },
+        {
+          "t": "丙 Aa 汉字 ",
+          "baseline": 98.421875
+        },
+        {
+          "t": "丁 Aa 汉字 ",
+          "baseline": 136.546875
+        },
+        {
+          "t": "戊 Aa 汉字 ",
+          "baseline": 170.953125
+        }
+      ],
+      "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+      "handled": true
+    },
+    {
+      "theme": "dark",
+      "width": 450,
+      "markers": [
+        {
+          "kind": "EM",
+          "text": "斜体 ItalA",
+          "rects": [
+            [
+              92.953125,
+              4.171875,
+              80,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "ItalB 斜字",
+          "rects": [
+            [
+              190.953125,
+              4.171875,
+              80.03125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "强调 BoldA",
+          "rects": [
+            [
+              92.953125,
+              42.296875,
+              88.96875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "BoldB 粗字",
+          "rects": [
+            [
+              199.921875,
+              42.296875,
+              89.1875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "S",
+          "text": "单波浪 TildA",
+          "rects": [
+            [
+              92.953125,
+              80.421875,
+              99.921875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "S",
+          "text": "删除线 TildB",
+          "rects": [
+            [
+              210.875,
+              80.421875,
+              54,
+              23
+            ],
+            [
+              5,
+              108.546875,
+              41.890625,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "EM",
+          "text": "上标 Sup",
+          "rects": [
+            [
+              92.953125,
+              146.671875,
+              71.375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 164.671875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "双加号 Plus",
+          "rects": [
+            [
+              182.328125,
+              146.671875,
+              93.046875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 164.671875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "高亮 Mark",
+          "rects": [
+            [
+              293.375,
+              146.671875,
+              18,
+              23
+            ],
+            [
+              5,
+              174.796875,
+              62.578125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 164.671875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "邻链 ItalC",
+          "rects": [
+            [
+              92.953125,
+              209.203125,
+              79.453125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 227.203125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "A",
+          "text": "本地 Link",
+          "rects": [
+            [
+              172.40625,
+              209.203125,
+              73.484375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 227.203125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(249, 204, 108)",
+          "decoration": "underline",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "SPAN",
+          "text": "x^2+1",
+          "rects": [
+            [
+              245.890625,
+              207.203125,
+              48.484375,
+              28.125
+            ]
+          ],
+          "formula": true,
+          "baseline": null,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(255, 241, 243)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "邻式 BoldC",
+          "rects": [
+            [
+              294.375,
+              209.203125,
+              18,
+              23
+            ],
+            [
+              5,
+              237.328125,
+              70.609375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 227.203125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(85, 199, 238)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        }
+      ],
+      "p": [
+        {
+          "t": "甲 Aa 汉字 ",
+          "baseline": 22.171875
+        },
+        {
+          "t": "乙 Aa 汉字 ",
+          "baseline": 60.296875
+        },
+        {
+          "t": "丙 Aa 汉字 ",
+          "baseline": 98.421875
+        },
+        {
+          "t": "丁 Aa 汉字 ",
+          "baseline": 164.671875
+        },
+        {
+          "t": "戊 Aa 汉字 ",
+          "baseline": 227.203125
+        }
+      ],
+      "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+      "handled": true
+    },
+    {
+      "theme": "light",
+      "width": 876,
+      "markers": [
+        {
+          "kind": "EM",
+          "text": "斜体 ItalA",
+          "rects": [
+            [
+              92.953125,
+              4.171875,
+              80,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "ItalB 斜字",
+          "rects": [
+            [
+              190.953125,
+              4.171875,
+              80.03125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "强调 BoldA",
+          "rects": [
+            [
+              92.953125,
+              42.296875,
+              88.96875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "BoldB 粗字",
+          "rects": [
+            [
+              199.921875,
+              42.296875,
+              89.1875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "S",
+          "text": "单波浪 TildA",
+          "rects": [
+            [
+              92.953125,
+              80.421875,
+              99.921875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "S",
+          "text": "删除线 TildB",
+          "rects": [
+            [
+              210.875,
+              80.421875,
+              100.140625,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "EM",
+          "text": "上标 Sup",
+          "rects": [
+            [
+              92.953125,
+              118.546875,
+              71.375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 136.546875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "双加号 Plus",
+          "rects": [
+            [
+              182.328125,
+              118.546875,
+              93.046875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 136.546875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "高亮 Mark",
+          "rects": [
+            [
+              293.375,
+              118.546875,
+              80.578125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 136.546875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "邻链 ItalC",
+          "rects": [
+            [
+              92.953125,
+              152.953125,
+              79.453125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 170.953125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "A",
+          "text": "本地 Link",
+          "rects": [
+            [
+              172.40625,
+              152.953125,
+              73.484375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 170.953125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(9, 105, 218)",
+          "decoration": "underline",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "SPAN",
+          "text": "x^2+1",
+          "rects": [
+            [
+              245.890625,
+              150.953125,
+              48.484375,
+              28.125
+            ]
+          ],
+          "formula": true,
+          "baseline": null,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "邻式 BoldC",
+          "rects": [
+            [
+              294.375,
+              152.953125,
+              88.609375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 170.953125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        }
+      ],
+      "p": [
+        {
+          "t": "甲 Aa 汉字 ",
+          "baseline": 22.171875
+        },
+        {
+          "t": "乙 Aa 汉字 ",
+          "baseline": 60.296875
+        },
+        {
+          "t": "丙 Aa 汉字 ",
+          "baseline": 98.421875
+        },
+        {
+          "t": "丁 Aa 汉字 ",
+          "baseline": 136.546875
+        },
+        {
+          "t": "戊 Aa 汉字 ",
+          "baseline": 170.953125
+        }
+      ],
+      "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+      "handled": true
+    },
+    {
+      "theme": "light",
+      "width": 450,
+      "markers": [
+        {
+          "kind": "EM",
+          "text": "斜体 ItalA",
+          "rects": [
+            [
+              92.953125,
+              4.171875,
+              80,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "ItalB 斜字",
+          "rects": [
+            [
+              190.953125,
+              4.171875,
+              80.03125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 22.171875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "强调 BoldA",
+          "rects": [
+            [
+              92.953125,
+              42.296875,
+              88.96875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "BoldB 粗字",
+          "rects": [
+            [
+              199.921875,
+              42.296875,
+              89.1875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 60.296875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "S",
+          "text": "单波浪 TildA",
+          "rects": [
+            [
+              92.953125,
+              80.421875,
+              99.921875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "S",
+          "text": "删除线 TildB",
+          "rects": [
+            [
+              210.875,
+              80.421875,
+              54,
+              23
+            ],
+            [
+              5,
+              108.546875,
+              41.890625,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 98.421875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0px 11.897px/100% 1.08px"
+        },
+        {
+          "kind": "EM",
+          "text": "上标 Sup",
+          "rects": [
+            [
+              92.953125,
+              146.671875,
+              71.375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 164.671875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "双加号 Plus",
+          "rects": [
+            [
+              182.328125,
+              146.671875,
+              93.046875,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 164.671875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "高亮 Mark",
+          "rects": [
+            [
+              293.375,
+              146.671875,
+              18,
+              23
+            ],
+            [
+              5,
+              174.796875,
+              62.578125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 164.671875,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "EM",
+          "text": "邻链 ItalC",
+          "rects": [
+            [
+              92.953125,
+              209.203125,
+              79.453125,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 227.203125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "oblique 18.75deg",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "A",
+          "text": "本地 Link",
+          "rects": [
+            [
+              172.40625,
+              209.203125,
+              73.484375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 227.203125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(9, 105, 218)",
+          "decoration": "underline",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "SPAN",
+          "text": "x^2+1",
+          "rects": [
+            [
+              245.890625,
+              207.203125,
+              48.484375,
+              28.125
+            ]
+          ],
+          "formula": true,
+          "baseline": null,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(31, 35, 40)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        },
+        {
+          "kind": "STRONG",
+          "text": "邻式 BoldC",
+          "rects": [
+            [
+              294.375,
+              209.203125,
+              18,
+              23
+            ],
+            [
+              5,
+              237.328125,
+              70.609375,
+              23
+            ]
+          ],
+          "formula": false,
+          "baseline": 227.203125,
+          "ascent": 18,
+          "background": "rgba(0, 0, 0, 0)",
+          "style": "normal",
+          "weight": "400",
+          "color": "rgb(0, 107, 102)",
+          "decoration": "none",
+          "strike": "0% 0%/auto"
+        }
+      ],
+      "p": [
+        {
+          "t": "甲 Aa 汉字 ",
+          "baseline": 22.171875
+        },
+        {
+          "t": "乙 Aa 汉字 ",
+          "baseline": 60.296875
+        },
+        {
+          "t": "丙 Aa 汉字 ",
+          "baseline": 98.421875
+        },
+        {
+          "t": "丁 Aa 汉字 ",
+          "baseline": 164.671875
+        },
+        {
+          "t": "戊 Aa 汉字 ",
+          "baseline": 227.203125
+        }
+      ],
+      "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+      "handled": true
+    }
+  ],
+  "baseline": "b9ad0b68"
+}

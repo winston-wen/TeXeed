@@ -1052,6 +1052,24 @@ enum WorkspaceTabLocation: Hashable {
         renderBaseTabHeaders()
     }
 
+    func adjacentTab(in location: WorkspaceTabLocation, direction: Int, wrapping: Bool) -> String? {
+        let ordered = tabs(in: location)
+        let active = activeTab(in: location)
+        if let adjacent = WorkspaceTabStrip.adjacentTab(in: ordered, active: active, direction: direction) { return adjacent }
+        guard wrapping, ordered.count > 1, active != nil else { return nil }
+        return direction > 0 ? ordered.first : ordered.last
+    }
+
+    @discardableResult
+    func switchTab(in location: WorkspaceTabLocation, direction: Int, wrapping: Bool) -> Bool {
+        guard let key = adjacentTab(in: location, direction: direction, wrapping: wrapping) else { return false }
+        switch location {
+        case .base: selectBaseTabFromHeader(key)
+        case .dock: additionalDocks.onSelect?(key)
+        }
+        return true
+    }
+
     func activeBaseTab(in group: WorkspaceTabGroup) -> String? { baseTabLayout[group].active }
 
     var dockTabLocations: [WorkspaceTabLocation] { additionalDocks.layoutState?.groups.map { .dock($0.id) } ?? [] }

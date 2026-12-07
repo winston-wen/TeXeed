@@ -38,7 +38,9 @@ PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 tests/TeXeed.Mac.Tests/macos_stable_s
 
 ## 对照验证
 
-Mac 专属操作：在任一分栏的标签条上双指横滑，向左切到下一标签，向右切到上一标签。每次滑动切换一项，到首尾为止。纵向滑动和两侧箭头仍可浏览放不下的标签。PDF 和表格正文内的横向滑动仍用于滚动内容。 [AppKit 手势复测](../tests/performance-baselines/macos-tab-swipe-20261206/)
+用 **Ctrl+Tab** 切到当前分栏的下一个标签，**Ctrl+Shift+Tab** 切到上一个；键盘到首尾时循环。标签顺序就是标签条上的顺序。这两项也在「视图」菜单里，普通 Tab 仍用于缩进或移动焦点。
+
+TeXeed 窗口在前台时，三指向左／右横滑，在抬指后切换当前分栏的下一／上一标签，不用把指针移到标题上。每次只切一项，手势到首尾不循环。标签条上的双指横滑仍可切换；正文的双指横滚不变。如果系统已把三指横滑分配给切换桌面，TeXeed 不覆盖该系统手势。
 
 在 16 英寸及以下的显示器上，打开新内容时在当前分栏中新建并选中标签。Apple 标称 16 英寸的 MacBook Pro 内建屏也适用。已开标签在原处激活，主动拖出分栏及项目保存的布局照常保留。所有工作区标签在 30 个可见字符内完整显示，再长显示前 29 个和省略号；悬停可看全名。空间不够时滚动标签条。 [原生工作区和窄栏验证](../tests/performance-baselines/macos-compact-grid-20261206/)
 
@@ -330,6 +332,8 @@ Mac 的行内和行间公式、公式引用预览直接按主题色绘制 TeX �
 有序、无序列表的标记悬挂在正文列左侧，折行继续从正文列开始；有序列表以末项位数确定整列缩进。复制列表文字不含编号和圆点。[布局与复制实测](../tests/performance-baselines/macos-ai-reading-lists-20261207/) 同一项的手工续行和多段内容沿用所属文字列。列表与引用互相嵌套时，缩进由外至内叠加，引用色线从所属父容器的正文列起。[续行与混合嵌套实测](../tests/performance-baselines/macos-ai-reading-list-edges-20261207/)
 
 Markdown 分隔线沿用所属正文、列表或引用的左右边界。复制分隔线两侧的文字时不带上标记。紧跟文字行的 Setext 下划线仍用于生成标题，不另画横线。[实测](../tests/performance-baselines/macos-ai-reading-thematic-20261207/)
+
+行内标记的斜体、强调色和删除线保持正文的字号与基线；复制选区不带格式定界符。[行内排版与复制实测](../tests/performance-baselines/macos-ai-reading-inline-markup-20261207/)
 
 #### 长行内公式折行
 

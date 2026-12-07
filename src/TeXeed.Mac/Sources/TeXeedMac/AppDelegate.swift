@@ -110,6 +110,16 @@ import UniformTypeIdentifiers
     private var focusedWorkspaceTab: String? {
         focusedPDFDockID.flatMap { workspace.additionalDocks.layoutState?.group(id: $0)?.active } ?? focusedBaseTab
     }
+    private var focusedWorkspaceTabLocation: WorkspaceTabLocation? {
+        focusedWorkspaceTab.flatMap { workspace.tabLocation(owning: $0) }
+    }
+
+    private func switchWorkspaceTab(_ direction: Int, wrapping: Bool) -> Bool {
+        guard state.entry != nil, window.attachedSheet == nil, NSApp.modalWindow == nil,
+              let location = focusedWorkspaceTabLocation else { return false }
+        return workspace.switchTab(in: location, direction: direction, wrapping: wrapping)
+    }
+
     private var showingAI: Bool { focusedWorkspaceTab == Self.aiTab || focusedWorkspaceTab.flatMap(Self.conversationID(for:)) != nil }
     private var showingAISettings: Bool { state.entry == nil ? welcomeAISettingsOpen : focusedWorkspaceTab == Self.aiSettingsTab }
     private var hiddenPreviews: Set<String> = []
@@ -324,6 +334,12 @@ import UniformTypeIdentifiers
     }
 
     private func connect() {
+        workspace.allowedTouchTypes.insert(.indirect)
+        window.onSwitchWorkspaceTab = { [weak self] in self?.switchWorkspaceTab($0, wrapping: $1) ?? false }
+        window.canSwipeWorkspaceTabs = { [weak self] in
+            guard let self, let location = focusedWorkspaceTabLocation, !workspace.isHiddenOrHasHiddenAncestor else { return false }
+            return workspace.tabs(in: location).count > 1
+        }
         window.onCancelPointerGesture = { [weak self] in self?.workspace.cancelSidebarReorder() ?? false }
         window.onSecondaryPointer = { [weak self] in self?.cancelPendingPreviewActivation() }
         window.onTabGridPress = { [weak self] path in
@@ -2653,6 +2669,9 @@ import UniformTypeIdentifiers
         state.refresh()
     }
     @objc private func sync() { showPreview(); scheduleSync(manual: true) }
+    @objc private func nextWorkspaceTab() { _ = switchWorkspaceTab(1, wrapping: true) }
+    @objc private func previousWorkspaceTab() { _ = switchWorkspaceTab(-1, wrapping: true) }
+
     @objc private func closeTab() {
         if state.entry == nil, welcomeAISettingsOpen { closePreview(Self.aiSettingsTab); return }
         guard let focusedWorkspaceTab else { return }
@@ -2871,6 +2890,9 @@ import UniformTypeIdentifiers
         add(edit, "减少缩进", #selector(outdent), "[")
         add(edit, "格式化文档", #selector(format), "f", [.command, .shift])
         let view = menu("视图", mnemonic: "v")
+        add(view, "下一个标签", #selector(nextWorkspaceTab), "\t", .control)
+        add(view, "上一个标签", #selector(previousWorkspaceTab), "\t", [.control, .shift])
+        view.addItem(.separator())
         let themes = NSMenu(title: "主题")
         let themeItem = NSMenuItem(title: "主题", action: nil, keyEquivalent: "")
         themeItem.submenu = themes
@@ -2927,6 +2949,8 @@ import UniformTypeIdentifiers
         case #selector(printPDF): return project != nil && !state.opening
         case #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
         case #selector(closeTab): return welcomeAISettingsOpen || focusedWorkspaceTab != nil
+        case #selector(nextWorkspaceTab), #selector(previousWorkspaceTab):
+            return window.attachedSheet == nil && focusedWorkspaceTabLocation.map { workspace.tabs(in: $0).count > 1 } == true
         case #selector(find): return AIWorkspaceView.focused(in: window) != nil || state.activePath != nil
         case #selector(replace), #selector(complete), #selector(indent), #selector(outdent):
             return state.activePath != nil

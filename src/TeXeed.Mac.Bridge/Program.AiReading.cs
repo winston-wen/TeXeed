@@ -124,7 +124,8 @@ internal static partial class Program
 
     private static MacReadingStyle[]? ReadingStyles(string source, ChatMath.Token[] formulas, bool revision)
     {
-        if (source.AsSpan().IndexOfAny("*_`~") < 0 &&
+        if (source.AsSpan().IndexOfAny("*_`~^") < 0 &&
+            !source.Contains("++", StringComparison.Ordinal) && !source.Contains("==", StringComparison.Ordinal) &&
             !source.Contains("\n    ", StringComparison.Ordinal) && !source.StartsWith("    ", StringComparison.Ordinal)) return null;
         // Keep all projected offsets in the original text. TeX punctuation must not
         // contribute Markdown delimiters, including between two parts of an emphasis span.

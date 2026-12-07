@@ -276,6 +276,13 @@ h1,h2,h3,h4,h5,h6 { font-family:var(--sans) }
 .answer .passage-body > :is(p,ul,ol) + :is(p,ul,ol),
 .answer .passage li > p + p { margin-top:var(--answer-paragraph-gap) }
 .answer strong,.question strong,.sent-summary strong,.snapshot-scroll strong { font-weight:inherit; color:var(--answer-emphasis) }
+:root[data-theme="light"] { --answer-emphasis:#006b66 }
+.answer a strong { color:inherit }
+.answer em { font-style:oblique 18.770deg; font-synthesis:style }
+.answer .passage-body s { text-decoration:none; background-image:linear-gradient(currentColor,currentColor);
+  background-repeat:no-repeat; background-size:100% 1.08px; background-position:0 11.897px;
+  box-decoration-break:clone; -webkit-box-decoration-break:clone }
+.answer a[data-missing-equation] { color:var(--answer-quote-rule) }
 .same-turn-link { display:inline; margin:0 .2em; padding:0; border:0; border-radius:0; background:none; color:var(--accent); font:inherit; user-select:none }
 .same-turn-link:hover { background:none; text-decoration:underline }
 .reading-shell .same-turn-link[data-open-turn] { display:inline-block; height:23.4px; margin:0 3px; border-radius:4px;

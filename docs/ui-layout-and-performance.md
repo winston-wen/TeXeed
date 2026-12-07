@@ -2626,3 +2626,7 @@ Apple M6、macOS 27.2.1，预热一对后交错采七对。宽窗／窄窗从左
 ### AI 回答主题分隔线（macOS）
 
 构建 159 依据 Markdown 块结构区分主题分隔线与 Setext 标题；分隔线在所属正文容器内按空段落铺排，仅绘制 1 点矢量底边，不是文字或独立控件。验证正文、列表和引用中的实际线宽、下方文字基线、主题颜色及跨线复制。[KUMA、AppKit 与原型对照](../tests/performance-baselines/macos-ai-reading-thematic-20261207/)
+
+### 标签无指针切换与回答行内标记（macOS）
+
+构建 160 的键盘和三指输入复用当前分栏的标签选择路径，不增加控件或常驻定时器。[原生按键、触点重放和成本](../tests/performance-baselines/macos-tab-navigation-20261207/) 同版同步原型和原生的行内强调解析与绘制，对照 KUMA 的字体剪切、删除线行框、相邻公式和纯文字复制。[精确夹具与配对数据](../tests/performance-baselines/macos-ai-reading-inline-markup-20261207/)

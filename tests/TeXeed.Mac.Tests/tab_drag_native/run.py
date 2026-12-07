@@ -23,6 +23,8 @@ def main():
     parser.add_argument("--overflow", action="store_true")
     parser.add_argument("--tab-swipe", action="store_true")
     parser.add_argument("--previous-tab-swipe", action="store_true")
+    parser.add_argument("--legacy-tab-navigation", action="store_true",
+                        help="Build the tab-swipe probe against sources without keyboard or three-finger routing")
     parser.add_argument("--allow-old-overflow", action="store_true")
     parser.add_argument("--measure-close-range", action="store_true")
     parser.add_argument("--allow-old-close", action="store_true")
@@ -54,6 +56,8 @@ def main():
     binary = run / "TeXeedTabDragProbe"
     selected = "TabSwipeProbe.swift" if args.tab_swipe else "OverflowProbe.swift" if args.overflow else "Probe.swift"
     switches = ["-O", "-j6"] if isolated_workspace else []
+    if args.tab_swipe and not (args.legacy_tab_navigation or args.previous_tab_swipe):
+        switches += ["-DTEXEED_TAB_NAVIGATION"]
     subprocess.run(["swiftc", *switches, "-swift-version", "5", "-parse-as-library", *map(str, source.glob("*.swift")),
                     str(HERE / "DockDrag.swift"), str(HERE / selected), "-o", str(binary)], check=True)
     if isolated_workspace:

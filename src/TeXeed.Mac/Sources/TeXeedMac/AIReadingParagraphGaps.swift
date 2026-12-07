@@ -18,7 +18,7 @@ extension NSAttributedString.Key {
 
     static func apply(to content: NSMutableAttributedString, contentStart: Int, fields: [Int], headings: [Int],
                       formulas: [Int], listJoins: [Int: Bool], codeInlines: [Int], listMath: [Int], hasCodeBlocks: Bool, hasQuotes: Bool, hasLists: Bool,
-                      hasThematicRules: Bool, alignMixedLines: Bool) {
+                      hasThematicRules: Bool, hasInlineStyling: Bool, alignMixedLines: Bool) {
         let blocks = headings + formulas
         let text = content.mutableString
         guard contentStart < text.length else { return }
@@ -143,7 +143,7 @@ extension NSAttributedString.Key {
                 let followingCode = line(at: cursor).map(isCode) ?? false
                 let stack = quotesAt(current)
                 let item = itemsAt(current).last
-                if (hasLists || hasThematicRules) && isProse(current) && !centered.contains(current.location) {
+                if (hasLists || hasThematicRules || hasInlineStyling) && isProse(current) && !centered.contains(current.location) {
                     // A TeX attachment keeps the mixed line's higher baseline;
                     // its marker, when present, follows that same baseline.
                     let baseline = formulaLines.contains(current.location)
@@ -199,7 +199,8 @@ extension NSAttributedString.Key {
                 let emptyLine: CGFloat = 0.001
                 setSeparator(current, height: max(emptyLine, desiredGap(previous, following) - emptyLine * CGFloat(count - 1)))
                 if last > cursor { setSeparator(NSRange(location: cursor, length: last - cursor), height: emptyLine) }
-                if isRule(previous) || isRule(following) || headingLines.contains(previous.location) || headingLines.contains(following.location) {
+                if isRule(previous) || isRule(following) || (hasInlineStyling && isProse(previous) && isProse(following))
+                    || headingLines.contains(previous.location) || headingLines.contains(following.location) {
                     content.addAttribute(.texeedReadingStructuralSeparator, value: true,
                                          range: NSRange(location: current.location, length: last - current.location))
                 }

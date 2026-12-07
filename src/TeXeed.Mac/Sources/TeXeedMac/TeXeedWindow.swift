@@ -95,6 +95,10 @@ class TeXeedWindow: NSWindow {
     var onTabMenuOpening: (() -> Void)?
     var onCancelPointerGesture: (() -> Bool)?
     var onKeyDown: ((NSEvent) -> Bool)?
+    var onSwitchWorkspaceTab: ((Int, Bool) -> Bool)?
+    var canSwipeWorkspaceTabs: (() -> Bool)?
+    private var workspaceSwipe = WorkspaceThreeFingerSwipe()
+    private var suppressSwipeMomentum = false
 
     private func focusBoundary(for responder: NSResponder?) -> (any TeXeedFocusBoundary)? {
         var view = responder as? NSView
@@ -126,6 +130,8 @@ class TeXeedWindow: NSWindow {
     }
 
     override func resignKey() {
+        workspaceSwipe = .init()
+        suppressSwipeMomentum = false
         let previous = focusBoundary(for: firstResponder)
         super.resignKey()
         previous?.keyboardFocusWithinChanged(false)
@@ -270,11 +276,53 @@ class TeXeedWindow: NSWindow {
         if captionMenu?.toggleMaximized() != true { super.zoom(sender) }
     }
 
+    private func trackWorkspaceSwipe(_ event: NSEvent) {
+        guard isKeyWindow, attachedSheet == nil, NSApp.modalWindow == nil,
+              canSwipeWorkspaceTabs?() == true else { workspaceSwipe = .init(); return }
+        let touches = event.touches(matching: .any, in: nil).filter { $0.type == .indirect && !$0.isResting }
+        guard !touches.isEmpty else { return }
+        if touches.contains(where: { $0.phase.contains(.cancelled) }) {
+            _ = workspaceSwipe.update([], cancelled: true)
+            return
+        }
+        let contacts = touches.compactMap { touch -> WorkspaceThreeFingerSwipe.Contact? in
+            guard !touch.phase.contains(.ended), let id = touch.identity as? AnyHashable else { return nil }
+            let size = touch.deviceSize
+            let ratio = size.width > 0 && size.height > 0 ? size.height / size.width : 0.65
+            return .init(id: id, position: CGPoint(x: touch.normalizedPosition.x, y: touch.normalizedPosition.y * ratio))
+        }
+        dispatchWorkspaceContacts(contacts)
+    }
+
+    func dispatchWorkspaceContacts(_ contacts: [WorkspaceThreeFingerSwipe.Contact], cancelled: Bool = false) {
+        if let step = workspaceSwipe.update(contacts, cancelled: cancelled) { _ = onSwitchWorkspaceTab?(step, false) }
+    }
+
+    private func suppressWorkspaceSwipeScroll(_ event: NSEvent) -> Bool {
+        guard event.hasPreciseScrollingDeltas else { return false }
+        let horizontal = abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY)
+        if event.momentumPhase.isEmpty {
+            if event.phase.contains(.began) || event.phase.contains(.mayBegin) { suppressSwipeMomentum = false }
+            if workspaceSwipe.ownsScroll && horizontal { suppressSwipeMomentum = true; return true }
+        } else if suppressSwipeMomentum {
+            if event.momentumPhase.contains(.ended) || event.momentumPhase.contains(.cancelled) { suppressSwipeMomentum = false }
+            return horizontal
+        }
+        return false
+    }
+
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .scrollWheel,
-           (firstResponder as? TeXeedWorkspaceResizeCapture)?.capturesWorkspaceResize == true { return }
+        if event.type == .scrollWheel {
+            if (firstResponder as? TeXeedWorkspaceResizeCapture)?.capturesWorkspaceResize == true || suppressWorkspaceSwipeScroll(event) { return }
+        }
         if captionMenu?.handle(event) == true { return }
+        if event.type == .gesture, canSwipeWorkspaceTabs != nil { trackWorkspaceSwipe(event) }
         if event.type == .keyDown {
+            if event.keyCode == 48, attachedSheet == nil, NSApp.modalWindow == nil {
+                let flags = event.modifierFlags.intersection([.control, .shift, .option, .command, .function])
+                if flags == .control || flags == [.control, .shift],
+                   onSwitchWorkspaceTab?(flags.contains(.shift) ? -1 : 1, true) == true { return }
+            }
             if event.keyCode == 48 {
                 var target = firstResponder as? NSView
                 if let editor = target as? NSTextView, editor.isFieldEditor { target = editor.delegate as? NSView }

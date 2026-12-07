@@ -1,0 +1,1991 @@
+{
+  "verification": {
+    "dark": {
+      "captures": [
+        {
+          "baseline": [
+            22.176999999999992,
+            60.30199999999999,
+            98.42699999999999,
+            136.552,
+            170.95
+          ],
+          "formula": {
+            "baseline": 170.95000000000002,
+            "image": true,
+            "resolved": true,
+            "size": [
+              51.36239,
+              18.398452565000003
+            ],
+            "source": "x^2+1",
+            "x": 245.87599999999992
+          },
+          "marks": [
+            {
+              "baseline": 22.176999999999992,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "斜体 ItalA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 22.176999999999992,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "ItalB 斜字",
+              "underline": 0,
+              "x": 191.001171875
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "强调 BoldA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "BoldB 粗字",
+              "underline": 0,
+              "x": 199.904
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "单波浪 TildA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "删除线 TildB",
+              "underline": 0,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 136.552,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "上标 Sup",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 136.552,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "双加号 Plus",
+              "underline": 0,
+              "x": 182.31799999999998
+            },
+            {
+              "baseline": 136.552,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "高亮 Mark",
+              "underline": 0,
+              "x": 293.36
+            },
+            {
+              "baseline": 170.95,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻链 ItalC",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 170.95,
+              "color": "#F9CC6C",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "#fixture-local",
+              "strike": false,
+              "text": "本地 Link",
+              "underline": 1,
+              "x": 172.39999999999998
+            },
+            {
+              "baseline": 170.95,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻式 BoldC",
+              "underline": 0,
+              "x": 297.2383899999999
+            }
+          ],
+          "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+          "stripes": [
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9991960784313724,
+                "paintRows": 1,
+                "width": 99.42000980392156
+              },
+              "text": "单波浪 TildA",
+              "width": 99.91799999999998,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9964292682926831,
+                "paintRows": 1,
+                "width": 99.6429268292683
+              },
+              "text": "删除线 TildB",
+              "width": 100.13400000000001,
+              "x": 210.86599999999999
+            }
+          ],
+          "width": 876
+        },
+        {
+          "baseline": [
+            22.176999999999992,
+            60.30199999999999,
+            98.42699999999999,
+            164.677,
+            227.2
+          ],
+          "formula": {
+            "baseline": 227.20000000000002,
+            "image": true,
+            "resolved": true,
+            "size": [
+              51.36239,
+              18.398452565000003
+            ],
+            "source": "x^2+1",
+            "x": 245.87599999999992
+          },
+          "marks": [
+            {
+              "baseline": 22.176999999999992,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "斜体 ItalA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 22.176999999999992,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "ItalB 斜字",
+              "underline": 0,
+              "x": 191.001171875
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "强调 BoldA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "BoldB 粗字",
+              "underline": 0,
+              "x": 199.904
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "单波浪 TildA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "删除线 TildB",
+              "underline": 0,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 164.677,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "上标 Sup",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 164.677,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "双加号 Plus",
+              "underline": 0,
+              "x": 182.31799999999998
+            },
+            {
+              "baseline": 164.677,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "高亮 Mark",
+              "underline": 0,
+              "x": 293.36
+            },
+            {
+              "baseline": 227.2,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻链 ItalC",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 227.2,
+              "color": "#F9CC6C",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "#fixture-local",
+              "strike": false,
+              "text": "本地 Link",
+              "underline": 1,
+              "x": 172.39999999999998
+            },
+            {
+              "baseline": 227.2,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻式 BoldC",
+              "underline": 0,
+              "x": 297.2383899999999
+            }
+          ],
+          "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+          "stripes": [
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9991960784313724,
+                "paintRows": 1,
+                "width": 99.42000980392156
+              },
+              "text": "单波浪 TildA",
+              "width": 99.91799999999998,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9958347107438016,
+                "paintRows": 1,
+                "width": 53.775074380165286
+              },
+              "text": "删除线 TildB",
+              "width": 58.24799999999999,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 126.55199999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9974090909090911,
+                "paintRows": 1,
+                "width": 41.39247727272728
+              },
+              "text": "删除线 TildB",
+              "width": 41.88600000000001,
+              "x": 5
+            }
+          ],
+          "width": 450
+        },
+        {
+          "baseline": [
+            22.176999999999992,
+            60.30199999999999,
+            98.42699999999999,
+            136.552,
+            170.95
+          ],
+          "formula": {
+            "baseline": 170.95000000000002,
+            "image": true,
+            "resolved": true,
+            "size": [
+              51.36239,
+              18.398452565000003
+            ],
+            "source": "x^2+1",
+            "x": 245.87599999999992
+          },
+          "marks": [
+            {
+              "baseline": 22.176999999999992,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "斜体 ItalA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 22.176999999999992,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "ItalB 斜字",
+              "underline": 0,
+              "x": 191.001171875
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "强调 BoldA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "BoldB 粗字",
+              "underline": 0,
+              "x": 199.904
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "单波浪 TildA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "删除线 TildB",
+              "underline": 0,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 136.552,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "上标 Sup",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 136.552,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "双加号 Plus",
+              "underline": 0,
+              "x": 182.31799999999998
+            },
+            {
+              "baseline": 136.552,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "高亮 Mark",
+              "underline": 0,
+              "x": 293.36
+            },
+            {
+              "baseline": 170.95,
+              "color": "#FFF1F3",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻链 ItalC",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 170.95,
+              "color": "#F9CC6C",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "#fixture-local",
+              "strike": false,
+              "text": "本地 Link",
+              "underline": 1,
+              "x": 172.39999999999998
+            },
+            {
+              "baseline": 170.95,
+              "color": "#55C7EE",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻式 BoldC",
+              "underline": 0,
+              "x": 297.2383899999999
+            }
+          ],
+          "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+          "stripes": [
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9991960784313724,
+                "paintRows": 1,
+                "width": 99.42000980392156
+              },
+              "text": "单波浪 TildA",
+              "width": 99.91799999999998,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9964292682926831,
+                "paintRows": 1,
+                "width": 99.6429268292683
+              },
+              "text": "删除线 TildB",
+              "width": 100.13400000000001,
+              "x": 210.86599999999999
+            }
+          ],
+          "width": 876
+        }
+      ],
+      "loadedMs": 775.103958,
+      "netHeapBytes": 6590464,
+      "resizeMs": 455.58420900000004,
+      "visibleControls": 22
+    },
+    "light": {
+      "captures": [
+        {
+          "baseline": [
+            22.176999999999992,
+            60.30199999999999,
+            98.42699999999999,
+            136.552,
+            170.95
+          ],
+          "formula": {
+            "baseline": 170.95000000000002,
+            "image": true,
+            "resolved": true,
+            "size": [
+              51.36239,
+              18.398452565000003
+            ],
+            "source": "x^2+1",
+            "x": 245.87599999999992
+          },
+          "marks": [
+            {
+              "baseline": 22.176999999999992,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "斜体 ItalA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 22.176999999999992,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "ItalB 斜字",
+              "underline": 0,
+              "x": 191.001171875
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "强调 BoldA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "BoldB 粗字",
+              "underline": 0,
+              "x": 199.904
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "单波浪 TildA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "删除线 TildB",
+              "underline": 0,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 136.552,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "上标 Sup",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 136.552,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "双加号 Plus",
+              "underline": 0,
+              "x": 182.31799999999998
+            },
+            {
+              "baseline": 136.552,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "高亮 Mark",
+              "underline": 0,
+              "x": 293.36
+            },
+            {
+              "baseline": 170.95,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻链 ItalC",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 170.95,
+              "color": "#0969DA",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "#fixture-local",
+              "strike": false,
+              "text": "本地 Link",
+              "underline": 1,
+              "x": 172.39999999999998
+            },
+            {
+              "baseline": 170.95,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻式 BoldC",
+              "underline": 0,
+              "x": 297.2383899999999
+            }
+          ],
+          "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+          "stripes": [
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9991960784313724,
+                "paintRows": 1,
+                "width": 99.42000980392156
+              },
+              "text": "单波浪 TildA",
+              "width": 99.91799999999998,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9964292682926831,
+                "paintRows": 1,
+                "width": 99.6429268292683
+              },
+              "text": "删除线 TildB",
+              "width": 100.13400000000001,
+              "x": 210.86599999999999
+            }
+          ],
+          "width": 876
+        },
+        {
+          "baseline": [
+            22.176999999999992,
+            60.30199999999999,
+            98.42699999999999,
+            164.677,
+            227.2
+          ],
+          "formula": {
+            "baseline": 227.20000000000002,
+            "image": true,
+            "resolved": true,
+            "size": [
+              51.36239,
+              18.398452565000003
+            ],
+            "source": "x^2+1",
+            "x": 245.87599999999992
+          },
+          "marks": [
+            {
+              "baseline": 22.176999999999992,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "斜体 ItalA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 22.176999999999992,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "ItalB 斜字",
+              "underline": 0,
+              "x": 191.001171875
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "强调 BoldA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "BoldB 粗字",
+              "underline": 0,
+              "x": 199.904
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "单波浪 TildA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "删除线 TildB",
+              "underline": 0,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 164.677,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "上标 Sup",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 164.677,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "双加号 Plus",
+              "underline": 0,
+              "x": 182.31799999999998
+            },
+            {
+              "baseline": 164.677,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "高亮 Mark",
+              "underline": 0,
+              "x": 293.36
+            },
+            {
+              "baseline": 227.2,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻链 ItalC",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 227.2,
+              "color": "#0969DA",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "#fixture-local",
+              "strike": false,
+              "text": "本地 Link",
+              "underline": 1,
+              "x": 172.39999999999998
+            },
+            {
+              "baseline": 227.2,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻式 BoldC",
+              "underline": 0,
+              "x": 297.2383899999999
+            }
+          ],
+          "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+          "stripes": [
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9991960784313724,
+                "paintRows": 1,
+                "width": 99.42000980392156
+              },
+              "text": "单波浪 TildA",
+              "width": 99.91799999999998,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9958347107438016,
+                "paintRows": 1,
+                "width": 53.775074380165286
+              },
+              "text": "删除线 TildB",
+              "width": 58.24799999999999,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 126.55199999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9974090909090911,
+                "paintRows": 1,
+                "width": 41.39247727272728
+              },
+              "text": "删除线 TildB",
+              "width": 41.88600000000001,
+              "x": 5
+            }
+          ],
+          "width": 450
+        },
+        {
+          "baseline": [
+            22.176999999999992,
+            60.30199999999999,
+            98.42699999999999,
+            136.552,
+            170.95
+          ],
+          "formula": {
+            "baseline": 170.95000000000002,
+            "image": true,
+            "resolved": true,
+            "size": [
+              51.36239,
+              18.398452565000003
+            ],
+            "source": "x^2+1",
+            "x": 245.87599999999992
+          },
+          "marks": [
+            {
+              "baseline": 22.176999999999992,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "斜体 ItalA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 22.176999999999992,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "ItalB 斜字",
+              "underline": 0,
+              "x": 191.001171875
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "强调 BoldA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 60.30199999999999,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "BoldB 粗字",
+              "underline": 0,
+              "x": 199.904
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "单波浪 TildA",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": true,
+              "text": "删除线 TildB",
+              "underline": 0,
+              "x": 210.86599999999999
+            },
+            {
+              "baseline": 136.552,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "上标 Sup",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 136.552,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "双加号 Plus",
+              "underline": 0,
+              "x": 182.31799999999998
+            },
+            {
+              "baseline": 136.552,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "高亮 Mark",
+              "underline": 0,
+              "x": 293.36
+            },
+            {
+              "baseline": 170.95,
+              "color": "#1F2328",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0.33984375
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0.33984375
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻链 ItalC",
+              "underline": 0,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 170.95,
+              "color": "#0969DA",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "#fixture-local",
+              "strike": false,
+              "text": "本地 Link",
+              "underline": 1,
+              "x": 172.39999999999998
+            },
+            {
+              "baseline": 170.95,
+              "color": "#006B66",
+              "fonts": [
+                {
+                  "em": 18,
+                  "face": "HiraginoSansGB-W3",
+                  "shear": 0
+                },
+                {
+                  "em": 18,
+                  "face": "IBMPlexSans",
+                  "shear": 0
+                }
+              ],
+              "link": "",
+              "strike": false,
+              "text": "邻式 BoldC",
+              "underline": 0,
+              "x": 297.2383899999999
+            }
+          ],
+          "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+          "stripes": [
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9991960784313724,
+                "paintRows": 1,
+                "width": 99.42000980392156
+              },
+              "text": "单波浪 TildA",
+              "width": 99.91799999999998,
+              "x": 92.94800000000001
+            },
+            {
+              "baseline": 98.42699999999999,
+              "ink": {
+                "fromBaseline": [
+                  5.75
+                ],
+                "left": 0.9964292682926831,
+                "paintRows": 1,
+                "width": 99.6429268292683
+              },
+              "text": "删除线 TildB",
+              "width": 100.13400000000001,
+              "x": 210.86599999999999
+            }
+          ],
+          "width": 876
+        }
+      ],
+      "loadedMs": 762.931834,
+      "netHeapBytes": 6783280,
+      "resizeMs": 460.664209,
+      "visibleControls": 22
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "loadedMs": 911.028583,
+        "resizeMs": 458.719125,
+        "netHeapBytes": 6420880,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 917.212292,
+        "resizeMs": 447.188876,
+        "netHeapBytes": 6388272,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 922.052833,
+        "resizeMs": 462.04949999999997,
+        "netHeapBytes": 6389056,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 885.550542,
+        "resizeMs": 459.856792,
+        "netHeapBytes": 6432176,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 887.215875,
+        "resizeMs": 464.369499,
+        "netHeapBytes": 6436272,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 842.80975,
+        "resizeMs": 460.45529,
+        "netHeapBytes": 5919072,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 813.377625,
+        "resizeMs": 468.451376,
+        "netHeapBytes": 6156848,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 825.103792,
+        "resizeMs": 460.181834,
+        "netHeapBytes": 6176016,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 824.578333,
+        "resizeMs": 456.221209,
+        "netHeapBytes": 6198736,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 1012.177167,
+        "resizeMs": 459.928041,
+        "netHeapBytes": 6531376,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 799.254458,
+        "resizeMs": 465.04383299999995,
+        "netHeapBytes": 6061696,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 865.33075,
+        "resizeMs": 448.127459,
+        "netHeapBytes": 6671088,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 864.60975,
+        "resizeMs": 468.77625,
+        "netHeapBytes": 6171760,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 949.676083,
+        "resizeMs": 461.385709,
+        "netHeapBytes": 6363264,
+        "visibleControls": 22
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadedMs": -6.183709000000022,
+    "resizeMs": -2.192707999999982,
+    "netHeapBytes": 32608,
+    "visibleControls": 0
+  },
+  "baseline": "b9ad0b68"
+}

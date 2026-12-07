@@ -52,6 +52,13 @@ enum AIReadingTypography {
         return NSFont(descriptor: latin.fontDescriptor.addingAttributes(attributes), size: bodySize) ?? latin
     }()
 
+    static let obliqueBody: NSFont = {
+        // The reading font supplies only a regular face. Shear its vector
+        // outlines, including Core Text's cascaded Chinese glyphs.
+        var matrix = CGAffineTransform(a: 1, b: 0, c: 87.0 / 256.0, d: 1, tx: 0, ty: 0)
+        return CTFontCreateCopyWithAttributes(body as CTFont, bodySize, &matrix, nil) as NSFont
+    }()
+
     static func chatText(_ text: String, attributes: [NSAttributedString.Key: Any], emojiRole: AIReadingEmoji.Role = .body) -> NSAttributedString {
         AIReadingEmoji.style(text, attributes: attributes, role: emojiRole)
     }

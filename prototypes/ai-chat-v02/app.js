@@ -813,7 +813,9 @@ function readingClipboardRange(range,fragment=range.cloneContents()){
  const sameList=sameGroup||!!firstList&&firstList===lastList;
  const crossesRule=!!fragment.querySelector('hr');
  const crossesHeading=!!fragment.querySelector('h1,h2,h3,h4,h5,h6');
- return serializeReadingClipboard(fragment,true,sameQuote||sameList||crossesRule,crossesRule||crossesHeading);
+ const crossesInlineStyle=!!fragment.querySelector('em,strong,s');
+ return serializeReadingClipboard(fragment,true,sameQuote||sameList||crossesRule||crossesInlineStyle&&!crossesHeading,
+                                   crossesRule||crossesHeading||crossesInlineStyle);
 }
 function showWholeFormulaSelection(target,selectObject=false){
  const selection=window.getSelection();
@@ -2327,9 +2329,8 @@ function prepareReadingLists(answer){
 }
 function prepareReadingLayout(answer){
  prepareReadingLists(answer);
- if(answer.querySelector('.passage-body hr')){
-  answer.classList.add('with-thematic-rule');alignStructuredReadingProse(answer);
- }
+ if(answer.querySelector('.passage-body hr'))answer.classList.add('with-thematic-rule');
+ if(answer.querySelector('.passage-body :is(hr,em,strong,s)'))alignStructuredReadingProse(answer);
  for(const paragraph of answer.querySelectorAll('.passage-body blockquote > p')){
   if(paragraph.firstElementChild?.classList.contains('quote-ink'))continue;
   const ink=document.createElement('span');ink.className='quote-ink';ink.append(...paragraph.childNodes);paragraph.append(ink);

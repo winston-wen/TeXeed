@@ -161,8 +161,82 @@ private struct TabSwipeProbe {
             try check(workspace.activeBaseTab(in: .right) == activeRight && rightStrip.contentView.bounds.minX == scrolled,
                       "Cancelled input or its momentum changed the tab strip")
         }
+        var location: WorkspaceTabLocation = .base(.left)
+        workspace.activateBaseTab(sourceKeys[1])
+        workspace.activateBaseTab(right[1])
+        docks.select(independent[1])
+        selectedSources.removeAll()
+        selectedPreviews.removeAll()
+        selectedIndependent.removeAll()
+        await settle(workspace)
+        #if TEXEED_TAB_NAVIGATION
+        window.onSwitchWorkspaceTab = { direction, wrapping in
+            workspace.switchTab(in: location, direction: direction, wrapping: wrapping)
+        }
+        #endif
+        func key(_ flags: NSEvent.ModifierFlags) throws {
+            let event = try require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\t",
+                charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48), "No Tab event")
+            window.sendEvent(event)
+        }
+        let keyboard = try await measure { try key(.control) }
+        #if TEXEED_TAB_NAVIGATION
+        try check(workspace.activeBaseTab(in: .left) == sourceKeys[2] && selectedSources == [left[2]],
+                  "Ctrl+Tab did not select the next tab from a window key event")
+        try check(workspace.activeBaseTab(in: .right) == right[1], "Keyboard moved a different pane")
+        try key([.control, .shift])
+        try check(workspace.activeBaseTab(in: .left) == sourceKeys[1], "Ctrl+Shift+Tab did not select the previous tab")
+        workspace.activateBaseTab(sourceKeys[3])
+        try key(.control)
+        try check(workspace.activeBaseTab(in: .left) == sourceKeys[0], "Forward Ctrl+Tab did not wrap")
+        try key([.control, .shift])
+        try check(workspace.activeBaseTab(in: .left) == sourceKeys[3], "Reverse Ctrl+Tab did not wrap")
+        try key([]); try key([.control, .option]); try key(.shift)
+        try check(workspace.activeBaseTab(in: .left) == sourceKeys[3], "Unrelated Tab command switched workspace tabs")
+        #else
+        try check(workspace.activeBaseTab(in: .left) == sourceKeys[1], "Historical version unexpectedly switched via Control+Tab")
+        #endif
+        workspace.activateBaseTab(sourceKeys[1])
+        selectedSources.removeAll()
+        await settle(workspace)
+        let trackpad = try await measure {
+            #if TEXEED_TAB_NAVIGATION
+            func contacts(_ dx: CGFloat = 0, _ dy: CGFloat = 0, count: Int = 3) -> [WorkspaceThreeFingerSwipe.Contact] {
+                (0..<count).map { index in .init(id: index, position: CGPoint(x: 0.35 + CGFloat(index) * 0.08 + dx, y: 0.42 + dy)) }
+            }
+            window.dispatchWorkspaceContacts(contacts(count: 2))
+            window.dispatchWorkspaceContacts(contacts())
+            window.dispatchWorkspaceContacts(contacts(-0.2, 0.01))
+            try check(workspace.activeBaseTab(in: .left) == sourceKeys[1], "Switched before the fingers lifted")
+            window.dispatchWorkspaceContacts(contacts(-0.2, count: 2))
+            window.dispatchWorkspaceContacts([])
+            window.dispatchWorkspaceContacts([])
+            try check(workspace.activeBaseTab(in: .left) == sourceKeys[2] && selectedSources == [left[2]], "Raw triplet did not switch once")
+            location = .dock("dock")
+            try key(.control)
+            try check(docks.layoutState?.group(id:"dock")?.active == independent[2], "Dock keyboard navigation missed its own grid")
+            window.dispatchWorkspaceContacts(contacts())
+            window.dispatchWorkspaceContacts(contacts(0.2))
+            window.dispatchWorkspaceContacts([])
+            try check(docks.layoutState?.group(id:"dock")?.active == independent[1], "Reverse swipe missed the dock")
+            for bad in [contacts(0.01, -0.22), contacts(-0.22, count: 4), contacts(-0.035)] {
+                window.dispatchWorkspaceContacts(contacts())
+                window.dispatchWorkspaceContacts(bad)
+                window.dispatchWorkspaceContacts([])
+            }
+            window.dispatchWorkspaceContacts(contacts())
+            window.dispatchWorkspaceContacts(contacts(-0.2))
+            window.dispatchWorkspaceContacts([], cancelled: true)
+            try check(docks.layoutState?.group(id:"dock")?.active == independent[1], "Vertical, short, fourth touch, or cancelled sequence switched")
+            try check(workspace.activeBaseTab(in: .right) == right[1], "Trackpad navigation changed a different grid")
+            #else
+            _ = location
+            #endif
+        }
         try check(NSWorkspace.shared.frontmostApplication?.processIdentifier == front, "Probe affected foreground")
         return ["clickNeighbor": history, "swipeNeighbor": first, "verticalOverflow": vertical,
+                "keyboardNeighbor": keyboard, "threeContacts": trackpad,
                 "verticalOffset": scrolled, "viewport": [size.width, size.height], "previous": previous]
     }
 
