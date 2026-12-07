@@ -5,6 +5,7 @@ import CoreText
 @MainActor final class AIUserDecisionDialog: NSObject, NSWindowDelegate, NSTextViewDelegate {
     private let window: ApprovalWindow
     private let scroll: SurfaceScroll
+    private let frameView: AIToolWindowFrame
     private let document = FlippedPane()
     private let stack = FlippedPane()
     private let question: NSTextField
@@ -29,6 +30,7 @@ import CoreText
     private var feedbackHeight: CGFloat = 80
     private var feedbackWidth: CGFloat = 0
     private var manualSize = false
+    private var sizeWasManualBeforeMaximizing = false
     // The reference's 700-DIP outer width leaves a 687-DIP client viewport.
     private let clientWidth: CGFloat = 687
 
@@ -60,19 +62,45 @@ import CoreText
         self.palette = palette
         accessibilityRoot = identifier
         scroll = SurfaceScroll(dark: dark)
+        frameView = AIToolWindowFrame(client: scroll, title: title)
         self.preview = preview
         question = preview == nil || referenceQuestionLines ? AIModelDecisionQuestion(frame: .zero) : NSTextField(frame: .zero)
         let lines = preview?.utf8.reduce(1) { $0 + ($1 == 10 ? 1 : 0) } ?? 0
         previewLines = lines
         expandedPreviewHeight = CGFloat(min(230, max(90, (lines + 1) * 20)))
-        window = ApprovalWindow(contentRect: NSRect(x: 0, y: 0, width: clientWidth, height: 148),
-                              styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        window = ApprovalWindow(contentRect: NSRect(x: 0, y: 0, width: clientWidth + AIToolWindowFrame.horizontalInset,
+                                                 height: 148 + AIToolWindowFrame.verticalInset),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
         disclosure = preview == nil ? nil : ApprovalButton(detailLabel, palette: palette, disclosure: true)
         decisionButtons = actions.map { ApprovalButton($0.0, palette: palette) }
         other = ApprovalButton("其他意见", palette: palette)
         super.init()
         window.isReleasedWhenClosed = false
         window.title = title
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = false
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            window.standardWindowButton(button)?.isHidden = true
+        }
+        window.collectionBehavior.insert(.fullScreenNone)
+        window.enableCaptionMenu(maximized: false, captionHeight: AIToolWindowFrame.captionHeight, maximizedFrame: { [weak window] screen in
+            let work = screen.visibleFrame
+            let maxHeight = window?.contentMaxSize.height ?? work.height
+            let height = min(work.height, maxHeight)
+            return NSRect(x: work.minX - AIToolWindowFrame.rim, y: work.maxY - height,
+                          width: work.width + AIToolWindowFrame.horizontalInset, height: height)
+        }) { [weak self] maximized in
+            guard let self else { return }
+            if maximized {
+                sizeWasManualBeforeMaximizing = manualSize
+                manualSize = true
+            } else {
+                manualSize = sizeWasManualBeforeMaximizing
+            }
+            frameView.setMaximized(maximized)
+        }
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.backgroundColor = palette.editor
         window.setAccessibilityIdentifier(identifier)
@@ -85,6 +113,10 @@ import CoreText
         question.drawsBackground = false
         scroll.borderType = .noBorder
         scroll.drawsBackground = false
+        // The frame supplies the measured caption inset; do not add the system
+        // title-bar height a second time inside our own viewport.
+        scroll.automaticallyAdjustsContentInsets = false
+        scroll.contentInsets = NSEdgeInsetsZero
         scroll.setAccessibilityIdentifier(identifier + ".Scroll")
         stack.setAccessibilityIdentifier(identifier + ".Stack")
         choices.setAccessibilityIdentifier(identifier + ".Choices")
@@ -92,7 +124,7 @@ import CoreText
         document.layer?.backgroundColor = palette.editor.cgColor
         scroll.documentView = document
         document.addSubview(stack)
-        window.contentView = scroll
+        window.contentView = frameView
         question.attributedStringValue = AIBranchNavigationTypography.label(text, size: 13, ink: palette.chatInk)
         question.setAccessibilityIdentifier(identifier + ".Question")
         question.lineBreakMode = .byWordWrapping
@@ -120,12 +152,11 @@ import CoreText
                 waiter = continuation
                 self.owner = owner
                 let work = owner.screen?.visibleFrame ?? owner.frame
-                let width = min(clientWidth, work.width)
-                window.contentMinSize = NSSize(width: min(122, width), height: 90)
-                let heightLimit = window.contentRect(forFrameRect: NSRect(x: 0, y: 0, width: width,
-                    height: max(400, work.height - 80))).height
-                window.contentMaxSize = NSSize(width: max(width, work.width), height: heightLimit)
-                window.setContentSize(NSSize(width: width, height: 148))
+                let width = min(clientWidth + AIToolWindowFrame.horizontalInset, work.width)
+                window.contentMinSize = NSSize(width: min(122 + AIToolWindowFrame.horizontalInset, width),
+                                               height: 90 + AIToolWindowFrame.verticalInset)
+                window.contentMaxSize = NSSize(width: max(width, work.width), height: max(400, work.height - 80))
+                window.setContentSize(NSSize(width: width, height: 148 + AIToolWindowFrame.verticalInset))
                 arrange(fitWindow: true)
                 var frame = window.frame
                 frame.origin = NSPoint(x: min(max(owner.frame.midX - frame.width / 2, work.minX), work.maxX - frame.width),
@@ -358,8 +389,7 @@ import CoreText
         document.setFrameSize(NSSize(width: viewport, height: documentHeight))
         if fitWindow, !manualSize {
             let old = window.frame
-            let desiredHeight = min(window.contentMaxSize.height, documentHeight)
-            let frameHeight = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: viewport, height: desiredHeight)).height
+            let frameHeight = min(window.contentMaxSize.height, documentHeight + AIToolWindowFrame.verticalInset)
             let minY = window.screen?.visibleFrame.minY ?? (owner?.screen?.visibleFrame.minY ?? -.greatestFiniteMagnitude)
             window.setFrame(NSRect(x: old.minX, y: max(minY, old.maxY - frameHeight), width: old.width, height: frameHeight), display: true)
         }

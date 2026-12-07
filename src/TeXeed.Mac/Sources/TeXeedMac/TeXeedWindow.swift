@@ -137,9 +137,13 @@ class TeXeedWindow: NSWindow {
         previous?.keyboardFocusWithinChanged(false)
     }
 
-    func enableCaptionMenu(maximized: Bool, onMaximizedChange: @escaping (Bool) -> Void) {
-        captionMenu = CaptionWindowMenu(window: self, wasMaximized: maximized, onMaximizedChange: onMaximizedChange)
+    func enableCaptionMenu(maximized: Bool, captionHeight: CGFloat? = nil, maximizedFrame: ((NSScreen) -> NSRect)? = nil,
+                           onMaximizedChange: @escaping (Bool) -> Void) {
+        captionMenu = CaptionWindowMenu(window: self, wasMaximized: maximized, captionHeight: captionHeight,
+                                       maximizedFrame: maximizedFrame, onMaximizedChange: onMaximizedChange)
     }
+
+    func showCaptionMenu(at point: NSPoint, in view: NSView) { captionMenu?.showMenu(at: point, in: view) }
 
     var projectWindowPlacement: ProjectWindowPlacement {
         if let pendingPlacement { return pendingPlacement }

@@ -147,8 +147,12 @@ import AppKit
         func approvalWindow() -> NSWindow? {
             window.childWindows?.first { $0.accessibilityIdentifier() == "TeXeed.AI.RevisionApproval" } ?? window.attachedSheet
         }
+        func approvalClient(_ approval: NSWindow) throws -> NSView {
+            let frame = try require(approval.contentView, "Missing approval frame")
+            return views(frame).first { $0.accessibilityIdentifier() == "TeXeed.AI.RevisionApproval.Scroll" } ?? frame
+        }
         func recordLayout(_ stage: String, _ approval: NSWindow, screenshot: Bool = false) throws {
-            let content = try require(approval.contentView, "Missing approval client")
+            let content = try approvalClient(approval)
             let positions = views(content).compactMap { child -> [String: Any]? in
                 let id = child.accessibilityIdentifier()
                 let label = (child as? NSButton)?.title ?? (id.hasPrefix("TeXeed.AI.RevisionApproval.") ? id : "")
@@ -169,7 +173,7 @@ import AppKit
         func awaitApproval(_ kind: String, replacing old: NSWindow? = nil) async throws -> NSWindow {
             try await until("\(kind) confirmation presented") { approvalWindow().map { $0 !== old } == true }
             let approval = try require(approvalWindow(), "Missing \(kind) approval")
-            let content = try require(approval.contentView, "Missing \(kind) approval content")
+            let content = try approvalClient(approval)
             content.layoutSubtreeIfNeeded()
             if approvalReady == nil {
                 approvalReady = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
@@ -186,14 +190,14 @@ import AppKit
             return approval
         }
         func click(_ name: String, in approval: NSWindow) throws {
-            try require(button(name, in: try require(approval.contentView, "No approval content")), "No approval button \(name)").performClick(nil)
+            try require(button(name, in: approvalClient(approval)), "No approval button \(name)").performClick(nil)
         }
         func decide(_ allow: Bool, in approval: NSWindow) throws {
             if approval === window.attachedSheet { window.endSheet(approval, returnCode: allow ? .alertFirstButtonReturn : .alertSecondButtonReturn) }
             else { try click(allow ? "同意修改" : "拒绝", in: approval) }
         }
         func enterOpinion(_ note: String, in approval: NSWindow) throws {
-            let content = try require(approval.contentView, "Missing approval body")
+            let content = try approvalClient(approval)
             let isPrimary = note == "主审批意见"
             if isPrimary { try recordLayout("collapsed", approval, screenshot: true) }
             let windowKeys: [(UInt16, String)] = [(36, "\r"), (49, " "), (53, "\u{1b}")]

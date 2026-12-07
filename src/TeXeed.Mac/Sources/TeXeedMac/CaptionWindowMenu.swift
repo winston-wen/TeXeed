@@ -45,13 +45,18 @@ final class CaptionWindowMenu: NSObject {
 
     private weak var window: NSWindow?
     private let onMaximizedChange: (Bool) -> Void
+    private let captionHeight: CGFloat?
+    private let maximizedFrame: ((NSScreen) -> NSRect)?
     private var maximized: MaximizedWindow?
     private var captionPress: NSEvent.EventType?
     private var adjustment: Adjustment?
     private var outline: NSPanel?
 
-    init(window: NSWindow, wasMaximized: Bool, onMaximizedChange: @escaping (Bool) -> Void) {
+    init(window: NSWindow, wasMaximized: Bool, captionHeight: CGFloat? = nil,
+         maximizedFrame: ((NSScreen) -> NSRect)? = nil, onMaximizedChange: @escaping (Bool) -> Void) {
         self.window = window
+        self.captionHeight = captionHeight
+        self.maximizedFrame = maximizedFrame
         self.onMaximizedChange = onMaximizedChange
         super.init()
         if wasMaximized { maximize() }
@@ -75,7 +80,7 @@ final class CaptionWindowMenu: NSObject {
             captionPress = nil
             if let content = window.contentView, inCaption(event.locationInWindow, window: window) {
                 let point = content.convert(event.locationInWindow, from: nil)
-                makeMenu(window).popUp(positioning: nil, at: point, in: content)
+                showMenu(at: point, in: content)
             }
             return true
         default:
@@ -110,8 +115,14 @@ final class CaptionWindowMenu: NSObject {
     }
 
     private func inCaption(_ point: NSPoint, window: NSWindow) -> Bool {
-        !window.styleMask.contains(.fullScreen) && point.x >= 0 && point.x < window.frame.width
-            && point.y >= window.contentLayoutRect.maxY && point.y < window.frame.height
+        let captionBottom = captionHeight.map { window.frame.height - $0 } ?? window.contentLayoutRect.maxY
+        return !window.styleMask.contains(.fullScreen) && point.x >= 0 && point.x < window.frame.width
+            && point.y >= captionBottom && point.y < window.frame.height
+    }
+
+    func showMenu(at point: NSPoint, in view: NSView) {
+        guard let window else { return }
+        makeMenu(window).popUp(positioning: nil, at: point, in: view)
     }
 
     private func makeMenu(_ window: NSWindow) -> NSMenu {
@@ -158,7 +169,7 @@ final class CaptionWindowMenu: NSObject {
             window.setFrameAutosaveName("")
         }
         maximized = normal
-        window.setFrame(screen.visibleFrame, display: true)
+        window.setFrame(maximizedFrame?(screen) ?? screen.visibleFrame, display: true)
         onMaximizedChange(true)
     }
 

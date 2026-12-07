@@ -75,7 +75,8 @@ import AppKit
             if decision != "none" {
                 try await eventually("Shell approval shown \(sent)") { prompt() != nil }
                 let dialog = try require(prompt(), "No prompt")
-                let client = try require(dialog.contentView, "No shell client")
+                let frame = try require(dialog.contentView, "No shell window")
+                let client = all(frame).first { $0.accessibilityIdentifier() == "TeXeed.AI.ShellApproval.Scroll" } ?? frame
                 try check(dialog.title == "允许执行此命令？" && dialog.parent === window && dialog.defaultButtonCell == nil &&
                           dialog.firstResponder === dialog, "Wrong shell window parent, default action or focus")
                 func key(_ code: UInt16, _ chars: String, _ flags: NSEvent.ModifierFlags = []) throws {

@@ -1,9 +1,11 @@
 """Build the offline prototype and its typeset sample formulas."""
+import base64
 import hashlib
 import html
 import json
 import pathlib
 import re
+import struct
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -16,6 +18,15 @@ for package in json.loads((vendor / 'vendor-lock.json').read_text(encoding='utf-
         if hashlib.sha256((vendor / filename).read_bytes()).hexdigest() != checksum:
             raise RuntimeError(f'Vendor integrity check failed: {filename}')
 data = json.loads((HERE / 'transcripts.json').read_text(encoding='utf-8'))
+# The caption uses the same software icon as the original Windows executable.
+icon = (HERE.parents[1] / 'src/TeXeed.App/Assets/TeXeed.ico').read_bytes()
+for offset in range(6, 6 + 16 * struct.unpack_from('<H', icon, 4)[0], 16):
+    width, height, _, _, _, _, length, start = struct.unpack_from('<BBBBHHII', icon, offset)
+    if (width, height) == (32, 32) and icon[start:start + 8] == b'\x89PNG\r\n\x1a\n':
+        data['captionIcon'] = 'data:image/png;base64,' + base64.b64encode(icon[start:start + length]).decode('ascii')
+        break
+else:
+    raise RuntimeError('The software icon lacks a 32-pixel PNG representation.')
 data['visualPreview'] = json.loads((HERE / 'visual-preview.json').read_text(encoding='utf-8'))
 data['prompts'] = json.loads((HERE / 'prompts.json').read_text(encoding='utf-8'))
 pattern = re.compile(r'\\\[(.*?)\\\]|\\\((.*?)\\\)|\$\$(.*?)\$\$|\$([^$\n]+)\$', re.S)

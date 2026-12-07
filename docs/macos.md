@@ -421,6 +421,8 @@ AI 回答可以显示项目相对路径、本地文件地址和 HTTP 图片。�
 
 非 agy 连接的普通会话、原轮改稿和相关轮次复核可按 [共同说明](ai-workspace.md) 打开「需要你的决定」。项目窗口保持可操作，关闭决定窗会回到所属项目；中止任务会取消等待。独立决定窗无拟稿展开项。选了方向后，执行前询问仍须另行同意保存。 [KUMA 递归布局与原生回归](../tests/performance-baselines/macos-ai-project-decision-20261207/)
 
+决定窗、改稿审批窗及命令审批窗共用窗口外框。700 点的默认外宽在两侧各留 6.5 点，内容从顶边下 29 点开始。标题栏右侧依次是最小化、最大化／还原、关闭；左侧软件图标及标题栏右键可打开窗口菜单。最小化不结束等待；关闭则不替用户作决定。macOS 由 AppKit 管理拖拽、缩放与窗口激活。 [窗口边界及实测](../tests/performance-baselines/macos-ai-tool-caption-20261207/)
+
 执行前询问的改稿窗口沿用[审批交互](ai-workspace.md#连接与会话)。初次打开由项目窗口拥有，窗口本身先获得焦点，不预选授权动作。原轮及连带轮次都可提交其他意见。拟稿预览使用应用附带的 Cascadia Code Regular；可用的 Microsoft YaHei UI 作为预览的中文后备字体，不随 Mac 应用分发。[KUMA 功能与审批复测](../tests/performance-baselines/macos-ai-revision-approval-20261207/)
 
 「等待你确认答案」在当前轮页脚，同一行依次显示确认和结束按钮。确认后焦点回工作区，同一页脚切换为等待或生成状态，题目和其他草稿不换位置。[KUMA 坐标及原生回环复测](../tests/performance-baselines/macos-ai-practice-footer-20261207/)

@@ -40,7 +40,8 @@ def trial(executable, bridge, directory, phase):
     fallback = phase in ("baseline", "control-before")
     plain = phase.startswith("control-")
     expected = {"option": "用户选择：" + KUMA["options"][1]["label"], "feedback": "用户意见：" + FEEDBACK,
-                "close": "用户关闭了询问，未作决定；不要擅自代选。"}
+                "close": "用户关闭了询问，未作决定；不要擅自代选。",
+                "icon-close": "用户关闭了询问，未作决定；不要擅自代选。"}
 
     class Model(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -143,6 +144,8 @@ def main():
     parser.add_argument("--probe", type=Path)
     parser.add_argument("--baseline-probe", type=Path)
     parser.add_argument("--baseline-source", type=Path)
+    parser.add_argument("--baseline-has-decision", action="store_true",
+                        help="Use the same decision flow in both versions, not the older missing-tool baseline")
     parser.add_argument("--baseline-bridge", type=Path)
     parser.add_argument("--pairs", type=int, default=0)
     args = parser.parse_args()
@@ -152,7 +155,7 @@ def main():
     resources = args.app.resolve() / "Contents/Resources"
     bridge = resources / "Runtime/TeXeed.Mac.Bridge"
     probe = args.probe.resolve() if args.probe else build(directory / "candidate", ROOT, resources)
-    phases = {phase: trial(probe, bridge, directory / phase, phase) for phase in ("option", "feedback", "close", "stop")}
+    phases = {phase: trial(probe, bridge, directory / phase, phase) for phase in ("option", "feedback", "close", "icon-close", "stop")}
     pairs, controls = [], []
     if args.pairs:
         previous = args.baseline_probe.resolve() if args.baseline_probe else build(
@@ -162,8 +165,10 @@ def main():
             for label in (("before", "after") if not i % 2 else ("after", "before")):
                 exe = probe if label == "after" else previous
                 core = bridge if label == "after" else args.baseline_bridge.resolve()
-                pair[label] = trial(exe, core, directory / f"{i}-{label}", "option" if label == "after" else "baseline")
-                control[label] = trial(exe, core, directory / f"{i}-{label}-control", "control-" + label)
+                same_capability = label == "after" or args.baseline_has_decision
+                pair[label] = trial(exe, core, directory / f"{i}-{label}", "option" if same_capability else "baseline")
+                control[label] = trial(exe, core, directory / f"{i}-{label}-control",
+                                       "control-existing" if same_capability else "control-before")
             pairs.append(pair)
             controls.append(control)
     def paired_median(samples):

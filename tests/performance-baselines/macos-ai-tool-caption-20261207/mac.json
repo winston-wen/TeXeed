@@ -1,0 +1,457 @@
+{
+  "release": "TeXeed macOS 0.6.21 builds 166 and 167",
+  "environment": "macOS 27.2.1 arm64, same machine and release-optimization AppKit probes",
+  "scenario": "Interleaved cold launches of isolated Responses loopback; same long decision and same keyboard choice; net live malloc after 520 ms",
+  "phases": {
+    "option": {
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "maximizedAndRestored": true,
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ]
+      },
+      "desktopTransitionChecked": true,
+      "sameTurn": true,
+      "visibleControls": 4,
+      "focus": "window/choices/feedback"
+    },
+    "feedback": {
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ]
+      },
+      "desktopTransitionChecked": true,
+      "sameTurn": true,
+      "visibleControls": 4,
+      "focus": "window/choices/feedback"
+    },
+    "close": {
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ],
+        "minimizedAndRestored": true
+      },
+      "desktopTransitionChecked": true,
+      "sameTurn": true,
+      "visibleControls": 4,
+      "focus": "window/choices/feedback"
+    },
+    "icon-close": {
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ]
+      },
+      "desktopTransitionChecked": true,
+      "sameTurn": true,
+      "visibleControls": 4,
+      "focus": "window/choices/feedback"
+    },
+    "stop": {
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ]
+      },
+      "desktopTransitionChecked": true,
+      "sameTurn": true,
+      "visibleControls": 4,
+      "focus": "window/choices/feedback"
+    }
+  },
+  "decisionBodyMaxDeltaPoints": 0.5,
+  "newCaptionInteractiveControls": 4,
+  "pairedMedian": {
+    "elapsedMs": 2.18162499999994,
+    "netHeap": -48272,
+    "visibleControls": 0
+  },
+  "pairs": [
+    {
+      "before": {
+        "initialMs": 495.3392,
+        "elapsedMs": 1002.8226,
+        "netHeap": 6652336,
+        "visibleControls": 4
+      },
+      "after": {
+        "initialMs": 490.7067,
+        "elapsedMs": 1000.7242,
+        "netHeap": 6602256,
+        "visibleControls": 4
+      }
+    },
+    {
+      "after": {
+        "initialMs": 501.0885,
+        "elapsedMs": 1008.3969,
+        "netHeap": 6603040,
+        "visibleControls": 4
+      },
+      "before": {
+        "initialMs": 492.5353,
+        "elapsedMs": 997.9189,
+        "netHeap": 6649344,
+        "visibleControls": 4
+      }
+    },
+    {
+      "before": {
+        "initialMs": 497.4654,
+        "elapsedMs": 1004.2474,
+        "netHeap": 6653648,
+        "visibleControls": 4
+      },
+      "after": {
+        "initialMs": 497.3623,
+        "elapsedMs": 1004.3441,
+        "netHeap": 6619136,
+        "visibleControls": 4
+      }
+    },
+    {
+      "after": {
+        "initialMs": 498.4161,
+        "elapsedMs": 1005.6138,
+        "netHeap": 6597328,
+        "visibleControls": 4
+      },
+      "before": {
+        "initialMs": 493.8471,
+        "elapsedMs": 1002.9043,
+        "netHeap": 6646704,
+        "visibleControls": 4
+      }
+    },
+    {
+      "before": {
+        "initialMs": 481.4241,
+        "elapsedMs": 996.2405,
+        "netHeap": 6656256,
+        "visibleControls": 4
+      },
+      "after": {
+        "initialMs": 495.029,
+        "elapsedMs": 1001.8582,
+        "netHeap": 6631696,
+        "visibleControls": 4
+      }
+    },
+    {
+      "after": {
+        "initialMs": 495.6552,
+        "elapsedMs": 1001.9212,
+        "netHeap": 6622336,
+        "visibleControls": 4
+      },
+      "before": {
+        "initialMs": 491.9171,
+        "elapsedMs": 999.7396,
+        "netHeap": 6672384,
+        "visibleControls": 4
+      }
+    },
+    {
+      "before": {
+        "initialMs": 495.664,
+        "elapsedMs": 1000.9646,
+        "netHeap": 6664464,
+        "visibleControls": 4
+      },
+      "after": {
+        "initialMs": 495.3707,
+        "elapsedMs": 999.3244,
+        "netHeap": 6616192,
+        "visibleControls": 4
+      }
+    }
+  ],
+  "plainPairedMedian": {
+    "elapsedMs": 4.74837500000001,
+    "netHeap": 6240,
+    "visibleControls": 0
+  },
+  "plainControls": [
+    {
+      "before": {
+        "elapsedMs": 1007.8405,
+        "netHeap": 2099936,
+        "visibleControls": 0
+      },
+      "after": {
+        "elapsedMs": 1007.6326,
+        "netHeap": 2108272,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 1017.8957,
+        "netHeap": 2102016,
+        "visibleControls": 0
+      },
+      "before": {
+        "elapsedMs": 1010.2007,
+        "netHeap": 2100944,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 1010.2851,
+        "netHeap": 2083888,
+        "visibleControls": 0
+      },
+      "after": {
+        "elapsedMs": 1015.0335,
+        "netHeap": 2112016,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 1008.819,
+        "netHeap": 2100048,
+        "visibleControls": 0
+      },
+      "before": {
+        "elapsedMs": 922.1962,
+        "netHeap": 2097248,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 1012.3586,
+        "netHeap": 2108320,
+        "visibleControls": 0
+      },
+      "after": {
+        "elapsedMs": 1014.0832,
+        "netHeap": 2100736,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 1013.4557,
+        "netHeap": 2106384,
+        "visibleControls": 0
+      },
+      "before": {
+        "elapsedMs": 1007.9042,
+        "netHeap": 2095920,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 1011.8042,
+        "netHeap": 2098112,
+        "visibleControls": 0
+      },
+      "after": {
+        "elapsedMs": 1010.4369,
+        "netHeap": 2104352,
+        "visibleControls": 0
+      }
+    }
+  ]
+}

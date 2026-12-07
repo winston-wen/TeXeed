@@ -38,11 +38,37 @@
 .revision-dialog h2 { font:inherit;font-size:1.15em;margin:0 }
 .revision-dialog textarea { display:block;font:inherit;width:100%;min-height:5em;box-sizing:border-box;margin-top:.5em }
 @font-face { font-family:"TeXeed Approval Cascadia Code";src:url("fonts/CascadiaCode.ttf") format("truetype");font-weight:400;font-display:swap }
-.revision-approval-window { width:min(689px,calc(100vw - 36px)); padding:0; z-index:120;
+.revision-approval-window { width:min(700px,calc(100vw - 36px)); padding:0; z-index:120;
   font:13px/17.5px "Segoe UI","Microsoft YaHei UI",var(--sans); background:var(--editor,var(--panel)); color:var(--ink);
-  position:fixed; inset-inline:0; bottom:auto; margin:0 auto; border:1px solid var(--line); max-height:calc(100vh - 80px) }
-.revision-approval-window>header { padding:6px 8px; margin:0; border-bottom:1px solid var(--line) }
-.revision-approval-window>header h2 { font:inherit }
+  position:fixed; inset-inline:0; bottom:auto; margin:0 auto; border:solid black;border-width:0 6.5px 6.5px;
+  max-height:calc(100vh - 80px) }
+.revision-approval-window>header { display:flex; align-items:center; justify-content:space-between; height:29px; padding:0 0 0 34px;position:relative;
+  margin:0 -6.5px; border:0; background:#f3f3f3; color:#929292 }
+.revision-caption-menu-button { width:17.5px;height:22px;position:absolute;top:6.5px;left:6.5px;padding:0;border:0;background:transparent;font-size:0 }
+.revision-caption-icon { position:absolute;width:16px;height:16px;left:6.5px;top:0;pointer-events:none }
+.revision-approval-window>header h2 { font:12px/17px "Segoe UI","Microsoft YaHei UI",var(--sans);margin-right:auto }
+.revision-system-menu:not([hidden]) { position:absolute;left:6.5px;top:28.5px;z-index:1;background:var(--panel);color:var(--ink);
+  display:grid;min-width:128px;padding:3px;border:1px solid var(--line) }
+.revision-system-menu button { font:inherit;color:inherit;text-align:left;min-height:25px; padding:0 12px;border:0;background:transparent }
+.revision-system-menu button:not(:disabled):hover { background:var(--hover) }
+.revision-system-menu button:disabled { opacity:.45 }
+.revision-caption-actions { display:flex; padding-right:6.5px; align-self:flex-end; margin-bottom:.5px }
+.revision-caption-actions button { position:relative; width:34.5px; height:22px; border:none; border-radius:0; background:transparent;
+  color:inherit; font-size:0; padding:0 }
+.revision-caption-actions .revision-caption-min { margin-right:1px }
+.revision-caption-actions .revision-caption-close { width:35.5px }
+.revision-caption-actions button:hover { color:black; background:#dedede }
+.revision-caption-actions .revision-caption-close:hover { color:white; background:#c42b1c }
+.revision-caption-actions button::before,.revision-caption-actions .revision-caption-close::after { content:"";position:absolute;left:50%;top:8px;
+  box-sizing:border-box;transform:translate(-50%,-50%);display:block }
+.revision-caption-min::before { width:10px;border-top:1px solid currentColor }
+.revision-caption-max::before { width:10px;height:10px;border:1px solid currentColor }
+.caption-maximized .revision-caption-max::before { width:8px;height:8px;box-shadow:2px -2px 0 -1px #f3f3f3,2px -2px 0 currentColor }
+.revision-caption-actions .revision-caption-close::before { width:13px;border-top:1px solid currentColor;transform:translate(-50%,-50%) rotate(45deg) }
+.revision-caption-actions .revision-caption-close::after { width:13px;border-top:1px solid currentColor;transform:translate(-50%,-50%) rotate(-45deg) }
+.revision-approval-window.caption-maximized { width:calc(100vw - 16px);height:calc(100vh - 16px);max-height:none }
+.revision-approval-window.caption-minimized .revision-approval-body { display:none }
+.revision-approval-window.caption-minimized { height:auto }
 .revision-approval-body { padding:20px; outline:none }
 .revision-approval-question { margin:0 0 14px }
 .project-decision-window .revision-approval-question { white-space:pre-wrap }

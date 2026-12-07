@@ -1143,8 +1143,54 @@
    if(proposed===undefined||detailTitle==='查看命令全文')box.classList.add('project-decision-window');
    box.setAttribute('aria-label',title);
    const owner=document.activeElement,head=make('header'),body=make('div','revision-approval-body');
-   const close=button('关闭',()=>finish(deny));close.tabIndex=-1;
-   head.append(make('h2','',title),close);
+   const minimum=button('最小化',()=>setMinimized(!box.classList.contains('caption-minimized')));
+   const maximum=button('最大化',()=>setMaximized(!box.classList.contains('caption-maximized')));
+   const close=button('关闭',()=>finish(deny));
+   const controls=make('div','revision-caption-actions');
+   for(const [el,kind] of [[minimum,'min'],[maximum,'max'],[close,'close']]){
+     el.classList.add('revision-caption-'+kind);el.tabIndex=-1;el.setAttribute('aria-label',el.textContent);controls.append(el);
+   }
+   const system=make('div','revision-system-menu');system.hidden=true;system.setAttribute('role','menu');
+   let iconClick,adjustment;
+   const icon=make('img','revision-caption-icon');icon.src=DATA.captionIcon;icon.alt='';
+   const appMenu=button('窗口菜单',()=>{iconClick=setTimeout(openSystem,300);});
+   appMenu.tabIndex=-1;appMenu.classList.add('revision-caption-menu-button');appMenu.setAttribute('aria-label','窗口菜单');
+   appMenu.append(icon);
+   appMenu.addEventListener('dblclick',()=>{clearTimeout(iconClick);finish(deny);});
+   head.append(appMenu,make('h2','',title),controls,system);
+   function openSystem(){
+     clearTimeout(iconClick);
+     const isMax=box.classList.contains('caption-maximized'),isMin=box.classList.contains('caption-minimized');
+     const commands=[['还原',isMax||isMin,()=>isMin?setMinimized(false):setMaximized(false)],
+       ['移动',!isMax&&!isMin,()=>startAdjustment('move')],['大小',!isMax&&!isMin,()=>startAdjustment('size')],
+       ['最小化',!isMin,()=>setMinimized(true)],['最大化',!isMax,()=>setMaximized(true)],['关闭',true,()=>finish(deny)]];
+     system.replaceChildren(...commands.map(([name,enabled,invoke])=>{
+       const item=button(name,()=>{system.hidden=true;invoke();});
+       item.disabled=!enabled;item.setAttribute('role','menuitem');return item;
+     }));
+     system.hidden=false;system.querySelector('button:enabled')?.focus({preventScroll:true});
+   }
+   function startAdjustment(kind){
+     const rect=box.getBoundingClientRect();
+     adjustment={kind,rect,css:box.getAttribute('style')};
+     box.tabIndex=-1;box.focus({preventScroll:true});
+   }
+   head.addEventListener('contextmenu',event=>{event.preventDefault();openSystem();});
+   let originalTop;
+   function setMaximized(value){
+     if(box.classList.contains('caption-minimized'))setMinimized(false);
+     if(value)originalTop=box.style.top;
+     box.classList.toggle('caption-maximized',value);
+     maximum.setAttribute('aria-label',value?'还原':'最大化');
+     box.style.top=value?'8px':originalTop;
+     body.focus({preventScroll:true});
+   }
+   function setMinimized(value){
+     box.classList.toggle('caption-minimized',value);
+     minimum.setAttribute('aria-label',value?'还原最小化':'最小化');
+     if(value)minimum.focus({preventScroll:true});else body.focus({preventScroll:true});
+   }
+   head.addEventListener('dblclick',event=>{if(!event.target.closest('button'))setMaximized(!box.classList.contains('caption-maximized'));});
    body.tabIndex=-1;
    body.append(make('p','revision-approval-question',message));
    if(proposed!==undefined){
@@ -1169,6 +1215,7 @@
    function finish(callback){
      if(resolved)return;
      resolved=true;
+     clearTimeout(iconClick);
      box.close();
      box.remove();
      if(owner?.isConnected&&!owner.closest('.revision-approval-window'))owner.focus({preventScroll:true});
@@ -1193,11 +1240,33 @@
    box.style.top=Math.max(8,(window.innerHeight-box.offsetHeight)/2)+'px';
    body.focus({preventScroll:true});
    box.addEventListener('keydown',event=>{
+     if(system.contains(event.target)&&event.key==='Escape'){
+       event.preventDefault();event.stopPropagation();system.hidden=true;body.focus({preventScroll:true});return;
+     }
+     if(adjustment){
+       if(event.key==='Escape'||event.key==='Enter'){
+         if(event.key==='Escape')adjustment.css==null?box.removeAttribute('style'):box.setAttribute('style',adjustment.css);
+         adjustment=null;body.focus({preventScroll:true});event.preventDefault();event.stopPropagation();return;
+       }
+       const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[event.key];
+       if(delta){
+         const r=box.getBoundingClientRect(),move=adjustment.kind==='move';
+         box.style.right='auto';
+         box.style.left=Math.max(0,Math.min(innerWidth-r.width,r.left+(move?delta[0]:0)))+'px';
+         box.style.top=Math.max(0,Math.min(innerHeight-r.height,r.top+(move?delta[1]:0)))+'px';
+         if(!move){
+           box.style.width=Math.max(160,Math.min(innerWidth-r.left,r.width+delta[0]))+'px';
+           box.style.height=Math.max(110,Math.min(innerHeight-r.top,r.height+delta[1]))+'px';
+         }
+         event.preventDefault();return;
+       }
+     }
      if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();}
      if(event.key==='Tab'&&!event.ctrlKey&&!event.altKey&&!event.metaKey){
        event.preventDefault();
        if(event.target.tagName==='PRE')return;
        const stops=[...body.querySelectorAll('summary,pre,button,textarea')].filter(node=>node.getClientRects().length);
+       if(!stops.length){minimum.focus({preventScroll:true});return;}
        const index=stops.indexOf(document.activeElement),step=event.shiftKey?-1:1;
        stops[(index<0?(step<0?stops.length-1:0):(index+step+stops.length)%stops.length)]?.focus();
      }

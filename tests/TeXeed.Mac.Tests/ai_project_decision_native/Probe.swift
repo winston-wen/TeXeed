@@ -1,4 +1,5 @@
 import AppKit
+import CoreGraphics
 
 @main @MainActor private enum ProjectDecisionProbe {
     struct Failure: LocalizedError {
@@ -96,11 +97,59 @@ import AppKit
         }
         try await until("opened live decision") { decisionWindow() != nil }
         let dialog = try require(decisionWindow(), "No decision window")
+        func promptStillOwned() -> Bool { decisionWindow() === dialog }
         if checksForeground {
             try await until("decision owns initial key window") { NSApp.isActive && dialog.isKeyWindow && !owner.isKeyWindow }
         }
         let initialMs = elapsed(begin)
-        let client = try require(dialog.contentView, "No decision client")
+        let frameView = try require(dialog.contentView, "No decision frame")
+        let client = views(frameView).first { $0.accessibilityIdentifier() == "TeXeed.AI.ProjectDecision.Scroll" } ?? frameView
+        var caption: [String: Any]?
+        if let header = views(frameView).first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption" }) {
+            frameView.layoutSubtreeIfNeeded()
+            func rect(_ target: NSView) -> [CGFloat] {
+                let box = target.convert(target.bounds, to: frameView)
+                return [box.minX, box.minY, box.width, box.height]
+            }
+            let visible = ["minimize", "maximize", "close"].compactMap { item in
+                views(header).first { $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption." + item }
+            }
+            try check(visible.count == 3, "Unexpected caption controls")
+            let boxes = visible.map(rect)
+            let menu = try require(views(header).first { $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption.menu" }, "Caption has no system menu")
+            try check(rect(client).prefix(2).elementsEqual([6.5, 29]) &&
+                      rect(menu) == [6.5, 6.5, 17.5, 22] &&
+                      boxes == [[588, 6.5, 34.5, 22], [623.5, 6.5, 34.5, 22], [658, 6.5, 35.5, 22]],
+                      "Caption buttons, outside edge and client inset did not correspond")
+            for child in visible {
+                let hit = child.convert(NSPoint(x: child.bounds.midX, y: child.bounds.midY), to: nil)
+                let found = frameView.hitTest(hit)
+                try check(found === child, "Caption action not hit at its own center: \(child.accessibilityIdentifier()) \(hit) -> \(String(describing: found?.accessibilityIdentifier()))")
+            }
+            caption = ["client": rect(client), "frame": [dialog.frame.width, dialog.frame.height],
+                       "caption": rect(header), "menu": rect(menu), "buttons": boxes]
+            if checksForeground && phase == "option" {
+                let restore = dialog.frame
+                try require(visible[1] as? NSButton, "No maximize button").performClick(nil)
+                try await until("maximize keeps this tool window active") {
+                    dialog.isKeyWindow && dialog.frame.width > restore.width &&
+                        views(header).contains { $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption.restore" }
+                }
+                try require(visible[1] as? NSButton, "No restore button").performClick(nil)
+                try await until("restore returns to the original centered frame") { dialog.isKeyWindow && dialog.frame == restore }
+                caption?["maximizedAndRestored"] = true
+            }
+            if checksForeground && phase == "close" {
+                try require(visible[0] as? NSButton, "No minimize button").performClick(nil)
+                try await until("decision minimized without resolving and owner recovered key") {
+                    dialog.isMiniaturized && promptStillOwned() && owner.isKeyWindow && !dialog.isKeyWindow
+                }
+                dialog.deminiaturize(nil)
+                dialog.makeKeyAndOrderFront(nil)
+                try await until("decision restored as the key window") { dialog.isKeyWindow && !dialog.isMiniaturized }
+                caption?["minimizedAndRestored"] = true
+            }
+        }
         func layout() -> [String: Any] {
             client.layoutSubtreeIfNeeded()
             let visible = views(client).filter { !$0.isHiddenOrHasHiddenAncestor }
@@ -119,15 +168,27 @@ import AppKit
             return ["client": [client.bounds.width, client.bounds.height], "roles": roles, "baselines": baselines,
                     "interactive": visible.filter { $0 is NSButton || $0 is NSTextView && ($0 as? NSTextView)?.isEditable == true }.count]
         }
-        func capture(_ stage: String) throws {
-            guard let path = ProcessInfo.processInfo.environment["TEXEED_DECISION_CAPTURE"],
-                  let preview = client.bitmapImageRepForCachingDisplay(in: client.bounds) else { return }
-            client.cacheDisplay(in: client.bounds, to: preview)
-            try preview.representation(using: .png, properties: [:])?.write(to:
-                URL(fileURLWithPath: path, isDirectory: true).appendingPathComponent(stage + ".png"))
+        func capture(_ stage: String) async throws {
+            guard let path = ProcessInfo.processInfo.environment["TEXEED_DECISION_CAPTURE"] else { return }
+            for (suffix, view) in [("", client), ("-window", frameView)] {
+                guard let preview = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+                view.cacheDisplay(in: view.bounds, to: preview)
+                try preview.representation(using: .png, properties: [:])?.write(to:
+                    URL(fileURLWithPath: path, isDirectory: true).appendingPathComponent(stage + suffix + ".png"))
+            }
+            if checksForeground && CGPreflightScreenCaptureAccess() {
+                try await Task.sleep(for: .milliseconds(160))
+                let capture = Process()
+                capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                capture.arguments = ["-x", "-o", "-l", String(dialog.windowNumber),
+                    URL(fileURLWithPath: path, isDirectory: true).appendingPathComponent(stage + "-desktop.png").path]
+                try capture.run()
+                capture.waitUntilExit()
+                try check(capture.terminationStatus == 0, "Could not capture the isolated tool window")
+            }
         }
         let initialLayout = layout()
-        if phase == "feedback" { try capture("initial") }
+        if phase == "feedback" { try await capture("initial") }
         var feedbackLayout: [String: Any]?
         let question = try require(views(client).compactMap { $0 as? NSTextField }.first, "Missing text")
         try check(dialog.title == "需要你的决定" && dialog.parent === owner && dialog.attachedSheet == nil, "Not an owned non-modal project decision")
@@ -177,10 +238,23 @@ import AppKit
             edit.insertText(lines[1], replacementRange: edit.selectedRange())
             try check(edit.string == fixture.feedback, "Ordinary Enter did not insert one newline")
             feedbackLayout = layout()
-            try capture("feedback")
+            try await capture("feedback")
             try key(36,"\r",.control)
+        case "icon-close":
+            if let menu = views(frameView).first(where: { $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption.menu" }) {
+                let locus = menu.convert(NSPoint(x: menu.bounds.midX, y: menu.bounds.midY), to: nil)
+                for clicks in [1, 2] {
+                    let press = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: locus, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: dialog.windowNumber,
+                        context: nil, eventNumber: 42 + clicks, clickCount: clicks, pressure: 1), "No caption mouse input")
+                    dialog.sendEvent(press)
+                }
+            } else { dialog.performClose(nil) }
         case "close":
-            dialog.performClose(nil)
+            if let close = views(frameView).compactMap({ $0 as? NSButton }).first(where: {
+                $0.accessibilityIdentifier() == "TeXeed.AI.ToolCaption.close"
+            }) { close.performClick(nil) }
+            else { dialog.performClose(nil) }
         case "stop":
             try require(button("停止", in:pane) ?? button("停止回答", in:pane), "No active stop action").performClick(nil)
         default:
@@ -212,7 +286,7 @@ import AppKit
         await workspace.finishCleanup()
         return ["initialMs": initialMs, "elapsedMs": total, "netHeap": net, "visibleControls": initialLayout["interactive"]!,
                 "initial": initialLayout, "feedback": feedbackLayout as Any, "sameTurn": true, "phase": phase,
-                "focus": "window/choices/feedback", "desktopTransitionChecked": checksForeground,
+                "focus": "window/choices/feedback", "desktopTransitionChecked": checksForeground, "caption": caption as Any,
                 "answer": completed.answer]
     }
 

@@ -28,6 +28,24 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
     await page.keyboard.press('Enter');await page.keyboard.press('Escape');
     assert(await dialog.isVisible());
     const id=await page.evaluate(()=>current().turns[0].id);
+    if(action==='option'){
+      const caption=dialog.locator('header');
+      const controls=caption.locator('.revision-caption-actions button');
+      assert.equal(await controls.count(),3);
+      const rects=await controls.evaluateAll(items=>items.map(item=>item.getBoundingClientRect().x));
+      assert(rects[0]<rects[1]&&rects[1]<rects[2]);
+      await caption.click({button:'right',position:{x:150,y:10}});
+      const menu=caption.getByRole('menu');
+      assert(await menu.isVisible());
+      assert(await menu.getByRole('menuitem',{name:'还原'}).isDisabled());
+      await page.keyboard.press('Escape');assert(await menu.isHidden());
+      const normal=await dialog.boundingBox();
+      await caption.getByRole('button',{name:'最大化',exact:true}).click();
+      assert((await dialog.boundingBox()).width>normal.width);
+      await caption.getByRole('button',{name:'还原',exact:true}).click();
+      assert.deepEqual(await dialog.boundingBox(),normal);
+      assert(await dialog.locator('.revision-approval-body').evaluate(el=>el===document.activeElement));
+    }
     assert.equal(await page.evaluate(()=>current().turns[0].answer),'');
     await page.locator('#composer').fill('这份未提交草稿必须保留');
     await dialog.locator('.revision-approval-body').focus();

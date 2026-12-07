@@ -62,6 +62,7 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/TeXeed.icns"
 cp "$icon" "$bundle/Contents/Resources/TeXeed.png"
+cp src/TeXeed.App/Assets/TeXeed.ico "$bundle/Contents/Resources/TeXeed.ico"
 /usr/bin/python3 scripts/macos_signing.py sign "$bundle"
 
 app="$destination/TeXeed.app"
