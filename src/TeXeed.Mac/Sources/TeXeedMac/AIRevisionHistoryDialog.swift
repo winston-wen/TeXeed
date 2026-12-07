@@ -1,6 +1,7 @@
 import AppKit
 
 @MainActor final class AIRevisionHistoryDialog: NSObject, NSWindowDelegate {
+    static let excerptWindowID = "TeXeed.AI.CapturedExcerptWindow"
     private let window: TeXeedWindow
     private let reader = AIWorkspaceView(frame: .zero, historyOnly: true)
     private let chooser = AIRevisionVersionPicker(frame: .zero, pullsDown: false)
@@ -14,6 +15,11 @@ import AppKit
     private var restoresOwnerFocus = true
     var onClose: (() -> Void)?
 
+    private final class CapturedExcerptWindow: TeXeedWindow {
+        // Its visible close control is in AIToolWindowFrame, not AppKit's hidden traffic lights.
+        override func performClose(_ sender: Any?) { close() }
+    }
+
     init(page: AIRevisionHistoryPage, projectRoot: String, dark: Bool,
          load: @escaping @MainActor (String) async throws -> AIRevisionHistoryPage) {
         self.versions = page.versions
@@ -25,27 +31,52 @@ import AppKit
         install(page)
     }
 
-    init(quote: AIAnswerAnchor, turnNumber: Int, projectRoot: String?, dark: Bool) {
+    init(quote: AIAnswerAnchor, turnNumber: Int, excerpt: [AIAnswerSelectionPart]? = nil, dark: Bool) {
         versions = []
         load = nil
-        window = Self.makeWindow(title: "第 \(turnNumber) 轮 · 批注时的原文", size: NSSize(width: 680, height: 400))
+        let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window = CapturedExcerptWindow(contentRect: NSRect(x: 0, y: 0, width: 680, height: 400),
+                                       styleMask: style, backing: .buffered, defer: false)
         super.init()
-        arrange(projectRoot: projectRoot, dark: dark)
-        reader.displayHistoricalQuote(quote)
+        window.delegate = self
+        window.title = "第 \(turnNumber) 轮 · 批注时的原文"
+        window.setAccessibilityIdentifier(Self.excerptWindowID)
+        window.isReleasedWhenClosed = false
+        window.minSize = NSSize(width: 131, height: 76)
+        window.collectionBehavior.formUnion([.fullScreenAuxiliary, .fullScreenNone])
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            window.standardWindowButton(button)?.isHidden = true
+        }
+        let frame = AIToolWindowFrame(client: reader, title: window.title, fractionalClientHeight: true)
+        window.contentView = frame
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        reader.applyTheme(dark: dark)
+        window.enableCaptionMenu(maximized: false, captionHeight: AIToolWindowFrame.captionHeight,
+                                 maximizedFrame: { $0.visibleFrame.insetBy(dx: -AIToolWindowFrame.rim, dy: 0) }) {
+            [weak frame] maximized in frame?.setMaximized(maximized)
+        }
+        window.onKeyDown = { [weak self] event in
+            guard let self, event.keyCode == 48,
+                  event.modifierFlags.intersection([.option, .control, .command]).isEmpty else { return false }
+            return reader.focusHistoricalQuote()
+        }
+        reader.displayHistoricalQuote(quote, excerpt: excerpt)
     }
 
     func attach(over owner: NSWindow) {
         let origin = NSPoint(x: owner.frame.midX - window.frame.width / 2, y: owner.frame.midY - window.frame.height / 2)
         projectWindow = owner
         window.setFrameOrigin(origin)
-        if !versions.isEmpty { _ = window.makeFirstResponder(window) }
+        _ = window.makeFirstResponder(window)
         owner.addChildWindow(window, ordered: .above)
     }
 
     func open(over owner: NSWindow) {
         attach(over: owner)
         window.makeKeyAndOrderFront(nil)
-        if !versions.isEmpty { _ = window.makeFirstResponder(window) }
+        _ = window.makeFirstResponder(window)
     }
 
     func close(restoringFocus: Bool = true) {
@@ -56,13 +87,14 @@ import AppKit
     func windowWillClose(_ notification: Notification) {
         selection?.cancel()
         if !versions.isEmpty { choicesPopup.close(restoreAnchor: false) }
-        let shouldRestore = restoresOwnerFocus && !versions.isEmpty && window.isKeyWindow && NSApp.isActive
+        let shouldRestore = restoresOwnerFocus && window.isKeyWindow && NSApp.isActive
         let owner = projectWindow
         owner?.removeChildWindow(window)
         if shouldRestore, let owner {
+            let identifier = window.accessibilityIdentifier()
             let frontHistory = NSApp.orderedWindows.first {
                 $0 !== window && $0.parent === owner && $0.isVisible &&
-                    $0.accessibilityIdentifier() == "TeXeed.AI.RevisionHistoryWindow"
+                    !$0.isMiniaturized && $0.accessibilityIdentifier() == identifier
             }
             (frontHistory ?? owner).makeKey()
         }
@@ -87,17 +119,6 @@ import AppKit
         window.contentView = content
         reader.setProjectRoot(projectRoot)
         reader.applyTheme(dark: dark)
-        guard !versions.isEmpty else {
-            let stack = NSStackView(views: [reader])
-            stack.orientation = .vertical
-            stack.alignment = .leading
-            stack.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-            addPinned(stack, to: content)
-            reader.leadingAnchor.constraint(equalTo: stack.leadingAnchor, constant: 16).isActive = true
-            reader.trailingAnchor.constraint(equalTo: stack.trailingAnchor, constant: -16).isActive = true
-            reader.setContentHuggingPriority(.defaultLow, for: .vertical)
-            return
-        }
         reader.configureRevisionHistoryLayout()
         window.setAccessibilityIdentifier("TeXeed.AI.RevisionHistoryWindow")
         let precise = ISO8601DateFormatter()

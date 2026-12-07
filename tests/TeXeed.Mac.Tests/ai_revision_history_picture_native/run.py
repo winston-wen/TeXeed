@@ -162,7 +162,7 @@ def main():
         finally:
             server.shutdown()
             thread.join()
-        assert result["rapidSelectionVerified"] and result["capturedQuotePictureVerified"]
+        assert result["rapidSelectionVerified"] and result["capturedQuoteAlternateTextVerified"]
         save_json(run / "late-image.json", result)
     print("PASS saved AI/user/original pictures, layout, and late-image isolation", flush=True)
     if not args.before:

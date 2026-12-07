@@ -1289,6 +1289,65 @@
    return date.getFullYear()+'-'+pair(date.getMonth()+1)+'-'+pair(date.getDate())+' '+
      pair(date.getHours())+':'+pair(date.getMinutes())+':'+pair(date.getSeconds());
  }
+ const excerptFocus=new WeakMap();
+ function showCapturedExcerpt(turn,entry){
+   const opener=document.activeElement,anchor=entry.citation;
+   const title='第 '+(current().turns.indexOf(turn)+1)+' 轮 · 批注时的原文';
+   const dialog=modal(title),preview=make('article','captured-excerpt-body');
+   const close=dialog.querySelector('header button');
+   dialog.classList.add('captured-excerpt-window');dialog.tabIndex=-1;preview.tabIndex=0;close.tabIndex=-1;
+   const text=value=>preview.append(document.createTextNode(String(value??'').replace(/\r\n?/g,'\n')));
+   const formula=(tex,display,raw,copy)=> {
+     const fragment=rootOf(renderRevisionFormula({tex,display,raw,closed:true}));
+     const node=fragment.querySelector('.math');
+     if(node)node.dataset.captureCopy=copy;
+     preview.append(fragment);
+   };
+   if(Array.isArray(anchor.previewParts)&&anchor.previewParts.length){
+     for(const part of anchor.previewParts){
+       if(part.kind==='formula'&&part.text?.trim()){
+         const delimiter=part.display===true?'$$':'$',copy=delimiter+(part.copyTex??part.text)+delimiter;
+         formula(part.text,part.display===true,copy,copy);
+       }
+       else text(part.text);
+     }
+   }else{
+     const quote=String(entry.quote??'');
+     const spans=anchor.previewKind==='image'?[]:revisionFormulaSpans(quote).filter(part=>part.closed);
+     let cursor=0;
+     for(const part of spans){
+       text(quote.slice(cursor,part.start));formula(part.tex,part.display,part.raw,part.raw);cursor=part.end;
+     }
+     text(quote.slice(cursor));
+   }
+   dialog.addEventListener('cancel',event=>event.preventDefault());
+   preview.addEventListener('copy',event=>{
+     const selection=window.getSelection();
+     if(!event.clipboardData||!selection?.rangeCount||selection.isCollapsed)return;
+     const range=wholeReadingFormulaRange(selection.getRangeAt(0));
+     if(!preview.contains(range.commonAncestorContainer))return;
+     const literal=node=>node.nodeType===Node.TEXT_NODE?node.data:
+       node.dataset?.captureCopy??Array.from(node.childNodes,literal).join('');
+     event.clipboardData.setData('text/plain',literal(range.cloneContents()));event.preventDefault();
+   });
+   dialog.addEventListener('focusin',event=>{excerptFocus.set(dialog,event.target);raiseHistory(dialog);});
+   dialog.addEventListener('keydown',event=>{
+     if(event.key==='Tab'&&!event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();preview.focus({preventScroll:true});}
+   });
+   let restore=false;
+   close.onclick=()=>{restore=true;dialog.close();};
+   dialog.onclose=()=>{
+     const returns=restore||dialog.contains(document.activeElement)||document.activeElement===document.body;
+     historyWindows.splice(historyWindows.indexOf(dialog),1);dialog.remove();
+     const previous=historyWindows.filter(window=>window.classList.contains('captured-excerpt-window')).at(-1);
+     if(returns)(previous?(excerptFocus.get(previous)??previous):opener)?.focus({preventScroll:true});
+   };
+   dialog.append(preview);historyWindows.push(dialog);raiseHistory(dialog);dialog.show();
+   const frame=dialog.getBoundingClientRect();
+   Object.assign(dialog.style,{inset:'auto',margin:'0',top:frame.top+'px',left:frame.left+'px'});
+   prepareReadingMath(preview);
+   dialog.focus({preventScroll:true});
+ }
  function showHistory(turn,version,anchor){
    const opener=document.activeElement,dialog=modal('本轮版本历史'),preview=make('article','revision-history-body');
    const heading=dialog.querySelector('h2'),close=dialog.querySelector('header button'),popup=make('div','history-version-options');
@@ -1545,7 +1604,7 @@
  function openCitation(entry,historical,replyId){
    const anchor=entry.citation,turn=current().turns.find(t=>t.id===anchor?.turnId);
    if(!turn)return status('来源轮次已不存在。');
-   if(historical)return showHistory(turn,anchor.version,anchor);
+   if(historical)return anchor.version==null?showCapturedExcerpt(turn,entry):showHistory(turn,anchor.version,anchor);
    if(anchor.formula){
      const equation=citationEquation(turn,anchor);
      if(!equation)return status('当前稿中无法唯一确定这道公式，可查看批注时版本。');

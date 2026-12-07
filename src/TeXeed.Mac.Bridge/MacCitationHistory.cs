@@ -5,6 +5,8 @@ namespace TeXeed.Mac.Bridge;
 
 internal sealed record MacCitationHistory(string TurnId, int TurnNumber, string? VersionId, string RowId)
 {
+    public IReadOnlyList<AiSelectionPart>? Excerpt { get; init; }
+
     internal static MacCitationHistory? Resolve(AiConversation source, AiAnswerAnchor anchor, string? linkId)
     {
         var index = source.Turns.FindIndex(turn => turn.Id == anchor.TurnId);
@@ -19,7 +21,12 @@ internal sealed record MacCitationHistory(string TurnId, int TurnNumber, string?
         var owner = Owner(prior[0], linkId) ?? MacRevisionText.LocateQuoteRow(prior[0], anchor);
         if (owner is null || !ChangedExcerpt(anchor, owner, prior[0], latest, linkId)) return null;
         // Old anchors identify the segment only. Show the immutable quote when the turn's historical version is ambiguous.
-        return new(anchor.TurnId, index + 1, prior.Length == 1 ? prior[0].Id : null, owner.Id);
+        return new(anchor.TurnId, index + 1, prior.Length == 1 ? prior[0].Id : null, owner.Id)
+        {
+            Excerpt = prior.Length > 1 ? AiReferencePresentation.Excerpt(anchor)
+                .Select(part => new AiSelectionPart(part.Formula ? "formula" : "text", part.Text)
+                    { Display = part.Formula ? part.Display : null, CopyTex = part.CopyTex }).ToArray() : null
+        };
     }
 
     private static AiRevisionRow? Owner(AiTurnRevision version, string? linkId) => linkId is null ? null :

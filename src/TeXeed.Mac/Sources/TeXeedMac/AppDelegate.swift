@@ -2831,6 +2831,10 @@ import UniformTypeIdentifiers
     @objc private func previousWorkspaceTab() { _ = switchWorkspaceTab(-1, wrapping: true) }
 
     @objc private func closeTab() {
+        if let keyWindow = NSApp.keyWindow, keyWindow.accessibilityIdentifier() == AIRevisionHistoryDialog.excerptWindowID {
+            keyWindow.performClose(nil)
+            return
+        }
         if state.entry == nil, welcomeAISettingsOpen { closePreview(Self.aiSettingsTab); return }
         guard let focusedWorkspaceTab else { return }
         if let source = WorkspaceView.sourcePath(forTabKey: focusedWorkspaceTab) { closeSource(source) }
@@ -3117,7 +3121,13 @@ import UniformTypeIdentifiers
         case #selector(build), #selector(sync), #selector(showProjectPreview): return project?.isMarkdown == false && !state.opening
         case #selector(printPDF): return project != nil && !state.opening
         case #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
-        case #selector(closeTab): return welcomeAISettingsOpen || focusedWorkspaceTab != nil
+        case #selector(closeTab):
+            if NSApp.keyWindow?.accessibilityIdentifier() == AIRevisionHistoryDialog.excerptWindowID {
+                item.title = "关闭窗口"
+                return true
+            }
+            item.title = "关闭当前标签"
+            return welcomeAISettingsOpen || focusedWorkspaceTab != nil
         case #selector(nextWorkspaceTab), #selector(previousWorkspaceTab):
             return window.attachedSheet == nil && focusedWorkspaceTabLocation.map { workspace.tabs(in: $0).count > 1 } == true
         case #selector(find): return AIWorkspaceView.focused(in: window) != nil || state.activePath != nil

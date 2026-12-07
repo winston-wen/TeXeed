@@ -177,20 +177,21 @@ private enum Probe {
                                         revision: "original", textOffset: nil, capturedRevisionId: nil, previewBefore: nil,
                                         previewAfter: nil, previewKind: "image", previewSource: original.alt, previewNumber: nil,
                                         previewTableMarkdown: nil, previewImageUri: original.file, previewParts: nil)
-            let quote = AIRevisionHistoryDialog(quote: anchor, turnNumber: 1, projectRoot: project, dark: true)
+            let quote = AIRevisionHistoryDialog(quote: anchor, turnNumber: 1, dark: true)
             defer { quote.close() }
             let captured = try require(NSApp.windows.first { $0.title == "第 1 轮 · 批注时的原文" }?.contentView,
                                        "Missing hidden historical-quote window")
             let quoteReader = try require(views(captured).compactMap { $0 as? AIReadingTextView }.first, "Missing historical-quote reader")
             captured.layoutSubtreeIfNeeded()
-            try await until("relative image in a legacy captured quote") { image(original.alt, in: quoteReader) != nil }
+            try expect(quoteReader.string == original.alt && image(original.alt, in: quoteReader) == nil,
+                       "The ambiguous capture should show only its saved literal alternate text")
             capturedQuote = true
             #endif
         }
         try expect(NSApp.windows.allSatisfy { !$0.isVisible } && !NSApp.isActive &&
                    NSWorkspace.shared.frontmostApplication?.processIdentifier == front, "Hidden history moved to the foreground")
         return ["openedMilliseconds": opened, "settledMilliseconds": finished, "netLiveHeapBytes": liveBytes,
-                "stages": results, "rapidSelectionVerified": rapid, "capturedQuotePictureVerified": capturedQuote, "foregroundChanged": false]
+                "stages": results, "rapidSelectionVerified": rapid, "capturedQuoteAlternateTextVerified": capturedQuote, "foregroundChanged": false]
     }
 
     static func elapsed(_ started: ContinuousClock.Instant) -> Double {

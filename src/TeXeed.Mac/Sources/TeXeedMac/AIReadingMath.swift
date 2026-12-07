@@ -3,6 +3,7 @@ import AppKit
 extension NSAttributedString.Key {
     static let texeedFormulaSource = Self("TeXeed.FormulaSource")
     static let texeedFormulaGroup = Self("TeXeed.FormulaGroup")
+    static let texeedCapturedDisplay = Self("TeXeed.CapturedDisplay")
 }
 
 @MainActor final class AIFormulaGroup: NSObject {

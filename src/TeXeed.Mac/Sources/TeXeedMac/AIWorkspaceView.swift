@@ -1606,7 +1606,17 @@ enum AIKeychain {
 
     var darkReadingTheme: Bool { palette.dark }
 
-    func displayHistoricalQuote(_ anchor: AIAnswerAnchor) {
+    func focusHistoricalQuote() -> Bool {
+        window?.makeFirstResponder(transcript) == true
+    }
+
+    func displayHistoricalQuote(_ anchor: AIAnswerAnchor, excerpt: [AIAnswerSelectionPart]?) {
+        transcript.textContainerInset = NSSize(width: 5, height: 0)
+        transcript.layoutManager?.delegate = self
+        transcript.setAccessibilityIdentifier("TeXeed.AI.CapturedExcerpt.Text")
+        reading.setAccessibilityIdentifier("TeXeed.AI.CapturedExcerpt.Scroll")
+        reading.autohidesScrollers = true
+        reading.fixedVerticalRailWidth = ReadingRegion.rail
         clearDisplayFormulaScrollers()
         cancelWidthReadingRestore()
         renderedReadingInsets = nil
@@ -1617,8 +1627,25 @@ enum AIKeychain {
         let quote = NSMutableAttributedString()
         let paragraph = NSMutableParagraphStyle()
         paragraph.minimumLineHeight = AIReadingTypography.lineHeight
-        appendQuotedPreview(anchor, to: quote, attributes: [.font: AIReadingTypography.body,
-            .foregroundColor: palette.ink, .paragraphStyle: paragraph])
+        let attributes: [NSAttributedString.Key: Any] = [.font: AIReadingTypography.body,
+            .foregroundColor: palette.chatInk, .paragraphStyle: paragraph, .texeedReadingJoinBaseline: 18.5 as CGFloat]
+        // An ambiguous anchor represents only the literal selection: no version controls,
+        // equation numbering or image loading from the rest of the historical turn.
+        let fallback = anchor.previewParts ?? [AIAnswerSelectionPart(kind: "text", text: anchor.quote, display: nil, copyTex: nil)]
+        for part in excerpt ?? fallback {
+            if part.kind == "formula", !part.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let display = part.display == true
+                let copy = part.copyTex ?? part.text
+                let delimiter = display ? "$$" : "$"
+                var style = attributes
+                if display { style[.texeedCapturedDisplay] = true }
+                appendFormula(.init(source: part.text, display: display), copy: delimiter + copy + delimiter,
+                              to: quote, attributes: style, wraps: false)
+            } else {
+                let literal = part.text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+                quote.append(AIReadingTypography.chatText(literal, attributes: attributes, emojiRole: .preview))
+            }
+        }
         transcript.textStorage?.setAttributedString(quote)
         updateVisibleFormulas()
     }
@@ -2187,6 +2214,11 @@ enum AIKeychain {
         guard glyphRange.length > 0, let storage = layoutManager.textStorage else { return false }
         let start = layoutManager.characterIndexForGlyph(at: glyphRange.location)
         guard start < storage.length else { return false }
+        if storage.attribute(.texeedCapturedDisplay, at: start, effectiveRange: nil) != nil,
+           let equation = storage.attribute(.attachment, at: start, effectiveRange: nil) as? NSTextAttachment {
+            baselineOffset.pointee = equation.bounds.maxY
+            return true
+        }
         let listBaseline = storage.attribute(.texeedAnswerListBaseline, at: start, effectiveRange: nil) as? CGFloat
         if (listBaseline != nil || storage.attribute(.texeedQuoteBaseline, at: start, effectiveRange: nil) != nil),
            let style = storage.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle {
@@ -5254,7 +5286,7 @@ enum AIKeychain {
         if key.hasPrefix("texeed-project-source:") {
             let label = String(key.dropFirst("texeed-project-source:".count))
             if let reference = AIChatSourceReference(label) {
-                reader.focusProjectSource(key: key, caption: label, at: charIndex) { [weak self] in
+                reader.focusWindowLink(key: key, caption: label, at: charIndex) { [weak self] in
                     self?.onOpenSourceReference?(reference)
                 }
                 onOpenSourceReference?(reference)
@@ -5298,6 +5330,11 @@ enum AIKeychain {
         }
         if key.hasPrefix("texeed-citation-history:"),
            let reference = visibleReferences[String(key.dropFirst("texeed-citation-history:".count))] {
+            if reference.citationHistory?.versionId == nil {
+                reader.focusWindowLink(key: key, caption: "原文已更新", at: charIndex) { [weak self] in
+                    self?.onCitationHistory?(reference)
+                }
+            }
             onCitationHistory?(reference)
             return true
         }
@@ -5916,7 +5953,7 @@ private extension NSAttributedString.Key {
     var onRevisionLockedInsert: ((Bool) -> Bool)?
     private var projectSourceFocus: AIProjectSourceLinkFocus?
 
-    func focusProjectSource(key: String, caption: String, at index: Int, open: @escaping () -> Void) {
+    func focusWindowLink(key: String, caption: String, at index: Int, open: @escaping () -> Void) {
         guard let window, let storage = textStorage, index >= 0, index < storage.length else { return }
         var range = NSRange()
         guard storage.attribute(.link, at: index, effectiveRange: &range) as? String == key, range.length > 0 else { return }
@@ -5926,6 +5963,8 @@ private extension NSAttributedString.Key {
             projectSourceFocus = view
             return view
         }()
+        focus.setAccessibilityIdentifier(key.hasPrefix("texeed-project-source:")
+            ? "TeXeed.AI.ProjectSourceLink" : "TeXeed.AI.CapturedExcerptLink")
         focus.anchor(in: self, range: range, label: caption) { [weak self] in
             guard let self, let storage = textStorage, index < storage.length,
                   storage.attribute(.link, at: index, effectiveRange: nil) as? String == key else { return false }

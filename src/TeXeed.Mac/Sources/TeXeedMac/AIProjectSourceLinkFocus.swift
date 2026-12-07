@@ -1,7 +1,7 @@
 import AppKit
 
-/// Keeps the clicked file link as one keyboard/focus target without altering the
-/// text selection or creating a view for every link in the conversation.
+/// Keeps a link that opens a separate window as one focus target without
+/// altering the text selection or creating a view for every link.
 @MainActor final class AIProjectSourceLinkFocus: NSView, TeXeedFocusBoundary {
     private weak var reader: AIReadingTextView?
     private var range = NSRange()

@@ -612,6 +612,7 @@ struct AICitationHistory: Decodable, Equatable {
     let turnNumber: Int
     let versionId: String?
     let rowId: String
+    let excerpt: [AIAnswerSelectionPart]?
 }
 
 struct AIRevisionHistoryPage: Decodable {

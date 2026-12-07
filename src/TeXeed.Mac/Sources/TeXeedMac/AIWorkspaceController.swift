@@ -2014,7 +2014,7 @@ enum ProjectFileRenameConflict: Error {
             openRevisionHistory(source: source, turn: history.turnId, version: version, row: history.rowId)
         } else if let anchor = reference.answerAnchor {
             presentRevisionHistory(.init(quote: anchor, turnNumber: history.turnNumber,
-                                         projectRoot: root, dark: view.darkReadingTheme))
+                                         excerpt: history.excerpt, dark: view.darkReadingTheme))
         }
     }
 
