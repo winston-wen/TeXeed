@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Measure ordinary AppKit answer tables using the KUMA Markdown fixture."""
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import runpy
+import statistics
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+src = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
+ROOT, SOURCE, STAMP, build = (src[k] for k in ("ROOT", "SOURCE", "STAMP", "build"))
+ANSWER = (HERE / "fixture.md").read_text().rstrip("\n")
+REFERENCE = json.loads((ROOT / "tests/performance-baselines/macos-ai-ordinary-table-20261207/kuma.json").read_bytes())
+
+
+def seed(folder):
+    project, home, core = (folder / name for name in ("project", "home", "core"))
+    for path in (project, home):
+        path.mkdir(parents=True)
+    store = core / "ai/projects" / (sha256(str(project).upper().encode()).hexdigest().upper() + ".json")
+    store.parent.mkdir(parents=True)
+    turn = dict(Id="tables", Question="普通表格对照", Answer=ANSWER, CreatedAt=STAMP, SentAt=STAMP, AnsweredAt=STAMP,
+                Segments=[dict(Id="tables-answer", Kind="final", Text=ANSWER, CreatedAt=STAMP)])
+    conversation = dict(Id="root", Title="普通表格对照", Draft="保留未发送草稿", Permission=0, Turns=[turn])
+    store.write_text(json.dumps(dict(ActiveConversationId="root", FutureData={"keep":True}, Conversations=[conversation]), ensure_ascii=False))
+    return project, home, core, store
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--bridge", required=True, type=Path)
+    p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--probe", type=Path)
+    p.add_argument("--baseline")
+    p.add_argument("--pairs", type=int, default=7)
+    p.add_argument("--raw", action="store_true")
+    args = p.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(dir=args.output.resolve(), prefix="ordinary-tables-"))
+    print("Evidence:", run, flush=True)
+    candidate = args.probe or build(run, ROOT / SOURCE, "candidate", HERE / "Probe.swift")
+
+    def trial(program, key, theme):
+        project, home, core, book = seed(run / key)
+        env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(core), TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
+        call = subprocess.run([program, project, theme], capture_output=True, env=env, text=True, timeout=32)
+        (project.parent / "native.log").write_text(call.stderr)
+        if call.returncode:
+            raise RuntimeError(call.stderr)
+        sample = json.loads(call.stdout.splitlines()[-1])
+        (project.parent / "native.json").write_text(json.dumps(sample, ensure_ascii=False, indent=2))
+        current = json.loads(book.read_text())
+        assert current["FutureData"]["keep"] is True
+        assert current["Conversations"][0]["Draft"] == "保留未发送草稿"
+        assert current["Conversations"][0]["Turns"][0]["Answer"] == ANSWER
+        return sample
+
+    report = {"verification": {theme: trial(candidate, theme, theme) for theme in ("dark", "light")}}
+    if not args.raw:
+        for theme, sample in report["verification"].items():
+            for capture in sample["captures"]:
+                assert len(capture["tables"]) == 2
+                for actual in capture["tables"]:
+                    ref = REFERENCE["frames"][f"{actual['id']}/{capture['pane']}"]
+                    assert abs(ref["viewport"] - actual["viewport"]) < 0.05, (ref, actual)
+                    assert len(ref["columns"]) == len(actual["columns"])
+                    assert all(abs(a-b) < 0.08 for a,b in zip(ref["columns"], actual["columns"])), (ref, actual)
+                    assert all(abs(a-b) < 0.08 for a,b in zip(ref["rows"], actual["rowHeights"])), (ref, actual)
+                    assert abs(actual["scrollEnd"] - ref["scrollEnd"]) < 0.08, (ref, actual)
+                    assert abs(actual["leadingFromBody"]) < .03
+                    assert abs(actual["precedingGap"] - REFERENCE["precedingTextBoxToTable"]) < .08
+                    assert abs(actual["followingGap"] - REFERENCE["scrollContainerToFollowingTextBox"]) < .08
+                    assert actual["railHeight"] == (12 if ref["scrollEnd"] else 0)
+                    if actual["id"] == "B":
+                        assert actual["lastCellVisible"]
+                    else:
+                        assert actual["clickFocus"] == "table reader" and "Reply" in actual["tabFocus"]
+                    for row in actual["rows"]:
+                        leading = 9
+                        for column, cell in enumerate(row):
+                            lines = cell["lines"]
+                            assert abs(lines[0]["firstX"] - leading) < .04
+                            assert abs(lines[0]["baseline"] - cell["rowTop"] - REFERENCE["firstBaselineFromRow"]) < .02
+                            assert all(abs(line["height"] - REFERENCE["linePitch"]) < .02 for line in lines)
+                            assert all(line["pointSize"] == 18 for line in lines) and cell["align"] == 0
+                            assert cell["lineColor"] == REFERENCE["colors"][theme]["line"]
+                            leading += ref["columns"][column]
+                    assert all(cell["header"] == REFERENCE["colors"][theme]["header"] for cell in actual["rows"][0])
+                    line = actual["rows"][1][1]["lines"][0]
+                    assert any("PlexSans" in face for face in line["inkFaces"]) if actual["id"] == "A" else line["pointSize"] == 18
+                    assert any("HiraginoSansGB-W3" in face for face in actual["rows"][1][0]["lines"][0]["inkFaces"])
+    if args.baseline:
+        snapshot = run / "baseline"
+        snapshot.mkdir()
+        subprocess.run(["tar", "xf", "-", "-C", snapshot], check=True,
+                       input=subprocess.check_output(["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT))
+        before = build(run, snapshot / SOURCE, "before", HERE / "Probe.swift")
+        pairs = []
+        for i in range(args.pairs + 1):
+            editions = [("before", before), ("candidate", candidate)]
+            if i % 2:
+                editions.reverse()
+            result = {name: trial(program, f"{name}-{i}", "dark") for name, program in editions}
+            if i:
+                pairs.append(result)
+            print("pair", i, flush=True)
+        report["pairs"] = pairs
+        report["pairedMedianDelta"] = {metric: statistics.median(
+            sample["candidate"][metric] - sample["before"][metric] for sample in pairs)
+            for metric in ("loadMs", "netHeapBytes", "resizeMs", "visibleControls")}
+    (run / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -305,6 +305,13 @@ th,td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:left }
 table.inline-branch-table { table-layout:fixed; width:100% }
 .inline-branch-table :is(th,td) { padding-inline:9px }
 .inline-branch-table :is(th,td):has(.same-turn-link[data-open-child]) { line-height:25px }
+.reading-shell .table-wrap:has(> .ordinary-answer-table) { margin-block-start:8px; margin-block-end:18.175px }
+.answer > .passage:has(+ .passage .table-wrap > .ordinary-answer-table) { margin-bottom:0 }
+.reading-shell table.ordinary-answer-table { border-collapse:separate; border-spacing:0 }
+.reading-shell table.ordinary-answer-table :is(th,td) { padding:6px 9px 16px; text-align:left!important;
+  line-height:25px; border-bottom:1px solid var(--ordinary-table-guide,#5b5353) }
+.reading-shell table.ordinary-answer-table th { font-weight:400; color:var(--chat-ink,#fff1f3); background:var(--ordinary-table-header,#403838) }
+:root[data-theme="light"] { --ordinary-table-guide:#d8dee4;--ordinary-table-header:#eaeef2 }
 th { color:var(--muted); font-weight:500; background:var(--question) }
 .passage img,.rich-text img { display:block; max-width:100%; height:auto }
 .zoomable-image { cursor:zoom-in }

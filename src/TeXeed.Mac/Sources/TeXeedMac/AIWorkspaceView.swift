@@ -2895,9 +2895,9 @@ enum AIKeychain {
         }
     }
 
-    private func traverseReading(backward: Bool) -> Bool {
+    private func traverseReading(backward: Bool, offset explicitOffset: Int? = nil) -> Bool {
         guard !historyOnly, !transcript.annotationMarking else { return false }
-        let offset = transcript.selectedRange().location
+        let offset = explicitOffset ?? transcript.selectedRange().location
         if let answer = answerSpans.first(where: { NSLocationInRange(offset, $0.range) }) {
             // Embedded practice and revision editors already own their tab
             // routes. Do not bypass them from their containing answer.
@@ -3078,6 +3078,13 @@ enum AIKeychain {
         }
         reader.annotationCancelled = { [weak self] in self?.cancelAnnotation() }
         let table = AIReadingTable(textView: reader, draftOrigin: draftOrigin)
+        if !draftOrigin {
+            reader.tabReading = { [weak self, weak reader] backward in
+                guard let self, let reader,
+                      let offset = tablePlacements.first(where: { $0.view.textView === reader })?.offset else { return false }
+                return traverseReading(backward: backward, offset: offset)
+            }
+        }
         if draftOrigin { table.setAccessibilityIdentifier("TeXeed.AI.DraftOrigin.Table") }
         table.onVisibleColumnsChanged = { [weak self] in self?.updateVisibleFormulas() }
         tableViews[key] = table
@@ -3762,13 +3769,12 @@ enum AIKeychain {
                 let cellParagraph = NSMutableParagraphStyle()
                 cellParagraph.minimumLineHeight = AIReadingTypography.lineHeight
                 var cellRanges: [[AIReadingTable.Cell]] = []
-                for (row, cells) in table.rows.enumerated() {
+                for cells in table.rows {
                     var rowRanges: [AIReadingTable.Cell] = []
                     for cell in cells {
                         let start = buffer.length
                         var cellAttributes = attributes
                         cellAttributes[.paragraphStyle] = cellParagraph
-                        if row == 0, !draftOrigin { cellAttributes[.font] = NSFont.systemFont(ofSize: 18, weight: .semibold) }
                         if cell.start >= table.start, NSMaxRange(cell.range) <= NSMaxRange(table.range) {
                             appendInline(cell.range, cellAttributes, inTable: true)
                         }
@@ -3800,8 +3806,8 @@ enum AIKeychain {
                 var tableAttributes = attributes
                 let paragraph = (attributes[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
                     ?? NSMutableParagraphStyle()
-                paragraph.paragraphSpacingBefore = 6
-                paragraph.paragraphSpacing = 16
+                paragraph.paragraphSpacingBefore = view.ordinaryRows ? 11 : 6
+                paragraph.paragraphSpacing = view.ordinaryRows ? 15 : 16
                 tableAttributes[.paragraphStyle] = paragraph
                 placeholder.addAttributes(tableAttributes, range: NSRange(location: 0, length: placeholder.length))
                 placeholder.addAttribute(.texeedEmbeddedTable, value: view.textView, range: NSRange(location: 0, length: placeholder.length))

@@ -8,9 +8,55 @@ extension NSAttributedString.Key {
     static let texeedTableFieldNaturalWidth = Self("TeXeed.TableFieldNaturalWidth")
     static let texeedTableFieldLayoutWidth = Self("TeXeed.TableFieldLayoutWidth")
     static let texeedInlineBranchDecoration = Self("TeXeed.InlineBranchDecoration")
+    static let texeedOrdinaryTableCell = Self("TeXeed.OrdinaryTableCell")
 }
 
-@MainActor final class AIReadingTable: NSScrollView {
+/// The answer reader owns the column sizes. Keep their fractional boundaries
+/// when asking TextKit to lay out the contents of each cell.
+private final class AIOrdinaryAnswerTextTable: NSTextTable {
+    private let edges: [CGFloat]
+
+    init(widths: [CGFloat]) {
+        var starts: [CGFloat] = [0]
+        for width in widths { starts.append(starts.last! + width) }
+        edges = starts
+        super.init()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    private func lane(_ block: NSTextTableBlock) -> (CGFloat, CGFloat)? {
+        let start = block.startingColumn, end = start + block.columnSpan
+        guard start >= 0, end < edges.count else { return nil }
+        return (edges[start], edges[end] - edges[start])
+    }
+
+    override func rect(for block: NSTextTableBlock, layoutAt startingPoint: NSPoint, in rect: NSRect,
+                       textContainer: NSTextContainer, characterRange: NSRange) -> NSRect {
+        var result = super.rect(for: block, layoutAt: startingPoint, in: rect, textContainer: textContainer,
+                                characterRange: characterRange)
+        if let (x, width) = lane(block) {
+            let leading = block.width(for: .padding, edge: .minX)
+            let trailing = block.width(for: .padding, edge: .maxX)
+            result.origin.x = x + leading
+            result.size.width = max(1, width - leading - trailing)
+        }
+        return result
+    }
+
+    override func boundsRect(for block: NSTextTableBlock, contentRect: NSRect, in rect: NSRect,
+                             textContainer: NSTextContainer, characterRange: NSRange) -> NSRect {
+        var result = super.boundsRect(for: block, contentRect: contentRect, in: rect, textContainer: textContainer,
+                                      characterRange: characterRange)
+        if let (x, width) = lane(block) {
+            result.origin.x = x
+            result.size.width = width
+        }
+        return result
+    }
+}
+
+@MainActor final class AIReadingTable: NSScrollView, NSLayoutManagerDelegate {
     struct Cell {
         var range: NSRange
         let alignment: String?
@@ -26,6 +72,7 @@ extension NSAttributedString.Key {
     private var rows: [[Cell]] = []
     private var columnWidths: [CGFloat] = []
     private var formCellWidths: [Int: CGFloat] = [:]
+    private(set) var ordinaryRows = false
     private var palette = Palette(dark: true)
     private var wheel = AIReadingWheelRouting()
     private var requestedHorizontalOffset: CGFloat = 0
@@ -118,9 +165,14 @@ extension NSAttributedString.Key {
             return
         }
         var hasPracticeFields = false
-        content.enumerateAttribute(.texeedTableControlSource, in: NSRange(location: 0, length: content.length)) { token, _, stop in
-            if token != nil { hasPracticeFields = true; stop.pointee = true }
+        var hasOtherAttachment = false
+        content.enumerateAttributes(in: NSRange(location: 0, length: content.length)) { attributes, _, _ in
+            if attributes[.texeedTableControlSource] != nil { hasPracticeFields = true }
+            if let attachment = attributes[.attachment] as? NSTextAttachment, !(attachment.attachmentCell is AIReadingBranchLabel) {
+                hasOtherAttachment = true
+            }
         }
+        ordinaryRows = !draftOrigin && !hasPracticeFields && !hasOtherAttachment
         columnWidths = [CGFloat](repeating: 80, count: columns)
         for cells in rows {
             for (column, cell) in cells.enumerated() where NSMaxRange(cell.range) <= content.length {
@@ -138,7 +190,8 @@ extension NSAttributedString.Key {
                     measured = formCellWidth(in: cell.range, content: content)
                     formCellWidths[cell.range.location] = measured
                 } else {
-                    measured = ceil(naturalWidth(in: cell.range, content: content))
+                    let width = naturalWidth(in: cell.range, content: content)
+                    measured = ordinaryRows ? width : ceil(width)
                 }
                 columnWidths[column] = max(columnWidths[column], min(360, measured + 18))
             }
@@ -151,13 +204,15 @@ extension NSAttributedString.Key {
         let minimumWidth = columnWidths.reduce(0, +)
         documentWidth = max(viewportWidth, minimumWidth)
         let scale = documentWidth / minimumWidth
-        let table = NSTextTable()
+        let ordinary = ordinaryRows
+        let table = ordinary ? AIOrdinaryAnswerTextTable(widths: columnWidths.map { $0 * scale }) : NSTextTable()
         table.numberOfColumns = columnWidths.count
         table.layoutAlgorithm = .fixedLayoutAlgorithm
         let formTable = !formCellWidths.isEmpty
+        if ordinary, manager.delegate == nil { manager.delegate = self }
         let updatingStorage = content === storage
         if updatingStorage { storage.beginEditing() }
-        table.collapsesBorders = !formTable
+        table.collapsesBorders = !formTable && !ordinary
         table.setValue(documentWidth, type: .absoluteValueType, for: .width)
 
         for (row, cells) in rows.enumerated() {
@@ -166,19 +221,24 @@ extension NSAttributedString.Key {
                 block.setWidth(6, type: .absoluteValueType, for: .padding)
                 // TextKit drops paragraphSpacing at cell boundaries. Add
                 // the paragraph's bottom margin inside the cell's border.
-                if formTable { block.setWidth(6 + AIReadingTypography.paragraphGap, type: .absoluteValueType, for: .padding, edge: .maxY) }
+                if formTable || ordinary {
+                    block.setWidth(6 + AIReadingTypography.paragraphGap, type: .absoluteValueType, for: .padding, edge: .maxY)
+                }
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .minX)
                 block.setWidth(9, type: .absoluteValueType, for: .padding, edge: .maxX)
                 block.setWidth(1, type: .absoluteValueType, for: .border, edge: .maxY)
-                block.setBorderColor(draftOrigin || formTable ? palette.practiceGuide : palette.line)
+                block.setBorderColor(draftOrigin || formTable || ordinary ? palette.practiceGuide : palette.line)
                 let usableWidth = columnWidths[column] * scale - 18
                 block.setValue(usableWidth, type: .absoluteValueType, for: .width)
                 stretchField(in: cell, to: usableWidth, content: content)
-                if row == 0 { block.backgroundColor = draftOrigin || formTable ? palette.panel : palette.sidebar }
+                if row == 0 { block.backgroundColor = draftOrigin || formTable || ordinary ? palette.panel : palette.sidebar }
                 let inherited = content.attribute(.paragraphStyle, at: cell.range.location, effectiveRange: nil)
                 let style = (inherited as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
                 style.textBlocks = [block]
-                if (textView as? AIReadingTextView)?.hasTableBranchLinks == true {
+                if ordinary {
+                    style.minimumLineHeight = 25
+                    content.addAttribute(.texeedOrdinaryTableCell, value: true, range: cell.range)
+                } else if (textView as? AIReadingTextView)?.hasTableBranchLinks == true {
                     content.enumerateAttribute(.attachment, in: cell.range) { value, _, stop in
                         if (value as? NSTextAttachment)?.attachmentCell is AIReadingBranchLabel {
                             // The source table's inner MarkdownView uses a 25-point line.
@@ -197,10 +257,13 @@ extension NSAttributedString.Key {
                         style.lineBreakMode = .byWordWrapping
                     }
                 }
-                switch cell.alignment {
-                case "center": style.alignment = .center
-                case "right": style.alignment = .right
-                default: style.alignment = .left
+                if ordinary { style.alignment = .left }
+                else {
+                    switch cell.alignment {
+                    case "center": style.alignment = .center
+                    case "right": style.alignment = .right
+                    default: style.alignment = .left
+                    }
                 }
                 content.addAttribute(.paragraphStyle, value: style, range: cell.range)
             }
@@ -216,6 +279,18 @@ extension NSAttributedString.Key {
         let height = max(1, ceil(bottom))
         textView.setFrameSize(NSSize(width: documentWidth, height: height))
         updateScrollGeometry()
+    }
+
+    nonisolated func layoutManager(_ layout: NSLayoutManager, shouldSetLineFragmentRect fragment: UnsafeMutablePointer<NSRect>,
+                                   lineFragmentUsedRect: UnsafeMutablePointer<NSRect>, baselineOffset: UnsafeMutablePointer<CGFloat>,
+                                   in textContainer: NSTextContainer, forGlyphRange glyphs: NSRange) -> Bool {
+        guard glyphs.length > 0, abs(fragment.pointee.height - 25) < 0.01, let storage = layout.textStorage else { return false }
+        let start = layout.characterIndexForGlyph(at: glyphs.location)
+        guard start < storage.length, storage.attribute(.texeedOrdinaryTableCell, at: start, effectiveRange: nil) != nil else {
+            return false
+        }
+        baselineOffset.pointee = 18.45
+        return true
     }
 
     private func updateScrollGeometry() {

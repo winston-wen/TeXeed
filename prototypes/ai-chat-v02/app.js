@@ -319,7 +319,7 @@ function renderTurns(){
  const turns=current().turns;
  $('thread').style.setProperty('--extra-ordinals',Math.max(0,String(turns.length).length-2)*11+'px');
  $('thread').innerHTML=turns.length?transcriptHtml(turns):current().branchSource?branchOriginHtml(current().branchSource):'<div class="empty"><h2><span class="empty-title-latin">AI</span> <strong>对话</strong></h2><p>从一个问题，或一处圈点开始。</p><p>在 PDF 预览中右键选择 AI 圈点，然后选择需要讨论的位置；也可在 AI 回答中右键批注所选内容。</p></div>';
- enhanceAnswers();addSameTurnLinks();window.alignReadingMedia?.($('thread'));fitBranchOriginTable($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
+ enhanceAnswers();fitOrdinaryAnswerTables($('thread'));addSameTurnLinks();window.alignReadingMedia?.($('thread'));fitBranchOriginTable($('thread'));alignReadingInk();alignPendingIndicator();$('reader').scrollTop=pos;window.turnRevision?.resume(revisionFocus);renderBubbles();window.refreshUserBookmarkMarkers?.();refreshReferenceClips();
  if(stoppedFooter)$(stoppedFooter)?.focus({preventScroll:true});
  else if(heading)$(heading)?.querySelector('.heading-toggle')?.focus({preventScroll:true});
  else if(reference)$('thread').querySelector('[data-revision-ref="'+CSS.escape(reference)+'"]')?.focus({preventScroll:true});
@@ -412,7 +412,7 @@ function addSameTurnLinks(){
    if(item.child){branchButtons.push(link);const table=link.closest('table');if(table)branchTables.add(table);}
   }
  }
- for(const table of branchTables)fitInlineBranchTable(table);
+ for(const table of branchTables)if(!table.classList.contains('ordinary-answer-table'))fitInlineBranchTable(table);
  fitInlineBranchButtons(branchButtons);
 }
 function fitInlineBranchButtons(buttons=$('thread').querySelectorAll('.same-turn-link[data-open-child]')){
@@ -431,6 +431,13 @@ function tableColumnMeasure(table){
  const style=getComputedStyle(table),measure=readingTableMeasure||=document.createElement('canvas').getContext('2d');
  measure.font=style.fontSize+' '+style.fontFamily;
  return measure;
+}
+function fitOrdinaryAnswerTables(root){
+ for(const table of root.querySelectorAll('.answer .table-wrap > table')){
+  if(table.querySelector('.math,img,input,textarea,select,[contenteditable]'))continue;
+  table.classList.add('ordinary-answer-table');
+  fitInlineBranchTable(table);
+ }
 }
 function fitInlineBranchTable(table){
  // In the original, branches are added only after its source columns have been measured.
@@ -2017,7 +2024,7 @@ $('thread').addEventListener('keydown',event=>{
  if(event.altKey||event.ctrlKey||event.metaKey)return;
  const start=event.target,turn=start.closest('.turn');if(!turn)return;
  const heading=start.matches('.heading-toggle'),turnLink=start.matches('.same-turn-link:is([data-open-turn],[data-open-child])'),
-       answer=start.matches('.answer'),reply=start.matches('.turn-footer'),
+       answer=start.matches('.answer')||start.matches('.answer .table-wrap:has(> .ordinary-answer-table)'),reply=start.matches('.turn-footer'),
        question=start.matches('.question'),sent=start.matches('.sent-time');
  if(heading&&(event.key==='Enter'||event.key===' ')&&!event.shiftKey){
   event.preventDefault();if(event.key==='Enter'&&!event.repeat)toggleHeadingLink(start);return;
