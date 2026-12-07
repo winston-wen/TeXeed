@@ -147,16 +147,14 @@ import PDFKit
                 pageKeys.append(["clip": frame(old), "scroll": frame(clip.bounds), "page": previews[0].currentPageNumber ?? 0])
             }
         } else {
-            let next = try require(button("下一页", in: previews[0]), "missing next page control")
-            next.performClick(nil)
+            previews[0].restoreReadingState(.init(page: 2, zoom: previews[0].previewZoom, fitWidth: false, x: nil, y: nil))
         }
         try await wait("second page (\(pageKeys))") { previews[0].currentPageNumber == 2 }
         try await Task.sleep(for: .milliseconds(120))
         try record("off-original-page")
         if keyboard { try sendKey(116, "\u{f72c}", in: viewers[0]) }
         else {
-            let back = try require(button("上一页", in: previews[0]), "missing previous page control")
-            back.performClick(nil)
+            previews[0].restoreReadingState(.init(page: 1, zoom: previews[0].previewZoom, fitWidth: false, x: nil, y: nil))
         }
         try await wait("return to first page (currently \(previews[0].currentPageNumber ?? 0))") { previews[0].currentPageNumber == 1 }
         try await Task.sleep(for: .milliseconds(120))

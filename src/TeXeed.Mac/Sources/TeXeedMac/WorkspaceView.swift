@@ -867,6 +867,8 @@ enum WorkspaceTabLocation: Hashable {
             divider.needsDisplay = true
         }
         for view in [sidebarPane, railHost] + bars { paint(view, palette.sidebar) }
+        (leftPreviewFooter as? PDFPreviewStatusBar)?.applyPalette(palette)
+        (previewFooter as? PDFPreviewStatusBar)?.applyPalette(palette)
         leftTabsScroll.applyPalette(palette)
         rightTabsScroll.applyPalette(palette)
         paint(editorPane, palette.editor)
@@ -1228,6 +1230,7 @@ enum WorkspaceTabLocation: Hashable {
             leftPreviewFooter?.isHidden = !pdf
         } else {
             previewFooter?.isHidden = !pdf && view !== markdown
+            (previewFooter as? PDFPreviewStatusBar)?.setPDFChrome(pdf)
             rightSourceFooter?.isHidden = !source
         }
     }
@@ -1815,12 +1818,11 @@ enum WorkspaceTabLocation: Hashable {
         compileButton.fire = { [weak self] in self?.onBuild?() }
         compileButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
         stopButton.widthAnchor.constraint(equalToConstant: 23).isActive = true
-        let pdfFooter = bar(in: stack, height: Self.paneStatusHeight)
+        let pdfFooter = PDFPreviewStatusBar(label: leftPreviewStatus)
+        append(pdfFooter, to: stack)
+        pdfFooter.heightAnchor.constraint(equalToConstant: PDFPreviewStatusBar.rowHeight).priorityActivate(.init(999))
         leftPreviewFooter = pdfFooter
-        pdfFooter.addArrangedSubview(leftPreviewStatus)
-        pdfFooter.addArrangedSubview(NSView())
         pdfFooter.isHidden = true
-        leftPreviewStatus.font = .systemFont(ofSize: 11)
     }
 
     private func buildPreview() {
@@ -1838,11 +1840,10 @@ enum WorkspaceTabLocation: Hashable {
         append(rightSourceBody, to: stack)
         aiPane.isHidden = true
         aiSettingsHost.isHidden = true
-        let footer = bar(in: stack, height: Self.paneStatusHeight)
+        let footer = PDFPreviewStatusBar(label: previewStatus)
+        append(footer, to: stack)
+        footer.heightAnchor.constraint(equalToConstant: PDFPreviewStatusBar.rowHeight).priorityActivate(.init(999))
         previewFooter = footer
-        footer.addArrangedSubview(previewStatus)
-        footer.addArrangedSubview(NSView())
-        previewStatus.font = .systemFont(ofSize: 11)
         let source = bar(in: stack, height: Self.paneStatusHeight)
         rightSourceFooter = source
         source.distribution = .fill

@@ -49,15 +49,9 @@ final class PDFPreview: NSView {
     private let viewer = SourcePDFView()
     private let annotationOverlay = PDFAnnotationOverlay()
     private let pendingAnnotationPins = PDFPendingAnnotationPins()
-    private let pageField = NSTextField(string: "")
-    private let pageCountLabel = NSTextField(labelWithString: "")
-    private let zoomLabel = NSTextField(labelWithString: "")
     private let emptyLabel = NSTextField(labelWithString: "等待首次编译")
-    private lazy var previousButton = button("chevron.left", title: "上一页", action: #selector(previousPage))
-    private lazy var nextButton = button("chevron.right", title: "下一页", action: #selector(nextPage))
-    private lazy var zoomOutButton = button("minus", title: "缩小", action: #selector(zoomOut))
-    private lazy var zoomInButton = button("plus", title: "放大", action: #selector(zoomIn))
-    private lazy var fitButton = button("arrow.left.and.right", title: "适合宽度", action: #selector(fitWidth))
+    var statusText: String { pageCount > 0 ? "\(pageCount) 页 · PDFKit" : emptyLabel.stringValue }
+    var onDocumentStatusChange: (() -> Void)?
     private var displayedURL: URL?
     private var originalData: Data?
     private var autoCrop = false
@@ -324,7 +318,8 @@ final class PDFPreview: NSView {
         }
         if autoCrop { beginCropAnalysis(data) }
         if let pending = takePendingReadingState() { restoreReadingState(pending) }
-        updateControls()
+        refreshPendingAnnotationPlacement()
+        onDocumentStatusChange?()
     }
 
     /// SyncTeX uses 1-based page numbers and a top-left origin in physical page space.
@@ -404,29 +399,7 @@ final class PDFPreview: NSView {
 
         emptyLabel.textColor = .secondaryLabelColor
         emptyLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        pageField.alignment = .center
-        pageField.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
-        pageField.controlSize = .small
-        pageField.target = self
-        pageField.action = #selector(goToTypedPage)
-        pageField.setAccessibilityLabel("PDF 页码")
-        pageCountLabel.setAccessibilityLabel("PDF 总页数")
-        zoomLabel.setAccessibilityLabel("PDF 缩放比例")
-        for label in [pageCountLabel, zoomLabel] {
-            label.font = pageField.font
-            label.textColor = .secondaryLabelColor
-        }
-
-        let controls = NSStackView(views: [previousButton, pageField, pageCountLabel, nextButton,
-                                          NSView(), zoomOutButton, zoomLabel, zoomInButton, fitButton])
-        controls.orientation = .horizontal
-        controls.alignment = .centerY
-        controls.spacing = 3
-        controls.edgeInsets = NSEdgeInsets(top: 0, left: 6, bottom: 0, right: 6)
-
-        let separator = NSBox()
-        separator.boxType = .separator
-        for view in [viewer, emptyLabel, separator, controls, annotationOverlay, pendingAnnotationPins] {
+        for view in [viewer, emptyLabel, annotationOverlay, pendingAnnotationPins] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -434,7 +407,7 @@ final class PDFPreview: NSView {
             viewer.topAnchor.constraint(equalTo: topAnchor),
             viewer.leadingAnchor.constraint(equalTo: leadingAnchor),
             viewer.trailingAnchor.constraint(equalTo: trailingAnchor),
-            viewer.bottomAnchor.constraint(equalTo: separator.topAnchor),
+            viewer.bottomAnchor.constraint(equalTo: bottomAnchor),
             annotationOverlay.topAnchor.constraint(equalTo: viewer.topAnchor),
             annotationOverlay.leadingAnchor.constraint(equalTo: viewer.leadingAnchor),
             annotationOverlay.trailingAnchor.constraint(equalTo: viewer.trailingAnchor),
@@ -444,37 +417,16 @@ final class PDFPreview: NSView {
             pendingAnnotationPins.trailingAnchor.constraint(equalTo: viewer.trailingAnchor),
             pendingAnnotationPins.bottomAnchor.constraint(equalTo: viewer.bottomAnchor),
             emptyLabel.centerXAnchor.constraint(equalTo: viewer.centerXAnchor),
-            emptyLabel.centerYAnchor.constraint(equalTo: viewer.centerYAnchor),
-            separator.leadingAnchor.constraint(equalTo: leadingAnchor),
-            separator.trailingAnchor.constraint(equalTo: trailingAnchor),
-            separator.heightAnchor.constraint(equalToConstant: 1),
-            separator.bottomAnchor.constraint(equalTo: controls.topAnchor),
-            controls.leadingAnchor.constraint(equalTo: leadingAnchor),
-            controls.trailingAnchor.constraint(equalTo: trailingAnchor),
-            controls.bottomAnchor.constraint(equalTo: bottomAnchor),
-            controls.heightAnchor.constraint(equalToConstant: 29),
-            pageField.widthAnchor.constraint(equalToConstant: 34)
+            emptyLabel.centerYAnchor.constraint(equalTo: viewer.centerYAnchor)
         ])
 
-        NotificationCenter.default.addObserver(self, selector: #selector(updateControls),
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshPendingAnnotationPlacement),
                                                name: .PDFViewPageChanged, object: viewer)
         NotificationCenter.default.addObserver(self, selector: #selector(previewScaleChanged),
                                                name: .PDFViewScaleChanged, object: viewer)
         NotificationCenter.default.addObserver(self, selector: #selector(didScroll(_:)),
                                                name: NSScrollView.didLiveScrollNotification, object: nil)
-        updateControls()
-    }
-
-    private func button(_ symbol: String, title: String, action: Selector) -> NSButton {
-        let control = NSButton(title: title, target: self, action: action)
-        control.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-        control.imagePosition = .imageOnly
-        control.isBordered = false
-        control.controlSize = .small
-        control.toolTip = title
-        control.setAccessibilityLabel(title)
-        control.widthAnchor.constraint(equalToConstant: 23).isActive = true
-        return control
+        refreshPendingAnnotationPlacement()
     }
 
     private func clear(message: String) {
@@ -491,7 +443,8 @@ final class PDFPreview: NSView {
         viewer.document = nil
         emptyLabel.stringValue = message
         emptyLabel.isHidden = false
-        updateControls()
+        refreshPendingAnnotationPlacement()
+        onDocumentStatusChange?()
     }
 
     private func clearHighlight() {
@@ -657,25 +610,10 @@ final class PDFPreview: NSView {
             updateAutomaticScale()
             showInitialPaper()
         }
-        updateControls()
+        refreshPendingAnnotationPlacement()
     }
 
-    @objc private func updateControls() {
-        let count = viewer.document?.pageCount ?? 0
-        if let document = viewer.document, let page = viewer.currentPage, pageField.currentEditor() == nil {
-            let index = document.index(for: page)
-            pageField.stringValue = (0..<count).contains(index) ? String(index + 1) : ""
-        } else if count == 0 {
-            pageField.stringValue = ""
-        }
-        pageField.isEnabled = count > 0
-        pageCountLabel.stringValue = count > 0 ? "/ \(count)" : ""
-        previousButton.isEnabled = viewer.canGoToPreviousPage
-        nextButton.isEnabled = viewer.canGoToNextPage
-        zoomOutButton.isEnabled = count > 0 && (viewer.canZoomOut || automaticWidth)
-        zoomInButton.isEnabled = count > 0 && (viewer.canZoomIn || automaticWidth)
-        fitButton.isEnabled = count > 0
-        zoomLabel.stringValue = count > 0 ? previewZoom.formatted(.percent.precision(.fractionLength(0))) : ""
+    @objc private func refreshPendingAnnotationPlacement() {
         pendingAnnotationPins.refreshPlacement()
     }
 
@@ -691,51 +629,12 @@ final class PDFPreview: NSView {
         return (page, projected)
     }
 
-    @objc private func goToTypedPage() {
-        if let number = Int(pageField.stringValue), number > 0,
-           let document = viewer.document, number <= document.pageCount,
-           let page = document.page(at: number - 1) {
-            navigateFromToolbar(to: page, in: document)
-        }
-        window?.makeFirstResponder(viewer)
-        updateControls()
-    }
-
-    @objc private func previousPage() { navigateFromToolbar(by: -1) }
-    @objc private func nextPage() { navigateFromToolbar(by: 1) }
-
-    private func navigateFromToolbar(by offset: Int) {
-        guard let document = viewer.document, let current = viewer.currentPage else { return }
-        let currentIndex = document.index(for: current)
-        guard (0..<document.pageCount).contains(currentIndex) else { return }
-        let index = currentIndex + offset
-        guard (0..<document.pageCount).contains(index), let page = document.page(at: index) else { return }
-        navigateFromToolbar(to: page, in: document)
-        updateControls()
-    }
-
-    private func navigateFromToolbar(to page: PDFPage, in document: PDFDocument) {
-        noteUserNavigation()
-        viewer.go(to: page)
-        guard let clip = viewer.documentView?.enclosingScrollView?.contentView else { return }
-        let viewport = viewer.convert(clip.bounds, from: clip)
-        let bounds = viewer.convert(page.bounds(for: viewer.displayBox), from: page)
-        guard bounds.height <= viewport.height,
-              let anchor = captureViewportAnchor(), anchor.page !== page else { return }
-        // When several short pages fit, PDFKit may select a page without moving the viewport.
-        let point = viewer.convert(CGPoint(x: viewport.midX, y: bounds.midY), to: page)
-        let center = CGPoint(x: viewport.width / 2, y: viewport.height / 2)
-        restoreViewportAnchor(.init(document: document, page: page, point: point, offset: center, viewportSize: viewport.size))
-    }
-
-    @objc private func fitWidth() {
+    private func fitWidth() {
         let anchor = captureViewportAnchor()
         noteUserNavigation()
         automaticWidth = true
         refreshAutomaticWidth(retaining: anchor)
     }
-    @objc private func zoomOut() { setZoom(viewer.scaleFactor / 1.15) }
-    @objc private func zoomIn() { setZoom(viewer.scaleFactor * 1.15) }
 
     private func setZoom(_ scale: CGFloat, at point: NSPoint? = nil) {
         let anchor = captureViewportAnchor(at: point)
@@ -745,7 +644,7 @@ final class PDFPreview: NSView {
         applyScale(min(max(scale, Self.minimumManualScale), viewer.maxScaleFactor))
         if let anchor { restoreViewportAnchor(anchor) }
         else { refreshViewportGutters() }
-        updateControls()
+        refreshPendingAnnotationPlacement()
     }
 
     func setPreviewZoom(automatic: Bool, ratio: Double) {
@@ -767,7 +666,7 @@ final class PDFPreview: NSView {
         updateAutomaticScale()
         if let anchor { restoreViewportAnchor(anchor, followViewportCenter: followingViewportCenter) }
         else { refreshViewportGutters() }
-        updateControls()
+        refreshPendingAnnotationPlacement()
     }
 
     private func widestPaper(in document: PDFDocument) -> (index: Int, width: CGFloat)? {
@@ -828,7 +727,7 @@ final class PDFPreview: NSView {
             if let anchor { restoreViewportAnchor(anchor) }
             else { refreshViewportGutters() }
         }
-        updateControls()
+        refreshPendingAnnotationPlacement()
     }
 
     private var pointsPerCentimeter: CGFloat {

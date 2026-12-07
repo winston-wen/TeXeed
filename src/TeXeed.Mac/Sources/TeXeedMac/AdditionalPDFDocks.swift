@@ -649,6 +649,10 @@ final class AdditionalPDFDocks: NSView {
     private func wirePreview(_ preview: PDFPreview, path: String) {
         preview.onInverse = { [weak self] page, x, y in self?.onInverse?(path, page, x, y) }
         preview.onUserScroll = { [weak self] in self?.onUserScroll?(path) }
+        preview.onDocumentStatusChange = { [weak self, weak preview] in
+            guard let self, let preview, let group = layoutState?.groups.first(where: { $0.active == path }) else { return }
+            panes[group.id]?.updatePDFStatus(preview)
+        }
     }
 
     private func updateDividers(in view: NSView) {
@@ -766,6 +770,7 @@ private final class AdditionalPDFPane: NSView {
 
     private let header = WorkspaceTabStrip()
     private let strip = NSStackView()
+    private let pdfStatus = PDFPreviewStatusBar(trailingInset: 0)
     var onShowSourcePreview: ((String) -> Void)?
     var onRenameConversation: ((String) -> Void)?
     private var tabs: [String] = []
@@ -792,6 +797,8 @@ private final class AdditionalPDFPane: NSView {
             onSelect?(path)
         }
         addSubview(header)
+        pdfStatus.isHidden = true
+        addSubview(pdfStatus)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -800,13 +807,13 @@ private final class AdditionalPDFPane: NSView {
         super.layout()
         header.frame = CGRect(x: 0, y: 0, width: bounds.width, height: 42)
         strip.frame = CGRect(x: 0, y: 0, width: max(1, strip.fittingSize.width), height: header.contentSize.height)
+        let footerHeight = pdfStatus.isHidden ? 0 : PDFPreviewStatusBar.rowHeight
         if let view = mountedContent, view.superview === self {
-            let size = NSSize(width: max(1, bounds.width), height: max(1, bounds.height - header.frame.height))
+            let size = NSSize(width: max(1, bounds.width), height: max(1, bounds.height - header.frame.height - footerHeight))
             view.frame = CGRect(origin: CGPoint(x: 0, y: header.frame.maxY), size: size)
-            if view is PDFPreview {
-                let scale = max(0.01, min(1, size.width / 220, size.height / 30))
-                view.bounds = CGRect(x: 0, y: 0, width: size.width / scale, height: size.height / scale)
-            }
+        }
+        if !pdfStatus.isHidden {
+            pdfStatus.frame = NSRect(x: 0, y: bounds.maxY - footerHeight, width: bounds.width, height: footerHeight)
         }
     }
 
@@ -848,6 +855,18 @@ private final class AdditionalPDFPane: NSView {
             }
             view.isHidden = false
         }
+        let pdf = view as? PDFPreview
+        let hidesPDFStatus = pdf == nil
+        if pdfStatus.isHidden != hidesPDFStatus {
+            pdfStatus.isHidden = hidesPDFStatus
+            needsLayout = true
+        }
+        if let pdf { updatePDFStatus(pdf) }
+    }
+
+    func updatePDFStatus(_ preview: PDFPreview) {
+        guard mountedContent === preview else { return }
+        pdfStatus.text = preview.statusText
     }
 
     func setTabs(_ paths: [String], active: String, definitions: [String: WorkspaceView.TabDefinition], preview: PDFPreview?) {
@@ -900,6 +919,7 @@ private final class AdditionalPDFPane: NSView {
     func applyAppearance(_ palette: Palette) {
         self.palette = palette
         header.applyPalette(palette)
+        pdfStatus.applyPalette(palette)
         for (index, view) in strip.arrangedSubviews.enumerated() {
             guard let chip = view as? NSStackView, tabs.indices.contains(index),
                   let tab = chip.arrangedSubviews.first as? PDFDockTab else { continue }

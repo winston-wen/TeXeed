@@ -157,7 +157,9 @@ PDF 待发送批注在所选区域左上方附近显示编号。点击编号就�
 
 焦点在 PDF 正文时，Home 和 End 分别移到当前位置的最左、最右侧，Control+Home 和 Control+End 移到全文顶部、底部并保留横向位置。普通方向键移动 16 个视口点，Page Up 和 Page Down 移动一个实际视口高度，到边缘时停住。阅读键会取消排队的自动 SyncTeX，实际滚动后保存位置。左右箭头保留之前的人工阅读状态。没有独立导航键时，Fn+左右箭头对应 Home 和 End，Fn+上下箭头对应 Page Up 和 Page Down。 [Home／End 复测](../tests/performance-baselines/macos-pdf-keyboard-reading-20261206/) [方向与翻页复测](../tests/performance-baselines/macos-pdf-direction-steps-20261206/) [Apple 键盘快捷键](https://support.apple.com/102650)
 
-PDF 预览的加减按钮保持阅读区中心对应的页内位置。按住 Control 或 ⌘ 滚动时，以指针下的原始页内位置缩放。指针位于两页之间时，保持最近的页边在缩放前的屏幕位置。窗口或预览分栏改宽时，保持重排前阅读中心所指的原文坐标。两端用同一份混合尺寸 PDF 实测 520、420 和 330 点宽的视口，包括手动倍率、自动宽度和自动裁边。Mac 实测锚点位移最大约 0.03 点。 [Mac 视口复测入口](../tests/TeXeed.Mac.Tests/pdf_context_native/run.py)
+基础分栏和独立分栏的 PDF 预览底部都只保留一行页数及渲染器状态。横向溢出时，滚动条仍在 PDF 阅读区底边。切换到同栏的其他标签时，PDF 和它的状态一同隐藏。
+
+「排版 → 设置」中的缩放加减按钮保持阅读区中心对应的页内位置。按住 Control 或 ⌘ 滚动时，以指针下的原始页内位置缩放。指针位于两页之间时，保持最近的页边在缩放前的屏幕位置。窗口或预览分栏改宽时，保持重排前阅读中心所指的原文坐标。两端用同一份混合尺寸 PDF 实测 520、420 和 330 点宽的视口，包括手动倍率、自动宽度和自动裁边。Mac 实测锚点位移最大约 0.03 点。 [Mac 视口复测入口](../tests/TeXeed.Mac.Tests/pdf_context_native/run.py)
 
 滚动到两端时，首末页的外边缘可到达视口中线附近，便于在同一位置继续缩放或定位。页面过宽时两侧各留 21 点，适合宽度时保持居中。使用裁边首次打开文档时，首张纸从视口顶边下方 13 点开始。此前已保存阅读位置的预览直接回到原文。 [滚动留边复测](../tests/performance-baselines/macos-pdf-scroll-gutters-20261205/)
 

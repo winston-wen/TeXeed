@@ -1,0 +1,179 @@
+{
+  "build": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "dpi": 192,
+  "theme": "ristretto",
+  "pageCount": 6,
+  "tree": {
+    "contentGridRows": [
+      "*",
+      "28"
+    ],
+    "contentGridChildren": [
+      "PdfPreview",
+      "Border > TextBlock"
+    ],
+    "previewScrollTemplate": [
+      "PART_ScrollContentPresenter",
+      "PART_VerticalScrollBar",
+      "PART_HorizontalScrollBar"
+    ]
+  },
+  "status": {
+    "text": "6 页 · PDFium",
+    "fontDip": 11,
+    "borderLTRB": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "marginLTRB": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "paddingLTRB": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "scrollbarMarginLTRB": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "ordinary": {
+    "contentSize": [
+      876,
+      727
+    ],
+    "presenter": [
+      0,
+      0,
+      876,
+      699
+    ],
+    "status": [
+      0,
+      699,
+      876,
+      28
+    ],
+    "statusText": [
+      12,
+      706.185,
+      852,
+      14.63
+    ],
+    "statusTextMarginLTRB": [
+      12,
+      0,
+      12,
+      0
+    ],
+    "fit": {
+      "zoom": 1.0507730850460197,
+      "scrollableWidth": 0,
+      "horizontal": null,
+      "vertical": [
+        862,
+        0,
+        14,
+        699
+      ]
+    },
+    "manual112": {
+      "zoom": 1.12,
+      "scrollableWidth": 54.94549479166676,
+      "horizontal": [
+        0,
+        687,
+        862,
+        12
+      ],
+      "vertical": [
+        862,
+        0,
+        14,
+        687
+      ]
+    },
+    "manual200": {
+      "zoom": 2,
+      "scrollableWidth": 753.4026692708333,
+      "horizontal": [
+        0,
+        687,
+        862,
+        12
+      ],
+      "vertical": [
+        862,
+        0,
+        14,
+        687
+      ]
+    }
+  },
+  "independentSecondPreview": {
+    "contentSize": [
+      1325,
+      340.5
+    ],
+    "presenter": [
+      0,
+      0,
+      1325,
+      312.5
+    ],
+    "status": [
+      0,
+      312.5,
+      1325,
+      28
+    ],
+    "statusText": [
+      12,
+      319.685,
+      1313,
+      14.63
+    ],
+    "statusTextMarginLTRB": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "fit": {
+      "zoom": 1.4285704436132367,
+      "scrollableWidth": 0,
+      "horizontal": null,
+      "vertical": [
+        1311,
+        0,
+        14,
+        312.5
+      ]
+    },
+    "manual200": {
+      "zoom": 2,
+      "scrollableWidth": 304.40266927083326,
+      "horizontal": [
+        0,
+        300.5,
+        1311,
+        12
+      ],
+      "vertical": [
+        1311,
+        0,
+        14,
+        300.5
+      ]
+    }
+  }
+}

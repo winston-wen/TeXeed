@@ -659,10 +659,6 @@ private struct PDFContextProbe {
         let pageBounds = page.bounds(for: viewer.displayBox)
         let center = NSPoint(x: pageBounds.midX, y: pageBounds.midY)
         let windowsManualScale = 0.65 * 96 / 72
-        let buttons = preview.subviews.compactMap { $0 as? NSStackView }.flatMap(\.arrangedSubviews).compactMap { $0 as? NSButton }
-        let zoomIn = try unwrap(buttons.first { $0.toolTip == "放大" }, "Missing print preview zoom-in button")
-        let zoomOut = try unwrap(buttons.first { $0.toolTip == "缩小" }, "Missing print preview zoom-out button")
-        let fit = try unwrap(buttons.first { $0.toolTip == "适合宽度" }, "Missing fit-width button")
         var samples: [[String: Any]] = []
         var started = ContinuousClock.now
         var heapBefore = 0
@@ -735,11 +731,11 @@ private struct PDFContextProbe {
         let viewport = viewer.convert(clip.bounds, from: clip)
         try require(abs(viewport.width - initial.width) <= 2,
                     "Unexpected viewport \(viewport.size), preview \(preview.frame), host \(host.frame), viewer \(viewer.frame)")
-        for (button, name, step) in [(zoomIn, "toolbar-in", CGFloat(1.15)), (zoomOut, "toolbar-out", CGFloat(1 / 1.15))] {
+        for (name, step) in [("settings-in", CGFloat(1.15)), ("settings-out", CGFloat(1 / 1.15))] {
             let old = viewer.scaleFactor
             let before = screenPoint(center, on: page)
             beginAction()
-            button.performClick(nil)
+            preview.setPreviewZoom(automatic: false, ratio: preview.previewZoom * step)
             try await settle()
             try report(name, point: center, page: page, before: before, beforeZoom: old, factor: step)
         }
@@ -793,7 +789,7 @@ private struct PDFContextProbe {
         for (name, autoFit, crop) in [("resize-manual", false, false), ("resize-fit", true, false),
                                      ("resize-cropped-fit", true, true)] {
             try await centerPage(windowsManualScale)
-            if autoFit { fit.performClick(nil); try await settle() }
+            if autoFit { preview.setPreviewZoom(automatic: true, ratio: 1); try await settle() }
             if crop {
                 let originalBounds = page.bounds(for: viewer.displayBox)
                 preview.applyAppearance(dark: false, invert: false, autoCrop: true, compress: false)
@@ -846,7 +842,7 @@ private struct PDFContextProbe {
         }
         let json = try JSONSerialization.data(withJSONObject: samples, options: [.prettyPrinted, .sortedKeys])
         FileHandle.standardOutput.write(json + Data([10]))
-        print("PASS native PDF toolbar, pointer wheel and resize anchors")
+        print("PASS native PDF settings, pointer wheel and resize anchors")
     }
 
     private static func runPreviewSettings(in window: NSWindow, preview: PDFPreview) async throws {

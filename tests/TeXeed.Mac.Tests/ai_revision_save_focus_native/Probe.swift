@@ -52,7 +52,7 @@ import PDFKit
                                  styleMask: [.titled, .resizable, .closable], backing: .buffered, defer: false)
         app.probeWindow = window
         UserDefaults.standard.set(false, forKey: "live")
-        let delegate = AppDelegate(window: window)
+        let delegate = AppDelegate(window: window, displayPrefersCurrentGrid: { _ in false })
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         window.setContentSize(NSSize(width: 1500, height: 1050))
         delegate.application(app, open: [document])
@@ -139,7 +139,10 @@ import PDFKit
                       "PDF body did not leave the AI base tab selected with changed keyboard focus")
         case "pdf-footer":
             let pdf = try require(workspace.additionalDocks.preview(for: path), "Missing independent PDF")
-            let count = try require(views(pdf).compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "PDF 总页数" }, "No actual PDF footer")
+            let host = try require(pdf.superview, "Missing PDF dock host")
+            let count = try require(views(host).compactMap { $0 as? NSTextField }.first {
+                $0.accessibilityIdentifier() == "TeXeed.PDF.Status" && !$0.isHiddenOrHasHiddenAncestor
+            }, "No actual PDF status label")
             try click(count.convert(NSPoint(x: count.bounds.midX, y: count.bounds.midY), to: nil), in: window, app: app)
         case "pdf-tab":
             let tab = try require(views(workspace.additionalDocks).compactMap { $0 as? PDFDockTab }.first { $0.tabKey == path },

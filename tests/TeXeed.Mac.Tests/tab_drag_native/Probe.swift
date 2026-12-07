@@ -33,7 +33,7 @@ private struct DockProbe {
 
     private static func run() async throws {
         let app = NSApplication.shared
-        let delegate = AppDelegate()
+        let delegate = AppDelegate(displayPrefersCurrentGrid: { _ in false })
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let window = try need(app.windows.first { $0.title == "TeXeed" }, "The app did not open its window")
         if CommandLine.arguments.contains("--pdf-marking") { window.setFrameOrigin(NSPoint(x: -3000, y: 40)) }
@@ -312,7 +312,7 @@ private struct DockProbe {
                 + "gamma \(String(describing: thirdPreview.readingState()))")
             throw error
         }
-        try await verifyDockedPDFToolbar(thirdPreview, in: window, scale: 1.28)
+        try await verifyDockedPDFReading(thirdPreview, scale: 1.28)
         let saved = try need(docks.layoutState, "No layout to reopen")
         try click(header(firstConversation, workspace))
         firstComposer.insertText(" · 更新", replacementRange: NSRange(location: firstComposer.string.utf16.count, length: 0))
@@ -338,44 +338,26 @@ private struct DockProbe {
         return preview.currentPageNumber == page && reading.page == page && abs(reading.zoom - scale) < 0.03
     }
 
-    private static func verifyDockedPDFToolbar(_ preview: PDFPreview, in window: NSWindow, scale: Double) async throws {
-        let controls = walk(preview)
-        let viewer = try need(controls.compactMap { $0 as? PDFView }.first, "Missing docked PDFKit view")
-        let pageField = try need(controls.compactMap { $0 as? NSTextField }.first { $0.accessibilityLabel() == "PDF 页码" },
-                                 "Missing docked page field")
-        func button(_ label: String) throws -> NSButton {
-            try need(controls.compactMap { $0 as? NSButton }.first { $0.accessibilityLabel() == label }, "Missing \(label)")
-        }
-        let previous = try button("上一页")
-        let next = try button("下一页")
+    private static func verifyDockedPDFReading(_ preview: PDFPreview, scale: Double) async throws {
+        let viewer = try need(walk(preview).compactMap { $0 as? PDFView }.first, "Missing docked PDFKit view")
         try await until("The compressed three-page dock fits vertically") {
             guard let document = viewer.document, let documentView = viewer.documentView,
                   let clip = documentView.enclosingScrollView?.contentView else { return false }
             return document.pageCount == 3 && documentView.bounds.height < clip.bounds.height
         }
-        func expect(_ page: Int, after operation: String) async throws {
-            try await until("\(operation) kept the selected page in the PDF reading state") {
-                previewMatches(preview, page: page, scale: scale) && pageField.stringValue == String(page)
+        let host = try need(preview.superview, "Missing docked preview host")
+        let status = try need(walk(host).compactMap { $0 as? NSTextField }
+            .first { $0.accessibilityIdentifier() == "TeXeed.PDF.Status" && !$0.isHiddenOrHasHiddenAncestor },
+                              "Missing the dock's single PDF status line")
+        try check(status.stringValue == "3 页 · PDFKit" && viewer.frame.height == preview.bounds.height,
+                  "Docked page count or scroll viewport did not own its correct row")
+        for page in [2, 1, 2, 3] {
+            preview.restoreReadingState(.init(page: page, zoom: scale, fitWidth: false, x: nil, y: nil))
+            try await until("Saved reading puts short page \(page) in view without changing zoom") {
+                previewMatches(preview, page: page, scale: scale)
             }
         }
-        for (control, page) in [(previous, 2), (previous, 1), (next, 2), (next, 3)] {
-            try check(control.isEnabled, "\(control.title) is unavailable in the short PDF")
-            control.performClick(nil)
-            try await expect(page, after: control.title)
-        }
-        for page in [1, 3] {
-            try check(window.makeFirstResponder(pageField), "Could not focus the actual docked page field")
-            let editor = try need(pageField.currentEditor() as? NSTextView, "Missing native page field editor")
-            editor.insertText(String(page), replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
-            let enter = try need(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
-                                                  windowNumber: window.windowNumber, context: nil, characters: "\r",
-                                                  charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36),
-                                 "Could not make Return for the page field")
-            editor.keyDown(with: enter)
-            try check(pageField.currentEditor() == nil, "Return did not submit the docked page field")
-            try await expect(page, after: "Entering page \(page)")
-        }
-        log("PASS real PDF page field and previous/next buttons preserve the selected short page and manual zoom")
+        log("PASS independent short-PDF reading position, manual zoom and single dock status row")
     }
 
     private static func measureHover(_ event: DockDrag, in workspace: WorkspaceView, groupID: String,

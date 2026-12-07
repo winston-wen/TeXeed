@@ -37,11 +37,8 @@ import PDFKit
         let window = HiddenDockWindow(contentRect: CGRect(x: -30000, y: -30000, width: 1500, height: 960),
                                       styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         UserDefaults.standard.set(false, forKey: "live")
-#if NATIVE_TAB_IMAGE_FIXTURE
+        // This fixture starts with the two desktop grids, independent of host display size.
         let delegate = AppDelegate(window: window, displayPrefersCurrentGrid: { _ in false })
-#else
-        let delegate = AppDelegate(window: window)
-#endif
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         window.setContentSize(NSSize(width: 1500, height: 960))
         let document = URL(fileURLWithPath: CommandLine.arguments[2]).standardizedFileURL.resolvingSymlinksInPath()
@@ -206,8 +203,10 @@ import PDFKit
         try await until("first PDF reappeared") { !docked.isHiddenOrHasHiddenAncestor && !docked.visibleRect.isEmpty }
 
         try tab(settings, in: workspace).performClick(nil)
-        let count = try need(walk(docked).compactMap { $0 as? NSTextField }
-            .first { $0.accessibilityLabel() == "PDF 总页数" }, "PDF footer label missing")
+        let dockHost = try need(docked.superview, "PDF dock host missing")
+        let count = try need(walk(dockHost).compactMap { $0 as? NSTextField }
+            .first { $0.accessibilityIdentifier() == "TeXeed.PDF.Status" && !$0.isHiddenOrHasHiddenAncestor },
+                             "PDF status label missing")
         try clickPDFPaneLabel(count)
         try commandW(app)
         try check(docks.paths.isEmpty && workspace.activeBaseTab(in: .right) == settings && workspace.baseTabLayout.focused == .left,

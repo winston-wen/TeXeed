@@ -58,7 +58,7 @@ def main():
     (evidence / "probe.log").write_text(log)
     print(log, end="")
     result.check_returncode()
-    success = "PASS native PDF toolbar, pointer wheel and resize anchors" if args.zoom_pdf else "PASS native PDF and text context dispatch"
+    success = "PASS native PDF settings, pointer wheel and resize anchors" if args.zoom_pdf else "PASS native PDF and text context dispatch"
     if args.vertical_crop:
         success = "PASS native PDF vertical compression, crop settings, anchors and annotations"
     if args.autoscroll:

@@ -1,0 +1,5025 @@
+{
+  "fixtureSha256": "765757dba254bfb2468c91911620bc7bf5f372c9ec17066a9508ea0cc7ce97d0",
+  "verification": {
+    "dark": {
+      "dockSettledMs": 272.364125,
+      "edition": "candidate",
+      "loadMs": 127.098083,
+      "netHeapBytes": 17833424,
+      "states": [
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            852,
+            14
+          ],
+          "clip": [
+            -4.725109192804666e-13,
+            42,
+            876.0000000000201,
+            662.0000000000001
+          ],
+          "horizontalOverflow": 0,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": false,
+              "frame": [
+                -100,
+                -58,
+                834,
+                17
+              ],
+              "hidden": true
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                859,
+                42,
+                17,
+                662
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "base-fit",
+          "status": [
+            0,
+            704,
+            876,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "visibleControls": 1,
+          "zoom": 1.0507660260717648
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            852,
+            14
+          ],
+          "clip": [
+            1.7763568394002505e-15,
+            42,
+            875.9999999999968,
+            662
+          ],
+          "horizontalOverflow": 36.79785714285754,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": true,
+              "frame": [
+                0,
+                687,
+                859,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                859,
+                42,
+                17,
+                645
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "base-manual112",
+          "status": [
+            0,
+            704,
+            876,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 1.12
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            852,
+            14
+          ],
+          "clip": [
+            0,
+            42,
+            876,
+            661.9999999999999
+          ],
+          "horizontalOverflow": 282.529999999997,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": true,
+              "frame": [
+                0,
+                687,
+                859,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                859,
+                42,
+                17,
+                645
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "base-overflow",
+          "status": [
+            0,
+            704,
+            876,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 2
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            397,
+            14
+          ],
+          "clip": [
+            -3.396394276933279e-12,
+            42,
+            409.0000000000684,
+            662.0000000000001
+          ],
+          "horizontalOverflow": 0,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": false,
+              "frame": [
+                0,
+                687,
+                409,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                392,
+                42,
+                17,
+                662
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "dock-fit",
+          "status": [
+            0,
+            704,
+            409,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 0.4623874479236662
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            397,
+            14
+          ],
+          "clip": [
+            0,
+            42,
+            409.0000000000001,
+            662
+          ],
+          "horizontalOverflow": 457.6550000000061,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": true,
+              "frame": [
+                0,
+                687,
+                392,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                392,
+                42,
+                17,
+                645
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "dock-overflow",
+          "status": [
+            0,
+            704,
+            409,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 2
+        }
+      ],
+      "theme": "dark",
+      "zoomDispatchMs": 0.52725,
+      "zoomSettledMs": 127.847209
+    },
+    "light": {
+      "dockSettledMs": 280.048791,
+      "edition": "candidate",
+      "loadMs": 124.033541,
+      "netHeapBytes": 17251792,
+      "states": [
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            852,
+            14
+          ],
+          "clip": [
+            -4.725109192804666e-13,
+            42,
+            876.0000000000201,
+            662.0000000000001
+          ],
+          "horizontalOverflow": 0,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": false,
+              "frame": [
+                -100,
+                -58,
+                834,
+                17
+              ],
+              "hidden": true
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                859,
+                42,
+                17,
+                662
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "base-fit",
+          "status": [
+            0,
+            704,
+            876,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "visibleControls": 1,
+          "zoom": 1.0507660260717648
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            852,
+            14
+          ],
+          "clip": [
+            1.7763568394002505e-15,
+            42,
+            875.9999999999968,
+            662
+          ],
+          "horizontalOverflow": 36.79785714285754,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": true,
+              "frame": [
+                0,
+                687,
+                859,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                859,
+                42,
+                17,
+                645
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "base-manual112",
+          "status": [
+            0,
+            704,
+            876,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 1.12
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            852,
+            14
+          ],
+          "clip": [
+            0,
+            42,
+            876,
+            661.9999999999999
+          ],
+          "horizontalOverflow": 282.529999999997,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": true,
+              "frame": [
+                0,
+                687,
+                859,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                859,
+                42,
+                17,
+                645
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "base-overflow",
+          "status": [
+            0,
+            704,
+            876,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            876,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 2
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            397,
+            14
+          ],
+          "clip": [
+            -3.396394276933279e-12,
+            42,
+            409.0000000000684,
+            662.0000000000001
+          ],
+          "horizontalOverflow": 0,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": false,
+              "frame": [
+                0,
+                687,
+                409,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                392,
+                42,
+                17,
+                662
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "dock-fit",
+          "status": [
+            0,
+            704,
+            409,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 0.4623874479236662
+        },
+        {
+          "caption": "6 页 · PDFKit",
+          "captionAlignment": [
+            12,
+            7.5,
+            397,
+            14
+          ],
+          "clip": [
+            0,
+            42,
+            409.0000000000001,
+            662
+          ],
+          "horizontalOverflow": 457.6550000000061,
+          "legacyToolbarControls": 0,
+          "page": 1,
+          "panels": 4,
+          "pdf": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "rails": {
+            "horizontal": {
+              "enabled": true,
+              "frame": [
+                0,
+                687,
+                392,
+                17
+              ],
+              "hidden": false
+            },
+            "vertical": {
+              "enabled": true,
+              "frame": [
+                392,
+                42,
+                17,
+                645
+              ],
+              "hidden": false
+            }
+          },
+          "stage": "dock-overflow",
+          "status": [
+            0,
+            704,
+            409,
+            28
+          ],
+          "viewer": [
+            0,
+            42,
+            409,
+            662
+          ],
+          "visibleControls": 2,
+          "zoom": 2
+        }
+      ],
+      "theme": "light",
+      "zoomDispatchMs": 0.582958,
+      "zoomSettledMs": 125.48175
+    }
+  },
+  "baseline": "f4bc7585",
+  "pairs": [
+    {
+      "candidate": {
+        "dockSettledMs": 268.031458,
+        "edition": "candidate",
+        "loadMs": 124.10025,
+        "netHeapBytes": 17580272,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 1,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              662
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              661.9999999999999
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  687,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              662
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.557208,
+        "zoomSettledMs": 124.099708
+      },
+      "before": {
+        "dockSettledMs": 283.193333,
+        "edition": "before",
+        "loadMs": 130.040292,
+        "netHeapBytes": 17691040,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              632.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  632
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 9,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              632
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              660
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  685,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  660
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              660
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  685,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  643
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.656042,
+        "zoomSettledMs": 128.974292
+      }
+    },
+    {
+      "before": {
+        "dockSettledMs": 286.869,
+        "edition": "before",
+        "loadMs": 126.471875,
+        "netHeapBytes": 17550416,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              632.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  632
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 9,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              632
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              660
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  685,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  660
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              660
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  685,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  643
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.619916,
+        "zoomSettledMs": 121.361291
+      },
+      "candidate": {
+        "dockSettledMs": 272.956084,
+        "edition": "candidate",
+        "loadMs": 131.706125,
+        "netHeapBytes": 17491504,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 1,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              662
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              661.9999999999999
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  687,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              662
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.514125,
+        "zoomSettledMs": 120.9525
+      }
+    },
+    {
+      "candidate": {
+        "dockSettledMs": 278.640333,
+        "edition": "candidate",
+        "loadMs": 126.391917,
+        "netHeapBytes": 17517024,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 1,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              662
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              661.9999999999999
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  687,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              662
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.590875,
+        "zoomSettledMs": 128.868042
+      },
+      "before": {
+        "dockSettledMs": 446.810833,
+        "edition": "before",
+        "loadMs": 131.545,
+        "netHeapBytes": 17548544,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              632.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  632
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 9,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              632
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              660
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  685,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  660
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              660
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  685,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  643
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.719125,
+        "zoomSettledMs": 128.20725
+      }
+    },
+    {
+      "before": {
+        "dockSettledMs": 286.240833,
+        "edition": "before",
+        "loadMs": 128.684708,
+        "netHeapBytes": 17405168,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              632.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  632
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 9,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              632
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              660
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  685,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  660
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              660
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  685,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  643
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.677334,
+        "zoomSettledMs": 125.042375
+      },
+      "candidate": {
+        "dockSettledMs": 274.702125,
+        "edition": "candidate",
+        "loadMs": 127.145292,
+        "netHeapBytes": 17594528,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 1,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              662
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              661.9999999999999
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  687,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              662
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.529,
+        "zoomSettledMs": 122.45975
+      }
+    },
+    {
+      "candidate": {
+        "dockSettledMs": 274.384541,
+        "edition": "candidate",
+        "loadMs": 131.64325,
+        "netHeapBytes": 17638656,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 1,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              662
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              661.9999999999999
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  687,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              662
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.607666,
+        "zoomSettledMs": 124.768375
+      },
+      "before": {
+        "dockSettledMs": 289.47975,
+        "edition": "before",
+        "loadMs": 132.631083,
+        "netHeapBytes": 17436112,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              632.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  632
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 9,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              632
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              660
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  685,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  660
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              660
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  685,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  643
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.701792,
+        "zoomSettledMs": 124.464917
+      }
+    },
+    {
+      "before": {
+        "dockSettledMs": 285.869083,
+        "edition": "before",
+        "loadMs": 126.676958,
+        "netHeapBytes": 17142272,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              632.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  632
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 9,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              632
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              660
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  685,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  660
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              660
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  685,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  643
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.697083,
+        "zoomSettledMs": 128.721541
+      },
+      "candidate": {
+        "dockSettledMs": 271.502375,
+        "edition": "candidate",
+        "loadMs": 131.855042,
+        "netHeapBytes": 17663488,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 1,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              662
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              661.9999999999999
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  687,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              662
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.542958,
+        "zoomSettledMs": 126.55775
+      }
+    },
+    {
+      "candidate": {
+        "dockSettledMs": 275.203625,
+        "edition": "candidate",
+        "loadMs": 124.009958,
+        "netHeapBytes": 15182768,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 1,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              662
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              852,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              661.9999999999999
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              662.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  687,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  662
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              12,
+              7.5,
+              397,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              662
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 0,
+            "page": 1,
+            "panels": 4,
+            "pdf": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  687,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  645
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": [
+              0,
+              704,
+              409,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              409,
+              662
+            ],
+            "visibleControls": 2,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.5565,
+        "zoomSettledMs": 122.855584
+      },
+      "before": {
+        "dockSettledMs": 289.768,
+        "edition": "before",
+        "loadMs": 125.059708,
+        "netHeapBytes": 17682512,
+        "states": [
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              -4.725109192804666e-13,
+              42,
+              876.0000000000201,
+              632.0000000000001
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  -100,
+                  -58,
+                  834,
+                  17
+                ],
+                "hidden": true
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  632
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-fit",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 9,
+            "zoom": 1.0507660260717648
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              1.7763568394002505e-15,
+              42,
+              875.9999999999968,
+              632
+            ],
+            "horizontalOverflow": 36.79785714285754,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-manual112",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 1.12
+          },
+          {
+            "caption": "6 页 · PDFKit",
+            "captionAlignment": [
+              10,
+              7,
+              68.5,
+              14
+            ],
+            "clip": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "horizontalOverflow": 282.529999999997,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              876,
+              662
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  657,
+                  859,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  859,
+                  42,
+                  17,
+                  615
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "base-overflow",
+            "status": [
+              0,
+              704,
+              876,
+              28
+            ],
+            "viewer": [
+              0,
+              42,
+              876,
+              632
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              -3.396394276933279e-12,
+              42,
+              409.0000000000684,
+              660
+            ],
+            "horizontalOverflow": 0,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": false,
+                "frame": [
+                  0,
+                  685,
+                  409,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  660
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-fit",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 0.4623874479236662
+          },
+          {
+            "caption": null,
+            "captionAlignment": null,
+            "clip": [
+              0,
+              42,
+              409.0000000000001,
+              660
+            ],
+            "horizontalOverflow": 457.6550000000061,
+            "legacyToolbarControls": 7,
+            "page": 1,
+            "panels": 6,
+            "pdf": [
+              0,
+              42,
+              409,
+              690
+            ],
+            "rails": {
+              "horizontal": {
+                "enabled": true,
+                "frame": [
+                  0,
+                  685,
+                  392,
+                  17
+                ],
+                "hidden": false
+              },
+              "vertical": {
+                "enabled": true,
+                "frame": [
+                  392,
+                  42,
+                  17,
+                  643
+                ],
+                "hidden": false
+              }
+            },
+            "stage": "dock-overflow",
+            "status": null,
+            "viewer": [
+              0,
+              42,
+              409,
+              660
+            ],
+            "visibleControls": 10,
+            "zoom": 2
+          }
+        ],
+        "theme": "dark",
+        "zoomDispatchMs": 0.692084,
+        "zoomSettledMs": 127.837375
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadMs": -1.049750000000003,
+    "zoomDispatchMs": -0.12824999999999998,
+    "zoomSettledMs": -2.1637910000000034,
+    "dockSettledMs": -14.564374999999984,
+    "netHeapBytes": -31520
+  }
+}
