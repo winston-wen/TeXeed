@@ -136,6 +136,11 @@ private struct Probe {
         let lead = try rectangle("[7]\(hintInset)收纳").maxX - rectangle("收纳").width - rectangle("[7]").maxX - 18
         try check(abs(lead - 4 * AIReadingTypography.bodySize) < 2, "fold hint lead did not measure four body characters: \(lead)")
         try center("[7]")
+        if let reading = reader as? AIReadingTextView {
+            let center = try rectangle("[7]", line: true).midY
+            let point = NSPoint(x: scroll.documentVisibleRect.maxX - 12, y: center)
+            try check(reading.readingPointer(at: point) == .link, "the folded divider's empty right lane did not expose the hand cursor")
+        }
         let pitch = try viewportY("[6]") - viewportY("[5]")
         try check(abs(pitch - 28.125) < 2, "ordinary fold line pitch: \(pitch) pt")
         let gap = try rectangle("[8]", line: true).minY - rectangle("[7]", line: true).maxY
@@ -163,13 +168,17 @@ private struct Probe {
         try clickPoint(NSPoint(x: scroll.documentVisibleRect.maxX - 12, y: individual.midY), count: 2)
         try check(reader.string.contains("问题第05轮") && !reader.string.contains("问题第06轮"), "individual expand changed neighbors")
         let turn5 = try require((try await notebook(path)).conversations.first?.turns[4], "missing expanded turn")
-        let sent = try rectangle("问题第05轮", line: true)
+        let question = try rectangle("问题第05轮", line: true)
+        let answer = try rectangle("正文第05轮", line: true)
+        let questionEnd = NSMaxRange(span("问题第05轮"))
         let stampIndex = (reader.string as NSString).range(of: turn5.sentTime,
-                        options: .backwards, range: NSRange(location: 0, length: span("问题第05轮").location))
+                        range: NSRange(location: questionEnd, length: span("正文第05轮").location - questionEnd))
+        try check(stampIndex.location != NSNotFound, "the target turn's timestamp is missing")
         let manager = try require(reader.layoutManager, "missing text layout")
         let container = try require(reader.textContainer, "missing text container")
         let box = manager.boundingRect(forGlyphRange: manager.glyphRange(forCharacterRange: stampIndex, actualCharacterRange: nil), in: container)
-        try check(box.minY < sent.minY, "question header timestamp is not available")
+        let y = box.minY + reader.textContainerOrigin.y
+        try check(question.minY < y && y < answer.minY, "timestamp is not between this turn's question and answer")
         let origin = reader.textContainerOrigin
         try clickPoint(NSPoint(x: box.midX + origin.x, y: box.midY + origin.y), count: 2)
         try check(!reader.string.contains("问题第05轮"), "double-click timestamp did not fold the round")

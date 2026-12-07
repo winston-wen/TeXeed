@@ -91,19 +91,19 @@ private struct Probe {
         }
 
         if mode == "--reopen" {
-            try check(reader.string.contains("[1:2.2.1] 目标标题（已折叠）") &&
-                      reader.string.contains("[1:2.1] 兄弟标题（已折叠）") &&
-                      reader.string.contains("[2:0.1] 下一轮标题（已折叠）") && composer.string == "保留现有草稿",
+            try check(reader.string.contains("[1:2.2.1]\u{2002}目标标题（已折叠）") &&
+                      reader.string.contains("[1:2.1]\u{2002}兄弟标题（已折叠）") &&
+                      reader.string.contains("[2:0.1]\u{2002}下一轮标题（已折叠）") && composer.string == "保留现有草稿",
                       "restart lost numbered headings, independent folds or draft")
             print("PASS fresh process restored WPF heading keys, individual folds and draft")
             return
         }
-        try check(reader.string.contains("[1:1] 独立标题（已折叠）") && reader.string.contains("[1:2] 父标题（已折叠）") &&
+        try check(reader.string.contains("[1:1]\u{2002}独立标题（已折叠）") && reader.string.contains("[1:2]\u{2002}父标题（已折叠）") &&
                   !reader.string.contains("兄弟标题") && !reader.string.contains("# 父标题"), "headings were not projected from WPF state")
         try center("父标题")
         let closedY = try line("父标题").minY - scroll.documentVisibleRect.minY
         try click("父标题")
-        try check(reader.string.contains("[1:2.1] 兄弟标题（已折叠）") && !reader.string.contains("隐藏兄弟正文"),
+        try check(reader.string.contains("[1:2.1]\u{2002}兄弟标题（已折叠）") && !reader.string.contains("隐藏兄弟正文"),
                   "single click did not open the parent or disturbed its sibling")
         let openY = try line("父标题").minY - scroll.documentVisibleRect.minY
         try check(abs(openY - closedY) < 2, "heading moved from \(closedY) to \(openY) pt on open")
@@ -118,7 +118,7 @@ private struct Probe {
                                                                  "quote": quote, "revision": raw.revision])
         let source = try JSONDecoder().decode(AIAnswerAnchor.self, from: data)
         pane.reveal(source)
-        try check(reader.string.contains("[1:2.2.1] 目标标题（已折叠）") &&
+        try check(reader.string.contains("[1:2.2.1]\u{2002}目标标题（已折叠）") &&
                   reader.string.contains("兄弟标题（已折叠）") && reader.string.contains("独立标题（已折叠）") &&
                   !reader.string.contains("隐藏目标正文") && !reader.string.contains("隐藏兄弟正文"),
                   "source reveal unfolded a sibling or the target heading itself")
@@ -129,7 +129,7 @@ private struct Probe {
         let targetY = try charBox(quote).midY
         try check(abs(targetY - viewport.midY) < 2 && viewport.minY > 0, "source quote did not center in the same window")
         try check(pane.textView(reader, clickedOnLink: "texeed-turn:turn-b", at: 0) &&
-                  reader.string.contains("[2:0.1] 下一轮标题（已折叠）") && !reader.string.contains("隐藏下一轮正文"),
+                  reader.string.contains("[2:0.1]\u{2002}下一轮标题（已折叠）") && !reader.string.contains("隐藏下一轮正文"),
                   "turn navigation unfolded a heading it did not target")
         controller.close()
         await controller.finishCleanup()

@@ -1,0 +1,119 @@
+{
+  "baseline": "ea74a8b5",
+  "chromium": "159.0.8154.6",
+  "scenario": "Thirty saved rounds; double-click the visible start group hint, focus the new hint, and press Enter to undo grouping. Two warmups and seven alternating pairs. Includes two animation frames after interaction.",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMS": 36.600000001490116,
+        "settledMS": 61.399999998509884,
+        "cpuMS": 5.993000000000009,
+        "sampledBytes": 341320,
+        "visibleControls": 6
+      },
+      "candidate": {
+        "dispatchMS": 29.69999999552965,
+        "settledMS": 57.19999999552965,
+        "cpuMS": 5.652999999999992,
+        "sampledBytes": 309956,
+        "visibleControls": 6
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 34.399999998509884,
+        "settledMS": 62,
+        "cpuMS": 5.043999999999997,
+        "sampledBytes": 350080,
+        "visibleControls": 6
+      },
+      "before": {
+        "dispatchMS": 35.099999994039536,
+        "settledMS": 62.19999999552965,
+        "cpuMS": 5.055000000000007,
+        "sampledBytes": 376152,
+        "visibleControls": 6
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 34.399999998509884,
+        "settledMS": 61.399999998509884,
+        "cpuMS": 6.175000000000011,
+        "sampledBytes": 366616,
+        "visibleControls": 6
+      },
+      "candidate": {
+        "dispatchMS": 33.599999994039536,
+        "settledMS": 62.099999994039536,
+        "cpuMS": 4.688000000000017,
+        "sampledBytes": 300508,
+        "visibleControls": 6
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 34,
+        "settledMS": 61.5,
+        "cpuMS": 5.656000000000006,
+        "sampledBytes": 311164,
+        "visibleControls": 6
+      },
+      "before": {
+        "dispatchMS": 35.100000001490116,
+        "settledMS": 61.29999999701977,
+        "cpuMS": 6.8089999999999975,
+        "sampledBytes": 383856,
+        "visibleControls": 6
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 34.600000001490116,
+        "settledMS": 59.79999999701977,
+        "cpuMS": 7.516999999999996,
+        "sampledBytes": 362036,
+        "visibleControls": 6
+      },
+      "candidate": {
+        "dispatchMS": 35,
+        "settledMS": 61.30000000447035,
+        "cpuMS": 6.557999999999993,
+        "sampledBytes": 284400,
+        "visibleControls": 6
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 34,
+        "settledMS": 60,
+        "cpuMS": 7.184999999999974,
+        "sampledBytes": 390344,
+        "visibleControls": 6
+      },
+      "before": {
+        "dispatchMS": 34.69999999552965,
+        "settledMS": 60.29999999701977,
+        "cpuMS": 7.3910000000000196,
+        "sampledBytes": 357804,
+        "visibleControls": 6
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 34.5,
+        "settledMS": 58.899999998509884,
+        "cpuMS": 8.055999999999983,
+        "sampledBytes": 363324,
+        "visibleControls": 6
+      },
+      "candidate": {
+        "dispatchMS": 34.19999999552965,
+        "settledMS": 60.599999994039536,
+        "cpuMS": 6.978000000000037,
+        "sampledBytes": 349376,
+        "visibleControls": 6
+      }
+    }
+  ]
+}

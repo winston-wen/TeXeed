@@ -12,6 +12,8 @@ struct Palette {
     var muted: NSColor { color(0xc3b7b8, 0x57606a) }
     var accent: NSColor { color(0xf9cc6c, 0x0969da) }
     var thinking: NSColor { color(0x80c693, 0x1a7f37) }
+    var chatHeading: NSColor { color(0xd8c09b, 0x8b6428) }
+    var chatDivider: NSColor { color(0x443a36, 0x8c959f) }
     var revisionCaret: NSColor { color(0x62e5ff, 0x005fcc) }
     var line: NSColor { color(0x403838, 0xd0d7de) }
     var composerChoiceHover: NSColor { color(0x4b4242, 0xddf4ff) }

@@ -1864,6 +1864,13 @@ $('entries').addEventListener('paste',event=>{
 });
 $('thread').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.openChild){openConversation(b.dataset.openChild);return;}if(b.id==='branch-origin-return'||b.hasAttribute('data-back-origin')){returnBranchOrigin();return;}if(b.dataset.retryTurn){const t=current().turns.at(-1);if(!running&&t?.id===b.dataset.retryTurn&&turnEnd(t).incomplete){b.closest('.turn-footer')?.focus({preventScroll:true});send(t);}return;}if(b.dataset.file){openSource(b.dataset.file);return;}if(b.dataset.section){const answer=b.closest('.answer'),turn=current().turns.find(t=>t.id===answer.dataset.turn),p=$(b.dataset.section),offset=p.getBoundingClientRect().top;turn.sections||={};turn.sections[p.id]=!turn.sections[p.id];renderTurns();$('reader').scrollTop+=$(p.id).getBoundingClientRect().top-offset;saveReading();}});
 // Persist answer and heading folds independently of activity disclosures.
+$('thread').addEventListener('pointerdown',event=>{
+ if(event.button!==0||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey)return;
+ if(event.target.closest('[data-fold-run]')){event.preventDefault();return;}
+ if(event.target.closest('.fold-line,.sent-time[data-toggle-turn]')){
+  event.preventDefault();$('reader').focus({preventScroll:true});
+ }
+});
 $('thread').addEventListener('dblclick',event=>{
  const hint=event.target.closest('[data-fold-run]')||event.target.closest('[data-fold-run-line]')?.querySelector('[data-fold-run]');
  if(hint){event.preventDefault();changeFoldRun(hint,false);return;}
@@ -1877,6 +1884,9 @@ $('thread').addEventListener('click',event=>{
  if(hint&&event.detail===0)changeFoldRun(hint,true);
 });
 $('thread').addEventListener('keydown',event=>{
+ if(event.key==='Tab'&&!event.shiftKey&&event.target.matches('.fold-number:not([data-fold-marker])')){
+  event.preventDefault();$('thread').tabIndex=-1;$('thread').focus({preventScroll:true});return;
+ }
  if(event.key!=='Enter'&&event.key!==' ')return;
  const hint=event.target.closest('[data-fold-run]')||
   (event.target.hasAttribute('data-fold-marker')&&event.target.closest('[data-fold-run-line]')?.querySelector('[data-fold-run]'));

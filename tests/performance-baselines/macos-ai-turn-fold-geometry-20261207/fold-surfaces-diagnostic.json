@@ -1,0 +1,146 @@
+{
+  "baseline": "ea74a8b5",
+  "fixture": "Same four synthetic stages, fonts and bundle IDs. Middle build only suppresses native timestamp hit surfaces while keeping the exact fold display. One warmup, seven alternating triples.",
+  "pairs": [
+    {
+      "allTargets": {
+        "dispatchMS": 29.552541665907484,
+        "liveBytesChanged": 4998704,
+        "settledMS": 89.66620833234629,
+        "visibleControls": 29
+      },
+      "foldsOnly": {
+        "dispatchMS": 29.942666667921003,
+        "liveBytesChanged": 2818192,
+        "settledMS": 90.17829166259617,
+        "visibleControls": 25
+      },
+      "before": {
+        "dispatchMS": 24.263791667181067,
+        "liveBytesChanged": 2750880,
+        "settledMS": 85.65049999742769,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 23.137416668760125,
+        "liveBytesChanged": 2750784,
+        "settledMS": 86.91420833201846,
+        "visibleControls": 23
+      },
+      "foldsOnly": {
+        "dispatchMS": 28.359083335089963,
+        "liveBytesChanged": 2869424,
+        "settledMS": 89.25383333553327,
+        "visibleControls": 25
+      },
+      "allTargets": {
+        "dispatchMS": 27.425500004028436,
+        "liveBytesChanged": 2883264,
+        "settledMS": 88.0171666649403,
+        "visibleControls": 29
+      }
+    },
+    {
+      "allTargets": {
+        "dispatchMS": 29.459583332936745,
+        "liveBytesChanged": 2899728,
+        "settledMS": 91.9051250020857,
+        "visibleControls": 29
+      },
+      "foldsOnly": {
+        "dispatchMS": 28.11341666529188,
+        "liveBytesChanged": 2899360,
+        "settledMS": 89.62666666775476,
+        "visibleControls": 25
+      },
+      "before": {
+        "dispatchMS": 22.90862499648938,
+        "liveBytesChanged": 2712832,
+        "settledMS": 82.96258333575679,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 23.182500000984874,
+        "liveBytesChanged": 2723104,
+        "settledMS": 83.26508333993843,
+        "visibleControls": 23
+      },
+      "foldsOnly": {
+        "dispatchMS": 29.018333334533963,
+        "liveBytesChanged": 2842512,
+        "settledMS": 89.5539999983157,
+        "visibleControls": 25
+      },
+      "allTargets": {
+        "dispatchMS": 28.782583336578682,
+        "liveBytesChanged": 2919408,
+        "settledMS": 89.16137500636978,
+        "visibleControls": 29
+      }
+    },
+    {
+      "allTargets": {
+        "dispatchMS": 29.708083333389368,
+        "liveBytesChanged": 2879872,
+        "settledMS": 91.4186666632304,
+        "visibleControls": 29
+      },
+      "foldsOnly": {
+        "dispatchMS": 29.286874996614642,
+        "liveBytesChanged": 2852432,
+        "settledMS": 89.5293749999837,
+        "visibleControls": 25
+      },
+      "before": {
+        "dispatchMS": 23.306916671572253,
+        "liveBytesChanged": 2809184,
+        "settledMS": 83.71312500094064,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 24.12433333665831,
+        "liveBytesChanged": 2764464,
+        "settledMS": 85.30150000296999,
+        "visibleControls": 23
+      },
+      "foldsOnly": {
+        "dispatchMS": 29.332458332646638,
+        "liveBytesChanged": 2861072,
+        "settledMS": 91.2224583371426,
+        "visibleControls": 25
+      },
+      "allTargets": {
+        "dispatchMS": 28.441708331229165,
+        "liveBytesChanged": 2879328,
+        "settledMS": 90.3800833330024,
+        "visibleControls": 29
+      }
+    },
+    {
+      "allTargets": {
+        "dispatchMS": 28.42949999467237,
+        "liveBytesChanged": 2878864,
+        "settledMS": 89.38154166389722,
+        "visibleControls": 29
+      },
+      "foldsOnly": {
+        "dispatchMS": 27.59991666971473,
+        "liveBytesChanged": 2869936,
+        "settledMS": 90.54970833676634,
+        "visibleControls": 25
+      },
+      "before": {
+        "dispatchMS": 24.211333329731133,
+        "liveBytesChanged": 2773840,
+        "settledMS": 84.81829166703392,
+        "visibleControls": 23
+      }
+    }
+  ]
+}

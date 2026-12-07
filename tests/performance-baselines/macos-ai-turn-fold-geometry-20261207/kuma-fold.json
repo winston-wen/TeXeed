@@ -1,0 +1,440 @@
+{
+  "fold-layout": {
+    "group": "fold-layout",
+    "units": "DIP",
+    "panelWidthOrder": [
+      876,
+      520
+    ],
+    "coordinates": "x 相对面板左边缘，dy 相对本行顶边。分隔线均为实际可见范围。",
+    "host": {
+      "x": 20,
+      "widths": [
+        820,
+        464
+      ],
+      "height": 28.125
+    },
+    "row": {
+      "x": 8,
+      "widths": [
+        828,
+        472
+      ],
+      "height": 28.125,
+      "marginLTRB": [
+        -12,
+        0,
+        4,
+        0
+      ],
+      "cursor": "Hand"
+    },
+    "number": {
+      "face": "IBM Plex Sans / Regular",
+      "em": 18,
+      "boxDy": 2.3625,
+      "boxHeight": 23.4,
+      "baselineDy": 20.8125,
+      "inkCenterDy": 15.2145
+    },
+    "hint": {
+      "face": "Hiragino Sans GB / W3",
+      "glyphWeight": "Light",
+      "em": 12.8,
+      "boxDy": 0,
+      "boxWidth": 41.6,
+      "boxHeight": 28.125,
+      "baselineDy": 18.8625,
+      "paddingLTRB": [
+        8,
+        0,
+        8,
+        0
+      ],
+      "marginLTRB": [
+        3,
+        0,
+        3,
+        0
+      ],
+      "cursor": "Hand"
+    },
+    "rule": {
+      "topDy": 13.5625,
+      "height": 1
+    },
+    "cases": [
+      {
+        "state": "普通折叠",
+        "label": "[2]",
+        "labelXW": [
+          23.78667,
+          22.21333
+        ],
+        "ruleX": 56,
+        "ruleWidths": [
+          780,
+          424
+        ]
+      },
+      {
+        "state": "连续逐条折叠首尾",
+        "labels": [
+          "[2]",
+          "[4]"
+        ],
+        "labelXW": [
+          23.78667,
+          22.21333
+        ],
+        "hint": "收纳",
+        "hintX": 131,
+        "hintBaselineX": 139,
+        "leftRuleXW": [
+          56,
+          72
+        ],
+        "rightRuleX": 175.6,
+        "rightRuleWidths": [
+          660.4,
+          304.4
+        ]
+      },
+      {
+        "state": "连续逐条折叠中间",
+        "label": "[3]",
+        "hint": null,
+        "ruleX": 56,
+        "ruleWidths": [
+          780,
+          424
+        ]
+      },
+      {
+        "state": "两轮收纳",
+        "label": "[2, 3]",
+        "labelXW": [
+          8,
+          42.15667
+        ],
+        "hint": "展开",
+        "hintX": 135.15667,
+        "hintBaselineX": 143.15667,
+        "leftRuleXW": [
+          60.15667,
+          72
+        ],
+        "rightRuleX": 179.75667,
+        "rightRuleWidths": [
+          656.24333,
+          300.24333
+        ]
+      },
+      {
+        "state": "三轮收纳",
+        "label": "[2 ~ 4]",
+        "labelXW": [
+          8,
+          52.30667
+        ],
+        "hint": "展开",
+        "hintX": 145.30667,
+        "hintBaselineX": 153.30667,
+        "leftRuleXW": [
+          70.30667,
+          72
+        ],
+        "rightRuleX": 189.90667,
+        "rightRuleWidths": [
+          646.09333,
+          290.09333
+        ]
+      }
+    ],
+    "threeIndividual": {
+      "labels": [
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "hints": [
+        "收纳",
+        null,
+        "收纳"
+      ],
+      "rowPitch": 28.125,
+      "rowTopAt876": [
+        217.81667,
+        245.94167,
+        274.06667
+      ],
+      "rowTopAt520": [
+        234.29,
+        262.415,
+        290.54
+      ]
+    },
+    "paintKey": [
+      "number",
+      "hint",
+      "rule"
+    ],
+    "ristretto": [
+      "#FFD8C09B",
+      "#FFC3B7B8",
+      "#FF443A36"
+    ],
+    "github-light-default": [
+      "#FF8B6428",
+      "#FF656D76",
+      "#FF8C959F"
+    ]
+  },
+  "fold-events": {
+    "group": "fold-events",
+    "panelDip": [
+      876,
+      727
+    ],
+    "themes": [
+      "ristretto",
+      "github-light-default"
+    ],
+    "pointer": {
+      "ordinaryRow": "Hand",
+      "compactHint": "Hand",
+      "verifiedThrough": "原生鼠标移动后查询 WPF 光标"
+    },
+    "singleClick": [
+      {
+        "target": "发送时间",
+        "result": "仍展开",
+        "focusAfter": "ChatScrollViewer",
+        "scrollDelta": 0
+      },
+      {
+        "target": "普通折叠行",
+        "result": "仍折叠",
+        "focusAfter": "ChatScrollViewer",
+        "scrollDelta": 0
+      },
+      {
+        "target": "收纳按钮",
+        "result": "仍逐条折叠",
+        "focusAfter": "保留原焦点",
+        "scrollDelta": 0
+      }
+    ],
+    "doubleClick": [
+      {
+        "target": "发送时间",
+        "result": "折叠本轮"
+      },
+      {
+        "target": "普通折叠行",
+        "result": "仅打开本轮"
+      },
+      {
+        "target": "收纳按钮",
+        "result": "形成收纳组"
+      },
+      {
+        "target": "收纳行或展开按钮",
+        "result": "恢复逐条折叠"
+      }
+    ],
+    "keyboard": {
+      "setup": "先由夹具将焦点放在指定控件，再发送原生键。",
+      "steps": [
+        [
+          "普通折叠行",
+          "Tab",
+          "轮次仍折叠",
+          "MarkdownView"
+        ],
+        [
+          "普通折叠行",
+          "Enter",
+          "打开本轮",
+          "发送时间"
+        ],
+        [
+          "发送时间",
+          "Space",
+          "折叠本轮",
+          "折叠行"
+        ],
+        [
+          "首行收纳按钮",
+          "Enter",
+          "收纳",
+          "展开按钮"
+        ],
+        [
+          "尾行收纳按钮",
+          "Space",
+          "收纳",
+          "展开按钮"
+        ]
+      ]
+    },
+    "groups": {
+      "foldNextToPackedPair": {
+        "before": "[2, 3]",
+        "foldedTurn": 4,
+        "after": "[2 ~ 4]"
+      },
+      "foldBetweenPackedGroups": {
+        "before": [
+          "[2, 3]",
+          "[5, 6]"
+        ],
+        "foldedTurn": 4,
+        "after": "[2 ~ 6]"
+      },
+      "explicitJump": {
+        "click": "🗨️ [3]",
+        "before": "[2 ~ 4]",
+        "visibleExpandedTarget": 3,
+        "stillIndividuallyFolded": [
+          2,
+          4
+        ],
+        "compactGroupRemains": false,
+        "focusAfter": "🗨️ [3]",
+        "darkScrollDelta": 236.652
+      }
+    }
+  },
+  "heading-and-restore": {
+    "group": "heading-and-restore",
+    "units": "DIP",
+    "widths": [
+      876,
+      520
+    ],
+    "baselineSamples": [
+      {
+        "line": "主标题 x² 接公式",
+        "number": "[7:1]",
+        "numberBaselineXY": [
+          56,
+          212.11
+        ],
+        "titleBaselineXY": [
+          103.27,
+          212.74
+        ],
+        "tex": "x^2",
+        "texBaselineY": 212.73846
+      },
+      {
+        "line": "正文公式 a+b 再看 (1)",
+        "bodyBaselineXY": [
+          56,
+          250.86333
+        ],
+        "referenceBaselineXY": [
+          217.98,
+          250.86333
+        ],
+        "tex": "a+b",
+        "texBaselineY": 250.86333
+      },
+      {
+        "line": "子标题 y₁ 子段",
+        "number": "[7:1.1]",
+        "numberBaselineXY": [
+          56,
+          288.41067
+        ],
+        "titleBaselineXY": [
+          118.96667,
+          288.98667
+        ],
+        "tex": "y_1",
+        "texBaselineY": 288.986
+      }
+    ],
+    "glyphs": {
+      "numberAndReference": {
+        "face": "IBM Plex Sans / Regular",
+        "em": 18
+      },
+      "headingAndProse": {
+        "face": "Hiragino Sans GB / W3",
+        "em": 18
+      },
+      "foldedTag": {
+        "text": "（已折叠）",
+        "face": "Hiragino Sans GB / W3",
+        "em": 12.8,
+        "baselineX": 236.36,
+        "baselineDeltaFromHeadingText": 0
+      }
+    },
+    "paintKey": [
+      "headingNumber",
+      "headingAndProse",
+      "formulaReference",
+      "foldedTag"
+    ],
+    "ristretto": [
+      "#FFD8C09B",
+      "#FFFFF1F3",
+      "#FFF9CC6C",
+      "#FFC3B7B8"
+    ],
+    "github-light-default": [
+      "#FF8B6428",
+      "#FF1F2328",
+      "#FF0969DA",
+      "#FF656D76"
+    ],
+    "interaction": {
+      "plainProseSingleClick": {
+        "scrollBeforeAfter": [
+          395.20333,
+          395.20333
+        ],
+        "focusAfter": "MarkdownView"
+      },
+      "h2SingleClick": {
+        "scrollBeforeAfter": [
+          436.45,
+          436.45
+        ],
+        "lineTopBeforeAfter": [
+          229.29,
+          229.29
+        ],
+        "focusAfter": "标题 Hyperlink",
+        "folded": true
+      },
+      "h1CollapseThenReopen": "折叠父标题时子标题隐藏，展开父标题后子标题仍折叠。",
+      "enterOnFocusedH2": "展开子标题。"
+    },
+    "coldReopenBothThemes": {
+      "beforeClose": {
+        "scrollOffset": 431.45,
+        "anchorTurn": 6,
+        "offsetInsideTurn": 16.27167
+      },
+      "afterOpen": {
+        "scrollOffset": 415.17833,
+        "anchorTurn": 6,
+        "offsetInsideTurn": 0
+      },
+      "restored": {
+        "compact": "[2 ~ 4]",
+        "individual": "[6]",
+        "foldedHeading": "[7:1.1] 子标题"
+      }
+    },
+    "coverageLimits": [
+      "轮次键鼠事件在 876 DIP 验证，520 DIP 复测布局及标题点击。",
+      "正文公式引用的字形和同行基线已测，未单独测其预览或双击跳转。"
+    ]
+  }
+}

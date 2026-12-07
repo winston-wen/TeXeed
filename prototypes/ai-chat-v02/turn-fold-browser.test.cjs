@@ -41,10 +41,12 @@ async function run() {
     assert.equal(await hint(5).count(), 0, 'Intermediate lines need no run control');
     const checkLead = button => {
       const track = button.parentElement, style = getComputedStyle(track,'::before');
-      const length = button.getBoundingClientRect().left - track.getBoundingClientRect().left;
+      const margin = parseFloat(getComputedStyle(button).marginLeft);
+      const length = button.getBoundingClientRect().left - track.getBoundingClientRect().left - margin;
       const gap = track.getBoundingClientRect().left - track.previousElementSibling.getBoundingClientRect().right;
       return style.borderTopStyle === 'solid' && parseFloat(style.borderTopWidth) >= 1 &&
-        Math.abs(length - 4 * parseFloat(getComputedStyle(track).fontSize)) <= 1 && gap >= 4 && gap <= 20;
+        Math.abs(length - 4 * parseFloat(getComputedStyle(track).fontSize)) <= 1 && margin === 3 && gap >= 4 && gap <= 20 &&
+        Math.abs(button.getBoundingClientRect().height - button.closest('.fold-line').getBoundingClientRect().height) <= 1;
     };
     for (const width of [440, 1550, 830]) {
       await page.setViewportSize({width,height:740});

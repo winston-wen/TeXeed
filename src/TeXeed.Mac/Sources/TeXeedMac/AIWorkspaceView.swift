@@ -256,14 +256,28 @@ enum AIKeychain {
         }
     }
     private var citationSpans: [CitationSpan] = []
+    private struct FoldLabelPaint {
+        let number: CTLine
+        let hint: CTLine?
+        let focusedHint: CTLine?
+    }
     private struct FoldControl {
         let id: String
         let target: NSRange
         let label: NSRange?
         let hint: NSRange?
+        var isTimestamp = false
+        var paint: FoldLabelPaint?
+        var unfoldedScrollAnchor: NSRange?
+    }
+    private struct FoldFocusSurfaces {
+        let primary: AITurnFoldFocusTarget
+        var hint: AITurnFoldFocusTarget?
     }
     private var foldControls: [FoldControl] = []
     private var foldedRows: [FoldControl] = []
+    private var foldFocusSurfaces: [String: FoldFocusSurfaces] = [:]
+    private var idleFoldSurfaces: [AITurnFoldFocusTarget] = []
     private var answerDividers: [(range: NSRange, footer: Bool)] = []
     private struct TurnOrdinal {
         let label: String
@@ -912,6 +926,7 @@ enum AIKeychain {
             guard let self else { return false }
             return containsReadingOffset(offset, in: headingControls) { $0.range }
         }
+        transcript.foldPointerScope = { [weak self] point in self?.foldedControl(at: point) != nil }
         transcript.contextMenu = { [weak self] event in
             guard let self else { return nil }
             if historyOnly { return TeXeedTextContextMenu.atPointer(event.locationInWindow, in: transcript) }
@@ -1678,6 +1693,7 @@ enum AIKeychain {
         foldGap.minimumLineHeight = 30
         foldGap.maximumLineHeight = 30
         let foldSpacing: [NSAttributedString.Key: Any] = [.font: bodyFont, .paragraphStyle: foldGap]
+        var foldHintPaint: [String: (normal: CTLine, hovered: CTLine)] = [:]
         for (visibleIndex, row) in rows.enumerated() {
             let number = row.index
             let turn = turns[number]
@@ -1685,15 +1701,20 @@ enum AIKeychain {
                 let start = result.length
                 let paragraph = lanes.paragraph(lineHeight: AIReadingTypography.lineHeight, track: .footer)
                 paragraph.maximumLineHeight = AIReadingTypography.lineHeight
-                let labelWidth = NSAttributedString(string: row.number, attributes: [.font: bodyFont]).size().width
+                let numberPaint = CTLineCreateWithAttributedString(NSAttributedString(string: row.number,
+                    attributes: [.font: bodyFont, .foregroundColor: palette.chatHeading]))
+                let labelWidth = CGFloat(CTLineGetTypographicBounds(numberPaint, nil, nil, nil))
                 let labelLeft = max(lanes.foldedLeading, lanes.textLeading - AIReadingLanes.ordinalGap - labelWidth)
                 paragraph.firstLineHeadIndent = labelLeft - readingTextInset
                 paragraph.headIndent = paragraph.firstLineHeadIndent
                 var labelStyle = question
+                labelStyle[.foregroundColor] = NSColor.clear
                 labelStyle[.paragraphStyle] = paragraph
                 append(row.number, labelStyle)
                 let label = NSRange(location: start, length: result.length - start)
                 var hint: NSRange?
+                var hintPaint: CTLine?
+                var focusedHintPaint: CTLine?
                 if row.group != nil {
                     var insetStyle = labelStyle
                     insetStyle[.texeedFoldSpacer] = true
@@ -1702,12 +1723,27 @@ enum AIKeychain {
                     var hintStyle = metadata
                     hintStyle[.font] = AIReadingTypography.foldHint
                     hintStyle[.paragraphStyle] = paragraph
-                    append(row.compacted ? "展开" : "收纳", hintStyle)
+                    let hintText = row.compacted ? "展开" : "收纳"
+                    if let cached = foldHintPaint[hintText] {
+                        hintPaint = cached.normal
+                        focusedHintPaint = cached.hovered
+                    } else {
+                        let normal = CTLineCreateWithAttributedString(NSAttributedString(string: hintText,
+                            attributes: [.font: AIReadingTypography.foldHint, .foregroundColor: palette.practiceMuted]))
+                        let hovered = CTLineCreateWithAttributedString(NSAttributedString(string: hintText,
+                            attributes: [.font: AIReadingTypography.foldHint, .foregroundColor: palette.practiceInk]))
+                        foldHintPaint[hintText] = (normal, hovered)
+                        hintPaint = normal
+                        focusedHintPaint = hovered
+                    }
+                    hintStyle[.foregroundColor] = NSColor.clear
+                    append(hintText, hintStyle)
                     hint = NSRange(location: hintStart, length: result.length - hintStart)
                 }
                 append("\n", labelStyle)
                 let control = FoldControl(id: turn.id, target: NSRange(location: start, length: result.length - start),
-                                          label: label, hint: hint)
+                                          label: label, hint: hint,
+                                          paint: .init(number: numberPaint, hint: hintPaint, focusedHint: focusedHintPaint))
                 foldControls.append(control)
                 foldedRows.append(control)
                 let nextRow = visibleIndex + 1 < rows.count ? rows[visibleIndex + 1] : nil
@@ -1770,7 +1806,8 @@ enum AIKeychain {
             let sentStart = result.length
             append(turn.sentTime + "\n", footerMetadata)
             foldControls.append(.init(id: turn.id, target: NSRange(location: sentStart, length: turn.sentTime.utf16.count),
-                                      label: nil, hint: nil))
+                                      label: nil, hint: nil, isTimestamp: true,
+                                      unfoldedScrollAnchor: NSRange(location: sample, length: 1)))
             let turnStart = result.length
             let accepted = turn.id == acceptedTurnID && retryingTurn == nil
             if accepted || turn.id == retryingTurn && !continuingPractice {
@@ -2010,7 +2047,8 @@ enum AIKeychain {
     }
 
     private func foldTextRect(_ range: NSRange, line: Bool = false) -> NSRect? {
-        guard range.length > 0, let manager = transcript.layoutManager, let container = transcript.textContainer else { return nil }
+        guard range.length > 0, let storage = transcript.textStorage, NSMaxRange(range) <= storage.length,
+              let manager = transcript.layoutManager, let container = transcript.textContainer else { return nil }
         manager.ensureLayout(forCharacterRange: range)
         let glyphs = manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
         guard glyphs.length > 0 else { return nil }
@@ -2043,20 +2081,21 @@ enum AIKeychain {
         let footerRight = lanes.footerTrailing - viewport.minX
         let foldedRight = lanes.foldedTrailing - viewport.minX
 
-        palette.line.setFill()
+        palette.chatDivider.setFill()
         for (range, footer) in answerDividers where NSLocationInRange(range.location, visible) {
             guard let row = foldTextRect(range, line: true), dirtyInTranscript.intersects(row) else { continue }
             let y = ((footer ? row.maxY - 1 : row.midY) - viewport.minY).rounded(.down)
             NSRect(x: leading, y: y, width: max(0, footerRight - leading), height: 1).fill()
         }
         for control in foldedRows where NSIntersectionRange(control.target, visible).length > 0 {
-            guard let label = control.label, let box = foldTextRect(label),
-                  let row = foldTextRect(label, line: true), dirtyInTranscript.intersects(row) else { continue }
-            let x = max(leading, box.maxX + AIReadingLanes.ordinalGap - viewport.minX)
-            let y = ((readingInkMidline(label) ?? row.midY) - viewport.minY).rounded(.down)
-            if let hint = control.hint.flatMap({ foldTextRect($0) })?.offsetBy(dx: -viewport.minX, dy: 0) {
-                if x < hint.minX - 8 { NSRect(x: x, y: y, width: hint.minX - 8 - x, height: 1).fill() }
-                let after = hint.maxX + 8
+            guard let paint = control.paint, let row = foldTextRect(control.target, line: true),
+                  dirtyInTranscript.intersects(row) else { continue }
+            let guides = foldGuides(paint, lanes: lanes, row: row)
+            let x = guides.rule - viewport.minX
+            let y = row.midY - viewport.minY - 0.5
+            if let hint = guides.hint?.offsetBy(dx: -viewport.minX, dy: 0) {
+                if x < hint.minX - 3 { NSRect(x: x, y: y, width: hint.minX - 3 - x, height: 1).fill() }
+                let after = hint.maxX + 3
                 if after < foldedRight { NSRect(x: after, y: y, width: foldedRight - after, height: 1).fill() }
             } else if x < foldedRight {
                 NSRect(x: x, y: y, width: foldedRight - x, height: 1).fill()
@@ -2067,7 +2106,7 @@ enum AIKeychain {
             guard let row = foldTextRect(NSRange(location: ordinal.sample.location, length: 1), line: true),
                   dirtyInTranscript.intersects(row), let midline = readingInkMidline(ordinal.sample) else { continue }
             let value = NSAttributedString(string: ordinal.label, attributes: [.font: AIReadingTypography.body,
-                                                                                .foregroundColor: palette.accent])
+                                                                                .foregroundColor: palette.chatHeading])
             let line = CTLineCreateWithAttributedString(value)
             let right = leading - AIReadingLanes.ordinalGap
             let x = max(0, right - CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)))
@@ -2090,12 +2129,149 @@ enum AIKeychain {
         let hidden = (turnOrdinals.isEmpty && foldedRows.isEmpty && answerDividers.isEmpty &&
                       answerAnnotationLocations.isEmpty && bookmarkFlagLocations.isEmpty) || reading.isHidden
         if foldOverlay.isHidden != hidden { foldOverlay.isHidden = hidden }
-        guard !hidden else { return }
+        guard !hidden else { removeFoldSurfaces(keeping: []); return }
         let clip = reading.contentView
         let frame = clip.convert(clip.bounds, to: readerSurface)
         if foldOverlay.frame != frame { foldOverlay.frame = frame }
+        placeFoldFocusSurfaces()
         if !answerAnnotationLocations.isEmpty || !answerAnnotationButtons.isEmpty { placeAnswerAnnotations() }
         foldOverlay.needsDisplay = true
+    }
+
+    private func placeFoldFocusSurfaces() {
+        let visible = visibleCharacters(of: transcript)
+        let viewport = reading.documentVisibleRect
+        let lanes = readingLanes
+        let text = transcript.textStorage?.mutableString
+        var first = 0, end = foldControls.count
+        while first < end {
+            let index = (first + end) / 2
+            if NSMaxRange(foldControls[index].target) <= visible.location { first = index + 1 }
+            else { end = index }
+        }
+        var staying = Set<String>()
+        for index in first ..< foldControls.count {
+            let control = foldControls[index]
+            if control.target.location >= NSMaxRange(visible) { break }
+            guard control.label != nil || control.isTimestamp,
+                  let line = foldTextRect(control.target, line: true), line.maxY > viewport.minY, line.minY < viewport.maxY else { continue }
+            staying.insert(control.id)
+            let part: AITurnFoldFocusTarget.Part = control.label == nil ? .timestamp : .row
+            let primary: AITurnFoldFocusTarget
+            var hint: AITurnFoldFocusTarget?
+            if let existing = foldFocusSurfaces[control.id], existing.primary.part == part {
+                primary = existing.primary
+                hint = existing.hint
+            } else {
+                if let old = foldFocusSurfaces.removeValue(forKey: control.id) { recycleFoldSurfaces(old) }
+                primary = foldSurface(part, turnID: control.id)
+                foldOverlay.addSubview(primary, positioned: .below, relativeTo: nil)
+            }
+            let leading = part == .row ? lanes.foldedLeading : lanes.textLeading
+            let trailing = part == .row ? lanes.foldedTrailing : lanes.footerTrailing
+            let sourceFrame = NSRect(x: leading, y: line.minY, width: max(1, trailing - leading), height: line.height)
+            let targetFrame = transcript.convert(sourceFrame, to: foldOverlay)
+            if primary.frame != targetFrame { primary.frame = targetFrame }
+            let guides = control.paint.map { foldGuides($0, lanes: lanes, row: line) }
+            if let paint = control.paint, let guides {
+                primary.paint(paint.number, origin: NSPoint(x: guides.number - leading, y: 20.8125))
+            }
+            if let text, NSMaxRange(control.target) <= text.length {
+                if let label = control.label {
+                    primary.describe(text.substring(with: label) + " 已折叠", help: "双击或按 Enter、空格展开")
+                } else {
+                    primary.describe(text.substring(with: control.target), help: "双击或按 Enter、空格收起这一轮")
+                }
+            }
+            if let hintText = control.hint, let box = guides?.hint, let paint = control.paint {
+                if hint == nil {
+                    let child = foldSurface(.hint, turnID: control.id)
+                    primary.addSubview(child)
+                    hint = child
+                }
+                if let hint {
+                    let caption = text?.substring(with: hintText) ?? ""
+                    hint.describe(caption, help: caption == "收纳" ? "双击收纳这段连续折叠" : "双击展开为逐条折叠")
+                    let local = transcript.convert(box, to: primary)
+                    if hint.frame != local { hint.frame = local }
+                    hint.paint(paint.hint, hoverLine: paint.focusedHint, hoverColor: palette.composerChoiceHover,
+                               origin: NSPoint(x: 8, y: 18.8625))
+                }
+            } else if let old = hint {
+                recycleFoldSurface(old)
+                hint = nil
+            }
+            foldFocusSurfaces[control.id] = FoldFocusSurfaces(primary: primary, hint: hint)
+        }
+        removeFoldSurfaces(keeping: staying)
+    }
+
+    private func foldGuides(_ paint: FoldLabelPaint, lanes: AIReadingLanes, row: NSRect)
+        -> (number: CGFloat, rule: CGFloat, hint: NSRect?) {
+        let labelWidth = CGFloat(CTLineGetTypographicBounds(paint.number, nil, nil, nil))
+        let gap = AIReadingLanes.ordinalGap
+        let rule = max(lanes.textLeading, lanes.foldedLeading + labelWidth + gap)
+        let hint = paint.hint.map { line in
+            NSRect(x: rule + 4 * AIReadingTypography.bodySize + 3, y: row.minY,
+                   width: CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) + 16, height: row.height)
+        }
+        return (rule - gap - labelWidth, rule, hint)
+    }
+
+    private func foldSurface(_ part: AITurnFoldFocusTarget.Part, turnID: String) -> AITurnFoldFocusTarget {
+        if let index = idleFoldSurfaces.lastIndex(where: { $0.part == part }) {
+            let surface = idleFoldSurfaces.remove(at: index)
+            surface.turnID = turnID
+            surface.resetHover()
+            return surface
+        }
+        let surface = AITurnFoldFocusTarget(part)
+        surface.turnID = turnID
+        surface.isAvailable = { [weak self] in self?.transcript.annotationMarking == false }
+        surface.forwardWheel = { [weak self] in self?.transcript.scrollWheel(with: $0) }
+        surface.focusScroll = { [weak self] in
+            guard let self else { return }
+            _ = window?.makeFirstResponder(reading)
+        }
+        surface.actionForFold = { [weak self, weak surface] focused in
+            guard let self, let surface, let control = foldControls.first(where: {
+                $0.id == surface.turnID && ($0.label != nil || $0.isTimestamp)
+            }) else { return }
+            changeTurnFold(surface.part == .hint ? .group : .toggle, id: control.id,
+                           preserving: control, hintFocus: surface.part == .hint, nativeFocus: focused)
+        }
+        surface.tabToReading = { [weak self] in
+            guard let self, let window else { return false }
+            return window.makeFirstResponder(transcript)
+        }
+        return surface
+    }
+
+    private func removeFoldSurfaces(keeping visible: Set<String>) {
+        for id in Array(foldFocusSurfaces.keys) where !visible.contains(id) {
+            guard let entry = foldFocusSurfaces[id] else { continue }
+            if !foldOverlay.isHidden, let responder = window?.firstResponder as? NSView,
+               responder === entry.primary || responder.isDescendant(of: entry.primary),
+               foldControls.contains(where: {
+                   $0.id == id && (entry.primary.part == .row ? $0.label != nil : $0.isTimestamp)
+               }) {
+                entry.primary.frame.origin.y = -entry.primary.frame.height - 1
+                continue
+            }
+            foldFocusSurfaces.removeValue(forKey: id)
+            recycleFoldSurfaces(entry)
+        }
+    }
+
+    private func recycleFoldSurfaces(_ entry: FoldFocusSurfaces) {
+        if let hint = entry.hint { recycleFoldSurface(hint) }
+        recycleFoldSurface(entry.primary)
+    }
+
+    private func recycleFoldSurface(_ view: AITurnFoldFocusTarget) {
+        if let window, window.firstResponder === view { _ = window.makeFirstResponder(transcript) }
+        view.removeFromSuperview()
+        if idleFoldSurfaces.count < 24 { idleFoldSurfaces.append(view) }
     }
 
     private func resolveBookmarkFlags() {
@@ -2301,18 +2477,30 @@ enum AIKeychain {
         reading.visibleRect.contains(reading.convert(point, from: nil))
     }
 
+    private func foldedControl(at point: NSPoint) -> FoldControl? {
+        guard !foldedRows.isEmpty, reading.documentVisibleRect.contains(point) else { return nil }
+        let lanes = readingLanes
+        guard point.x >= lanes.foldedLeading, point.x < lanes.foldedTrailing else { return nil }
+        let visible = visibleCharacters(of: transcript)
+        var left = 0, right = foldedRows.count
+        while left < right {
+            let mid = (left + right) / 2
+            if NSMaxRange(foldedRows[mid].target) <= visible.location { left = mid + 1 }
+            else { right = mid }
+        }
+        for index in left ..< foldedRows.count {
+            let control = foldedRows[index]
+            guard control.target.location < NSMaxRange(visible) else { break }
+            if let row = foldTextRect(control.target, line: true), point.y >= row.minY && point.y < row.maxY { return control }
+        }
+        return nil
+    }
+
     private func clickTurnFold(_ event: NSEvent) -> Bool {
         guard event.modifierFlags.intersection([.control, .shift, .command, .option]).isEmpty else { return false }
         let point = transcript.convert(event.locationInWindow, from: nil)
         guard reading.documentVisibleRect.contains(point) else { return false }
-        let visible = visibleCharacters(of: transcript)
-        let lanes = readingLanes
-        var control = foldedRows.first {
-            guard point.x >= lanes.foldedLeading, point.x < lanes.foldedTrailing,
-                  NSIntersectionRange(visible, $0.target).length > 0,
-                  let row = foldTextRect($0.target, line: true) else { return false }
-            return point.y >= row.minY && point.y < row.maxY
-        }
+        var control = foldedControl(at: point)
         if control == nil, let id = replyFooter(at: point) {
             control = foldControls.last { $0.id == id && $0.label == nil }
         }
@@ -2391,7 +2579,7 @@ enum AIKeychain {
     }
 
     private func changeTurnFold(_ action: AITurnFoldLayout.Action, id: String, preserving control: FoldControl? = nil,
-                                hintFocus: Bool = false) {
+                                hintFocus: Bool = false, nativeFocus: Bool? = nil) {
         cancelWidthReadingRestore()
         guard var conversation = current, let index = conversation.turns.firstIndex(where: { $0.id == id }) else { return }
         let previous = conversation.turns.map(\.foldState)
@@ -2407,13 +2595,21 @@ enum AIKeychain {
         current = conversation
         renderTranscript(scrollToEnd: false)
         if let offset, let next = foldControls.first(where: { $0.id == anchorID }),
-           let row = foldTextRect(next.target, line: true) {
+           let row = foldTextRect(nativeFocus == nil ? next.target : next.unfoldedScrollAnchor ?? next.target, line: true) {
             let clip = reading.contentView
             let anchor = NSPoint(x: clip.bounds.minX, y: row.minY - offset)
             clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: anchor, size: clip.bounds.size)).origin)
             reading.reflectScrolledClipView(clip)
-            transcript.window?.makeFirstResponder(transcript)
-            transcript.setSelectedRange(NSRange(location: (hintFocus ? next.hint : nil)?.location ?? next.target.location, length: 0))
+            if nativeFocus == true {
+                placeFoldFocusSurfaces()
+                if let surfaces = foldFocusSurfaces[anchorID] {
+                    let target = hintFocus ? surfaces.hint ?? surfaces.primary : surfaces.primary
+                    _ = window?.makeFirstResponder(target)
+                }
+            } else if nativeFocus == nil {
+                transcript.window?.makeFirstResponder(transcript)
+                transcript.setSelectedRange(NSRange(location: (hintFocus ? next.hint : nil)?.location ?? next.target.location, length: 0))
+            }
         }
         onTurnFold?(edits)
     }
@@ -3230,9 +3426,9 @@ enum AIKeychain {
             let start = result.length
             let number = headingNumbers.prefix(heading.level).map(String.init).joined(separator: ".")
             var markerStyle = attributes
-            markerStyle[.foregroundColor] = palette.accent
+            markerStyle[.foregroundColor] = palette.chatHeading
             markerStyle[.texeedBranchMarker] = true
-            let marker = "[\(turnNumber):\(number)] "
+            let marker = "[\(turnNumber):\(number)]\u{2002}"
             markerStyle[.baselineOffset] = AIReadingTypography.headingNumberOffset(marker,
                 before: source.substring(with: heading.titleRange), attributes: attributes)
             result.append(NSAttributedString(string: marker, attributes: markerStyle))
@@ -3242,6 +3438,7 @@ enum AIKeychain {
                 var hint = markerStyle
                 hint[.foregroundColor] = palette.muted
                 hint[.font] = AIReadingTypography.foldHint
+                hint.removeValue(forKey: .baselineOffset)
                 result.append(NSAttributedString(string: "（已折叠）", attributes: hint))
             }
             headingControls.append(.init(turnID: turn, key: heading.key,
@@ -4889,6 +5086,9 @@ private extension NSAttributedString.Key {
     var reservesVerticalRail = false
     private var lastWheelOrigin: CGFloat?
     private var wheelRemainder: CGFloat = 0
+    override var acceptsFirstResponder: Bool { true }
+    // A single click on a folded row focuses the viewport, not its editor.
+    override func becomeFirstResponder() -> Bool { true }
 
     override func scrollWheel(with event: NSEvent) {
         guard !event.modifierFlags.contains(.shift), event.scrollingDeltaY != 0,
@@ -5036,6 +5236,7 @@ private extension NSAttributedString.Key {
     var usesReadingPointer = false
     var answerPointerScope: ((Int) -> Bool)?
     var headingPointerScope: ((Int) -> Bool)?
+    var foldPointerScope: ((NSPoint) -> Bool)?
     private var readingPointerArea: NSTrackingArea?
     var annotationMarking = false {
         didSet {
@@ -5133,6 +5334,7 @@ private extension NSAttributedString.Key {
     func readingPointer(at point: NSPoint) -> AIReadingPointer {
         let hit = characterIndex(at: point)
         if annotationMarking, answerPointerScope?(hit ?? characterIndexForInsertion(at: point)) ?? true { return .pen }
+        if !annotationMarking, foldPointerScope?(point) == true { return .link }
         guard let hit, let storage = textStorage else { return .text }
         if storage.attribute(.link, at: hit, effectiveRange: nil) != nil ||
             headingPointerScope?(hit) == true { return .link }
