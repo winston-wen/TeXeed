@@ -1,0 +1,198 @@
+{
+  "pairedMedian": [
+    {
+      "elapsedMs": -49.27154100000001,
+      "heap": 524656,
+      "visibleControls": 5
+    },
+    {
+      "elapsedMs": -44.537959,
+      "heap": 497648,
+      "visibleControls": 5
+    }
+  ],
+  "pairs": [
+    {
+      "before": [
+        {
+          "elapsedMs": 393.087958,
+          "heap": 11040512,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 366.255166,
+          "heap": 9793024,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 334.138792,
+          "heap": 11512128,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 324.358458,
+          "heap": 10288032,
+          "visibleControls": 6
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "elapsedMs": 335.363333,
+          "heap": 11544400,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 322.533,
+          "heap": 10287392,
+          "visibleControls": 6
+        }
+      ],
+      "before": [
+        {
+          "elapsedMs": 386.637542,
+          "heap": 11044256,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 379.986583,
+          "heap": 9789744,
+          "visibleControls": 1
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "elapsedMs": 392.869125,
+          "heap": 11030848,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 374.339209,
+          "heap": 9787168,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 343.597584,
+          "heap": 11555504,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 329.80125,
+          "heap": 10284768,
+          "visibleControls": 6
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "elapsedMs": 398.436958,
+          "heap": 11556800,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 361.657833,
+          "heap": 10289856,
+          "visibleControls": 6
+        }
+      ],
+      "before": [
+        {
+          "elapsedMs": 399.477167,
+          "heap": 11026800,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 413.11975,
+          "heap": 9784832,
+          "visibleControls": 1
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "elapsedMs": 390.860125,
+          "heap": 11026544,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 374.600083,
+          "heap": 9794176,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 343.716625,
+          "heap": 11545552,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 333.6455,
+          "heap": 10292768,
+          "visibleControls": 6
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "elapsedMs": 351.540208,
+          "heap": 11554272,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 323.187375,
+          "heap": 10291232,
+          "visibleControls": 6
+        }
+      ],
+      "before": [
+        {
+          "elapsedMs": 390.44,
+          "heap": 11014368,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 371.469375,
+          "heap": 9780976,
+          "visibleControls": 1
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "elapsedMs": 388.863458,
+          "heap": 10994528,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 368.990083,
+          "heap": 9775424,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 334.902667,
+          "heap": 11522288,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 325.337833,
+          "heap": 10271088,
+          "visibleControls": 6
+        }
+      ]
+    }
+  ]
+}

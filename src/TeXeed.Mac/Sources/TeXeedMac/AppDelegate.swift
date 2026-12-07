@@ -60,6 +60,7 @@ import UniformTypeIdentifiers
     }
     private var aiRecentStamps: [String: AIRecentStamp] = [:]
     private var aiRecentRefresh: Task<Void, Never>?
+    private var nextAIChatSourceTopLeft: NSPoint?
     private let welcomeSettings = NSView()
     private let welcomeSettingsContent = NSView()
     private let recentsMenu = NSMenu(title: "最近打开")
@@ -638,10 +639,7 @@ import UniformTypeIdentifiers
         }
         let text = state.files[file.path] == nil ? file.content : state.text(for: file.path)
         let preview = AIChatSourcePreview(reference: reference, file: file, text: text, dark: dark)
-        preview.center()
-        window.addChildWindow(preview, ordered: .above)
-        preview.makeKeyAndOrderFront(nil)
-        preview.revealSource()
+        nextAIChatSourceTopLeft = preview.open(over: window, cascadeTopLeft: nextAIChatSourceTopLeft)
         return nil
     }
 

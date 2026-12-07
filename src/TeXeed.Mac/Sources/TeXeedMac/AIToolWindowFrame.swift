@@ -12,9 +12,9 @@ import AppKit
     private let caption: Caption
     private let roundsClientHeight: Bool
 
-    init(client: NSView, title: String, resizable: Bool = true, darkCaption: Bool = false) {
+    init(client: NSView, title: String, resizable: Bool = true, darkCaption: Bool = false, fractionalClientHeight: Bool = false) {
         self.client = client
-        roundsClientHeight = resizable
+        roundsClientHeight = resizable && !fractionalClientHeight
         caption = Caption(title: title, resizable: resizable, dark: darkCaption)
         super.init(frame: .zero)
         addSubview(client)

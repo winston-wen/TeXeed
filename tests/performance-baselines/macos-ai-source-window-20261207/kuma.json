@@ -1,0 +1,204 @@
+{
+  "machine": "KUMA",
+  "application": "TeXeed 0.6.20 / 2235abb6",
+  "fixtureSha256": "2f4f9b8fa142489367142b88674ba3fae58a7f83b904fb7291632bca1ea3a05d",
+  "dpi": 192,
+  "outer": [
+    760,
+    600
+  ],
+  "client": [
+    6.5,
+    29,
+    747,
+    564.5
+  ],
+  "cascadeStep": [
+    24.5,
+    24.5
+  ],
+  "caption": {
+    "drag": [
+      24,
+      6.5,
+      624,
+      22
+    ],
+    "minimize": [
+      648,
+      6.5,
+      34.5,
+      22
+    ],
+    "maximize": [
+      683.5,
+      6.5,
+      34.5,
+      22
+    ],
+    "close": [
+      718,
+      6.5,
+      35.5,
+      22
+    ]
+  },
+  "clientRoles": {
+    "editor": [
+      0,
+      0,
+      747,
+      564.5
+    ],
+    "scroll": [
+      0,
+      0,
+      747,
+      564.5
+    ],
+    "presenter": [
+      0,
+      0,
+      733,
+      564.5
+    ],
+    "textArea": [
+      0,
+      0,
+      733,
+      564.5
+    ],
+    "textView": [
+      19,
+      0,
+      714,
+      564.5
+    ],
+    "lineNumberMargin": [
+      0,
+      0,
+      14,
+      564.5
+    ],
+    "gutterDivider": [
+      16,
+      0,
+      1,
+      564.5
+    ],
+    "verticalRail": [
+      733,
+      0,
+      14,
+      564.5
+    ],
+    "thumb": [
+      733,
+      0,
+      14,
+      167
+    ]
+  },
+  "style": {
+    "font": "Sarasa Mono SC Regular",
+    "size": 14,
+    "baseline": 13.5,
+    "lineHeight": 17.5,
+    "backgroundDark": "#2C2525",
+    "inkDark": "#FFF1F3",
+    "lineNumbers": "#808080",
+    "selectedInk": "#17243A",
+    "verticalRailDark": "#312A2A",
+    "thumbIdleDark": "#766241"
+  },
+  "logicalLine9": {
+    "characters": 1702,
+    "at760": [
+      0,
+      2,
+      104,
+      206,
+      308,
+      410,
+      512,
+      614,
+      716,
+      818,
+      920,
+      1022,
+      1124,
+      1226,
+      1328,
+      1430,
+      1532,
+      1634
+    ],
+    "at450": [
+      0,
+      2,
+      59,
+      116,
+      173,
+      230,
+      287,
+      344,
+      401,
+      458,
+      515,
+      572,
+      629,
+      686,
+      743,
+      800,
+      857,
+      914,
+      971,
+      1028,
+      1085,
+      1142,
+      1199,
+      1256,
+      1313,
+      1370,
+      1427,
+      1484,
+      1541,
+      1598,
+      1655
+    ]
+  },
+  "behavior": {
+    "fileOnly": [
+      1,
+      1,
+      0
+    ],
+    "range7To9": [
+      7,
+      1,
+      65
+    ],
+    "longLine9": [
+      9,
+      1,
+      1702
+    ],
+    "pastEnd999": [
+      79,
+      1,
+      14
+    ],
+    "focus": [
+      "window",
+      "text area via Tab or click",
+      "Esc does not close",
+      "another owned preview or last link on close"
+    ],
+    "fiveIndependentPreviews": true,
+    "projectDraftEditableWhileOpen": true,
+    "verticalWheelDeltaDIP": 472.5,
+    "horizontalRail": false,
+    "noModelRequests": true,
+    "placementNote": "First origin differed by two cascade steps across KUMA runs; manual WPF startup leaves initial placement to the window system."
+  }
+}

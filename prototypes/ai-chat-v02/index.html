@@ -591,11 +591,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .snapshot-view pre { white-space:pre-wrap }
 .snapshot-view img { display:block; max-width:100%; max-height:180px; object-fit:contain }
 .pdf-snapshot { margin:8px 0 14px }
-#source-lines { font:14px/1.7 var(--editor-font); max-height:60vh; overflow:auto; background:var(--sidebar); padding:10px 0 }
-.source-line { display:flex; gap:14px; padding:0 12px; white-space:pre-wrap; overflow-wrap:anywhere }
-.source-line.selected { background:#d8b87620; border-left:2px solid var(--accent) }
-.source-number { color:var(--muted); width:36px; flex-shrink:0; text-align:right; user-select:none }
-.source-code { min-width:0 }
 
 /* Menus, history and auxiliary views. */
 .menu { position:fixed; z-index:30; border:1px solid var(--guide); border-radius:6px; background:var(--question); padding:5px; min-width:180px; box-shadow:0 6px 20px #0005 }
@@ -728,6 +723,7 @@ dialog textarea { width:100%; height:220px }
 <link rel="stylesheet" href="reading-fonts.css">
 <link rel="stylesheet" href="connection-settings.css">
 <link rel="stylesheet" href="fixed-prompts.css">
+<link rel="stylesheet" href="source-preview.css">
 <script defer src="reading-font-status.js"></script>
 </head>
 <body>
@@ -838,7 +834,6 @@ dialog textarea { width:100%; height:220px }
 <section class="popup" id="annotation-editor" role="dialog" aria-label="原位批注" hidden><div class="annotation-header"><div class="popup-title" id="annotation-title"></div><button id="delete-annotation" class="icon-button" aria-label="双击删除此条批注" title="双击删除此条批注"><svg class="icon" viewBox="0 0 20 20"><path d="M3 5H17M7 5V2H13V5M5 5L6 18H14L15 5M8 8V15M12 8V15"/></svg></button><span id="annotation-delete-hint" class="annotation-delete-hint" role="status" hidden>再点一下删除</span><button id="send-annotation" class="icon-button" aria-label="保存并关闭浮窗" title="保存并关闭浮窗&#10;Ctrl+Enter"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10L8 15L17 5"/></svg><span>完成</span></button></div><textarea id="annotation-input" aria-label="原位批注内容"></textarea><div id="annotation-image-status" aria-live="polite" hidden></div></section>
 
 <section id="entries-dialog" class="composer-items" popover="manual" role="dialog" aria-label="本次圈点编辑"><div class="items-done"><button id="close-entries">完成</button></div><details id="entries-disclosure" open hidden><summary id="entries-heading">引用与批注</summary><div class="entries-scroll" id="entries"></div></details></section>
-<dialog id="source-dialog" aria-label="源码预览"><div class="row"><h2 id="source-title"></h2><span class="spacer"></span><button id="close-source">关闭源码</button></div><p class="muted">收集的只读源码快照 · 文件内容不会随项目改动而更新</p><div id="source-lines" tabindex="0"></div></dialog>
 <dialog id="image-viewer" aria-labelledby="image-title"><div class="image-viewer-header"><h2 id="image-title">图片预览</h2></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit" aria-label="适应窗口">适应</button><button id="image-actual" aria-label="原尺寸">100%</button><button id="image-close" aria-label="关闭图片预览">关闭</button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div></dialog>
 <dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">正文内等待答案</option><option value="project-decision">询问任务方向</option><option value="command-approval">询问执行命令</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
 <section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list"></ol></section>
@@ -1656,10 +1651,7 @@ function openSource(ref){
  const matches=Object.keys(DATA.sourceFiles).filter(file=>file===parsed.path||file.split('/').at(-1)===parsed.path);
  if(matches.length!==1){status(matches.length?'存在同名源码，请使用项目内完整相对路径。':'当前项目未找到：'+parsed.path);return;}
  const lines=DATA.sourceFiles[matches[0]].split('\n'),line=parsed.line===null?null:Math.min(Math.max(parsed.line,1),lines.length);
- $('source-title').textContent='当前项目源码 · '+ref;
- $('source-lines').innerHTML=lines.map((text,i)=>'<div class="source-line '+(line===i+1?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(text||' ')+'</span></div>').join('');
- $('source-dialog').showModal();
- if(line!==null)requestAnimationFrame(()=>$('source-line-'+line)?.scrollIntoView({block:'center'}));
+ openChatSourcePreview('当前项目源码 · '+ref,lines,line);
 }
 
 function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.preview.surrounding||'图片（无文字说明）';return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
@@ -3077,7 +3069,6 @@ document.addEventListener('click',event=>{
 },true);
 $('entries-button').onclick=()=>{renderEntries();openComposerItems('entries-dialog','entries-button');refreshEditors();};
 $('close-entries').onclick=()=>closeComposerItems('entries-dialog',true);
-$('close-source').onclick=()=>$('source-dialog').close();
 function renderAttachments(){
  const files=current().prototypeAttachments||[];
  $('attachments-button').textContent='附件 · '+files.length;
@@ -3647,6 +3638,7 @@ if(SOURCE_PIN_PREVIEW){
 installComposerResize();installImageViewer();migrateSnapshots();reconcileSentEntries();migrateReadingDesign();renderConversation();showView(state.active);persist();const fontsRestoreVersion=readingRestoreVersion;document.fonts.ready.then(()=>{refreshEditors();alignReadingInk.metrics?.clear();alignReadingInk.inkCache?.clear();alignReadingInk.axisCache?.clear();alignReadingInk();alignPendingIndicator();restoreReading(current().reading,fontsRestoreVersion);});
 if(location.search.includes('tools=1'))openLab();
 </script>
+<script src="source-preview.js"></script>
 <script src="fixed-prompts.js"></script>
 <script src="bookmarks.js"></script>
 <script src="review.js"></script>

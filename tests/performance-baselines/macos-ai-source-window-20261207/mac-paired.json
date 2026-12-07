@@ -1,0 +1,198 @@
+{
+  "pairedMedian": [
+    {
+      "elapsedMs": 6.104332000000001,
+      "heap": -224752,
+      "visibleControls": 5
+    },
+    {
+      "elapsedMs": 1.4352920000000005,
+      "heap": -29552,
+      "visibleControls": 5
+    }
+  ],
+  "pairs": [
+    {
+      "before": [
+        {
+          "elapsedMs": 16.842709,
+          "heap": 1846608,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 13.790625,
+          "heap": 846160,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 21.256917,
+          "heap": 1816336,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 12.466458,
+          "heap": 813456,
+          "visibleControls": 6
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "elapsedMs": 21.114834,
+          "heap": 1825296,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 13.1675,
+          "heap": 814688,
+          "visibleControls": 6
+        }
+      ],
+      "before": [
+        {
+          "elapsedMs": 13.822,
+          "heap": 2090784,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 11.674666,
+          "heap": 615280,
+          "visibleControls": 1
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "elapsedMs": 15.300125,
+          "heap": 2090256,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 11.233042,
+          "heap": 844944,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 20.54675,
+          "heap": 1820704,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 13.218208,
+          "heap": 815392,
+          "visibleControls": 6
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "elapsedMs": 23.427333,
+          "heap": 1823824,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 13.096417,
+          "heap": 816480,
+          "visibleControls": 6
+        }
+      ],
+      "before": [
+        {
+          "elapsedMs": 15.270959,
+          "heap": 1848512,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 13.083542,
+          "heap": 850848,
+          "visibleControls": 1
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "elapsedMs": 14.273,
+          "heap": 2084560,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 11.492667,
+          "heap": 608864,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 21.810583,
+          "heap": 1828864,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 12.641375,
+          "heap": 813232,
+          "visibleControls": 6
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "elapsedMs": 21.937,
+          "heap": 1819440,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 12.489292,
+          "heap": 815216,
+          "visibleControls": 6
+        }
+      ],
+      "before": [
+        {
+          "elapsedMs": 16.062625,
+          "heap": 1845840,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 11.054,
+          "heap": 852384,
+          "visibleControls": 1
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "elapsedMs": 14.766459,
+          "heap": 2053888,
+          "visibleControls": 1
+        },
+        {
+          "elapsedMs": 10.619334,
+          "heap": 612000,
+          "visibleControls": 1
+        }
+      ],
+      "after": [
+        {
+          "elapsedMs": 20.870791,
+          "heap": 1829136,
+          "visibleControls": 6
+        },
+        {
+          "elapsedMs": 12.915583,
+          "heap": 819024,
+          "visibleControls": 6
+        }
+      ]
+    }
+  ]
+}

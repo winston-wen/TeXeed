@@ -24,8 +24,8 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       current().draft = '保留这份草稿';
       renderConversation();
     });
-    const opened = page.locator('#source-dialog');
-    const row = page.locator('#source-lines .source-line.selected');
+    const opened = page.locator('.source-preview-window[open]');
+    const row = opened.locator('.source-line.selected');
     const visibleLinks = page.locator('.answer .file-link');
     assert.deepEqual(await visibleLinks.allTextContents(), ['main.tex','main.tex:17','sections\\intro.md:17—20']);
     assert.deepEqual(await visibleLinks.first().evaluate(async node => {
@@ -35,18 +35,24 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     }), [true, true, '0px']);
     await visibleLinks.first().click();
     assert.equal(await opened.isVisible(), true);
+    assert.equal(await opened.evaluate(node=>document.activeElement===node),true);
     assert.equal(await row.count(), 0, 'Opening without a line must not select a line.');
+    await page.keyboard.press('Tab');
+    assert.equal(await opened.locator('.source-preview-scroll').evaluate(node=>document.activeElement===node),true);
     await page.keyboard.press('Escape');
+    assert.equal(await opened.count(),1,'Esc is not a close command for this modeless preview.');
+    await opened.getByRole('button',{name:'关闭',exact:true}).click();
     await visibleLinks.nth(1).click();
-    assert.equal(await page.locator('#source-title').textContent(), '当前项目源码 · main.tex:17');
+    assert.equal(await opened.locator('header h2').textContent(), '当前项目源码 · main.tex:17');
     assert.equal(await row.count(), 1);
     assert.equal(await row.locator('.source-code').textContent(), 'TeX 第17行');
-    await page.keyboard.press('Escape');
-    await visibleLinks.nth(2).click();
-    assert.equal(await row.count(), 1);
-    assert.equal(await row.locator('.source-code').textContent(), 'Markdown 第17行');
-    assert.equal(await opened.locator('input,textarea,[contenteditable=true]').count(), 0);
-    await page.keyboard.press('Escape');
+    await visibleLinks.nth(2).evaluate(link=>link.click());
+    assert.equal(await opened.count(),2,'Source previews remain open independently.');
+    assert.equal(await opened.last().locator('.source-line.selected .source-code').textContent(), 'Markdown 第17行');
+    assert.equal(await opened.last().locator('input,textarea,[contenteditable=true]').count(), 0);
+    await opened.last().getByRole('button',{name:'关闭',exact:true}).click();
+    assert.equal(await opened.count(),1);
+    await opened.getByRole('button',{name:'关闭',exact:true}).click();
     assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
     console.log('PASS current-project code links, ordinary table text, exact source line, readonly snapshot, retained draft');
   } finally { await browser.close(); }

@@ -666,10 +666,7 @@ function openSource(ref){
  const matches=Object.keys(DATA.sourceFiles).filter(file=>file===parsed.path||file.split('/').at(-1)===parsed.path);
  if(matches.length!==1){status(matches.length?'存在同名源码，请使用项目内完整相对路径。':'当前项目未找到：'+parsed.path);return;}
  const lines=DATA.sourceFiles[matches[0]].split('\n'),line=parsed.line===null?null:Math.min(Math.max(parsed.line,1),lines.length);
- $('source-title').textContent='当前项目源码 · '+ref;
- $('source-lines').innerHTML=lines.map((text,i)=>'<div class="source-line '+(line===i+1?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(text||' ')+'</span></div>').join('');
- $('source-dialog').showModal();
- if(line!==null)requestAnimationFrame(()=>$('source-line-'+line)?.scrollIntoView({block:'center'}));
+ openChatSourcePreview('当前项目源码 · '+ref,lines,line);
 }
 
 function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.preview.surrounding||'图片（无文字说明）';return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
@@ -2087,7 +2084,6 @@ document.addEventListener('click',event=>{
 },true);
 $('entries-button').onclick=()=>{renderEntries();openComposerItems('entries-dialog','entries-button');refreshEditors();};
 $('close-entries').onclick=()=>closeComposerItems('entries-dialog',true);
-$('close-source').onclick=()=>$('source-dialog').close();
 function renderAttachments(){
  const files=current().prototypeAttachments||[];
  $('attachments-button').textContent='附件 · '+files.length;

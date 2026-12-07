@@ -5253,7 +5253,12 @@ enum AIKeychain {
         if key == "texeed-origin" { onBranchOrigin?(); return true }
         if key.hasPrefix("texeed-project-source:") {
             let label = String(key.dropFirst("texeed-project-source:".count))
-            if let reference = AIChatSourceReference(label) { onOpenSourceReference?(reference) }
+            if let reference = AIChatSourceReference(label) {
+                reader.focusProjectSource(key: key, caption: label, at: charIndex) { [weak self] in
+                    self?.onOpenSourceReference?(reference)
+                }
+                onOpenSourceReference?(reference)
+            }
             return true
         }
         if key.hasPrefix("texeed-activity:") {
@@ -5909,6 +5914,26 @@ private extension NSAttributedString.Key {
     var tabReading: ((Bool) -> Bool)?
     var onRevisionCommand: ((String) -> Bool)?
     var onRevisionLockedInsert: ((Bool) -> Bool)?
+    private var projectSourceFocus: AIProjectSourceLinkFocus?
+
+    func focusProjectSource(key: String, caption: String, at index: Int, open: @escaping () -> Void) {
+        guard let window, let storage = textStorage, index >= 0, index < storage.length else { return }
+        var range = NSRange()
+        guard storage.attribute(.link, at: index, effectiveRange: &range) as? String == key, range.length > 0 else { return }
+        let focus = projectSourceFocus ?? {
+            let view = AIProjectSourceLinkFocus()
+            addSubview(view)
+            projectSourceFocus = view
+            return view
+        }()
+        focus.anchor(in: self, range: range, label: caption) { [weak self] in
+            guard let self, let storage = textStorage, index < storage.length,
+                  storage.attribute(.link, at: index, effectiveRange: nil) as? String == key else { return false }
+            open()
+            return true
+        }
+        _ = window.makeFirstResponder(focus)
+    }
 
     var hasAnswerCodeBlocks = false
     var hasAnswerQuotes = false
@@ -6136,6 +6161,7 @@ private extension NSAttributedString.Key {
         super.layout()
         onLayout?()
         if inlineHover != nil || inlineSpacePress != nil || inlineKeyboardMark != nil { refreshInlineButtonSurfaces() }
+        if let projectSourceFocus, window?.firstResponder === projectSourceFocus { projectSourceFocus.refreshPosition() }
     }
     var usesReadingPointer = false
     var answerPointerScope: ((Int) -> Bool)?
